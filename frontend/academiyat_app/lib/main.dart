@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -2084,12 +2085,13 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     super.initState();
     _controller = VideoPlayerController.networkUrl(Uri.parse(widget.streamUrl));
     _controller.addListener(_handlePlaybackChange);
-    _initialized = _initializePlayer();
+    _initialized = _controller.initialize();
+    _initialized.then((_) {
+      if (_canTrackProgress) unawaited(_restorePlaybackPosition());
+    });
   }
 
-  Future<void> _initializePlayer() async {
-    await _controller.initialize();
-    if (!_canTrackProgress) return;
+  Future<void> _restorePlaybackPosition() async {
     try {
       final uri = Uri.parse(
         '$apiBaseUrl/api/v1/learning/enrollments/${widget.enrollmentId}/progress',
