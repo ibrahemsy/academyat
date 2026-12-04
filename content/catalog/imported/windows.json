@@ -1,0 +1,801 @@
+{
+  "schemaVersion": 1,
+  "id": "windows",
+  "title": {
+    "en": "Windows",
+    "ar": "ويندوز"
+  },
+  "description": {
+    "en": "استخدام وإدارة نظام ويندوز",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🪟",
+    "colorValue": 4278225108
+  },
+  "levels": [
+    {
+      "id": "win_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "wn_01",
+          "title": {
+            "en": "واجهة ويندوز",
+            "ar": "واجهة ويندوز"
+          },
+          "content": {
+            "en": "واجهة ويندوز",
+            "ar": "سطح المكتب، قائمة ابدأ، شريط المهام، مركز الإشعارات."
+          },
+          "codeExamples": [
+            "Win key",
+            "Win + I الإعدادات"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_01",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "فتح الإعدادات؟",
+                  "ar": "فتح الإعدادات؟"
+                },
+                "options": {
+                  "en": [
+                    "Win+I",
+                    "Alt+F4"
+                  ],
+                  "ar": [
+                    "Win+I",
+                    "Alt+F4"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Win+I",
+                  "ar": "Win+I"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "wn_02",
+          "title": {
+            "en": "إدارة النوافذ",
+            "ar": "إدارة النوافذ"
+          },
+          "content": {
+            "en": "إدارة النوافذ",
+            "ar": "Snap للنصف، Alt+Tab للتبديل."
+          },
+          "codeExamples": [
+            "Win + Left/Right",
+            "Alt + Tab"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تبديل نوافذ؟",
+                  "ar": "تبديل نوافذ؟"
+                },
+                "options": {
+                  "en": [
+                    "Alt+Tab",
+                    "Ctrl+S"
+                  ],
+                  "ar": [
+                    "Alt+Tab",
+                    "Ctrl+S"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Alt+Tab",
+                  "ar": "Alt+Tab"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "win_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "win_q1",
+      "lessons": [
+        {
+          "id": "wn_11",
+          "title": {
+            "en": "المستكشف والملفات",
+            "ar": "المستكشف والملفات"
+          },
+          "content": {
+            "en": "الملفات",
+            "ar": "نسخ Ctrl+C، لصق V، قص X."
+          },
+          "codeExamples": [
+            "Ctrl+C / Ctrl+V",
+            "File Explorer"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "نسخ؟",
+                  "ar": "نسخ؟"
+                },
+                "options": {
+                  "en": [
+                    "Ctrl+C",
+                    "Ctrl+Z"
+                  ],
+                  "ar": [
+                    "Ctrl+C",
+                    "Ctrl+Z"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Ctrl+C",
+                  "ar": "Ctrl+C"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "wn_12",
+          "title": {
+            "en": "البرامج والتثبيت",
+            "ar": "البرامج والتثبيت"
+          },
+          "content": {
+            "en": "البرامج",
+            "ar": "Microsoft Store أو مثبّتات رسمية."
+          },
+          "codeExamples": [
+            "Settings → Apps"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "إزالة برنامج؟",
+                  "ar": "إزالة برنامج؟"
+                },
+                "options": {
+                  "en": [
+                    "الإعدادات → تطبيقات",
+                    "حذف عشوائي"
+                  ],
+                  "ar": [
+                    "الإعدادات → تطبيقات",
+                    "حذف عشوائي"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "الإعدادات → تطبيقات",
+                  "ar": "الإعدادات → تطبيقات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "win_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "win_q1",
+      "lessons": [
+        {
+          "id": "wn_21",
+          "title": {
+            "en": "PowerShell",
+            "ar": "PowerShell"
+          },
+          "content": {
+            "en": "PowerShell",
+            "ar": "سطر أوامر حديث لأتمتة المهام."
+          },
+          "codeExamples": [
+            "Get-Process",
+            "Get-Service"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "سطر أوامر حديث؟",
+                  "ar": "سطر أوامر حديث؟"
+                },
+                "options": {
+                  "en": [
+                    "PowerShell",
+                    "Paint"
+                  ],
+                  "ar": [
+                    "PowerShell",
+                    "Paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "PowerShell",
+                  "ar": "PowerShell"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "wn_22",
+          "title": {
+            "en": "إدارة المهام",
+            "ar": "إدارة المهام"
+          },
+          "content": {
+            "en": "إدارة المهام",
+            "ar": "Ctrl+Shift+Esc لمراقبة CPU والذاكرة."
+          },
+          "codeExamples": [
+            "Ctrl+Shift+Esc"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "إدارة المهام؟",
+                  "ar": "إدارة المهام؟"
+                },
+                "options": {
+                  "en": [
+                    "Ctrl+Shift+Esc",
+                    "Ctrl+P"
+                  ],
+                  "ar": [
+                    "Ctrl+Shift+Esc",
+                    "Ctrl+P"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Ctrl+Shift+Esc",
+                  "ar": "Ctrl+Shift+Esc"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "win_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "win_q2",
+      "lessons": [
+        {
+          "id": "wn_31",
+          "title": {
+            "en": "الخدمات والسجل",
+            "ar": "الخدمات والسجل"
+          },
+          "content": {
+            "en": "الخدمات",
+            "ar": "services.msc للخدمات."
+          },
+          "codeExamples": [
+            "services.msc"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "الخدمات؟",
+                  "ar": "الخدمات؟"
+                },
+                "options": {
+                  "en": [
+                    "services.msc",
+                    "notepad فقط"
+                  ],
+                  "ar": [
+                    "services.msc",
+                    "notepad فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "services.msc",
+                  "ar": "services.msc"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "wn_32",
+          "title": {
+            "en": "حسابات وصلاحيات",
+            "ar": "حسابات وصلاحيات"
+          },
+          "content": {
+            "en": "حسابات",
+            "ar": "UAC، مسؤول vs قياسي."
+          },
+          "codeExamples": [
+            "net user"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "UAC؟",
+                  "ar": "UAC؟"
+                },
+                "options": {
+                  "en": [
+                    "حماية صلاحيات",
+                    "لعبة"
+                  ],
+                  "ar": [
+                    "حماية صلاحيات",
+                    "لعبة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "حماية صلاحيات",
+                  "ar": "حماية صلاحيات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "win_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "win_q3",
+      "lessons": [
+        {
+          "id": "wn_41",
+          "title": {
+            "en": "الأمان",
+            "ar": "الأمان"
+          },
+          "content": {
+            "en": "الأمان",
+            "ar": "Windows Defender، جدار ناري، BitLocker."
+          },
+          "codeExamples": [
+            "Windows Security"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مضاد فيروسات مدمج؟",
+                  "ar": "مضاد فيروسات مدمج؟"
+                },
+                "options": {
+                  "en": [
+                    "Defender",
+                    "لا يوجد"
+                  ],
+                  "ar": [
+                    "Defender",
+                    "لا يوجد"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Defender",
+                  "ar": "Defender"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "wn_42",
+          "title": {
+            "en": "النسخ الاحتياطي",
+            "ar": "النسخ الاحتياطي"
+          },
+          "content": {
+            "en": "نسخ",
+            "ar": "File History، استعادة النظام."
+          },
+          "codeExamples": [
+            "System Restore"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_wn_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "استعادة نظام؟",
+                  "ar": "استعادة نظام؟"
+                },
+                "options": {
+                  "en": [
+                    "System Restore",
+                    "Delete All"
+                  ],
+                  "ar": [
+                    "System Restore",
+                    "Delete All"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "System Restore",
+                  "ar": "System Restore"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "win_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "win_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "فتح الإعدادات؟",
+            "ar": "فتح الإعدادات؟"
+          },
+          "options": {
+            "en": [
+              "Win+I",
+              "Alt+F4"
+            ],
+            "ar": [
+              "Win+I",
+              "Alt+F4"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Win+I",
+            "ar": "Win+I"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "win_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "win_l1",
+        "win_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "PowerShell؟",
+            "ar": "PowerShell؟"
+          },
+          "options": {
+            "en": [
+              "سطر أوامر",
+              "Paint"
+            ],
+            "ar": [
+              "سطر أوامر",
+              "Paint"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "سطر أوامر",
+            "ar": "سطر أوامر"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "win_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "win_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "الخدمات؟",
+            "ar": "الخدمات؟"
+          },
+          "options": {
+            "en": [
+              "services.msc",
+              "notepad"
+            ],
+            "ar": [
+              "services.msc",
+              "notepad"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "services.msc",
+            "ar": "services.msc"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "win_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "win_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Defender؟",
+            "ar": "Defender؟"
+          },
+          "options": {
+            "en": [
+              "مضاد فيروسات",
+              "لعبة"
+            ],
+            "ar": [
+              "مضاد فيروسات",
+              "لعبة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "مضاد فيروسات",
+            "ar": "مضاد فيروسات"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/windows.json",
+    "blobSha": "998f51159a7afb64f965360d6eaef6f5cb2949a1",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
