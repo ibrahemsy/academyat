@@ -7,7 +7,7 @@ on:
     branches: [feature/platform-multitenant-foundation]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate-json:
@@ -37,6 +37,20 @@ jobs:
               raise SystemExit(f"Expected 340 split level documents, found {len(levels)}")
           print(f"Validated {len(files)} JSON files, {len(courses)} courses and {len(levels)} levels")
           PY
+      - name: Commit generated split curriculum documents
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/academies/programming/courses content/catalog/courses-index.json
+          if git diff --cached --quiet; then
+            echo "No generated curriculum changes to commit."
+            exit 0
+          fi
+          git commit -m "Generate missing split programming course and level documents"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
   build-api:
     runs-on: ubuntu-latest
