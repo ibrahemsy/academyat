@@ -1,0 +1,280 @@
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.Identity;
+using Npgsql;
+
+namespace Academiyat.Api;
+
+public sealed record AcademyUser(
+    Guid Id,
+    string Email,
+    string Role,
+    bool EmailConfirmed,
+    DateTimeOffset CreatedAt);
+
+public sealed class IdentityStore : IAsyncDisposable
+{
+    private readonly NpgsqlDataSource? _dataSource;
+    private readonly PasswordHasher<AcademyUser> _passwordHasher = new();
+    private readonly ILogger<IdentityStore> _logger;
+
+    public IdentityStore(IConfiguration configuration, ILogger<IdentityStore> logger)
+    {
+        _logger = logger;
+        var connectionString = configuration.GetConnectionString("Academiyat")
+            ?? configuration["Database:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            _dataSource = NpgsqlDataSource.Create(connectionString);
+    }
+
+    public bool IsAvailable => _dataSource is not null;
+
+    public async Task InitializeAsync(
+        IConfiguration configuration,
+        CancellationToken cancellationToken = default)
+    {
+        if (_dataSource is null)
+        {
+            _logger.LogWarning("Database is not configured. Authentication endpoints will return 503.");
+            return;
+        }
+
+        const string schema = """
+            CREATE TABLE IF NOT EXISTS academy_users (
+                id uuid PRIMARY KEY,
+                email text NOT NULL,
+                normalized_email text NOT NULL UNIQUE,
+                password_hash text NOT NULL,
+                global_role text NOT NULL DEFAULT 'student'
+                    CHECK (global_role IN ('student','instructor','academy_admin','super_admin')),
+                email_confirmed boolean NOT NULL DEFAULT false,
+                is_active boolean NOT NULL DEFAULT true,
+                failed_login_count integer NOT NULL DEFAULT 0,
+                lockout_until timestamptz NULL,
+                created_at timestamptz NOT NULL DEFAULT now(),
+                last_login_at timestamptz NULL
+            );
+            CREATE TABLE IF NOT EXISTS academies (
+                id text PRIMARY KEY,
+                display_name jsonb NOT NULL,
+                status text NOT NULL DEFAULT 'draft'
+                    CHECK (status IN ('draft','active','suspended','archived')),
+                created_at timestamptz NOT NULL DEFAULT now()
+            );
+            CREATE TABLE IF NOT EXISTS academy_memberships (
+                academy_id text NOT NULL REFERENCES academies(id) ON DELETE CASCADE,
+                user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE CASCADE,
+                role text NOT NULL CHECK (role IN ('student','instructor','academy_admin')),
+                status text NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('pending','active','suspended','revoked')),
+                joined_at timestamptz NOT NULL DEFAULT now(),
+                PRIMARY KEY (academy_id, user_id)
+            );
+            CREATE INDEX IF NOT EXISTS ix_academy_memberships_user
+                ON academy_memberships(user_id, status);
+            CREATE TABLE IF NOT EXISTS course_enrollments (
+                id uuid PRIMARY KEY,
+                academy_id text NOT NULL,
+                course_id text NOT NULL,
+                user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE CASCADE,
+                status text NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('pending','active','completed','cancelled','expired')),
+                enrolled_at timestamptz NOT NULL DEFAULT now(),
+                completed_at timestamptz NULL,
+                UNIQUE (academy_id, course_id, user_id),
+                FOREIGN KEY (academy_id, user_id)
+                    REFERENCES academy_memberships(academy_id, user_id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS ix_course_enrollments_user
+                ON course_enrollments(user_id, status);
+            CREATE TABLE IF NOT EXISTS lesson_progress (
+                id uuid PRIMARY KEY,
+                enrollment_id uuid NOT NULL REFERENCES course_enrollments(id) ON DELETE CASCADE,
+                level_id text NOT NULL,
+                lesson_id text NOT NULL,
+                state text NOT NULL DEFAULT 'not_started'
+                    CHECK (state IN ('not_started','in_progress','completed')),
+                progress_percent numeric(5,2) NOT NULL DEFAULT 0
+                    CHECK (progress_percent >= 0 AND progress_percent <= 100),
+                last_position_seconds integer NOT NULL DEFAULT 0,
+                updated_at timestamptz NOT NULL DEFAULT now(),
+                UNIQUE (enrollment_id, level_id, lesson_id)
+            );
+            CREATE TABLE IF NOT EXISTS assessment_attempts (
+                id uuid PRIMARY KEY,
+                enrollment_id uuid NOT NULL REFERENCES course_enrollments(id) ON DELETE CASCADE,
+                assessment_id text NOT NULL,
+                assessment_version integer NOT NULL,
+                answers jsonb NOT NULL,
+                score numeric(7,2) NULL,
+                max_score numeric(7,2) NULL,
+                passed boolean NULL,
+                started_at timestamptz NOT NULL DEFAULT now(),
+                submitted_at timestamptz NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_assessment_attempts_enrollment
+                ON assessment_attempts(enrollment_id, assessment_id, started_at DESC);
+            """;
+
+        await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
+        await using (var command = new NpgsqlCommand(schema, connection))
+            await command.ExecuteNonQueryAsync(cancellationToken);
+
+        await EnsureBootstrapAdminAsync(
+            configuration["BootstrapAdmin:Email"],
+            configuration["BootstrapAdmin:Password"],
+            cancellationToken);
+    }
+
+    public async Task<(AcademyUser? User, string? Error)> RegisterAsync(
+        string email,
+        string password,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        var normalized = NormalizeEmail(email);
+        if (normalized.Length is < 5 or > 254 || !normalized.Contains('@'))
+            return (null, "invalid_email");
+        if (password.Length < 12 || password.Length > 256)
+            return (null, "password_policy");
+
+        var user = new AcademyUser(Guid.NewGuid(), email.Trim(), "student", false, DateTimeOffset.UtcNow);
+        var hash = _passwordHasher.HashPassword(user, password);
+        const string sql = """
+            INSERT INTO academy_users (id, email, normalized_email, password_hash, global_role)
+            VALUES (@id, @email, @normalized, @hash, 'student')
+            RETURNING created_at;
+            """;
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var command = new NpgsqlCommand(sql, connection);
+            command.Parameters.AddWithValue("id", user.Id);
+            command.Parameters.AddWithValue("email", user.Email);
+            command.Parameters.AddWithValue("normalized", normalized);
+            command.Parameters.AddWithValue("hash", hash);
+            var created = (DateTime)(await command.ExecuteScalarAsync(cancellationToken)
+                ?? DateTime.UtcNow);
+            return (user with { CreatedAt = new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)) }, null);
+        }
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return (null, "email_already_registered");
+        }
+    }
+
+    public async Task<(AcademyUser? User, string? Error)> ValidateCredentialsAsync(
+        string email,
+        string password,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        const string sql = """
+            SELECT id, email, password_hash, global_role, email_confirmed, is_active,
+                   failed_login_count, lockout_until, created_at
+            FROM academy_users
+            WHERE normalized_email = @email
+            LIMIT 1;
+            """;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("email", NormalizeEmail(email));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return (null, "invalid_credentials");
+
+        var id = reader.GetGuid(0);
+        var storedEmail = reader.GetString(1);
+        var hash = reader.GetString(2);
+        var role = reader.GetString(3);
+        var confirmed = reader.GetBoolean(4);
+        var active = reader.GetBoolean(5);
+        var failures = reader.GetInt32(6);
+        var lockout = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7);
+        var createdAt = reader.GetDateTime(8);
+        await reader.CloseAsync();
+
+        if (!active) return (null, "account_disabled");
+        if (lockout.HasValue && lockout.Value > DateTime.UtcNow) return (null, "account_temporarily_locked");
+
+        var user = new AcademyUser(
+            id, storedEmail, role, confirmed,
+            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)));
+        var verification = _passwordHasher.VerifyHashedPassword(user, hash, password);
+        if (verification == PasswordVerificationResult.Failed)
+        {
+            var nextFailures = failures + 1;
+            await using var failed = new NpgsqlCommand("""
+                UPDATE academy_users
+                SET failed_login_count = @count,
+                    lockout_until = CASE WHEN @count >= 8 THEN now() + interval '15 minutes' ELSE NULL END
+                WHERE id = @id;
+                """, connection);
+            failed.Parameters.AddWithValue("count", nextFailures);
+            failed.Parameters.AddWithValue("id", id);
+            await failed.ExecuteNonQueryAsync(cancellationToken);
+            return (null, "invalid_credentials");
+        }
+
+        await using (var success = new NpgsqlCommand("""
+            UPDATE academy_users
+            SET failed_login_count = 0, lockout_until = NULL, last_login_at = now()
+            WHERE id = @id;
+            """, connection))
+        {
+            success.Parameters.AddWithValue("id", id);
+            await success.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        return (user, null);
+    }
+
+    public async Task<AcademyUser?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, email, global_role, email_confirmed, created_at
+            FROM academy_users
+            WHERE id = @id AND is_active = true;
+            """, connection);
+        command.Parameters.AddWithValue("id", id);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        var created = reader.GetDateTime(4);
+        return new AcademyUser(
+            reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetBoolean(3),
+            new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)));
+    }
+
+    private async Task EnsureBootstrapAdminAsync(
+        string? email,
+        string? password,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            return;
+
+        var normalized = NormalizeEmail(email);
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var exists = new NpgsqlCommand(
+            "SELECT EXISTS (SELECT 1 FROM academy_users WHERE normalized_email = @email);", connection);
+        exists.Parameters.AddWithValue("email", normalized);
+        if ((bool)(await exists.ExecuteScalarAsync(cancellationToken) ?? false)) return;
+
+        var user = new AcademyUser(Guid.NewGuid(), email.Trim(), "super_admin", true, DateTimeOffset.UtcNow);
+        var hash = _passwordHasher.HashPassword(user, password);
+        await using var insert = new NpgsqlCommand("""
+            INSERT INTO academy_users (id, email, normalized_email, password_hash, global_role, email_confirmed)
+            VALUES (@id, @email, @normalized, @hash, 'super_admin', true)
+            ON CONFLICT (normalized_email) DO NOTHING;
+            """, connection);
+        insert.Parameters.AddWithValue("id", user.Id);
+        insert.Parameters.AddWithValue("email", user.Email);
+        insert.Parameters.AddWithValue("normalized", normalized);
+        insert.Parameters.AddWithValue("hash", hash);
+        await insert.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    private static string NormalizeEmail(string email) => email.Trim().ToUpperInvariant();
+
+    public ValueTask DisposeAsync() => _dataSource?.DisposeAsync() ?? ValueTask.CompletedTask;
+}
