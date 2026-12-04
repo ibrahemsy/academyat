@@ -40,7 +40,8 @@
       },
       "order": 1000,
       "status": "draft",
-      "version": 1
+      "version": 1,
+      "reviewStatus": "needs_review"
     }
   ],
   "instructorIds": [],
@@ -57,5 +58,6 @@
     "sourceCommit": null,
     "license": "unknown",
     "reviewStatus": "needs_review"
-  }
+  },
+  "assessments": []
 }
