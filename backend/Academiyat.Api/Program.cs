@@ -468,6 +468,23 @@ app.MapGet("/api/v1/learning/enrollments", async (
     return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, ct));
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
+    Guid enrollmentId, string academyId, string courseId, string levelId,
+    ClaimsPrincipal principal, IdentityStore identity, CourseContentStore content,
+    CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.HasActiveEnrollmentAsync(
+        userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
+    var sessions = await content.ReadLiveSessionsForEnrollmentAsync(
+        academyId, courseId, levelId, ct);
+    return sessions is null
+        ? Results.NotFound(new { code = "published_level_not_found" })
+        : Results.Content(sessions, "application/json; charset=utf-8");
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/learning/enrollments", async (
     CreateEnrollmentRequest request, ClaimsPrincipal principal, IdentityStore identity,
     CourseContentStore content, CancellationToken ct) =>
