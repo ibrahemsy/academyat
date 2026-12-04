@@ -51,6 +51,25 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             Convert.ToHexString(hash).ToLowerInvariant());
     }
 
+    public async Task<bool> HasValidSignatureAsync(
+        string storageKey, string extension, CancellationToken cancellationToken)
+    {
+        var stream = OpenRead(storageKey);
+        if (stream is null) return false;
+        await using (stream)
+        {
+            var header = new byte[12];
+            var read = await stream.ReadAsync(header.AsMemory(0, header.Length), cancellationToken);
+            return extension switch
+            {
+                ".pdf" => read >= 5 && header.AsSpan(0, 5).SequenceEqual("%PDF-"u8),
+                ".mp4" => read >= 8 && header.AsSpan(4, 4).SequenceEqual("ftyp"u8),
+                ".webm" => read >= 4 && header.AsSpan(0, 4).SequenceEqual(new byte[] { 0x1A, 0x45, 0xDF, 0xA3 }),
+                _ => false
+            };
+        }
+    }
+
     public FileStream? OpenRead(string storageKey)
     {
         var parts = storageKey.Split('/', StringSplitOptions.RemoveEmptyEntries);
