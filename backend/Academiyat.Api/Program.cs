@@ -22,6 +22,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
+builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -180,6 +181,113 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
     return user is null
         ? Results.Unauthorized()
         : Results.Ok(new { id = user.Id, email = user.Email, role = user.Role, emailConfirmed = user.EmailConfirmed });
+}).RequireAuthorization();
+
+
+app.MapPost("/api/v1/learning/enrollments", async (
+    CreateEnrollmentRequest request, ClaimsPrincipal principal, IdentityStore identity,
+    CourseContentStore content, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
+    if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
+    var (enrollmentId, error) = await identity.CreateEnrollmentAsync(
+        userId.Value, request.AcademyId, request.CourseId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            _ => Results.Forbid()
+        };
+    await identity.RecordAuditEventAsync(userId, request.AcademyId, "course.enrolled", "enrollment",
+        enrollmentId!.Value.ToString(), null, ct);
+    return Results.Created($"/api/v1/learning/enrollments/{enrollmentId}", new
+    {
+        enrollmentId,
+        academyId = request.AcademyId,
+        courseId = request.CourseId,
+        status = "active"
+    });
+}).RequireAuthorization();
+
+app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
+    Guid enrollmentId, SaveProgressRequest request, ClaimsPrincipal principal,
+    IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var levelJson = await content.ReadLevelAsync(
+        request.AcademyId, request.CourseId, request.LevelId, ct);
+    if (levelJson is null) return Results.NotFound(new { code = "published_level_not_found" });
+    using (var level = System.Text.Json.JsonDocument.Parse(levelJson))
+    {
+        var found = level.RootElement.GetProperty("units").EnumerateArray()
+            .Any(unit => unit.GetProperty("lessons").EnumerateArray()
+                .Any(lesson => lesson.GetProperty("id").GetString() == request.LessonId));
+        if (!found) return Results.NotFound(new { code = "published_lesson_not_found" });
+    }
+    var error = await identity.SaveLessonProgressAsync(
+        userId.Value, enrollmentId, request.AcademyId, request.CourseId,
+        request.LevelId, request.LessonId, request.State,
+        request.ProgressPercent, request.LastPositionSeconds, ct);
+    if (error is not null)
+        return error == "database_unavailable"
+            ? Results.Problem(title: "Identity database is not configured", statusCode: 503)
+            : Results.Forbid();
+    return Results.NoContent();
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}/attempts", async (
+    Guid enrollmentId, string academyId, string courseId, string levelId, string assessmentId,
+    SubmitAssessmentRequest request, ClaimsPrincipal principal, CourseContentStore content,
+    AssessmentGradingService grader, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
+    if (courseJson is null) return Results.NotFound(new { code = "published_course_not_found" });
+    using (var course = System.Text.Json.JsonDocument.Parse(courseJson))
+    {
+        var listed = course.RootElement.GetProperty("levelRefs").EnumerateArray()
+            .Any(reference => reference.GetProperty("id").GetString() == levelId);
+        if (!listed) return Results.NotFound(new { code = "published_level_not_found" });
+    }
+    var levelJson = await content.ReadLevelAsync(academyId, courseId, levelId, ct);
+    if (levelJson is null) return Results.NotFound(new { code = "published_level_not_found" });
+    using (var level = System.Text.Json.JsonDocument.Parse(levelJson))
+    {
+        var listed = level.RootElement.GetProperty("assessments").EnumerateArray()
+            .Any(item => item.GetProperty("id").GetString() == assessmentId);
+        if (!listed) return Results.NotFound(new { code = "published_assessment_not_found" });
+    }
+    var (grade, error) = await grader.GradeLevelAssessmentAsync(
+        academyId, courseId, levelId, assessmentId, request.Answers, ct);
+    if (error is not null)
+        return error is "level_not_found" or "assessment_not_found" or "level_not_published" or "assessment_not_published"
+            ? Results.NotFound(new { code = error })
+            : Results.BadRequest(new { code = error });
+    try
+    {
+        var attemptId = await identity.RecordAssessmentAttemptAsync(
+            userId.Value, enrollmentId, academyId, courseId, assessmentId, grade!, ct);
+        await identity.RecordAuditEventAsync(userId, academyId, "assessment.submitted", "assessment_attempt",
+            attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        return Results.Ok(new
+        {
+            attemptId,
+            assessmentId,
+            assessmentVersion = grade!.AssessmentVersion,
+            score = grade.Score,
+            maxScore = grade.MaxScore,
+            passed = grade.Passed,
+            passThresholdPercent = grade.PassThresholdPercent
+        });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Forbid();
+    }
 }).RequireAuthorization();
 
 // Public documents contain catalogue metadata only. Private lesson assets and all
@@ -423,3 +531,9 @@ public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVers
 public sealed record CreateAcademyUserRequest(string Email, string Password, string AcademyId, string Role, string? Status);
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+
+public sealed record CreateEnrollmentRequest(string AcademyId, string CourseId);
+public sealed record SaveProgressRequest(
+    string AcademyId, string CourseId, string LevelId, string LessonId,
+    string State, decimal ProgressPercent, int LastPositionSeconds);
+public sealed record SubmitAssessmentRequest(Dictionary<string, string[]> Answers);
