@@ -205,24 +205,12 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         4 => 'professional',
                         _ => null,
                       };
-                      final query = _searchQuery.trim().toLowerCase();
-                      final visibleCourses = catalogue.courses.where((course) {
-                        if (selectedStage != null && course['stage'] != selectedStage) {
-                          return false;
-                        }
-                        if (_selectedAcademyId != null
-                            && course['academyId'] != _selectedAcademyId) {
-                          return false;
-                        }
-                        if (query.isEmpty) return true;
-                        final searchable = <String>[
-                          _localizedText(course['title']) ?? '',
-                          _localizedText(course['description']) ?? '',
-                          course['id']?.toString() ?? '',
-                          course['academyId']?.toString() ?? '',
-                        ].join(' ').toLowerCase();
-                        return searchable.contains(query);
-                      }).toList();
+                      final visibleCourses = filterCourseCatalogue(
+                        catalogue.courses,
+                        stage: selectedStage,
+                        academyId: _selectedAcademyId,
+                        query: _searchQuery,
+                      );
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -424,6 +412,27 @@ String? _localizedText(Object? value) {
     return map['ar'] as String? ?? map['en'] as String?;
   }
   return value?.toString();
+}
+
+List<Map<String, dynamic>> filterCourseCatalogue(
+  Iterable<Map<String, dynamic>> courses, {
+  String? stage,
+  String? academyId,
+  String query = '',
+}) {
+  final normalizedQuery = query.trim().toLowerCase();
+  return courses.where((course) {
+    if (stage != null && course['stage'] != stage) return false;
+    if (academyId != null && course['academyId'] != academyId) return false;
+    if (normalizedQuery.isEmpty) return true;
+    final searchable = <String>[
+      _localizedText(course['title']) ?? '',
+      _localizedText(course['description']) ?? '',
+      course['id']?.toString() ?? '',
+      course['academyId']?.toString() ?? '',
+    ].join(' ').toLowerCase();
+    return searchable.contains(normalizedQuery);
+  }).toList();
 }
 
 Future<Map<String, dynamic>> _loadDocument(String path) async {
