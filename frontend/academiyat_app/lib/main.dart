@@ -754,6 +754,112 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
   }
 
+  Future<void> _openCourseMedia(String assetId, String kind) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول للوصول إلى ملفات الدورة')),
+      );
+      return;
+    }
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/media/$assetId/access'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر فتح الوسائط');
+      }
+      final streamUrl = (body as Map)['streamUrl'].toString();
+      if (kind == 'video') {
+        if (mounted) await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => VideoPlayerPage(title: 'فيديو الدورة', streamUrl: streamUrl),
+        ));
+      } else {
+        final opened = await launchUrl(Uri.parse(streamUrl), mode: LaunchMode.externalApplication);
+        if (!opened && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تعذر فتح ملف PDF')),
+          );
+        }
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
+  Future<void> _uploadCourseMedia(Map<String, dynamic> course, String kind) async {
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: kind == 'video' ? ['mp4', 'webm'] : ['pdf'],
+      withReadStream: true,
+      withData: false,
+    );
+    if (picked == null || picked.files.isEmpty) return;
+    final file = picked.files.single;
+    final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
+    final contentType = extension == 'mp4'
+        ? 'video/mp4'
+        : extension == 'webm'
+            ? 'video/webm'
+            : extension == 'pdf'
+                ? 'application/pdf'
+                : null;
+    if (contentType == null || (kind == 'pdf' && extension != 'pdf')
+        || (kind == 'video' && !['mp4', 'webm'].contains(extension))) {
+      setState(() => _courseEditorMessage = 'نوع الملف غير مدعوم.');
+      return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) {
+      setState(() => _courseEditorMessage = 'انتهت جلسة الدخول.');
+      return;
+    }
+    final stream = file.readStream ??
+        (file.bytes == null ? null : Stream<List<int>>.value(file.bytes!));
+    if (stream == null) {
+      setState(() => _courseEditorMessage = 'تعذر قراءة الملف من الجهاز.');
+      return;
+    }
+    setState(() => _courseEditorMessage = 'جارٍ رفع ملف الدورة...');
+    try {
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/media'),
+      );
+      request.headers['Authorization'] = 'Bearer $token';
+      request.fields['kind'] = kind;
+      request.fields['expectedVersion'] = course['contentVersion'].toString();
+      request.files.add(http.MultipartFile(
+        'file', stream, file.size,
+        filename: file.name,
+        contentType: MediaType.parse(contentType),
+      ));
+      final sent = await request.send().timeout(const Duration(minutes: 20));
+      final response = await http.Response.fromStream(sent);
+      final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
+      if (response.statusCode != 201) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'فشل رفع الملف');
+      }
+      final refreshed = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (refreshed.statusCode != 200) throw Exception('تم رفع الملف لكن تعذر تحديث الدورة.');
+      if (mounted) setState(() {
+        _course = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
+        _courseEditorMessage = kind == 'video'
+            ? 'تم رفع فيديو الدورة وربطه بها'
+            : 'تم رفع ملف PDF وربطه بالدورة';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.rtl,
@@ -777,6 +883,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   .whereType<Map>()
                   .map((item) => Map<String, dynamic>.from(item))
                   .toList();
+              final courseMedia = course['media'] is Map
+                  ? Map<String, dynamic>.from(course['media'] as Map)
+                  : <String, dynamic>{};
+              final courseVideos = (courseMedia['videos'] as List? ?? const []).whereType<Map>().toList();
+              final coursePdfs = (courseMedia['pdfs'] as List? ?? const []).whereType<Map>().toList();
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
@@ -827,6 +938,41 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       icon: const Icon(Icons.person_add_alt_1),
                       label: const Text('إسناد المدرب لهذه الدورة'),
                     ),
+                    if (_courseEditorMessage != null) Text(_courseEditorMessage!),
+                  ],
+                                    if (_canViewPrivate) ...[
+                    const SizedBox(height: 16),
+                    Text('ملفات الدورة', style: Theme.of(context).textTheme.titleLarge),
+                    if (_canEditCourse || _canViewPrivate) ...[
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => _uploadCourseMedia(course, 'video'),
+                            icon: const Icon(Icons.video_library_outlined),
+                            label: const Text('رفع فيديو للدورة'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => _uploadCourseMedia(course, 'pdf'),
+                            icon: const Icon(Icons.picture_as_pdf_outlined),
+                            label: const Text('رفع PDF للدورة'),
+                          ),
+                        ],
+                      ),
+                    ],
+                    for (final video in courseVideos)
+                      ListTile(
+                        leading: const Icon(Icons.play_circle_outline),
+                        title: const Text('فيديو الدورة'),
+                        onTap: () => _openCourseMedia(video['assetId'].toString(), 'video'),
+                      ),
+                    for (final pdf in coursePdfs)
+                      ListTile(
+                        leading: const Icon(Icons.picture_as_pdf_outlined),
+                        title: const Text('ملف PDF للدورة'),
+                        onTap: () => _openCourseMedia(pdf['assetId'].toString(), 'pdf'),
+                      ),
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
                   const SizedBox(height: 16),
