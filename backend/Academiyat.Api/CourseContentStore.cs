@@ -100,8 +100,10 @@ public sealed class CourseContentStore(
         {
             if (session.ValueKind != JsonValueKind.Object
                 || !session.TryGetProperty("status", out var status)
+                || status.ValueKind != JsonValueKind.String
                 || status.GetString() != "scheduled"
                 || !session.TryGetProperty("provider", out var provider)
+                || provider.ValueKind != JsonValueKind.String
                 || provider.GetString() != "google_meet"
                 || !session.TryGetProperty("meetingUrl", out var meetingUrl)
                 || meetingUrl.ValueKind != JsonValueKind.String
