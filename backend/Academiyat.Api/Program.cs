@@ -153,6 +153,25 @@ app.MapPost("/api/v1/auth/login", async (
     });
 }).RequireRateLimiting("auth");
 
+
+app.MapPost("/api/v1/auth/change-password", async (
+    ChangePasswordRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await store.ChangePasswordAsync(userId.Value, request.CurrentPassword, request.NewPassword, ct);
+    if (error is not null)
+        return error switch
+        {
+            "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
+            "current_password_incorrect" => Results.BadRequest(new { code = error }),
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            _ => Results.NotFound(new { code = error })
+        };
+    await store.RecordAuditEventAsync(userId, null, "account.password_changed", "user", userId.Value.ToString(), null, ct);
+    return Results.NoContent();
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
 {
     var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -402,3 +421,5 @@ public sealed record AcademyMembershipRequest(string Email, string Role, string?
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
 
 public sealed record CreateAcademyUserRequest(string Email, string Password, string AcademyId, string Role, string? Status);
+
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
