@@ -31,7 +31,7 @@ python tools/content/import_legacy_curriculum.py
 python tools/content/validate_curriculum.py --expected-programming-courses 68 --expected-programming-levels 340
 ```
 
-The `content` directory is mounted into the API container so the authoring API can update course and level JSON files. Back it up alongside PostgreSQL.
+The `content` directory is mounted into the API container so the authoring API can update course and level JSON files. The `private-media` directory stores uploaded MP4/WebM/PDF files outside the web root. Back up both directories alongside PostgreSQL.
 
 ## Run Flutter Web locally
 
