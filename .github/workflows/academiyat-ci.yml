@@ -64,6 +64,14 @@ jobs:
         run: dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release
       - name: Run API security and grading tests
         run: dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release
+      - name: Publish API
+        run: dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --output artifacts/api
+      - name: Upload API artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-api-linux
+          path: artifacts/api/
+          if-no-files-found: error
 
   analyze-flutter:
     runs-on: ubuntu-latest
@@ -82,3 +90,9 @@ jobs:
       - name: Build Flutter Web release
         working-directory: frontend/academiyat_app
         run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+      - name: Upload Flutter Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-web
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
