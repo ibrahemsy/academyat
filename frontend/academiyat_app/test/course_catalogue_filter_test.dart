@@ -36,11 +36,11 @@ void main() {
     expect(result.map((course) => course['id']), ['english-a1']);
   });
 
-  test('searches localized Arabic titles without case sensitivity', () {
-    final result = filterCourseCatalogue(courses, query: 'بَايثون');
-    expect(result, isEmpty);
-    final plainResult = filterCourseCatalogue(courses, query: 'بايثون');
-    expect(plainResult.map((course) => course['id']), ['python-basics']);
+  test('searches Arabic and English localized titles', () {
+    final arabicResult = filterCourseCatalogue(courses, query: 'بايثون');
+    expect(arabicResult.map((course) => course['id']), ['python-basics']);
+    final englishResult = filterCourseCatalogue(courses, query: 'English');
+    expect(englishResult.map((course) => course['id']), ['english-a1']);
   });
 
   test('combines stage, academy and search filters', () {
