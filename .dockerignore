@@ -1,0 +1,11 @@
+.git
+.github
+**/bin
+**/obj
+**/.dart_tool
+**/build
+**/.idea
+**/.vscode
+.env
+.env.*
+!.env.example
