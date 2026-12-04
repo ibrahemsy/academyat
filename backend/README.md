@@ -31,7 +31,8 @@ ASP.NET Core / C# API على .NET 10. PostgreSQL هو مخزن بيانات ال
 ### تعلم الطالب
 - `POST /api/v1/learning/enrollments` — الالتحاق بدورة منشورة مع عضوية طالب فعالة.
 - `PUT /api/v1/learning/enrollments/{enrollmentId}/progress` — حفظ تقدم الدرس للمستخدم والدورة نفسيهما.
-- `POST /api/v1/learning/enrollments/{enrollmentId}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}/attempts` — تصحيح الاختبار على الخادم وحفظ المحاولة وإصدار الاختبار.
+- `POST /api/v1/learning/enrollments/{enrollmentId}/academies/{academyId}/courses/{courseId}/assessments/{assessmentId}/attempts` — تصحيح اختبار الدورة على الخادم.
+- `POST /api/v1/learning/enrollments/{enrollmentId}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}/attempts` — تصحيح اختبار المستوى على الخادم وحفظ المحاولة وإصدار الاختبار.
 
 التصحيح يدعم الاختيار الواحد والمتعدد والإجابة القصيرة. مفاتيح الإجابات والتفسيرات وملاحظات المراجعة ومراجع اجتماعات Meet الخاصة لا تُرسل في استجابات المحتوى العامة.
 
