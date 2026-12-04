@@ -50,11 +50,14 @@ public sealed class ContentAuthoringStore(
     }
 
     public async Task<ContentWriteResult> CreateAcademyAsync(
-        string academyId, JsonObject title, string stage, CancellationToken cancellationToken)
+        string academyId, JsonObject title, string stage, string registrationMode,
+        CancellationToken cancellationToken)
     {
         if (!Safe(academyId)) return Fail("invalid_identifier");
         if (stage is not ("basic" or "secondary" or "university" or "professional"))
             return Fail("invalid_academic_stage");
+        if (registrationMode is not ("open" or "approval" or "invite_only"))
+            return Fail("invalid_registration_mode");
         var path = Path.Combine(ContentRoot, "catalog", "courses-index.json");
         var gate = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(cancellationToken);
@@ -69,7 +72,8 @@ public sealed class ContentAuthoringStore(
             {
                 ["id"] = academyId,
                 ["title"] = title.DeepClone(),
-                ["stage"] = stage
+                ["stage"] = stage,
+                ["registrationMode"] = registrationMode
             });
             catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
             await WriteAtomicallyAsync(path, catalog, cancellationToken);
