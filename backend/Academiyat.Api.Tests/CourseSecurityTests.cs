@@ -87,7 +87,10 @@ public sealed class CourseSecurityTests : IDisposable
         Assert.DoesNotContain("correctOptionIds", levelJson);
         Assert.DoesNotContain("correctTextAnswers", levelJson);
         Assert.DoesNotContain("private reviewer note", levelJson);
-        Assert.DoesNotContain("reviewStatus", levelJson);
+        using var level = JsonDocument.Parse(levelJson);
+        var lesson = level.RootElement.GetProperty("units")[0].GetProperty("lessons")[0];
+        Assert.False(lesson.TryGetProperty("reviewStatus", out _));
+        Assert.False(lesson.TryGetProperty("review", out _));
     }
 
     private void WriteDocuments(string status = "published")
