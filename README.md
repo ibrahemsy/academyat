@@ -45,7 +45,7 @@ docker compose up --build -d
 ```sh
 cd frontend/academiyat_app
 flutter pub get
-flutter run -d chrome --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
 ```
 
 التفاصيل في [دليل التشغيل المحلي](docs/deployment/local-compose.md).
