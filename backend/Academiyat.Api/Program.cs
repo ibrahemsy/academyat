@@ -180,7 +180,13 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
     var user = await store.FindByIdAsync(id, ct);
     return user is null
         ? Results.Unauthorized()
-        : Results.Ok(new { id = user.Id, email = user.Email, role = user.Role, emailConfirmed = user.EmailConfirmed });
+        : Results.Ok(new {
+            id = user.Id,
+            email = user.Email,
+            role = user.Role,
+            emailConfirmed = user.EmailConfirmed,
+            memberships = await store.GetUserMembershipsAsync(id, ct)
+        });
 }).RequireAuthorization();
 
 
