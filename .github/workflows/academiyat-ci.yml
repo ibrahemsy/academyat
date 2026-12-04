@@ -40,6 +40,12 @@ jobs:
       - name: Ensure generated curriculum files are committed
         run: |
           git diff --exit-code -- content/academies/programming/courses content/catalog/courses-index.json
+          untracked="$(git ls-files --others --exclude-standard -- content/academies/programming/courses content/catalog/courses-index.json)"
+          if [ -n "$untracked" ]; then
+            echo "Generated curriculum files are missing from version control:"
+            echo "$untracked"
+            exit 1
+          fi
 
 
   build-api:
