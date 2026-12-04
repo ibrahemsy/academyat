@@ -389,5 +389,43 @@
     "typing_skills.json",
     "vue.json"
   ],
-  "note": "Counts describe file structure only, not instructional completeness or scientific accuracy. Review all imported lessons and answer keys before publishing."
+  "note": "Counts describe file structure only, not instructional completeness or scientific accuracy. Review all imported lessons and answer keys before publishing.",
+  "additionalImportedCourses": [
+    {
+      "id": "english_a1",
+      "titleAr": "اللغة الإنجليزية A1",
+      "normalizedPath": "content/catalog/imported/spa-academy/english_a1.json",
+      "units": 5,
+      "lessons": 16,
+      "sourceRepository": "meteo2026net-oss/spa-academy"
+    },
+    {
+      "id": "grammar_basics",
+      "titleAr": "قواعد اللغة الإنجليزية الأساسية",
+      "normalizedPath": "content/catalog/imported/spa-academy/grammar_basics.json",
+      "units": 3,
+      "lessons": 10,
+      "sourceRepository": "meteo2026net-oss/spa-academy"
+    },
+    {
+      "id": "conversation",
+      "titleAr": "المحادثة الإنجليزية",
+      "normalizedPath": "content/catalog/imported/spa-academy/conversation.json",
+      "units": 3,
+      "lessons": 9,
+      "sourceRepository": "meteo2026net-oss/spa-academy"
+    }
+  ],
+  "vocabularyAssets": [
+    {
+      "id": "en-a1-starter-vocabulary",
+      "path": "content/vocabulary/en-a1-starter.json",
+      "concepts": 24,
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "imagePolicy": "shared concept-level image across language translations"
+    }
+  ]
 }
