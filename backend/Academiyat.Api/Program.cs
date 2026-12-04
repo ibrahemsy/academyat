@@ -209,6 +209,46 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 });
 
 
+
+app.MapPost("/api/v1/admin/academies", async (
+    CreateAcademyRequest request, IdentityStore store, CancellationToken ct) =>
+{
+    var error = await store.CreateAcademyAsync(request.Id, request.Title, ct);
+    if (error is not null)
+        return error switch
+        {
+            "academy_already_exists" => Results.Conflict(new { code = error }),
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Created($"/api/v1/admin/academies/{request.Id}", new
+    {
+        id = request.Id,
+        title = request.Title,
+        status = "active"
+    });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
+    string academyId, AcademyMembershipRequest request, IdentityStore store, CancellationToken ct) =>
+{
+    var error = await store.AddMembershipAsync(
+        academyId, request.Email, request.Role, request.Status ?? "active", ct);
+    if (error is not null)
+        return error switch
+        {
+            "academy_or_user_not_found" => Results.NotFound(new { code = error }),
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { academyId, email = request.Email, role = request.Role, status = request.Status ?? "active" });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
+    string academyId, IdentityStore store, CancellationToken ct) =>
+    Results.Ok(await store.ListMembershipsAsync(academyId, ct)))
+    .RequireAuthorization("SuperAdmin");
+
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
     ContentAuthoringStore store, CancellationToken ct) =>
@@ -273,3 +313,6 @@ public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVers
 
 public sealed record RegisterRequest(string Email, string Password);
 public sealed record LoginRequest(string Email, string Password);
+
+public sealed record CreateAcademyRequest(string Id, JsonObject Title);
+public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
