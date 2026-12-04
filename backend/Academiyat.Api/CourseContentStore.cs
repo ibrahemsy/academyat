@@ -2,14 +2,31 @@ using System.Text.Json;
 
 namespace Academiyat.Api;
 
-public sealed class CourseContentStore(IWebHostEnvironment environment)
+public sealed class CourseContentStore(
+    IWebHostEnvironment environment,
+    IConfiguration configuration)
 {
     private static readonly System.Text.RegularExpressions.Regex SafeId = new(
         "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$",
         System.Text.RegularExpressions.RegexOptions.Compiled);
 
-    private string ContentRoot => Path.GetFullPath(
-        Path.Combine(environment.ContentRootPath, "..", "..", "content"));
+    private string ContentRoot
+    {
+        get
+        {
+            var configuredRoot = configuration["Content:Root"];
+            if (!string.IsNullOrWhiteSpace(configuredRoot))
+                return Path.GetFullPath(configuredRoot);
+
+            var candidates = new[]
+            {
+                Path.Combine(environment.ContentRootPath, "content"),
+                Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "..", "content")),
+                Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "content"))
+            };
+            return candidates.FirstOrDefault(Directory.Exists) ?? candidates[0];
+        }
+    }
 
     public async Task<string?> ReadCourseAsync(
         string academyId, string courseId, CancellationToken cancellationToken)
