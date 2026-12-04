@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -120,6 +121,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         appBar: AppBar(
           title: const Text('أكاديميات'),
           actions: [
+            IconButton(
+              tooltip: 'تسجيل الدخول والحساب',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const AuthPage(),
+              )),
+              icon: const Icon(Icons.account_circle_outlined),
+            ),
             IconButton(
               tooltip: 'تحديث المحتوى',
               onPressed: _reloadCatalogue,
@@ -538,6 +546,170 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                 ],
               );
             },
+          ),
+        ),
+      );
+}
+
+const _tokenStorage = FlutterSecureStorage();
+
+class AuthPage extends StatefulWidget {
+  const AuthPage({super.key});
+
+  @override
+  State<AuthPage> createState() => _AuthPageState();
+}
+
+class _AuthPageState extends State<AuthPage> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _error;
+  Map<String, dynamic>? _profile;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadProfile() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) return;
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 12));
+      if (response.statusCode == 200 && mounted) {
+        setState(() => _profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map));
+      } else if (response.statusCode == 401) {
+        await _tokenStorage.delete(key: 'access_token');
+      }
+    } catch (_) {
+      // Keep the screen usable when the API is temporarily offline.
+    }
+  }
+
+  Future<void> _login() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': _email.text.trim(), 'password': _password.text}),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final code = decoded is Map ? decoded['title'] ?? decoded['code'] : null;
+        throw Exception(code?.toString() ?? 'تعذر تسجيل الدخول (HTTP ${response.statusCode})');
+      }
+      final data = Map<String, dynamic>.from(decoded as Map);
+      await _tokenStorage.write(key: 'access_token', value: data['accessToken'] as String);
+      if (!mounted) return;
+      setState(() => _profile = Map<String, dynamic>.from(data['user'] as Map));
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _logout() async {
+    await _tokenStorage.delete(key: 'access_token');
+    if (mounted) setState(() => _profile = null);
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('الحساب الشخصي')),
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: _profile != null
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const CircleAvatar(radius: 34, child: Icon(Icons.person, size: 34)),
+                          const SizedBox(height: 16),
+                          Text(_profile!['email']?.toString() ?? '',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleLarge),
+                          const SizedBox(height: 8),
+                          Text('الدور: ${_profile!['role'] ?? 'student'}', textAlign: TextAlign.center),
+                          const SizedBox(height: 24),
+                          FilledButton.icon(
+                            onPressed: _logout,
+                            icon: const Icon(Icons.logout),
+                            label: const Text('تسجيل الخروج'),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text('تسجيل الدخول', style: Theme.of(context).textTheme.headlineSmall),
+                          const SizedBox(height: 8),
+                          const Text('استخدم بريدك الإلكتروني وكلمة المرور للوصول إلى حسابك.'),
+                          const SizedBox(height: 24),
+                          TextField(
+                            controller: _email,
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.username, AutofillHints.email],
+                            decoration: const InputDecoration(
+                              labelText: 'البريد الإلكتروني',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.email_outlined),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _password,
+                            obscureText: true,
+                            autofillHints: const [AutofillHints.password],
+                            onSubmitted: (_) => _login(),
+                            decoration: const InputDecoration(
+                              labelText: 'كلمة المرور',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.lock_outline),
+                            ),
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                          ],
+                          const SizedBox(height: 20),
+                          FilledButton(
+                            onPressed: _busy ? null : _login,
+                            child: _busy
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const Text('دخول'),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
           ),
         ),
       );
