@@ -11,8 +11,6 @@ permissions:
 
 jobs:
   validate-json:
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,20 +37,10 @@ jobs:
               raise SystemExit(f"Expected 340 split level documents, found {len(levels)}")
           print(f"Validated {len(files)} JSON files, {len(courses)} courses and {len(levels)} levels")
           PY
-      - name: Commit generated split curriculum documents
-        if: github.event_name == 'push'
+      - name: Ensure generated curriculum files are committed
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content/academies/programming/courses content/catalog/courses-index.json
-          if git diff --cached --quiet; then
-            echo "No generated curriculum changes to commit."
-            exit 0
-          fi
-          git commit -m "Generate missing split programming course and level documents"
-          git fetch origin "${GITHUB_REF_NAME}"
-          git rebase "origin/${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git diff --exit-code -- content/academies/programming/courses content/catalog/courses-index.json
+
 
   build-api:
     runs-on: ubuntu-latest
