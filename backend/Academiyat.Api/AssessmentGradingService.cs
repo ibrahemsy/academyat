@@ -46,16 +46,28 @@ public sealed class AssessmentGradingService(
             "levels", $"{levelId}.json");
         if (!File.Exists(path)) return (null, "level_not_found");
 
-        await using var stream = File.OpenRead(path);
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        JsonDocument document;
+        try
+        {
+            await using var stream = File.OpenRead(path);
+            document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return (null, "invalid_content_document");
+        }
+        using (document)
+        {
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object
             || !root.TryGetProperty("status", out var levelStatus)
+            || levelStatus.ValueKind != JsonValueKind.String
             || levelStatus.GetString() != "published"
             || !IsApproved(root))
             return (null, "level_not_published");
 
         return GradeAssessment(root, assessmentId, answers);
+        }
     }
 
     public async Task<(AssessmentGrade? Grade, string? Error)> GradeCourseAssessmentAsync(
@@ -68,18 +80,31 @@ public sealed class AssessmentGradingService(
         var path = Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "course.json");
         if (!File.Exists(path)) return (null, "course_not_found");
 
-        await using var stream = File.OpenRead(path);
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        JsonDocument document;
+        try
+        {
+            await using var stream = File.OpenRead(path);
+            document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return (null, "invalid_content_document");
+        }
+        using (document)
+        {
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object
             || !root.TryGetProperty("status", out var courseStatus)
+            || courseStatus.ValueKind != JsonValueKind.String
             || courseStatus.GetString() != "published"
             || !root.TryGetProperty("visibility", out var visibility)
+            || visibility.ValueKind != JsonValueKind.String
             || visibility.GetString() != "public"
             || !IsApproved(root))
             return (null, "course_not_published");
 
         return GradeAssessment(root, assessmentId, answers);
+        }
     }
 
     private static (AssessmentGrade? Grade, string? Error) GradeAssessment(
