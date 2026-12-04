@@ -2085,10 +2085,12 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     super.initState();
     _controller = VideoPlayerController.networkUrl(Uri.parse(widget.streamUrl));
     _controller.addListener(_handlePlaybackChange);
-    _initialized = _controller.initialize();
-    _initialized.then((_) {
-      if (_canTrackProgress) unawaited(_restorePlaybackPosition());
-    });
+    _initialized = _initializePlayer();
+  }
+
+  Future<void> _initializePlayer() async {
+    await _controller.initialize();
+    if (_canTrackProgress) unawaited(_restorePlaybackPosition());
   }
 
   Future<void> _restorePlaybackPosition() async {
