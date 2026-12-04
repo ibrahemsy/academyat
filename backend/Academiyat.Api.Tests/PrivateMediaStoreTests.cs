@@ -50,9 +50,12 @@ public sealed class PrivateMediaStoreTests : IDisposable
         Assert.Equal(bytes.Length, saved.SizeBytes);
         Assert.Equal(64, saved.Sha256.Length);
         Assert.True(await store.HasValidSignatureAsync(saved.StorageKey, ".pdf", CancellationToken.None));
-        Assert.StartsWith(Path.GetFullPath(_mediaRoot), Path.GetFullPath(Path.Combine(_mediaRoot, saved.StorageKey.Replace('/', Path.DirectorySeparatorChar))));
-        Assert.False(Path.GetFullPath(Path.Combine(_environment.WebRootPath, saved.StorageKey.Replace('/', Path.DirectorySeparatorChar)))
-            .StartsWith(Path.GetFullPath(_environment.WebRootPath) + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+        var storedPath = Path.GetFullPath(Path.Combine(
+            _mediaRoot, saved.StorageKey.Replace('/', Path.DirectorySeparatorChar)));
+        Assert.StartsWith(Path.GetFullPath(_mediaRoot), storedPath);
+        Assert.False(storedPath.StartsWith(
+            Path.GetFullPath(_environment.WebRootPath) + Path.DirectorySeparatorChar,
+            StringComparison.Ordinal));
         await store.DeleteAsync(saved.StorageKey);
         Assert.Null(store.OpenRead(saved.StorageKey));
     }
