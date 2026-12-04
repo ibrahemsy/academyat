@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ai_pro",
+  "courseId": "ai",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "نماذج كبيرة",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ai_pro-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ai_p1",
+          "title": {
+            "en": "النماذج اللغوية الكبيرة",
+            "ar": "النماذج اللغوية الكبيرة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "النماذج اللغوية الكبيرة",
+                  "ar": "النماذج اللغوية الكبيرة تتعلم أنماطاً إحصائية من كميات ضخمة من النصوص وتنتج استجابات عبر توقع الرموز التالية. يمكن توجيهها بالتعليمات واستخدامها للتلخيص والشرح والبرمجة، لكنها قد تنتج معلومات غير صحيحة أو مراجع غير موجودة.\n\nتحقق من الحقائق المهمة من مصادر موثوقة، ولا ترسل بيانات سرية إلى خدمة خارجية دون تصريح وسياسة مناسبة. صمم التقييم حول صحة المخرجات والسلامة والخصوصية والتكلفة وزمن الاستجابة، وليس الطلاقة اللغوية وحدها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# verify important claims against trusted sources"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qai_p1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_pro_evaluation",
+          "title": {
+            "en": "تقييم تطبيقات LLM",
+            "ar": "تقييم تطبيقات LLM"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تقييم تطبيقات LLM",
+                  "ar": "يتطلب تقييم تطبيقات LLM مجموعة حالات تمثل استخداماً حقيقياً، ومعايير للصحة والالتزام بالتعليمات والسلامة والخصوصية. استخدم مراجعة بشرية للعينات الحساسة، وقارن الإصدارات على مجموعة ثابتة من الأسئلة مع تسجيل النموذج والإعدادات.\n\nلا تعتمد على حكم النموذج على نفسه وحده. قس نسبة الإجابات المدعومة بالمصادر ومعدل الرفض الخاطئ والتسرب والتكلفة وزمن الاستجابة، وحدد عتبات إطلاق واضحة قبل النشر."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# build a fixed evaluation set and regression checks"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_pro_evaluation"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_pro_deployment",
+          "title": {
+            "en": "نشر نماذج الذكاء الاصطناعي",
+            "ar": "نشر نماذج الذكاء الاصطناعي"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "نشر نماذج الذكاء الاصطناعي",
+                  "ar": "يشمل النشر اختيار بيئة تشغيل مناسبة وإدارة الاعتماديات والموارد والتوسع والمراقبة. افصل خدمة النموذج عن واجهة المستخدم، وحدد حدوداً للطلبات والوقت والتكلفة، وخطط للتعامل مع انقطاع مزود الخدمة أو تجاوز الحصة.\n\nاحمِ مفاتيح API في الخادم أو مخزن أسرار، ولا تضعها في تطبيق المتصفح أو الهاتف. راقب زمن الاستجابة والأخطاء واستهلاك الرموز، واحتفظ بخيار الرجوع إلى إصدار سابق عند ظهور تراجع."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# monitor latency, failures and token usage"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_pro_deployment"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_pro_bias_privacy",
+          "title": {
+            "en": "التحيز والخصوصية",
+            "ar": "التحيز والخصوصية"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التحيز والخصوصية",
+                  "ar": "قد تعكس البيانات تحيزات تاريخية أو نقص تمثيل لفئات معينة، وقد يؤدي ذلك إلى نتائج غير عادلة. افحص الأداء على مجموعات فرعية مناسبة، وحدد البيانات الشخصية التي تدخل إلى النظام، وقلل الاحتفاظ بها وشاركها فقط وفق سياسة وصلاحيات واضحة.\n\nلا تفترض أن إزالة الاسم تجعل البيانات مجهولة بالكامل؛ قد يمكن إعادة التعرف عبر دمج الحقول. راجع الأساس القانوني والموافقة ومتطلبات الاحتفاظ قبل استخدام بيانات حقيقية في التدريب أو التقييم."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# audit subgroup performance and minimize personal data"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_pro_bias_privacy"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_pro_monitoring",
+          "title": {
+            "en": "مراقبة النماذج بعد النشر",
+            "ar": "مراقبة النماذج بعد النشر"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مراقبة النماذج بعد النشر",
+                  "ar": "قد يتغير توزيع البيانات أو سلوك المستخدمين بعد النشر، فيتراجع الأداء رغم نجاح الاختبارات الأولية. راقب drift وجودة المدخلات ومعدل الأخطاء وزمن الاستجابة، واجمع تغذية راجعة بطريقة تحترم الخصوصية. ضع آلية لإيقاف النموذج أو الرجوع إلى نسخة آمنة عند ظهور خطر.\n\nلا تعِد تدريب النموذج تلقائياً على كل بيانات الإنتاج دون مراجعة. تحقق من جودة التسميات ومصدر البيانات، وسجل الإصدارات والخصائص والإعدادات حتى يمكن تفسير النتائج وإعادة التجربة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# monitor drift and define rollback criteria"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_pro_monitoring"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_pro_governance",
+          "title": {
+            "en": "حوكمة أنظمة AI",
+            "ar": "حوكمة أنظمة AI"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حوكمة أنظمة AI",
+                  "ar": "تحدد الحوكمة من يملك النموذج والبيانات ومن يراجع المخاطر ومن يوافق على الإطلاق والتغييرات. وثق الغرض والقيود ومصادر البيانات والمقاييس وآليات الاعتراض، وحدد مسؤولاً عن مراقبة النظام بعد النشر.\n\nتتغير المتطلبات القانونية والتنظيمية بحسب البلد والقطاع والأثر. راجع الالتزامات ذات الصلة مع مختصين قبل إطلاق نظام يؤثر في التوظيف أو التعليم أو الصحة أو الخدمات المالية، ولا تعتبر هذه المادة بديلاً عن المشورة القانونية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# document owner, risk, controls and review cadence"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_pro_governance"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qai_p1",
+      "title": {
+        "en": "اختبار: النماذج اللغوية الكبيرة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "LLM؟",
+            "ar": "LLM؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "نموذج لغوي كبير",
+                "ar": "نموذج لغوي كبير"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "قاعدة بيانات",
+                "ar": "قاعدة بيانات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "نموذج لغوي كبير",
+            "ar": "نموذج لغوي كبير"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_p1"
+    },
+    {
+      "id": "quiz_ai_pro_evaluation",
+      "title": {
+        "en": "اختبار: تقييم تطبيقات LLM",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_pro_evaluation",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نحتفظ بمجموعة تقييم ثابتة؟",
+            "ar": "لماذا نحتفظ بمجموعة تقييم ثابتة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لمقارنة الإصدارات واكتشاف التراجع",
+                "ar": "لمقارنة الإصدارات واكتشاف التراجع"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لضمان عدم تغير النموذج",
+                "ar": "لضمان عدم تغير النموذج"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لزيادة عدد prompts",
+                "ar": "لزيادة عدد prompts"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لمقارنة الإصدارات واكتشاف التراجع",
+            "ar": "الإجابة الصحيحة: لمقارنة الإصدارات واكتشاف التراجع"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_pro_evaluation"
+    },
+    {
+      "id": "quiz_ai_pro_deployment",
+      "title": {
+        "en": "اختبار: نشر نماذج الذكاء الاصطناعي",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_pro_deployment",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين يجب حفظ مفتاح API الخاص بالنموذج؟",
+            "ar": "أين يجب حفظ مفتاح API الخاص بالنموذج؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "في الخادم أو مخزن أسرار آمن",
+                "ar": "في الخادم أو مخزن أسرار آمن"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "في JavaScript العام",
+                "ar": "في JavaScript العام"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "داخل نص prompt",
+                "ar": "داخل نص prompt"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "في الخادم أو مخزن أسرار آمن",
+            "ar": "الإجابة الصحيحة: في الخادم أو مخزن أسرار آمن"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_pro_deployment"
+    },
+    {
+      "id": "quiz_ai_pro_bias_privacy",
+      "title": {
+        "en": "اختبار: التحيز والخصوصية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_pro_bias_privacy",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الإجراء الأفضل لتقليل مخاطر الخصوصية؟",
+            "ar": "ما الإجراء الأفضل لتقليل مخاطر الخصوصية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقليل البيانات وتحديد صلاحيات الوصول",
+                "ar": "تقليل البيانات وتحديد صلاحيات الوصول"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "جمع كل البيانات الممكنة",
+                "ar": "جمع كل البيانات الممكنة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إرسال السجلات إلى أي نموذج",
+                "ar": "إرسال السجلات إلى أي نموذج"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقليل البيانات وتحديد صلاحيات الوصول",
+            "ar": "الإجابة الصحيحة: تقليل البيانات وتحديد صلاحيات الوصول"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_pro_bias_privacy"
+    },
+    {
+      "id": "quiz_ai_pro_monitoring",
+      "title": {
+        "en": "اختبار: مراقبة النماذج بعد النشر",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_pro_monitoring",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما المقصود بـ data drift؟",
+            "ar": "ما المقصود بـ data drift؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تغير توزيع البيانات مقارنة ببيانات التدريب",
+                "ar": "تغير توزيع البيانات مقارنة ببيانات التدريب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة سرعة المعالج",
+                "ar": "زيادة سرعة المعالج"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تغير لون لوحة التحكم",
+                "ar": "تغير لون لوحة التحكم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تغير توزيع البيانات مقارنة ببيانات التدريب",
+            "ar": "الإجابة الصحيحة: تغير توزيع البيانات مقارنة ببيانات التدريب"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_pro_monitoring"
+    },
+    {
+      "id": "quiz_ai_pro_governance",
+      "title": {
+        "en": "اختبار: حوكمة أنظمة AI",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_pro_governance",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي تحدده الحوكمة؟",
+            "ar": "ما الذي تحدده الحوكمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "المسؤوليات والضوابط والمراجعة",
+                "ar": "المسؤوليات والضوابط والمراجعة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "عدد طبقات النموذج فقط",
+                "ar": "عدد طبقات النموذج فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لون شعار المنتج",
+                "ar": "لون شعار المنتج"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المسؤوليات والضوابط والمراجعة",
+            "ar": "الإجابة الصحيحة: المسؤوليات والضوابط والمراجعة"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_pro_governance"
+    },
+    {
+      "id": "ai_final",
+      "title": {
+        "en": "FINAL",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "LLM؟",
+            "ar": "LLM؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "نموذج لغوي",
+                "ar": "نموذج لغوي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "قاعدة",
+                "ar": "قاعدة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "نموذج لغوي",
+            "ar": "نموذج لغوي"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ai_pro"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/ai.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

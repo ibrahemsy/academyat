@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ai_foundation",
+  "courseId": "ai",
+  "title": {
+    "en": "Foundation",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "ما هو الذكاء الاصطناعي؟",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ai_foundation-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ai_f1",
+          "title": {
+            "en": "مقدمة الذكاء الاصطناعي",
+            "ar": "مقدمة الذكاء الاصطناعي"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مقدمة الذكاء الاصطناعي",
+                  "ar": "الذكاء الاصطناعي مجال يدرس بناء أنظمة تنفذ مهاماً تتطلب عادةً إدراكاً أو استدلالاً أو تعلماً. يشمل المجال أنظمة قائمة على قواعد، والتعلم الآلي، والتعلم العميق، ومعالجة اللغة والرؤية الحاسوبية. لا يعني استخدام كلمة AI أن النظام يفهم العالم مثل الإنسان؛ يجب تقييم قدراته وحدوده بحسب المهمة.\n\nابدأ بتحديد المشكلة والبيانات والنتيجة المطلوبة قبل اختيار التقنية. اسأل: هل نحتاج قواعد ثابتة أم نموذجاً يتعلم من أمثلة؟ هل الخطأ مكلف؟ وهل توجد بيانات كافية ومسموح باستخدامها؟"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# مثال: تصنيف رسالة إلى مهمة أو غير مهمة"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qai_f1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_foundation_history",
+          "title": {
+            "en": "تطور الذكاء الاصطناعي",
+            "ar": "تطور الذكاء الاصطناعي"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تطور الذكاء الاصطناعي",
+                  "ar": "مر الذكاء الاصطناعي بمراحل من الأنظمة الرمزية المعتمدة على القواعد إلى التعلم الإحصائي ثم التعلم العميق والنماذج التأسيسية. كل موجة ارتبطت بتوفر خوارزميات وبيانات وقدرة حوسبة مناسبة، ولم تختفِ الأساليب القديمة عندما ظهرت تقنيات أحدث.\n\nفهم التاريخ يساعد على اختيار الأداة المناسبة بدلاً من افتراض أن أحدث نموذج هو الأفضل لكل مشكلة. بعض المهام المحددة تحلها قواعد واضحة أو نموذج صغير بكلفة أقل وقابلية تفسير أعلى."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# symbolic systems -> machine learning -> deep learning"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_foundation_history"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_foundation_data",
+          "title": {
+            "en": "البيانات ودورها",
+            "ar": "البيانات ودورها"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "البيانات ودورها",
+                  "ar": "تعتمد جودة النموذج على جودة البيانات وتمثيلها للمشكلة الحقيقية. افحص المصدر والاكتمال والتوازن والتكرار والتحيز، وحدد ما إذا كانت البيانات شخصية أو مقيدة بحقوق استخدام. قد ينتج النموذج أداءً ضعيفاً إذا كانت أمثلة التدريب لا تشبه بيئة الاستخدام.\n\nوثّق طريقة الجمع والتنظيف والتحويل، واحتفظ بنسخة قابلة لإعادة إنتاج التجربة. لا تجمع بيانات أكثر مما تحتاج، واحذف المعرفات الشخصية عندما لا تكون ضرورية للهدف."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# inspect -> clean -> split -> document"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_foundation_data"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_foundation_ethics",
+          "title": {
+            "en": "الاستخدام المسؤول",
+            "ar": "الاستخدام المسؤول"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاستخدام المسؤول",
+                  "ar": "يتطلب الاستخدام المسؤول للذكاء الاصطناعي مراعاة الخصوصية والعدالة والشفافية والسلامة والمساءلة. قد تؤثر مخرجات النموذج في أشخاص حقيقيين، لذلك يجب تحديد المخاطر ومن يراجع القرارات الحساسة وكيف يمكن الاعتراض أو تصحيح الخطأ.\n\nلا تجعل النموذج صاحب القرار النهائي في مجالات عالية التأثير دون ضوابط بشرية وقانونية مناسبة. اشرح حدود النظام، وقلل البيانات، واختبر الأداء على مجموعات متنوعة، ووفر مساراً للإبلاغ عن النتائج الضارة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# assess risk before deployment"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_foundation_ethics"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_foundation_use_cases",
+          "title": {
+            "en": "اختيار حالة استخدام",
+            "ar": "اختيار حالة استخدام"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختيار حالة استخدام",
+                  "ar": "ابدأ بحالة استخدام محددة ذات مقياس نجاح واضح، مثل تصنيف رسائل الدعم أو استخراج حقول من مستندات. قارن الحل الآلي بالحل اليدوي الحالي، وحدد تكلفة الخطأ وزمن الاستجابة والبيانات المتاحة. لا تبدأ بمشروع عام عنوانه استخدام AI دون مشكلة قابلة للقياس.\n\nحدد ما إذا كان النظام سيقدم اقتراحاً للمستخدم أم سينفذ إجراءً تلقائياً. كلما زاد أثر القرار، زادت الحاجة إلى مراجعة بشرية وسجل تدقيق وخطة للتعامل مع الفشل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# define task -> metric -> baseline -> pilot"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_foundation_use_cases"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_foundation_ai_types",
+          "title": {
+            "en": "أنواع أنظمة الذكاء الاصطناعي",
+            "ar": "أنواع أنظمة الذكاء الاصطناعي"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أنواع أنظمة الذكاء الاصطناعي",
+                  "ar": "تختلف أنظمة الذكاء الاصطناعي بحسب نطاق المهمة والاستقلالية وطريقة التعلم. الأنظمة الضيقة تصمم لمهمة محددة مثل التصنيف أو الترجمة، بينما الذكاء العام البشري المستوى ما زال هدفاً بحثياً وليس وصفاً لنظام تجاري متاح اليوم. لا تخلط بين أداء نموذج قوي في مهمة وبين امتلاكه فهماً عاماً لكل المجالات.\n\nعند تقييم منتج، اسأل عن المهام التي اختبر عليها وحدود الاستخدام ومصادر البيانات. تجنب الوعود التسويقية التي تستخدم مصطلحات عامة دون مقاييس أو نتائج قابلة للتحقق."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# distinguish task-specific capability from general intelligence"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_foundation_ai_types"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qai_f1",
+      "title": {
+        "en": "اختبار: ما هو الذكاء الاصطناعي؟",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "AI تعني؟",
+            "ar": "AI تعني؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ذكاء اصطناعي",
+                "ar": "ذكاء اصطناعي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إنترنت",
+                "ar": "إنترنت"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ذكاء اصطناعي",
+            "ar": "ذكاء اصطناعي"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_f1"
+    },
+    {
+      "id": "quiz_ai_foundation_history",
+      "title": {
+        "en": "اختبار: تطور الذكاء الاصطناعي",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_foundation_history",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل تلغي التقنيات الحديثة الحاجة إلى القواعد والأنظمة التقليدية؟",
+            "ar": "هل تلغي التقنيات الحديثة الحاجة إلى القواعد والأنظمة التقليدية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا، لكل أسلوب حالات استخدام مناسبة",
+                "ar": "لا، لكل أسلوب حالات استخدام مناسبة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم دائماً",
+                "ar": "نعم دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "فقط في التطبيقات العربية",
+                "ar": "فقط في التطبيقات العربية"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا، لكل أسلوب حالات استخدام مناسبة",
+            "ar": "الإجابة الصحيحة: لا، لكل أسلوب حالات استخدام مناسبة"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_foundation_history"
+    },
+    {
+      "id": "quiz_ai_foundation_data",
+      "title": {
+        "en": "اختبار: البيانات ودورها",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_foundation_data",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أثر بيانات تدريب غير ممثلة لبيئة الاستخدام؟",
+            "ar": "ما أثر بيانات تدريب غير ممثلة لبيئة الاستخدام؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قد ينتج أداء ضعيفاً أو متحيزاً",
+                "ar": "قد ينتج أداء ضعيفاً أو متحيزاً"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمن دقة أعلى",
+                "ar": "تضمن دقة أعلى"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تلغي الحاجة للاختبار",
+                "ar": "تلغي الحاجة للاختبار"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قد ينتج أداء ضعيفاً أو متحيزاً",
+            "ar": "الإجابة الصحيحة: قد ينتج أداء ضعيفاً أو متحيزاً"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_foundation_data"
+    },
+    {
+      "id": "quiz_ai_foundation_ethics",
+      "title": {
+        "en": "اختبار: الاستخدام المسؤول",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_foundation_ethics",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي مبدأ يقتضي توضيح حدود النظام للمستخدم؟",
+            "ar": "أي مبدأ يقتضي توضيح حدود النظام للمستخدم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "الشفافية",
+                "ar": "الشفافية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة حجم النموذج",
+                "ar": "زيادة حجم النموذج"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إخفاء مصدر البيانات",
+                "ar": "إخفاء مصدر البيانات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الشفافية",
+            "ar": "الإجابة الصحيحة: الشفافية"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_foundation_ethics"
+    },
+    {
+      "id": "quiz_ai_foundation_use_cases",
+      "title": {
+        "en": "اختبار: اختيار حالة استخدام",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_foundation_use_cases",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي ينبغي تحديده قبل اختيار نموذج؟",
+            "ar": "ما الذي ينبغي تحديده قبل اختيار نموذج؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "المشكلة ومقياس النجاح",
+                "ar": "المشكلة ومقياس النجاح"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "اسم النموذج الأشهر",
+                "ar": "اسم النموذج الأشهر"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "عدد المعاملات فقط",
+                "ar": "عدد المعاملات فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المشكلة ومقياس النجاح",
+            "ar": "الإجابة الصحيحة: المشكلة ومقياس النجاح"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_foundation_use_cases"
+    },
+    {
+      "id": "quiz_ai_foundation_ai_types",
+      "title": {
+        "en": "اختبار: أنواع أنظمة الذكاء الاصطناعي",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_foundation_ai_types",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الوصف الأدق لمعظم أنظمة AI الحالية؟",
+            "ar": "ما الوصف الأدق لمعظم أنظمة AI الحالية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أنظمة متخصصة في مهام محددة",
+                "ar": "أنظمة متخصصة في مهام محددة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ذكاء عام بشري كامل",
+                "ar": "ذكاء عام بشري كامل"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "أنظمة لا تحتاج بيانات",
+                "ar": "أنظمة لا تحتاج بيانات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أنظمة متخصصة في مهام محددة",
+            "ar": "الإجابة الصحيحة: أنظمة متخصصة في مهام محددة"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_foundation_ai_types"
+    },
+    {
+      "id": "ai_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "AI؟",
+            "ar": "AI؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ذكاء اصطناعي",
+                "ar": "ذكاء اصطناعي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "عتاد",
+                "ar": "عتاد"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ذكاء اصطناعي",
+            "ar": "ذكاء اصطناعي"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ai_foundation"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/ai.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}
