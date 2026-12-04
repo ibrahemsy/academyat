@@ -93,6 +93,7 @@ class AcademiyatHomePage extends StatefulWidget {
 
 class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   int _selectedIndex = 0;
+  String _searchQuery = '';
   late Future<Catalogue> _catalogueFuture;
 
   static const _sections = <({String title, IconData icon, String subtitle})>[
@@ -203,9 +204,20 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         4 => 'professional',
                         _ => null,
                       };
-                      final visibleCourses = selectedStage == null
-                          ? catalogue.courses
-                          : catalogue.courses.where((course) => course['stage'] == selectedStage).toList();
+                      final query = _searchQuery.trim().toLowerCase();
+                      final visibleCourses = catalogue.courses.where((course) {
+                        if (selectedStage != null && course['stage'] != selectedStage) {
+                          return false;
+                        }
+                        if (query.isEmpty) return true;
+                        final searchable = <String>[
+                          _localizedText(course['title']) ?? '',
+                          _localizedText(course['description']) ?? '',
+                          course['id']?.toString() ?? '',
+                          course['academyId']?.toString() ?? '',
+                        ].join(' ').toLowerCase();
+                        return searchable.contains(query);
+                      }).toList();
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -251,6 +263,24 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                               },
                             ),
                           const SizedBox(height: 24),
+                          TextField(
+                            textInputAction: TextInputAction.search,
+                            onChanged: (value) => setState(() => _searchQuery = value),
+                            decoration: InputDecoration(
+                              labelText: 'ابحث عن دورة أو تخصص',
+                              hintText: 'اسم الدورة أو وصفها أو رمزها',
+                              prefixIcon: const Icon(Icons.search),
+                              suffixIcon: _searchQuery.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      tooltip: 'مسح البحث',
+                                      onPressed: () => setState(() => _searchQuery = ''),
+                                      icon: const Icon(Icons.clear),
+                                    ),
+                              border: const OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
                           Text('الدورات المتاحة: ${visibleCourses.length}',
                               style: Theme.of(context).textTheme.titleMedium),
                           if (visibleCourses.isEmpty)
