@@ -111,6 +111,32 @@ public sealed class CourseSecurityTests : IDisposable
     }
 
     [Fact]
+    public async Task Instructor_live_session_is_versioned_and_stored_as_scheduled()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var session = new System.Text.Json.Nodes.JsonObject
+        {
+            ["id"] = "meet-valid-1",
+            ["provider"] = "google_meet",
+            ["title"] = new System.Text.Json.Nodes.JsonObject { ["ar"] = "جلسة مباشرة", ["en"] = "Live session" },
+            ["meetingUrl"] = "https://meet.google.com/abc-defg-hij",
+            ["startsAt"] = "2026-12-06T10:00:00Z",
+            ["endsAt"] = "2026-12-06T11:00:00Z"
+        };
+        var result = await store.AddLiveSessionAsync(
+            "programming", "sample-course", "level-1", session, 1, CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal(2, result.Document?["version"]?.GetValue<int>());
+        var path = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "levels", "level-1.json");
+        using var saved = JsonDocument.Parse(await File.ReadAllTextAsync(path));
+        var added = saved.RootElement.GetProperty("liveSessions")
+            .EnumerateArray().Single(item => item.GetProperty("id").GetString() == "meet-valid-1");
+        Assert.Equal("scheduled", added.GetProperty("status").GetString());
+        Assert.Equal("google_meet", added.GetProperty("provider").GetString());
+    }
+
+    [Fact]
     public async Task Live_session_creation_accepts_only_google_meet_https_links()
     {
         var store = new ContentAuthoringStore(_environment, _configuration);
