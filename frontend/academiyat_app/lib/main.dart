@@ -1505,6 +1505,27 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   int _courseVersion = 1;
   bool _busy = false;
   String? _message;
+  late Future<Catalogue> _adminCatalogue;
+
+  @override
+  void initState() {
+    super.initState();
+    _adminCatalogue = _loadAdminCatalogue();
+  }
+
+  Future<Catalogue> _loadAdminCatalogue() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول بحساب المدير العام.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/catalog/courses'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل فهرس الإدارة (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    return Catalogue.fromJson(Map<String, dynamic>.from(decoded as Map));
+  }
 
   @override
   void dispose() {
@@ -1666,6 +1687,46 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              _section('المحتوى الحالي وإدارته', [
+                FutureBuilder<Catalogue>(
+                  future: _adminCatalogue,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (snapshot.hasError) {
+                      return Text('تعذر تحميل المحتوى: ${snapshot.error}');
+                    }
+                    final catalogue = snapshot.data!;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('${catalogue.academies.length} أكاديمية • ${catalogue.courses.length} دورة'),
+                        const SizedBox(height: 8),
+                        for (final course in catalogue.courses)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.menu_book_outlined),
+                            title: Text(_localizedText(course['title']) ?? course['id'].toString()),
+                            subtitle: Text('${course['academyId']} • ${course['status']} • ${course['reviewStatus']}'),
+                            trailing: const Icon(Icons.chevron_left),
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => CourseDetailPage(
+                                academyId: course['academyId'].toString(),
+                                courseId: course['id'].toString(),
+                              ),
+                            )),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+                TextButton.icon(
+                  onPressed: () => setState(() => _adminCatalogue = _loadAdminCatalogue()),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('تحديث الفهرس'),
+                ),
+              ]),
               _section('1. إنشاء أكاديمية', [
                 _field(_academyId, 'معرّف الأكاديمية (مثال: languages)'),
                 _field(_academyAr, 'اسم الأكاديمية بالعربية'),
