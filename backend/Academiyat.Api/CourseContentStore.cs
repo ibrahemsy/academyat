@@ -178,7 +178,9 @@ public sealed class CourseContentStore(
                 if (unit["lessons"] is not System.Text.Json.Nodes.JsonArray lessons) continue;
                 var visible = lessons
                     .OfType<System.Text.Json.Nodes.JsonObject>()
-                    .Where(lesson => lesson["status"]?.GetValue<string>() == "published")
+                    .Where(lesson =>
+                        lesson["status"]?.GetValue<string>() == "published"
+                        && lesson["reviewStatus"]?.GetValue<string>() == "approved")
                     .Select(lesson => lesson.DeepClone())
                     .ToArray();
                 unit["lessons"] = new System.Text.Json.Nodes.JsonArray(visible);
@@ -205,7 +207,10 @@ public sealed class CourseContentStore(
             foreach (var lesson in visibleUnits.OfType<System.Text.Json.Nodes.JsonObject>()
                 .SelectMany(unit => (unit["lessons"] as System.Text.Json.Nodes.JsonArray
                     ?? new System.Text.Json.Nodes.JsonArray()).OfType<System.Text.Json.Nodes.JsonObject>()))
-                lesson.Remove("review");
+                {
+                    lesson.Remove("review");
+                    lesson.Remove("reviewStatus");
+                }
 
         return document.ToJsonString();
     }
