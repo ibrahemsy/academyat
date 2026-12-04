@@ -206,6 +206,7 @@ def convert_course(source: dict[str, Any], source_path: Path) -> tuple[dict[str,
             "title": localized(raw_level.get("title")),
             "order": (level_index + 1) * 1000,
             "status": "draft",
+            "reviewStatus": "needs_review",
             "version": 1,
         })
 
