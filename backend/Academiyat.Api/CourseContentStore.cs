@@ -35,7 +35,9 @@ public sealed class CourseContentStore(
         var json = await ReadJsonAsync(
             Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "course.json"),
             cancellationToken);
-        return HasPublicationState(json, requirePublicVisibility: true, includeDrafts) ? json : null;
+        if (!HasPublicationState(json, requirePublicVisibility: true, includeDrafts)) return null;
+        if (includeDrafts) return json;
+        return FilterPublicCourse(json!);
     }
 
     public async Task<string?> ReadLevelAsync(
@@ -61,7 +63,9 @@ public sealed class CourseContentStore(
         var json = await ReadJsonAsync(
             Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json"),
             cancellationToken);
-        return HasPublicationState(json, requirePublicVisibility: false, includeDrafts) ? json : null;
+        if (!HasPublicationState(json, requirePublicVisibility: false, includeDrafts)) return null;
+        if (includeDrafts) return json;
+        return FilterPublicLevel(json!);
     }
 
     public async Task<string?> ReadCatalogAsync(CancellationToken cancellationToken, bool includeDrafts = false)
@@ -112,6 +116,61 @@ public sealed class CourseContentStore(
             academies,
             courses = publishedCourses
         });
+    }
+
+
+    private static string FilterPublicCourse(string json)
+    {
+        var document = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        if (document["levelRefs"] is System.Text.Json.Nodes.JsonArray levels)
+        {
+            var visible = levels
+                .OfType<System.Text.Json.Nodes.JsonObject>()
+                .Where(level =>
+                    level["status"]?.GetValue<string>() == "published"
+                    && level["reviewStatus"]?.GetValue<string>() == "approved")
+                .Select(level => level.DeepClone())
+                .ToArray();
+            document["levelRefs"] = new System.Text.Json.Nodes.JsonArray(visible);
+        }
+        if (document["assessments"] is System.Text.Json.Nodes.JsonArray assessments)
+        {
+            var visible = assessments
+                .OfType<System.Text.Json.Nodes.JsonObject>()
+                .Where(assessment => assessment["status"]?.GetValue<string>() == "published")
+                .Select(assessment => assessment.DeepClone())
+                .ToArray();
+            document["assessments"] = new System.Text.Json.Nodes.JsonArray(visible);
+        }
+        return document.ToJsonString();
+    }
+
+    private static string FilterPublicLevel(string json)
+    {
+        var document = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        if (document["units"] is System.Text.Json.Nodes.JsonArray units)
+        {
+            foreach (var unit in units.OfType<System.Text.Json.Nodes.JsonObject>())
+            {
+                if (unit["lessons"] is not System.Text.Json.Nodes.JsonArray lessons) continue;
+                var visible = lessons
+                    .OfType<System.Text.Json.Nodes.JsonObject>()
+                    .Where(lesson => lesson["status"]?.GetValue<string>() == "published")
+                    .Select(lesson => lesson.DeepClone())
+                    .ToArray();
+                unit["lessons"] = new System.Text.Json.Nodes.JsonArray(visible);
+            }
+        }
+        if (document["assessments"] is System.Text.Json.Nodes.JsonArray assessments)
+        {
+            var visible = assessments
+                .OfType<System.Text.Json.Nodes.JsonObject>()
+                .Where(assessment => assessment["status"]?.GetValue<string>() == "published")
+                .Select(assessment => assessment.DeepClone())
+                .ToArray();
+            document["assessments"] = new System.Text.Json.Nodes.JsonArray(visible);
+        }
+        return document.ToJsonString();
     }
 
     private static bool HasPublicationState(string? json, bool requirePublicVisibility, bool includeDrafts)
