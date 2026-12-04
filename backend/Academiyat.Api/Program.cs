@@ -459,6 +459,19 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
 
 
 
+
+app.MapGet("/api/v1/academies/{academyId}/admin/catalog/courses", async (
+    string academyId, CourseContentStore content, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+        return Results.Forbid();
+    var json = await content.ReadAcademyCatalogAsync(academyId, ct);
+    return json is null
+        ? Results.NotFound(new { code = "academy_catalog_not_found" })
+        : Results.Content(json, "application/json; charset=utf-8");
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/admin/catalog/courses", async (
     CourseContentStore content, CancellationToken ct) =>
 {
