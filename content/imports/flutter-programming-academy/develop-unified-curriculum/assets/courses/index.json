@@ -1,0 +1,619 @@
+{
+  "version": 2,
+  "academy": "SPA Programming",
+  "academyAr": "أكاديمية SPA Programming",
+  "courses": [
+    {
+      "id": "accounting_1",
+      "name": "Accounting 1",
+      "nameAr": "محاسبة 1",
+      "description": "مبادئ المحاسبة المالية والدورة المحاسبية",
+      "icon": "📘",
+      "colorValue": 4280391411,
+      "file": "accounting_1.json"
+    },
+    {
+      "id": "accounting_2",
+      "name": "Accounting 2",
+      "nameAr": "محاسبة 2",
+      "description": "المحاسبة المالية المتوسطة والمعالجات المتقدمة وتحليل القوائم",
+      "icon": "📗",
+      "colorValue": 4281566763,
+      "file": "accounting_2.json"
+    },
+    {
+      "id": "ai",
+      "name": "Artificial Intelligence",
+      "nameAr": "الذكاء الاصطناعي",
+      "description": "مفاهيم التعلم الآلي والنماذج",
+      "icon": "🤖",
+      "colorValue": 4288423856,
+      "file": "ai.json"
+    },
+    {
+      "id": "ai_tools",
+      "name": "AI Tools",
+      "nameAr": "أدوات الذكاء الاصطناعي",
+      "description": "استخدام أدوات AI بوعي",
+      "icon": "🛠️",
+      "colorValue": 4286259106,
+      "file": "ai_tools.json"
+    },
+    {
+      "id": "alameen_software",
+      "name": "Al-Ameen Accounting Software",
+      "nameAr": "برنامج الأمين",
+      "description": "دورة عملية للتعرف على برنامج الأمين وإدارة الحسابات والمبيعات والمشتريات والمستودعات والتقارير",
+      "icon": "🧾",
+      "colorValue": 4281175315,
+      "file": "alameen_software.json"
+    },
+    {
+      "id": "angular",
+      "name": "Angular",
+      "nameAr": "أنجولر",
+      "description": "إطار ويب من Google",
+      "icon": "🅰️",
+      "colorValue": 4292673585,
+      "file": "angular.json"
+    },
+    {
+      "id": "bash",
+      "name": "Bash / Shell",
+      "nameAr": "باش وشل",
+      "description": "أتمتة سطر الأوامر",
+      "icon": "💻",
+      "colorValue": 4283345445,
+      "file": "bash.json"
+    },
+    {
+      "id": "c_lang",
+      "name": "C",
+      "nameAr": "سي",
+      "description": "أساس الأنظمة والبرمجة منخفضة المستوى",
+      "icon": "🔧",
+      "colorValue": 4289247692,
+      "file": "c_lang.json"
+    },
+    {
+      "id": "c_libs",
+      "name": "C Libraries",
+      "nameAr": "مكتبات سي",
+      "description": "المكتبة القياسية وأدوات شائعة",
+      "icon": "📦",
+      "colorValue": 4289247692,
+      "file": "c_libs.json"
+    },
+    {
+      "id": "cloud_db",
+      "name": "Cloud Databases",
+      "nameAr": "قواعد البيانات السحابية",
+      "description": "قواعد مُدارة على السحابة",
+      "icon": "☁️",
+      "colorValue": 4278356177,
+      "file": "cloud_db.json"
+    },
+    {
+      "id": "computer_basics",
+      "name": "Computer Basics",
+      "nameAr": "أساسيات الحاسوب",
+      "description": "عتاد ونظام وملفات",
+      "icon": "💻",
+      "colorValue": 4282735204,
+      "file": "computer_basics.json"
+    },
+    {
+      "id": "cost_accounting",
+      "name": "Cost Accounting",
+      "nameAr": "محاسبة التكاليف",
+      "description": "قياس التكاليف وتحليلها والرقابة عليها ودعم القرارات الإدارية",
+      "icon": "🧮",
+      "colorValue": 4282750401,
+      "file": "cost_accounting.json"
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "nameAr": "سي++",
+      "description": "لغة أنظمة وأداء عالٍ",
+      "icon": "⚙️",
+      "colorValue": 4278213020,
+      "file": "cpp.json"
+    },
+    {
+      "id": "cpp_libs",
+      "name": "C++ Libraries",
+      "nameAr": "مكتبات سي++",
+      "description": "STL و Boost و CMake وأدوات",
+      "icon": "📦",
+      "colorValue": 4278213020,
+      "file": "cpp_libs.json"
+    },
+    {
+      "id": "cybersecurity",
+      "name": "Cybersecurity",
+      "nameAr": "الأمن السيبراني",
+      "description": "حماية الأنظمة والبيانات",
+      "icon": "🔒",
+      "colorValue": 4291176488,
+      "file": "cybersecurity.json"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "nameAr": "دارت",
+      "description": "لغة فلاتر وتطبيقات متعددة المنصات",
+      "icon": "🎯",
+      "colorValue": 4278285762,
+      "file": "dart.json"
+    },
+    {
+      "id": "dart_libs",
+      "name": "Dart Libraries",
+      "nameAr": "مكتبات دارت",
+      "description": "pub.dev وحزم دارت وفلاتر",
+      "icon": "📦",
+      "colorValue": 4278285762,
+      "file": "dart_libs.json"
+    },
+    {
+      "id": "data_entry",
+      "name": "Data Entry",
+      "nameAr": "إدخال البيانات",
+      "description": "دقة وتنظيم جداول",
+      "icon": "🗂️",
+      "colorValue": 4283723386,
+      "file": "data_entry.json"
+    },
+    {
+      "id": "digital_literacy",
+      "name": "Digital Literacy",
+      "nameAr": "الثقافة الرقمية",
+      "description": "مواطنة رقمية واعية",
+      "icon": "📱",
+      "colorValue": 4278225275,
+      "file": "digital_literacy.json"
+    },
+    {
+      "id": "django",
+      "name": "Django",
+      "nameAr": "جانغو",
+      "description": "إطار بايثون للويب",
+      "icon": "🎸",
+      "colorValue": 4278791712,
+      "file": "django.json"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "nameAr": ".NET",
+      "description": "منصة مايكروسوفت للتطوير",
+      "icon": "🟣",
+      "colorValue": 4283509716,
+      "file": "dotnet.json"
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics",
+      "nameAr": "الإلكترونيات",
+      "description": "مكونات ودوائر وتطبيقات",
+      "icon": "🔌",
+      "colorValue": 4294551589,
+      "file": "electronics.json"
+    },
+    {
+      "id": "email_professional",
+      "name": "Professional Email",
+      "nameAr": "البريد الاحترافي",
+      "description": "تواصل مكتبي فعّال",
+      "icon": "✉️",
+      "colorValue": 4285143962,
+      "file": "email_professional.json"
+    },
+    {
+      "id": "flutter",
+      "name": "Flutter",
+      "nameAr": "فلاتر",
+      "description": "إطار واجهات متعدد المنصات",
+      "icon": "💙",
+      "colorValue": 4278343323,
+      "file": "flutter.json"
+    },
+    {
+      "id": "github",
+      "name": "Git & GitHub",
+      "nameAr": "Git وGitHub",
+      "description": "إدارة الإصدارات والتعاون",
+      "icon": "🐙",
+      "colorValue": 4280559918,
+      "file": "github.json"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "nameAr": "جو",
+      "description": "خوادم وتوازي مبسط",
+      "icon": "🐹",
+      "colorValue": 4278234584,
+      "file": "go.json"
+    },
+    {
+      "id": "go_libs",
+      "name": "Go Libraries",
+      "nameAr": "مكتبات جو",
+      "description": "وحدات وأدوات Go الشائعة",
+      "icon": "📦",
+      "colorValue": 4278234584,
+      "file": "go_libs.json"
+    },
+    {
+      "id": "html_css",
+      "name": "HTML & CSS",
+      "nameAr": "HTML و CSS",
+      "description": "أساس صفحات الويب",
+      "icon": "🌐",
+      "colorValue": 4293152038,
+      "file": "html_css.json"
+    },
+    {
+      "id": "icdl",
+      "name": "ICDL",
+      "nameAr": "ICDL",
+      "description": "مهارات الحاسوب الأساسية",
+      "icon": "💻",
+      "colorValue": 4279592384,
+      "file": "icdl.json"
+    },
+    {
+      "id": "internet_skills",
+      "name": "Internet Skills",
+      "nameAr": "مهارات الإنترنت",
+      "description": "تصفح آمن وبحث فعّال",
+      "icon": "🌐",
+      "colorValue": 4278356177,
+      "file": "internet_skills.json"
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "nameAr": "جافا",
+      "description": "لغة كائنية على JVM",
+      "icon": "☕",
+      "colorValue": 4293757696,
+      "file": "java.json"
+    },
+    {
+      "id": "java_libs",
+      "name": "Java Libraries",
+      "nameAr": "مكتبات جافا",
+      "description": "أدوات النظام البيئي لجافا",
+      "icon": "☕",
+      "colorValue": 4293757696,
+      "file": "java_libs.json"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "nameAr": "جافاسكريبت",
+      "description": "لغة الويب والمتصفح وNode",
+      "icon": "🟨",
+      "colorValue": 4294434590,
+      "file": "javascript.json"
+    },
+    {
+      "id": "js_libs",
+      "name": "JS Libraries",
+      "nameAr": "مكتبات جافاسكريبت",
+      "description": "مكتبات النظام البيئي",
+      "icon": "📦",
+      "colorValue": 4294434590,
+      "file": "js_libs.json"
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin",
+      "nameAr": "كوتلن",
+      "description": "أندرويد وJVM حديثة",
+      "icon": "🅺",
+      "colorValue": 4286534399,
+      "file": "kotlin.json"
+    },
+    {
+      "id": "kotlin_libs",
+      "name": "Kotlin Libraries",
+      "nameAr": "مكتبات كوتلن",
+      "description": "AndroidX و Ktor و Coroutines",
+      "icon": "📦",
+      "colorValue": 4286534399,
+      "file": "kotlin_libs.json"
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "nameAr": "لينكس",
+      "description": "نظام تشغيل مفتوح المصدر",
+      "icon": "🐧",
+      "colorValue": 4293212469,
+      "file": "linux.json"
+    },
+    {
+      "id": "networking",
+      "name": "Networking",
+      "nameAr": "شبكات الحاسوب",
+      "description": "OSI وبروتوكولات واتصال",
+      "icon": "🌐",
+      "colorValue": 4278223759,
+      "file": "networking.json"
+    },
+    {
+      "id": "nodejs",
+      "name": "Node.js",
+      "nameAr": "نود جي إس",
+      "description": "JavaScript على الخادم",
+      "icon": "🟢",
+      "colorValue": 4281571635,
+      "file": "nodejs.json"
+    },
+    {
+      "id": "office_excel",
+      "name": "Excel",
+      "nameAr": "مايكروسوفت إكسل",
+      "description": "جداول وبيانات وتحليل",
+      "icon": "📊",
+      "colorValue": 4280382278,
+      "file": "office_excel.json"
+    },
+    {
+      "id": "office_powerpoint",
+      "name": "PowerPoint",
+      "nameAr": "بوربوينت",
+      "description": "عروض تقديمية مؤثرة",
+      "icon": "📽️",
+      "colorValue": 4291051036,
+      "file": "office_powerpoint.json"
+    },
+    {
+      "id": "office_word",
+      "name": "Word",
+      "nameAr": "مايكروسوفت وورد",
+      "description": "معالجة النصوص باحتراف",
+      "icon": "📄",
+      "colorValue": 4281030554,
+      "file": "office_word.json"
+    },
+    {
+      "id": "pc_maintenance",
+      "name": "PC Maintenance",
+      "nameAr": "صيانة الحاسوب",
+      "description": "تنظيف وتحديث وأعطال شائعة",
+      "icon": "🛠️",
+      "colorValue": 4284513675,
+      "file": "pc_maintenance.json"
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "nameAr": "بي إتش بي",
+      "description": "تطوير ويب خادمي",
+      "icon": "🐘",
+      "colorValue": 4286020532,
+      "file": "php.json"
+    },
+    {
+      "id": "php_libs",
+      "name": "PHP Libraries",
+      "nameAr": "مكتبات PHP",
+      "description": "Composer و Packagist",
+      "icon": "📦",
+      "colorValue": 4286020532,
+      "file": "php_libs.json"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "nameAr": "بايثون",
+      "description": "لغة برمجة للويب والبيانات والأتمتة",
+      "icon": "🐍",
+      "colorValue": 4281824939,
+      "file": "python.json"
+    },
+    {
+      "id": "python_libs",
+      "name": "Python Libraries",
+      "nameAr": "مكتبات بايثون",
+      "description": "أدوات بايثون الشائعة",
+      "icon": "📦",
+      "colorValue": 4281824939,
+      "file": "python_libs.json"
+    },
+    {
+      "id": "r_lang",
+      "name": "R",
+      "nameAr": "آر",
+      "description": "إحصاء وتحليل بيانات",
+      "icon": "📊",
+      "colorValue": 4280774083,
+      "file": "r_lang.json"
+    },
+    {
+      "id": "r_libs",
+      "name": "R Libraries",
+      "nameAr": "مكتبات آر",
+      "description": "tidyverse و shiny",
+      "icon": "📦",
+      "colorValue": 4280774083,
+      "file": "r_libs.json"
+    },
+    {
+      "id": "react",
+      "name": "React",
+      "nameAr": "رياكت",
+      "description": "مكتبة واجهات من ميتا",
+      "icon": "⚛️",
+      "colorValue": 4284603131,
+      "file": "react.json"
+    },
+    {
+      "id": "react_native",
+      "name": "React Native",
+      "nameAr": "رياكت نيتف",
+      "description": "تطبيقات موبايل بـ React",
+      "icon": "📱",
+      "colorValue": 4284603131,
+      "file": "react_native.json"
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "nameAr": "روبي",
+      "description": "لغة أنيقة وRails للويب",
+      "icon": "💎",
+      "colorValue": 4291572781,
+      "file": "ruby.json"
+    },
+    {
+      "id": "ruby_libs",
+      "name": "Ruby Libraries",
+      "nameAr": "مكتبات روبي",
+      "description": "Gems و Bundler",
+      "icon": "📦",
+      "colorValue": 4291572781,
+      "file": "ruby_libs.json"
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "nameAr": "رست",
+      "description": "أمان الذاكرة بلا جامع نفايات",
+      "icon": "🦀",
+      "colorValue": 4292781444,
+      "file": "rust.json"
+    },
+    {
+      "id": "rust_libs",
+      "name": "Rust Libraries",
+      "nameAr": "مكتبات رست",
+      "description": "crates: Serde Tokio Clap",
+      "icon": "📦",
+      "colorValue": 4292781444,
+      "file": "rust_libs.json"
+    },
+    {
+      "id": "scala",
+      "name": "Scala",
+      "nameAr": "سكالا",
+      "description": "برمجة دوالية على JVM",
+      "icon": "🔴",
+      "colorValue": 4292620847,
+      "file": "scala.json"
+    },
+    {
+      "id": "scala_libs",
+      "name": "Scala Libraries",
+      "nameAr": "مكتبات سكالا",
+      "description": "sbt و Cats و Akka",
+      "icon": "📦",
+      "colorValue": 4292620847,
+      "file": "scala_libs.json"
+    },
+    {
+      "id": "solidity",
+      "name": "Solidity",
+      "nameAr": "سوليدتي",
+      "description": "عقود ذكية على إيثريوم",
+      "icon": "⛓️",
+      "colorValue": 4281742902,
+      "file": "solidity.json"
+    },
+    {
+      "id": "solidity_libs",
+      "name": "Solidity Ecosystem",
+      "nameAr": "مكتبات سوليدتي",
+      "description": "OpenZeppelin و Foundry",
+      "icon": "📦",
+      "colorValue": 4281742902,
+      "file": "solidity_libs.json"
+    },
+    {
+      "id": "spring",
+      "name": "Spring Boot",
+      "nameAr": "سبرينج بوت",
+      "description": "إطار جافا للخدمات",
+      "icon": "🍃",
+      "colorValue": 4285379391,
+      "file": "spring.json"
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "nameAr": "SQL",
+      "description": "قواعد بيانات علائقية",
+      "icon": "🗄️",
+      "colorValue": 4281558929,
+      "file": "sql.json"
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "nameAr": "سويفت",
+      "description": "لغة أبل لتطبيقات iOS",
+      "icon": "🐦",
+      "colorValue": 4294603587,
+      "file": "swift.json"
+    },
+    {
+      "id": "swift_libs",
+      "name": "Swift Libraries",
+      "nameAr": "مكتبات سويفت",
+      "description": "Swift Package Manager",
+      "icon": "📦",
+      "colorValue": 4294603587,
+      "file": "swift_libs.json"
+    },
+    {
+      "id": "typescript_libs",
+      "name": "TypeScript Libraries",
+      "nameAr": "مكتبات تايب سكريبت",
+      "description": "أنواع وأدوات نظام TS",
+      "icon": "📦",
+      "colorValue": 4281432262,
+      "file": "typescript_libs.json"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "nameAr": "تايب سكريبت",
+      "description": "جافاسكريبت مع أنواع ثابتة",
+      "icon": "🔷",
+      "colorValue": 4281432262,
+      "file": "typescript.json"
+    },
+    {
+      "id": "typing_skills",
+      "name": "Typing",
+      "nameAr": "مهارات الكتابة على لوحة المفاتيح",
+      "description": "سرعة ودقة",
+      "icon": "⌨️",
+      "colorValue": 4284301367,
+      "file": "typing_skills.json"
+    },
+    {
+      "id": "vue",
+      "name": "Vue.js",
+      "nameAr": "فيو",
+      "description": "إطار واجهات تدريجي",
+      "icon": "💚",
+      "colorValue": 4282562691,
+      "file": "vue.json"
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "nameAr": "ويندوز",
+      "description": "استخدام نظام ويندوز باحتراف",
+      "icon": "🪟",
+      "colorValue": 4278221012,
+      "file": "windows.json"
+    }
+  ]
+}
