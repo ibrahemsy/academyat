@@ -225,6 +225,7 @@ public sealed class CourseContentStore(
                 question.Remove("answers");
                 question.Remove("correctAnswer");
                 question.Remove("correctAnswers");
+                question.Remove("correctTextAnswers");
                 question.Remove("solution");
                 question.Remove("explanation");
             }
