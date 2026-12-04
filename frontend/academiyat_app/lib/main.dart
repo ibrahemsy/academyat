@@ -1643,7 +1643,10 @@ class AcademyWorkspacePage extends StatelessWidget {
                     trailing: const Icon(Icons.chevron_left),
                     onTap: membership['status'] != 'active' ? null : () =>
                         Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => AcademyCoursesPage(academyId: membership['academyId'].toString()),
+                          builder: (_) => AcademyCoursesPage(
+                            academyId: membership['academyId'].toString(),
+                            role: membership['role'].toString(),
+                          ),
                         )),
                   ),
                 ),
@@ -1654,8 +1657,9 @@ class AcademyWorkspacePage extends StatelessWidget {
 }
 
 class AcademyCoursesPage extends StatefulWidget {
-  const AcademyCoursesPage({required this.academyId, super.key});
+  const AcademyCoursesPage({required this.academyId, required this.role, super.key});
   final String academyId;
+  final String role;
 
   @override
   State<AcademyCoursesPage> createState() => _AcademyCoursesPageState();
@@ -1673,7 +1677,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   void initState() {
     super.initState();
     _catalogue = _loadCatalogue();
-    _members = _loadMembers();
+    _members = widget.role == 'academy_admin' ? _loadMembers() : Future.value(<Map<String, dynamic>>[]);
   }
 
   Future<List<Map<String, dynamic>>> _loadMembers() async {
@@ -1793,71 +1797,74 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                       ),
                     ),
 
-                  const Divider(height: 32),
-                  Text('أعضاء الأكاديمية وطلبات الانضمام', style: Theme.of(context).textTheme.titleLarge),
-                  FutureBuilder<List<Map<String, dynamic>>>(
-                    future: _members,
-                    builder: (context, memberSnapshot) {
-                      if (memberSnapshot.connectionState == ConnectionState.waiting) {
-                        return const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-                      if (memberSnapshot.hasError) return Text(memberSnapshot.error.toString());
-                      final members = memberSnapshot.data!;
-                      return Column(
-                        children: [
-                          for (final member in members)
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(member['status'] == 'pending' ? Icons.pending_outlined : Icons.person_outline),
-                              title: Text(member['email'].toString()),
-                              subtitle: Text('${member['role']} • ${member['status']}'),
-                              trailing: member['status'] == 'pending'
-                                  ? IconButton(
-                                      tooltip: 'الموافقة على الانضمام',
-                                      icon: const Icon(Icons.check_circle_outline),
-                                      onPressed: () => _setMemberStatus(member, 'active'),
-                                    )
-                                  : null,
+                  if (widget.role == 'academy_admin') ...[
+                    const Divider(height: 32),
+                    Text('أعضاء الأكاديمية وطلبات الانضمام', style: Theme.of(context).textTheme.titleLarge),
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: _members,
+                      builder: (context, memberSnapshot) {
+                        if (memberSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        if (memberSnapshot.hasError) return Text(memberSnapshot.error.toString());
+                        final members = memberSnapshot.data!;
+                        return Column(
+                          children: [
+                            for (final member in members)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: Icon(member['status'] == 'pending' ? Icons.pending_outlined : Icons.person_outline),
+                                title: Text(member['email'].toString()),
+                                subtitle: Text('${member['role']} • ${member['status']}'),
+                                trailing: member['status'] == 'pending'
+                                    ? IconButton(
+                                        tooltip: 'الموافقة على الانضمام',
+                                        icon: const Icon(Icons.check_circle_outline),
+                                        onPressed: () => _setMemberStatus(member, 'active'),
+                                      )
+                                    : null,
+                              ),
+                            TextButton.icon(
+                              onPressed: () => setState(() => _members = _loadMembers()),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('تحديث الأعضاء'),
                             ),
-                          TextButton.icon(
-                            onPressed: () => setState(() => _members = _loadMembers()),
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('تحديث الأعضاء'),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  const Divider(height: 32),
-                  Text('إسناد طالب أو مدرب', style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _memberEmail,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'البريد الإلكتروني للحساب الموجود', border: OutlineInputBorder()),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    value: _memberRole,
-                    decoration: const InputDecoration(labelText: 'الدور داخل الأكاديمية'),
-                    items: const [
-                      DropdownMenuItem(value: 'student', child: Text('طالب')),
-                      DropdownMenuItem(value: 'instructor', child: Text('مدرب')),
-                    ],
-                    onChanged: _savingMember ? null : (value) => setState(() => _memberRole = value ?? 'student'),
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _savingMember ? null : _addMember,
-                    child: _savingMember ? const CircularProgressIndicator() : const Text('إسناد العضوية'),
-                  ),
-                  if (_message != null) Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(_message!),
-                  ),
+                          ],
+                        );
+                      },
+                    ),
+                    const Divider(height: 32),
+                    Text('إسناد طالب أو مدرب', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _memberEmail,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(labelText: 'البريد الإلكتروني للحساب الموجود', border: OutlineInputBorder()),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: _memberRole,
+                      decoration: const InputDecoration(labelText: 'الدور داخل الأكاديمية'),
+                      items: const [
+                        DropdownMenuItem(value: 'student', child: Text('طالب')),
+                        DropdownMenuItem(value: 'instructor', child: Text('مدرب')),
+                      ],
+                      onChanged: _savingMember ? null : (value) => setState(() => _memberRole = value ?? 'student'),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _savingMember ? null : _addMember,
+                      child: _savingMember ? const CircularProgressIndicator() : const Text('إسناد العضوية'),
+                    ),
+                    if (_message != null) Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text(_message!),
+                    ),
+  
+                  ],
                 ],
               );
             },
