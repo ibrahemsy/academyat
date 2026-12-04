@@ -857,7 +857,9 @@ public sealed class IdentityStore : IAsyncDisposable
         if (state is not ("not_started" or "in_progress" or "completed"))
             return "invalid_progress_state";
         if (progressPercent is < 0 or > 100 || lastPositionSeconds < 0
-            || (state == "completed" && progressPercent < 100))
+            || (state == "completed" && progressPercent != 100)
+            || (state == "in_progress" && progressPercent >= 100)
+            || (state == "not_started" && (progressPercent != 0 || lastPositionSeconds != 0)))
             return "invalid_progress_value";
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
