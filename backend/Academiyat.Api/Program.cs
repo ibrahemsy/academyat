@@ -1,8 +1,51 @@
 using Academiyat.Api;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+var signingKey = builder.Configuration["Auth:SigningKey"];
+if (string.IsNullOrWhiteSpace(signingKey))
+{
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException("Configure Auth:SigningKey with a secret of at least 32 characters.");
+    signingKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
+    builder.Configuration["Auth:SigningKey"] = signingKey;
+}
+if (Encoding.UTF8.GetByteCount(signingKey) < 32)
+    throw new InvalidOperationException("Auth:SigningKey must contain at least 32 bytes.");
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
+builder.Services.AddSingleton<IdentityStore>();
+builder.Services.AddSingleton<AuthTokenService>();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Auth:Issuer"] ?? "academiyat",
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Auth:Audience"] ?? "academiyat-clients",
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("auth", limiter =>
+    {
+        limiter.PermitLimit = 10;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+        limiter.AutoReplenishment = true;
+    });
+});
 builder.Services.AddSingleton<CourseContentStore>();
 builder.Services.AddCors(options =>
 {
@@ -25,14 +68,90 @@ var isDevelopment = app.Environment.IsDevelopment();
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseCors("ClientApps");
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+var identityStore = app.Services.GetRequiredService<IdentityStore>();
+await identityStore.InitializeAsync(app.Configuration);
 
 app.MapHealthChecks("/health/live");
-app.MapGet("/api/v1/health/ready", () => Results.Ok(new
+app.MapGet("/api/v1/health/ready", (IdentityStore store) => Results.Ok(new
 {
-    status = "ready",
+    status = store.IsAvailable ? "ready" : "degraded",
     service = "academiyat-api",
+    database = store.IsAvailable ? "configured" : "not_configured",
     version = "v1"
 }));
+
+
+app.MapPost("/api/v1/auth/register", async (
+    RegisterRequest request,
+    IdentityStore store,
+    AuthTokenService tokens,
+    IConfiguration configuration,
+    CancellationToken ct) =>
+{
+    if (!configuration.GetValue("Auth:AllowPublicRegistration", false))
+        return Results.Problem(title: "Public registration is disabled", statusCode: StatusCodes.Status403Forbidden);
+    if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+        return Results.BadRequest(new { code = "email_and_password_required" });
+
+    var (user, error) = await store.RegisterAsync(request.Email, request.Password, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
+            "invalid_email" => Results.BadRequest(new { code = error }),
+            "email_already_registered" => Results.Conflict(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new
+    {
+        accessToken = tokens.Create(user!),
+        tokenType = "Bearer",
+        expiresIn = 1800,
+        user = new { id = user!.Id, email = user.Email, role = user.Role }
+    });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/login", async (
+    LoginRequest request,
+    IdentityStore store,
+    AuthTokenService tokens,
+    CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+        return Results.BadRequest(new { code = "email_and_password_required" });
+
+    var (user, error) = await store.ValidateCredentialsAsync(request.Email, request.Password, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "account_disabled" => Results.Problem(title: "Account is disabled", statusCode: 403),
+            "account_temporarily_locked" => Results.Problem(title: "Account temporarily locked", statusCode: 429),
+            _ => Results.Unauthorized()
+        };
+    return Results.Ok(new
+    {
+        accessToken = tokens.Create(user!),
+        tokenType = "Bearer",
+        expiresIn = 1800,
+        user = new { id = user!.Id, email = user.Email, role = user.Role }
+    });
+}).RequireRateLimiting("auth");
+
+app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+{
+    var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (!Guid.TryParse(subject, out var id)) return Results.Unauthorized();
+    var user = await store.FindByIdAsync(id, ct);
+    return user is null
+        ? Results.Unauthorized()
+        : Results.Ok(new { id = user.Id, email = user.Email, role = user.Role, emailConfirmed = user.EmailConfirmed });
+}).RequireAuthorization();
 
 // Public documents contain catalogue metadata only. Private lesson assets and all
 // authoring, learner and institution operations must be protected by authorization.
@@ -84,3 +203,6 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 });
 
 app.Run();
+
+public sealed record RegisterRequest(string Email, string Password);
+public sealed record LoginRequest(string Email, string Password);
