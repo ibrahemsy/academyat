@@ -179,6 +179,46 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     });
 }).RequireAuthorization().DisableAntiforgery();
 
+
+app.MapGet("/api/v1/media/{assetId:guid}/access", async (
+    Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
+    AuthTokenService tokens, HttpRequest request, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var asset = await identity.GetMediaAssetAsync(assetId, ct);
+    if (asset is null || asset.Status != "ready") return Results.NotFound();
+    if (!await identity.CanAccessMediaAsync(userId.Value, asset.AcademyId, asset.CourseId, ct))
+        return Results.Forbid();
+    var token = tokens.CreateMediaAccessToken(assetId, userId.Value);
+    var streamUrl = $"{request.Scheme}://{request.Host}/api/v1/media/{assetId}/stream?token={Uri.EscapeDataString(token)}";
+    return Results.Ok(new
+    {
+        streamUrl,
+        expiresAt = DateTimeOffset.UtcNow.AddMinutes(5)
+    });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
+    Guid assetId, HttpContext context, IdentityStore identity,
+    AuthTokenService tokens, PrivateMediaStore media, CancellationToken ct) =>
+{
+    var token = context.Request.Query["token"].ToString();
+    if (string.IsNullOrWhiteSpace(token)
+        || !tokens.TryValidateMediaAccessToken(token, assetId, out var userId))
+        return Results.Unauthorized();
+    var asset = await identity.GetMediaAssetAsync(assetId, ct);
+    if (asset is null || asset.Status != "ready") return Results.NotFound();
+    if (!await identity.CanAccessMediaAsync(userId, asset.AcademyId, asset.CourseId, ct))
+        return Results.Forbid();
+    var stream = media.OpenRead(asset.StorageKey);
+    if (stream is null) return Results.NotFound();
+    context.Response.Headers["Content-Disposition"] = "inline";
+    context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
+});
+
 app.MapGet("/api/v1/media/{assetId:guid}", async (
     Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
     PrivateMediaStore media, HttpContext context, CancellationToken ct) =>
