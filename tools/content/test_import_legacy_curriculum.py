@@ -13,6 +13,18 @@ class CurriculumConversionTests(unittest.TestCase):
             "id": "sample-course",
             "title": {"ar": "دورة تجريبية", "en": "Sample course"},
             "description": {"ar": "وصف", "en": "Description"},
+            "assessments": [{
+                "id": "sample-level-exam",
+                "title": {"ar": "اختبار المستوى", "en": "Level exam"},
+                "requiredLevelIds": ["sample-level"],
+                "passPercent": 75,
+                "questions": [{
+                    "id": "exam-question",
+                    "prompt": {"ar": "سؤال", "en": "Question"},
+                    "options": {"ar": ["نعم", "لا"], "en": ["Yes", "No"]},
+                    "correctIndex": 1,
+                }],
+            }],
             "levels": [{
                 "id": "sample-level",
                 "title": {"ar": "المستوى الأول", "en": "Level one"},
@@ -47,6 +59,10 @@ class CurriculumConversionTests(unittest.TestCase):
         question = levels[0]["assessments"][0]["questions"][0]
         self.assertEqual(question["correctOptionIds"], ["option-1"])
         self.assertEqual(question["options"][0]["text"]["en"], "True")
+        level_exam = levels[0]["assessments"][0]
+        self.assertEqual(level_exam["scope"], "level")
+        self.assertEqual(level_exam["levelId"], "sample-level")
+        self.assertEqual(level_exam["questions"][0]["correctOptionIds"], ["option-2"])
         self.assertEqual(course["status"], "draft")
         self.assertEqual(course["provenance"]["reviewStatus"], "needs_review")
 
