@@ -2,10 +2,25 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate_curriculum import safe_path, validate_assessments, validate_live_sessions
+from validate_curriculum import (\n    safe_path, validate_academy_ids, validate_assessments, validate_live_sessions,\n)
 
 
 class CurriculumValidatorTests(unittest.TestCase):
+
+    def test_academy_ids_must_be_safe(self):
+        with self.assertRaisesRegex(ValueError, "Invalid academy ID"):
+            validate_academy_ids([{"id": "../outside"}])
+
+    def test_academy_ids_must_be_unique(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate academy ID"):
+            validate_academy_ids([{"id": "languages"}, {"id": "languages"}])
+
+    def test_academy_ids_accept_valid_identifiers(self):
+        self.assertEqual(
+            validate_academy_ids([{"id": "languages"}, {"id": "programming_101"}]),
+            {"languages", "programming_101"},
+        )
+
     def test_safe_path_rejects_parent_traversal(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "content"
