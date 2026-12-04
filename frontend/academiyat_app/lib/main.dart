@@ -1314,8 +1314,13 @@ class _AuthPageState extends State<AuthPage> {
       }
       final data = Map<String, dynamic>.from(decoded as Map);
       await _tokenStorage.write(key: 'access_token', value: data['accessToken'] as String);
+      final profileResponse = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+        headers: {'Authorization': 'Bearer ${data['accessToken']}'},
+      ).timeout(const Duration(seconds: 12));
+      if (profileResponse.statusCode != 200) throw Exception('تعذر تحميل الملف الشخصي بعد الدخول.');
       if (!mounted) return;
-      setState(() => _profile = Map<String, dynamic>.from(data['user'] as Map));
+      setState(() => _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map));
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
