@@ -2083,7 +2083,35 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     super.initState();
     _controller = VideoPlayerController.networkUrl(Uri.parse(widget.streamUrl));
     _controller.addListener(_handlePlaybackChange);
-    _initialized = _controller.initialize();
+    _initialized = _initializePlayer();
+  }
+
+  Future<void> _initializePlayer() async {
+    await _controller.initialize();
+    if (!_canTrackProgress) return;
+    try {
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/learning/enrollments/${widget.enrollmentId}/progress',
+      ).replace(queryParameters: {
+        'academyId': widget.academyId!,
+        'courseId': widget.courseId!,
+        'levelId': widget.levelId!,
+        'lessonId': widget.lessonId!,
+      });
+      final response = await http.get(uri, headers: {
+        'Authorization': 'Bearer ${widget.accessToken}',
+      }).timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return;
+      final progress = jsonDecode(utf8.decode(response.bodyBytes));
+      if (progress is! Map || progress['state'] == 'completed') return;
+      final seconds = (progress['lastPositionSeconds'] as num?)?.toInt() ?? 0;
+      final duration = _controller.value.duration;
+      if (seconds > 0 && seconds < duration.inSeconds - 2) {
+        await _controller.seekTo(Duration(seconds: seconds));
+      }
+    } catch (_) {
+      // A progress lookup failure must never prevent the lesson video from opening.
+    }
   }
 
   void _handlePlaybackChange() {
