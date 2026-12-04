@@ -38,6 +38,29 @@ class CurriculumValidatorTests(unittest.TestCase):
             nested.touch()
             self.assertEqual(safe_path(root, "courses/course.json"), nested.resolve())
 
+    def test_safe_path_rejects_symlink_escape(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            root = base / "content"
+            outside = base / "outside.json"
+            root.mkdir()
+            outside.touch()
+            link = root / "linked.json"
+            try:
+                link.symlink_to(outside)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symbolic links are unavailable on this platform")
+            with self.assertRaisesRegex(ValueError, "escapes content root"):
+                safe_path(root, "linked.json")
+
+    def test_academy_ids_reject_non_object_entries(self):
+        with self.assertRaisesRegex(ValueError, "entries must be objects"):
+            validate_academy_ids(["languages"])
+
+    def test_academy_ids_reject_non_array_input(self):
+        with self.assertRaisesRegex(ValueError, "must be an array"):
+            validate_academy_ids({"id": "languages"})
+
     def test_assessment_rejects_duplicate_question_ids(self):
         assessment = [{
             "id": "quiz-1",
