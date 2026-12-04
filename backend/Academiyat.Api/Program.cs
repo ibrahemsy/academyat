@@ -754,7 +754,7 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
     var status = document["status"]?.GetValue<string>();
     var reviewStatus = document["reviewStatus"]?.GetValue<string>()
         ?? document["provenance"]?["reviewStatus"]?.GetValue<string>();
-    return status is "draft" or "review"
+    return (status is "draft" or "review")
         && (reviewStatus is null or "needs_review" or "in_review");
 }
 
