@@ -25,8 +25,9 @@ def read_json(path: Path) -> dict[str, Any]:
 
 
 def safe_path(root: Path, relative: str) -> Path:
-    candidate = (root / relative).resolve()
-    if root.resolve() not in candidate.parents:
+    resolved_root = root.resolve()
+    candidate = (resolved_root / relative).resolve()
+    if candidate != resolved_root and resolved_root not in candidate.parents:
         raise ValueError(f"Path escapes content root: {relative}")
     return candidate
 
@@ -34,6 +35,7 @@ def safe_path(root: Path, relative: str) -> Path:
 def validate_academy_ids(academies: Any) -> set[str]:
     if not isinstance(academies, list):
         raise ValueError("Catalogue academies must be an array")
+
     academy_ids = validate_academy_ids(academies)
     return academy_ids
 
