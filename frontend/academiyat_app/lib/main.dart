@@ -94,6 +94,7 @@ class AcademiyatHomePage extends StatefulWidget {
 class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   int _selectedIndex = 0;
   String _searchQuery = '';
+  String? _selectedAcademyId;
   late Future<Catalogue> _catalogueFuture;
 
   static const _sections = <({String title, IconData icon, String subtitle})>[
@@ -209,6 +210,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         if (selectedStage != null && course['stage'] != selectedStage) {
                           return false;
                         }
+                        if (_selectedAcademyId != null
+                            && course['academyId'] != _selectedAcademyId) {
+                          return false;
+                        }
                         if (query.isEmpty) return true;
                         final searchable = <String>[
                           _localizedText(course['title']) ?? '',
@@ -263,6 +268,29 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                               },
                             ),
                           const SizedBox(height: 24),
+                          DropdownButtonFormField<String?>(
+                            value: _selectedAcademyId,
+                            decoration: const InputDecoration(
+                              labelText: 'تصفية حسب الأكاديمية',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.school_outlined),
+                            ),
+                            items: [
+                              const DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text('جميع الأكاديميات'),
+                              ),
+                              ...catalogue.academies.map((academy) =>
+                                DropdownMenuItem<String?>(
+                                  value: academy.id,
+                                  child: Text(academy.arabicTitle),
+                                ),
+                              ),
+                            ],
+                            onChanged: (value) =>
+                                setState(() => _selectedAcademyId = value),
+                          ),
+                          const SizedBox(height: 12),
                           TextField(
                             textInputAction: TextInputAction.search,
                             onChanged: (value) => setState(() => _searchQuery = value),
