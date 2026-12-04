@@ -391,6 +391,8 @@ class CourseDetailPage extends StatefulWidget {
 
 class _CourseDetailPageState extends State<CourseDetailPage> {
   late Future<Map<String, dynamic>> _course;
+  bool _isSuperAdmin = false;
+  String? _courseEditorMessage;
   String? _enrollmentId;
   bool _enrolling = false;
   String? _enrollmentMessage;
@@ -400,6 +402,86 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     super.initState();
     _course = _loadDocument('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}');
     _loadEnrollment();
+    _checkAdminRole();
+  }
+
+  Future<void> _checkAdminRole() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200 && mounted) {
+        final profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
+        if (profile['role'] == 'super_admin') {
+          setState(() {
+            _isSuperAdmin = true;
+            _course = _loadDocument(
+              '/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}',
+            );
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _editCourse(Map<String, dynamic> course) async {
+    final controller = TextEditingController(
+      text: const JsonEncoder.withIndent('  ').convert(course),
+    );
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تحرير الدورة وإعدادات النشر'),
+          content: SizedBox(
+            width: 680,
+            child: TextField(
+              controller: controller,
+              minLines: 14,
+              maxLines: 28,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                helperText: 'يمكن تعديل الوصف والمستويات والاختبارات وإعدادات النشر وحالة المراجعة.',
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ الدورة')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) {
+      controller.dispose();
+      return;
+    }
+    try {
+      final document = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير.');
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'expectedVersion': course['contentVersion'], 'document': document}),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ الدورة');
+      }
+      if (mounted) setState(() {
+        _course = Future.value(Map<String, dynamic>.from(body as Map));
+        _courseEditorMessage = 'تم حفظ الدورة وتحديث فهرسها';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      controller.dispose();
+    }
   }
 
   Future<void> _loadEnrollment() async {
@@ -480,6 +562,15 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),
                   Text(_localizedText(course['description']) ?? ''),
+                  if (_isSuperAdmin) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => _editCourse(course),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('تحرير الدورة والمناهج والاختبارات'),
+                    ),
+                    if (_courseEditorMessage != null) Text(_courseEditorMessage!),
+                  ],
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: _enrolling || _enrollmentId != null ? null : _enroll,
