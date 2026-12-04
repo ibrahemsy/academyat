@@ -1257,6 +1257,8 @@ class AuthPage extends StatefulWidget {
 class _AuthPageState extends State<AuthPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _academyId = TextEditingController();
+  bool _registerMode = false;
   bool _busy = false;
   String? _error;
   Map<String, dynamic>? _profile;
@@ -1271,6 +1273,7 @@ class _AuthPageState extends State<AuthPage> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _academyId.dispose();
     super.dispose();
   }
 
@@ -1320,6 +1323,51 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+
+
+  Future<void> _register() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/register'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'email': _email.text.trim(),
+          'password': _password.text,
+          'academyId': _academyId.text.trim(),
+        }),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final reason = decoded is Map ? decoded['title'] ?? decoded['code'] : null;
+        throw Exception(reason?.toString() ?? 'تعذر إنشاء الحساب (HTTP ${response.statusCode})');
+      }
+      final data = Map<String, dynamic>.from(decoded as Map);
+      await _tokenStorage.write(key: 'access_token', value: data['accessToken'] as String);
+      final profileResponse = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+        headers: {'Authorization': 'Bearer ${data['accessToken']}'},
+      ).timeout(const Duration(seconds: 12));
+      if (profileResponse.statusCode != 200) throw Exception('تم إنشاء الحساب لكن تعذر تحميل الملف الشخصي.');
+      if (mounted) {
+        setState(() {
+          _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map);
+          _error = data['membershipStatus'] == 'pending'
+              ? 'تم إنشاء الحساب. طلب الانضمام ينتظر موافقة إدارة الأكاديمية.'
+              : 'تم إنشاء الحساب والانضمام إلى الأكاديمية بنجاح.';
+          _registerMode = false;
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _changePassword() async {
     final current = TextEditingController();
@@ -1471,8 +1519,23 @@ class _AuthPageState extends State<AuthPage> {
                         children: [
                           Text('تسجيل الدخول', style: Theme.of(context).textTheme.headlineSmall),
                           const SizedBox(height: 8),
-                          const Text('استخدم بريدك الإلكتروني وكلمة المرور للوصول إلى حسابك.'),
+                          Text(
+                            _registerMode
+                                ? 'أنشئ حساب طالب باستخدام بريدك الإلكتروني، ثم اختر الأكاديمية.'
+                                : 'استخدم بريدك الإلكتروني وكلمة المرور للوصول إلى حسابك.',
+                          ),
                           const SizedBox(height: 24),
+                          if (_registerMode) ...[
+                            TextField(
+                              controller: _academyId,
+                              decoration: const InputDecoration(
+                                labelText: 'معرّف الأكاديمية',
+                                border: OutlineInputBorder(),
+                                prefixIcon: Icon(Icons.school_outlined),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                           TextField(
                             controller: _email,
                             keyboardType: TextInputType.emailAddress,
@@ -1501,14 +1564,21 @@ class _AuthPageState extends State<AuthPage> {
                           ],
                           const SizedBox(height: 20),
                           FilledButton(
-                            onPressed: _busy ? null : _login,
+                            onPressed: _busy ? null : (_registerMode ? _register : _login),
                             child: _busy
                                 ? const SizedBox(
                                     width: 20,
                                     height: 20,
                                     child: CircularProgressIndicator(strokeWidth: 2),
                                   )
-                                : const Text('دخول'),
+                                : Text(_registerMode ? 'إنشاء الحساب' : 'دخول'),
+                          ),
+                          TextButton(
+                            onPressed: _busy ? null : () => setState(() {
+                              _registerMode = !_registerMode;
+                              _error = null;
+                            }),
+                            child: Text(_registerMode ? 'لدي حساب بالفعل — تسجيل الدخول' : 'إنشاء حساب طالب جديد'),
                           ),
                         ],
                       ),
