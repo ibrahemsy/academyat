@@ -297,7 +297,7 @@ public sealed class ContentAuthoringStore(
             return Fail("invalid_identifier");
 
         var path = LevelPath(academyId, courseId, levelId);
-        return await MutateLevelAsync(path, courseId, levelId, request.ExpectedVersion, root =>
+        return await MutateLevelAsync(path, academyId, courseId, levelId, request.ExpectedVersion, root =>
         {
             if (root["units"] is not JsonArray units) return "units_missing";
             var unit = units.OfType<JsonObject>().FirstOrDefault(x => x["id"]?.GetValue<string>() == request.UnitId);
@@ -341,7 +341,7 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(lessonId)) return Fail("invalid_identifier");
         var path = LevelPath(academyId, courseId, levelId);
-        return await MutateLevelAsync(path, courseId, levelId, expectedVersion, root =>
+        return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
             if (replacement["id"]?.GetValue<string>() != lessonId) return "lesson_id_mismatch";
             if (root["units"] is not JsonArray units) return "units_missing";
@@ -432,7 +432,7 @@ public sealed class ContentAuthoringStore(
     }
 
     private async Task<ContentWriteResult> MutateLevelAsync(
-        string path, string courseId, string levelId, int expectedVersion,
+        string path, string academyId, string courseId, string levelId, int expectedVersion,
         Func<JsonObject, string?> mutation, CancellationToken cancellationToken)
     {
         if (!Safe(courseId) || !Safe(levelId)) return Fail("invalid_identifier");
@@ -453,6 +453,30 @@ public sealed class ContentAuthoringStore(
             root["version"] = version + 1;
             root["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
             await WriteAtomicallyAsync(path, root, cancellationToken);
+
+            var coursePath = CoursePath(academyId, courseId);
+            var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+            await courseGate.WaitAsync(cancellationToken);
+            try
+            {
+                var course = await ReadObjectAsync(coursePath, cancellationToken);
+                if (course?["levelRefs"] is JsonArray references) {
+                    var reference = references.OfType<JsonObject>()
+                        .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
+                    if (reference is not null) {
+                        reference["version"] = version + 1;
+                        reference["status"] = root["status"]?.DeepClone();
+                        reference["title"] = root["title"]?.DeepClone();
+                        course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                        course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                        await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+                    }
+                }
+            }
+            finally
+            {
+                courseGate.Release();
+            }
             return new ContentWriteResult(true, null, root);
         }
         catch (JsonException)
