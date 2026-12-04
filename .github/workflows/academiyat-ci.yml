@@ -63,3 +63,6 @@ jobs:
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
         run: flutter analyze
+      - name: Build Flutter Web release
+        working-directory: frontend/academiyat_app
+        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
