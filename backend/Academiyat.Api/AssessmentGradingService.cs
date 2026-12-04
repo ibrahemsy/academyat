@@ -192,4 +192,14 @@ public sealed class AssessmentGradingService(
         return (new AssessmentGrade(assessmentVersion, score, maximum, passed, threshold, safeAnswers), null);
     }
     
-    private static string NormalizeAnswer
+    private static string NormalizeAnswer(string value) =>
+        string.Join(" ", value.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .ToUpperInvariant();
+
+    private static bool IsApproved(JsonElement document) =>
+        document.TryGetProperty("provenance", out var provenance)
+        && provenance.ValueKind == JsonValueKind.Object
+        && provenance.TryGetProperty("reviewStatus", out var status)
+        && status.ValueKind == JsonValueKind.String
+        && status.GetString() == "approved";
+}
