@@ -1448,6 +1448,7 @@ class _AuthPageState extends State<AuthPage> {
   bool _registerMode = false;
   bool _busy = false;
   String? _error;
+  String? _notice;
   Map<String, dynamic>? _profile;
 
   @override
@@ -1487,6 +1488,7 @@ class _AuthPageState extends State<AuthPage> {
     setState(() {
       _busy = true;
       _error = null;
+      _notice = null;
     });
     try {
       final response = await http.post(
@@ -1523,6 +1525,7 @@ class _AuthPageState extends State<AuthPage> {
     setState(() {
       _busy = true;
       _error = null;
+      _notice = null;
     });
     try {
       final response = await http.post(
@@ -1550,7 +1553,8 @@ class _AuthPageState extends State<AuthPage> {
       if (mounted) {
         setState(() {
           _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map);
-          _error = data['membershipStatus'] == 'pending'
+          _error = null;
+          _notice = data['membershipStatus'] == 'pending'
               ? 'تم إنشاء الحساب. طلب الانضمام ينتظر موافقة إدارة الأكاديمية.'
               : 'تم إنشاء الحساب والانضمام إلى الأكاديمية بنجاح.';
           _registerMode = false;
@@ -1708,6 +1712,10 @@ class _AuthPageState extends State<AuthPage> {
                             icon: const Icon(Icons.password_outlined),
                             label: const Text('تغيير كلمة المرور'),
                           ),
+                          if (_notice != null) ...[
+                            const SizedBox(height: 12),
+                            Text(_notice!),
+                          ],
                           if (_error != null) ...[
                             const SizedBox(height: 12),
                             Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -1758,7 +1766,7 @@ class _AuthPageState extends State<AuthPage> {
                             controller: _password,
                             obscureText: true,
                             autofillHints: const [AutofillHints.password],
-                            onSubmitted: (_) => _login(),
+                            onSubmitted: (_) => _registerMode ? _register() : _login(),
                             decoration: const InputDecoration(
                               labelText: 'كلمة المرور',
                               border: OutlineInputBorder(),
@@ -1784,6 +1792,7 @@ class _AuthPageState extends State<AuthPage> {
                             onPressed: _busy ? null : () => setState(() {
                               _registerMode = !_registerMode;
                               _error = null;
+                              _notice = null;
                             }),
                             child: Text(_registerMode ? 'لدي حساب بالفعل — تسجيل الدخول' : 'إنشاء حساب أو الانضمام لأكاديمية'),
                           ),
