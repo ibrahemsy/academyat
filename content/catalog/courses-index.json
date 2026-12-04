@@ -3,11 +3,1035 @@
   "documentType": "course_catalog",
   "updatedAt": "2026-12-05T00:00:00Z",
   "academies": [
-    {"id":"languages","title":{"ar":"أكاديمية اللغات","en":"Languages Academy"},"stage":"professional"},
-    {"id":"programming","title":{"ar":"أكاديمية البرمجة والتقنية","en":"Programming & Technology"},"stage":"professional"},
-    {"id":"basic-education","title":{"ar":"التعليم الأساسي","en":"Basic Education"},"stage":"basic"},
-    {"id":"secondary-education","title":{"ar":"التعليم الثانوي","en":"Secondary Education"},"stage":"secondary"},
-    {"id":"university-education","title":{"ar":"التعليم الجامعي","en":"University Education"},"stage":"university"}
+    {
+      "id": "programming",
+      "title": {
+        "ar": "أكاديمية البرمجة والتقنية",
+        "en": "Programming & Technology"
+      },
+      "stage": "professional"
+    }
   ],
-  "courses": []
+  "courses": [
+    {
+      "id": "accounting_1",
+      "academyId": "programming",
+      "title": {
+        "en": "Accounting 1",
+        "ar": "محاسبة 1"
+      },
+      "description": {
+        "en": "مبادئ المحاسبة المالية والدورة المحاسبية",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/accounting_1/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "accounting_2",
+      "academyId": "programming",
+      "title": {
+        "en": "Accounting 2",
+        "ar": "محاسبة 2"
+      },
+      "description": {
+        "en": "المحاسبة المالية المتوسطة والمعالجات المتقدمة وتحليل القوائم",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/accounting_2/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "ai",
+      "academyId": "programming",
+      "title": {
+        "en": "Artificial Intelligence",
+        "ar": "الذكاء الاصطناعي"
+      },
+      "description": {
+        "en": "مفاهيم التعلم الآلي والنماذج",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/ai/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "ai_tools",
+      "academyId": "programming",
+      "title": {
+        "en": "AI Tools",
+        "ar": "أدوات الذكاء الاصطناعي"
+      },
+      "description": {
+        "en": "استخدام أدوات AI بوعي",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/ai_tools/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "alameen_software",
+      "academyId": "programming",
+      "title": {
+        "en": "Al-Ameen Accounting Software",
+        "ar": "برنامج الأمين"
+      },
+      "description": {
+        "en": "دورة عملية للتعرف على برنامج الأمين وإدارة الحسابات والمبيعات والمشتريات والمستودعات والتقارير",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/alameen_software/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "angular",
+      "academyId": "programming",
+      "title": {
+        "en": "Angular",
+        "ar": "أنجولر"
+      },
+      "description": {
+        "en": "إطار ويب من Google",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/angular/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "bash",
+      "academyId": "programming",
+      "title": {
+        "en": "Bash / Shell",
+        "ar": "باش وشل"
+      },
+      "description": {
+        "en": "أتمتة سطر الأوامر",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/bash/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "c_lang",
+      "academyId": "programming",
+      "title": {
+        "en": "C",
+        "ar": "سي"
+      },
+      "description": {
+        "en": "أساس الأنظمة والبرمجة منخفضة المستوى",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/c_lang/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "c_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "C Libraries",
+        "ar": "مكتبات سي"
+      },
+      "description": {
+        "en": "المكتبة القياسية وأدوات شائعة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/c_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "cloud_db",
+      "academyId": "programming",
+      "title": {
+        "en": "Cloud Databases",
+        "ar": "قواعد البيانات السحابية"
+      },
+      "description": {
+        "en": "قواعد مُدارة على السحابة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/cloud_db/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "computer_basics",
+      "academyId": "programming",
+      "title": {
+        "en": "Computer Basics",
+        "ar": "أساسيات الحاسوب"
+      },
+      "description": {
+        "en": "عتاد ونظام وملفات",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/computer_basics/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "cost_accounting",
+      "academyId": "programming",
+      "title": {
+        "en": "Cost Accounting",
+        "ar": "محاسبة التكاليف"
+      },
+      "description": {
+        "en": "قياس التكاليف وتحليلها والرقابة عليها ودعم القرارات الإدارية",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/cost_accounting/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "cpp",
+      "academyId": "programming",
+      "title": {
+        "en": "C++",
+        "ar": "سي++"
+      },
+      "description": {
+        "en": "لغة أنظمة وأداء عالٍ",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/cpp/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "cpp_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "C++ Libraries",
+        "ar": "مكتبات سي++"
+      },
+      "description": {
+        "en": "STL و Boost و CMake وأدوات",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/cpp_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "cybersecurity",
+      "academyId": "programming",
+      "title": {
+        "en": "Cybersecurity",
+        "ar": "الأمن السيبراني"
+      },
+      "description": {
+        "en": "حماية الأنظمة والبيانات",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/cybersecurity/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "dart",
+      "academyId": "programming",
+      "title": {
+        "en": "Dart",
+        "ar": "دارت"
+      },
+      "description": {
+        "en": "لغة فلاتر وتطبيقات متعددة المنصات",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/dart/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "dart_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Dart Libraries",
+        "ar": "مكتبات دارت"
+      },
+      "description": {
+        "en": "pub.dev وحزم دارت وفلاتر",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/dart_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "data_entry",
+      "academyId": "programming",
+      "title": {
+        "en": "Data Entry",
+        "ar": "إدخال البيانات"
+      },
+      "description": {
+        "en": "دقة وتنظيم جداول",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/data_entry/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "digital_literacy",
+      "academyId": "programming",
+      "title": {
+        "en": "Digital Literacy",
+        "ar": "الثقافة الرقمية"
+      },
+      "description": {
+        "en": "مواطنة رقمية واعية",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/digital_literacy/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "django",
+      "academyId": "programming",
+      "title": {
+        "en": "Django",
+        "ar": "جانغو"
+      },
+      "description": {
+        "en": "إطار بايثون للويب",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/django/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "dotnet",
+      "academyId": "programming",
+      "title": {
+        "en": ".NET",
+        "ar": ".NET"
+      },
+      "description": {
+        "en": "منصة مايكروسوفت للتطوير",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/dotnet/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "electronics",
+      "academyId": "programming",
+      "title": {
+        "en": "Electronics",
+        "ar": "الإلكترونيات"
+      },
+      "description": {
+        "en": "مكونات ودوائر وتطبيقات",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/electronics/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "email_professional",
+      "academyId": "programming",
+      "title": {
+        "en": "Professional Email",
+        "ar": "البريد الاحترافي"
+      },
+      "description": {
+        "en": "تواصل مكتبي فعّال",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/email_professional/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "flutter",
+      "academyId": "programming",
+      "title": {
+        "en": "Flutter",
+        "ar": "فلاتر"
+      },
+      "description": {
+        "en": "إطار واجهات متعدد المنصات",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/flutter/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "github",
+      "academyId": "programming",
+      "title": {
+        "en": "Git & GitHub",
+        "ar": "Git وGitHub"
+      },
+      "description": {
+        "en": "إدارة الإصدارات والتعاون",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/github/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "go",
+      "academyId": "programming",
+      "title": {
+        "en": "Go",
+        "ar": "جو"
+      },
+      "description": {
+        "en": "خوادم وتوازي مبسط",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/go/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "go_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Go Libraries",
+        "ar": "مكتبات جو"
+      },
+      "description": {
+        "en": "وحدات وأدوات Go الشائعة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/go_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "html_css",
+      "academyId": "programming",
+      "title": {
+        "en": "HTML & CSS",
+        "ar": "HTML و CSS"
+      },
+      "description": {
+        "en": "أساس صفحات الويب",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/html_css/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "icdl",
+      "academyId": "programming",
+      "title": {
+        "en": "ICDL",
+        "ar": "ICDL"
+      },
+      "description": {
+        "en": "مهارات الحاسوب الأساسية",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/icdl/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "internet_skills",
+      "academyId": "programming",
+      "title": {
+        "en": "Internet Skills",
+        "ar": "مهارات الإنترنت"
+      },
+      "description": {
+        "en": "تصفح آمن وبحث فعّال",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/internet_skills/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "java",
+      "academyId": "programming",
+      "title": {
+        "en": "Java",
+        "ar": "جافا"
+      },
+      "description": {
+        "en": "لغة كائنية على JVM",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/java/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "java_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Java Libraries",
+        "ar": "مكتبات جافا"
+      },
+      "description": {
+        "en": "أدوات النظام البيئي لجافا",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/java_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "javascript",
+      "academyId": "programming",
+      "title": {
+        "en": "JavaScript",
+        "ar": "جافاسكريبت"
+      },
+      "description": {
+        "en": "لغة الويب والمتصفح وNode",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/javascript/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "js_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "JS Libraries",
+        "ar": "مكتبات جافاسكريبت"
+      },
+      "description": {
+        "en": "مكتبات النظام البيئي",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/js_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "kotlin",
+      "academyId": "programming",
+      "title": {
+        "en": "Kotlin",
+        "ar": "كوتلن"
+      },
+      "description": {
+        "en": "أندرويد وJVM حديثة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/kotlin/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "kotlin_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Kotlin Libraries",
+        "ar": "مكتبات كوتلن"
+      },
+      "description": {
+        "en": "AndroidX و Ktor و Coroutines",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/kotlin_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "linux",
+      "academyId": "programming",
+      "title": {
+        "en": "Linux",
+        "ar": "لينكس"
+      },
+      "description": {
+        "en": "نظام تشغيل مفتوح المصدر",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/linux/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "networking",
+      "academyId": "programming",
+      "title": {
+        "en": "Networking",
+        "ar": "شبكات الحاسوب"
+      },
+      "description": {
+        "en": "OSI وبروتوكولات واتصال",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/networking/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "nodejs",
+      "academyId": "programming",
+      "title": {
+        "en": "Node.js",
+        "ar": "نود جي إس"
+      },
+      "description": {
+        "en": "JavaScript على الخادم",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/nodejs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "office_excel",
+      "academyId": "programming",
+      "title": {
+        "en": "Excel",
+        "ar": "مايكروسوفت إكسل"
+      },
+      "description": {
+        "en": "جداول وبيانات وتحليل",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/office_excel/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "office_powerpoint",
+      "academyId": "programming",
+      "title": {
+        "en": "PowerPoint",
+        "ar": "بوربوينت"
+      },
+      "description": {
+        "en": "عروض تقديمية مؤثرة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/office_powerpoint/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "office_word",
+      "academyId": "programming",
+      "title": {
+        "en": "Word",
+        "ar": "مايكروسوفت وورد"
+      },
+      "description": {
+        "en": "معالجة النصوص باحتراف",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/office_word/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "pc_maintenance",
+      "academyId": "programming",
+      "title": {
+        "en": "PC Maintenance",
+        "ar": "صيانة الحاسوب"
+      },
+      "description": {
+        "en": "تنظيف وتحديث وأعطال شائعة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/pc_maintenance/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "php",
+      "academyId": "programming",
+      "title": {
+        "en": "PHP",
+        "ar": "بي إتش بي"
+      },
+      "description": {
+        "en": "تطوير ويب خادمي",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/php/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "php_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "PHP Libraries",
+        "ar": "مكتبات PHP"
+      },
+      "description": {
+        "en": "Composer و Packagist",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/php_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "python",
+      "academyId": "programming",
+      "title": {
+        "en": "Python",
+        "ar": "بايثون"
+      },
+      "description": {
+        "en": "لغة برمجة للويب والبيانات والأتمتة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/python/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "python_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Python Libraries",
+        "ar": "مكتبات بايثون"
+      },
+      "description": {
+        "en": "أدوات بايثون الشائعة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/python_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "r_lang",
+      "academyId": "programming",
+      "title": {
+        "en": "R",
+        "ar": "آر"
+      },
+      "description": {
+        "en": "إحصاء وتحليل بيانات",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/r_lang/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "r_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "R Libraries",
+        "ar": "مكتبات آر"
+      },
+      "description": {
+        "en": "tidyverse و shiny",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/r_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "react",
+      "academyId": "programming",
+      "title": {
+        "en": "React",
+        "ar": "رياكت"
+      },
+      "description": {
+        "en": "مكتبة واجهات من ميتا",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/react/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "react_native",
+      "academyId": "programming",
+      "title": {
+        "en": "React Native",
+        "ar": "رياكت نيتف"
+      },
+      "description": {
+        "en": "تطبيقات موبايل بـ React",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/react_native/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "ruby",
+      "academyId": "programming",
+      "title": {
+        "en": "Ruby",
+        "ar": "روبي"
+      },
+      "description": {
+        "en": "لغة أنيقة وRails للويب",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/ruby/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "ruby_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Ruby Libraries",
+        "ar": "مكتبات روبي"
+      },
+      "description": {
+        "en": "Gems و Bundler",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/ruby_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "rust",
+      "academyId": "programming",
+      "title": {
+        "en": "Rust",
+        "ar": "رست"
+      },
+      "description": {
+        "en": "أمان الذاكرة بلا جامع نفايات",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/rust/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "rust_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Rust Libraries",
+        "ar": "مكتبات رست"
+      },
+      "description": {
+        "en": "crates: Serde Tokio Clap",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/rust_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "scala",
+      "academyId": "programming",
+      "title": {
+        "en": "Scala",
+        "ar": "سكالا"
+      },
+      "description": {
+        "en": "برمجة دوالية على JVM",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/scala/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "scala_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Scala Libraries",
+        "ar": "مكتبات سكالا"
+      },
+      "description": {
+        "en": "sbt و Cats و Akka",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/scala_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "solidity",
+      "academyId": "programming",
+      "title": {
+        "en": "Solidity",
+        "ar": "سوليدتي"
+      },
+      "description": {
+        "en": "عقود ذكية على إيثريوم",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/solidity/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "solidity_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Solidity Ecosystem",
+        "ar": "مكتبات سوليدتي"
+      },
+      "description": {
+        "en": "OpenZeppelin و Foundry",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/solidity_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "spring",
+      "academyId": "programming",
+      "title": {
+        "en": "Spring Boot",
+        "ar": "سبرينج بوت"
+      },
+      "description": {
+        "en": "إطار جافا للخدمات",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/spring/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "sql",
+      "academyId": "programming",
+      "title": {
+        "en": "SQL",
+        "ar": "SQL"
+      },
+      "description": {
+        "en": "قواعد بيانات علائقية",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/sql/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "swift",
+      "academyId": "programming",
+      "title": {
+        "en": "Swift",
+        "ar": "سويفت"
+      },
+      "description": {
+        "en": "لغة أبل لتطبيقات iOS",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/swift/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "swift_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "Swift Libraries",
+        "ar": "مكتبات سويفت"
+      },
+      "description": {
+        "en": "Swift Package Manager",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/swift_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "typescript_libs",
+      "academyId": "programming",
+      "title": {
+        "en": "TypeScript Libraries",
+        "ar": "مكتبات تايب سكريبت"
+      },
+      "description": {
+        "en": "أنواع وأدوات نظام TS",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/typescript_libs/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "typescript",
+      "academyId": "programming",
+      "title": {
+        "en": "TypeScript",
+        "ar": "تايب سكريبت"
+      },
+      "description": {
+        "en": "جافاسكريبت مع أنواع ثابتة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/typescript/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "typing_skills",
+      "academyId": "programming",
+      "title": {
+        "en": "Typing",
+        "ar": "مهارات الكتابة على لوحة المفاتيح"
+      },
+      "description": {
+        "en": "سرعة ودقة",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/typing_skills/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "vue",
+      "academyId": "programming",
+      "title": {
+        "en": "Vue.js",
+        "ar": "فيو"
+      },
+      "description": {
+        "en": "إطار واجهات تدريجي",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/vue/course.json",
+      "status": "draft",
+      "visibility": "private"
+    },
+    {
+      "id": "windows",
+      "academyId": "programming",
+      "title": {
+        "en": "Windows",
+        "ar": "ويندوز"
+      },
+      "description": {
+        "en": "استخدام نظام ويندوز باحتراف",
+        "ar": ""
+      },
+      "path": "academies/programming/courses/windows/course.json",
+      "status": "draft",
+      "visibility": "private"
+    }
+  ]
 }
