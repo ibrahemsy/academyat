@@ -425,18 +425,22 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
     string academyId, JsonObject course, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
     var result = await content.CreateCourseAsync(academyId, course, ct);
     if (!result.Success) return ToWriteResult(result);
     var createdCourseId = result.Document?["id"]?.ToString() ?? "unknown";
     await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.created", "course",
         createdCourseId, null, ct);
     return Results.Created($"/api/v1/academies/{academyId}/courses/{createdCourseId}", result.Document);
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", async (
     string academyId, string courseId, CreateLevelRequest request, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
     var result = await content.CreateLevelAsync(
         academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
     if (!result.Success) return ToWriteResult(result);
@@ -446,7 +450,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
     return Results.Created(
         $"/api/v1/academies/{academyId}/courses/{courseId}/levels/{createdLevelId}",
         result.Document);
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization();
 
 
 
@@ -460,81 +464,107 @@ app.MapGet("/api/v1/admin/catalog/courses", async (
 }).RequireAuthorization("SuperAdmin");
 
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
-    string academyId, string courseId, ContentAuthoringStore content, CancellationToken ct) =>
+    string academyId, string courseId, ContentAuthoringStore content, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+        return Results.Forbid();
     var json = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
     return json is null ? Results.NotFound(new { code = "course_not_found" })
         : Results.Content(json, "application/json; charset=utf-8");
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization();
 
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
-    string academyId, string courseId, string levelId, ContentAuthoringStore content, CancellationToken ct) =>
+    string academyId, string courseId, string levelId, ContentAuthoringStore content,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+        return Results.Forbid();
     var json = await content.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
     return json is null ? Results.NotFound(new { code = "level_not_found" })
         : Results.Content(json, "application/json; charset=utf-8");
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
     var result = await store.UpdateCourseAsync(
         academyId, courseId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
         await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.updated", "course", courseId, null, ct);
     return ToWriteResult(result);
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
     string academyId, string courseId, string levelId, UpdateDocumentRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+        return Results.Forbid();
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
         await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.updated", "level", levelId, null, ct);
     return ToWriteResult(result);
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons", async (
     string academyId, string courseId, string levelId, AddLessonRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+        return Results.Forbid();
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
     if (result.Success)
         await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.created", "lesson",
             request.Lesson["id"]?.ToString() ?? "unknown", new JsonObject { ["placement"] = request.Placement }, ct);
     return ToWriteResult(result);
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons/{lessonId}", async (
     string academyId, string courseId, string levelId, string lessonId,
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+        return Results.Forbid();
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
         await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.updated", "lesson", lessonId, null, ct);
     return ToWriteResult(result);
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}", async (
     string academyId, string courseId, string levelId, string assessmentId,
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+        return Results.Forbid();
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
         await identity.RecordAuditEventAsync(ActorId(principal), academyId, "assessment.updated", "assessment", assessmentId, null, ct);
     return ToWriteResult(result);
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization();
 
 
 static Guid? ActorId(ClaimsPrincipal principal) =>
     Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+static async Task<bool> CanManageAcademyAsync(
+    ClaimsPrincipal principal, IdentityStore store, string academyId,
+    string[] allowedRoles, CancellationToken cancellationToken)
+{
+    if (principal.IsInRole("super_admin")) return true;
+    var userId = ActorId(principal);
+    return userId is not null
+        && await store.HasAcademyRoleAsync(userId.Value, academyId, allowedRoles, cancellationToken);
+}
 
 static IResult ToWriteResult(ContentWriteResult result)
 {
