@@ -1,31 +1,36 @@
 # Flutter client
 
-The Flutter application is in `academiyat_app/`. It provides responsive Arabic RTL navigation for basic, secondary, university and professional education.
+The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigation for basic, secondary, university and professional education.
 
 ## Implemented
 
-- Connects to the ASP.NET Core API using `ACADEMIYAT_API_URL`.
-- Loads the lightweight catalogue first.
-- Opens one course document when a course is selected.
-- Loads only the selected level JSON when a level is opened.
-- Shows lesson text/code blocks and assessment summaries.
-- Includes loading, connection-error and retry states.
-- Includes email/password login and academy signup, stores access tokens using platform secure storage, loads academy-scoped memberships and supports password change.
-- Provides a SuperAdmin console for academy, user, course and level creation; academy staff workspace for scoped course access and member assignment.
-- Allows academy admins and instructors to edit course/level/lesson/assessment JSON with version checks; instructors can insert lessons before, after or at the end of a unit.
-- Lets students enrol in published courses, record lesson completion and submit quizzes graded by the server.
-- Filters the course list by basic, secondary, university and professional education stage.
+- Loads a lightweight catalogue first, then only the selected course JSON and level JSON.
+- Email/password login and academy student signup; access tokens use platform secure storage.
+- Displays academy-scoped memberships and staff workspaces.
+- SuperAdmin console: create academies, accounts, courses and levels; browse private and draft curriculum.
+- Academy admin workspace: browse its own curriculum, create courses, assign instructors, add members and approve pending student memberships.
+- Instructor workspace: only assigned courses are visible; lessons and assessments are editable using versioned JSON documents.
+- Course and level editors support publication status and review metadata.
+- Lesson editor supports full lesson JSON, including content blocks and media references.
+- Add lesson before an existing lesson, after it, or at the end of a unit.
+- Assessment editor supports question and answer-key editing; student assessment UI supports single-choice, multiple-choice and short-answer questions.
+- Students can enrol in published courses, mark lessons complete and submit assessments for server-side grading.
+- Loading, connection-error and retry states.
 
 ## Run
 
 ```sh
 cd frontend/academiyat_app
 flutter pub get
-flutter run -d chrome --dart-define=ACADEMIYAT_API_URL=http://localhost:5000
+flutter run -d chrome --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
 ```
 
-Use the actual API URL for your environment. No Supabase client dependency is included. The client must never connect directly to tenant databases or object storage using privileged credentials.
+For `dotnet run` outside Docker, use the API URL printed by ASP.NET Core (typically `http://localhost:5000` or `https://localhost:7000`). Public signup remains disabled unless `Auth__AllowPublicRegistration=true` is configured on the API.
 
-## Still pending
+No Supabase client dependency is included. The Flutter app never connects directly to tenant databases or privileged storage.
 
-Role-aware navigation and admin screens, student registration/approval UI, course/lesson/assessment editor UI (the first protected authoring APIs now exist), assessment taking and grading, protected media player, PDF viewer, Google Meet session UI, offline sync and production accessibility/performance testing.
+## Not implemented yet
+
+Private video/PDF upload and streaming, watermarking, PDF viewer, Google Meet OAuth and session provisioning, course-level quiz taking, password reset and email verification UI, refresh-token rotation, offline sync, payment flows, accessibility review and production performance testing.
+
+The Flutter application and API have not yet completed a successful automated build in GitHub Actions. Do not treat the client as production-ready until Flutter analyze/build and device tests have passed.
