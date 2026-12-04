@@ -34,7 +34,8 @@ public sealed class CourseContentStore(IWebHostEnvironment environment)
             if (!course.RootElement.TryGetProperty("levelRefs", out var levelRefs)
                 || levelRefs.ValueKind != JsonValueKind.Array
                 || !levelRefs.EnumerateArray().Any(reference =>
-                    reference.TryGetProperty("id", out var id)
+                    reference.ValueKind == JsonValueKind.Object
+                    && reference.TryGetProperty("id", out var id)
                     && id.ValueKind == JsonValueKind.String
                     && id.GetString() == levelId))
                 return null;
@@ -56,13 +57,16 @@ public sealed class CourseContentStore(IWebHostEnvironment environment)
         if (json is null) return null;
 
         using var document = JsonDocument.Parse(json);
+        if (document.RootElement.ValueKind != JsonValueKind.Object)
+            throw new JsonException("Catalogue root must be a JSON object.");
         if (!document.RootElement.TryGetProperty("courses", out var courses)
             || courses.ValueKind != JsonValueKind.Array)
             return json;
 
         var publishedCourses = courses.EnumerateArray()
             .Where(course =>
-                course.TryGetProperty("status", out var status)
+                course.ValueKind == JsonValueKind.Object
+                && course.TryGetProperty("status", out var status)
                 && status.ValueKind == JsonValueKind.String
                 && status.GetString() == "published"
                 && course.TryGetProperty("visibility", out var visibility)
@@ -94,7 +98,8 @@ public sealed class CourseContentStore(IWebHostEnvironment environment)
         if (json is null) return false;
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
-        if (!root.TryGetProperty("status", out var status)
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("status", out var status)
             || status.ValueKind != JsonValueKind.String
             || status.GetString() != "published")
             return false;
