@@ -1,6 +1,8 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Academiyat.Api;
@@ -12,6 +14,46 @@ public sealed class AuthTokenService(IConfiguration configuration)
     private readonly SymmetricSecurityKey _key = new(
         Encoding.UTF8.GetBytes(configuration["Auth:SigningKey"]
             ?? throw new InvalidOperationException("Auth:SigningKey is required.")));
+
+
+    public string CreateMediaAccessToken(Guid assetId, Guid userId, TimeSpan? lifetime = null)
+    {
+        var expires = DateTimeOffset.UtcNow.Add(lifetime ?? TimeSpan.FromMinutes(5)).ToUnixTimeSeconds();
+        var payload = $"{assetId:N}|{userId:N}|{expires}";
+        var payloadBytes = Encoding.UTF8.GetBytes(payload);
+        var signature = HMACSHA256.HashData(_key.Key, payloadBytes);
+        return $"{WebEncoders.Base64UrlEncode(payloadBytes)}.{WebEncoders.Base64UrlEncode(signature)}";
+    }
+
+    public bool TryValidateMediaAccessToken(string token, Guid expectedAssetId, out Guid userId)
+    {
+        userId = Guid.Empty;
+        var parts = token.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2) return false;
+        byte[] payloadBytes;
+        byte[] suppliedSignature;
+        try
+        {
+            payloadBytes = WebEncoders.Base64UrlDecode(parts[0]);
+            suppliedSignature = WebEncoders.Base64UrlDecode(parts[1]);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+
+        var expectedSignature = HMACSHA256.HashData(_key.Key, payloadBytes);
+        if (!CryptographicOperations.FixedTimeEquals(expectedSignature, suppliedSignature))
+            return false;
+        var fields = Encoding.UTF8.GetString(payloadBytes).Split('|');
+        if (fields.Length != 3
+            || !Guid.TryParseExact(fields[0], "N", out var assetId)
+            || assetId != expectedAssetId
+            || !Guid.TryParseExact(fields[1], "N", out userId)
+            || !long.TryParse(fields[2], out var expires))
+            return false;
+        return expires >= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    }
 
     public string Create(AcademyUser user)
     {
