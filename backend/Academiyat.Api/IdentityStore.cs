@@ -376,7 +376,7 @@ public sealed class IdentityStore : IAsyncDisposable
             {
                 if (_passwordHasher.VerifyHashedPassword(user, existingPasswordHash, password)
                     == PasswordVerificationResult.Failed)
-                    return (null, null, "email_already_registered");
+                    return (null, null, "invalid_credentials");
             }
             else
             {
