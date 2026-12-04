@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ng_l4",
+  "courseId": "angular",
+  "title": {
+    "en": "احترافي",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "احترافي",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ng_l4-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ng_41",
+          "title": {
+            "en": "Standalone وSignals",
+            "ar": "Standalone وSignals"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Standalone وSignals",
+                  "ar": "تسمح Standalone Components بتعريف المكونات والاعتماديات مباشرة دون الحاجة إلى NgModule في كثير من التطبيقات الحديثة. توفر Signals نموذجاً تفاعلياً لإدارة قيم تتغير، مع signal وcomputed وeffect بحسب الحاجة.\n\nاستخدم Signals للحالة المحلية أو المشتقة عندما تجعل تدفق البيانات أوضح، ولا تخلطها عشوائياً مع RxJS دون حدود واضحة. اختر أداة الحالة وفق طبيعة البيانات ومصدرها وطريقة اشتراك المكونات بها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const count = signal(0);\nconst doubled = computed(() => count() * 2);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_41"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_42",
+          "title": {
+            "en": "الأداء وSSR",
+            "ar": "الأداء وSSR"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأداء وSSR",
+                  "ar": "يتحسن أداء Angular عبر lazy loading وتقليل الحزم وتحسين الصور واستخدام change detection المناسب. يسمح Server-Side Rendering بإنتاج HTML على الخادم لتحسين العرض الأولي والفهرسة في حالات مناسبة، لكنه يتطلب الانتباه إلى APIs المتاحة في المتصفح فقط وإلى hydration.\n\nقِس الأداء باستخدام أدوات المتصفح وAngular DevTools قبل التحسين. لا تستخدم SSR لمجرد أنه متاح؛ حدد متطلبات SEO والتحميل الأولي والاستضافة، واختبر الصفحات على أجهزة وشبكات بطيئة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ng build --configuration production"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_42"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l4_security",
+          "title": {
+            "en": "أمن Angular",
+            "ar": "أمن Angular"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أمن Angular",
+                  "ar": "تعالج Angular كثيراً من مخاطر إدخال HTML عبر آليات تنقية القوالب، لكن استخدام bypassSecurityTrust أو DOM APIs مباشرة قد يتجاوز الحماية. لا تضع أسراراً في ملفات البيئة العامة، ولا تعتمد على إخفاء المكونات لحماية بيانات أو APIs.\n\nاستخدم HTTPS وCSP وسياسات Cookies مناسبة، وتحقق من الصلاحيات على الخادم. حدّث الحزم وراجع الاعتماديات، ولا تعرض بيانات حساسة في console أو رسائل الخطأ."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# keep authorization enforced by the API"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l4_security"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l4_deployment",
+          "title": {
+            "en": "بناء ونشر Angular",
+            "ar": "بناء ونشر Angular"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "بناء ونشر Angular",
+                  "ar": "يستخدم ng build لإنتاج ملفات ثابتة جاهزة للاستضافة، ويمكن ضبط إعدادات الإنتاج والبيئات ومسارات التطبيق. عند النشر خلف مسار فرعي، اضبط base href، وتأكد من إعداد خادم الويب لإرجاع index.html للمسارات التي يديرها Angular Router.\n\nاختبر نسخة الإنتاج بعد رفعها، لا تكتفِ بنجاح build. تحقق من caching والروابط العميقة وملفات الأصول وخرائط المصدر، ولا تضع أسراراً في متغيرات العميل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ng build --configuration production"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l4_deployment"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l4_accessibility",
+          "title": {
+            "en": "إتاحة تطبيقات Angular",
+            "ar": "إتاحة تطبيقات Angular"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إتاحة تطبيقات Angular",
+                  "ar": "تجعل الإتاحة التطبيق قابلاً للاستخدام عبر لوحة المفاتيح وقارئات الشاشة وتكبير النص والتباين. استخدم عناصر HTML دلالية، واربط labels بالحقول، وأضف أسماء مفهومة للأزرار ذات الأيقونات، وحافظ على ترتيب تركيز منطقي.\n\nاختبر التنقل بلوحة المفاتيح ورسائل التحقق وقوائم الحوار، ولا تعتمد على اللون وحده لعرض الحالة. استخدم أدوات فحص آلية مع مراجعة يدوية لأن الأدوات لا تكشف كل مشكلات تجربة الاستخدام."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "<button aria-label=\"إغلاق\">×</button>"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l4_accessibility"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l4_performance",
+          "title": {
+            "en": "تحسين الأداء",
+            "ar": "تحسين الأداء"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تحسين الأداء",
+                  "ar": "راقب أداء Angular باستخدام Angular DevTools وأدوات المتصفح. قلل الحزم غير الضرورية، واستخدم lazy loading، وحافظ على مراجع مستقرة في القوائم، وتجنب العمليات الحسابية الثقيلة داخل القوالب. يمكن أن تساعد Signals وOnPush بحسب بنية التطبيق.\n\nلا تطبق تحسيناً قبل قياس المشكلة. اختبر على جهاز وشبكة ممثلين للمستخدمين، وراقب حجم الحزمة وزمن العرض الأولي وتفاعل الصفحة بعد التحميل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ng build --stats-json"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l4_performance"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_ng_41",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مكون مستقل؟",
+            "ar": "مكون مستقل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "standalone",
+                "ar": "standalone"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "legacy only",
+                "ar": "legacy only"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "standalone",
+            "ar": "standalone"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_41"
+    },
+    {
+      "id": "quiz_ng_42",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "SSR؟",
+            "ar": "SSR؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "عرض من الخادم",
+                "ar": "عرض من الخادم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "CSS فقط",
+                "ar": "CSS فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "عرض من الخادم",
+            "ar": "عرض من الخادم"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_42"
+    },
+    {
+      "id": "quiz_ng_l4_security",
+      "title": {
+        "en": "اختبار: أمن Angular",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l4_security",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل إخفاء زر Admin يحمي endpoint؟",
+            "ar": "هل إخفاء زر Admin يحمي endpoint؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا، يجب التحقق على الخادم",
+                "ar": "لا، يجب التحقق على الخادم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم، يكفي دائماً",
+                "ar": "نعم، يكفي دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "فقط إذا كان الزر داخل component",
+                "ar": "فقط إذا كان الزر داخل component"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا، يجب التحقق على الخادم",
+            "ar": "الإجابة الصحيحة: لا، يجب التحقق على الخادم"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l4_security"
+    },
+    {
+      "id": "quiz_ng_l4_deployment",
+      "title": {
+        "en": "اختبار: بناء ونشر Angular",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l4_deployment",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الملف الذي يعيد الخادم تقديمه عادةً لمسارات Angular؟",
+            "ar": "ما الملف الذي يعيد الخادم تقديمه عادةً لمسارات Angular؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "index.html",
+                "ar": "index.html"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "package-lock.json",
+                "ar": "package-lock.json"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "angular.json",
+                "ar": "angular.json"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "index.html",
+            "ar": "الإجابة الصحيحة: index.html"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l4_deployment"
+    },
+    {
+      "id": "quiz_ng_l4_accessibility",
+      "title": {
+        "en": "اختبار: إتاحة تطبيقات Angular",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l4_accessibility",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يضيفه aria-label؟",
+            "ar": "ما الذي يضيفه aria-label؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اسماً وصفياً لقارئ الشاشة",
+                "ar": "اسماً وصفياً لقارئ الشاشة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تشفيراً للزر",
+                "ar": "تشفيراً للزر"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تغييراً في مسار API",
+                "ar": "تغييراً في مسار API"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "اسماً وصفياً لقارئ الشاشة",
+            "ar": "الإجابة الصحيحة: اسماً وصفياً لقارئ الشاشة"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l4_accessibility"
+    },
+    {
+      "id": "quiz_ng_l4_performance",
+      "title": {
+        "en": "اختبار: تحسين الأداء",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l4_performance",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يجب فعله قبل تحسين الأداء؟",
+            "ar": "ما الذي يجب فعله قبل تحسين الأداء؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قياس الأداء وتحديد السبب",
+                "ar": "قياس الأداء وتحديد السبب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إضافة مكتبات أكثر",
+                "ar": "إضافة مكتبات أكثر"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تعطيل الاختبارات",
+                "ar": "تعطيل الاختبارات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قياس الأداء وتحديد السبب",
+            "ar": "الإجابة الصحيحة: قياس الأداء وتحديد السبب"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l4_performance"
+    },
+    {
+      "id": "ng_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "SSR؟",
+            "ar": "SSR؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "عرض من الخادم",
+                "ar": "عرض من الخادم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "CSS",
+                "ar": "CSS"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "عرض من الخادم",
+            "ar": "عرض من الخادم"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ng_l4"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/angular.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

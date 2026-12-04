@@ -1,0 +1,670 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ng_l0",
+  "courseId": "angular",
+  "title": {
+    "en": "أساسيات",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "أساسيات",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ng_l0-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ng_01",
+          "title": {
+            "en": "ما هو Angular؟",
+            "ar": "ما هو Angular؟"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ما هو Angular؟",
+                  "ar": "Angular إطار لتطوير تطبيقات الويب باستخدام TypeScript، ويوفر بنية متكاملة للمكونات والتوجيه والنماذج وحقن الاعتماديات والاختبار. يناسب التطبيقات التي تحتاج إلى تنظيم واضح وتعاون فرق متعددة. يعتمد على Components لبناء الواجهة، وعلى Services لمشاركة المنطق والبيانات.\n\nابدأ بتثبيت Node.js وإصدار Angular CLI متوافق، ثم أنشئ مشروعاً جديداً وشغّله محلياً. افهم الفرق بين Angular framework وTypeScript وNode.js: الأول إطار الواجهة، والثاني لغة، والثالث بيئة تشغيل للأدوات والخدمات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ng new academy-app\ncd academy-app\nng serve"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_01"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_02",
+          "title": {
+            "en": "هيكل المشروع",
+            "ar": "هيكل المشروع"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "هيكل المشروع",
+                  "ar": "يحتوي مشروع Angular على إعدادات البناء في angular.json، واعتماديات المشروع في package.json، ومصدر التطبيق داخل src. غالباً توجد نقطة الدخول وملف إعداد التطبيق ومجلد components أو routes بحسب القالب. افهم دور الملفات قبل نقلها أو حذفها حتى لا تكسر مسار البناء.\n\nاستخدم Angular CLI لإنشاء المكونات والخدمات والاختبارات بدلاً من إنشاء كل الملفات يدوياً. احتفظ بإعدادات البيئة غير السرية في ملفات مناسبة، ولا تضع مفاتيح API الخاصة في ملفات العميل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ng generate component courses/course-list\nng generate service data/course"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_02"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l0_typescript",
+          "title": {
+            "en": "أساسيات TypeScript",
+            "ar": "أساسيات TypeScript"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أساسيات TypeScript",
+                  "ar": "تضيف TypeScript أنواعاً ساكنة إلى JavaScript وتساعد على اكتشاف أخطاء كثيرة قبل التشغيل. تستخدم Angular TypeScript لتعريف المكونات والخدمات والنماذج. افهم الأنواع البدائية والواجهات والأنواع الاختيارية والدوال قبل بناء تطبيق كبير.\n\nتذكر أن الأنواع لا تتحقق من بيانات API وقت التشغيل تلقائياً؛ يجب فحص البيانات القادمة من الخارج. تجنب any كحل سريع، واستخدم unknown ثم تحقق من شكل القيمة قبل استعمالها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "interface Course { id: string; title: string; }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l0_typescript"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l0_cli",
+          "title": {
+            "en": "Angular CLI",
+            "ar": "Angular CLI"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Angular CLI",
+                  "ar": "توفر Angular CLI أوامر لإنشاء المشاريع والمكونات والخدمات والاختبارات وتشغيل خادم التطوير والبناء. استخدم ng generate لتوليد ملفات متوافقة مع بنية المشروع، وng test للاختبارات وng build للبناء.\n\nراجع خيارات الأمر وإصدار CLI المستخدم حتى تكون خطوات الفريق متسقة. لا تعدل ملفات الإعداد المولدة دون فهم أثرها، واستخدم scripts في package.json لتوحيد الأوامر الشائعة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ng generate service services/auth"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l0_cli"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l0_templates",
+          "title": {
+            "en": "قوالب HTML",
+            "ar": "قوالب HTML"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "قوالب HTML",
+                  "ar": "تحدد Templates بنية واجهة المكون باستخدام HTML وتعبيرات Angular. استخدم @if و@for في الصياغات الحديثة أو الصيغ المتوافقة مع إصدار المشروع، وtrackBy أو track لتقليل إعادة إنشاء العناصر عند تحديث القوائم.\n\nاجعل القالب مسؤولاً عن العرض لا عن عمليات حسابية معقدة. لا تستخدم HTML غير موثوق دون تنقية، واستخدم خصائص Angular الآمنة بدلاً من إدخال نصوص عشوائية إلى DOM."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@for (course of courses; track course.id) {\n  <p>{{ course.title }}</p>\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l0_templates"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l0_styles",
+          "title": {
+            "en": "تنسيق المكونات",
+            "ar": "تنسيق المكونات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تنسيق المكونات",
+                  "ar": "يمكن تعريف styles على مستوى المكون أو في ملفات عامة للتطبيق. يدعم Angular عزل الأنماط للمكونات وفق إعدادات encapsulation، مما يقلل تسرب CSS بين أجزاء الواجهة. استخدم أسماء classes واضحة ومتغيرات تصميم مشتركة للألوان والمسافات.\n\nاختبر التصميم مع أحجام شاشة مختلفة واتجاه RTL عند بناء واجهة عربية. تجنب الاعتماد على selectors عميقة أو قواعد عامة واسعة تجعل صيانة الواجهة صعبة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": ":host { display: block; }\n.course-card { padding: 1rem; }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l0_styles"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_ng_01",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "من طور Angular؟",
+            "ar": "من طور Angular؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جوجل",
+                "ar": "جوجل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "فيسبوك",
+                "ar": "فيسبوك"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جوجل",
+            "ar": "جوجل"
+          },
+          "points": 1
+        },
+        {
+          "id": "b",
+          "type": "single_choice",
+          "prompt": {
+            "en": "اللغة؟",
+            "ar": "اللغة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "TypeScript",
+                "ar": "TypeScript"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "PHP",
+                "ar": "PHP"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "TypeScript",
+            "ar": "TypeScript"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_01"
+    },
+    {
+      "id": "quiz_ng_02",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مجلد التطبيق؟",
+            "ar": "مجلد التطبيق؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "src/app",
+                "ar": "src/app"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "only root",
+                "ar": "only root"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "src/app",
+            "ar": "src/app"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_02"
+    },
+    {
+      "id": "quiz_ng_l0_typescript",
+      "title": {
+        "en": "اختبار: أساسيات TypeScript",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l0_typescript",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي تضيفه TypeScript أساساً؟",
+            "ar": "ما الذي تضيفه TypeScript أساساً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فحص أنواع ساكن وقت التطوير",
+                "ar": "فحص أنواع ساكن وقت التطوير"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "قاعدة بيانات مدمجة",
+                "ar": "قاعدة بيانات مدمجة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تشفير تلقائي للطلبات",
+                "ar": "تشفير تلقائي للطلبات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فحص أنواع ساكن وقت التطوير",
+            "ar": "الإجابة الصحيحة: فحص أنواع ساكن وقت التطوير"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l0_typescript"
+    },
+    {
+      "id": "quiz_ng_l0_cli",
+      "title": {
+        "en": "اختبار: Angular CLI",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l0_cli",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي أمر يولد خدمة Angular؟",
+            "ar": "أي أمر يولد خدمة Angular؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ng generate service",
+                "ar": "ng generate service"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ng create route",
+                "ar": "ng create route"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "npm init angular-service",
+                "ar": "npm init angular-service"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ng generate service",
+            "ar": "الإجابة الصحيحة: ng generate service"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l0_cli"
+    },
+    {
+      "id": "quiz_ng_l0_templates",
+      "title": {
+        "en": "اختبار: قوالب HTML",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l0_templates",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نستخدم track في القوائم؟",
+            "ar": "لماذا نستخدم track في القوائم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لمساعدة Angular على تتبع العناصر وتقليل إعادة الإنشاء",
+                "ar": "لمساعدة Angular على تتبع العناصر وتقليل إعادة الإنشاء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لإرسال طلب HTTP",
+                "ar": "لإرسال طلب HTTP"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لتغيير عنوان التطبيق",
+                "ar": "لتغيير عنوان التطبيق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لمساعدة Angular على تتبع العناصر وتقليل إعادة الإنشاء",
+            "ar": "الإجابة الصحيحة: لمساعدة Angular على تتبع العناصر وتقليل إعادة الإنشاء"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l0_templates"
+    },
+    {
+      "id": "quiz_ng_l0_styles",
+      "title": {
+        "en": "اختبار: تنسيق المكونات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l0_styles",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة تنسيق CSS على مستوى المكون؟",
+            "ar": "ما فائدة تنسيق CSS على مستوى المكون؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقليل تسرب الأنماط إلى مكونات أخرى",
+                "ar": "تقليل تسرب الأنماط إلى مكونات أخرى"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تغيير منطق الخادم",
+                "ar": "تغيير منطق الخادم"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تخزين بيانات النموذج",
+                "ar": "تخزين بيانات النموذج"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقليل تسرب الأنماط إلى مكونات أخرى",
+            "ar": "الإجابة الصحيحة: تقليل تسرب الأنماط إلى مكونات أخرى"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l0_styles"
+    },
+    {
+      "id": "ng_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "من طور Angular؟",
+            "ar": "من طور Angular؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جوجل",
+                "ar": "جوجل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "فيسبوك",
+                "ar": "فيسبوك"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جوجل",
+            "ar": "جوجل"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ng_l0"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/angular.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

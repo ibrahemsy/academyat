@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course",
+  "id": "alameen_software",
+  "slug": "alameen-software",
+  "title": {
+    "en": "Al-Ameen Accounting Software",
+    "ar": "برنامج الأمين"
+  },
+  "description": {
+    "en": "دورة عملية للتعرف على برنامج الأمين وإدارة الحسابات والمبيعات والمشتريات والمستودعات والتقارير",
+    "ar": ""
+  },
+  "academic": {
+    "stage": "professional",
+    "gradeOrYear": null,
+    "subjectId": "alameen_software",
+    "specialtyId": null,
+    "qualificationLevel": null,
+    "jurisdiction": null
+  },
+  "delivery": {
+    "mode": "self_paced",
+    "liveProvider": null
+  },
+  "status": "draft",
+  "visibility": "private",
+  "language": "ar",
+  "supportedLanguages": [
+    "ar",
+    "en"
+  ],
+  "levelRefs": [
+    {
+      "id": "alameen_software_level_1",
+      "path": "levels/alameen_software_level_1.json",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "order": 1000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "alameen_software_level_2",
+      "path": "levels/alameen_software_level_2.json",
+      "title": {
+        "en": "Basic",
+        "ar": "أساسي"
+      },
+      "order": 2000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "alameen_software_level_3",
+      "path": "levels/alameen_software_level_3.json",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "order": 3000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "alameen_software_level_4",
+      "path": "levels/alameen_software_level_4.json",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "order": 4000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "alameen_software_level_5",
+      "path": "levels/alameen_software_level_5.json",
+      "title": {
+        "en": "Practical",
+        "ar": "تطبيقي"
+      },
+      "order": 5000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    }
+  ],
+  "assessments": [],
+  "instructorIds": [],
+  "mediaPolicy": {
+    "streamingOnly": true,
+    "allowDownload": false,
+    "watermark": true
+  },
+  "contentVersion": 1,
+  "createdAt": "2026-12-05T00:00:00Z",
+  "updatedAt": "2026-12-05T00:00:00Z",
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/alameen_software.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  }
+}

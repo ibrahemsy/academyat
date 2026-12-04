@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course",
+  "id": "bash",
+  "slug": "bash",
+  "title": {
+    "en": "Bash Shell",
+    "ar": "برمجة Bash وسطر الأوامر"
+  },
+  "description": {
+    "en": "إدارة الطرفية وكتابة سكربتات Bash آمنة وقابلة للصيانة",
+    "ar": ""
+  },
+  "academic": {
+    "stage": "professional",
+    "gradeOrYear": null,
+    "subjectId": "bash",
+    "specialtyId": null,
+    "qualificationLevel": null,
+    "jurisdiction": null
+  },
+  "delivery": {
+    "mode": "self_paced",
+    "liveProvider": null
+  },
+  "status": "draft",
+  "visibility": "private",
+  "language": "ar",
+  "supportedLanguages": [
+    "ar",
+    "en"
+  ],
+  "levelRefs": [
+    {
+      "id": "bash_level_1",
+      "path": "levels/bash_level_1.json",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "order": 1000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "bash_level_2",
+      "path": "levels/bash_level_2.json",
+      "title": {
+        "en": "أساسي",
+        "ar": "أساسي"
+      },
+      "order": 2000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "bash_level_3",
+      "path": "levels/bash_level_3.json",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "order": 3000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "bash_level_4",
+      "path": "levels/bash_level_4.json",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "order": 4000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "bash_level_5",
+      "path": "levels/bash_level_5.json",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "order": 5000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    }
+  ],
+  "assessments": [],
+  "instructorIds": [],
+  "mediaPolicy": {
+    "streamingOnly": true,
+    "allowDownload": false,
+    "watermark": true
+  },
+  "contentVersion": 1,
+  "createdAt": "2026-12-05T00:00:00Z",
+  "updatedAt": "2026-12-05T00:00:00Z",
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/bash.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  }
+}
