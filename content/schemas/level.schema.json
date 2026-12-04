@@ -21,11 +21,13 @@
           "id": {"type": "string"},
           "title": {"type": "object", "additionalProperties": {"type": "string"}},
           "order": {"type": "integer"},
+          "media": {"$ref": "media-reference.schema.json"},
           "lessons": {"type": "array", "items": {"$ref": "lesson.schema.json"}}
         },
         "additionalProperties": true
       }
     },
+    "media": {"$ref": "media-reference.schema.json"},
     "assessments": {"type": "array", "items": {"$ref": "assessment.schema.json"}},
     "liveSessions": {
       "type": "array",
