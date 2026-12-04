@@ -20,7 +20,7 @@ The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigati
 - Instructor upload controls for MP4/WebM and PDF at course, level, unit and lesson scope.
 - Students open authorized course files; videos play inside the app with a visible Academiyat watermark, while PDFs open through the device/browser handler.
 
-## Run
+## Run Web
 
 ```sh
 cd frontend/academiyat_app
@@ -29,6 +29,18 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 ```
 
 For `dotnet run` outside Docker, use the API URL printed by ASP.NET Core (typically `http://localhost:5000` or `https://localhost:7000`). Public signup remains disabled unless `Auth__AllowPublicRegistration=true` is configured on the API.
+
+## Generate Android project files
+
+The Android Gradle scaffold is generated reproducibly (it is not hand-maintained in this branch yet):
+
+```sh
+bash tools/flutter/prepare_android.sh
+cd frontend/academiyat_app
+flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://YOUR_API_HOST
+```
+
+CI also generates the Android scaffold and publishes a debug QA APK when a GitHub Actions runner is available. The QA APK is for installation/testing, not Play Store publication; a release signing key and Play Console checks are still required.
 
 No Supabase client dependency is included. The Flutter app never connects directly to tenant databases or privileged storage. Private PDF access currently opens the signed stream URL in the system/browser handler; it is not a hardened in-app PDF viewer, and users with access may still save or capture displayed content.
 
