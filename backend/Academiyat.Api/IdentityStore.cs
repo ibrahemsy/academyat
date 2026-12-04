@@ -841,11 +841,12 @@ public sealed class IdentityStore : IAsyncDisposable
         string levelId, string lessonId, string state, decimal progressPercent, int lastPositionSeconds,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return "database_unavailable";
-        if (state is not ("not_started" or "in_progress" or "completed")) return "invalid_progress_state";
+        if (state is not ("not_started" or "in_progress" or "completed"))
+            return "invalid_progress_state";
         if (progressPercent is < 0 or > 100 || lastPositionSeconds < 0
             || (state == "completed" && progressPercent < 100))
             return "invalid_progress_value";
+        if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             INSERT INTO lesson_progress
