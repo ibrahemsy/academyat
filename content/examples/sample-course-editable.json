@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-computer-basics",
+  "academicStage": "basic",
+  "disciplineId": "computer_science",
+  "title": {
+    "ar": "مبادئ الحاسوب",
+    "en": "Computer Basics"
+  },
+  "description": {
+    "ar": "نموذج توضيحي لمنهج قابل للتحرير.",
+    "en": "Demonstration of an editable curriculum."
+  },
+  "learningOutcomes": [
+    {
+      "ar": "التعرف إلى مكونات الحاسوب.",
+      "en": "Identify computer components."
+    }
+  ],
+  "levels": [
+    {
+      "id": "level-1",
+      "title": {
+        "ar": "المستوى الأول",
+        "en": "Level 1"
+      },
+      "order": 1,
+      "media": [],
+      "units": [
+        {
+          "id": "unit-1",
+          "title": {
+            "ar": "الوحدة الأولى",
+            "en": "Unit 1"
+          },
+          "order": 1,
+          "lessons": [
+            {
+              "id": "lesson-1",
+              "title": {
+                "ar": "مكونات الحاسوب",
+                "en": "Computer Components"
+              },
+              "content": {
+                "ar": "محتوى الدرس التجريبي القابل للتعديل من لوحة المدرب.",
+                "en": "Sample lesson content editable by an authorized trainer."
+              },
+              "order": 1000,
+              "durationMinutes": 20,
+              "assessmentIds": [
+                "lesson-1-quiz"
+              ],
+              "media": [],
+              "reviewStatus": "draft"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "lesson-1-quiz",
+      "title": {
+        "ar": "اختبار مكونات الحاسوب",
+        "en": "Computer Components Quiz"
+      },
+      "version": 1,
+      "passPercent": 70,
+      "shuffleQuestions": false,
+      "shuffleOptions": false,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "أي جزء ينفذ التعليمات؟",
+            "en": "Which component executes instructions?"
+          },
+          "options": [
+            {
+              "ar": "المعالج",
+              "en": "CPU"
+            },
+            {
+              "ar": "الشاشة",
+              "en": "Monitor"
+            }
+          ],
+          "correctOptionIds": [
+            "cpu"
+          ],
+          "points": 1,
+          "explanation": {
+            "ar": "المعالج ينفذ التعليمات.",
+            "en": "The CPU executes instructions."
+          }
+        }
+      ]
+    }
+  ],
+  "media": [
+    {
+      "assetId": "replace-with-private-video-asset-id",
+      "kind": "video",
+      "placement": "level",
+      "title": {
+        "ar": "مقدمة المستوى",
+        "en": "Level introduction"
+      },
+      "visibility": "enrolled",
+      "accessPolicy": "stream_only"
+    },
+    {
+      "assetId": "replace-with-private-pdf-asset-id",
+      "kind": "pdf",
+      "placement": "lesson",
+      "title": {
+        "ar": "ملزمة الدرس",
+        "en": "Lesson handout"
+      },
+      "visibility": "enrolled",
+      "accessPolicy": "view_only"
+    }
+  ],
+  "revision": 1,
+  "status": "draft",
+  "source": {
+    "kind": "authored",
+    "rightsStatus": "owned"
+  },
+  "review": {
+    "status": "not_reviewed",
+    "notes": [
+      "Sample template; replace placeholder asset IDs before publication."
+    ]
+  }
+}
