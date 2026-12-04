@@ -2072,6 +2072,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   DateTime _lastProgressWrite = DateTime.fromMillisecondsSinceEpoch(0);
   bool _savingProgress = false;
   bool _progressWriteQueued = false;
+  bool _progressCompletionQueued = false;
 
   bool get _canTrackProgress =>
       widget.academyId != null && widget.courseId != null &&
@@ -2128,7 +2129,10 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   Future<void> _savePlaybackProgress({bool force = false, bool completed = false}) async {
     if (!_canTrackProgress || _savingProgress || !_controller.value.isInitialized) {
-      if (_savingProgress) _progressWriteQueued = true;
+      if (_savingProgress) {
+        _progressWriteQueued = true;
+        _progressCompletionQueued = _progressCompletionQueued || completed;
+      }
       return;
     }
     if (!force && DateTime.now().difference(_lastProgressWrite) < const Duration(seconds: 15)) return;
@@ -2166,8 +2170,10 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     } finally {
       _savingProgress = false;
       if (_progressWriteQueued) {
+        final completed = _progressCompletionQueued;
         _progressWriteQueued = false;
-        if (mounted) _savePlaybackProgress(force: true);
+        _progressCompletionQueued = false;
+        if (mounted) _savePlaybackProgress(force: true, completed: completed);
       }
     }
   }
