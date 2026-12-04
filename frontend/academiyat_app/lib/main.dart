@@ -781,6 +781,65 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
   }
 
+
+  Future<void> _editAssessment(Map<String, dynamic> level, Map<String, dynamic> assessment) async {
+    final controller = TextEditingController(
+      text: const JsonEncoder.withIndent('  ').convert(assessment),
+    );
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تحرير الاختبار والأسئلة'),
+          content: SizedBox(
+            width: 640,
+            child: TextField(
+              controller: controller,
+              minLines: 12,
+              maxLines: 24,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                helperText: 'حرّر JSON الاختبار، الأسئلة، الخيارات، الإجابات الصحيحة والتصحيح.',
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ الاختبار')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) {
+      controller.dispose();
+      return;
+    }
+    try {
+      final replacement = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير.');
+      final assessmentId = assessment['id'].toString();
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/$assessmentId'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'expectedVersion': level['version'], 'document': replacement}),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ الاختبار');
+      }
+      if (mounted) setState(() {
+        _level = Future.value(Map<String, dynamic>.from(body as Map));
+        _authoringMessage = 'تم حفظ الاختبار وتحديث إصداره';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      controller.dispose();
+    }
+  }
+
   Future<void> _markLessonCompleted(String lessonId) async {
     final token = await _tokenStorage.read(key: 'access_token');
     final enrollmentId = await _tokenStorage.read(
@@ -931,7 +990,14 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                         leading: const Icon(Icons.quiz_outlined),
                         title: Text(_localizedText(assessment['title']) ?? assessment['id'].toString()),
                         subtitle: Text('${(assessment['questions'] as List? ?? const []).length} أسئلة • الإصدار ${assessment['version'] ?? 1}'),
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        trailing: _isSuperAdmin
+                            ? IconButton(
+                                tooltip: 'تحرير الاختبار',
+                                onPressed: () => _editAssessment(level, assessment),
+                                icon: const Icon(Icons.edit_outlined),
+                              )
+                            : const Icon(Icons.chevron_left),
+                        onTap: _isSuperAdmin ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
                           builder: (_) => AssessmentPage(
                             academyId: widget.academyId,
                             courseId: widget.courseId,
