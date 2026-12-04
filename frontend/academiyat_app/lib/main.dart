@@ -1055,6 +1055,7 @@ class LevelDetailPage extends StatefulWidget {
 
 class _LevelDetailPageState extends State<LevelDetailPage> {
   late Future<Map<String, dynamic>> _level;
+  late Future<List<Map<String, dynamic>>> _liveSessions;
   bool _canEditContent = false;
   String? _authoringMessage;
 
@@ -1094,6 +1095,140 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   }
 
 
+
+  Future<List<Map<String, dynamic>>> _loadLiveSessions() async {
+    final enrollmentId = widget.enrollmentId;
+    if (enrollmentId == null) return [];
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return [];
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/live-sessions'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 403 || response.statusCode == 404) return [];
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل الجلسات المباشرة (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('قائمة الجلسات غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  Future<void> _joinMeet(String meetingUrl) async {
+    final uri = Uri.tryParse(meetingUrl);
+    if (uri == null || uri.scheme != 'https' || uri.host.toLowerCase() != 'meet.google.com') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('رابط Google Meet غير صالح')),
+      );
+      return;
+    }
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذر فتح Google Meet')),
+      );
+    }
+  }
+
+  List<Widget> _liveSessionTiles(List<Map<String, dynamic>> sessions) => [
+        for (final session in sessions)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.video_call_outlined),
+              title: Text(_localizedText(session['title']) ?? 'جلسة مباشرة'),
+              subtitle: Text(session['startsAt']?.toString() ?? ''),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _joinMeet(session['meetingUrl']?.toString() ?? ''),
+            ),
+          ),
+      ];
+
+  Future<void> _addLiveSession(Map<String, dynamic> level) async {
+    final titleAr = TextEditingController();
+    final titleEn = TextEditingController();
+    final meetingUrl = TextEditingController();
+    final startsAt = TextEditingController(
+      text: DateTime.now().add(const Duration(hours: 1)).toUtc().toIso8601String(),
+    );
+    final endsAt = TextEditingController(
+      text: DateTime.now().add(const Duration(hours: 2)).toUtc().toIso8601String(),
+    );
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('جدولة جلسة Google Meet'),
+          content: SizedBox(
+            width: 560,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'عنوان الجلسة بالعربية')),
+                  TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'عنوان الجلسة بالإنجليزية')),
+                  TextField(controller: meetingUrl, decoration: const InputDecoration(labelText: 'رابط Google Meet')),
+                  TextField(controller: startsAt, decoration: const InputDecoration(labelText: 'بداية الجلسة (ISO 8601 / UTC)')),
+                  TextField(controller: endsAt, decoration: const InputDecoration(labelText: 'نهاية الجلسة (ISO 8601 / UTC)')),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ الجلسة')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) {
+      titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
+      return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) {
+      setState(() => _authoringMessage = 'انتهت جلسة الدخول.');
+      titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
+      return;
+    }
+    try {
+      final sessionId = 'meet-${DateTime.now().millisecondsSinceEpoch}';
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/live-sessions'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'expectedVersion': level['version'],
+          'session': {
+            'id': sessionId,
+            'provider': 'google_meet',
+            'title': {'ar': titleAr.text.trim(), 'en': titleEn.text.trim()},
+            'meetingUrl': meetingUrl.text.trim(),
+            'startsAt': startsAt.text.trim(),
+            'endsAt': endsAt.text.trim(),
+          },
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر جدولة الجلسة');
+      }
+      final refreshed = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (refreshed.statusCode != 200) throw Exception('تم حفظ الجلسة لكن تعذر تحديث المستوى.');
+      if (mounted) setState(() {
+        _level = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
+        _liveSessions = _loadLiveSessions();
+        _authoringMessage = 'تمت إضافة جلسة Google Meet';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
+    }
+  }
 
   Future<void> _openMedia(String assetId, String kind, String title) async {
     final token = await _tokenStorage.read(key: 'access_token');
@@ -1595,6 +1730,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     _level = _loadDocument(
       '/api/v1/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}',
     );
+    _liveSessions = _loadLiveSessions();
     _checkAdminRole();
   }
 
