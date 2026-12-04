@@ -120,6 +120,7 @@ app.MapPost("/api/v1/auth/register", async (
             "invalid_email" => Results.BadRequest(new { code = error }),
             "email_already_registered" => Results.Conflict(new { code = error }),
             "membership_already_exists" => Results.Conflict(new { code = error }),
+            "invalid_credentials" => Results.Unauthorized(),
             "academy_not_found" => Results.NotFound(new { code = error }),
             "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
