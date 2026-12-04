@@ -62,7 +62,7 @@ def convert_assessment(
     if not isinstance(raw, dict) or not raw.get("id"):
         return None
     questions = []
-    for index, item in enumerate(raw.get("questions", [])):
+    for index, item in enumerate(raw.get("questions", []) or []):
         if not isinstance(item, dict):
             continue
         options = question_options(item.get("options"))
@@ -79,7 +79,7 @@ def convert_assessment(
             "options": options,
             "correctOptionIds": correct_ids,
             "explanation": localized(item.get("explanation")),
-            "points": float(item.get("points", 1)),
+            "points": float(item.get("points")) if isinstance(item.get("points"), (int, float)) else 1.0,
         })
     result = {
         "id": str(raw["id"]),
@@ -157,7 +157,7 @@ def convert_course(source: dict[str, Any], source_path: Path) -> tuple[dict[str,
         level_id = str(raw_level.get("id") or f"{course_id}-level-{level_index + 1}")
         lessons = []
         assessments = []
-        for lesson_index, raw_lesson in enumerate(raw_level.get("lessons", [])):
+        for lesson_index, raw_lesson in enumerate(raw_level.get("lessons", []) or []):
             lesson, assessment = convert_lesson(raw_lesson, lesson_index)
             lessons.append(lesson)
             if assessment:
