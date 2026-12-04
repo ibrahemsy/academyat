@@ -5,9 +5,15 @@ using System.Text.Json.Nodes;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+const long maxMediaUploadBytes = 2L * 1024 * 1024 * 1024;
+builder.WebHost.ConfigureKestrel(options =>
+    options.Limits.MaxRequestBodySize = maxMediaUploadBytes);
+builder.Services.Configure<FormOptions>(options =>
+    options.MultipartBodyLengthLimit = maxMediaUploadBytes);
 var signingKey = builder.Configuration["Auth:SigningKey"];
 if (string.IsNullOrWhiteSpace(signingKey))
 {
@@ -23,6 +29,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
+builder.Services.AddSingleton<PrivateMediaStore>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -87,6 +94,103 @@ var identityStore = app.Services.GetRequiredService<IdentityStore>();
 await identityStore.InitializeAsync(app.Configuration);
 
 app.MapHealthChecks("/health/live");
+
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/media", async (
+    string academyId, string courseId, string levelId, HttpRequest request,
+    ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
+    PrivateMediaStore media, CancellationToken ct) =>
+{
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+        return Results.Forbid();
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+
+    var form = await request.ReadFormAsync(ct);
+    var file = form.Files.GetFile("file");
+    if (file is null || file.Length <= 0)
+        return Results.BadRequest(new { code = "media_file_required" });
+
+    var kind = form["kind"].ToString().Trim().ToLowerInvariant();
+    var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+    var validVideo = kind == "video"
+        && ((extension == ".mp4" && file.ContentType == "video/mp4")
+            || (extension == ".webm" && file.ContentType == "video/webm"));
+    var validPdf = kind == "pdf" && extension == ".pdf"
+        && file.ContentType == "application/pdf";
+    if (!validVideo && !validPdf)
+        return Results.BadRequest(new { code = "unsupported_media_type" });
+    var maximumBytes = validVideo ? 2L * 1024 * 1024 * 1024 : 50L * 1024 * 1024;
+    if (file.Length > maximumBytes)
+        return Results.BadRequest(new { code = "media_file_too_large", maximumBytes });
+
+    var lessonId = string.IsNullOrWhiteSpace(form["lessonId"]) ? null : form["lessonId"].ToString();
+    var unitId = string.IsNullOrWhiteSpace(form["unitId"]) ? null : form["unitId"].ToString();
+    if (lessonId is not null && unitId is not null)
+        return Results.BadRequest(new { code = "choose_one_media_target" });
+    if (!int.TryParse(form["expectedVersion"], out var expectedVersion) || expectedVersion < 1)
+        return Results.BadRequest(new { code = "expected_version_required" });
+
+    var assetId = Guid.NewGuid();
+    StoredMediaFile stored;
+    try
+    {
+        stored = await media.SaveAsync(file, academyId, assetId, extension, ct);
+    }
+    catch (IOException)
+    {
+        return Results.Problem(title: "Private media storage is unavailable", statusCode: 503);
+    }
+
+    var inserted = await identity.CreateMediaAssetAsync(
+        assetId, academyId, courseId, levelId, lessonId, kind, file.FileName,
+        validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
+        stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
+    if (inserted is null)
+    {
+        await media.DeleteAsync(stored.StorageKey);
+        return Results.Forbid();
+    }
+
+    var attached = await authoring.AttachMediaAssetAsync(
+        academyId, courseId, levelId, unitId, lessonId, assetId, kind, expectedVersion, ct);
+    if (!attached.Success)
+    {
+        await identity.DeleteMediaAssetAsync(assetId, ct);
+        await media.DeleteAsync(stored.StorageKey);
+        return ToWriteResult(attached);
+    }
+
+    await identity.RecordAuditEventAsync(userId, academyId, "media.uploaded", "media_asset",
+        assetId.ToString(), new JsonObject { ["kind"] = kind, ["courseId"] = courseId, ["levelId"] = levelId }, ct);
+    return Results.Created($"/api/v1/media/{assetId}", new
+    {
+        assetId,
+        kind,
+        contentType = stored.ContentType,
+        sizeBytes = stored.SizeBytes,
+        sha256 = stored.Sha256,
+        attachedDocumentVersion = attached.Document?["version"]?.GetValue<int>()
+    });
+}).RequireAuthorization().DisableAntiforgery();
+
+app.MapGet("/api/v1/media/{assetId:guid}", async (
+    Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
+    PrivateMediaStore media, HttpContext context, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var asset = await identity.GetMediaAssetAsync(assetId, ct);
+    if (asset is null || asset.Status != "ready") return Results.NotFound();
+    if (!await identity.CanAccessMediaAsync(userId.Value, asset.AcademyId, asset.CourseId, ct))
+        return Results.Forbid();
+    var stream = media.OpenRead(asset.StorageKey);
+    if (stream is null) return Results.NotFound();
+    context.Response.Headers.ContentDisposition = "inline";
+    context.Response.Headers.CacheControl = "private, no-store";
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/health/ready", (IdentityStore store) => Results.Ok(new
 {
     status = store.IsAvailable ? "ready" : "degraded",
