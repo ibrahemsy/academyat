@@ -148,12 +148,15 @@ public sealed class AssessmentGradingService(
                 || questionIdElement.ValueKind != JsonValueKind.String)
                 return (null, "invalid_assessment_question");
             var questionId = questionIdElement.GetString()!;
+            if (!SafeId.IsMatch(questionId)) return (null, "invalid_assessment_question");
             if (!questionIds.Add(questionId)) return (null, "duplicate_question_id");
 
             var points = 1m;
             if (question.TryGetProperty("points", out var pointsValue)
                 && (!pointsValue.TryGetDecimal(out points) || points < 0))
                 return (null, "invalid_question_points");
+            if (maximum > decimal.MaxValue - points)
+                return (null, "invalid_assessment_score");
             maximum += points;
             var questionType = "single_choice";
             if (question.TryGetProperty("type", out var typeElement))
@@ -212,6 +215,8 @@ public sealed class AssessmentGradingService(
             if (correct.Count == 0) return (null, "question_has_no_answer_key");
             if (correct.Any(optionId => !validOptions.Contains(optionId)))
                 return (null, "answer_key_references_unknown_option");
+            if (questionType == "single_choice" && correct.Count != 1)
+                return (null, "single_choice_requires_one_correct_option");
             if (answers.TryGetValue(questionId, out var supplied))
             {
                 if (questionType == "single_choice" && supplied.Length > 1)
@@ -219,6 +224,8 @@ public sealed class AssessmentGradingService(
                 if (supplied.Any(optionId => !validOptions.Contains(optionId)))
                     return (null, "invalid_answer_option");
                 var suppliedSet = new HashSet<string>(supplied, StringComparer.Ordinal);
+                if (suppliedSet.Count != supplied.Length)
+                    return (null, "duplicate_answer_option");
                 if (suppliedSet.SetEquals(correct)) score += points;
             }
         }
