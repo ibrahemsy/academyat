@@ -192,6 +192,16 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       }
 
                       final catalogue = snapshot.data!;
+                      final selectedStage = switch (_selectedIndex) {
+                        1 => 'basic',
+                        2 => 'secondary',
+                        3 => 'university',
+                        4 => 'professional',
+                        _ => null,
+                      };
+                      final visibleCourses = selectedStage == null
+                          ? catalogue.courses
+                          : catalogue.courses.where((course) => course['stage'] == selectedStage).toList();
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -237,15 +247,15 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                               },
                             ),
                           const SizedBox(height: 24),
-                          Text('الدورات المتاحة: ${catalogue.courses.length}',
+                          Text('الدورات المتاحة: ${visibleCourses.length}',
                               style: Theme.of(context).textTheme.titleMedium),
-                          if (catalogue.courses.isEmpty)
+                          if (visibleCourses.isEmpty)
                             const Padding(
                               padding: EdgeInsets.only(top: 8),
                               child: Text('سيتم عرض الدورات عند إضافتها إلى الفهرس واعتماد نشرها.'),
                             )
                           else
-                            ...catalogue.courses.map((course) {
+                            ...visibleCourses.map((course) {
                               final academyId = course['academyId'] as String? ?? 'programming';
                               final courseId = course['id'] as String? ?? '';
                               return Card(
