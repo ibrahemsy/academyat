@@ -329,29 +329,68 @@ public sealed class IdentityStore : IAsyncDisposable
             }
             if (registrationMode == "invite_only") return (null, null, "registration_invite_only");
             var membershipStatus = registrationMode == "open" ? "active" : "pending";
-            var user = new AcademyUser(Guid.NewGuid(), email.Trim(), "student", false, DateTimeOffset.UtcNow);
-            var hash = _passwordHasher.HashPassword(user, password);
+            AcademyUser user;
+            string? existingPasswordHash = null;
 
-            await using (var insertUser = new NpgsqlCommand("""
-                INSERT INTO academy_users (id, email, normalized_email, password_hash, global_role)
-                VALUES (@id, @email, @normalized, @hash, 'student');
+            // One identity is shared across all academies. Re-registration with the
+            // same verified credentials adds a membership instead of creating a duplicate account.
+            await using (var existing = new NpgsqlCommand("""
+                SELECT id, email, password_hash, global_role, email_confirmed, created_at
+                FROM academy_users
+                WHERE normalized_email = @normalized AND is_active = true
+                FOR UPDATE;
                 """, connection, transaction))
             {
+                existing.Parameters.AddWithValue("normalized", normalized);
+                await using var reader = await existing.ExecuteReaderAsync(cancellationToken);
+                if (await reader.ReadAsync(cancellationToken))
+                {
+                    var created = reader.GetDateTime(5);
+                    user = new AcademyUser(
+                        reader.GetGuid(0),
+                        reader.GetString(1),
+                        reader.GetString(3),
+                        reader.GetBoolean(4),
+                        new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)));
+                    existingPasswordHash = reader.GetString(2);
+                }
+                else
+                {
+                    user = new AcademyUser(Guid.NewGuid(), email.Trim(), "student", false, DateTimeOffset.UtcNow);
+                }
+            }
+
+            if (existingPasswordHash is not null)
+            {
+                if (_passwordHasher.VerifyHashedPassword(user, existingPasswordHash, password)
+                    == PasswordVerificationResult.Failed)
+                    return (null, null, "email_already_registered");
+            }
+            else
+            {
+                var hash = _passwordHasher.HashPassword(user, password);
+                await using var insertUser = new NpgsqlCommand("""
+                    INSERT INTO academy_users (id, email, normalized_email, password_hash, global_role)
+                    VALUES (@id, @email, @normalized, @hash, 'student');
+                    """, connection, transaction);
                 insertUser.Parameters.AddWithValue("id", user.Id);
                 insertUser.Parameters.AddWithValue("email", user.Email);
                 insertUser.Parameters.AddWithValue("normalized", normalized);
                 insertUser.Parameters.AddWithValue("hash", hash);
                 await insertUser.ExecuteNonQueryAsync(cancellationToken);
             }
+
             await using (var membership = new NpgsqlCommand("""
                 INSERT INTO academy_memberships (academy_id, user_id, role, status)
-                VALUES (@academy, @user, 'student', @status);
+                VALUES (@academy, @user, 'student', @status)
+                ON CONFLICT (academy_id, user_id) DO NOTHING;
                 """, connection, transaction))
             {
                 membership.Parameters.AddWithValue("academy", academyId);
                 membership.Parameters.AddWithValue("user", user.Id);
                 membership.Parameters.AddWithValue("status", membershipStatus);
-                await membership.ExecuteNonQueryAsync(cancellationToken);
+                var inserted = await membership.ExecuteNonQueryAsync(cancellationToken);
+                if (inserted == 0) return (null, null, "membership_already_exists");
             }
             await transaction.CommitAsync(cancellationToken);
             return (user, membershipStatus, null);
