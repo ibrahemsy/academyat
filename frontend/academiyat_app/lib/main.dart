@@ -711,6 +711,32 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
   }
 
+
+  Future<void> _openCourseMedia(String assetId, String kind, String title) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/media/$assetId/access'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) throw Exception('تعذر فتح الوسائط');
+      final url = (body as Map)['streamUrl'].toString();
+      if (kind == 'video') {
+        if (mounted) await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => VideoPlayerPage(title: title, streamUrl: url),
+        ));
+      } else {
+        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
   Future<void> _assignInstructor() async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) return;
