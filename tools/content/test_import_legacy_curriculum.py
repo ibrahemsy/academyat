@@ -28,6 +28,21 @@ class CurriculumConversionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate option ID"):
             validate_assessments(assessment, "test course")
 
+    def test_live_sessions_require_https_google_meet_and_valid_time_range(self):
+        session = [{
+            "id": "meet-session-1",
+            "provider": "google_meet",
+            "title": {"ar": "جلسة", "en": "Session"},
+            "startsAt": "2026-12-06T10:00:00Z",
+            "endsAt": "2026-12-06T11:00:00Z",
+            "meetingUrl": "https://meet.google.com/abc-defg-hij",
+            "status": "scheduled",
+        }]
+        validate_live_sessions(session, "test level")
+        session[0]["meetingUrl"] = "https://example.com/meeting"
+        with self.assertRaisesRegex(ValueError, "invalid Google Meet URL"):
+            validate_live_sessions(session, "test level")
+
     def test_localized_text_is_preserved_for_both_languages(self):
         self.assertEqual(localized({"ar": "مرحبا", "en": "Hello"}), {"ar": "مرحبا", "en": "Hello"})
 
