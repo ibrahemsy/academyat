@@ -1,8 +1,9 @@
-using System.Text.Json;
+using Academiyat.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
+builder.Services.AddSingleton<CourseContentStore>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ClientApps", policy =>
@@ -25,16 +26,53 @@ app.MapGet("/api/v1/health/ready", () => Results.Ok(new
     version = "v1"
 }));
 
-// This endpoint intentionally exposes only the public catalogue index.
-// Private institution content, student data, uploads and admin operations
-// must be implemented behind authentication and tenant authorization.
-app.MapGet("/api/v1/catalog/courses", async (IWebHostEnvironment env, CancellationToken ct) =>
+// Public documents contain catalogue metadata only. Private lesson assets and all
+// authoring, learner and institution operations must be protected by authorization.
+app.MapGet("/api/v1/catalog/courses", async (CourseContentStore store, CancellationToken ct) =>
 {
-    var path = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", "content", "catalog", "courses.json"));
-    if (!File.Exists(path)) return Results.NotFound(new { code = "catalog_not_seeded" });
-    await using var stream = File.OpenRead(path);
-    using var document = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-    return Results.Json(document.RootElement);
+    try
+    {
+        var json = await store.ReadCatalogAsync(ct);
+        return json is null
+            ? Results.NotFound(new { code = "catalog_not_seeded" })
+            : Results.Content(json, "application/json; charset=utf-8");
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return Results.Problem(title: "Catalogue document is invalid", statusCode: StatusCodes.Status500InternalServerError);
+    }
+});
+
+app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}", async (
+    string academyId, string courseId, CourseContentStore store, CancellationToken ct) =>
+{
+    try
+    {
+        var json = await store.ReadCourseAsync(academyId, courseId, ct);
+        return json is null
+            ? Results.NotFound(new { code = "course_not_found" })
+            : Results.Content(json, "application/json; charset=utf-8");
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return Results.Problem(title: "Course document is invalid", statusCode: StatusCodes.Status500InternalServerError);
+    }
+});
+
+app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
+    string academyId, string courseId, string levelId, CourseContentStore store, CancellationToken ct) =>
+{
+    try
+    {
+        var json = await store.ReadLevelAsync(academyId, courseId, levelId, ct);
+        return json is null
+            ? Results.NotFound(new { code = "level_not_found" })
+            : Results.Content(json, "application/json; charset=utf-8");
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return Results.Problem(title: "Level document is invalid", statusCode: StatusCodes.Status500InternalServerError);
+    }
 });
 
 app.Run();
