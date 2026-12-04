@@ -102,6 +102,11 @@ public sealed class ContentAuthoringStore(
                 document["createdAt"] ??= DateTimeOffset.UtcNow.ToString("O");
                 document["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                 document["levelRefs"] ??= new JsonArray();
+                document["provenance"] ??= new JsonObject
+                {
+                    ["license"] = "unknown",
+                    ["reviewStatus"] = "needs_review"
+                };
                 await WriteAtomicallyAsync(coursePath, document, cancellationToken);
 
                 var academy = academies.OfType<JsonObject>()
@@ -116,7 +121,8 @@ public sealed class ContentAuthoringStore(
                     ["levelCount"] = 0,
                     ["stage"] = academy["stage"]?.DeepClone(),
                     ["status"] = "draft",
-                    ["visibility"] = "private"
+                    ["visibility"] = "private",
+                    ["reviewStatus"] = "needs_review"
                 });
                 catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                 await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
@@ -169,6 +175,11 @@ public sealed class ContentAuthoringStore(
             document["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
             document["units"] ??= new JsonArray();
             document["assessments"] ??= new JsonArray();
+            document["provenance"] ??= new JsonObject
+            {
+                ["license"] = "unknown",
+                ["reviewStatus"] = "needs_review"
+            };
             var order = references.OfType<JsonObject>()
                 .Select(item => item["order"]?.GetValue<int>() ?? 0)
                 .DefaultIfEmpty(0).Max() + 1000;
@@ -246,6 +257,7 @@ public sealed class ContentAuthoringStore(
             entry["description"] = result.Document?["description"]?.DeepClone();
             entry["status"] = result.Document?["status"]?.DeepClone();
             entry["visibility"] = result.Document?["visibility"]?.DeepClone();
+            entry["reviewStatus"] = result.Document?["provenance"]?["reviewStatus"]?.DeepClone();
             await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
             return result;
         }
