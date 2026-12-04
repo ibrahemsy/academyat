@@ -1641,6 +1641,7 @@ class AcademyCoursesPage extends StatefulWidget {
 
 class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   late Future<Catalogue> _catalogue;
+  late Future<List<Map<String, dynamic>>> _members;
   final _memberEmail = TextEditingController();
   String _memberRole = 'student';
   bool _savingMember = false;
@@ -1650,6 +1651,21 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   void initState() {
     super.initState();
     _catalogue = _loadCatalogue();
+    _members = _loadMembers();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadMembers() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/members'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('تعذر تحميل أعضاء الأكاديمية');
+    return (jsonDecode(response.body) as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
   }
 
   @override
@@ -1667,6 +1683,30 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     ).timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) throw Exception('تعذر تحميل مناهج الأكاديمية (HTTP ${response.statusCode})');
     return Catalogue.fromJson(Map<String, dynamic>.from(jsonDecode(response.body) as Map));
+  }
+
+
+  Future<void> _setMemberStatus(Map<String, dynamic> member, String status) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/members'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'email': member['email'],
+          'role': member['role'],
+          'status': status,
+        }),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) throw Exception('تعذر تحديث حالة العضوية');
+      if (mounted) setState(() {
+        _message = 'تم تفعيل عضوية ${member['email']}';
+        _members = _loadMembers();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    }
   }
 
   Future<void> _addMember() async {
@@ -1689,7 +1729,10 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       ).timeout(const Duration(seconds: 15));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إضافة العضو');
-      if (mounted) setState(() => _message = 'تم إسناد دور $_memberRole إلى ${_memberEmail.text.trim()}');
+      if (mounted) setState(() {
+        _message = 'تم إسناد دور $_memberRole إلى ${_memberEmail.text.trim()}';
+        _members = _loadMembers();
+      });
     } catch (error) {
       if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -1727,6 +1770,45 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                         )),
                       ),
                     ),
+
+                  const Divider(height: 32),
+                  Text('أعضاء الأكاديمية وطلبات الانضمام', style: Theme.of(context).textTheme.titleLarge),
+                  FutureBuilder<List<Map<String, dynamic>>>(
+                    future: _members,
+                    builder: (context, memberSnapshot) {
+                      if (memberSnapshot.connectionState == ConnectionState.waiting) {
+                        return const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+                      if (memberSnapshot.hasError) return Text(memberSnapshot.error.toString());
+                      final members = memberSnapshot.data!;
+                      return Column(
+                        children: [
+                          for (final member in members)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(member['status'] == 'pending' ? Icons.pending_outlined : Icons.person_outline),
+                              title: Text(member['email'].toString()),
+                              subtitle: Text('${member['role']} • ${member['status']}'),
+                              trailing: member['status'] == 'pending'
+                                  ? IconButton(
+                                      tooltip: 'الموافقة على الانضمام',
+                                      icon: const Icon(Icons.check_circle_outline),
+                                      onPressed: () => _setMemberStatus(member, 'active'),
+                                    )
+                                  : null,
+                            ),
+                          TextButton.icon(
+                            onPressed: () => setState(() => _members = _loadMembers()),
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('تحديث الأعضاء'),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                   const Divider(height: 32),
                   Text('إسناد طالب أو مدرب', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 12),
