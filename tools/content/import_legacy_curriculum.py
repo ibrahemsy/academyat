@@ -20,6 +20,7 @@ DEFAULT_CATALOG = ROOT / "content/catalog/courses-index.json"
 SOURCE_REPOSITORY = "ibrahemsy/flutter-programming-academy"
 SOURCE_BRANCH = "develop/unified-curriculum"
 SOURCE_COMMIT = "536c349e0a68ddee367a8d9296ba5957c8e345cf"
+IMPORT_TIMESTAMP = "2026-12-05T00:00:00Z"
 
 
 def localized(value: Any) -> dict[str, str]:
@@ -152,7 +153,7 @@ def convert_course(source: dict[str, Any], source_path: Path) -> tuple[dict[str,
                 "license": "unknown",
                 "reviewStatus": "needs_review",
             },
-            "updatedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+            "updatedAt": IMPORT_TIMESTAMP,
         }
         level_documents.append(level_doc)
         levels.append({
