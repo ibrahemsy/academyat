@@ -537,6 +537,229 @@ class LevelDetailPage extends StatefulWidget {
 
 class _LevelDetailPageState extends State<LevelDetailPage> {
   late Future<Map<String, dynamic>> _level;
+  bool _isSuperAdmin = false;
+  Map<String, dynamic>? _currentLevel;
+  String? _authoringMessage;
+
+  Future<void> _checkAdminRole() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200 && mounted) {
+        final profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
+        setState(() => _isSuperAdmin = profile['role'] == 'super_admin');
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _editLesson(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
+    final titleAr = TextEditingController(text: (lesson['title'] as Map?)?['ar']?.toString() ?? '');
+    final titleEn = TextEditingController(text: (lesson['title'] as Map?)?['en']?.toString() ?? '');
+    final blocks = ((lesson['content'] as Map?)?['blocks'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+    final textBlock = blocks.cast<Map<String, dynamic>?>().firstWhere(
+      (item) => item?['type'] == 'text',
+      orElse: () => null,
+    );
+    final contentAr = TextEditingController(text: (textBlock?['text'] as Map?)?['ar']?.toString() ?? '');
+    final contentEn = TextEditingController(text: (textBlock?['text'] as Map?)?['en']?.toString() ?? '');
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تحرير الدرس'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'عنوان الدرس بالعربية')),
+                  TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'عنوان الدرس بالإنجليزية')),
+                  const SizedBox(height: 12),
+                  TextField(controller: contentAr, minLines: 4, maxLines: 8, decoration: const InputDecoration(labelText: 'المحتوى العربي')),
+                  TextField(controller: contentEn, minLines: 4, maxLines: 8, decoration: const InputDecoration(labelText: 'المحتوى الإنجليزي')),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ التعديلات')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) {
+      titleAr.dispose(); titleEn.dispose(); contentAr.dispose(); contentEn.dispose();
+      return;
+    }
+    final updated = Map<String, dynamic>.from(lesson);
+    updated['title'] = {'ar': titleAr.text, 'en': titleEn.text};
+    final updatedBlocks = blocks.map((item) => Map<String, dynamic>.from(item)).toList();
+    final index = updatedBlocks.indexWhere((item) => item['type'] == 'text');
+    final newText = {'ar': contentAr.text, 'en': contentEn.text};
+    if (index >= 0) {
+      updatedBlocks[index]['text'] = newText;
+    } else {
+      updatedBlocks.insert(0, {'type': 'text', 'text': newText});
+    }
+    updated['content'] = {'blocks': updatedBlocks};
+    titleAr.dispose(); titleEn.dispose(); contentAr.dispose(); contentEn.dispose();
+
+    await _saveLessonDocument(level, updated);
+  }
+
+  Future<void> _saveLessonDocument(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/lessons/${lesson['id']}'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'expectedVersion': level['version'], 'document': lesson}),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ الدرس');
+      }
+      if (mounted) {
+        setState(() {
+          _level = Future.value(Map<String, dynamic>.from(body as Map));
+          _authoringMessage = 'تم حفظ الدرس وإصدار المستوى الجديد';
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  Future<void> _addLesson(Map<String, dynamic> level) async {
+    final units = (level['units'] as List? ?? const []).whereType<Map>().toList();
+    if (units.isEmpty) {
+      setState(() => _authoringMessage = 'أضف وحدة إلى المستوى أولاً.');
+      return;
+    }
+    final unit = Map<String, dynamic>.from(units.first);
+    final unitId = unit['id'].toString();
+    final existing = (unit['lessons'] as List? ?? const []).whereType<Map>().toList();
+    final id = TextEditingController();
+    final titleAr = TextEditingController();
+    final titleEn = TextEditingController();
+    final contentAr = TextEditingController();
+    String placement = 'end';
+    String? anchor = existing.isEmpty ? null : existing.first['id'].toString();
+    final request = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refreshDialog) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('إضافة درس إلى المستوى'),
+            content: SizedBox(
+              width: 520,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(controller: id, decoration: const InputDecoration(labelText: 'معرّف الدرس')),
+                    TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'عنوان الدرس بالعربية')),
+                    TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'عنوان الدرس بالإنجليزية')),
+                    TextField(controller: contentAr, minLines: 3, maxLines: 6, decoration: const InputDecoration(labelText: 'محتوى الدرس')),
+                    DropdownButtonFormField<String>(
+                      value: placement,
+                      decoration: const InputDecoration(labelText: 'موضع الدرس'),
+                      items: const [
+                        DropdownMenuItem(value: 'before', child: Text('قبل درس')),
+                        DropdownMenuItem(value: 'after', child: Text('بعد درس')),
+                        DropdownMenuItem(value: 'end', child: Text('نهاية الوحدة')),
+                      ],
+                      onChanged: (value) => refreshDialog(() => placement = value ?? 'end'),
+                    ),
+                    if (placement != 'end' && existing.isNotEmpty)
+                      DropdownButtonFormField<String>(
+                        value: anchor,
+                        decoration: const InputDecoration(labelText: 'الدرس المرجعي'),
+                        items: existing.map((item) => DropdownMenuItem(
+                          value: item['id'].toString(),
+                          child: Text(_localizedText(item['title']) ?? item['id'].toString()),
+                        )).toList(),
+                        onChanged: (value) => refreshDialog(() => anchor = value),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, {
+                  'id': id.text.trim(),
+                  'titleAr': titleAr.text.trim(),
+                  'titleEn': titleEn.text.trim(),
+                  'contentAr': contentAr.text,
+                  'placement': placement,
+                  'anchor': anchor,
+                }),
+                child: const Text('إضافة'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (request == null) {
+      id.dispose(); titleAr.dispose(); titleEn.dispose(); contentAr.dispose();
+      return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/lessons'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'unitId': unitId,
+          'placement': request['placement'],
+          'anchorLessonId': request['anchor'],
+          'expectedVersion': level['version'],
+          'lesson': {
+            'id': request['id'],
+            'title': {'ar': request['titleAr'], 'en': request['titleEn']},
+            'order': 1000,
+            'status': 'draft',
+            'estimatedMinutes': 15,
+            'content': {'blocks': [
+              {'type': 'text', 'text': {'ar': request['contentAr'], 'en': ''}}
+            ]},
+            'media': {'videos': [], 'pdfs': []},
+            'assessmentRefs': [],
+            'prerequisites': [],
+            'contentVersion': 1,
+          },
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر إضافة الدرس');
+      }
+      if (mounted) setState(() {
+        _level = Future.value(Map<String, dynamic>.from(body as Map));
+        _authoringMessage = 'تمت إضافة الدرس في الموضع المحدد';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      id.dispose(); titleAr.dispose(); titleEn.dispose(); contentAr.dispose();
+    }
+  }
 
   Future<void> _markLessonCompleted(String lessonId) async {
     final token = await _tokenStorage.read(key: 'access_token');
@@ -586,6 +809,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     _level = _loadDocument(
       '/api/v1/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}',
     );
+    _checkAdminRole();
   }
 
   @override
@@ -593,6 +817,13 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         textDirection: TextDirection.rtl,
         child: Scaffold(
           appBar: AppBar(title: const Text('دروس المستوى')),
+          floatingActionButton: _isSuperAdmin && _currentLevel != null
+              ? FloatingActionButton.extended(
+                  onPressed: () => _addLesson(_currentLevel!),
+                  icon: const Icon(Icons.add),
+                  label: const Text('إضافة درس'),
+                )
+              : null,
           body: FutureBuilder<Map<String, dynamic>>(
             future: _level,
             builder: (context, snapshot) {
@@ -603,6 +834,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                 return Center(child: Text('تعذر تحميل المستوى: ${snapshot.error}'));
               }
               final level = snapshot.data!;
+              _currentLevel = level;
               final units = (level['units'] as List? ?? const [])
                   .whereType<Map>()
                   .map((item) => Map<String, dynamic>.from(item))
@@ -644,6 +876,12 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                             block['type']?.toString() ?? '',
                                           ),
                                         ),
+                                    if (_isSuperAdmin)
+                                      OutlinedButton.icon(
+                                        onPressed: () => _editLesson(level, Map<String, dynamic>.from(rawLesson)),
+                                        icon: const Icon(Icons.edit_outlined),
+                                        label: const Text('تحرير الدرس'),
+                                      ),
                                     FilledButton.tonalIcon(
                                       onPressed: () => _markLessonCompleted(rawLesson['id'].toString()),
                                       icon: const Icon(Icons.check_circle_outline),
@@ -659,6 +897,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                         ),
                     const SizedBox(height: 16),
                   ],
+                  if (_authoringMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(_authoringMessage!),
+                    ),
                   if (assessments.isNotEmpty) ...[
                     Text('اختبارات المستوى', style: Theme.of(context).textTheme.titleLarge),
                     for (final assessment in assessments)
