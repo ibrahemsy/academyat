@@ -267,9 +267,10 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
 {
     var result = await content.CreateCourseAsync(academyId, course, ct);
     if (!result.Success) return ToWriteResult(result);
+    var createdCourseId = result.Document?["id"]?.ToString() ?? "unknown";
     await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.created", "course",
-        result.Document?["id"]?.ToString() ?? "unknown", null, ct);
-    return Results.Created($"/api/v1/academies/{academyId}/courses/{result.Document?["id"]}", result.Document);
+        createdCourseId, null, ct);
+    return Results.Created($"/api/v1/academies/{academyId}/courses/{createdCourseId}", result.Document);
 }).RequireAuthorization("SuperAdmin");
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", async (
@@ -279,10 +280,11 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
     var result = await content.CreateLevelAsync(
         academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
     if (!result.Success) return ToWriteResult(result);
+    var createdLevelId = result.Document?["id"]?.ToString() ?? "unknown";
     await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.created", "level",
-        result.Document?["id"]?.ToString() ?? "unknown", null, ct);
+        createdLevelId, null, ct);
     return Results.Created(
-        $"/api/v1/academies/{academyId}/courses/{courseId}/levels/{result.Document?["id"]}",
+        $"/api/v1/academies/{academyId}/courses/{courseId}/levels/{createdLevelId}",
         result.Document);
 }).RequireAuthorization("SuperAdmin");
 
