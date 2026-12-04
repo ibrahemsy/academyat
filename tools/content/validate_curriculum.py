@@ -30,7 +30,9 @@ def safe_path(root: Path, relative: str) -> Path:
 
 
 def validate(root: Path, expected_courses: int | None = None,
-             expected_levels: int | None = None) -> tuple[int, int, int]:
+             expected_levels: int | None = None,
+             expected_programming_courses: int | None = None,
+             expected_programming_levels: int | None = None) -> tuple[int, int, int]:
     catalog_path = root / "catalog" / "courses-index.json"
     catalog = read_json(catalog_path)
     if catalog.get("documentType") != "course_catalog":
@@ -46,6 +48,7 @@ def validate(root: Path, expected_courses: int | None = None,
 
     seen_courses: set[tuple[str, str]] = set()
     course_count = level_count = lesson_count = 0
+    programming_course_count = programming_level_count = 0
     for entry in courses:
         if not isinstance(entry, dict):
             raise ValueError("Catalogue course entries must be objects")
@@ -66,6 +69,8 @@ def validate(root: Path, expected_courses: int | None = None,
             raise ValueError(f"Course identity mismatch: {course_path}")
         if not isinstance(course.get("levelRefs"), list):
             raise ValueError(f"Course {course_id} levelRefs must be an array")
+        if academy_id == "programming":
+            programming_course_count += 1
         seen_level_ids: set[str] = set()
         for level_ref in course["levelRefs"]:
             if not isinstance(level_ref, dict):
@@ -114,12 +119,18 @@ def validate(root: Path, expected_courses: int | None = None,
 
             lesson_count += len(lesson_ids)
             level_count += 1
+            if academy_id == "programming":
+                programming_level_count += 1
         course_count += 1
 
     if expected_courses is not None and course_count != expected_courses:
         raise ValueError(f"Expected {expected_courses} courses, found {course_count}")
     if expected_levels is not None and level_count != expected_levels:
         raise ValueError(f"Expected {expected_levels} levels, found {level_count}")
+    if expected_programming_courses is not None and programming_course_count != expected_programming_courses:
+        raise ValueError(f"Expected {expected_programming_courses} programming courses, found {programming_course_count}")
+    if expected_programming_levels is not None and programming_level_count != expected_programming_levels:
+        raise ValueError(f"Expected {expected_programming_levels} programming levels, found {programming_level_count}")
     return course_count, level_count, lesson_count
 
 
@@ -128,8 +139,12 @@ def main() -> int:
     parser.add_argument("--content-root", type=Path, default=ROOT / "content")
     parser.add_argument("--expected-courses", type=int)
     parser.add_argument("--expected-levels", type=int)
+    parser.add_argument("--expected-programming-courses", type=int)
+    parser.add_argument("--expected-programming-levels", type=int)
     args = parser.parse_args()
-    courses, levels, lessons = validate(args.content_root, args.expected_courses, args.expected_levels)
+    courses, levels, lessons = validate(
+        args.content_root, args.expected_courses, args.expected_levels,
+        args.expected_programming_courses, args.expected_programming_levels)
     print(f"Validated {courses} courses, {levels} levels and {lessons} lessons.")
     return 0
 
