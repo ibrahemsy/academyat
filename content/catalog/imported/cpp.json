@@ -1,0 +1,807 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp",
+  "title": {
+    "en": "C++",
+    "ar": "سي++"
+  },
+  "description": {
+    "en": "أداء عالي وأنظمة",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "⚙️",
+    "colorValue": 4278217116
+  },
+  "levels": [
+    {
+      "id": "cpp_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "cpp_ls0a",
+          "title": {
+            "en": "مقدمة C++",
+            "ar": "مقدمة C++"
+          },
+          "content": {
+            "en": "مقدمة",
+            "ar": "لغة متعددة النماذج قريبة من العتاد مع STL."
+          },
+          "codeExamples": [
+            "#include <iostream>",
+            "std::cout << \"Hi\";"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls0a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "طباعة؟",
+                  "ar": "طباعة؟"
+                },
+                "options": {
+                  "en": [
+                    "cout",
+                    "print only"
+                  ],
+                  "ar": [
+                    "cout",
+                    "print only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "cout",
+                  "ar": "cout"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls0b",
+          "title": {
+            "en": "تمرين أساسيات",
+            "ar": "تمرين أساسيات"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "اكتب برنامج طباعة."
+          },
+          "codeExamples": [
+            "int main(){ return 0; }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls0b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpp_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "cpp_q1",
+      "lessons": [
+        {
+          "id": "cpp_ls1a",
+          "title": {
+            "en": "المؤشرات والذاكرة",
+            "ar": "المؤشرات والذاكرة"
+          },
+          "content": {
+            "en": "مؤشرات",
+            "ar": "مؤشر يخزن عنواناً."
+          },
+          "codeExamples": [
+            "int x=5; int* p=&x;"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls1a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "عنوان المتغير؟",
+                  "ar": "عنوان المتغير؟"
+                },
+                "options": {
+                  "en": [
+                    "&x",
+                    "#x"
+                  ],
+                  "ar": [
+                    "&x",
+                    "#x"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "&x",
+                  "ar": "&x"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls1b",
+          "title": {
+            "en": "تمرين مبتدئ",
+            "ar": "تمرين مبتدئ"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "استخدم مؤشراً."
+          },
+          "codeExamples": [
+            "delete ptr;"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls1b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpp_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "cpp_q1",
+      "lessons": [
+        {
+          "id": "cpp_ls2a",
+          "title": {
+            "en": "القوالب",
+            "ar": "القوالب"
+          },
+          "content": {
+            "en": "template",
+            "ar": "template للبرمجة العامة."
+          },
+          "codeExamples": [
+            "template<typename T> T max(T a, T b){ return a>b?a:b; }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls2a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "قالب؟",
+                  "ar": "قالب؟"
+                },
+                "options": {
+                  "en": [
+                    "template",
+                    "css"
+                  ],
+                  "ar": [
+                    "template",
+                    "css"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "template",
+                  "ar": "template"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls2b",
+          "title": {
+            "en": "تمرين متوسط",
+            "ar": "تمرين متوسط"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "اكتب قالب دالة."
+          },
+          "codeExamples": [
+            "max(1,2)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls2b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpp_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "cpp_q2",
+      "lessons": [
+        {
+          "id": "cpp_ls3a",
+          "title": {
+            "en": "OOP في C++",
+            "ar": "OOP في C++"
+          },
+          "content": {
+            "en": "OOP",
+            "ar": "class و وراثة."
+          },
+          "codeExamples": [
+            "class Dog: public Animal {};"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls3a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "وراثة؟",
+                  "ar": "وراثة؟"
+                },
+                "options": {
+                  "en": [
+                    "public Animal",
+                    "import"
+                  ],
+                  "ar": [
+                    "public Animal",
+                    "import"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "public Animal",
+                  "ar": "public Animal"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        },
+        {
+          "id": "cpp_ls3b",
+          "title": {
+            "en": "تمرين متقدم",
+            "ar": "تمرين متقدم"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "أنشئ class."
+          },
+          "codeExamples": [
+            "class A{};"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls3b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpp_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "cpp_q3",
+      "lessons": [
+        {
+          "id": "cpp_ls4a",
+          "title": {
+            "en": "STL",
+            "ar": "STL"
+          },
+          "content": {
+            "en": "STL",
+            "ar": "vector و map و algorithm."
+          },
+          "codeExamples": [
+            "std::vector<int> v{1,2,3};",
+            "std::sort(v.begin(), v.end());"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls4a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مصفوفة ديناميكية؟",
+                  "ar": "مصفوفة ديناميكية؟"
+                },
+                "options": {
+                  "en": [
+                    "vector",
+                    "int فقط"
+                  ],
+                  "ar": [
+                    "vector",
+                    "int فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "vector",
+                  "ar": "vector"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls4b",
+          "title": {
+            "en": "تمرين احترافي",
+            "ar": "تمرين احترافي"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "استخدم vector."
+          },
+          "codeExamples": [
+            "v.push_back(4);"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cpp_ls4b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "cpp_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "cpp_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "cout؟",
+            "ar": "cout؟"
+          },
+          "options": {
+            "en": [
+              "طباعة",
+              "حذف"
+            ],
+            "ar": [
+              "طباعة",
+              "حذف"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "طباعة",
+            "ar": "طباعة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cpp_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "cpp_l1",
+        "cpp_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "template؟",
+            "ar": "template؟"
+          },
+          "options": {
+            "en": [
+              "قالب",
+              "لون"
+            ],
+            "ar": [
+              "قالب",
+              "لون"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "قالب",
+            "ar": "قالب"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cpp_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "cpp_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "وراثة؟",
+            "ar": "وراثة؟"
+          },
+          "options": {
+            "en": [
+              "extends/public",
+              "css"
+            ],
+            "ar": [
+              "extends/public",
+              "css"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "extends/public",
+            "ar": "extends/public"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cpp_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "cpp_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "vector؟",
+            "ar": "vector؟"
+          },
+          "options": {
+            "en": [
+              "مصفوفة ديناميكية",
+              "نص فقط"
+            ],
+            "ar": [
+              "مصفوفة ديناميكية",
+              "نص فقط"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "مصفوفة ديناميكية",
+            "ar": "مصفوفة ديناميكية"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/cpp.json",
+    "blobSha": "e82df387355d51cba0c0c4f0a77829638102eb76",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
