@@ -149,6 +149,65 @@ public sealed class CourseSecurityTests : IDisposable
         Assert.Equal("invalid_answers", result.Error);
     }
 
+    [Fact]
+    public async Task Assessment_rejects_malformed_text_answer_key_entries()
+    {
+        RewriteCourseQuestion(question =>
+        {
+            question["type"] = "short_answer";
+            question["correctTextAnswers"] = new System.Text.Json.Nodes.JsonArray(
+                System.Text.Json.Nodes.JsonValue.Create("correct"),
+                System.Text.Json.Nodes.JsonValue.Create(42));
+        });
+        var grader = new AssessmentGradingService(_environment, _configuration);
+
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]>(),
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_answer_key", result.Error);
+    }
+
+    [Fact]
+    public async Task Assessment_rejects_multiple_values_for_short_answer_question()
+    {
+        RewriteCourseQuestion(question =>
+        {
+            question["type"] = "short_answer";
+            question["correctTextAnswers"] = new System.Text.Json.Nodes.JsonArray("correct");
+        });
+        var grader = new AssessmentGradingService(_environment, _configuration);
+
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]> { ["q-1"] = ["correct", "also-correct"] },
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("short_answer_accepts_one_answer", result.Error);
+    }
+
+    [Fact]
+    public async Task Assessment_rejects_non_array_multiple_choice_answer_key()
+    {
+        RewriteCourseQuestion(question =>
+        {
+            question["type"] = "multiple_choice";
+            question["correctOptionIds"] = "option-1";
+        });
+        var grader = new AssessmentGradingService(_environment, _configuration);
+
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]>(),
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_answer_key", result.Error);
+    }
+
     private void RewriteCourseQuestion(Action<System.Text.Json.Nodes.JsonObject> rewrite)
     {
         var path = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "course.json");
