@@ -538,7 +538,6 @@ class LevelDetailPage extends StatefulWidget {
 class _LevelDetailPageState extends State<LevelDetailPage> {
   late Future<Map<String, dynamic>> _level;
   bool _isSuperAdmin = false;
-  Map<String, dynamic>? _currentLevel;
   String? _authoringMessage;
 
   Future<void> _checkAdminRole() async {
@@ -563,10 +562,13 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         .whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
         .toList();
-    final textBlock = blocks.cast<Map<String, dynamic>?>().firstWhere(
-      (item) => item?['type'] == 'text',
-      orElse: () => null,
-    );
+    Map<String, dynamic>? textBlock;
+    for (final block in blocks) {
+      if (block['type'] == 'text') {
+        textBlock = block;
+        break;
+      }
+    }
     final contentAr = TextEditingController(text: (textBlock?['text'] as Map?)?['ar']?.toString() ?? '');
     final contentEn = TextEditingController(text: (textBlock?['text'] as Map?)?['en']?.toString() ?? '');
     final accepted = await showDialog<bool>(
@@ -621,8 +623,9 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) return;
     try {
+      final lessonId = lesson['id'].toString();
       final response = await http.put(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/lessons/${lesson['id']}'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/lessons/$lessonId'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode({'expectedVersion': level['version'], 'document': lesson}),
       ).timeout(const Duration(seconds: 20));
@@ -676,11 +679,13 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                     DropdownButtonFormField<String>(
                       value: placement,
                       decoration: const InputDecoration(labelText: 'موضع الدرس'),
-                      items: const [
-                        DropdownMenuItem(value: 'before', child: Text('قبل درس')),
-                        DropdownMenuItem(value: 'after', child: Text('بعد درس')),
-                        DropdownMenuItem(value: 'end', child: Text('نهاية الوحدة')),
-                      ],
+                      items: existing.isEmpty
+                          ? const [DropdownMenuItem(value: 'end', child: Text('نهاية الوحدة'))]
+                          : const [
+                              DropdownMenuItem(value: 'before', child: Text('قبل درس')),
+                              DropdownMenuItem(value: 'after', child: Text('بعد درس')),
+                              DropdownMenuItem(value: 'end', child: Text('نهاية الوحدة')),
+                            ],
                       onChanged: (value) => refreshDialog(() => placement = value ?? 'end'),
                     ),
                     if (placement != 'end' && existing.isNotEmpty)
@@ -720,7 +725,15 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (token == null) {
+      id.dispose(); titleAr.dispose(); titleEn.dispose(); contentAr.dispose();
+      return;
+    }
+    if ((request['id'] as String).isEmpty || (request['titleAr'] as String).isEmpty) {
+      id.dispose(); titleAr.dispose(); titleEn.dispose(); contentAr.dispose();
+      setState(() => _authoringMessage = 'أدخل معرّف الدرس وعنوانه العربي.');
+      return;
+    }
     try {
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/lessons'),
@@ -817,13 +830,6 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         textDirection: TextDirection.rtl,
         child: Scaffold(
           appBar: AppBar(title: const Text('دروس المستوى')),
-          floatingActionButton: _isSuperAdmin && _currentLevel != null
-              ? FloatingActionButton.extended(
-                  onPressed: () => _addLesson(_currentLevel!),
-                  icon: const Icon(Icons.add),
-                  label: const Text('إضافة درس'),
-                )
-              : null,
           body: FutureBuilder<Map<String, dynamic>>(
             future: _level,
             builder: (context, snapshot) {
@@ -834,7 +840,6 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                 return Center(child: Text('تعذر تحميل المستوى: ${snapshot.error}'));
               }
               final level = snapshot.data!;
-              _currentLevel = level;
               final units = (level['units'] as List? ?? const [])
                   .whereType<Map>()
                   .map((item) => Map<String, dynamic>.from(item))
@@ -848,6 +853,21 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                 children: [
                   Text(_localizedText(level['title']) ?? widget.levelId,
                       style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: 12),
+                  if (_isSuperAdmin)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton.icon(
+                        onPressed: () => _addLesson(level),
+                        icon: const Icon(Icons.add),
+                        label: const Text('إضافة درس'),
+                      ),
+                    ),
+                  if (_authoringMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(_authoringMessage!),
+                    ),
                   const SizedBox(height: 16),
                   for (final unit in units) ...[
                     Text(_localizedText(unit['title']) ?? 'الوحدة',
@@ -897,11 +917,6 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                         ),
                     const SizedBox(height: 16),
                   ],
-                  if (_authoringMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(_authoringMessage!),
-                    ),
                   if (assessments.isNotEmpty) ...[
                     Text('اختبارات المستوى', style: Theme.of(context).textTheme.titleLarge),
                     for (final assessment in assessments)
