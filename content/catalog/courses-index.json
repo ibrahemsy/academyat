@@ -26,7 +26,8 @@
       },
       "path": "academies/programming/courses/accounting_1/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "accounting_2",
@@ -41,7 +42,8 @@
       },
       "path": "academies/programming/courses/accounting_2/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "ai",
@@ -56,7 +58,8 @@
       },
       "path": "academies/programming/courses/ai/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "ai_tools",
@@ -71,7 +74,8 @@
       },
       "path": "academies/programming/courses/ai_tools/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "alameen_software",
@@ -86,7 +90,8 @@
       },
       "path": "academies/programming/courses/alameen_software/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "angular",
@@ -101,7 +106,8 @@
       },
       "path": "academies/programming/courses/angular/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "bash",
@@ -116,7 +122,8 @@
       },
       "path": "academies/programming/courses/bash/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "c_lang",
@@ -131,7 +138,8 @@
       },
       "path": "academies/programming/courses/c_lang/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "c_libs",
@@ -146,7 +154,8 @@
       },
       "path": "academies/programming/courses/c_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "cloud_db",
@@ -161,7 +170,8 @@
       },
       "path": "academies/programming/courses/cloud_db/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "computer_basics",
@@ -176,7 +186,8 @@
       },
       "path": "academies/programming/courses/computer_basics/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "cost_accounting",
@@ -191,7 +202,8 @@
       },
       "path": "academies/programming/courses/cost_accounting/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "cpp",
@@ -206,7 +218,8 @@
       },
       "path": "academies/programming/courses/cpp/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "cpp_libs",
@@ -221,7 +234,8 @@
       },
       "path": "academies/programming/courses/cpp_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "cybersecurity",
@@ -236,7 +250,8 @@
       },
       "path": "academies/programming/courses/cybersecurity/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "dart",
@@ -251,7 +266,8 @@
       },
       "path": "academies/programming/courses/dart/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "dart_libs",
@@ -266,7 +282,8 @@
       },
       "path": "academies/programming/courses/dart_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "data_entry",
@@ -281,7 +298,8 @@
       },
       "path": "academies/programming/courses/data_entry/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "digital_literacy",
@@ -296,7 +314,8 @@
       },
       "path": "academies/programming/courses/digital_literacy/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "django",
@@ -311,7 +330,8 @@
       },
       "path": "academies/programming/courses/django/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "dotnet",
@@ -326,7 +346,8 @@
       },
       "path": "academies/programming/courses/dotnet/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "electronics",
@@ -341,7 +362,8 @@
       },
       "path": "academies/programming/courses/electronics/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "email_professional",
@@ -356,7 +378,8 @@
       },
       "path": "academies/programming/courses/email_professional/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "flutter",
@@ -371,7 +394,8 @@
       },
       "path": "academies/programming/courses/flutter/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "github",
@@ -386,7 +410,8 @@
       },
       "path": "academies/programming/courses/github/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "go",
@@ -401,7 +426,8 @@
       },
       "path": "academies/programming/courses/go/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "go_libs",
@@ -416,7 +442,8 @@
       },
       "path": "academies/programming/courses/go_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "html_css",
@@ -431,7 +458,8 @@
       },
       "path": "academies/programming/courses/html_css/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "icdl",
@@ -446,7 +474,8 @@
       },
       "path": "academies/programming/courses/icdl/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "internet_skills",
@@ -461,7 +490,8 @@
       },
       "path": "academies/programming/courses/internet_skills/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "java",
@@ -476,7 +506,8 @@
       },
       "path": "academies/programming/courses/java/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "java_libs",
@@ -491,7 +522,8 @@
       },
       "path": "academies/programming/courses/java_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "javascript",
@@ -506,7 +538,8 @@
       },
       "path": "academies/programming/courses/javascript/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "js_libs",
@@ -521,7 +554,8 @@
       },
       "path": "academies/programming/courses/js_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "kotlin",
@@ -536,7 +570,8 @@
       },
       "path": "academies/programming/courses/kotlin/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "kotlin_libs",
@@ -551,7 +586,8 @@
       },
       "path": "academies/programming/courses/kotlin_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "linux",
@@ -566,7 +602,8 @@
       },
       "path": "academies/programming/courses/linux/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "networking",
@@ -581,7 +618,8 @@
       },
       "path": "academies/programming/courses/networking/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "nodejs",
@@ -596,7 +634,8 @@
       },
       "path": "academies/programming/courses/nodejs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "office_excel",
@@ -611,7 +650,8 @@
       },
       "path": "academies/programming/courses/office_excel/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "office_powerpoint",
@@ -626,7 +666,8 @@
       },
       "path": "academies/programming/courses/office_powerpoint/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "office_word",
@@ -641,7 +682,8 @@
       },
       "path": "academies/programming/courses/office_word/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "pc_maintenance",
@@ -656,7 +698,8 @@
       },
       "path": "academies/programming/courses/pc_maintenance/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "php",
@@ -671,7 +714,8 @@
       },
       "path": "academies/programming/courses/php/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "php_libs",
@@ -686,7 +730,8 @@
       },
       "path": "academies/programming/courses/php_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "python",
@@ -701,7 +746,8 @@
       },
       "path": "academies/programming/courses/python/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "python_libs",
@@ -716,7 +762,8 @@
       },
       "path": "academies/programming/courses/python_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "r_lang",
@@ -731,7 +778,8 @@
       },
       "path": "academies/programming/courses/r_lang/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "r_libs",
@@ -746,7 +794,8 @@
       },
       "path": "academies/programming/courses/r_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "react",
@@ -761,7 +810,8 @@
       },
       "path": "academies/programming/courses/react/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "react_native",
@@ -776,7 +826,8 @@
       },
       "path": "academies/programming/courses/react_native/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "ruby",
@@ -791,7 +842,8 @@
       },
       "path": "academies/programming/courses/ruby/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "ruby_libs",
@@ -806,7 +858,8 @@
       },
       "path": "academies/programming/courses/ruby_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "rust",
@@ -821,7 +874,8 @@
       },
       "path": "academies/programming/courses/rust/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "rust_libs",
@@ -836,7 +890,8 @@
       },
       "path": "academies/programming/courses/rust_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "scala",
@@ -851,7 +906,8 @@
       },
       "path": "academies/programming/courses/scala/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "scala_libs",
@@ -866,7 +922,8 @@
       },
       "path": "academies/programming/courses/scala_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "solidity",
@@ -881,7 +938,8 @@
       },
       "path": "academies/programming/courses/solidity/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "solidity_libs",
@@ -896,7 +954,8 @@
       },
       "path": "academies/programming/courses/solidity_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "spring",
@@ -911,7 +970,8 @@
       },
       "path": "academies/programming/courses/spring/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "sql",
@@ -926,7 +986,8 @@
       },
       "path": "academies/programming/courses/sql/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "swift",
@@ -941,7 +1002,8 @@
       },
       "path": "academies/programming/courses/swift/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "swift_libs",
@@ -956,7 +1018,8 @@
       },
       "path": "academies/programming/courses/swift_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "typescript_libs",
@@ -971,7 +1034,8 @@
       },
       "path": "academies/programming/courses/typescript_libs/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "typescript",
@@ -986,7 +1050,8 @@
       },
       "path": "academies/programming/courses/typescript/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "typing_skills",
@@ -1001,7 +1066,8 @@
       },
       "path": "academies/programming/courses/typing_skills/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "vue",
@@ -1016,7 +1082,8 @@
       },
       "path": "academies/programming/courses/vue/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     },
     {
       "id": "windows",
@@ -1031,7 +1098,8 @@
       },
       "path": "academies/programming/courses/windows/course.json",
       "status": "draft",
-      "visibility": "private"
+      "visibility": "private",
+      "stage": "professional"
     }
   ]
 }
