@@ -93,6 +93,43 @@ public sealed class CourseSecurityTests : IDisposable
     }
 
     [Fact]
+    public async Task Live_meeting_url_is_returned_only_by_the_enrollment_session_feed()
+    {
+        var store = new CourseContentStore(_environment, _configuration);
+        var sessions = await store.ReadLiveSessionsForEnrollmentAsync(
+            "programming", "sample-course", "level-1", CancellationToken.None);
+        var publicLevel = await store.ReadLevelAsync(
+            "programming", "sample-course", "level-1", CancellationToken.None);
+
+        Assert.NotNull(sessions);
+        using var parsed = JsonDocument.Parse(sessions);
+        Assert.Single(parsed.RootElement.EnumerateArray());
+        Assert.Equal("https://meet.google.com/abc-defg-hij",
+            parsed.RootElement[0].GetProperty("meetingUrl").GetString());
+        Assert.NotNull(publicLevel);
+        Assert.DoesNotContain("meetingUrl", publicLevel);
+    }
+
+    [Fact]
+    public async Task Live_session_creation_accepts_only_google_meet_https_links()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var invalid = new System.Text.Json.Nodes.JsonObject
+        {
+            ["id"] = "meet-invalid",
+            ["provider"] = "google_meet",
+            ["title"] = new System.Text.Json.Nodes.JsonObject { ["ar"] = "جلسة", ["en"] = "Session" },
+            ["meetingUrl"] = "https://example.com/meeting",
+            ["startsAt"] = "2026-12-06T10:00:00Z",
+            ["endsAt"] = "2026-12-06T11:00:00Z"
+        };
+        var result = await store.AddLiveSessionAsync(
+            "programming", "sample-course", "level-1", invalid, 1, CancellationToken.None);
+        Assert.False(result.Success);
+        Assert.Equal("invalid_google_meet_url", result.Error);
+    }
+
+    [Fact]
     public async Task Public_documents_never_expose_answer_keys_or_review_notes()
     {
         var store = new CourseContentStore(_environment, _configuration);
@@ -150,6 +187,29 @@ public sealed class CourseSecurityTests : IDisposable
                 }
             },
             assessments = new[] { Assessment("level-quiz") },
+            liveSessions = new[]
+            {
+                new
+                {
+                    id = "meet-1",
+                    provider = "google_meet",
+                    title = new { ar = "جلسة مباشرة", en = "Live session" },
+                    startsAt = "2026-12-06T10:00:00Z",
+                    endsAt = "2026-12-06T11:00:00Z",
+                    meetingUrl = "https://meet.google.com/abc-defg-hij",
+                    status = "scheduled"
+                },
+                new
+                {
+                    id = "meet-draft",
+                    provider = "google_meet",
+                    title = new { ar = "مسودة", en = "Draft" },
+                    startsAt = "2026-12-07T10:00:00Z",
+                    endsAt = "2026-12-07T11:00:00Z",
+                    meetingUrl = "https://meet.google.com/secret-room",
+                    status = "draft"
+                }
+            },
             provenance = new { license = "owned", reviewStatus = "approved" }
         };
         File.WriteAllText(
