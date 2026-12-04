@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,6 +79,38 @@ def validate_assessments(assessments: Any, scope: str) -> None:
                     raise ValueError(f"Short-answer question {question_id} has no answer key")
 
 
+def validate_live_sessions(sessions: Any, scope: str) -> None:
+    if not isinstance(sessions, list):
+        raise ValueError(f"{scope} liveSessions must be an array")
+    seen_ids: set[str] = set()
+    for session in sessions:
+        if not isinstance(session, dict):
+            raise ValueError(f"{scope} contains a malformed live session")
+        session_id = str(session.get("id", ""))
+        if not SAFE_ID.fullmatch(session_id) or session_id in seen_ids:
+            raise ValueError(f"{scope} has an invalid or duplicate live session ID")
+        seen_ids.add(session_id)
+        if session.get("provider") != "google_meet":
+            raise ValueError(f"Live session {session_id} has an unsupported provider")
+        if session.get("status") not in {"draft", "scheduled", "cancelled"}:
+            raise ValueError(f"Live session {session_id} has an invalid status")
+        title = session.get("title")
+        if not isinstance(title, dict) or not any(
+            isinstance(value, str) and value.strip() for value in title.values()
+        ):
+            raise ValueError(f"Live session {session_id} requires a localized title")
+        meeting_url = urlparse(str(session.get("meetingUrl", "")))
+        if meeting_url.scheme != "https" or meeting_url.hostname != "meet.google.com":
+            raise ValueError(f"Live session {session_id} has an invalid Google Meet URL")
+        try:
+            starts_at = datetime.fromisoformat(str(session["startsAt"]).replace("Z", "+00:00"))
+            ends_at = datetime.fromisoformat(str(session["endsAt"]).replace("Z", "+00:00"))
+        except (KeyError, ValueError) as exc:
+            raise ValueError(f"Live session {session_id} has invalid ISO date/time values") from exc
+        if starts_at.tzinfo is None or ends_at.tzinfo is None or ends_at <= starts_at:
+            raise ValueError(f"Live session {session_id} has an invalid time range")
+
+
 def validate(root: Path, expected_courses: int | None = None,
              expected_levels: int | None = None,
              expected_programming_courses: int | None = None,
@@ -145,6 +179,7 @@ def validate(root: Path, expected_courses: int | None = None,
                 raise ValueError(f"Level {level_id} units and assessments must be arrays")
 
             validate_assessments(assessments, f"Level {level_id}")
+            validate_live_sessions(level.get("liveSessions", []), f"Level {level_id}")
             assessment_ids = {item["id"] for item in assessments}
             lesson_ids: set[str] = set()
             for unit in units:
