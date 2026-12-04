@@ -43,20 +43,8 @@
             ]
           },
           "media": {
-            "videos": [
-              {
-                "assetId": "video-asset-id",
-                "provider": "private_storage",
-                "streamingOnly": true
-              }
-            ],
-            "pdfs": [
-              {
-                "assetId": "pdf-asset-id",
-                "placement": "lesson_resource",
-                "allowDownload": false
-              }
-            ]
+            "videos": [],
+            "pdfs": []
           },
           "assessmentRefs": [
             "assessment-001"
@@ -65,7 +53,11 @@
           "contentVersion": 1,
           "reviewStatus": "needs_review"
         }
-      ]
+      ],
+      "media": {
+        "videos": [],
+        "pdfs": []
+      }
     }
   ],
   "assessments": [
@@ -130,5 +122,9 @@
     "license": "unknown",
     "reviewStatus": "needs_review"
   },
-  "updatedAt": "2026-12-04T00:00:00Z"
+  "updatedAt": "2026-12-04T00:00:00Z",
+  "media": {
+    "videos": [],
+    "pdfs": []
+  }
 }
