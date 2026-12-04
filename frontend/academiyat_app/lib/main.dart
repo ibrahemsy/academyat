@@ -902,6 +902,83 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     ];
   }
 
+
+  Future<void> _uploadMedia(
+    Map<String, dynamic> level,
+    String kind, {
+    String? unitId,
+    String? lessonId,
+  }) async {
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: kind == 'video' ? ['mp4', 'webm'] : ['pdf'],
+      withReadStream: true,
+      withData: false,
+    );
+    if (picked == null || picked.files.isEmpty) return;
+    final file = picked.files.single;
+    final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
+    final contentType = extension == 'mp4'
+        ? 'video/mp4'
+        : extension == 'webm'
+            ? 'video/webm'
+            : extension == 'pdf'
+                ? 'application/pdf'
+                : null;
+    if (contentType == null || (kind == 'pdf' && extension != 'pdf')
+        || (kind == 'video' && !['mp4', 'webm'].contains(extension))) {
+      setState(() => _authoringMessage = 'نوع الملف غير مدعوم.');
+      return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) {
+      setState(() => _authoringMessage = 'انتهت جلسة الدخول.');
+      return;
+    }
+    final stream = file.readStream ??
+        (file.bytes == null ? null : Stream<List<int>>.value(file.bytes!));
+    if (stream == null) {
+      setState(() => _authoringMessage = 'تعذر قراءة الملف من الجهاز.');
+      return;
+    }
+    setState(() => _authoringMessage = 'جارٍ رفع الملف...');
+    try {
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/media'),
+      );
+      request.headers['Authorization'] = 'Bearer $token';
+      request.fields['kind'] = kind;
+      request.fields['expectedVersion'] = level['version'].toString();
+      if (unitId != null) request.fields['unitId'] = unitId;
+      if (lessonId != null) request.fields['lessonId'] = lessonId;
+      request.files.add(http.MultipartFile(
+        'file',
+        stream,
+        file.size,
+        filename: file.name,
+        contentType: MediaType.parse(contentType),
+      ));
+      final sent = await request.send().timeout(const Duration(minutes: 20));
+      final response = await http.Response.fromStream(sent);
+      final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
+      if (response.statusCode != 201) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'فشل رفع الملف');
+      }
+      final refreshed = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (refreshed.statusCode != 200) throw Exception('تم رفع الملف لكن تعذر تحديث المستوى.');
+      if (mounted) setState(() {
+        _level = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
+        _authoringMessage = kind == 'video' ? 'تم رفع الفيديو وربطه بالمحتوى' : 'تم رفع PDF وربطه بالمحتوى';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<void> _editLevel(Map<String, dynamic> level) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(level),
@@ -1320,9 +1397,42 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       child: Text(_authoringMessage!),
                     ),
                   ..._mediaActions(level['media']),
+                  if (_canEditContent) ...[
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => _uploadMedia(level, 'video'),
+                          icon: const Icon(Icons.video_call_outlined),
+                          label: const Text('رفع فيديو للمستوى'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => _uploadMedia(level, 'pdf'),
+                          icon: const Icon(Icons.picture_as_pdf_outlined),
+                          label: const Text('رفع PDF للمستوى'),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   for (final unit in units) ...[
                     ..._mediaActions(unit['media']),
+                    if (_canEditContent)
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () => _uploadMedia(level, 'video', unitId: unit['id'].toString()),
+                            icon: const Icon(Icons.video_call_outlined),
+                            label: const Text('فيديو للوحدة'),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => _uploadMedia(level, 'pdf', unitId: unit['id'].toString()),
+                            icon: const Icon(Icons.picture_as_pdf_outlined),
+                            label: const Text('PDF للوحدة'),
+                          ),
+                        ],
+                      ),
                     Text(_localizedText(unit['title']) ?? 'الوحدة',
                         style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
@@ -1350,6 +1460,22 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                           ),
                                         ),
                                     ..._mediaActions(rawLesson['media']),
+                                    if (_canEditContent)
+                                      Wrap(
+                                        spacing: 8,
+                                        children: [
+                                          TextButton.icon(
+                                            onPressed: () => _uploadMedia(level, 'video', lessonId: rawLesson['id'].toString()),
+                                            icon: const Icon(Icons.video_call_outlined),
+                                            label: const Text('فيديو للدرس'),
+                                          ),
+                                          TextButton.icon(
+                                            onPressed: () => _uploadMedia(level, 'pdf', lessonId: rawLesson['id'].toString()),
+                                            icon: const Icon(Icons.picture_as_pdf_outlined),
+                                            label: const Text('PDF للدرس'),
+                                          ),
+                                        ],
+                                      ),
                                     if (_canEditContent)
                                       OutlinedButton.icon(
                                         onPressed: () => _editLesson(level, Map<String, dynamic>.from(rawLesson)),
