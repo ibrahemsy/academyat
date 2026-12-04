@@ -215,9 +215,10 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 
 
 app.MapPost("/api/v1/admin/academies", async (
-    CreateAcademyRequest request, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
+    CreateAcademyRequest request, IdentityStore store, ContentAuthoringStore content,
+    ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    var error = await store.CreateAcademyAsync(request.Id, request.Title, ct);
+    var error = await store.CreateAcademyAsync(request.Id, request.Title, request.Stage, ct);
     if (error is not null)
         return error switch
         {
@@ -225,6 +226,9 @@ app.MapPost("/api/v1/admin/academies", async (
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             _ => Results.BadRequest(new { code = error })
         };
+    var contentResult = await content.CreateAcademyAsync(request.Id, request.Title, request.Stage, ct);
+    if (!contentResult.Success)
+        return Results.Problem(title: contentResult.Error ?? "Unable to create academy catalogue entry", statusCode: 500);
     await store.RecordAuditEventAsync(ActorId(principal), request.Id, "academy.created", "academy", request.Id, null, ct);
     return Results.Created($"/api/v1/admin/academies/{request.Id}", new
     {
@@ -255,6 +259,32 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
     string academyId, IdentityStore store, CancellationToken ct) =>
     Results.Ok(await store.ListMembershipsAsync(academyId, ct)))
     .RequireAuthorization("SuperAdmin");
+
+
+app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
+    string academyId, JsonObject course, ContentAuthoringStore content,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var result = await content.CreateCourseAsync(academyId, course, ct);
+    if (!result.Success) return ToWriteResult(result);
+    await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.created", "course",
+        result.Document?["id"]?.ToString() ?? "unknown", null, ct);
+    return Results.Created($"/api/v1/academies/{academyId}/courses/{result.Document?["id"]}", result.Document);
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", async (
+    string academyId, string courseId, CreateLevelRequest request, ContentAuthoringStore content,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var result = await content.CreateLevelAsync(
+        academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
+    if (!result.Success) return ToWriteResult(result);
+    await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.created", "level",
+        result.Document?["id"]?.ToString() ?? "unknown", null, ct);
+    return Results.Created(
+        $"/api/v1/academies/{academyId}/courses/{courseId}/levels/{result.Document?["id"]}",
+        result.Document);
+}).RequireAuthorization("SuperAdmin");
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
@@ -337,5 +367,7 @@ public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVers
 public sealed record RegisterRequest(string Email, string Password);
 public sealed record LoginRequest(string Email, string Password);
 
-public sealed record CreateAcademyRequest(string Id, JsonObject Title);
+public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
+
+public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
