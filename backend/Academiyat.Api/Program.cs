@@ -300,7 +300,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         sha256 = stored.Sha256,
         attachedDocumentVersion = attached.Document?["version"]?.GetValue<int>()
     });
-}).RequireAuthorization().DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").DisableAntiforgery();
 
 
 
