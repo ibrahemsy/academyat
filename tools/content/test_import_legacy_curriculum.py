@@ -63,6 +63,7 @@ class CurriculumConversionTests(unittest.TestCase):
         self.assertEqual(level_exam["scope"], "level")
         self.assertEqual(level_exam["levelId"], "sample-level")
         self.assertEqual(level_exam["questions"][0]["correctOptionIds"], ["option-2"])
+        self.assertEqual(course["assessments"], [])
         self.assertEqual(course["status"], "draft")
         self.assertEqual(course["provenance"]["reviewStatus"], "needs_review")
 
