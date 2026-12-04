@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 
 from import_legacy_curriculum import ROOT, convert_assessment, convert_course, localized
+from validate_curriculum import validate_assessments, validate_live_sessions
 
 
 class CurriculumConversionTests(unittest.TestCase):
