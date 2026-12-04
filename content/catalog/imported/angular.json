@@ -1,0 +1,824 @@
+{
+  "schemaVersion": 1,
+  "id": "angular",
+  "title": {
+    "en": "Angular",
+    "ar": "أنجولر"
+  },
+  "description": {
+    "en": "إطار ويب بـ TypeScript",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🅰️",
+    "colorValue": 4292870193
+  },
+  "levels": [
+    {
+      "id": "ng_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "ng_01",
+          "title": {
+            "en": "ما هو Angular؟",
+            "ar": "ما هو Angular؟"
+          },
+          "content": {
+            "en": "ما هو Angular؟",
+            "ar": "إطار ويب من جوجل مبني على TypeScript لتطبيقات SPA."
+          },
+          "codeExamples": [
+            "ng new my-app",
+            "ng serve"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_01",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "من طور Angular؟",
+                  "ar": "من طور Angular؟"
+                },
+                "options": {
+                  "en": [
+                    "جوجل",
+                    "فيسبوك"
+                  ],
+                  "ar": [
+                    "جوجل",
+                    "فيسبوك"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "جوجل",
+                  "ar": "جوجل"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "b",
+                "prompt": {
+                  "en": "اللغة؟",
+                  "ar": "اللغة؟"
+                },
+                "options": {
+                  "en": [
+                    "TypeScript",
+                    "PHP"
+                  ],
+                  "ar": [
+                    "TypeScript",
+                    "PHP"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "TypeScript",
+                  "ar": "TypeScript"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_02",
+          "title": {
+            "en": "هيكل المشروع",
+            "ar": "هيكل المشروع"
+          },
+          "content": {
+            "en": "هيكل",
+            "ar": "src/app للمكونات، angular.json للإعداد."
+          },
+          "codeExamples": [
+            "src/app/app.component.ts"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مجلد التطبيق؟",
+                  "ar": "مجلد التطبيق؟"
+                },
+                "options": {
+                  "en": [
+                    "src/app",
+                    "only root"
+                  ],
+                  "ar": [
+                    "src/app",
+                    "only root"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "src/app",
+                  "ar": "src/app"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ng_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "ng_q1",
+      "lessons": [
+        {
+          "id": "ng_11",
+          "title": {
+            "en": "المكونات Components",
+            "ar": "المكونات Components"
+          },
+          "content": {
+            "en": "Components",
+            "ar": "قالب + كلاس + أسلوب. أساس كل شاشة."
+          },
+          "codeExamples": [
+            "@Component({ selector: 'app-root', templateUrl: '...' })"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "أساس Angular؟",
+                  "ar": "أساس Angular؟"
+                },
+                "options": {
+                  "en": [
+                    "Component",
+                    "Servlet"
+                  ],
+                  "ar": [
+                    "Component",
+                    "Servlet"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Component",
+                  "ar": "Component"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_12",
+          "title": {
+            "en": "الربط Binding",
+            "ar": "الربط Binding"
+          },
+          "content": {
+            "en": "Binding",
+            "ar": "{{ }} و [ ] و ( )."
+          },
+          "codeExamples": [
+            "{{ title }}",
+            "(click)=\"save()\""
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "عرض قيمة؟",
+                  "ar": "عرض قيمة؟"
+                },
+                "options": {
+                  "en": [
+                    "{{ }}",
+                    "##"
+                  ],
+                  "ar": [
+                    "{{ }}",
+                    "##"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "{{ }}",
+                  "ar": "{{ }}"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ng_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "ng_q1",
+      "lessons": [
+        {
+          "id": "ng_21",
+          "title": {
+            "en": "الخدمات و DI",
+            "ar": "الخدمات و DI"
+          },
+          "content": {
+            "en": "Services",
+            "ar": "Services للمنطق المشترك مع حقن الاعتماديات."
+          },
+          "codeExamples": [
+            "@Injectable({ providedIn: 'root' })"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "DI؟",
+                  "ar": "DI؟"
+                },
+                "options": {
+                  "en": [
+                    "حقن اعتماديات",
+                    "تصميم"
+                  ],
+                  "ar": [
+                    "حقن اعتماديات",
+                    "تصميم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "حقن اعتماديات",
+                  "ar": "حقن اعتماديات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_22",
+          "title": {
+            "en": "التوجيه Router",
+            "ar": "التوجيه Router"
+          },
+          "content": {
+            "en": "Router",
+            "ar": "مسارات الصفحات."
+          },
+          "codeExamples": [
+            "{ path: 'home', component: HomeComponent }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "التوجيه؟",
+                  "ar": "التوجيه؟"
+                },
+                "options": {
+                  "en": [
+                    "Router",
+                    "Paint"
+                  ],
+                  "ar": [
+                    "Router",
+                    "Paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Router",
+                  "ar": "Router"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ng_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "ng_q2",
+      "lessons": [
+        {
+          "id": "ng_31",
+          "title": {
+            "en": "RxJS",
+            "ar": "RxJS"
+          },
+          "content": {
+            "en": "RxJS",
+            "ar": "Observables للبيانات غير المتزامنة."
+          },
+          "codeExamples": [
+            "this.http.get(url).subscribe(data => ...)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مكتبة تفاعلية؟",
+                  "ar": "مكتبة تفاعلية؟"
+                },
+                "options": {
+                  "en": [
+                    "RxJS",
+                    "jQuery only"
+                  ],
+                  "ar": [
+                    "RxJS",
+                    "jQuery only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "RxJS",
+                  "ar": "RxJS"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_32",
+          "title": {
+            "en": "النماذج Forms",
+            "ar": "النماذج Forms"
+          },
+          "content": {
+            "en": "Forms",
+            "ar": "Reactive Forms و FormGroup."
+          },
+          "codeExamples": [
+            "FormGroup",
+            "FormControl"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "نموذج تفاعلي؟",
+                  "ar": "نموذج تفاعلي؟"
+                },
+                "options": {
+                  "en": [
+                    "FormGroup",
+                    "div only"
+                  ],
+                  "ar": [
+                    "FormGroup",
+                    "div only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "FormGroup",
+                  "ar": "FormGroup"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ng_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "ng_q3",
+      "lessons": [
+        {
+          "id": "ng_41",
+          "title": {
+            "en": "Standalone و Signals",
+            "ar": "Standalone و Signals"
+          },
+          "content": {
+            "en": "Standalone",
+            "ar": "مكونات مستقلة وإشارات حديثة."
+          },
+          "codeExamples": [
+            "standalone: true",
+            "signal(0)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مكون مستقل؟",
+                  "ar": "مكون مستقل؟"
+                },
+                "options": {
+                  "en": [
+                    "standalone",
+                    "legacy only"
+                  ],
+                  "ar": [
+                    "standalone",
+                    "legacy only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "standalone",
+                  "ar": "standalone"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_42",
+          "title": {
+            "en": "الأداء و SSR",
+            "ar": "الأداء و SSR"
+          },
+          "content": {
+            "en": "SSR",
+            "ar": "Lazy loading و Server-Side Rendering."
+          },
+          "codeExamples": [
+            "loadComponent: () => import(...)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ng_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "SSR؟",
+                  "ar": "SSR؟"
+                },
+                "options": {
+                  "en": [
+                    "عرض من الخادم",
+                    "CSS فقط"
+                  ],
+                  "ar": [
+                    "عرض من الخادم",
+                    "CSS فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "عرض من الخادم",
+                  "ar": "عرض من الخادم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "ng_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "ng_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "من طور Angular؟",
+            "ar": "من طور Angular؟"
+          },
+          "options": {
+            "en": [
+              "جوجل",
+              "فيسبوك"
+            ],
+            "ar": [
+              "جوجل",
+              "فيسبوك"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "جوجل",
+            "ar": "جوجل"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ng_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "ng_l1",
+        "ng_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Component؟",
+            "ar": "Component؟"
+          },
+          "options": {
+            "en": [
+              "أساس الواجهة",
+              "قاعدة بيانات"
+            ],
+            "ar": [
+              "أساس الواجهة",
+              "قاعدة بيانات"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "أساس الواجهة",
+            "ar": "أساس الواجهة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ng_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "ng_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "RxJS؟",
+            "ar": "RxJS؟"
+          },
+          "options": {
+            "en": [
+              "تفاعلي",
+              "رسم"
+            ],
+            "ar": [
+              "تفاعلي",
+              "رسم"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تفاعلي",
+            "ar": "تفاعلي"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ng_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "ng_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "SSR؟",
+            "ar": "SSR؟"
+          },
+          "options": {
+            "en": [
+              "عرض من الخادم",
+              "CSS"
+            ],
+            "ar": [
+              "عرض من الخادم",
+              "CSS"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "عرض من الخادم",
+            "ar": "عرض من الخادم"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/angular.json",
+    "blobSha": "aa8f19dec6c32cfbcadf48ed0b5953494a22e30e",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
