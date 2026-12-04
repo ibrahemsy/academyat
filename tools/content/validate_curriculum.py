@@ -29,6 +29,54 @@ def safe_path(root: Path, relative: str) -> Path:
     return candidate
 
 
+def validate_assessments(assessments: Any, scope: str) -> None:
+    if not isinstance(assessments, list):
+        raise ValueError(f"{scope} assessments must be an array")
+    assessment_ids: set[str] = set()
+    for assessment in assessments:
+        if not isinstance(assessment, dict):
+            raise ValueError(f"{scope} contains a malformed assessment")
+        assessment_id = str(assessment.get("id", ""))
+        if not SAFE_ID.fullmatch(assessment_id) or assessment_id in assessment_ids:
+            raise ValueError(f"{scope} has an invalid or duplicate assessment ID: {assessment_id}")
+        assessment_ids.add(assessment_id)
+        questions = assessment.get("questions")
+        if not isinstance(questions, list):
+            raise ValueError(f"Assessment {assessment_id} questions must be an array")
+        question_ids: set[str] = set()
+        for question in questions:
+            if not isinstance(question, dict):
+                raise ValueError(f"Assessment {assessment_id} contains a malformed question")
+            question_id = str(question.get("id", ""))
+            if not SAFE_ID.fullmatch(question_id) or question_id in question_ids:
+                raise ValueError(f"Assessment {assessment_id} has an invalid or duplicate question ID")
+            question_ids.add(question_id)
+            options = question.get("options", [])
+            if not isinstance(options, list):
+                raise ValueError(f"Question {question_id} options must be an array")
+            option_ids: set[str] = set()
+            for option in options:
+                if not isinstance(option, dict):
+                    raise ValueError(f"Question {question_id} contains a malformed option")
+                option_id = str(option.get("id", ""))
+                if not SAFE_ID.fullmatch(option_id) or option_id in option_ids:
+                    raise ValueError(f"Question {question_id} has an invalid or duplicate option ID")
+                option_ids.add(option_id)
+            correct_ids = question.get("correctOptionIds")
+            if correct_ids is None and question.get("correctOptionId") is not None:
+                correct_ids = [question["correctOptionId"]]
+            if correct_ids is not None:
+                if not isinstance(correct_ids, list) or any(
+                    not isinstance(option_id, str) or option_id not in option_ids
+                    for option_id in correct_ids
+                ):
+                    raise ValueError(f"Question {question_id} references an unknown correct option")
+            if question.get("type") == "short_answer":
+                answers = question.get("correctTextAnswers")
+                if not isinstance(answers, list) or not answers:
+                    raise ValueError(f"Short-answer question {question_id} has no answer key")
+
+
 def validate(root: Path, expected_courses: int | None = None,
              expected_levels: int | None = None,
              expected_programming_courses: int | None = None,
@@ -67,10 +115,13 @@ def validate(root: Path, expected_courses: int | None = None,
         course = read_json(course_path)
         if course.get("documentType") != "course" or course.get("id") != course_id:
             raise ValueError(f"Course identity mismatch: {course_path}")
+        if entry.get("stage") != course.get("academic", {}).get("stage"):
+            raise ValueError(f"Catalogue academic stage mismatch for course {course_id}")
         if not isinstance(course.get("levelRefs"), list):
             raise ValueError(f"Course {course_id} levelRefs must be an array")
         if academy_id == "programming":
             programming_course_count += 1
+        validate_assessments(course.get("assessments", []), f"Course {course_id}")
         seen_level_ids: set[str] = set()
         for level_ref in course["levelRefs"]:
             if not isinstance(level_ref, dict):
@@ -79,7 +130,10 @@ def validate(root: Path, expected_courses: int | None = None,
             if not SAFE_ID.fullmatch(level_id) or level_id in seen_level_ids:
                 raise ValueError(f"Invalid or duplicate level ID in course {course_id}: {level_id}")
             seen_level_ids.add(level_id)
-            level_path = safe_path(course_path.parent, str(level_ref.get("path", "")))
+            expected_level_path = f"levels/{level_id}.json"
+            if level_ref.get("path") != expected_level_path:
+                raise ValueError(f"Non-canonical level path for {course_id}/{level_id}")
+            level_path = safe_path(course_path.parent, expected_level_path)
             level = read_json(level_path)
             if level.get("documentType") != "level" or level.get("id") != level_id:
                 raise ValueError(f"Level identity mismatch: {level_path}")
@@ -90,9 +144,8 @@ def validate(root: Path, expected_courses: int | None = None,
             if not isinstance(units, list) or not isinstance(assessments, list):
                 raise ValueError(f"Level {level_id} units and assessments must be arrays")
 
-            assessment_ids = [item.get("id") for item in assessments if isinstance(item, dict)]
-            if len(assessment_ids) != len(assessments) or len(set(assessment_ids)) != len(assessment_ids):
-                raise ValueError(f"Level {level_id} has malformed or duplicate assessments")
+            validate_assessments(assessments, f"Level {level_id}")
+            assessment_ids = {item["id"] for item in assessments}
             lesson_ids: set[str] = set()
             for unit in units:
                 if not isinstance(unit, dict) or not isinstance(unit.get("lessons"), list):
@@ -109,14 +162,6 @@ def validate(root: Path, expected_courses: int | None = None,
                     refs = lesson.get("assessmentRefs", [])
                     if not isinstance(refs, list) or any(ref not in assessment_ids for ref in refs):
                         raise ValueError(f"Lesson {lesson_id} references a missing assessment")
-            for assessment in assessments:
-                questions = assessment.get("questions")
-                if not isinstance(questions, list):
-                    raise ValueError(f"Assessment {assessment.get('id')} questions must be an array")
-                question_ids = [question.get("id") for question in questions if isinstance(question, dict)]
-                if len(question_ids) != len(questions) or len(set(question_ids)) != len(question_ids):
-                    raise ValueError(f"Assessment {assessment.get('id')} has malformed or duplicate questions")
-
             lesson_count += len(lesson_ids)
             level_count += 1
             if academy_id == "programming":
