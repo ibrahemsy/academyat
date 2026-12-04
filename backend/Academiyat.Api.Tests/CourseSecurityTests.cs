@@ -71,6 +71,28 @@ public sealed class CourseSecurityTests : IDisposable
     }
 
     [Fact]
+    public async Task Course_media_attachment_uses_versioned_course_document()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var assetId = Guid.NewGuid();
+        var result = await store.AttachCourseMediaAssetAsync(
+            "programming", "sample-course", assetId, "pdf", 1, CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal(2, result.Document?["contentVersion"]?.GetValue<int>());
+        var path = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "course.json");
+        using var saved = JsonDocument.Parse(await File.ReadAllTextAsync(path));
+        var asset = saved.RootElement.GetProperty("media").GetProperty("pdfs")[0];
+        Assert.Equal(assetId.ToString("N"), asset.GetProperty("assetId").GetString());
+        Assert.Equal("course_resource", asset.GetProperty("placement").GetString());
+
+        var stale = await store.AttachCourseMediaAssetAsync(
+            "programming", "sample-course", Guid.NewGuid(), "video", 1, CancellationToken.None);
+        Assert.False(stale.Success);
+        Assert.Equal("version_conflict", stale.Error);
+    }
+
+    [Fact]
     public async Task Public_documents_never_expose_answer_keys_or_review_notes()
     {
         var store = new CourseContentStore(_environment, _configuration);
@@ -146,6 +168,7 @@ public sealed class CourseSecurityTests : IDisposable
             id = "sample-course",
             status,
             visibility = "public",
+            contentVersion = 1,
             academic = new { stage = "professional" },
             levelRefs = new[]
             {
