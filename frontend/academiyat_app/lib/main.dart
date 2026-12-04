@@ -391,7 +391,8 @@ class CourseDetailPage extends StatefulWidget {
 
 class _CourseDetailPageState extends State<CourseDetailPage> {
   late Future<Map<String, dynamic>> _course;
-  bool _isSuperAdmin = false;
+  bool _canViewPrivate = false;
+  bool _canEditCourse = false;
   String? _courseEditorMessage;
   String? _enrollmentId;
   bool _enrolling = false;
@@ -415,14 +416,24 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       ).timeout(const Duration(seconds: 10));
       if (response.statusCode == 200 && mounted) {
         final profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
-        if (profile['role'] == 'super_admin') {
+        final memberships = (profile['memberships'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+        final membership = memberships.where((item) =>
+            item['academyId'] == widget.academyId
+            && item['status'] == 'active'
+            && (item['role'] == 'academy_admin' || item['role'] == 'instructor')).firstOrNull;
+        final superAdmin = profile['role'] == 'super_admin';
+        if (superAdmin || membership != null) {
           final adminResponse = await http.get(
             Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
             headers: {'Authorization': 'Bearer $token'},
           ).timeout(const Duration(seconds: 12));
           if (adminResponse.statusCode == 200 && mounted) {
             setState(() {
-              _isSuperAdmin = true;
+              _canViewPrivate = true;
+              _canEditCourse = superAdmin || membership?['role'] == 'academy_admin';
               _course = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
             });
           }
@@ -566,7 +577,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),
                   Text(_localizedText(course['description']) ?? ''),
-                  if (_isSuperAdmin) ...[
+                  if (_canEditCourse) ...[
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: () => _editCourse(course),
@@ -576,7 +587,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
                   const SizedBox(height: 16),
-                  if (!_isSuperAdmin)
+                  if (!_canViewPrivate)
                     FilledButton.icon(
                       onPressed: _enrolling || _enrollmentId != null ? null : _enroll,
                       icon: _enrolling
@@ -584,7 +595,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                           : const Icon(Icons.school_outlined),
                       label: Text(_enrollmentId == null ? 'التحاق بالدورة' : 'أنت مسجل في الدورة'),
                     ),
-                  if (_enrollmentMessage != null && !_isSuperAdmin) ...[
+                  if (_enrollmentMessage != null && !_canViewPrivate) ...[
                     const SizedBox(height: 8),
                     Text(_enrollmentMessage!),
                   ],
@@ -633,7 +644,7 @@ class LevelDetailPage extends StatefulWidget {
 
 class _LevelDetailPageState extends State<LevelDetailPage> {
   late Future<Map<String, dynamic>> _level;
-  bool _isSuperAdmin = false;
+  bool _canEditContent = false;
   String? _authoringMessage;
 
   Future<void> _checkAdminRole() async {
@@ -646,14 +657,22 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       ).timeout(const Duration(seconds: 10));
       if (response.statusCode == 200 && mounted) {
         final profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
-        if (profile['role'] == 'super_admin') {
+        final memberships = (profile['memberships'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+        final membership = memberships.where((item) =>
+            item['academyId'] == widget.academyId
+            && item['status'] == 'active'
+            && (item['role'] == 'academy_admin' || item['role'] == 'instructor')).firstOrNull;
+        if (profile['role'] == 'super_admin' || membership != null) {
           final adminResponse = await http.get(
             Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
             headers: {'Authorization': 'Bearer $token'},
           ).timeout(const Duration(seconds: 12));
           if (adminResponse.statusCode == 200 && mounted) {
             setState(() {
-              _isSuperAdmin = true;
+              _canEditContent = true;
               _level = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
             });
           }
@@ -999,7 +1018,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                   Text(_localizedText(level['title']) ?? widget.levelId,
                       style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 12),
-                  if (_isSuperAdmin)
+                  if (_canEditContent)
                     Align(
                       alignment: Alignment.centerRight,
                       child: FilledButton.icon(
@@ -1041,13 +1060,13 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                             block['type']?.toString() ?? '',
                                           ),
                                         ),
-                                    if (_isSuperAdmin)
+                                    if (_canEditContent)
                                       OutlinedButton.icon(
                                         onPressed: () => _editLesson(level, Map<String, dynamic>.from(rawLesson)),
                                         icon: const Icon(Icons.edit_outlined),
                                         label: const Text('تحرير الدرس'),
                                       ),
-                                    if (!_isSuperAdmin)
+                                    if (!_canEditContent)
                                       FilledButton.tonalIcon(
                                         onPressed: () => _markLessonCompleted(rawLesson['id'].toString()),
                                         icon: const Icon(Icons.check_circle_outline),
@@ -1070,14 +1089,14 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                         leading: const Icon(Icons.quiz_outlined),
                         title: Text(_localizedText(assessment['title']) ?? assessment['id'].toString()),
                         subtitle: Text('${(assessment['questions'] as List? ?? const []).length} أسئلة • الإصدار ${assessment['version'] ?? 1}'),
-                        trailing: _isSuperAdmin
+                        trailing: _canEditContent
                             ? IconButton(
                                 tooltip: 'تحرير الاختبار',
                                 onPressed: () => _editAssessment(level, assessment),
                                 icon: const Icon(Icons.edit_outlined),
                               )
                             : const Icon(Icons.chevron_left),
-                        onTap: _isSuperAdmin ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        onTap: _canEditContent ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
                           builder: (_) => AssessmentPage(
                             academyId: widget.academyId,
                             courseId: widget.courseId,
