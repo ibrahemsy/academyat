@@ -556,13 +556,8 @@ app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
     var levelJson = await content.ReadLevelAsync(
         request.AcademyId, request.CourseId, request.LevelId, ct);
     if (levelJson is null) return Results.NotFound(new { code = "published_level_not_found" });
-    using (var level = System.Text.Json.JsonDocument.Parse(levelJson))
-    {
-        var found = level.RootElement.GetProperty("units").EnumerateArray()
-            .Any(unit => unit.GetProperty("lessons").EnumerateArray()
-                .Any(lesson => lesson.GetProperty("id").GetString() == request.LessonId));
-        if (!found) return Results.NotFound(new { code = "published_lesson_not_found" });
-    }
+    if (!LearningContentLookup.ContainsLesson(levelJson, request.LessonId))
+        return Results.NotFound(new { code = "published_lesson_not_found" });
     var error = await identity.SaveLessonProgressAsync(
         userId.Value, enrollmentId, request.AcademyId, request.CourseId,
         request.LevelId, request.LessonId, request.State,
@@ -584,12 +579,8 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
     if (userId is null) return Results.Unauthorized();
     var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
     if (courseJson is null) return Results.NotFound(new { code = "published_course_not_found" });
-    using (var course = System.Text.Json.JsonDocument.Parse(courseJson))
-    {
-        var listed = course.RootElement.GetProperty("assessments").EnumerateArray()
-            .Any(item => item.GetProperty("id").GetString() == assessmentId);
-        if (!listed) return Results.NotFound(new { code = "published_assessment_not_found" });
-    }
+    if (!LearningContentLookup.ContainsAssessment(courseJson, assessmentId))
+        return Results.NotFound(new { code = "published_assessment_not_found" });
     var (grade, error) = await grader.GradeCourseAssessmentAsync(
         academyId, courseId, assessmentId, request.Answers, ct);
     if (error is not null)
@@ -628,20 +619,12 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
     if (userId is null) return Results.Unauthorized();
     var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
     if (courseJson is null) return Results.NotFound(new { code = "published_course_not_found" });
-    using (var course = System.Text.Json.JsonDocument.Parse(courseJson))
-    {
-        var listed = course.RootElement.GetProperty("levelRefs").EnumerateArray()
-            .Any(reference => reference.GetProperty("id").GetString() == levelId);
-        if (!listed) return Results.NotFound(new { code = "published_level_not_found" });
-    }
+    if (!LearningContentLookup.ContainsLevel(courseJson, levelId))
+        return Results.NotFound(new { code = "published_level_not_found" });
     var levelJson = await content.ReadLevelAsync(academyId, courseId, levelId, ct);
     if (levelJson is null) return Results.NotFound(new { code = "published_level_not_found" });
-    using (var level = System.Text.Json.JsonDocument.Parse(levelJson))
-    {
-        var listed = level.RootElement.GetProperty("assessments").EnumerateArray()
-            .Any(item => item.GetProperty("id").GetString() == assessmentId);
-        if (!listed) return Results.NotFound(new { code = "published_assessment_not_found" });
-    }
+    if (!LearningContentLookup.ContainsAssessment(levelJson, assessmentId))
+        return Results.NotFound(new { code = "published_assessment_not_found" });
     var (grade, error) = await grader.GradeLevelAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Answers, ct);
     if (error is not null)
