@@ -1580,7 +1580,31 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                       AspectRatio(
                         aspectRatio: _controller.value.aspectRatio > 0
                             ? _controller.value.aspectRatio : 16 / 9,
-                        child: VideoPlayer(_controller),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            VideoPlayer(_controller),
+                            Positioned(
+                              right: 14,
+                              bottom: 14,
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.45),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    child: Text(
+                                      'Academiyat • محتوى تعليمي',
+                                      style: TextStyle(color: Colors.white, fontSize: 12),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       VideoProgressIndicator(
                         _controller,
