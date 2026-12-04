@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Microsoft.AspNetCore.Identity;
 using Npgsql;
 using NpgsqlTypes;
@@ -115,6 +114,18 @@ public sealed class IdentityStore : IAsyncDisposable
             );
             CREATE INDEX IF NOT EXISTS ix_assessment_attempts_enrollment
                 ON assessment_attempts(enrollment_id, assessment_id, started_at DESC);
+            CREATE TABLE IF NOT EXISTS academy_audit_events (
+                id uuid PRIMARY KEY,
+                actor_user_id uuid NULL REFERENCES academy_users(id) ON DELETE SET NULL,
+                academy_id text NULL,
+                action text NOT NULL,
+                resource_type text NOT NULL,
+                resource_id text NOT NULL,
+                metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+                created_at timestamptz NOT NULL DEFAULT now()
+            );
+            CREATE INDEX IF NOT EXISTS ix_academy_audit_events_scope
+                ON academy_audit_events(academy_id, created_at DESC);
             """;
 
         await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
@@ -318,6 +329,28 @@ public sealed class IdentityStore : IAsyncDisposable
                 joinedAt = reader.GetDateTime(4)
             });
         return results;
+    }
+
+    public async Task RecordAuditEventAsync(
+        Guid? actorUserId, string? academyId, string action,
+        string resourceType, string resourceId, JsonObject? metadata,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @actor, @academy, @action, @resource_type, @resource_id, @metadata);
+            """, connection);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("actor", (object?)actorUserId ?? DBNull.Value);
+        command.Parameters.AddWithValue("academy", (object?)academyId ?? DBNull.Value);
+        command.Parameters.AddWithValue("action", action);
+        command.Parameters.AddWithValue("resource_type", resourceType);
+        command.Parameters.AddWithValue("resource_id", resourceId);
+        command.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value = metadata?.ToJsonString() ?? "{}";
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     private async Task EnsureBootstrapAdminAsync(
