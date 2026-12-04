@@ -32,7 +32,9 @@ def collect_source_blob_shas(manifest_root: Path) -> dict[str, str]:
     result: dict[str, str] = {}
     if not manifest_root.exists():
         return result
-    for path in manifest_root.rglob("*manifest.json"):
+    for path in manifest_root.rglob("*.json"):
+        if "manifest" not in path.name.lower():
+            continue
         try:
             manifest = read_json(path)
         except (OSError, json.JSONDecodeError):
