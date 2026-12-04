@@ -53,7 +53,12 @@ def question_options(value: Any) -> list[dict[str, Any]]:
     ]
 
 
-def convert_assessment(raw: Any, lesson_id: str) -> dict[str, Any] | None:
+def convert_assessment(
+    raw: Any,
+    lesson_id: str | None = None,
+    scope: str = "lesson",
+    level_id: str | None = None,
+) -> dict[str, Any] | None:
     if not isinstance(raw, dict) or not raw.get("id"):
         return None
     questions = []
@@ -76,16 +81,20 @@ def convert_assessment(raw: Any, lesson_id: str) -> dict[str, Any] | None:
             "explanation": localized(item.get("explanation")),
             "points": float(item.get("points", 1)),
         })
-    return {
+    result = {
         "id": str(raw["id"]),
         "title": localized(raw.get("title")),
-        "scope": "lesson",
-        "lessonId": lesson_id,
+        "scope": scope,
         "status": "draft",
         "version": 1,
         "passThresholdPercent": raw.get("passPercent") if isinstance(raw.get("passPercent"), (int, float)) else 70,
         "questions": questions,
     }
+    if lesson_id is not None:
+        result["lessonId"] = lesson_id
+    if level_id is not None:
+        result["levelId"] = level_id
+    return result
 
 
 def convert_lesson(raw: dict[str, Any], index: int) -> tuple[dict[str, Any], dict[str, Any] | None]:
@@ -117,6 +126,14 @@ def convert_course(source: dict[str, Any], source_path: Path) -> tuple[dict[str,
     course_id = str(source.get("id") or source_path.stem)
     levels = []
     level_documents = []
+    source_assessments = source.get("assessments", []) or []
+    course_assessments = [
+        assessment
+        for raw_assessment in source_assessments
+        if not raw_assessment.get("requiredLevelIds")
+        for assessment in [convert_assessment(raw_assessment, scope="course")]
+        if assessment is not None
+    ]
     for level_index, raw_level in enumerate(source.get("levels", [])):
         level_id = str(raw_level.get("id") or f"{course_id}-level-{level_index + 1}")
         lessons = []
@@ -126,6 +143,12 @@ def convert_course(source: dict[str, Any], source_path: Path) -> tuple[dict[str,
             lessons.append(lesson)
             if assessment:
                 assessments.append(assessment)
+        for raw_assessment in source_assessments:
+            required_level_ids = raw_assessment.get("requiredLevelIds", []) or []
+            if level_id in required_level_ids:
+                assessment = convert_assessment(raw_assessment, scope="level", level_id=level_id)
+                if assessment:
+                    assessments.append(assessment)
         unit_id = f"{level_id}-unit-01"
         units = [{
             "id": unit_id,
@@ -186,6 +209,7 @@ def convert_course(source: dict[str, Any], source_path: Path) -> tuple[dict[str,
         "language": "ar",
         "supportedLanguages": ["ar", "en"],
         "levelRefs": levels,
+        "assessments": course_assessments,
         "instructorIds": [],
         "mediaPolicy": {"streamingOnly": True, "allowDownload": False, "watermark": True},
         "contentVersion": 1,
@@ -225,6 +249,8 @@ def main() -> int:
         source = json.loads(source_path.read_text(encoding="utf-8"))
         course_doc, levels = convert_course(source, source_path)
         course_id = course_doc["id"]
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}", course_id):
+            raise SystemExit(f"Unsafe course id: {course_id}")
         if course_id in seen_ids:
             raise SystemExit(f"Duplicate course id: {course_id}")
         seen_ids.add(course_id)
@@ -233,8 +259,15 @@ def main() -> int:
         total_assessments += sum(len(level["assessments"]) for level in levels)
         course_dir = args.output_root / course_id
         converted.append((course_dir / "course.json", course_doc))
+        seen_level_ids: set[str] = set()
         for level_doc in levels:
-            converted.append((course_dir / "levels" / f"{level_doc['id']}.json", level_doc))
+            level_id = level_doc["id"]
+            if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}", level_id):
+                raise SystemExit(f"Unsafe level id in {course_id}: {level_id}")
+            if level_id in seen_level_ids:
+                raise SystemExit(f"Duplicate level id in {course_id}: {level_id}")
+            seen_level_ids.add(level_id)
+            converted.append((course_dir / "levels" / f"{level_id}.json", level_doc))
         course_entries.append({
             "id": course_id,
             "academyId": "programming",
