@@ -1,0 +1,51 @@
+name: Academiyat CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/platform-multitenant-foundation]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = list(Path("content").rglob("*.json"))
+          for path in files:
+              with path.open(encoding="utf-8") as f:
+                  json.load(f)
+          print(f"Validated {len(files)} JSON files")
+          PY
+
+  build-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build API
+        run: dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release
+
+  analyze-flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Get Flutter dependencies
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Analyze Flutter client
+        working-directory: frontend/academiyat_app
+        run: flutter analyze
