@@ -1,12 +1,26 @@
 import unittest
 from pathlib import Path
 
-from import_legacy_curriculum import ROOT, convert_course, localized
+from import_legacy_curriculum import convert_assessment, convert_course, localized
 
 
 class CurriculumConversionTests(unittest.TestCase):
     def test_localized_text_is_preserved_for_both_languages(self):
         self.assertEqual(localized({"ar": "مرحبا", "en": "Hello"}), {"ar": "مرحبا", "en": "Hello"})
+
+    def test_short_answer_key_is_preserved_for_server_grading(self):
+        assessment = convert_assessment({
+            "id": "short-answer",
+            "title": {"ar": "إجابة قصيرة", "en": "Short answer"},
+            "questions": [{
+                "id": "q1",
+                "prompt": {"ar": "كم يساوي 6×7؟", "en": "What is 6×7?"},
+                "options": [],
+                "correctAnswer": "42",
+            }],
+        })
+        self.assertEqual(assessment["questions"][0]["type"], "short_answer")
+        self.assertEqual(assessment["questions"][0]["correctTextAnswers"], ["42"])
 
     def test_course_is_split_into_level_documents(self):
         source = {
