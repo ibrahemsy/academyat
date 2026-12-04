@@ -1136,7 +1136,7 @@ class AssessmentPage extends StatefulWidget {
 }
 
 class _AssessmentPageState extends State<AssessmentPage> {
-  final Map<String, String> _answers = {};
+  final Map<String, Set<String>> _answers = {};
   bool _submitting = false;
   Map<String, dynamic>? _result;
   String? _error;
@@ -1156,7 +1156,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
       _error = null;
     });
     try {
-      final answers = _answers.map((key, value) => MapEntry(key, [value]));
+      final answers = _answers.map((key, value) => MapEntry(key, value.toList()));
       final assessmentId = widget.assessment['id'].toString();
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/$assessmentId/attempts'),
@@ -1203,15 +1203,37 @@ class _AssessmentPageState extends State<AssessmentPage> {
                       const SizedBox(height: 8),
                       for (final rawOption in (questions[index]['options'] as List? ?? const []))
                         if (rawOption is Map)
-                          RadioListTile<String>(
-                            value: rawOption['id'].toString(),
-                            groupValue: _answers[questions[index]['id'].toString()],
-                            title: Text(_localizedText(rawOption['text']) ?? ''),
-                            onChanged: _result != null ? null : (value) {
-                              if (value != null) setState(() =>
-                                  _answers[questions[index]['id'].toString()] = value);
-                            },
-                          ),
+                          if (questions[index]['type'] == 'multiple_choice'
+                              || questions[index]['type'] == 'multiple_select')
+                            CheckboxListTile(
+                              value: _answers[questions[index]['id'].toString()]
+                                      ?.contains(rawOption['id'].toString()) ?? false,
+                              title: Text(_localizedText(rawOption['text']) ?? ''),
+                              onChanged: _result != null ? null : (checked) {
+                                setState(() {
+                                  final questionId = questions[index]['id'].toString();
+                                  final selected = _answers[questionId] ?? <String>{};
+                                  if (checked == true) {
+                                    selected.add(rawOption['id'].toString());
+                                  } else {
+                                    selected.remove(rawOption['id'].toString());
+                                  }
+                                  _answers[questionId] = selected;
+                                });
+                              },
+                            )
+                          else
+                            RadioListTile<String>(
+                              value: rawOption['id'].toString(),
+                              groupValue: _answers[questions[index]['id'].toString()]?.isNotEmpty == true
+                                  ? _answers[questions[index]['id'].toString()]!.first
+                                  : null,
+                              title: Text(_localizedText(rawOption['text']) ?? ''),
+                              onChanged: _result != null ? null : (value) {
+                                if (value != null) setState(() =>
+                                    _answers[questions[index]['id'].toString()] = {value});
+                              },
+                            ),
                     ],
                   ),
                 ),
