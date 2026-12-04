@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from import_legacy_curriculum import convert_assessment, convert_course, localized
+from import_legacy_curriculum import ROOT, convert_assessment, convert_course, localized
 
 
 class CurriculumConversionTests(unittest.TestCase):
