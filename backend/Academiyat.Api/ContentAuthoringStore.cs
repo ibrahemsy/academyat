@@ -222,19 +222,71 @@ public sealed class ContentAuthoringStore(
         }
     }
 
-    public Task<ContentWriteResult> UpdateCourseAsync(
+    public async Task<ContentWriteResult> UpdateCourseAsync(
         string academyId, string courseId, JsonObject replacement, int expectedVersion,
-        CancellationToken cancellationToken) =>
-        UpdateDocumentAsync(
+        CancellationToken cancellationToken)
+    {
+        var result = await UpdateDocumentAsync(
             CoursePath(academyId, courseId), "course", courseId, "contentVersion",
             replacement, expectedVersion, cancellationToken);
+        if (!result.Success) return result;
 
-    public Task<ContentWriteResult> UpdateLevelAsync(
+        var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+        var gate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
+            if (catalog?["courses"] is not JsonArray courses) return Fail("catalog_courses_missing");
+            var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
+                item["academyId"]?.GetValue<string>() == academyId
+                && item["id"]?.GetValue<string>() == courseId);
+            if (entry is null) return Fail("catalog_course_missing");
+            entry["title"] = result.Document?["title"]?.DeepClone();
+            entry["description"] = result.Document?["description"]?.DeepClone();
+            entry["status"] = result.Document?["status"]?.DeepClone();
+            entry["visibility"] = result.Document?["visibility"]?.DeepClone();
+            await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+            return result;
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public async Task<ContentWriteResult> UpdateLevelAsync(
         string academyId, string courseId, string levelId, JsonObject replacement,
-        int expectedVersion, CancellationToken cancellationToken) =>
-        UpdateDocumentAsync(
+        int expectedVersion, CancellationToken cancellationToken)
+    {
+        var result = await UpdateDocumentAsync(
             LevelPath(academyId, courseId, levelId), "level", levelId, "version",
             replacement, expectedVersion, cancellationToken, courseId);
+        if (!result.Success) return result;
+
+        var coursePath = CoursePath(academyId, courseId);
+        var gate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            var course = await ReadObjectAsync(coursePath, cancellationToken);
+            if (course?["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
+            var reference = references.OfType<JsonObject>()
+                .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
+            if (reference is null) return Fail("course_level_reference_missing");
+            reference["title"] = result.Document?["title"]?.DeepClone();
+            reference["status"] = result.Document?["status"]?.DeepClone();
+            reference["version"] = result.Document?["version"]?.DeepClone();
+            course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+            course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+            await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+            return result;
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
 
     public async Task<ContentWriteResult> AddLessonAsync(
         string academyId, string courseId, string levelId, AddLessonRequest request,
