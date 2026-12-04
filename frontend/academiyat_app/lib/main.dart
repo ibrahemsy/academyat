@@ -414,6 +414,13 @@ String? _localizedText(Object? value) {
   return value?.toString();
 }
 
+String _allLocalizedText(Object? value) {
+  if (value is Map) {
+    return value.values.whereType<String>().join(' ');
+  }
+  return value?.toString() ?? '';
+}
+
 List<Map<String, dynamic>> filterCourseCatalogue(
   Iterable<Map<String, dynamic>> courses, {
   String? stage,
@@ -426,8 +433,8 @@ List<Map<String, dynamic>> filterCourseCatalogue(
     if (academyId != null && course['academyId'] != academyId) return false;
     if (normalizedQuery.isEmpty) return true;
     final searchable = <String>[
-      _localizedText(course['title']) ?? '',
-      _localizedText(course['description']) ?? '',
+      _allLocalizedText(course['title']),
+      _allLocalizedText(course['description']),
       course['id']?.toString() ?? '',
       course['academyId']?.toString() ?? '',
     ].join(' ').toLowerCase();
