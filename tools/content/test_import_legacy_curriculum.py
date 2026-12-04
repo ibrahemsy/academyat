@@ -54,12 +54,13 @@ class CurriculumConversionTests(unittest.TestCase):
         self.assertEqual(course["levelRefs"][0]["path"], "levels/sample-level.json")
         self.assertEqual(len(levels), 1)
         lesson = levels[0]["units"][0]["lessons"][0]
-        self.assertEqual(lesson["assessmentRefs"], ["sample-quiz"])
+        self.assertEqual(lesson["assessmentRefs"], ["sample-lesson-quiz"])
         self.assertEqual(lesson["content"]["blocks"][1]["type"], "code")
-        question = levels[0]["assessments"][0]["questions"][0]
+        lesson_assessment = next(item for item in levels[0]["assessments"] if item["id"] == "sample-lesson-quiz")
+        question = lesson_assessment["questions"][0]
         self.assertEqual(question["correctOptionIds"], ["option-1"])
         self.assertEqual(question["options"][0]["text"]["en"], "True")
-        level_exam = levels[0]["assessments"][0]
+        level_exam = next(item for item in levels[0]["assessments"] if item["id"] == "sample-level-exam")
         self.assertEqual(level_exam["scope"], "level")
         self.assertEqual(level_exam["levelId"], "sample-level")
         self.assertEqual(level_exam["questions"][0]["correctOptionIds"], ["option-2"])
