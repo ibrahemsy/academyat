@@ -15,7 +15,7 @@ The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigati
 - Add lesson before an existing lesson, after it, or at the end of a unit.
 - Assessment editor supports question and answer-key editing; student assessment UI supports course-level and level-level single-choice, multiple-choice and short-answer questions.
 - Students can enrol in published courses, mark lessons complete and submit assessments for server-side grading.
-- Upload MP4/WebM videos and PDF resources at course, level, unit and lesson scope; videos play through a five-minute protected stream URL and PDF files open in an external viewer.
+- Upload MP4/WebM videos and PDF resources at course, level, unit and lesson scope; videos play through a two-hour short-lived protected stream URL and PDF files open in an external viewer.
 - Loading, connection-error and retry states.
 
 ## Run
