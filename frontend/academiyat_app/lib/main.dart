@@ -391,11 +391,67 @@ class CourseDetailPage extends StatefulWidget {
 
 class _CourseDetailPageState extends State<CourseDetailPage> {
   late Future<Map<String, dynamic>> _course;
+  String? _enrollmentId;
+  bool _enrolling = false;
+  String? _enrollmentMessage;
 
   @override
   void initState() {
     super.initState();
     _course = _loadDocument('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}');
+    _loadEnrollment();
+  }
+
+  Future<void> _loadEnrollment() async {
+    final saved = await _tokenStorage.read(
+      key: 'enrollment:${widget.academyId}:${widget.courseId}',
+    );
+    if (mounted && saved != null) setState(() => _enrollmentId = saved);
+  }
+
+  Future<void> _enroll() async {
+    if (_enrolling || _enrollmentId != null) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const AuthPage(),
+      ));
+      return;
+    }
+    setState(() {
+      _enrolling = true;
+      _enrollmentMessage = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+        }),
+      ).timeout(const Duration(seconds: 15));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 201) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر الالتحاق بالدورة');
+      }
+      final id = (body as Map)['enrollmentId'].toString();
+      await _tokenStorage.write(
+        key: 'enrollment:${widget.academyId}:${widget.courseId}',
+        value: id,
+      );
+      if (mounted) setState(() {
+        _enrollmentId = id;
+        _enrollmentMessage = 'أصبحت مسجلاً في هذه الدورة';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _enrollmentMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _enrolling = false);
+    }
   }
 
   @override
@@ -424,6 +480,18 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),
                   Text(_localizedText(course['description']) ?? ''),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: _enrolling || _enrollmentId != null ? null : _enroll,
+                    icon: _enrolling
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.school_outlined),
+                    label: Text(_enrollmentId == null ? 'التحاق بالدورة' : 'أنت مسجل في الدورة'),
+                  ),
+                  if (_enrollmentMessage != null) ...[
+                    const SizedBox(height: 8),
+                    Text(_enrollmentMessage!),
+                  ],
                   const SizedBox(height: 20),
                   Text('المستويات', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),
