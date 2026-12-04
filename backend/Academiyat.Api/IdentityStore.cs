@@ -299,6 +299,72 @@ public sealed class IdentityStore : IAsyncDisposable
             new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)));
     }
 
+    public async Task<(AcademyUser? User, string? MembershipStatus, string? Error)> RegisterForAcademyAsync(
+        string email, string password, string academyId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, null, "database_unavailable");
+        var normalized = NormalizeEmail(email);
+        if (normalized.Length is < 5 or > 254 || !normalized.Contains('@'))
+            return (null, null, "invalid_email");
+        if (password.Length < 12 || password.Length > 256)
+            return (null, null, "password_policy");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            string registrationMode;
+            await using (var academy = new NpgsqlCommand("""
+                SELECT registration_mode FROM academies
+                WHERE id = @id AND status = 'active';
+                """, connection, transaction))
+            {
+                academy.Parameters.AddWithValue("id", academyId);
+                var mode = await academy.ExecuteScalarAsync(cancellationToken);
+                if (mode is not string value) return (null, null, "academy_not_found");
+                registrationMode = value;
+            }
+            if (registrationMode == "invite_only") return (null, null, "registration_invite_only");
+            var membershipStatus = registrationMode == "open" ? "active" : "pending";
+            var user = new AcademyUser(Guid.NewGuid(), email.Trim(), "student", false, DateTimeOffset.UtcNow);
+            var hash = _passwordHasher.HashPassword(user, password);
+
+            await using (var insertUser = new NpgsqlCommand("""
+                INSERT INTO academy_users (id, email, normalized_email, password_hash, global_role)
+                VALUES (@id, @email, @normalized, @hash, 'student');
+                """, connection, transaction))
+            {
+                insertUser.Parameters.AddWithValue("id", user.Id);
+                insertUser.Parameters.AddWithValue("email", user.Email);
+                insertUser.Parameters.AddWithValue("normalized", normalized);
+                insertUser.Parameters.AddWithValue("hash", hash);
+                await insertUser.ExecuteNonQueryAsync(cancellationToken);
+            }
+            await using (var membership = new NpgsqlCommand("""
+                INSERT INTO academy_memberships (academy_id, user_id, role, status)
+                VALUES (@academy, @user, 'student', @status);
+                """, connection, transaction))
+            {
+                membership.Parameters.AddWithValue("academy", academyId);
+                membership.Parameters.AddWithValue("user", user.Id);
+                membership.Parameters.AddWithValue("status", membershipStatus);
+                await membership.ExecuteNonQueryAsync(cancellationToken);
+            }
+            await transaction.CommitAsync(cancellationToken);
+            return (user, membershipStatus, null);
+        }
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, null, "email_already_registered");
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
+    }
+
     public async Task<(AcademyUser? User, string? Error)> CreateUserForAcademyAsync(
         string email, string password, string academyId, string role, string status,
         CancellationToken cancellationToken)
