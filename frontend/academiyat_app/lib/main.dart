@@ -1022,6 +1022,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                             academyId: widget.academyId,
                             courseId: widget.courseId,
                             levelId: level['id'].toString(),
+                            enrollmentId: _enrollmentId,
                           ),
                         )),
                       ),
@@ -1039,12 +1040,14 @@ class LevelDetailPage extends StatefulWidget {
     required this.academyId,
     required this.courseId,
     required this.levelId,
+    this.enrollmentId,
     super.key,
   });
 
   final String academyId;
   final String courseId;
   final String levelId;
+  final String? enrollmentId;
 
   @override
   State<LevelDetailPage> createState() => _LevelDetailPageState();
