@@ -25,6 +25,21 @@ public sealed class CourseContentStore(IWebHostEnvironment environment)
         string academyId, string courseId, string levelId, CancellationToken cancellationToken)
     {
         if (!IsSafeId(academyId) || !IsSafeId(courseId) || !IsSafeId(levelId)) return null;
+
+        // A published level is not public unless its parent course is public too.
+        var courseJson = await ReadCourseAsync(academyId, courseId, cancellationToken);
+        if (courseJson is null) return null;
+        using (var course = JsonDocument.Parse(courseJson))
+        {
+            if (!course.RootElement.TryGetProperty("levelRefs", out var levelRefs)
+                || levelRefs.ValueKind != JsonValueKind.Array
+                || !levelRefs.EnumerateArray().Any(reference =>
+                    reference.TryGetProperty("id", out var id)
+                    && id.ValueKind == JsonValueKind.String
+                    && id.GetString() == levelId))
+                return null;
+        }
+
         var json = await ReadJsonAsync(
             Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json"),
             cancellationToken);
@@ -64,7 +79,8 @@ public sealed class CourseContentStore(IWebHostEnvironment environment)
         return JsonSerializer.Serialize(new
         {
             schemaVersion = document.RootElement.TryGetProperty("schemaVersion", out var schemaVersion)
-                ? schemaVersion.GetString() : "1.0.0",
+                ? schemaVersion.ValueKind == JsonValueKind.String ? schemaVersion.GetString() : schemaVersion.ToString()
+                : "1.0.0",
             documentType = "course_catalog",
             updatedAt = document.RootElement.TryGetProperty("updatedAt", out var updatedAt)
                 ? updatedAt.GetString() : null,
