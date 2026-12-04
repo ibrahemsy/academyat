@@ -538,6 +538,48 @@ class LevelDetailPage extends StatefulWidget {
 class _LevelDetailPageState extends State<LevelDetailPage> {
   late Future<Map<String, dynamic>> _level;
 
+  Future<void> _markLessonCompleted(String lessonId) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    final enrollmentId = await _tokenStorage.read(
+      key: 'enrollment:${widget.academyId}:${widget.courseId}',
+    );
+    if (token == null || enrollmentId == null) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول والتحق بالدورة أولاً')),
+      );
+      return;
+    }
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/progress'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+          'levelId': widget.levelId,
+          'lessonId': lessonId,
+          'state': 'completed',
+          'progressPercent': 100,
+          'lastPositionSeconds': 0,
+        }),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 204) {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر حفظ التقدم');
+      }
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تسجيل إكمال الدرس')),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -602,6 +644,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                             block['type']?.toString() ?? '',
                                           ),
                                         ),
+                                    FilledButton.tonalIcon(
+                                      onPressed: () => _markLessonCompleted(rawLesson['id'].toString()),
+                                      icon: const Icon(Icons.check_circle_outline),
+                                      label: const Text('تحديد الدرس كمكتمل'),
+                                    ),
                                     if ((rawLesson['assessmentRefs'] as List? ?? const []).isNotEmpty)
                                       Text('الاختبارات المرتبطة: ${(rawLesson['assessmentRefs'] as List).length}'),
                                   ],
@@ -619,6 +666,14 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                         leading: const Icon(Icons.quiz_outlined),
                         title: Text(_localizedText(assessment['title']) ?? assessment['id'].toString()),
                         subtitle: Text('${(assessment['questions'] as List? ?? const []).length} أسئلة • الإصدار ${assessment['version'] ?? 1}'),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => AssessmentPage(
+                            academyId: widget.academyId,
+                            courseId: widget.courseId,
+                            levelId: widget.levelId,
+                            assessment: assessment,
+                          ),
+                        )),
                       ),
                   ],
                 ],
@@ -627,6 +682,134 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
           ),
         ),
       );
+}
+
+
+class AssessmentPage extends StatefulWidget {
+  const AssessmentPage({
+    required this.academyId,
+    required this.courseId,
+    required this.levelId,
+    required this.assessment,
+    super.key,
+  });
+
+  final String academyId;
+  final String courseId;
+  final String levelId;
+  final Map<String, dynamic> assessment;
+
+  @override
+  State<AssessmentPage> createState() => _AssessmentPageState();
+}
+
+class _AssessmentPageState extends State<AssessmentPage> {
+  final Map<String, String> _answers = {};
+  bool _submitting = false;
+  Map<String, dynamic>? _result;
+  String? _error;
+
+  Future<void> _submit() async {
+    if (_submitting || _result != null) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    final enrollmentId = await _tokenStorage.read(
+      key: 'enrollment:${widget.academyId}:${widget.courseId}',
+    );
+    if (token == null || enrollmentId == null) {
+      setState(() => _error = 'سجّل الدخول والتحق بالدورة قبل تقديم الاختبار');
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      final answers = _answers.map((key, value) => MapEntry(key, [value]));
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/${widget.assessment['id']}/attempts'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'answers': answers}),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر تصحيح الاختبار');
+      }
+      if (mounted) setState(() => _result = Map<String, dynamic>.from(body as Map));
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final questions = (widget.assessment['questions'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text(_localizedText(widget.assessment['title']) ?? 'الاختبار')),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            for (var index = 0; index < questions.length; index++) ...[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${index + 1}. ${_localizedText(questions[index]['prompt']) ?? 'السؤال'}',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      for (final rawOption in (questions[index]['options'] as List? ?? const []))
+                        if (rawOption is Map)
+                          RadioListTile<String>(
+                            value: rawOption['id'].toString(),
+                            groupValue: _answers[questions[index]['id'].toString()],
+                            title: Text(_localizedText(rawOption['text']) ?? ''),
+                            onChanged: _result != null ? null : (value) {
+                              if (value != null) setState(() =>
+                                  _answers[questions[index]['id'].toString()] = value);
+                            },
+                          ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+            if (_result != null)
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    _result!['passed'] == true ? Icons.verified_outlined : Icons.info_outline,
+                  ),
+                  title: Text(_result!['passed'] == true ? 'اجتزت الاختبار' : 'لم تحقق درجة النجاح'),
+                  subtitle: Text('النتيجة: ${_result!['score']} من ${_result!['maxScore']} • حد النجاح ${_result!['passThresholdPercent']}%'),
+                ),
+              ),
+            FilledButton(
+              onPressed: _submitting || _result != null ? null : _submit,
+              child: _submitting
+                  ? const CircularProgressIndicator()
+                  : const Text('إرسال الإجابات والتصحيح'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 const _tokenStorage = FlutterSecureStorage();
