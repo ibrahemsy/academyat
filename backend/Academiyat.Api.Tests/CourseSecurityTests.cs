@@ -1,0 +1,207 @@
+using System.Text.Json;
+using Academiyat.Api;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.FileProviders;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class CourseSecurityTests : IDisposable
+{
+    private readonly string _root;
+    private readonly TestEnvironment _environment;
+    private readonly IConfiguration _configuration;
+
+    public CourseSecurityTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "academiyat-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_root);
+        _environment = new TestEnvironment(_root);
+        _configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Content:Root"] = _root
+            })
+            .Build();
+        WriteDocuments();
+    }
+
+    [Fact]
+    public async Task Course_assessment_is_graded_on_the_server()
+    {
+        var grader = new AssessmentGradingService(_environment, _configuration);
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]> { ["q-1"] = ["option-1"] },
+            CancellationToken.None);
+
+        Assert.Null(result.Error);
+        Assert.NotNull(result.Grade);
+        Assert.True(result.Grade.Passed);
+        Assert.Equal(10m, result.Grade.Score);
+        Assert.Equal(1, result.Grade.AssessmentVersion);
+    }
+
+    [Fact]
+    public async Task Level_assessment_rejects_unknown_answer_options()
+    {
+        var grader = new AssessmentGradingService(_environment, _configuration);
+        var result = await grader.GradeLevelAssessmentAsync(
+            "programming", "sample-course", "level-1", "level-quiz",
+            new Dictionary<string, string[]> { ["q-1"] = ["not-an-option"] },
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_answer_option", result.Error);
+    }
+
+    [Fact]
+    public async Task Course_assessment_cannot_be_graded_before_course_approval()
+    {
+        WriteCourse(status: "draft");
+        var grader = new AssessmentGradingService(_environment, _configuration);
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]> { ["q-1"] = ["option-1"] },
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("course_not_published", result.Error);
+    }
+
+    [Fact]
+    public async Task Public_documents_never_expose_answer_keys_or_review_notes()
+    {
+        var store = new CourseContentStore(_environment, _configuration);
+        var courseJson = await store.ReadCourseAsync(
+            "programming", "sample-course", CancellationToken.None);
+        var levelJson = await store.ReadLevelAsync(
+            "programming", "sample-course", "level-1", CancellationToken.None);
+
+        Assert.NotNull(courseJson);
+        Assert.NotNull(levelJson);
+        Assert.DoesNotContain("correctOptionIds", courseJson);
+        Assert.DoesNotContain("correctTextAnswers", courseJson);
+        Assert.DoesNotContain("explanation", courseJson);
+        Assert.DoesNotContain("correctOptionIds", levelJson);
+        Assert.DoesNotContain("correctTextAnswers", levelJson);
+        Assert.DoesNotContain("private reviewer note", levelJson);
+        Assert.DoesNotContain("reviewStatus", levelJson);
+    }
+
+    private void WriteDocuments(string status = "published")
+    {
+        var coursePath = Path.Combine(_root, "academies", "programming", "courses", "sample-course");
+        Directory.CreateDirectory(Path.Combine(coursePath, "levels"));
+        WriteCourse(status);
+        var level = new
+        {
+            schemaVersion = "1.0.0",
+            documentType = "level",
+            id = "level-1",
+            courseId = "sample-course",
+            title = new { ar = "المستوى الأول", en = "Level one" },
+            status = "published",
+            version = 1,
+            units = new[]
+            {
+                new
+                {
+                    id = "unit-1",
+                    title = new { ar = "الوحدة الأولى", en = "Unit one" },
+                    lessons = new[]
+                    {
+                        new
+                        {
+                            id = "lesson-1",
+                            title = new { ar = "الدرس الأول", en = "Lesson one" },
+                            status = "published",
+                            reviewStatus = "approved",
+                            review = new { note = "private reviewer note" },
+                            content = new { blocks = Array.Empty<object>() }
+                        }
+                    }
+                }
+            },
+            assessments = new[] { Assessment("level-quiz") },
+            provenance = new { license = "owned", reviewStatus = "approved" }
+        };
+        File.WriteAllText(
+            Path.Combine(coursePath, "levels", "level-1.json"),
+            JsonSerializer.Serialize(level));
+    }
+
+    private void WriteCourse(string status)
+    {
+        var coursePath = Path.Combine(_root, "academies", "programming", "courses", "sample-course");
+        Directory.CreateDirectory(Path.Combine(coursePath, "levels"));
+        var course = new
+        {
+            schemaVersion = "1.0.0",
+            documentType = "course",
+            id = "sample-course",
+            status,
+            visibility = "public",
+            academic = new { stage = "professional" },
+            levelRefs = new[]
+            {
+                new
+                {
+                    id = "level-1",
+                    path = "levels/level-1.json",
+                    title = new { ar = "المستوى الأول", en = "Level one" },
+                    order = 1000,
+                    status = "published",
+                    reviewStatus = "approved",
+                    version = 1
+                }
+            },
+            assessments = new[] { Assessment("course-quiz") },
+            provenance = new { license = "owned", reviewStatus = "approved" }
+        };
+        File.WriteAllText(Path.Combine(coursePath, "course.json"), JsonSerializer.Serialize(course));
+    }
+
+    private static object Assessment(string id) => new
+    {
+        id,
+        title = new { ar = "اختبار", en = "Quiz" },
+        status = "published",
+        version = 1,
+        passThresholdPercent = 70,
+        questions = new[]
+        {
+            new
+            {
+                id = "q-1",
+                type = "single_choice",
+                prompt = new { ar = "اختر الإجابة", en = "Choose the answer" },
+                options = new[]
+                {
+                    new { id = "option-1", text = new { ar = "صحيح", en = "Correct" } },
+                    new { id = "option-2", text = new { ar = "خطأ", en = "Wrong" } }
+                },
+                correctOptionIds = new[] { "option-1" },
+                correctTextAnswers = Array.Empty<string>(),
+                explanation = new { ar = "شرح داخلي", en = "Private explanation" },
+                points = 10
+            }
+        }
+    };
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
+    }
+
+    private sealed class TestEnvironment(string contentRoot) : IWebHostEnvironment
+    {
+        public string ApplicationName { get; set; } = "Academiyat.Api.Tests";
+        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+        public string WebRootPath { get; set; } = contentRoot;
+        public string EnvironmentName { get; set; } = "Development";
+        public string ContentRootPath { get; set; } = contentRoot;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+}
