@@ -394,6 +394,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   bool _canViewPrivate = false;
   bool _canEditCourse = false;
   String? _courseEditorMessage;
+  final _instructorEmail = TextEditingController();
   String? _enrollmentId;
   bool _enrolling = false;
   String? _enrollmentMessage;
@@ -637,6 +638,29 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
   @override
+  void dispose() {
+    _instructorEmail.dispose();
+    super.dispose();
+  }
+
+  Future<void> _assignInstructor() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'email': _instructorEmail.text.trim()}),
+      ).timeout(const Duration(seconds: 15));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إسناد المدرب');
+      if (mounted) setState(() => _courseEditorMessage = 'تم إسناد المدرب إلى الدورة');
+    } catch (error) {
+      if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
@@ -674,6 +698,21 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       onPressed: () => _addLevel(course),
                       icon: const Icon(Icons.add),
                       label: const Text('إضافة مستوى'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _instructorEmail,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'بريد المدرب الموجود في الأكاديمية',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _assignInstructor,
+                      icon: const Icon(Icons.person_add_alt_1),
+                      label: const Text('إسناد المدرب لهذه الدورة'),
                     ),
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
