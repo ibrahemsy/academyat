@@ -78,6 +78,18 @@ public sealed class IdentityStore : IAsyncDisposable
             );
             CREATE INDEX IF NOT EXISTS ix_academy_memberships_user
                 ON academy_memberships(user_id, status);
+            CREATE TABLE IF NOT EXISTS academy_course_instructors (
+                academy_id text NOT NULL,
+                course_id text NOT NULL,
+                user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE CASCADE,
+                assigned_by uuid NULL REFERENCES academy_users(id) ON DELETE SET NULL,
+                assigned_at timestamptz NOT NULL DEFAULT now(),
+                PRIMARY KEY (academy_id, course_id, user_id),
+                FOREIGN KEY (academy_id, user_id)
+                    REFERENCES academy_memberships(academy_id, user_id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS ix_academy_course_instructors_user
+                ON academy_course_instructors(user_id, academy_id);
             CREATE TABLE IF NOT EXISTS course_enrollments (
                 id uuid PRIMARY KEY,
                 academy_id text NOT NULL,
@@ -554,6 +566,74 @@ public sealed class IdentityStore : IAsyncDisposable
                 joinedAt = reader.GetDateTime(4)
             });
         return results;
+    }
+
+    public async Task<bool> IsInstructorAssignedAsync(
+        Guid userId, string academyId, string courseId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM academy_course_instructors i
+                JOIN academy_memberships m
+                  ON m.academy_id = i.academy_id AND m.user_id = i.user_id
+                WHERE i.user_id = @user AND i.academy_id = @academy
+                  AND i.course_id = @course AND m.status = 'active' AND m.role = 'instructor'
+            );
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
+    public async Task<string?> AssignCourseInstructorAsync(
+        string academyId, string courseId, string email, Guid assignedBy,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO academy_course_instructors (academy_id, course_id, user_id, assigned_by)
+            SELECT @academy, @course, u.id, @assigned_by
+            FROM academy_users u
+            JOIN academy_memberships m
+              ON m.user_id = u.id AND m.academy_id = @academy
+             AND m.role = 'instructor' AND m.status = 'active'
+            JOIN academies a ON a.id = @academy AND a.status = 'active'
+            WHERE u.normalized_email = @email AND u.is_active = true
+            ON CONFLICT (academy_id, course_id, user_id)
+            DO UPDATE SET assigned_by = EXCLUDED.assigned_by, assigned_at = now();
+            """, connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        command.Parameters.AddWithValue("assigned_by", assignedBy);
+        command.Parameters.AddWithValue("email", NormalizeEmail(email));
+        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        return changed == 1 ? null : "active_instructor_membership_required";
+    }
+
+    public async Task<IReadOnlyList<string>> GetAssignedCourseIdsAsync(
+        Guid userId, string academyId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<string>();
+        var ids = new List<string>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT i.course_id
+            FROM academy_course_instructors i
+            JOIN academy_memberships m
+              ON m.academy_id = i.academy_id AND m.user_id = i.user_id
+            WHERE i.user_id = @user AND i.academy_id = @academy
+              AND m.status = 'active' AND m.role = 'instructor'
+            ORDER BY i.assigned_at;
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken)) ids.Add(reader.GetString(0));
+        return ids;
     }
 
     public async Task<bool> HasAcademyRoleAsync(
