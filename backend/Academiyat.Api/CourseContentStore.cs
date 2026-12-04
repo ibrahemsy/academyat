@@ -48,14 +48,18 @@ public sealed class CourseContentStore(IWebHostEnvironment environment)
         var publishedCourses = courses.EnumerateArray()
             .Where(course =>
                 course.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
                 && status.GetString() == "published"
                 && course.TryGetProperty("visibility", out var visibility)
+                && visibility.ValueKind == JsonValueKind.String
                 && visibility.GetString() == "public")
+            .Select(course => course.Clone())
             .ToArray();
 
         var academies = document.RootElement.TryGetProperty("academies", out var academyArray)
-            ? academyArray
-            : JsonDocument.Parse("[]").RootElement;
+            && academyArray.ValueKind == JsonValueKind.Array
+                ? academyArray.EnumerateArray().Select(academy => academy.Clone()).ToArray()
+                : Array.Empty<JsonElement>();
 
         return JsonSerializer.Serialize(new
         {
@@ -74,10 +78,14 @@ public sealed class CourseContentStore(IWebHostEnvironment environment)
         if (json is null) return false;
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
-        if (!root.TryGetProperty("status", out var status) || status.GetString() != "published")
+        if (!root.TryGetProperty("status", out var status)
+            || status.ValueKind != JsonValueKind.String
+            || status.GetString() != "published")
             return false;
         return !requirePublicVisibility
-            || (root.TryGetProperty("visibility", out var visibility) && visibility.GetString() == "public");
+            || (root.TryGetProperty("visibility", out var visibility)
+                && visibility.ValueKind == JsonValueKind.String
+                && visibility.GetString() == "public");
     }
 
     private static bool IsSafeId(string value) => SafeId.IsMatch(value);
