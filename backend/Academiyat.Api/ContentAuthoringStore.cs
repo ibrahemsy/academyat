@@ -185,6 +185,31 @@ public sealed class ContentAuthoringStore(
             course["contentVersion"] = version + 1;
             course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
             await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+
+            var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+            var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
+            await catalogGate.WaitAsync(cancellationToken);
+            try
+            {
+                var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
+                if (catalog?["courses"] is JsonArray courses)
+                {
+                    var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
+                        item["academyId"]?.GetValue<string>() == academyId
+                        && item["id"]?.GetValue<string>() == courseId);
+                    if (entry is not null)
+                    {
+                        entry["levelCount"] = (entry["levelCount"]?.GetValue<int>() ?? 0) + 1;
+                        entry["status"] = course["status"]?.DeepClone();
+                        entry["visibility"] = course["visibility"]?.DeepClone();
+                        await WriteAtomicallyAsync(catalogPath, catalog!, cancellationToken);
+                    }
+                }
+            }
+            finally
+            {
+                catalogGate.Release();
+            }
             return new ContentWriteResult(true, null, document);
         }
         catch (JsonException)
