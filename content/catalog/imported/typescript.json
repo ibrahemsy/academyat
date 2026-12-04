@@ -1,0 +1,799 @@
+{
+  "schemaVersion": 1,
+  "id": "typescript",
+  "title": {
+    "en": "TypeScript",
+    "ar": "تايب سكريبت"
+  },
+  "description": {
+    "en": "JavaScript بأنواع ثابتة",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "📘",
+    "colorValue": 4281481414
+  },
+  "levels": [
+    {
+      "id": "typescript_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "typescript_ls0a",
+          "title": {
+            "en": "مقدمة TypeScript",
+            "ar": "مقدمة TypeScript"
+          },
+          "content": {
+            "en": "مقدمة TypeScript",
+            "ar": "امتداد لـ JS يضيف أنواعاً وقت التطوير ويُترجم إلى JavaScript."
+          },
+          "codeExamples": [
+            "let n: number = 1;",
+            "tsc app.ts"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls0a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "TS؟",
+                  "ar": "TS؟"
+                },
+                "options": {
+                  "en": [
+                    "امتداد JS بأنواع",
+                    "لغة تجميع"
+                  ],
+                  "ar": [
+                    "امتداد JS بأنواع",
+                    "لغة تجميع"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "امتداد JS بأنواع",
+                  "ar": "امتداد JS بأنواع"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_ls0b",
+          "title": {
+            "en": "تمرين أساسيات",
+            "ar": "تمرين أساسيات"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "طبّق أنواع TypeScript الأساسية."
+          },
+          "codeExamples": [
+            "let s: string = 'hi';"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls0b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف التمرين؟",
+                  "ar": "هدف التمرين؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "typescript_q1",
+      "lessons": [
+        {
+          "id": "typescript_ls1a",
+          "title": {
+            "en": "الأنواع الأساسية",
+            "ar": "الأنواع الأساسية"
+          },
+          "content": {
+            "en": "أنواع",
+            "ar": "string, number, boolean, array, tuple."
+          },
+          "codeExamples": [
+            "let arr: number[] = [1,2];"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls1a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مصفوفة أرقام؟",
+                  "ar": "مصفوفة أرقام؟"
+                },
+                "options": {
+                  "en": [
+                    "number[]",
+                    "string فقط"
+                  ],
+                  "ar": [
+                    "number[]",
+                    "string فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "number[]",
+                  "ar": "number[]"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_ls1b",
+          "title": {
+            "en": "تمرين مبتدئ",
+            "ar": "تمرين مبتدئ"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "عرّف أنواعاً مختلفة."
+          },
+          "codeExamples": [
+            "let ok: boolean = true;"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls1b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "typescript_q1",
+      "lessons": [
+        {
+          "id": "typescript_ls2a",
+          "title": {
+            "en": "الدوال والواجهات",
+            "ar": "الدوال والواجهات"
+          },
+          "content": {
+            "en": "interface",
+            "ar": "واجهة interface لوصف شكل الكائن."
+          },
+          "codeExamples": [
+            "interface User { name: string }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls2a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "شكل الكائن؟",
+                  "ar": "شكل الكائن؟"
+                },
+                "options": {
+                  "en": [
+                    "interface",
+                    "goto"
+                  ],
+                  "ar": [
+                    "interface",
+                    "goto"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "interface",
+                  "ar": "interface"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_ls2b",
+          "title": {
+            "en": "تمرين متوسط",
+            "ar": "تمرين متوسط"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "أنشئ interface."
+          },
+          "codeExamples": [
+            "const u: User = { name: 'Ali' };"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls2b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "typescript_q2",
+      "lessons": [
+        {
+          "id": "typescript_ls3a",
+          "title": {
+            "en": "Generics",
+            "ar": "Generics"
+          },
+          "content": {
+            "en": "Generics",
+            "ar": "دوال وأنواع قابلة لإعادة الاستخدام."
+          },
+          "codeExamples": [
+            "function id<T>(x: T): T { return x; }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls3a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "Generics؟",
+                  "ar": "Generics؟"
+                },
+                "options": {
+                  "en": [
+                    "أنواع عامة",
+                    "ألوان"
+                  ],
+                  "ar": [
+                    "أنواع عامة",
+                    "ألوان"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أنواع عامة",
+                  "ar": "أنواع عامة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_ls3b",
+          "title": {
+            "en": "تمرين متقدم",
+            "ar": "تمرين متقدم"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "اكتب دالة generic."
+          },
+          "codeExamples": [
+            "id<number>(5)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls3b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "typescript_q3",
+      "lessons": [
+        {
+          "id": "typescript_ls4a",
+          "title": {
+            "en": "إعداد مشروع",
+            "ar": "إعداد مشروع"
+          },
+          "content": {
+            "en": "tsconfig",
+            "ar": "tsconfig ودمج مع React/Node."
+          },
+          "codeExamples": [
+            "\"strict\": true",
+            "npx tsc --init"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls4a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "إعداد TS؟",
+                  "ar": "إعداد TS؟"
+                },
+                "options": {
+                  "en": [
+                    "tsconfig.json",
+                    "only js"
+                  ],
+                  "ar": [
+                    "tsconfig.json",
+                    "only js"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "tsconfig.json",
+                  "ar": "tsconfig.json"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_ls4b",
+          "title": {
+            "en": "تمرين احترافي",
+            "ar": "تمرين احترافي"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "فعّل strict mode."
+          },
+          "codeExamples": [
+            "tsc --strict"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_typescript_ls4b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "typescript_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "typescript_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "TS؟",
+            "ar": "TS؟"
+          },
+          "options": {
+            "en": [
+              "امتداد JS بأنواع",
+              "لغة تجميع"
+            ],
+            "ar": [
+              "امتداد JS بأنواع",
+              "لغة تجميع"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "امتداد JS بأنواع",
+            "ar": "امتداد JS بأنواع"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "typescript_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "typescript_l1",
+        "typescript_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "interface؟",
+            "ar": "interface؟"
+          },
+          "options": {
+            "en": [
+              "شكل الكائن",
+              "حذف"
+            ],
+            "ar": [
+              "شكل الكائن",
+              "حذف"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "شكل الكائن",
+            "ar": "شكل الكائن"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "typescript_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "typescript_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Generics؟",
+            "ar": "Generics؟"
+          },
+          "options": {
+            "en": [
+              "أنواع عامة",
+              "ألوان"
+            ],
+            "ar": [
+              "أنواع عامة",
+              "ألوان"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "أنواع عامة",
+            "ar": "أنواع عامة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "typescript_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "typescript_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "tsconfig؟",
+            "ar": "tsconfig؟"
+          },
+          "options": {
+            "en": [
+              "إعداد المشروع",
+              "صورة"
+            ],
+            "ar": [
+              "إعداد المشروع",
+              "صورة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "إعداد المشروع",
+            "ar": "إعداد المشروع"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/typescript.json",
+    "blobSha": "c7ae4d95526526a6f299c36a42705b1e04844f47",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
