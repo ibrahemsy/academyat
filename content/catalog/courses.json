@@ -7,7 +7,11 @@
     "declaredCourses": 68,
     "actualCourseFilesImported": 68,
     "normalizedFiles": 68,
-    "reviewStatus": "draft"
+    "reviewStatus": "draft",
+    "levels": 340,
+    "lessons": 2315,
+    "shortOrMissingContentByHeuristic": 0,
+    "auditPath": "docs/audits/programming-academy-develop-import-audit-2026-12-04.md"
   },
   "courses": [
     {
