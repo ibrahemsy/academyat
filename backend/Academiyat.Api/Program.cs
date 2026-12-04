@@ -547,6 +547,31 @@ app.MapPost("/api/v1/learning/enrollments", async (
     });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
+    Guid enrollmentId, string academyId, string courseId, string levelId, string lessonId,
+    ClaimsPrincipal principal, IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.HasActiveEnrollmentAsync(
+        userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
+    var levelJson = await content.ReadLevelAsync(academyId, courseId, levelId, ct);
+    if (levelJson is null) return Results.NotFound(new { code = "published_level_not_found" });
+    if (!LearningContentLookup.ContainsLesson(levelJson, lessonId))
+        return Results.NotFound(new { code = "published_lesson_not_found" });
+    var progress = await identity.GetLessonProgressAsync(
+        userId.Value, enrollmentId, academyId, courseId, levelId, lessonId, ct);
+    return progress is null
+        ? Results.Ok(new { state = "not_started", progressPercent = 0, lastPositionSeconds = 0 })
+        : Results.Ok(new {
+            state = progress.State,
+            progressPercent = progress.ProgressPercent,
+            lastPositionSeconds = progress.LastPositionSeconds,
+            updatedAt = progress.UpdatedAt
+        });
+}).RequireAuthorization();
+
 app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
     Guid enrollmentId, SaveProgressRequest request, ClaimsPrincipal principal,
     IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
