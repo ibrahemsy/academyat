@@ -74,6 +74,19 @@
       "sourceBranch": "main"
     },
     {
+      "id": "cybersecurity",
+      "titleAr": "الأمن السيبراني",
+      "sourceFile": "cybersecurity.json",
+      "levels": 5,
+      "lessons": 5,
+      "lessonQuizzes": 5,
+      "exams": 4,
+      "questions": 9,
+      "lessonsWithVeryShortOrMissingContent": 0,
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "main"
+    },
+    {
       "id": "dart",
       "titleAr": "دارت",
       "sourceFile": "dart.json",
@@ -308,7 +321,7 @@
       "sourceBranch": "main"
     }
   ],
-  "sourceIndexDeclaredCourses": 65,
+  "sourceIndexDeclaredCourses": 64,
   "actualCourseFilesImported": 24,
   "indexedButMissingFiles": [
     "bash.json",
