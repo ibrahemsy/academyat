@@ -1,0 +1,1 @@
+// Learning persistence operations are implemented in IdentityStore so enrollment and identity checks share one database boundary.\n
