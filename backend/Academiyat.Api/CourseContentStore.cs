@@ -120,7 +120,8 @@ public sealed class CourseContentStore(
 
 
     public async Task<string?> ReadAcademyCatalogAsync(
-        string academyId, CancellationToken cancellationToken)
+        string academyId, CancellationToken cancellationToken,
+        IReadOnlyCollection<string>? allowedCourseIds = null)
     {
         if (!SafeId.IsMatch(academyId)) return null;
         var json = await ReadCatalogAsync(cancellationToken, includeDrafts: true);
@@ -133,7 +134,11 @@ public sealed class CourseContentStore(
             .Select(item => item.Clone()).ToArray();
         var courses = root.GetProperty("courses").EnumerateArray()
             .Where(item => item.TryGetProperty("academyId", out var id)
-                && id.ValueKind == JsonValueKind.String && id.GetString() == academyId)
+                && id.ValueKind == JsonValueKind.String && id.GetString() == academyId
+                && (allowedCourseIds is null
+                    || (item.TryGetProperty("id", out var courseId)
+                        && courseId.ValueKind == JsonValueKind.String
+                        && allowedCourseIds.Contains(courseId.GetString()!, StringComparer.Ordinal))))
             .Select(item => item.Clone()).ToArray();
         return JsonSerializer.Serialize(new
         {
