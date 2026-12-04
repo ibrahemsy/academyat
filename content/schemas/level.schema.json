@@ -12,24 +12,49 @@
     "description": {"type": "object", "additionalProperties": {"type": "string"}},
     "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
     "version": {"type": "integer", "minimum": 1},
-    "units": {"type": "array", "items": {"type": "object", "required": ["id", "order", "lessons"], "properties": {
-      "id": {"type": "string"}, "order": {"type": "integer"},
-      "lessons": {"type": "array", "items": {"type": "object", "required": ["id", "title", "order", "status"], "properties": {
-        "id": {"type": "string"}, "title": {"type": "object", "additionalProperties": {"type": "string"}},
-        "order": {"type": "integer"}, "status": {"type": "string"}, "content": {"type": "object"},
-        "media": {"type": "object"}, "assessmentRefs": {"type": "array", "items": {"type": "string"}},
-        "contentVersion": {"type": "integer", "minimum": 1}
-      }, "additionalProperties": true}}
-    }, "additionalProperties": true}},
-    "assessments": {"type": "array", "items": {"type": "object", "required": ["id", "scope", "status", "version", "questions"], "properties": {
-      "id": {"type": "string"}, "scope": {"enum": ["lesson", "unit", "level", "course"]},
-      "status": {"type": "string"}, "version": {"type": "integer", "minimum": 1},
-      "passThresholdPercent": {"type": "number", "minimum": 0, "maximum": 100},
-      "questions": {"type": "array", "items": {"type": "object", "required": ["id", "type", "prompt", "points"], "properties": {
-        "id": {"type": "string"}, "type": {"type": "string"}, "prompt": {"type": "object", "additionalProperties": {"type": "string"}}, "points": {"type": "number", "minimum": 0}
-      }, "additionalProperties": true}}
-    }, "additionalProperties": true}},
-    "liveSessions": {"type": "array", "items": {"type": "object", "properties": {"provider": {"const": "google_meet"}, "joinPolicy": {"type": "string"}}, "additionalProperties": true}},
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "order", "lessons"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "object", "additionalProperties": {"type": "string"}},
+          "order": {"type": "integer"},
+          "lessons": {"type": "array", "items": {"$ref": "lesson.schema.json"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "assessments": {"type": "array", "items": {"$ref": "assessment.schema.json"}},
+    "liveSessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provider", "joinPolicy"],
+        "properties": {
+          "id": {"type": "string"},
+          "provider": {"const": "google_meet"},
+          "startsAt": {"type": ["string", "null"], "format": "date-time"},
+          "endsAt": {"type": ["string", "null"], "format": "date-time"},
+          "meetingRef": {"type": ["string", "null"]},
+          "joinPolicy": {"enum": ["authenticated_short_lived", "instructor_only"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["license", "reviewStatus"],
+      "properties": {
+        "license": {"type": "string"},
+        "reviewStatus": {"enum": ["needs_review", "in_review", "approved", "rejected"]},
+        "sourceRepository": {"type": ["string", "null"]},
+        "sourceCommit": {"type": ["string", "null"]},
+        "sourceFile": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
     "updatedAt": {"type": "string", "format": "date-time"}
   },
   "additionalProperties": true
