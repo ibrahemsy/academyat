@@ -460,6 +460,54 @@ public sealed class ContentAuthoringStore(
             return null;
         }, cancellationToken);
 
+    public Task<ContentWriteResult> AddLiveSessionAsync(
+        string academyId, string courseId, string levelId, JsonObject session,
+        int expectedVersion, CancellationToken cancellationToken)
+    {
+        var sessionId = session["id"]?.GetValue<string>() ?? "";
+        var meetingUrl = session["meetingUrl"]?.GetValue<string>() ?? "";
+        var startsAtText = session["startsAt"]?.GetValue<string>() ?? "";
+        var endsAtText = session["endsAt"]?.GetValue<string>() ?? "";
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId) || !Safe(sessionId))
+            return Task.FromResult(Fail("invalid_identifier"));
+        if (session["provider"]?.GetValue<string>() != "google_meet")
+            return Task.FromResult(Fail("unsupported_live_provider"));
+        if (!Uri.TryCreate(meetingUrl, UriKind.Absolute, out var meetingUri)
+            || meetingUri.Scheme != Uri.UriSchemeHttps
+            || !meetingUri.Host.Equals("meet.google.com", StringComparison.OrdinalIgnoreCase))
+            return Task.FromResult(Fail("invalid_google_meet_url"));
+        if (!DateTimeOffset.TryParse(startsAtText, out var startsAt)
+            || !DateTimeOffset.TryParse(endsAtText, out var endsAt)
+            || endsAt <= startsAt)
+            return Task.FromResult(Fail("invalid_live_session_time"));
+        if (session["title"] is not JsonObject title
+            || (string.IsNullOrWhiteSpace(title["ar"]?.GetValue<string>())
+                && string.IsNullOrWhiteSpace(title["en"]?.GetValue<string>())))
+            return Task.FromResult(Fail("live_session_title_required"));
+
+        return MutateLevelAsync(academyId, courseId, levelId, expectedVersion, root =>
+        {
+            if (root["liveSessions"] is not JsonArray sessions)
+            {
+                sessions = new JsonArray();
+                root["liveSessions"] = sessions;
+            }
+            if (sessions.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == sessionId))
+                return "live_session_id_exists";
+            sessions.Add(new JsonObject
+            {
+                ["id"] = sessionId,
+                ["provider"] = "google_meet",
+                ["title"] = title.DeepClone(),
+                ["startsAt"] = startsAt.ToUniversalTime().ToString("O"),
+                ["endsAt"] = endsAt.ToUniversalTime().ToString("O"),
+                ["meetingUrl"] = meetingUri.ToString(),
+                ["status"] = "scheduled"
+            });
+            return null;
+        }, cancellationToken);
+    }
+
     public async Task<ContentWriteResult> AddLessonAsync(
         string academyId, string courseId, string levelId, AddLessonRequest request,
         CancellationToken cancellationToken)
