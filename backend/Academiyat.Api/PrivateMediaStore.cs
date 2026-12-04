@@ -18,13 +18,17 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             var root = Path.GetFullPath(string.IsNullOrWhiteSpace(configured)
                 ? Path.Combine(environment.ContentRootPath, "private-media")
                 : configured);
-            var webRoot = Path.GetFullPath(environment.WebRootPath);
-            var comparison = OperatingSystem.IsWindows()
-                ? StringComparison.OrdinalIgnoreCase
-                : StringComparison.Ordinal;
-            if (root.Equals(webRoot, comparison)
-                || root.StartsWith(webRoot + Path.DirectorySeparatorChar, comparison))
-                throw new InvalidOperationException("Private media storage must be outside the web root.");
+            var webRootPath = environment.WebRootPath;
+            if (!string.IsNullOrWhiteSpace(webRootPath))
+            {
+                var webRoot = Path.GetFullPath(webRootPath);
+                var comparison = OperatingSystem.IsWindows()
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal;
+                if (root.Equals(webRoot, comparison)
+                    || root.StartsWith(webRoot + Path.DirectorySeparatorChar, comparison))
+                    throw new InvalidOperationException("Private media storage must be outside the web root.");
+            }
             return root;
         }
     }
