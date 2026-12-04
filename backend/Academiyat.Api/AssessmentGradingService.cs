@@ -125,6 +125,7 @@ public sealed class AssessmentGradingService(
                 && options.ValueKind == JsonValueKind.Array
                 && validOptions.Count != options.GetArrayLength())
                 return (null, "invalid_or_duplicate_options");
+            if (validOptions.Count < 2) return (null, "choice_question_requires_two_options");
             var correct = new HashSet<string>(StringComparer.Ordinal);
             if (question.TryGetProperty("correctOptionIds", out var correctIds)
                 && correctIds.ValueKind == JsonValueKind.Array)
