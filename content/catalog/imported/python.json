@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "python",
+  "title": {
+    "en": "Python",
+    "ar": "بايثون"
+  },
+  "description": {
+    "en": "من الصفر إلى احتراف بايثون",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🐍",
+    "colorValue": 4281898667
+  },
+  "levels": [
+    {
+      "id": "py_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "البداية مع بايثون",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "py_f1",
+          "title": {
+            "en": "Intro",
+            "ar": "مقدمة"
+          },
+          "content": {
+            "en": "Python",
+            "ar": "بايثون لغة مفسّرة سهلة.\n\n```python\nprint(\"مرحباً\")\n```"
+          },
+          "codeExamples": [
+            "print(\"Hello\")"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qpf1",
+            "title": {
+              "en": "اختبار مقدمة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Interpreted?",
+                  "ar": "مفسّرة؟"
+                },
+                "options": {
+                  "en": [
+                    "Yes",
+                    "No"
+                  ],
+                  "ar": [
+                    "نعم",
+                    "لا"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Yes",
+                  "ar": "نعم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_beginner",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "قوائم ودوال",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "py_q1",
+      "lessons": [
+        {
+          "id": "py_b1",
+          "title": {
+            "en": "Lists",
+            "ar": "القوائم"
+          },
+          "content": {
+            "en": "lists",
+            "ar": "```python\nfruits = [\"تفاح\", \"موز\"]\nfruits.append(\"عنب\")\n```"
+          },
+          "codeExamples": [
+            "nums = [1, 2, 3]"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "qpb1",
+            "title": {
+              "en": "اختبار القوائم",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Add item?",
+                  "ar": "إضافة؟"
+                },
+                "options": {
+                  "en": [
+                    "append()",
+                    "add()"
+                  ],
+                  "ar": [
+                    "append()",
+                    "add()"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "append",
+                  "ar": "append"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_intermediate",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "قواميس",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "py_q1",
+      "lessons": [
+        {
+          "id": "py_i1",
+          "title": {
+            "en": "Dictionaries",
+            "ar": "القواميس"
+          },
+          "content": {
+            "en": "dict",
+            "ar": "```python\nuser = {\"name\": \"أحمد\"}\n```"
+          },
+          "codeExamples": [
+            "d = {\"a\": 1}"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "qpi1",
+            "title": {
+              "en": "اختبار القواميس",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Access?",
+                  "ar": "الوصول؟"
+                },
+                "options": {
+                  "en": [
+                    "user[\"name\"]",
+                    "user.name"
+                  ],
+                  "ar": [
+                    "user[\"name\"]",
+                    "user.name"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "[]",
+                  "ar": "[]"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_advanced",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "OOP",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "py_q2",
+      "lessons": [
+        {
+          "id": "py_a1",
+          "title": {
+            "en": "OOP",
+            "ar": "كائنية"
+          },
+          "content": {
+            "en": "class",
+            "ar": "```python\nclass Person:\n    def __init__(self, name):\n        self.name = name\n```"
+          },
+          "codeExamples": [
+            "class Dog:\n  def __init__(self, n): self.name = n"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "qpa1",
+            "title": {
+              "en": "اختبار OOP",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Constructor?",
+                  "ar": "المُنشئ؟"
+                },
+                "options": {
+                  "en": [
+                    "__init__",
+                    "__new__"
+                  ],
+                  "ar": [
+                    "__init__",
+                    "__new__"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "__init__",
+                  "ar": "__init__"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_pro",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "مولدات",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "py_q3",
+      "lessons": [
+        {
+          "id": "py_p1",
+          "title": {
+            "en": "Generators",
+            "ar": "المولدات"
+          },
+          "content": {
+            "en": "yield",
+            "ar": "```python\ndef count(n):\n    yield from range(1, n+1)\n```"
+          },
+          "codeExamples": [
+            "for x in count(5): print(x)"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "qpp1",
+            "title": {
+              "en": "اختبار المولدات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Generator?",
+                  "ar": "مولد؟"
+                },
+                "options": {
+                  "en": [
+                    "yield",
+                    "return"
+                  ],
+                  "ar": [
+                    "yield",
+                    "return"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "yield",
+                  "ar": "yield"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "py_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "py_foundation"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "print?",
+            "ar": "طباعة؟"
+          },
+          "options": {
+            "en": [
+              "print()",
+              "echo()"
+            ],
+            "ar": [
+              "print()",
+              "echo()"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "print",
+            "ar": "print"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "py_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "py_beginner",
+        "py_intermediate"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "append?",
+            "ar": "إضافة؟"
+          },
+          "options": {
+            "en": [
+              "append()",
+              "add()"
+            ],
+            "ar": [
+              "append()",
+              "add()"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "append",
+            "ar": "append"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "py_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "py_advanced"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "Constructor?",
+            "ar": "منشئ؟"
+          },
+          "options": {
+            "en": [
+              "__init__",
+              "__start__"
+            ],
+            "ar": [
+              "__init__",
+              "__start__"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "__init__",
+            "ar": "__init__"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "py_final",
+      "title": {
+        "en": "Final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "py_pro"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "yield?",
+            "ar": "yield؟"
+          },
+          "options": {
+            "en": [
+              "Generator",
+              "List"
+            ],
+            "ar": [
+              "مولد",
+              "قائمة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Generator",
+            "ar": "مولد"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/python.json",
+    "blobSha": "12480b608a58e5e824379458f1f1cc6e2e4999bc",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
