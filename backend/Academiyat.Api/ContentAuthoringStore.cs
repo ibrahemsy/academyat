@@ -191,6 +191,7 @@ public sealed class ContentAuthoringStore(
                 ["title"] = document["title"]?.DeepClone(),
                 ["order"] = order,
                 ["status"] = "draft",
+                ["reviewStatus"] = "needs_review",
                 ["version"] = 1
             });
             course["contentVersion"] = version + 1;
@@ -289,6 +290,7 @@ public sealed class ContentAuthoringStore(
             reference["title"] = result.Document?["title"]?.DeepClone();
             reference["status"] = result.Document?["status"]?.DeepClone();
             reference["version"] = result.Document?["version"]?.DeepClone();
+            reference["reviewStatus"] = result.Document?["provenance"]?["reviewStatus"]?.DeepClone();
             course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
             course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
             await WriteAtomicallyAsync(coursePath, course, cancellationToken);
@@ -478,6 +480,7 @@ public sealed class ContentAuthoringStore(
                     if (reference is not null) {
                         reference["version"] = version + 1;
                         reference["status"] = root["status"]?.DeepClone();
+                        reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
                         reference["title"] = root["title"]?.DeepClone();
                         course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
                         course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
