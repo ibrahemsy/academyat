@@ -87,7 +87,8 @@ builder.Services.AddCors(options =>
             return Uri.TryCreate(origin, UriKind.Absolute, out var uri)
                 && (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
                     || uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase));
-        }).AllowAnyHeader().AllowAnyMethod();
+        }).AllowAnyHeader().AllowAnyMethod()
+          .WithExposedHeaders("Accept-Ranges", "Content-Range", "Content-Length");
     });
 });
 
