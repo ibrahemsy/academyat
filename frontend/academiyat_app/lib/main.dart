@@ -662,10 +662,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
             .whereType<Map>()
             .map((item) => Map<String, dynamic>.from(item))
             .toList();
-        final membership = memberships.where((item) =>
+        final matchingMemberships = memberships.where((item) =>
             item['academyId'] == widget.academyId
             && item['status'] == 'active'
-            && (item['role'] == 'academy_admin' || item['role'] == 'instructor')).firstOrNull;
+            && (item['role'] == 'academy_admin' || item['role'] == 'instructor')).toList();
+        final membership = matchingMemberships.isEmpty ? null : matchingMemberships.first;
         if (profile['role'] == 'super_admin' || membership != null) {
           final adminResponse = await http.get(
             Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
