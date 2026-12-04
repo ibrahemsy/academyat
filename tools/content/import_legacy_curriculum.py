@@ -78,6 +78,10 @@ def convert_assessment(
             "prompt": localized(item.get("prompt")),
             "options": options,
             "correctOptionIds": correct_ids,
+            "correctTextAnswers": (
+                [str(item.get("correctAnswer") or item.get("answer"))]
+                if not options and (item.get("correctAnswer") or item.get("answer")) else []
+            ),
             "explanation": localized(item.get("explanation")),
             "points": float(item.get("points")) if isinstance(item.get("points"), (int, float)) else 1.0,
         })
