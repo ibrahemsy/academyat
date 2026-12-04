@@ -85,6 +85,8 @@ public sealed class AssessmentGradingService(
     private static (AssessmentGrade? Grade, string? Error) GradeAssessment(
         JsonElement root, string assessmentId, Dictionary<string, string[]> answers)
     {
+        if (answers is null || answers.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
+            return (null, "invalid_answers");
         if (!root.TryGetProperty("assessments", out var assessments)
             || assessments.ValueKind != JsonValueKind.Array)
             return (null, "assessment_not_found");
@@ -101,11 +103,14 @@ public sealed class AssessmentGradingService(
             || questions.GetArrayLength() == 0)
             return (null, "assessment_has_no_questions");
 
-        var assessmentVersion = assessment.TryGetProperty("version", out var version)
-            ? version.GetInt32() : 1;
-        var threshold = assessment.TryGetProperty("passThresholdPercent", out var thresholdValue)
-            ? thresholdValue.GetDecimal() : 70m;
-        if (threshold is < 0 or > 100) return (null, "invalid_pass_threshold");
+        var assessmentVersion = 1;
+        if (assessment.TryGetProperty("version", out var version)
+            && (!version.TryGetInt32(out assessmentVersion) || assessmentVersion < 1))
+            return (null, "invalid_assessment_version");
+        var threshold = 70m;
+        if (assessment.TryGetProperty("passThresholdPercent", out var thresholdValue)
+            && (!thresholdValue.TryGetDecimal(out threshold) || threshold is < 0 or > 100))
+            return (null, "invalid_pass_threshold");
         decimal score = 0;
         decimal maximum = 0;
         var questionIds = new HashSet<string>(StringComparer.Ordinal);
@@ -119,12 +124,18 @@ public sealed class AssessmentGradingService(
             var questionId = questionIdElement.GetString()!;
             if (!questionIds.Add(questionId)) return (null, "duplicate_question_id");
 
-            var points = question.TryGetProperty("points", out var pointsValue)
-                ? pointsValue.GetDecimal() : 1m;
-            if (points < 0) return (null, "invalid_question_points");
+            var points = 1m;
+            if (question.TryGetProperty("points", out var pointsValue)
+                && (!pointsValue.TryGetDecimal(out points) || points < 0))
+                return (null, "invalid_question_points");
             maximum += points;
-            var questionType = question.TryGetProperty("type", out var typeElement)
-                ? typeElement.GetString() : "single_choice";
+            var questionType = "single_choice";
+            if (question.TryGetProperty("type", out var typeElement))
+            {
+                if (typeElement.ValueKind != JsonValueKind.String)
+                    return (null, "invalid_question_type");
+                questionType = typeElement.GetString()!;
+            }
             if (questionType == "short_answer")
             {
                 if (!question.TryGetProperty("correctTextAnswers", out var textAnswers)
@@ -141,6 +152,8 @@ public sealed class AssessmentGradingService(
                     score += points;
                 continue;
             }
+            if (questionType is not ("single_choice" or "multiple_choice"))
+                return (null, "unsupported_question_type");
             var validOptions = new HashSet<string>(StringComparer.Ordinal);
             if (question.TryGetProperty("options", out var options)
                 && options.ValueKind == JsonValueKind.Array)
