@@ -145,6 +145,8 @@ def convert_course(source: dict[str, Any], source_path: Path) -> tuple[dict[str,
                 assessments.append(assessment)
         for raw_assessment in source_assessments:
             required_level_ids = raw_assessment.get("requiredLevelIds", []) or []
+            if not required_level_ids and raw_level.get("requiredExamId") == raw_assessment.get("id"):
+                required_level_ids = [level_id]
             if level_id in required_level_ids:
                 assessment = convert_assessment(raw_assessment, scope="level", level_id=level_id)
                 if assessment:
@@ -256,6 +258,7 @@ def main() -> int:
         seen_ids.add(course_id)
         total_levels += len(levels)
         total_lessons += sum(len(unit["lessons"]) for level in levels for unit in level["units"])
+        total_assessments += len(course_doc.get("assessments", []))
         total_assessments += sum(len(level["assessments"]) for level in levels)
         course_dir = args.output_root / course_id
         converted.append((course_dir / "course.json", course_doc))
