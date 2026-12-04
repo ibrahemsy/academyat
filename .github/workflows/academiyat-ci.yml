@@ -18,6 +18,8 @@ jobs:
         run: python tools/content/import_legacy_curriculum.py
       - name: Test curriculum conversion
         run: python -m unittest discover -s tools/content -p 'test_*.py'
+      - name: Validate split curriculum files and references
+        run: python tools/content/validate_curriculum.py --expected-programming-courses 68 --expected-programming-levels 340
       - name: Validate source and generated JSON files
         run: |
           python - <<'PY'
