@@ -420,10 +420,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             .whereType<Map>()
             .map((item) => Map<String, dynamic>.from(item))
             .toList();
-        final membership = memberships.where((item) =>
+        final matchingMemberships = memberships.where((item) =>
             item['academyId'] == widget.academyId
             && item['status'] == 'active'
-            && (item['role'] == 'academy_admin' || item['role'] == 'instructor')).firstOrNull;
+            && (item['role'] == 'academy_admin' || item['role'] == 'instructor')).toList();
+        final membership = matchingMemberships.isEmpty ? null : matchingMemberships.first;
         final superAdmin = profile['role'] == 'super_admin';
         if (superAdmin || membership != null) {
           final adminResponse = await http.get(
