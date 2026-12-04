@@ -133,6 +133,13 @@ public sealed class ContentAuthoringStore(
 
                 var academy = academies.OfType<JsonObject>()
                     .First(item => item["id"]?.GetValue<string>() == academyId);
+                var academyStage = academy["stage"]?.GetValue<string>();
+                var courseStage = document["academic"]?["stage"]?.GetValue<string>();
+                if (academyStage is null || courseStage != academyStage)
+                {
+                    File.Delete(coursePath);
+                    return Fail("academy_stage_mismatch");
+                }
                 courses.Add(new JsonObject
                 {
                     ["id"] = courseId,
