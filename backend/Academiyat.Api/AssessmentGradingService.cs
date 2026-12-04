@@ -75,6 +75,7 @@ public sealed class AssessmentGradingService(
             ? version.GetInt32() : 1;
         var threshold = assessment.TryGetProperty("passThresholdPercent", out var thresholdValue)
             ? thresholdValue.GetDecimal() : 70m;
+        if (threshold is < 0 or > 100) return (null, "invalid_pass_threshold");
         decimal score = 0;
         decimal maximum = 0;
         var questionIds = new HashSet<string>(StringComparer.Ordinal);
@@ -102,6 +103,10 @@ public sealed class AssessmentGradingService(
                         && optionId.ValueKind == JsonValueKind.String)
                         validOptions.Add(optionId.GetString()!);
             }
+            if (question.TryGetProperty("options", out options)
+                && options.ValueKind == JsonValueKind.Array
+                && validOptions.Count != options.GetArrayLength())
+                return (null, "invalid_or_duplicate_options");
             var correct = new HashSet<string>(StringComparer.Ordinal);
             if (question.TryGetProperty("correctOptionIds", out var correctIds)
                 && correctIds.ValueKind == JsonValueKind.Array)
@@ -116,6 +121,8 @@ public sealed class AssessmentGradingService(
             }
 
             if (correct.Count == 0) return (null, "question_has_no_answer_key");
+            if (correct.Any(optionId => !validOptions.Contains(optionId)))
+                return (null, "answer_key_references_unknown_option");
             if (answers.TryGetValue(questionId, out var supplied))
             {
                 if (supplied.Any(optionId => !validOptions.Contains(optionId)))
