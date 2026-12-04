@@ -2481,6 +2481,7 @@ class StudentLearningPage extends StatefulWidget {
 
 class _StudentLearningPageState extends State<StudentLearningPage> {
   late Future<List<Map<String, dynamic>>> _enrollments;
+  Map<String, String> _courseTitles = {};
 
   @override
   void initState() {
@@ -2502,8 +2503,20 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! List) throw const FormatException('صيغة قائمة الدورات غير صحيحة');
-    return decoded.whereType<Map>()
+    final enrollments = decoded.whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item)).toList();
+    try {
+      final catalogue = await CatalogueService().load();
+      final titles = <String, String>{};
+      for (final course in catalogue.courses) {
+        final key = '${course['academyId']}:${course['id']}';
+        titles[key] = _localizedText(course['title']) ?? course['id'].toString();
+      }
+      if (mounted) setState(() => _courseTitles = titles);
+    } catch (_) {
+      // Progress remains available even if the public catalogue is temporarily offline.
+    }
+    return enrollments;
   }
 
   void _refresh() => setState(() => _enrollments = _loadEnrollments());
@@ -2571,8 +2584,12 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(item['courseId']?.toString() ?? 'دورة تعليمية',
-                                style: Theme.of(context).textTheme.titleMedium),
+                            Text(
+                              _courseTitles['${item['academyId']}:${item['courseId']}']
+                                  ?? item['courseId']?.toString()
+                                  ?? 'دورة تعليمية',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
                             const SizedBox(height: 4),
                             Text('الأكاديمية: ${item['academyId'] ?? '-'}'),
                             Text('الحالة: ${item['status'] ?? '-'}'),
