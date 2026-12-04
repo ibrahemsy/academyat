@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Academiyat Level Document",
+  "type": "object",
+  "required": ["schemaVersion", "documentType", "id", "courseId", "title", "status", "version", "units", "assessments"],
+  "properties": {
+    "schemaVersion": {"type": "string"},
+    "documentType": {"const": "level"},
+    "id": {"type": "string", "minLength": 1},
+    "courseId": {"type": "string", "minLength": 1},
+    "title": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
+    "description": {"type": "object", "additionalProperties": {"type": "string"}},
+    "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
+    "version": {"type": "integer", "minimum": 1},
+    "units": {"type": "array", "items": {"type": "object", "required": ["id", "order", "lessons"], "properties": {
+      "id": {"type": "string"}, "order": {"type": "integer"},
+      "lessons": {"type": "array", "items": {"type": "object", "required": ["id", "title", "order", "status"], "properties": {
+        "id": {"type": "string"}, "title": {"type": "object", "additionalProperties": {"type": "string"}},
+        "order": {"type": "integer"}, "status": {"type": "string"}, "content": {"type": "object"},
+        "media": {"type": "object"}, "assessmentRefs": {"type": "array", "items": {"type": "string"}},
+        "contentVersion": {"type": "integer", "minimum": 1}
+      }, "additionalProperties": true}}
+    }, "additionalProperties": true}},
+    "assessments": {"type": "array", "items": {"type": "object", "required": ["id", "scope", "status", "version", "questions"], "properties": {
+      "id": {"type": "string"}, "scope": {"enum": ["lesson", "unit", "level", "course"]},
+      "status": {"type": "string"}, "version": {"type": "integer", "minimum": 1},
+      "passThresholdPercent": {"type": "number", "minimum": 0, "maximum": 100},
+      "questions": {"type": "array", "items": {"type": "object", "required": ["id", "type", "prompt", "points"], "properties": {
+        "id": {"type": "string"}, "type": {"type": "string"}, "prompt": {"type": "object", "additionalProperties": {"type": "string"}}, "points": {"type": "number", "minimum": 0}
+      }, "additionalProperties": true}}
+    }, "additionalProperties": true}},
+    "liveSessions": {"type": "array", "items": {"type": "object", "properties": {"provider": {"const": "google_meet"}, "joinPolicy": {"type": "string"}}, "additionalProperties": true}},
+    "updatedAt": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": true
+}
