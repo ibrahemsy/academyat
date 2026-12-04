@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "sql",
+  "title": {
+    "en": "SQL",
+    "ar": "SQL"
+  },
+  "description": {
+    "en": "من الصفر إلى احتراف قواعد البيانات",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🗄️",
+    "colorValue": 4281517969
+  },
+  "levels": [
+    {
+      "id": "sql_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "مقدمة SQL",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "sql_f1",
+          "title": {
+            "en": "Intro",
+            "ar": "مقدمة"
+          },
+          "content": {
+            "en": "Intro",
+            "ar": "```sql\nSELECT * FROM users;\n```"
+          },
+          "codeExamples": [
+            "SELECT name FROM users;"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qsql_f1",
+            "title": {
+              "en": "اختبار: مقدمة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "جلب بيانات؟",
+                  "ar": "جلب بيانات؟"
+                },
+                "options": {
+                  "en": [
+                    "SELECT",
+                    "INSERT"
+                  ],
+                  "ar": [
+                    "SELECT",
+                    "INSERT"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "SELECT",
+                  "ar": "SELECT"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql_beginner",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "WHERE و INSERT",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "sql_q1",
+      "lessons": [
+        {
+          "id": "sql_b1",
+          "title": {
+            "en": "Where",
+            "ar": "التصفية"
+          },
+          "content": {
+            "en": "Where",
+            "ar": "```sql\nSELECT * FROM users WHERE age > 18;\n```"
+          },
+          "codeExamples": [
+            "SELECT * FROM users WHERE city = 'Riyadh';"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qsql_b1",
+            "title": {
+              "en": "اختبار: التصفية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "شرط؟",
+                  "ar": "شرط؟"
+                },
+                "options": {
+                  "en": [
+                    "WHERE",
+                    "WHEN"
+                  ],
+                  "ar": [
+                    "WHERE",
+                    "WHEN"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "WHERE",
+                  "ar": "WHERE"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql_intermediate",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "JOIN",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "sql_q1",
+      "lessons": [
+        {
+          "id": "sql_i1",
+          "title": {
+            "en": "Join",
+            "ar": "الربط"
+          },
+          "content": {
+            "en": "Join",
+            "ar": "```sql\nSELECT * FROM a JOIN b ON a.id = b.a_id;\n```"
+          },
+          "codeExamples": [
+            "SELECT u.name, o.total FROM users u JOIN orders o ON u.id = o.user_id;"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qsql_i1",
+            "title": {
+              "en": "اختبار: الربط",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "ربط جداول؟",
+                  "ar": "ربط جداول؟"
+                },
+                "options": {
+                  "en": [
+                    "JOIN",
+                    "MERGE"
+                  ],
+                  "ar": [
+                    "JOIN",
+                    "MERGE"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "JOIN",
+                  "ar": "JOIN"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql_advanced",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "Indexes",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "sql_q2",
+      "lessons": [
+        {
+          "id": "sql_a1",
+          "title": {
+            "en": "Indexes",
+            "ar": "الفهارس"
+          },
+          "content": {
+            "en": "Indexes",
+            "ar": "```sql\nCREATE INDEX idx_name ON users(name);\n```"
+          },
+          "codeExamples": [
+            "CREATE INDEX idx_email ON users(email);"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qsql_a1",
+            "title": {
+              "en": "اختبار: الفهارس",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "فهرس؟",
+                  "ar": "فهرس؟"
+                },
+                "options": {
+                  "en": [
+                    "تسريع البحث",
+                    "حذف"
+                  ],
+                  "ar": [
+                    "تسريع البحث",
+                    "حذف"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تسريع البحث",
+                  "ar": "تسريع البحث"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql_pro",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "Transactions",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "sql_q3",
+      "lessons": [
+        {
+          "id": "sql_p1",
+          "title": {
+            "en": "Transactions",
+            "ar": "المعاملات"
+          },
+          "content": {
+            "en": "Transactions",
+            "ar": "```sql\nBEGIN; UPDATE accounts SET bal = bal - 100; COMMIT;\n```"
+          },
+          "codeExamples": [
+            "BEGIN; ... COMMIT;"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qsql_p1",
+            "title": {
+              "en": "اختبار: المعاملات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "COMMIT؟",
+                  "ar": "COMMIT؟"
+                },
+                "options": {
+                  "en": [
+                    "تأكيد",
+                    "إلغاء"
+                  ],
+                  "ar": [
+                    "تأكيد",
+                    "إلغاء"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تأكيد",
+                  "ar": "تأكيد"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "sql_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "sql_foundation"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "SELECT؟",
+            "ar": "SELECT؟"
+          },
+          "options": {
+            "en": [
+              "جلب",
+              "حذف"
+            ],
+            "ar": [
+              "جلب",
+              "حذف"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "جلب",
+            "ar": "جلب"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "sql_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "sql_beginner",
+        "sql_intermediate"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "JOIN؟",
+            "ar": "JOIN؟"
+          },
+          "options": {
+            "en": [
+              "ربط",
+              "فرز"
+            ],
+            "ar": [
+              "ربط",
+              "فرز"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "ربط",
+            "ar": "ربط"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "sql_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "sql_advanced"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "INDEX؟",
+            "ar": "INDEX؟"
+          },
+          "options": {
+            "en": [
+              "تسريع",
+              "تبطيء"
+            ],
+            "ar": [
+              "تسريع",
+              "تبطيء"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تسريع",
+            "ar": "تسريع"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "sql_final",
+      "title": {
+        "en": "FINAL",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "sql_pro"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "COMMIT؟",
+            "ar": "COMMIT؟"
+          },
+          "options": {
+            "en": [
+              "تأكيد",
+              "إلغاء"
+            ],
+            "ar": [
+              "تأكيد",
+              "إلغاء"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تأكيد",
+            "ar": "تأكيد"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/sql.json",
+    "blobSha": "2294f21ef36086620e4138e0340e1c3b087a0e98",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
