@@ -101,6 +101,29 @@ public sealed class PrivateMediaStoreTests : IDisposable
         await store.DeleteAsync(saved.StorageKey);
     }
 
+
+    [Fact]
+    public async Task Storage_inside_web_root_is_rejected()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Media:Root"] = _environment.WebRootPath
+            })
+            .Build();
+        var store = new PrivateMediaStore(_environment, configuration);
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7");
+        await using var source = new MemoryStream(bytes);
+        var formFile = new FormFile(source, 0, bytes.Length, "file", "file.pdf")
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "application/pdf"
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            store.SaveAsync(formFile, "programming", Guid.NewGuid(), ".pdf", CancellationToken.None));
+    }
+
     [Fact]
     public void Storage_key_cannot_escape_private_root()
     {
