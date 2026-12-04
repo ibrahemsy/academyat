@@ -1,6 +1,7 @@
 using Academiyat.Api;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
@@ -19,6 +20,7 @@ if (Encoding.UTF8.GetByteCount(signingKey) < 32)
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<IdentityStore>();
+builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -35,7 +37,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ClockSkew = TimeSpan.FromSeconds(30)
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("SuperAdmin", policy => policy.RequireRole("super_admin"));
+});
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -203,7 +208,68 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
     }
 });
 
+
+app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
+    string academyId, string courseId, UpdateDocumentRequest request,
+    ContentAuthoringStore store, CancellationToken ct) =>
+{
+    var result = await store.UpdateCourseAsync(
+        academyId, courseId, request.Document, request.ExpectedVersion, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
+    string academyId, string courseId, string levelId, UpdateDocumentRequest request,
+    ContentAuthoringStore store, CancellationToken ct) =>
+{
+    var result = await store.UpdateLevelAsync(
+        academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons", async (
+    string academyId, string courseId, string levelId, AddLessonRequest request,
+    ContentAuthoringStore store, CancellationToken ct) =>
+{
+    var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons/{lessonId}", async (
+    string academyId, string courseId, string levelId, string lessonId,
+    UpdateDocumentRequest request, ContentAuthoringStore store, CancellationToken ct) =>
+{
+    var result = await store.UpdateLessonAsync(
+        academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}", async (
+    string academyId, string courseId, string levelId, string assessmentId,
+    UpdateDocumentRequest request, ContentAuthoringStore store, CancellationToken ct) =>
+{
+    var result = await store.UpdateAssessmentAsync(
+        academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization("SuperAdmin");
+
+
+static IResult ToWriteResult(ContentWriteResult result)
+{
+    if (result.Success) return Results.Ok(result.Document);
+    return result.Error switch
+    {
+        "version_conflict" => Results.Conflict(new { code = result.Error, message = "أُجري تعديل أحدث على المحتوى. أعد تحميله ثم حاول مجدداً." }),
+        "document_not_found" or "level_not_found" or "unit_not_found" or "lesson_not_found" or "assessment_not_found" or "anchor_not_found" => Results.NotFound(new { code = result.Error }),
+        "lesson_id_exists" => Results.Conflict(new { code = result.Error }),
+        _ => Results.BadRequest(new { code = result.Error })
+    };
+}
+
 app.Run();
+
+public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
+
 
 public sealed record RegisterRequest(string Email, string Password);
 public sealed record LoginRequest(string Email, string Password);
