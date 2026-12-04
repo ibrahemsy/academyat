@@ -1304,7 +1304,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
   }
 
-  Future<void> _openMedia(String assetId, String kind, String title) async {
+  Future<void> _openMedia(String assetId, String kind, String title, {String? lessonId}) async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -1324,7 +1324,16 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       final streamUrl = (body as Map)['streamUrl'].toString();
       if (kind == 'video') {
         if (mounted) await Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => VideoPlayerPage(title: title, streamUrl: streamUrl),
+          builder: (_) => VideoPlayerPage(
+            title: title,
+            streamUrl: streamUrl,
+            academyId: widget.academyId,
+            courseId: widget.courseId,
+            levelId: widget.levelId,
+            lessonId: lessonId,
+            enrollmentId: widget.enrollmentId,
+            accessToken: token,
+          ),
         ));
       } else {
         final opened = await launchUrl(
@@ -1344,7 +1353,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
   }
 
-  List<Widget> _mediaActions(Object? rawMedia) {
+  List<Widget> _mediaActions(Object? rawMedia, {String? lessonId}) {
     if (rawMedia is! Map) return const [];
     final media = Map<String, dynamic>.from(rawMedia);
     final videos = (media['videos'] as List? ?? const []).whereType<Map>();
@@ -1354,7 +1363,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         ListTile(
           leading: const Icon(Icons.play_circle_outline),
           title: const Text('فيديو تعليمي'),
-          onTap: () => _openMedia(video['assetId'].toString(), 'video', 'فيديو تعليمي'),
+          onTap: () => _openMedia(video['assetId'].toString(), 'video', 'فيديو تعليمي', lessonId: lessonId),
         ),
       for (final pdf in pdfs)
         ListTile(
@@ -1958,7 +1967,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                             block['type']?.toString() ?? '',
                                           ),
                                         ),
-                                    ..._mediaActions(rawLesson['media']),
+                                    ..._mediaActions(rawLesson['media'], lessonId: rawLesson['id'].toString()),
                                     if (_canEditContent)
                                       Wrap(
                                         spacing: 8,
@@ -2032,10 +2041,26 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
 
 
 class VideoPlayerPage extends StatefulWidget {
-  const VideoPlayerPage({required this.title, required this.streamUrl, super.key});
+  const VideoPlayerPage({
+    required this.title,
+    required this.streamUrl,
+    this.academyId,
+    this.courseId,
+    this.levelId,
+    this.lessonId,
+    this.enrollmentId,
+    this.accessToken,
+    super.key,
+  });
 
   final String title;
   final String streamUrl;
+  final String? academyId;
+  final String? courseId;
+  final String? levelId;
+  final String? lessonId;
+  final String? enrollmentId;
+  final String? accessToken;
 
   @override
   State<VideoPlayerPage> createState() => _VideoPlayerPageState();
@@ -2044,16 +2069,87 @@ class VideoPlayerPage extends StatefulWidget {
 class _VideoPlayerPageState extends State<VideoPlayerPage> {
   late final VideoPlayerController _controller;
   late final Future<void> _initialized;
+  DateTime _lastProgressWrite = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _savingProgress = false;
+  bool _progressWriteQueued = false;
+
+  bool get _canTrackProgress =>
+      widget.academyId != null && widget.courseId != null &&
+      widget.levelId != null && widget.lessonId != null &&
+      widget.enrollmentId != null && widget.accessToken != null;
 
   @override
   void initState() {
     super.initState();
     _controller = VideoPlayerController.networkUrl(Uri.parse(widget.streamUrl));
+    _controller.addListener(_handlePlaybackChange);
     _initialized = _controller.initialize();
+  }
+
+  void _handlePlaybackChange() {
+    if (!_canTrackProgress || !_controller.value.isInitialized) return;
+    final value = _controller.value;
+    if (value.isPlaying) {
+      if (DateTime.now().difference(_lastProgressWrite) >= const Duration(seconds: 15)) {
+        _savePlaybackProgress();
+      }
+    } else if (value.isInitialized && value.position > Duration.zero) {
+      _savePlaybackProgress(force: true, completed: value.isCompleted);
+    }
+  }
+
+  Future<void> _savePlaybackProgress({bool force = false, bool completed = false}) async {
+    if (!_canTrackProgress || _savingProgress || !_controller.value.isInitialized) {
+      if (_savingProgress) _progressWriteQueued = true;
+      return;
+    }
+    if (!force && DateTime.now().difference(_lastProgressWrite) < const Duration(seconds: 15)) return;
+    final durationMs = _controller.value.duration.inMilliseconds;
+    if (durationMs <= 0) return;
+    final position = _controller.value.position;
+    final percent = completed ? 100.0 :
+        (position.inMilliseconds * 100 / durationMs).clamp(0.0, 99.9);
+    _savingProgress = true;
+    _lastProgressWrite = DateTime.now();
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/${widget.enrollmentId}/progress'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${widget.accessToken}',
+        },
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+          'levelId': widget.levelId,
+          'lessonId': widget.lessonId,
+          'state': completed ? 'completed' : 'in_progress',
+          'progressPercent': percent,
+          'lastPositionSeconds': position.inSeconds,
+        }),
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode != 204 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر مزامنة تقدم مشاهدة الفيديو')),
+        );
+      }
+    } catch (_) {
+      // Playback remains uninterrupted; the next checkpoint retries synchronization.
+    } finally {
+      _savingProgress = false;
+      if (_progressWriteQueued) {
+        _progressWriteQueued = false;
+        if (mounted) _savePlaybackProgress(force: true);
+      }
+    }
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_handlePlaybackChange);
+    if (_canTrackProgress && _controller.value.isInitialized && _controller.value.position > Duration.zero) {
+      _savePlaybackProgress(force: true, completed: _controller.value.isCompleted);
+    }
     _controller.dispose();
     super.dispose();
   }
