@@ -119,6 +119,31 @@ public sealed class CourseContentStore(
     }
 
 
+    public async Task<string?> ReadAcademyCatalogAsync(
+        string academyId, CancellationToken cancellationToken)
+    {
+        if (!SafeId.IsMatch(academyId)) return null;
+        var json = await ReadCatalogAsync(cancellationToken, includeDrafts: true);
+        if (json is null) return null;
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        var academies = root.GetProperty("academies").EnumerateArray()
+            .Where(item => item.TryGetProperty("id", out var id)
+                && id.ValueKind == JsonValueKind.String && id.GetString() == academyId)
+            .Select(item => item.Clone()).ToArray();
+        var courses = root.GetProperty("courses").EnumerateArray()
+            .Where(item => item.TryGetProperty("academyId", out var id)
+                && id.ValueKind == JsonValueKind.String && id.GetString() == academyId)
+            .Select(item => item.Clone()).ToArray();
+        return JsonSerializer.Serialize(new
+        {
+            schemaVersion = "1.0.0",
+            documentType = "course_catalog",
+            academies,
+            courses
+        });
+    }
+
     private static string FilterPublicCourse(string json)
     {
         var document = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
