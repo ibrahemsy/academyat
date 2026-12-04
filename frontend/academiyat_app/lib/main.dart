@@ -1230,7 +1230,15 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                   Text(_localizedText(level['title']) ?? widget.levelId,
                       style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 12),
-                  if (_canEditContent)
+                  if (_canEditContent) ...[
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _editLevel(level),
+                        icon: const Icon(Icons.tune),
+                        label: const Text('تحرير المستوى والوحدات'),
+                      ),
+                    ),
                     Align(
                       alignment: Alignment.centerRight,
                       child: FilledButton.icon(
