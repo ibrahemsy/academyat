@@ -10,6 +10,8 @@ The Flutter application is in `academiyat_app/`. It provides responsive Arabic R
 - Loads only the selected level JSON when a level is opened.
 - Shows lesson text/code blocks and assessment summaries.
 - Includes loading, connection-error and retry states.
+- Includes email/password login, stores access tokens using platform secure storage, loads the signed-in profile and supports password change.
+- Filters the course list by basic, secondary, university and professional education stage.
 
 ## Run
 
@@ -23,4 +25,4 @@ Use the actual API URL for your environment. No Supabase client dependency is in
 
 ## Still pending
 
-Login and role-aware navigation, academy administration, course/lesson editor, assessment authoring and taking, protected media player, PDF viewer, Google Meet session UI, offline sync and production accessibility/performance testing.
+Role-aware navigation and admin screens, student registration/approval UI, course/lesson/assessment editor UI (the first protected authoring APIs now exist), assessment taking and grading, protected media player, PDF viewer, Google Meet session UI, offline sync and production accessibility/performance testing.
