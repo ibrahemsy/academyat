@@ -1,0 +1,802 @@
+{
+  "schemaVersion": 1,
+  "id": "kotlin",
+  "title": {
+    "en": "Kotlin",
+    "ar": "كوتلن"
+  },
+  "description": {
+    "en": "أندرويد الحديث",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🟣",
+    "colorValue": 4286591743
+  },
+  "levels": [
+    {
+      "id": "kotlin_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "kotlin_ls0a",
+          "title": {
+            "en": "مقدمة Kotlin",
+            "ar": "مقدمة Kotlin"
+          },
+          "content": {
+            "en": "مقدمة",
+            "ar": "لغة JetBrains لأندرويد ومتعددة المنصات."
+          },
+          "codeExamples": [
+            "fun main() { println(\"Hi\") }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls0a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "من طورها؟",
+                  "ar": "من طورها؟"
+                },
+                "options": {
+                  "en": [
+                    "JetBrains",
+                    "Adobe"
+                  ],
+                  "ar": [
+                    "JetBrains",
+                    "Adobe"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "JetBrains",
+                  "ar": "JetBrains"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_ls0b",
+          "title": {
+            "en": "تمرين أساسيات",
+            "ar": "تمرين أساسيات"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "اكتب main."
+          },
+          "codeExamples": [
+            "println(\"مرحباً\")"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls0b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "kotlin_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "kotlin_q1",
+      "lessons": [
+        {
+          "id": "kotlin_ls1a",
+          "title": {
+            "en": "Null Safety",
+            "ar": "Null Safety"
+          },
+          "content": {
+            "en": "Null",
+            "ar": "String? و ?. و ?:."
+          },
+          "codeExamples": [
+            "val n: String? = null",
+            "val len = n?.length ?: 0"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls1a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "قابل null؟",
+                  "ar": "قابل null؟"
+                },
+                "options": {
+                  "en": [
+                    "String?",
+                    "String!!"
+                  ],
+                  "ar": [
+                    "String?",
+                    "String!!"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "String?",
+                  "ar": "String?"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_ls1b",
+          "title": {
+            "en": "تمرين مبتدئ",
+            "ar": "تمرين مبتدئ"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "تعامل مع null."
+          },
+          "codeExamples": [
+            "n?.let { }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls1b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "kotlin_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "kotlin_q1",
+      "lessons": [
+        {
+          "id": "kotlin_ls2a",
+          "title": {
+            "en": "الدوال والامتدادات",
+            "ar": "الدوال والامتدادات"
+          },
+          "content": {
+            "en": "Extensions",
+            "ar": "Extension functions."
+          },
+          "codeExamples": [
+            "fun String.last(): Char = this[length-1]"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls2a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "امتداد؟",
+                  "ar": "امتداد؟"
+                },
+                "options": {
+                  "en": [
+                    "fun Type.name",
+                    "css"
+                  ],
+                  "ar": [
+                    "fun Type.name",
+                    "css"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "fun Type.name",
+                  "ar": "fun Type.name"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_ls2b",
+          "title": {
+            "en": "تمرين متوسط",
+            "ar": "تمرين متوسط"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "اكتب extension."
+          },
+          "codeExamples": [
+            "\"hi\".last()"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls2b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "kotlin_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "kotlin_q2",
+      "lessons": [
+        {
+          "id": "kotlin_ls3a",
+          "title": {
+            "en": "data class",
+            "ar": "data class"
+          },
+          "content": {
+            "en": "data",
+            "ar": "data class للنماذج."
+          },
+          "codeExamples": [
+            "data class User(val name: String)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls3a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "نموذج بيانات؟",
+                  "ar": "نموذج بيانات؟"
+                },
+                "options": {
+                  "en": [
+                    "data class",
+                    "goto"
+                  ],
+                  "ar": [
+                    "data class",
+                    "goto"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "data class",
+                  "ar": "data class"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_ls3b",
+          "title": {
+            "en": "تمرين متقدم",
+            "ar": "تمرين متقدم"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "أنشئ data class."
+          },
+          "codeExamples": [
+            "User(\"Ali\")"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls3b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "kotlin_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "kotlin_q3",
+      "lessons": [
+        {
+          "id": "kotlin_ls4a",
+          "title": {
+            "en": "Coroutines",
+            "ar": "Coroutines"
+          },
+          "content": {
+            "en": "Coroutines",
+            "ar": "تزامن خفيف مع suspend."
+          },
+          "codeExamples": [
+            "suspend fun load() { delay(1000) }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls4a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تزامن Kotlin؟",
+                  "ar": "تزامن Kotlin؟"
+                },
+                "options": {
+                  "en": [
+                    "coroutines",
+                    "sleep UI"
+                  ],
+                  "ar": [
+                    "coroutines",
+                    "sleep UI"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "coroutines",
+                  "ar": "coroutines"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_ls4b",
+          "title": {
+            "en": "تمرين احترافي",
+            "ar": "تمرين احترافي"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "launch coroutine."
+          },
+          "codeExamples": [
+            "viewModelScope.launch { }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_kotlin_ls4b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "kotlin_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "kotlin_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Kotlin؟",
+            "ar": "Kotlin؟"
+          },
+          "options": {
+            "en": [
+              "JetBrains",
+              "Adobe"
+            ],
+            "ar": [
+              "JetBrains",
+              "Adobe"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "JetBrains",
+            "ar": "JetBrains"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "kotlin_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "kotlin_l1",
+        "kotlin_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Null Safety؟",
+            "ar": "Null Safety؟"
+          },
+          "options": {
+            "en": [
+              "String?",
+              "خطر دائم"
+            ],
+            "ar": [
+              "String?",
+              "خطر دائم"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "String?",
+            "ar": "String?"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "kotlin_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "kotlin_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "data class؟",
+            "ar": "data class؟"
+          },
+          "options": {
+            "en": [
+              "نموذج",
+              "خطأ"
+            ],
+            "ar": [
+              "نموذج",
+              "خطأ"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "نموذج",
+            "ar": "نموذج"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "kotlin_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "kotlin_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "coroutines؟",
+            "ar": "coroutines؟"
+          },
+          "options": {
+            "en": [
+              "تزامن",
+              "رسم"
+            ],
+            "ar": [
+              "تزامن",
+              "رسم"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تزامن",
+            "ar": "تزامن"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/kotlin.json",
+    "blobSha": "0ff698329aa0000f4be86f67ede45186543e6952",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
