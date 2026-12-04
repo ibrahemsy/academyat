@@ -884,6 +884,30 @@ public sealed class IdentityStore : IAsyncDisposable
         return changed == 1 ? null : "active_enrollment_required";
     }
 
+    public async Task<bool> HasActiveEnrollmentAsync(
+        Guid userId, Guid enrollmentId, string academyId, string courseId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM course_enrollments e
+                JOIN academy_memberships m
+                  ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+                WHERE e.id = @enrollment AND e.user_id = @user
+                  AND e.academy_id = @academy AND e.course_id = @course
+                  AND e.status = 'active' AND m.status = 'active' AND m.role = 'student'
+            );
+            """, connection);
+        command.Parameters.AddWithValue("enrollment", enrollmentId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
     public async Task<IReadOnlyList<object>> ListEnrollmentsAsync(
         Guid userId, CancellationToken cancellationToken)
     {
