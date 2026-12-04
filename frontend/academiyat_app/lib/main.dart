@@ -1,4 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+const apiBaseUrl = String.fromEnvironment(
+  'ACADEMIYAT_API_URL',
+  defaultValue: 'http://localhost:5000',
+);
 
 void main() {
   runApp(const AcademiyatApp());
@@ -15,10 +23,59 @@ class AcademiyatApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2457A7)),
         useMaterial3: true,
-        fontFamily: null,
       ),
       home: const AcademiyatHomePage(),
     );
+  }
+}
+
+class Academy {
+  const Academy({required this.id, required this.title, required this.stage});
+
+  final String id;
+  final Map<String, dynamic> title;
+  final String stage;
+
+  factory Academy.fromJson(Map<String, dynamic> json) => Academy(
+        id: json['id'] as String,
+        title: Map<String, dynamic>.from(json['title'] as Map? ?? const {}),
+        stage: json['stage'] as String? ?? 'professional',
+      );
+
+  String get arabicTitle => title['ar'] as String? ?? id;
+}
+
+class Catalogue {
+  const Catalogue({required this.academies, required this.courses});
+
+  final List<Academy> academies;
+  final List<Map<String, dynamic>> courses;
+
+  factory Catalogue.fromJson(Map<String, dynamic> json) => Catalogue(
+        academies: (json['academies'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => Academy.fromJson(Map<String, dynamic>.from(item)))
+            .toList(),
+        courses: (json['courses'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList(),
+      );
+}
+
+class CatalogueService {
+  Future<Catalogue> load() async {
+    final response = await http
+        .get(Uri.parse('$apiBaseUrl/api/v1/catalog/courses'))
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل الفهرس (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('صيغة فهرس الأكاديميات غير صحيحة');
+    }
+    return Catalogue.fromJson(decoded);
   }
 }
 
@@ -31,6 +88,7 @@ class AcademiyatHomePage extends StatefulWidget {
 
 class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   int _selectedIndex = 0;
+  late Future<Catalogue> _catalogueFuture;
 
   static const _sections = <({String title, IconData icon, String subtitle})>[
     (title: 'الرئيسية', icon: Icons.home_outlined, subtitle: 'منصة تعليمية موحدة لجميع المراحل والتخصصات'),
@@ -39,6 +97,16 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     (title: 'التعليم الجامعي', icon: Icons.account_balance_outlined, subtitle: 'الكليات والاختصاصات والبرامج الجامعية'),
     (title: 'الدورات المهنية', icon: Icons.workspace_premium_outlined, subtitle: 'التدريب والمهارات والتطوير المهني'),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _catalogueFuture = CatalogueService().load();
+  }
+
+  void _reloadCatalogue() {
+    setState(() => _catalogueFuture = CatalogueService().load());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,9 +121,9 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
           title: const Text('أكاديميات'),
           actions: [
             IconButton(
-              tooltip: 'البحث',
-              onPressed: () {},
-              icon: const Icon(Icons.search),
+              tooltip: 'تحديث المحتوى',
+              onPressed: _reloadCatalogue,
+              icon: const Icon(Icons.refresh),
             ),
             const SizedBox(width: 8),
           ],
@@ -91,24 +159,131 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                   const SizedBox(height: 8),
                   Text(selected.subtitle, style: Theme.of(context).textTheme.bodyLarge),
                   const SizedBox(height: 24),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
+                  FutureBuilder<Catalogue>(
+                    future: _catalogueFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(48),
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return _StatusCard(
+                          icon: Icons.cloud_off_outlined,
+                          title: 'تعذر الاتصال بالخادم',
+                          message: '${snapshot.error}\nعنوان API: $apiBaseUrl',
+                          action: FilledButton.icon(
+                            onPressed: _reloadCatalogue,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('إعادة المحاولة'),
+                          ),
+                        );
+                      }
+
+                      final catalogue = snapshot.data!;
+                      return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.auto_stories_outlined, size: 36),
+                          _StatusCard(
+                            icon: Icons.cloud_done_outlined,
+                            title: 'تم الاتصال بالخادم',
+                            message: 'تم تحميل فهرس الأكاديميات بنجاح. يتم تحميل ملفات كل دورة ومستوى عند فتحها فقط.',
+                          ),
+                          const SizedBox(height: 20),
+                          Text('الأكاديميات', style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 12),
-                          Text('المناهج والدورات', style: Theme.of(context).textTheme.titleLarge),
-                          const SizedBox(height: 8),
-                          const Text('سيظهر هنا فهرس المناهج بعد ربط واجهة Flutter بخدمات API والتحقق من صلاحيات المؤسسة.'),
+                          if (catalogue.academies.isEmpty)
+                            const Text('لا توجد أكاديميات منشورة في الفهرس حالياً.')
+                          else
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final columns = constraints.maxWidth > 1000
+                                    ? 3
+                                    : constraints.maxWidth > 600
+                                        ? 2
+                                        : 1;
+                                return GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: catalogue.academies.length,
+                                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: columns,
+                                    crossAxisSpacing: 12,
+                                    mainAxisSpacing: 12,
+                                    childAspectRatio: 2.5,
+                                  ),
+                                  itemBuilder: (context, index) {
+                                    final academy = catalogue.academies[index];
+                                    return Card(
+                                      child: ListTile(
+                                        leading: const CircleAvatar(child: Icon(Icons.school_outlined)),
+                                        title: Text(academy.arabicTitle),
+                                        subtitle: Text(academy.id),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                          const SizedBox(height: 24),
+                          Text('الدورات المتاحة: ${catalogue.courses.length}',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          if (catalogue.courses.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: Text('سيتم عرض الدورات عند إضافتها إلى الفهرس واعتماد نشرها.'),
+                            ),
                         ],
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.action,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 30),
+                const SizedBox(width: 12),
+                Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            SelectableText(message),
+            if (action != null) ...[
+              const SizedBox(height: 16),
+              action!,
+            ],
           ],
         ),
       ),
