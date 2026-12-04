@@ -17,6 +17,8 @@ The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigati
 - Students can enrol in published courses, mark lessons complete and submit assessments for server-side grading.
 - Upload MP4/WebM videos and PDF resources at course, level, unit and lesson scope; videos play through a two-hour short-lived protected stream URL and PDF files open in an external viewer.
 - Loading, connection-error and retry states.
+- Instructor upload controls for MP4/WebM and PDF at course, level, unit and lesson scope.
+- Students open authorized course files; videos play inside the app with a visible Academiyat watermark, while PDFs open through the device/browser handler.
 
 ## Run
 
@@ -28,7 +30,7 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 
 For `dotnet run` outside Docker, use the API URL printed by ASP.NET Core (typically `http://localhost:5000` or `https://localhost:7000`). Public signup remains disabled unless `Auth__AllowPublicRegistration=true` is configured on the API.
 
-No Supabase client dependency is included. The Flutter app never connects directly to tenant databases or privileged storage.
+No Supabase client dependency is included. The Flutter app never connects directly to tenant databases or privileged storage. Private PDF access currently opens the signed stream URL in the system/browser handler; it is not a hardened in-app PDF viewer, and users with access may still save or capture displayed content.
 
 ## Not implemented yet
 
