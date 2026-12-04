@@ -344,6 +344,53 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+    public async Task<ContentWriteResult> AttachCourseMediaAssetAsync(
+        string academyId, string courseId, Guid assetId, string kind,
+        int expectedVersion, CancellationToken cancellationToken)
+    {
+        if (kind is not ("video" or "pdf")) return Fail("invalid_media_kind");
+        var path = CoursePath(academyId, courseId);
+        var current = await ReadObjectAsync(path, cancellationToken);
+        if (current is null) return Fail("course_not_found");
+        if (current["contentVersion"]?.GetValue<int>() != expectedVersion)
+            return Fail("version_conflict", 409);
+
+        if (current["media"] is not JsonObject media)
+        {
+            media = new JsonObject { ["videos"] = new JsonArray(), ["pdfs"] = new JsonArray() };
+            current["media"] = media;
+        }
+        media["videos"] ??= new JsonArray();
+        media["pdfs"] ??= new JsonArray();
+        var collection = media[kind == "video" ? "videos" : "pdfs"] as JsonArray;
+        if (collection is null) return Fail("invalid_media_collection");
+        var assetIdText = assetId.ToString("N");
+        if (collection.OfType<JsonObject>().Any(item => item["assetId"]?.GetValue<string>() == assetIdText))
+            return Fail("media_asset_already_attached");
+        if (kind == "video")
+        {
+            collection.Add(new JsonObject
+            {
+                ["assetId"] = assetIdText,
+                ["provider"] = "private_storage",
+                ["streamingOnly"] = true,
+                ["watermark"] = true
+            });
+        }
+        else
+        {
+            collection.Add(new JsonObject
+            {
+                ["assetId"] = assetIdText,
+                ["placement"] = "course_resource",
+                ["allowDownload"] = false,
+                ["watermark"] = false
+            });
+        }
+        return await UpdateDocumentAsync(
+            path, current, "course", courseId, expectedVersion, "contentVersion", cancellationToken);
+    }
+
     public Task<ContentWriteResult> AttachMediaAssetAsync(
         string academyId, string courseId, string levelId, string? unitId, string? lessonId,
         Guid assetId, string kind, int expectedVersion, CancellationToken cancellationToken) =>
