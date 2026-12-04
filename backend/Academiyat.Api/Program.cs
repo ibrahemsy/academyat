@@ -193,6 +193,22 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     });
 }).RequireAuthorization().RequireRateLimiting("media-upload").DisableAntiforgery();
 
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
+    string academyId, string courseId, string levelId, AddLiveSessionRequest request,
+    ContentAuthoringStore authoring, IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+        return Results.Forbid();
+    var result = await authoring.AddLiveSessionAsync(
+        academyId, courseId, levelId, request.Session, request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "live_session.created",
+            "live_session", request.Session["id"]?.ToString() ?? "unknown",
+            new JsonObject { ["courseId"] = courseId, ["levelId"] = levelId, ["provider"] = "google_meet" }, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/media", async (
     string academyId, string courseId, string levelId, HttpRequest request,
     ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
@@ -1071,3 +1087,4 @@ public sealed record SaveProgressRequest(
 public sealed record SubmitAssessmentRequest(Dictionary<string, string[]> Answers);
 
 public sealed record CourseInstructorRequest(string Email);
+public sealed record AddLiveSessionRequest(JsonObject Session, int ExpectedVersion);
