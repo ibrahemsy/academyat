@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "icdl",
+  "title": {
+    "en": "ICDL",
+    "ar": "ICDL"
+  },
+  "description": {
+    "en": "رخصة قيادة الحاسوب الدولية",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "💻",
+    "colorValue": 4280422131
+  },
+  "levels": [
+    {
+      "id": "icdl_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "مفاهيم الحاسوب",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "icdl_f1",
+          "title": {
+            "en": "Computer Basics",
+            "ar": "أساسيات الحاسوب"
+          },
+          "content": {
+            "en": "Computer Basics",
+            "ar": "الحاسوب = عتاد + برمجيات."
+          },
+          "codeExamples": [
+            "Hardware + Software"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qic_f1",
+            "title": {
+              "en": "اختبار: أساسيات الحاسوب",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "العتاد؟",
+                  "ar": "العتاد؟"
+                },
+                "options": {
+                  "en": [
+                    "Hardware",
+                    "Software"
+                  ],
+                  "ar": [
+                    "عتاد",
+                    "برمجيات"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "عتاد",
+                  "ar": "عتاد"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "icdl_beginner",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "ويندوز وملفات",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "icdl_q1",
+      "lessons": [
+        {
+          "id": "icdl_b1",
+          "title": {
+            "en": "Files",
+            "ar": "إدارة الملفات"
+          },
+          "content": {
+            "en": "Files",
+            "ar": "مجلدات، نسخ، نقل، حذف."
+          },
+          "codeExamples": [
+            "Copy / Paste / Delete"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qic_b1",
+            "title": {
+              "en": "اختبار: إدارة الملفات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "نسخ ملف؟",
+                  "ar": "نسخ ملف؟"
+                },
+                "options": {
+                  "en": [
+                    "Ctrl+C",
+                    "Ctrl+Z"
+                  ],
+                  "ar": [
+                    "Ctrl+C",
+                    "Ctrl+Z"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Ctrl+C",
+                  "ar": "Ctrl+C"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "icdl_intermediate",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "Word و Excel",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "icdl_q1",
+      "lessons": [
+        {
+          "id": "icdl_i1",
+          "title": {
+            "en": "Word Excel",
+            "ar": "وورد وإكسل"
+          },
+          "content": {
+            "en": "Word Excel",
+            "ar": "معالجة نصوص وجداول بيانات."
+          },
+          "codeExamples": [
+            "Word / Excel"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qic_i1",
+            "title": {
+              "en": "اختبار: وورد وإكسل",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "جداول؟",
+                  "ar": "جداول؟"
+                },
+                "options": {
+                  "en": [
+                    "Excel",
+                    "Paint"
+                  ],
+                  "ar": [
+                    "Excel",
+                    "Paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Excel",
+                  "ar": "Excel"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "icdl_advanced",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "إنترنت وأمان",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "icdl_q2",
+      "lessons": [
+        {
+          "id": "icdl_a1",
+          "title": {
+            "en": "Internet Security",
+            "ar": "الإنترنت والأمان"
+          },
+          "content": {
+            "en": "Internet Security",
+            "ar": "تصفح آمن وكلمات مرور قوية."
+          },
+          "codeExamples": [
+            "HTTPS / Password"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qic_a1",
+            "title": {
+              "en": "اختبار: الإنترنت والأمان",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "HTTPS؟",
+                  "ar": "HTTPS؟"
+                },
+                "options": {
+                  "en": [
+                    "اتصال آمن",
+                    "لعبة"
+                  ],
+                  "ar": [
+                    "اتصال آمن",
+                    "لعبة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "اتصال آمن",
+                  "ar": "اتصال آمن"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "icdl_pro",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "تعاون سحابي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "icdl_q3",
+      "lessons": [
+        {
+          "id": "icdl_p1",
+          "title": {
+            "en": "Cloud",
+            "ar": "السحابة"
+          },
+          "content": {
+            "en": "Cloud",
+            "ar": "Google Drive / OneDrive للعمل التعاوني."
+          },
+          "codeExamples": [
+            "Cloud storage"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qic_p1",
+            "title": {
+              "en": "اختبار: السحابة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "التخزين السحابي؟",
+                  "ar": "التخزين السحابي؟"
+                },
+                "options": {
+                  "en": [
+                    "على الإنترنت",
+                    "قرص محلي فقط"
+                  ],
+                  "ar": [
+                    "على الإنترنت",
+                    "قرص محلي"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "على الإنترنت",
+                  "ar": "على الإنترنت"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "icdl_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "icdl_foundation"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "عتاد؟",
+            "ar": "عتاد؟"
+          },
+          "options": {
+            "en": [
+              "Hardware",
+              "Software"
+            ],
+            "ar": [
+              "عتاد",
+              "برمجيات"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "عتاد",
+            "ar": "عتاد"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "icdl_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "icdl_beginner",
+        "icdl_intermediate"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "Excel؟",
+            "ar": "Excel؟"
+          },
+          "options": {
+            "en": [
+              "جداول",
+              "رسم"
+            ],
+            "ar": [
+              "جداول",
+              "رسم"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "جداول",
+            "ar": "جداول"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "icdl_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "icdl_advanced"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "HTTPS؟",
+            "ar": "HTTPS؟"
+          },
+          "options": {
+            "en": [
+              "آمن",
+              "لعبة"
+            ],
+            "ar": [
+              "آمن",
+              "لعبة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "آمن",
+            "ar": "آمن"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "icdl_final",
+      "title": {
+        "en": "FINAL",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "icdl_pro"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "سحابة؟",
+            "ar": "سحابة؟"
+          },
+          "options": {
+            "en": [
+              "إنترنت",
+              "محلي"
+            ],
+            "ar": [
+              "إنترنت",
+              "محلي"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "إنترنت",
+            "ar": "إنترنت"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/icdl.json",
+    "blobSha": "8c2932fdc68760abb6e69cd32e8de8bd106edd36",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
