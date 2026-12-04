@@ -1,0 +1,127 @@
+using System.Text.Json;
+
+namespace Academiyat.Api;
+
+public sealed record AssessmentGrade(
+    int AssessmentVersion,
+    decimal Score,
+    decimal MaxScore,
+    bool Passed,
+    decimal PassThresholdPercent,
+    string AnswersJson);
+
+public sealed class AssessmentGradingService(
+    IWebHostEnvironment environment,
+    IConfiguration configuration)
+{
+    private static readonly System.Text.RegularExpressions.Regex SafeId = new(
+        "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$",
+        System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private string ContentRoot
+    {
+        get
+        {
+            var configured = configuration["Content:Root"];
+            if (!string.IsNullOrWhiteSpace(configured)) return Path.GetFullPath(configured);
+            var candidates = new[]
+            {
+                Path.Combine(environment.ContentRootPath, "content"),
+                Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "..", "content")),
+                Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "content"))
+            };
+            return candidates.FirstOrDefault(Directory.Exists) ?? candidates[0];
+        }
+    }
+
+    public async Task<(AssessmentGrade? Grade, string? Error)> GradeLevelAssessmentAsync(
+        string academyId, string courseId, string levelId, string assessmentId,
+        Dictionary<string, string[]> answers, CancellationToken cancellationToken)
+    {
+        if (!SafeId.IsMatch(academyId) || !SafeId.IsMatch(courseId)
+            || !SafeId.IsMatch(levelId) || !SafeId.IsMatch(assessmentId))
+            return (null, "invalid_identifier");
+
+        var path = Path.Combine(ContentRoot, "academies", academyId, "courses", courseId,
+            "levels", $"{levelId}.json");
+        if (!File.Exists(path)) return (null, "level_not_found");
+
+        await using var stream = File.OpenRead(path);
+        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("status", out var levelStatus)
+            || levelStatus.GetString() != "published"
+            || !IsApproved(root))
+            return (null, "level_not_published");
+
+        if (!root.TryGetProperty("assessments", out var assessments)
+            || assessments.ValueKind != JsonValueKind.Array)
+            return (null, "assessment_not_found");
+        var assessment = assessments.EnumerateArray().FirstOrDefault(item =>
+            item.ValueKind == JsonValueKind.Object
+            && item.TryGetProperty("id", out var id)
+            && id.GetString() == assessmentId);
+        if (assessment.ValueKind != JsonValueKind.Object) return (null, "assessment_not_found");
+        if (!assessment.TryGetProperty("status", out var assessmentStatus)
+            || assessmentStatus.GetString() != "published")
+            return (null, "assessment_not_published");
+        if (!assessment.TryGetProperty("questions", out var questions)
+            || questions.ValueKind != JsonValueKind.Array
+            || questions.GetArrayLength() == 0)
+            return (null, "assessment_has_no_questions");
+
+        var assessmentVersion = assessment.TryGetProperty("version", out var version)
+            ? version.GetInt32() : 1;
+        var threshold = assessment.TryGetProperty("passThresholdPercent", out var thresholdValue)
+            ? thresholdValue.GetDecimal() : 70m;
+        decimal score = 0;
+        decimal maximum = 0;
+        var questionIds = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var question in questions.EnumerateArray())
+        {
+            if (question.ValueKind != JsonValueKind.Object
+                || !question.TryGetProperty("id", out var questionIdElement)
+                || questionIdElement.ValueKind != JsonValueKind.String)
+                return (null, "invalid_assessment_question");
+            var questionId = questionIdElement.GetString()!;
+            if (!questionIds.Add(questionId)) return (null, "duplicate_question_id");
+
+            var points = question.TryGetProperty("points", out var pointsValue)
+                ? pointsValue.GetDecimal() : 1m;
+            maximum += points;
+            var correct = new HashSet<string>(StringComparer.Ordinal);
+            if (question.TryGetProperty("correctOptionIds", out var correctIds)
+                && correctIds.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in correctIds.EnumerateArray())
+                    if (item.ValueKind == JsonValueKind.String) correct.Add(item.GetString()!);
+            }
+            else if (question.TryGetProperty("correctOptionId", out var correctId)
+                && correctId.ValueKind == JsonValueKind.String)
+            {
+                correct.Add(correctId.GetString()!);
+            }
+
+            if (correct.Count == 0) return (null, "question_has_no_answer_key");
+            if (answers.TryGetValue(questionId, out var supplied))
+            {
+                var suppliedSet = new HashSet<string>(supplied, StringComparer.Ordinal);
+                if (suppliedSet.SetEquals(correct)) score += points;
+            }
+        }
+
+        var percentage = maximum <= 0 ? 0 : score / maximum * 100m;
+        var passed = percentage >= threshold;
+        var safeAnswers = JsonSerializer.Serialize(answers);
+        return (new AssessmentGrade(assessmentVersion, score, maximum, passed, threshold, safeAnswers), null);
+    }
+
+    private static bool IsApproved(JsonElement document) =>
+        document.TryGetProperty("provenance", out var provenance)
+        && provenance.ValueKind == JsonValueKind.Object
+        && provenance.TryGetProperty("reviewStatus", out var status)
+        && status.ValueKind == JsonValueKind.String
+        && status.GetString() == "approved";
+}
