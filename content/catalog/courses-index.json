@@ -9,7 +9,8 @@
         "ar": "أكاديمية البرمجة والتقنية",
         "en": "Programming & Technology"
       },
-      "stage": "professional"
+      "stage": "professional",
+      "registrationMode": "approval"
     }
   ],
   "courses": [
