@@ -25,6 +25,9 @@ ASP.NET Core / C# API على .NET 10. PostgreSQL هو مخزن بيانات ال
 - `POST /api/v1/admin/academies/{academyId}/courses` و`POST .../courses/{courseId}/levels` — إنشاء دورة ومستوى كمسودات (مدير الأكاديمية).
 - `PUT /api/v1/admin/academies/{academyId}/courses/{courseId}` وواجهات المستوى/الدرس/الاختبار — تحرير مستندات JSON بإصدار متوقع، وإرجاع HTTP 409 عند التعارض.
 - `POST .../levels/{levelId}/lessons` — إدراج درس قبل درس مرجعي أو بعده أو في نهاية الوحدة.
+- `POST /api/v1/admin/academies/{academyId}/courses/{courseId}/media` و`.../levels/{levelId}/media` — رفع MP4/WebM أو PDF وربطه بالدورة أو المستوى أو الوحدة أو الدرس.
+- `GET /api/v1/media/{assetId}/access` — إصدار رابط HMAC قصير العمر بعد فحص صلاحية العضو أو تسجيل الطالب.
+- `GET /api/v1/media/{assetId}/stream` — بث خاص يدعم HTTP Range، ولا يخزن الوسائط في مجلد الويب العام.
 
 مدير الأكاديمية يدير مناهج مؤسسته وأعضاءها. المدرب لا يستطيع تعديل إلا دورة مسندة إليه. SuperAdmin يستطيع الوصول إلى جميع الأكاديميات. الأدوار تُقرأ من عضوية قاعدة البيانات، ولا يمكن للطالب رفع صلاحياته من طلب API.
 
@@ -40,7 +43,7 @@ ASP.NET Core / C# API على .NET 10. PostgreSQL هو مخزن بيانات ال
 
 تُنشأ البنية الأولى تلقائياً وبشكل idempotent عند بدء API:
 - `academy_users`, `academies`, `academy_memberships`
-- `academy_course_instructors`
+- `academy_course_instructors`, `academy_media_assets`
 - `course_enrollments`, `lesson_progress`, `assessment_attempts`
 - `academy_audit_events`
 
@@ -76,6 +79,6 @@ dotnet run --project backend/Academiyat.Api
 
 ## حدود الإصدار الحالي
 
-لا توجد بعد خدمة إرسال تحقق البريد، استعادة كلمة المرور، تدوير وإبطال refresh tokens، تخزين ورفع وتشغيل الفيديو/PDF الخاص، تكامل Google Meet الفعلي، المدفوعات والعمولات، واجهة سجل التدقيق، النسخ الاحتياطي واختبارات الحمل.
+تخزين الوسائط الحالي محلي على خادم واحد؛ يلزم نقله إلى object storage/CDN مشترك قبل التوسع الأفقي، وإضافة فحص ملفات ضارة وتحويل الفيديو وحصص التخزين. ملفات PDF تفتح حالياً في عارض خارجي دون علامة مائية، ولا يمكن ضمان منع حفظها أو تصوير الشاشة. لا توجد بعد خدمة إرسال تحقق البريد، استعادة كلمة المرور، تدوير وإبطال refresh tokens، تكامل Google Meet الفعلي، المدفوعات والعمولات، واجهة سجل التدقيق، النسخ الاحتياطي واختبارات الحمل.
 
 تحرير JSON يستخدم أقفالاً داخل عملية API واحدة ومجلد ملفات محلياً. لا تشغّل عدة نسخ API ككتّاب للمحتوى قبل نقل الوثائق إلى تخزين مشترك ذي إصدارات وقفل موزع. هذه واجهات تطوير تحتاج اختبارات بناء وتشغيل فعلية قبل اعتبارها جاهزة للإنتاج.
