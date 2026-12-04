@@ -15,6 +15,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Academiyat.Api/Academiyat.Api.csproj" />
   </ItemGroup>
 </Project>
