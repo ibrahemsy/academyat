@@ -838,6 +838,68 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   }
 
 
+
+  Future<void> _openMedia(String assetId, String kind, String title) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول لعرض المحتوى')),
+      );
+      return;
+    }
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/media/$assetId/access'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر فتح الوسائط');
+      }
+      final streamUrl = (body as Map)['streamUrl'].toString();
+      if (kind == 'video') {
+        if (mounted) await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => VideoPlayerPage(title: title, streamUrl: streamUrl),
+        ));
+      } else {
+        final opened = await launchUrl(
+          Uri.parse(streamUrl),
+          mode: LaunchMode.externalApplication,
+        );
+        if (!opened && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تعذر فتح ملف PDF')),
+          );
+        }
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
+  List<Widget> _mediaActions(Object? rawMedia) {
+    if (rawMedia is! Map) return const [];
+    final media = Map<String, dynamic>.from(rawMedia);
+    final videos = (media['videos'] as List? ?? const []).whereType<Map>();
+    final pdfs = (media['pdfs'] as List? ?? const []).whereType<Map>();
+    return [
+      for (final video in videos)
+        ListTile(
+          leading: const Icon(Icons.play_circle_outline),
+          title: const Text('فيديو تعليمي'),
+          onTap: () => _openMedia(video['assetId'].toString(), 'video', 'فيديو تعليمي'),
+        ),
+      for (final pdf in pdfs)
+        ListTile(
+          leading: const Icon(Icons.picture_as_pdf_outlined),
+          title: const Text('ملف PDF تعليمي'),
+          onTap: () => _openMedia(pdf['assetId'].toString(), 'pdf', 'ملف تعليمي'),
+        ),
+    ];
+  }
+
   Future<void> _editLevel(Map<String, dynamic> level) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(level),
@@ -1255,8 +1317,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(_authoringMessage!),
                     ),
+                  ..._mediaActions(level['media']),
                   const SizedBox(height: 16),
                   for (final unit in units) ...[
+                    ..._mediaActions(unit['media']),
                     Text(_localizedText(unit['title']) ?? 'الوحدة',
                         style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
@@ -1283,6 +1347,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                             block['type']?.toString() ?? '',
                                           ),
                                         ),
+                                    ..._mediaActions(rawLesson['media']),
                                     if (_canEditContent)
                                       OutlinedButton.icon(
                                         onPressed: () => _editLesson(level, Map<String, dynamic>.from(rawLesson)),
@@ -1337,6 +1402,79 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       );
 }
 
+
+
+class VideoPlayerPage extends StatefulWidget {
+  const VideoPlayerPage({required this.title, required this.streamUrl, super.key});
+
+  final String title;
+  final String streamUrl;
+
+  @override
+  State<VideoPlayerPage> createState() => _VideoPlayerPageState();
+}
+
+class _VideoPlayerPageState extends State<VideoPlayerPage> {
+  late final VideoPlayerController _controller;
+  late final Future<void> _initialized;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.streamUrl));
+    _initialized = _controller.initialize();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: Text(widget.title)),
+          body: FutureBuilder<void>(
+            future: _initialized,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                if (snapshot.hasError) return Center(child: Text('تعذر تشغيل الفيديو: ${snapshot.error}'));
+                return const Center(child: CircularProgressIndicator());
+              }
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AspectRatio(
+                        aspectRatio: _controller.value.aspectRatio > 0
+                            ? _controller.value.aspectRatio : 16 / 9,
+                        child: VideoPlayer(_controller),
+                      ),
+                      VideoProgressIndicator(
+                        _controller,
+                        allowScrubbing: true,
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      ),
+                      IconButton.filledTonal(
+                        iconSize: 32,
+                        onPressed: () => setState(() {
+                          _controller.value.isPlaying ? _controller.pause() : _controller.play();
+                        }),
+                        icon: Icon(_controller.value.isPlaying ? Icons.pause : Icons.play_arrow),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+}
 
 class AssessmentPage extends StatefulWidget {
   const AssessmentPage({
