@@ -189,7 +189,6 @@ public sealed class IdentityStore : IAsyncDisposable
         var role = reader.GetString(3);
         var confirmed = reader.GetBoolean(4);
         var active = reader.GetBoolean(5);
-        var failures = reader.GetInt32(6);
         var lockout = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7);
         var createdAt = reader.GetDateTime(8);
         await reader.CloseAsync();
@@ -329,6 +328,8 @@ public sealed class IdentityStore : IAsyncDisposable
         if (_dataSource is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             return;
 
+        if (password.Length < 12 || password.Length > 256)
+            throw new InvalidOperationException("Bootstrap administrator password must be 12-256 characters.");
         var normalized = NormalizeEmail(email);
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var exists = new NpgsqlCommand(
