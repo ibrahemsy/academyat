@@ -1291,6 +1291,17 @@ class _AssessmentPageState extends State<AssessmentPage> {
                       Text('${index + 1}. ${_localizedText(questions[index]['prompt']) ?? 'السؤال'}',
                           style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 8),
+                      if (questions[index]['type'] == 'short_answer')
+                        TextField(
+                          decoration: const InputDecoration(
+                            labelText: 'اكتب إجابتك',
+                            border: OutlineInputBorder(),
+                          ),
+                          onChanged: _result != null ? null : (value) => setState(() {
+                            _answers[questions[index]['id'].toString()] = {value};
+                          }),
+                        )
+                      else
                       for (final rawOption in (questions[index]['options'] as List? ?? const []))
                         if (rawOption is Map)
                           if (questions[index]['type'] == 'multiple_choice'
