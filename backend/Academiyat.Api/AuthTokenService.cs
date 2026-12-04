@@ -18,7 +18,7 @@ public sealed class AuthTokenService(IConfiguration configuration)
 
     public string CreateMediaAccessToken(Guid assetId, Guid userId, TimeSpan? lifetime = null)
     {
-        var expires = DateTimeOffset.UtcNow.Add(lifetime ?? TimeSpan.FromMinutes(5)).ToUnixTimeSeconds();
+        var expires = DateTimeOffset.UtcNow.Add(lifetime ?? TimeSpan.FromHours(2)).ToUnixTimeSeconds();
         var payload = $"{assetId:N}|{userId:N}|{expires}";
         var payloadBytes = Encoding.UTF8.GetBytes(payload);
         var signature = HMACSHA256.HashData(_key.Key, payloadBytes);
