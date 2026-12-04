@@ -294,6 +294,7 @@ def main() -> int:
         course_entries.append({
             "id": course_id,
             "academyId": "programming",
+            "stage": "professional",
             "title": course_doc["title"],
             "description": course_doc["description"],
             "path": f"academies/programming/courses/{course_id}/course.json",
