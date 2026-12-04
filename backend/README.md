@@ -14,7 +14,7 @@ ASP.NET Core / C# API on .NET 10. PostgreSQL is the operational store. Curriculu
 Only published/public documents are returned outside Development. Development mode can preview drafts and private curriculum for local authoring.
 
 ### Accounts
-- `POST /api/v1/auth/register` — creates a Student account only; public registration is disabled by default.
+- `POST /api/v1/auth/register` — creates a Student account and academy membership; public registration is disabled by default. Academy policies support direct activation, admin approval or invite-only.
 - `POST /api/v1/auth/login` — verifies a password and issues a short-lived (30 minute) signed Bearer token.
 - `GET /api/v1/auth/me` — authenticated account profile.
 - `POST /api/v1/auth/change-password` — verifies the current password before changing it.
@@ -22,7 +22,7 @@ Only published/public documents are returned outside Development. Development mo
 - `PUT /api/v1/learning/enrollments/{enrollmentId}/progress` — saves progress only for that user's matching active enrolment.
 - `POST /api/v1/learning/enrollments/{enrollmentId}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}/attempts` — grades a published level assessment server-side and stores the versioned attempt.
 - `POST /api/v1/auth/change-password` — verifies the current password before changing it.
-- `POST /api/v1/admin/academies` — creates an academy and its catalogue entry (SuperAdmin only).
+- `POST /api/v1/admin/academies` — creates an academy, stage and registration policy (SuperAdmin only).
 - `POST /api/v1/admin/users` — provisions an account and academy-scoped role in one database transaction (SuperAdmin only).
 - `PUT /api/v1/admin/academies/{academyId}/members` and `GET .../members` — assigns and lists academy memberships (SuperAdmin only).
 - `POST /api/v1/admin/users` — creates a student account and academy membership in one transaction (SuperAdmin only).
@@ -42,7 +42,7 @@ The API initializes the first schema idempotently at startup:
 - `assessment_attempts` — versioned assessment attempts and submitted answers.
 - `academy_audit_events` — records privileged academy and content changes.
 
-The membership foreign key prevents a learner enrolment from existing outside an academy membership. Assessment answers are graded on the server; correct-answer keys, reviewer notes and private meeting references are removed from public JSON responses. Privileged academy and content actions are written to `academy_audit_events`. Database backups and managed PostgreSQL availability remain deployment responsibilities.
+Academy admins and instructors are authorized against active tenant memberships, not user-supplied role fields. Academy admins can manage their own academy members and create courses/levels; instructors can edit lessons and assessments in their own academy. SuperAdmin can access all academies. The membership foreign key prevents a learner enrolment from existing outside an academy membership. Assessment answers are graded on the server; correct-answer keys, reviewer notes and private meeting references are removed from public JSON responses. Privileged academy and content actions are written to `academy_audit_events`. Database backups and managed PostgreSQL availability remain deployment responsibilities.
 
 ## Configuration
 
@@ -62,7 +62,7 @@ For a first local bootstrap, set `BootstrapAdmin__Email` and `BootstrapAdmin__Pa
 
 The signing key must be stable across API instances and restarts. Development generates an ephemeral key if none is configured, so development tokens are invalidated when the API restarts. Production refuses to start without a configured key.
 
-Public registration remains disabled until email delivery, verification and abuse controls are configured. Enable only with `Auth__AllowPublicRegistration=true`.
+Public registration remains disabled until email delivery, verification and abuse controls are configured. Enable only with `Auth__AllowPublicRegistration=true`. With registration enabled, an academy in `open` mode activates the student membership immediately, `approval` creates a pending membership, and `invite_only` rejects public sign-up. Pending students can authenticate but cannot enrol until an academy admin activates their membership.
 
 ## Run locally
 
