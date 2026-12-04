@@ -261,6 +261,51 @@ app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
     return Results.NoContent();
 }).RequireAuthorization();
 
+
+app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/assessments/{assessmentId}/attempts", async (
+    Guid enrollmentId, string academyId, string courseId, string assessmentId,
+    SubmitAssessmentRequest request, ClaimsPrincipal principal, CourseContentStore content,
+    AssessmentGradingService grader, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
+    if (courseJson is null) return Results.NotFound(new { code = "published_course_not_found" });
+    using (var course = System.Text.Json.JsonDocument.Parse(courseJson))
+    {
+        var listed = course.RootElement.GetProperty("assessments").EnumerateArray()
+            .Any(item => item.GetProperty("id").GetString() == assessmentId);
+        if (!listed) return Results.NotFound(new { code = "published_assessment_not_found" });
+    }
+    var (grade, error) = await grader.GradeCourseAssessmentAsync(
+        academyId, courseId, assessmentId, request.Answers, ct);
+    if (error is not null)
+        return error is "course_not_found" or "assessment_not_found" or "course_not_published" or "assessment_not_published"
+            ? Results.NotFound(new { code = error })
+            : Results.BadRequest(new { code = error });
+    try
+    {
+        var attemptId = await identity.RecordAssessmentAttemptAsync(
+            userId.Value, enrollmentId, academyId, courseId, assessmentId, grade!, ct);
+        await identity.RecordAuditEventAsync(userId, academyId, "assessment.course_submitted", "assessment_attempt",
+            attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        return Results.Ok(new
+        {
+            attemptId,
+            assessmentId,
+            assessmentVersion = grade!.AssessmentVersion,
+            score = grade.Score,
+            maxScore = grade.MaxScore,
+            passed = grade.Passed,
+            passThresholdPercent = grade.PassThresholdPercent
+        });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Forbid();
+    }
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}/attempts", async (
     Guid enrollmentId, string academyId, string courseId, string levelId, string assessmentId,
     SubmitAssessmentRequest request, ClaimsPrincipal principal, CourseContentStore content,
