@@ -60,6 +60,47 @@ public sealed class PrivateMediaStoreTests : IDisposable
         Assert.Null(store.OpenRead(saved.StorageKey));
     }
 
+
+    [Theory]
+    [InlineData(".mp4", "video/mp4", new byte[] { 0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109 })]
+    [InlineData(".webm", "video/webm", new byte[] { 26, 69, 223, 163, 147, 66, 134, 129 })]
+    public async Task Supported_video_containers_are_signature_checked(
+        string extension, string contentType, byte[] bytes)
+    {
+        await using var source = new MemoryStream(bytes);
+        var formFile = new FormFile(source, 0, bytes.Length, "file", "lesson" + extension)
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = contentType
+        };
+        var store = new PrivateMediaStore(_environment, _configuration);
+        var saved = await store.SaveAsync(
+            formFile, "programming", Guid.NewGuid(), extension, CancellationToken.None);
+
+        Assert.True(await store.HasValidSignatureAsync(
+            saved.StorageKey, extension, CancellationToken.None));
+        await store.DeleteAsync(saved.StorageKey);
+    }
+
+    [Fact]
+    public async Task File_extension_does_not_override_invalid_content_signature()
+    {
+        var bytes = Encoding.ASCII.GetBytes("not a real PDF document");
+        await using var source = new MemoryStream(bytes);
+        var formFile = new FormFile(source, 0, bytes.Length, "file", "fake.pdf")
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "application/pdf"
+        };
+        var store = new PrivateMediaStore(_environment, _configuration);
+        var saved = await store.SaveAsync(
+            formFile, "programming", Guid.NewGuid(), ".pdf", CancellationToken.None);
+
+        Assert.False(await store.HasValidSignatureAsync(
+            saved.StorageKey, ".pdf", CancellationToken.None));
+        await store.DeleteAsync(saved.StorageKey);
+    }
+
     [Fact]
     public void Storage_key_cannot_escape_private_root()
     {
