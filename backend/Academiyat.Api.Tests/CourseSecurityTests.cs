@@ -71,6 +71,59 @@ public sealed class CourseSecurityTests : IDisposable
     }
 
     [Fact]
+    public async Task Assessment_rejects_unknown_question_types_instead_of_grading_them_as_choice()
+    {
+        RewriteCourseQuestion(question => question["type"] = "essay");
+        var grader = new AssessmentGradingService(_environment, _configuration);
+
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]> { ["q-1"] = ["option-1"] },
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("unsupported_question_type", result.Error);
+    }
+
+    [Fact]
+    public async Task Assessment_rejects_non_numeric_question_points_without_throwing()
+    {
+        RewriteCourseQuestion(question => question["points"] = "ten");
+        var grader = new AssessmentGradingService(_environment, _configuration);
+
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]>(),
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_question_points", result.Error);
+    }
+
+    [Fact]
+    public async Task Assessment_rejects_null_answer_arrays_with_a_validation_error()
+    {
+        var grader = new AssessmentGradingService(_environment, _configuration);
+
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]> { ["q-1"] = null! },
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_answers", result.Error);
+    }
+
+    private void RewriteCourseQuestion(Action<System.Text.Json.Nodes.JsonObject> rewrite)
+    {
+        var path = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "course.json");
+        var document = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var question = document["assessments"]![0]!["questions"]![0]!.AsObject();
+        rewrite(question);
+        File.WriteAllText(path, document.ToJsonString());
+    }
+
+    [Fact]
     public async Task Course_media_attachment_uses_versioned_course_document()
     {
         var store = new ContentAuthoringStore(_environment, _configuration);
