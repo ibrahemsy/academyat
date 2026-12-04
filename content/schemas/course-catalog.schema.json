@@ -29,12 +29,14 @@
         "properties": {
           "id": {"type": "string"},
           "academyId": {"type": "string"},
+          "stage": {"enum": ["basic", "secondary", "university", "professional"]},
           "title": {"$ref": "#/$defs/localized"},
           "description": {"$ref": "#/$defs/localized"},
           "path": {"type": "string"},
           "levelCount": {"type": "integer", "minimum": 0},
           "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
-          "visibility": {"enum": ["private", "unlisted", "public"]}
+          "visibility": {"enum": ["private", "unlisted", "public"]},
+          "reviewStatus": {"enum": ["needs_review", "in_review", "approved", "rejected"]}
         },
         "additionalProperties": true
       }
