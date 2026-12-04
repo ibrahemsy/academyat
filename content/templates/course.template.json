@@ -59,5 +59,9 @@
     "license": "unknown",
     "reviewStatus": "needs_review"
   },
-  "assessments": []
+  "assessments": [],
+  "media": {
+    "videos": [],
+    "pdfs": []
+  }
 }
