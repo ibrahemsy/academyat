@@ -38,7 +38,7 @@ The `content` directory is mounted into the API container so the authoring API c
 ```sh
 cd frontend/academiyat_app
 flutter pub get
-flutter run -d chrome --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
 ```
 
 For a production Flutter build, configure the API URL at build time and add the final web origin to `ACADEMIYAT_WEB_ORIGIN` (or the API's `Cors:AllowedOrigins` configuration).
