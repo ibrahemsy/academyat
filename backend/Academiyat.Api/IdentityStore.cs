@@ -475,7 +475,7 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             INSERT INTO academy_memberships (academy_id, user_id, role, status)
-            SELECT @academy_id, id, @role, @status
+            SELECT @academy_id, u.id, @role, @status
             FROM academy_users u
             JOIN academies a ON a.id = @academy_id AND a.status = 'active'
             WHERE u.normalized_email = @email AND u.is_active = true
