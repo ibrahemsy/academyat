@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081321"><title>الاختبارات والتقييم | أكاديمية علوم الأرصاد</title>
+<style>
+:root{--bg:#081321;--p:#102137;--p2:#142b42;--line:#29445d;--txt:#edf6ff;--muted:#a9bfd2;--cyan:#42d6e8;--gold:#f4c45e;--green:#55d6a0;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173651,transparent 38%),var(--bg);color:var(--txt);font:16px/1.9 Tahoma,Arial,sans-serif}.wrap{max-width:1100px;margin:auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),#2879b8);display:grid;place-items:center;color:#06202b;font-size:25px}.brand h1{font-size:20px;margin:0}.muted,.hint{color:var(--muted)}a,.btn,button{font:inherit}.btn,button{border:1px solid var(--line);background:var(--p2);color:var(--txt);padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none}.primary{background:var(--cyan);color:#05202a;border-color:var(--cyan);font-weight:bold}.gold{border-color:#80652d;color:var(--gold)}button:disabled{opacity:.45;cursor:not-allowed}
+.hero,.panel,.question,.result,.certificate{background:var(--p);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}.hero h2{margin:4px 0;font-size:28px}.eyebrow{color:var(--cyan);font-weight:bold;font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:var(--p2);padding:13px;border-radius:12px}.stat b{display:block;font-size:24px;color:var(--gold)}.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}select{background:var(--p2);color:var(--txt);border:1px solid var(--line);padding:10px;border-radius:10px;min-width:160px}
+.progress{height:8px;background:#263b50;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--cyan);width:0}.option{display:block;width:100%;text-align:right;margin:9px 0;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--p2)}.option.chosen{border-color:var(--cyan);background:#174056}.option.correct{border-color:var(--green)}.option.wrong{border-color:var(--red)}.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}.explain{background:#0b1928;border-right:3px solid var(--gold);padding:12px;border-radius:8px;margin-top:12px}.hidden{display:none!important}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.tag{display:inline-block;color:var(--cyan);border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:right}.good{color:var(--green)}.bad{color:var(--red)}
+.certificate{text-align:center;border:2px solid var(--gold);padding:34px;background:linear-gradient(145deg,#102137,#142b42)}.certificate h2{color:var(--gold);font-size:30px}.certificate .name{border-bottom:1px solid var(--gold);display:inline-block;min-width:220px;padding:8px 20px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:700px){.wrap{padding:12px}.grid{grid-template-columns:1fr 1fr}.hero h2{font-size:23px}}@media(max-width:420px){.grid{grid-template-columns:1fr}}
+@media print{body{background:white;color:#111}.wrap>*:not(#certificateArea){display:none!important}#certificateArea{display:block!important}.certificate{background:white;color:#111;border:3px double #9a772e;min-height:85vh;display:flex;flex-direction:column;justify-content:center}.certificate h2{color:#80652d}.certificate p{color:#222}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand"><div class="logo">🎓</div><div><h1>مركز الاختبارات والتقييم</h1><div class="muted">أكاديمية علوم الأرصاد الجوية</div></div></div><nav class="controls" style="margin:0"><a class="btn" href="index.html">الأكاديمية</a><a class="btn" href="labs.html">المختبرات</a><a class="btn" href="account.html">حساب الطالب</a><a class="btn" href="verify-certificate.html">التحقق من شهادة</a></nav></header>
+<section class="hero"><div class="eyebrow">المرحلة الثالثة · التقييم وإتقان المعرفة</div><h2>اختبر فهمك، ثم راجع أخطاءك وطوّر مستواك</h2><p class="muted">بنك أسئلة تأسيسي في الرياضيات والفيزياء المرتبطتين بعلوم الأرصاد. يمكنك اختيار نموذج منشور من المدير أو بدء تدريب حر وفق المسار والمستوى وعدد الأسئلة المتاح.</p>
+<div class="grid"><div class="stat"><b id="attempts">0</b>محاولات محفوظة</div><div class="stat"><b id="best">—</b>أفضل نتيجة</div><div class="stat"><b id="mastered">0</b>اختبارات مجتازة</div></div></section>
+<section class="panel" id="publishedExams"><div class="qtop"><h2>الاختبارات المعتمدة</h2><span class="tag">نماذج المدير</span></div><p class="hint">اختر اختباراً منشوراً؛ ستُطبق مدته ودرجة النجاح وعدد أسئلته كما حددها المدير.</p><div id="publishedExamList" class="grid"><p class="muted">جارٍ تحميل الاختبارات…</p></div></section>
+<section class="panel" id="setup"><h2>التدريب الحر</h2><div class="controls"><label>المسار<br><select id="track"><option value="all">اختبار مختلط</option><option value="math">الرياضيات</option><option value="physics">الفيزياء</option></select></label><label>المستوى<br><select id="level"><option value="all">جميع المستويات</option><option value="basic">أساسي</option><option value="intermediate">متوسط</option><option value="advanced">متقدم</option></select></label><label>عدد الأسئلة<br><select id="count"><option>3</option><option>4</option><option>5</option><option>8</option><option selected>10</option><option>15</option><option>20</option></select></label></div><p class="hint">النجاح من 70%. لن تظهر الإجابات الصحيحة أثناء الاختبار؛ ستظهر بعد التسليم مع التفسير.</p><button class="primary" id="start">ابدأ الاختبار</button></section>
+<section class="panel hidden" id="exam"><div class="qtop"><span id="qcount"></span><span id="qmeta"></span><strong id="timer" class="tag">--:--</strong></div><div class="progress"><span id="bar"></span></div><div class="question"><div id="questionKind" class="tag hidden"></div><h2 id="prompt"></h2><p id="learningObjective" class="muted"></p><pre id="formulaBox" class="explain hidden"></pre><img id="questionMedia" class="hidden" alt="رسم توضيحي للسؤال" style="max-width:100%;max-height:360px;object-fit:contain;border-radius:12px;margin:12px 0"><div id="options"></div></div><div class="actions"><button id="prev">السابق</button><button class="primary" id="next">التالي</button><button class="gold hidden" id="submit">تسليم الاختبار</button><button id="quit">إنهاء دون حفظ</button></div></section>
+<section class="result hidden" id="result"></section>
+<section class="panel" id="history"><h2>سجل النتائج</h2><div id="historyBody" class="muted">لم تسجل محاولات بعد.</div></section>
+<section class="panel"><h2>شهادات الإتمام</h2><p class="muted">تُتاح شهادة إتمام داخلية عند تحقيق 70% أو أكثر في اختبار المسار. الشهادة توثيق تعليمي من المنصة وليست اعتماداً أكاديمياً أو مهنياً رسمياً.</p><div id="certList" class="muted">لا توجد شهادات متاحة بعد.</div></section>
+<div id="certificateArea" class="hidden"><div class="certificate"><div class="eyebrow">METEOROLOGY SCIENCE ACADEMY</div><h2>شهادة إتمام اختبار</h2><p>تشهد الأكاديمية بأن الطالب/ـة</p><div class="name" id="certName">الطالب</div><p>قد أتم/أتمت بنجاح اختبار مسار <b id="certTrack"></b></p><h2 id="certScore"></h2><p id="certDate"></p><p class="muted">شهادة إتمام تعليمية داخلية — لا تمثل اعتماداً أكاديمياً أو مهنياً رسمياً.</p></div><div class="actions"><button class="primary" onclick="window.print()">طباعة / حفظ PDF</button><button id="closeCert">إغلاق الشهادة</button></div></div>
+<footer>جميع الأسئلة تعليمية تأسيسية. لا تستخدم نتائج هذا الاختبار وحدها لاتخاذ قرارات أرصادية تشغيلية.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let current=[],answers=[],pos=0,submitted=false,lastResult=null,activeSessionId=null,activeExam=null,expiresAt=null,timerHandle=null;
+const names={math:"الرياضيات",physics:"الفيزياء",all:"المسار المختلط"};
+const levels={basic:"أساسي",intermediate:"متوسط",advanced:"متقدم",all:"جميع المستويات"};
+const data=()=>window.msaExamData||{history:[],certificates:[]};
+const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
+function refresh(){
+ const d=data(),h=d.history||[],passed=h.filter(x=>x.passed);
+ $("attempts").textContent=h.length;$("mastered").textContent=passed.length;
+ $("best").textContent=h.length?Math.max(...h.map(x=>Number(x.score)))+"%":"—";
+ const host=$("historyBody");host.replaceChildren();
+ if(!h.length)host.textContent="لم تسجل محاولات بعد.";
+ else{const table=el("table"),head=el("thead"),hr=el("tr");["التاريخ","الاختبار / المسار","المستوى","النتيجة","الحالة"].forEach(x=>hr.append(el("th",x)));head.append(hr);const body=el("tbody");
+ for(const x of h){const tr=el("tr");tr.append(el("td",new Date(x.created_at).toLocaleDateString("ar")),el("td",x.exam_title||names[x.track]||x.track),el("td",levels[x.level]||x.level),el("td",Number(x.score)+"%"),el("td",x.passed?"مجتاز":"لم يجتز",x.passed?"good":"bad"));body.append(tr)}table.append(head,body);host.append(table)}
+ const certHost=$("certList");certHost.replaceChildren();
+ if(!d.certificates?.length)certHost.textContent="لا توجد شهادات صادرة حتى الآن.";
+ else for(const cert of d.certificates){const b=el("button","شهادة "+(names[cert.track]||cert.track)+" · "+cert.score+"%","btn gold");b.onclick=()=>showCert(cert);certHost.append(b)}
+}
+window.refreshExamUi=refresh;
+function showCert(cert){if(!cert)return;$("certificateArea").classList.remove("hidden");$("certName").textContent=cert.student_name||"طالب الأكاديمية";$("certTrack").textContent=names[cert.track]||cert.track;$("certScore").textContent="نتيجة الاجتياز: "+cert.score+"%";$("certDate").textContent="تاريخ الإصدار: "+new Date(cert.issued_at).toLocaleDateString("ar")+" · رقم الشهادة: "+cert.certificate_code;$("certificateArea").scrollIntoView({behavior:"smooth"})}
+async function start(){
+ activeSessionId=null;activeExam=null;stopTimer();
+ if(!window.msaExamApi){alert("خدمة الاختبارات لم تجهز بعد. أعد تحميل الصفحة.");return}
+ const track=$("track").value,level=$("level").value,count=Number($("count").value);
+ try{const pool=await window.msaExamApi.getQuestions(track,level,100);
+ if(pool.length<count){alert("المتاح لهذا الاختيار "+pool.length+" سؤالاً فقط. اختر جميع المستويات أو قلل عدد الأسئلة.");return}
+ current=pool.sort(()=>Math.random()-.5).slice(0,count);answers=Array(count).fill(null);pos=0;submitted=false;
+ $("setup").classList.add("hidden");$("result").classList.add("hidden");$("exam").classList.remove("hidden");renderQ()
+ }catch(e){alert("تعذر بدء الاختبار: "+e.message)}
+}
+function renderQ(){
+ const q=current[pos];$("qcount").textContent="السؤال "+(pos+1)+" من "+current.length;
+ $("qmeta").textContent=(names[q.track]||q.track)+" · "+(levels[q.level]||q.level)+" · "+q.topic;
+ $("prompt").textContent=q.prompt;$("bar").style.width=((pos+1)/current.length*100)+"%";const kinds={concept:"مفهومي",calculation:"حسابي",data_interpretation:"تفسير بيانات",map_analysis:"تحليل خريطة"};$("questionKind").textContent=kinds[q.question_type]||"سؤال";$("questionKind").classList.remove("hidden");$("learningObjective").textContent=q.learning_objective||"";$("formulaBox").textContent=q.formula||"";$("formulaBox").classList.toggle("hidden",!q.formula);const media=$("questionMedia");if(q.media_url&&/^https:\/\//i.test(q.media_url)){media.src=q.media_url;media.classList.remove("hidden")}else{media.removeAttribute("src");media.classList.add("hidden")}
+ const host=$("options");host.replaceChildren();
+ q.choices.forEach((choice,i)=>{const b=el("button",String.fromCharCode(1571+i)+". "+choice,"option "+(answers[pos]===i?"chosen":""));b.disabled=submitted;b.onclick=()=>{if(submitted)return;answers[pos]=i;renderQ()};host.append(b)});
+ $("prev").disabled=pos===0;$("next").classList.toggle("hidden",pos===current.length-1);$("submit").classList.toggle("hidden",pos!==current.length-1)
+}
+function renderReview(review){
+ const host=$("result");host.replaceChildren();
+ const title=el("div","نتيجة الاختبار","eyebrow"),heading=el("h2",lastResult.passed?"أحسنت، اجتزت الاختبار":"تحتاج إلى مراجعة بعض المفاهيم",lastResult.passed?"good":"bad");host.append(title,heading);
+ const grid=el("div",undefined,"grid");
+ [[lastResult.score+"%","النتيجة"],[lastResult.correct_count+"/"+lastResult.total_count,"إجابات صحيحة"],[lastResult.passed?"اجتياز":"غير مجتاز","الحالة"]].forEach(([v,l])=>{const box=el("div",undefined,"stat");box.append(el("b",v),el("span",l));grid.append(box)});host.append(grid,el("h3","مراجعة الأسئلة والتفسيرات"));
+ for(const [i,q] of (review||[]).entries()){const card=el("div",undefined,"question");card.append(el("div","سؤال "+(i+1)+" · "+q.topic+" · "+({concept:"مفهومي",calculation:"حسابي",data_interpretation:"تفسير بيانات",map_analysis:"تحليل خريطة"}[q.question_type]||"سؤال"),"qtop"),el("b",q.prompt));if(q.learning_objective)card.append(el("p","هدف التعلم: "+q.learning_objective,"muted"));if(q.formula)card.append(el("pre",q.formula,"explain"));if(q.media_url&&/^https:\/\//i.test(q.media_url)){const img=el("img");img.src=q.media_url;img.alt="رسم توضيحي";img.loading="lazy";img.style.maxWidth="100%";img.style.maxHeight="300px";card.append(img)}card.append(el("p","إجابتك: "+(q.selected_index===null?"لم تجب":q.choices[q.selected_index])),el("p","الإجابة الصحيحة: "+q.choices[q.correct_index],"good"),el("div",q.explanation,"explain"));host.append(card)}
+ const actions=el("div",undefined,"actions"),again=el("button","اختبار جديد","primary");again.onclick=()=>{$("setup").classList.remove("hidden");host.classList.add("hidden")};actions.append(again);
+ if(lastResult.certificate){const cert=el("button","عرض شهادة الإتمام","gold");cert.onclick=()=>showCert(lastResult.certificate);actions.append(cert)}
+ host.append(actions);
+}
+async function submit(isTimeout=false){
+ if(submitted)return;
+ if(!isTimeout&&answers.some(x=>x===null)&&!confirm("هناك أسئلة دون إجابة. هل تريد التسليم الآن؟"))return;
+ submitted=true;$("submit").disabled=true;$("submit").textContent=isTimeout?"انتهى الوقت؛ جارٍ التسليم…":"جارٍ التصحيح…";
+ try{const payload=current.map((q,i)=>({question_code:q.question_code,selected_index:answers[i]}));
+ const result=activeSessionId?await window.msaExamApi.submitDefined(activeSessionId,payload):await window.msaExamApi.submit($("track").value,$("level").value,payload);
+ activeSessionId=null;activeExam=null;stopTimer();lastResult=result;renderReview(result.review);$("exam").classList.add("hidden");$("result").classList.remove("hidden");await window.msaExamApi.refresh()
+ }catch(e){submitted=false;$("submit").disabled=false;$("submit").textContent="تسليم الاختبار";alert("تعذر تصحيح الاختبار وحفظه: "+e.message)}
+}
+
+function stopTimer(){if(timerHandle){clearInterval(timerHandle);timerHandle=null}}
+function startTimer(expiry){expiresAt=new Date(expiry).getTime();stopTimer();const tick=()=>{const left=Math.max(0,Math.ceil((expiresAt-Date.now())/1000));$("timer").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(left===0){stopTimer();submit(true)}};tick();timerHandle=setInterval(tick,1000)}
+async function beginDefinedExam(exam){
+ if(!window.msaExamApi){alert("خدمة الاختبارات لم تجهز بعد.");return}
+ try{
+ const session=await window.msaExamApi.begin(exam.id);activeSessionId=session.session_id;activeExam=exam;
+ current=session.questions||[];answers=Array(current.length).fill(null);pos=0;submitted=false;
+ $("setup").classList.add("hidden");$("publishedExams").classList.add("hidden");$("result").classList.add("hidden");$("exam").classList.remove("hidden");
+ $("qmeta").textContent=session.title+" · النجاح "+session.pass_score+"%";$("submit").disabled=false;$("submit").textContent="تسليم الاختبار";renderQ();startTimer(session.expires_at);
+ }catch(e){alert("تعذر بدء الاختبار: "+e.message)}
+}
+function renderPublishedExams(list){const host=$("publishedExamList");host.replaceChildren();if(!list.length){host.textContent="لا توجد اختبارات منشورة حالياً.";return}
+ for(const exam of list){const card=el("div",undefined,"stat"),title=el("b",exam.title),meta=el("p",(names[exam.track]||exam.track)+" · "+(levels[exam.level]||exam.level)),desc=el("p",exam.description||""),details=el("small",exam.question_count+" سؤال · "+exam.duration_minutes+" دقيقة · النجاح "+exam.pass_score+"%"),btn=el("button","ابدأ الاختبار","primary");btn.onclick=()=>beginDefinedExam(exam);card.append(title,meta,desc,details,el("p"),btn);host.append(card)} }
+$("start").onclick=start;$("prev").onclick=()=>{if(pos>0){pos--;renderQ()}};$("next").onclick=()=>{if(pos<current.length-1){pos++;renderQ()}};$("submit").onclick=submit;
+$("quit").onclick=async()=>{if(!confirm("سيتم إنهاء الاختبار دون تسجيل نتيجة. متابعة؟"))return;try{if(activeSessionId)await window.msaExamApi.cancelSession(activeSessionId);activeSessionId=null;activeExam=null;stopTimer();submitted=false;$("exam").classList.add("hidden");$("setup").classList.remove("hidden");$("publishedExams").classList.remove("hidden")}catch(e){alert("تعذر إغلاق جلسة الاختبار: "+e.message)}};
+$("closeCert").onclick=()=>$("certificateArea").classList.add("hidden");refresh();
+</script><script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm";
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase-config.js";
+const saved=(()=>{try{return JSON.parse(localStorage.getItem("msa-supabase-config-v1")||"{}")}catch{return{}}})();
+const cfg={url:saved.url||SUPABASE_URL,key:saved.key||SUPABASE_PUBLISHABLE_KEY};
+if(!cfg.url||!cfg.key)throw new Error("Supabase configuration is missing");
+const db=createClient(cfg.url,cfg.key);let user=null;
+async function requireUser(){const{data,error}=await db.auth.getUser();if(error||!data.user)throw new Error("سجّل الدخول من بوابة حساب الطالب قبل بدء الاختبار.");user=data.user;return user}
+async function refresh(){
+ await requireUser();
+ const [attempts,certs]=await Promise.all([
+ db.from("academy_exam_attempts").select("track,level,score,passed,created_at,exam_title,course_id").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100),
+ db.from("academy_certificates").select("certificate_code,student_name,track,score,issued_at,revoked_at").eq("user_id",user.id).is("revoked_at",null).order("issued_at",{ascending:false})
+ ]);
+ if(attempts.error)throw attempts.error;if(certs.error)throw certs.error;
+ window.msaExamData={history:attempts.data||[],certificates:certs.data||[]};window.refreshExamUi?.()
+}
+window.msaExamApi={
+ async listPublished(){await requireUser();const{data,error}=await db.rpc("get_published_academy_exams");if(error)throw error;return data||[]},
+ async begin(examId){await requireUser();const{data,error}=await db.rpc("begin_academy_exam",{p_exam_id:examId});if(error)throw error;return data},
+ async submitDefined(sessionId,answers){await requireUser();const{data,error}=await db.rpc("submit_defined_academy_exam",{p_session_id:sessionId,p_answers:answers});if(error)throw error;return data},
+ async cancelSession(sessionId){await requireUser();const{data,error}=await db.rpc("cancel_academy_exam_session",{p_session_id:sessionId});if(error)throw error;return data},
+ async getQuestions(track,level,limit){await requireUser();const{data,error}=await db.rpc("get_academy_exam_questions",{p_track:track,p_level:level,p_limit:limit});if(error)throw error;return data||[]},
+ async submit(track,level,answers){await requireUser();const{data,error}=await db.rpc("submit_academy_exam",{p_track:track,p_level:level,p_answers:answers});if(error)throw error;return data},
+ refresh
+};
+Promise.all([refresh(),window.msaExamApi.listPublished()]).then(([,list])=>renderPublishedExams(list)).catch(e=>{console.warn("تعذر تحميل الاختبارات:",e.message);const host=document.getElementById("publishedExamList");if(host)host.textContent=e.message});
+</script></body></html>

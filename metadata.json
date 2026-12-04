@@ -1,0 +1,6 @@
+{
+  "name": "SPA Academy",
+  "description": "SPA Academy - الأكاديمية التعليمية الذكية لمؤسسة سوريين إيجابيين بالمطلق",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081321"><title>استوديو الاختبارات | أكاديمية علوم الأرصاد</title>
+<style>
+:root{--bg:#081321;--p:#102137;--p2:#142b42;--line:#29445d;--txt:#edf6ff;--muted:#a9bfd2;--cyan:#42d6e8;--gold:#f4c45e;--green:#55d6a0;--red:#ff7777}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173651,transparent 38%),var(--bg);color:var(--txt);font:15px/1.85 Tahoma,Arial,sans-serif}.wrap{max-width:1250px;margin:auto;padding:20px}header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),#2879b8);display:grid;place-items:center;color:#06202b;font-size:24px}.panel,.hero,.stat{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.hero{background:linear-gradient(120deg,#14364e,#102137)}.muted{color:var(--muted)}.eyebrow{color:var(--cyan);font-weight:bold;font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.layout{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr);gap:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:var(--muted);font-size:13px;margin:8px 0}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#091827;color:var(--txt);font:inherit;margin-top:4px}textarea{min-height:90px;resize:vertical}button,a{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:var(--p2);color:var(--txt);font:inherit;cursor:pointer;text-decoration:none}.primary{background:var(--cyan);color:#05202a;font-weight:bold}.danger{color:var(--red)}.status{padding:12px;border:1px solid var(--line);border-radius:10px;margin:12px 0}.good{color:var(--green)}.bad{color:var(--red)}.hidden{display:none!important}.list{display:grid;gap:8px}.item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b1a2a}.item b{display:block}.pill{display:inline-block;padding:2px 9px;border-radius:30px;background:#183c50;color:var(--cyan);font-size:12px}.item .actions{justify-content:flex-start;margin-top:8px}.stat b{display:block;font-size:25px;color:var(--gold)}.scroll{max-height:560px;overflow:auto}small{color:var(--muted)}@media(max-width:850px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.fields{grid-template-columns:1fr}.wrap{padding:12px}}
+</style></head><body><main class="wrap">
+<header><div class="brand"><div class="logo">✎</div><div><b>استوديو الاختبارات</b><div class="muted">بناء بنك الأسئلة وإعداد نماذج التقييم</div></div></div><nav class="actions"><a href="admin.html">الإدارة</a><a href="exams.html">مركز الاختبارات</a><a href="index.html">الأكاديمية</a></nav></header>
+<section class="hero"><div class="eyebrow">تأليف وتكوين الاختبارات · صلاحية مدير فقط</div><h1>إدارة بنك الأسئلة ونماذج الاختبارات</h1><p class="muted">تُحفظ الإجابات الصحيحة في المخطط الخاص ولا تُرسل للطلاب. يدعم البنك الآن أسئلة المفاهيم والحسابات وتفسير البيانات وتحليل الخرائط، مع هدف تعلم وصيغة ورابط وسائط آمن.</p></section>
+<section class="panel" id="login"><h2>دخول المدير</h2><div class="fields"><label>رابط Supabase<input id="url" type="url"></label><label>مفتاح Publishable<input id="key" type="password" autocomplete="off"></label><label>البريد الإلكتروني<input id="email" type="email" autocomplete="username"></label><label>كلمة المرور<input id="password" type="password" autocomplete="current-password"></label></div><button class="primary" id="connect">اتصال وتسجيل الدخول</button><div id="loginStatus" class="status">يلزم حساب يحمل دور admin.</div></section>
+<div id="studio" class="hidden">
+<div class="grid"><div class="stat"><b id="questionN">0</b>سؤال في البنك</div><div class="stat"><b id="activeN">0</b>سؤال نشط</div><div class="stat"><b id="examN">0</b>نموذج اختبار</div><div class="stat"><b id="publishedN">0</b>نموذج مفعّل</div></div>
+<div id="status" class="status" role="status">تم الاتصال.</div>
+<section class="layout">
+<div class="panel"><div class="row"><h2 id="questionFormTitle">إضافة سؤال جديد</h2><button id="resetQuestion">سؤال جديد</button></div>
+<label>رمز السؤال<input id="code" maxlength="32" placeholder="MET-B-001"></label>
+<div class="fields"><label>المسار<select id="track"><option value="math">الرياضيات</option><option value="physics">الفيزياء</option></select></label><label>المستوى<select id="level"><option value="basic">أساسي</option><option value="intermediate">متوسط</option><option value="advanced">متقدم</option></select></label></div>
+<label>الموضوع<input id="topic" placeholder="مثال: الضغط الجوي"></label><label>نوع السؤال<select id="questionType"><option value="concept">مفهومي</option><option value="calculation">حسابي</option><option value="data_interpretation">تفسير بيانات</option><option value="map_analysis">تحليل خريطة</option></select></label>\n<label>نص السؤال<textarea id="prompt" placeholder="اكتب السؤال بدقة..."></textarea></label>\n<label>هدف التعلم<input id="learningObjective" placeholder="ما المهارة التي يقيسها السؤال؟"></label>\n<label>المعادلة أو الصيغة (اختياري)<textarea id="formula" placeholder="مثال: RH = (e / es) × 100"></textarea></label>\n<label>رابط صورة أو رسم توضيحي (HTTPS)<input id="mediaUrl" type="url" placeholder="https://..."></label>\n<label>وسوم السؤال (افصل بينها بفواصل)<input id="tags" placeholder="ضغط جوي، وحدات، رصد"></label>
+<label>الخيارات (كل خيار في سطر مستقل، من 2 إلى 6)<textarea id="choices" placeholder="الخيار الأول&#10;الخيار الثاني&#10;الخيار الثالث&#10;الخيار الرابع"></textarea></label>
+<div class="fields"><label>رقم الإجابة الصحيحة<select id="correct"><option value="0">الخيار الأول</option><option value="1">الخيار الثاني</option><option value="2">الخيار الثالث</option><option value="3">الخيار الرابع</option><option value="4">الخيار الخامس</option><option value="5">الخيار السادس</option></select></label><label>الحالة<select id="active"><option value="true">نشط</option><option value="false">غير نشط</option></select></label></div>
+<label>تفسير الإجابة الصحيحة<textarea id="explanation" placeholder="شرح علمي موجز..."></textarea></label>
+<div class="actions"><button class="primary" id="saveQuestion">حفظ السؤال</button></div>
+</div>
+<div class="panel"><div class="row"><h2>بنك الأسئلة</h2><select id="filterTrack"><option value="all">كل المسارات</option><option value="math">الرياضيات</option><option value="physics">الفيزياء</option></select></div><div id="questionList" class="list scroll"></div></div>
+</section>
+<section class="panel"><h2>إنشاء نموذج اختبار</h2><p class="muted">يحدد النموذج المسار والمستوى والمدة وعدد الأسئلة ودرجة النجاح. يتحقق الخادم من توافر العدد المطلوب من الأسئلة النشطة قبل الحفظ.</p>
+<div class="fields"><label>اسم الاختبار<input id="examTitle" placeholder="اختبار أساسيات الضغط والحرارة"></label><label>المقرر المرتبط<select id="course"><option value="">دون ربط بمقرر</option></select></label><label>المسار<select id="examTrack"><option value="math">الرياضيات</option><option value="physics">الفيزياء</option></select></label><label>المستوى<select id="examLevel"><option value="basic">أساسي</option><option value="intermediate">متوسط</option><option value="advanced">متقدم</option></select></label><label>المدة بالدقائق<input id="duration" type="number" min="1" max="180" value="20"></label><label>عدد الأسئلة<input id="questionCount" type="number" min="1" max="50" value="3"></label><label>درجة النجاح %<input id="passScore" type="number" min="50" max="100" value="70"></label><label>حالة النموذج<select id="examPublished"><option value="false">مسودة</option><option value="true">منشور للطلاب</option></select></label></div>
+<label>وصف الاختبار<textarea id="examDescription"></textarea></label><button class="primary" id="saveExam">حفظ نموذج الاختبار</button>
+</section>
+<section class="panel"><h2>نماذج الاختبارات المحفوظة</h2><div id="examList" class="list"></div></section>
+</div></main>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm";
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase-config.js";
+const $=id=>document.getElementById(id),STORE="msa-supabase-config-v1";
+let db=null,questions=[],exams=[],courses=[],editingExamId=null;
+const say=(m,bad=false)=>{$("status").textContent=m;$("status").className="status "+(bad?"bad":"good")};
+const loginSay=(m,bad=false)=>{$("loginStatus").textContent=m;$("loginStatus").className="status "+(bad?"bad":"good")};
+const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
+async function connect(){
+ const url=$("url").value.trim(),key=$("key").value.trim();
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){loginSay("تحقق من رابط المشروع ومفتاح Publishable.",true);return}
+ localStorage.setItem(STORE,JSON.stringify({url,key}));db=createClient(url,key);
+ const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){loginSay(error.message,true);return}
+ const {data:{user}}=await db.auth.getUser();
+ const p=await db.from("academy_profiles").select("role").eq("id",user.id).maybeSingle();
+ if(p.error||p.data?.role!=="admin"){await db.auth.signOut();loginSay("تم رفض الدخول: الصفحة مخصصة للمدير فقط.",true);return}
+ $("login").classList.add("hidden");$("studio").classList.remove("hidden");
+ const cr=await db.from("academy_courses").select("id,title").order("sort_order");
+ if(!cr.error){courses=cr.data||[];for(const c of courses){const o=node("option",c.title);o.value=c.id;$("course").append(o)}}
+ await load();
+}
+async function load(){
+ const {data,error}=await db.rpc("admin_exam_studio_data");
+ if(error){say("تعذر تحميل الاستوديو: "+error.message,true);return}
+ questions=data?.questions||[];exams=data?.exams||[];
+ $("questionN").textContent=questions.length;$("activeN").textContent=questions.filter(q=>q.active).length;
+ $("examN").textContent=exams.length;$("publishedN").textContent=exams.filter(e=>e.published).length;
+ renderQuestions();renderExams();say("تم تحميل "+questions.length+" سؤالاً و"+exams.length+" نموذج اختبار.");
+}
+function renderQuestions(){
+ const host=$("questionList");host.replaceChildren();const f=$("filterTrack").value;
+ const rows=questions.filter(q=>f==="all"||q.track===f);
+ if(!rows.length){host.textContent="لا توجد أسئلة مطابقة.";return}
+ for(const q of rows){const card=node("div",undefined,"item"),title=node("b",q.question_code+" · "+q.topic),meta=node("small",(q.track==="math"?"رياضيات":"فيزياء")+" · "+({basic:"أساسي",intermediate:"متوسط",advanced:"متقدم"}[q.level])+" · "+(q.active?"نشط":"غير نشط"));
+ const prompt=node("p",q.prompt),kind=node("small",({concept:"مفهومي",calculation:"حسابي",data_interpretation:"تفسير بيانات",map_analysis:"تحليل خريطة"}[q.question_type]||"مفهومي")+" · "+(q.learning_objective||""));const answer=node("p","الإجابة الصحيحة: "+(q.choices[q.correct_index]||"—"),"good");
+ const actions=node("div",undefined,"actions"),edit=node("button","تعديل"),toggle=node("button",q.active?"تعطيل":"تفعيل");
+ edit.onclick=()=>editQuestion(q);toggle.onclick=()=>toggleQuestion(q);
+ actions.append(edit,toggle);card.append(title,meta,kind,prompt);if(q.formula)card.append(node("pre",q.formula));if(q.media_url){const link=node("a","فتح الوسيط");link.href=q.media_url;link.target="_blank";link.rel="noopener noreferrer";card.append(link)}card.append(answer,actions);host.append(card)}
+}
+function editQuestion(q){
+ $("code").value=q.question_code;$("code").disabled=true;$("track").value=q.track;$("level").value=q.level;$("topic").value=q.topic;$("prompt").value=q.prompt;$("choices").value=q.choices.join("\n");$("correct").value=String(q.correct_index);$("active").value=String(q.active);$("explanation").value=q.explanation||"";$("questionType").value=q.question_type||"concept";$("learningObjective").value=q.learning_objective||"";$("formula").value=q.formula||"";$("mediaUrl").value=q.media_url||"";$("tags").value=(q.tags||[]).join(", ");
+ $("questionFormTitle").textContent="تعديل السؤال "+q.question_code;$("saveQuestion").textContent="حفظ التعديلات";window.scrollTo({top:0,behavior:"smooth"});
+}
+function resetQuestion(){$("code").disabled=false;["code","topic","prompt","choices","explanation","learningObjective","formula","mediaUrl","tags"].forEach(id=>$(id).value="");$("questionType").value="concept";$("track").value="math";$("level").value="basic";$("correct").value="0";$("active").value="true";$("questionFormTitle").textContent="إضافة سؤال جديد";$("saveQuestion").textContent="حفظ السؤال"}
+async function saveQuestion(){
+ const choices=$("choices").value.split("\n").map(x=>x.trim()).filter(Boolean),idx=Number($("correct").value);
+ const payload={question_code:$("code").value.trim(),track:$("track").value,level:$("level").value,topic:$("topic").value.trim(),prompt:$("prompt").value.trim(),choices,correct_index:idx,active:$("active").value==="true",explanation:$("explanation").value.trim(),question_type:$("questionType").value,learning_objective:$("learningObjective").value.trim(),formula:$("formula").value.trim(),media_url:$("mediaUrl").value.trim(),tags:$("tags").value.split(",").map(x=>x.trim()).filter(Boolean)};
+ if(choices.length<2||choices.length>6||idx>=choices.length){say("أدخل من خيارين إلى ستة، وحدد إجابة صحيحة موجودة.",true);return}
+ const {data,error}=await db.rpc("admin_save_exam_question",{p_data:payload});
+ if(error){say(error.message,true);return}
+ resetQuestion();await load();say("تم حفظ السؤال "+data.question_code);
+}
+async function toggleQuestion(q){
+ const {error}=await db.rpc("admin_toggle_exam_question",{p_code:q.question_code,p_active:!q.active});
+ if(error){say(error.message,true);return}await load()
+}
+function renderExams(){
+ const host=$("examList");host.replaceChildren();
+ if(!exams.length){host.textContent="لم تنشئ نماذج اختبارات بعد.";return}
+ for(const e of exams){const card=node("div",undefined,"item");card.append(node("b",e.title),node("small",(e.track==="math"?"رياضيات":"فيزياء")+" · "+({basic:"أساسي",intermediate:"متوسط",advanced:"متقدم"}[e.level])+" · "+e.question_count+" سؤال · "+e.duration_minutes+" دقيقة · نجاح "+e.pass_score+"% · "+(e.published?"مفعّل":"مسودة")),node("p",e.description||""));const edit=node("button","تعديل النموذج");edit.onclick=()=>editExam(e);card.append(edit);host.append(card)}
+}
+function editExam(e){
+ editingExamId=e.id;$("examTitle").value=e.title;$("examDescription").value=e.description||"";$("course").value=e.course_id||"";
+ $("examTrack").value=e.track;$("examLevel").value=e.level;$("duration").value=e.duration_minutes;
+ $("questionCount").value=e.question_count;$("passScore").value=e.pass_score;$("examPublished").value=String(e.published);
+ $("saveExam").textContent="حفظ تعديلات النموذج";window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+async function saveExam(){
+ const payload={id:editingExamId,title:$("examTitle").value.trim(),description:$("examDescription").value.trim(),course_id:$("course").value,track:$("examTrack").value,level:$("examLevel").value,duration_minutes:Number($("duration").value),question_count:Number($("questionCount").value),pass_score:Number($("passScore").value),published:$("examPublished").value==="true"};
+ const {data,error}=await db.rpc("admin_save_exam_definition",{p_data:payload});
+ if(error){say(error.message,true);return}
+ editingExamId=null;$("examTitle").value="";$("examDescription").value="";$("saveExam").textContent="حفظ نموذج الاختبار";await load();say("تم حفظ نموذج الاختبار.")
+}
+
+$("connect").onclick=()=>connect().catch(e=>loginSay(e.message,true));
+$("saveQuestion").onclick=()=>saveQuestion().catch(e=>say(e.message,true));
+$("resetQuestion").onclick=resetQuestion;$("filterTrack").onchange=renderQuestions;$("saveExam").onclick=()=>saveExam().catch(e=>say(e.message,true));
+try{const cfg=JSON.parse(localStorage.getItem(STORE)||"{}");$("url").value=SUPABASE_URL||cfg.url||"";$("key").value=SUPABASE_PUBLISHABLE_KEY||cfg.key||""}catch{$("url").value=SUPABASE_URL||""}
+</script></body></html>

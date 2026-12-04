@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Secure starter policy: deny client access until upload size/type,
+    // ownership, and staff-role policies have been reviewed and emulator-tested.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

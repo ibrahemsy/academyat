@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owns(uid) { return signedIn() && request.auth.uid == uid; }
+
+    function hasActiveVerifiedProfile() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.status == 'active'
+        && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.email == request.auth.token.email;
+    }
+
+    function publishedCourse(courseId) {
+      return exists(/databases/$(database)/documents/courses/$(courseId))
+        && get(/databases/$(database)/documents/courses/$(courseId)).data.status == 'published';
+    }
+
+    function validProgress(uid, courseId) {
+      return request.resource.data.keys().hasAll([
+          'schemaVersion', 'userId', 'courseId', 'completedLessonIds', 'completedAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'userId', 'courseId', 'completedLessonIds', 'completedAt', 'updatedAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.userId == uid
+        && request.resource.data.courseId == courseId
+        && request.resource.data.completedLessonIds is list
+        && request.resource.data.completedLessonIds.size() <= 500
+        && !request.resource.data.completedLessonIds.hasAny([''])
+        && request.resource.data.completedAt is map
+        && request.resource.data.completedAt.keys().hasOnly(request.resource.data.completedLessonIds)
+        && request.resource.data.updatedAt is string;
+    }
+
+    function validNewProfile(uid) {
+      return request.resource.data.keys().hasAll([
+          'schemaVersion', 'uid', 'displayName', 'email', 'role', 'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'uid', 'displayName', 'email', 'role', 'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.uid == uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.email is string
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'student'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is string
+        && request.resource.data.updatedAt is string;
+    }
+
+    function validProfileUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.updatedAt is string;
+    }
+
+    match /users/{uid}/progress/{courseId} {
+      allow read: if owns(uid);
+      allow create: if owns(uid) && validProgress(uid, courseId);
+      allow update: if owns(uid) && validProgress(uid, courseId)
+        && request.resource.data.completedLessonIds.hasAll(resource.data.completedLessonIds);
+      allow delete: if false;
+    }
+
+    // Published learning content is read-only to clients. A trusted backend
+    // publishes records; learners need a verified email and active profile.
+    match /courses/{courseId} {
+      allow get, list: if hasActiveVerifiedProfile()
+        && resource.data.status == 'published';
+      allow create, update, delete: if false;
+
+      match /lessons/{lessonId} {
+        allow get, list: if hasActiveVerifiedProfile()
+          && publishedCourse(courseId)
+          && resource.data.status == 'published';
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /profiles/{uid} {
+      allow read: if owns(uid);
+      allow create: if owns(uid) && validNewProfile(uid);
+      allow update: if owns(uid) && validProfileUpdate();
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
