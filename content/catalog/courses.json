@@ -19,7 +19,8 @@
       "questions": 9,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/ai.json"
     },
     {
       "id": "ai_tools",
@@ -32,7 +33,8 @@
       "questions": 14,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/ai_tools.json"
     },
     {
       "id": "angular",
@@ -45,7 +47,8 @@
       "questions": 15,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/angular.json"
     },
     {
       "id": "cloud_db",
@@ -58,7 +61,8 @@
       "questions": 14,
       "lessonsWithVeryShortOrMissingContent": 1,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/cloud_db.json"
     },
     {
       "id": "cpp",
@@ -71,7 +75,8 @@
       "questions": 14,
       "lessonsWithVeryShortOrMissingContent": 4,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/cpp.json"
     },
     {
       "id": "cybersecurity",
@@ -84,7 +89,8 @@
       "questions": 9,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/cybersecurity.json"
     },
     {
       "id": "dart",
@@ -97,7 +103,8 @@
       "questions": 11,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/dart.json"
     },
     {
       "id": "dotnet",
@@ -110,7 +117,8 @@
       "questions": 15,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/dotnet.json"
     },
     {
       "id": "electronics",
@@ -123,7 +131,8 @@
       "questions": 15,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/electronics.json"
     },
     {
       "id": "flutter",
@@ -136,7 +145,8 @@
       "questions": 9,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/flutter.json"
     },
     {
       "id": "github",
@@ -149,7 +159,8 @@
       "questions": 15,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/github.json"
     },
     {
       "id": "go",
@@ -162,7 +173,8 @@
       "questions": 14,
       "lessonsWithVeryShortOrMissingContent": 3,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/go.json"
     },
     {
       "id": "icdl",
@@ -175,7 +187,8 @@
       "questions": 9,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/icdl.json"
     },
     {
       "id": "java",
@@ -188,7 +201,8 @@
       "questions": 9,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/java.json"
     },
     {
       "id": "javascript",
@@ -201,7 +215,8 @@
       "questions": 22,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/javascript.json"
     },
     {
       "id": "kotlin",
@@ -214,7 +229,8 @@
       "questions": 14,
       "lessonsWithVeryShortOrMissingContent": 2,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/kotlin.json"
     },
     {
       "id": "linux",
@@ -227,7 +243,8 @@
       "questions": 16,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/linux.json"
     },
     {
       "id": "networking",
@@ -240,7 +257,8 @@
       "questions": 15,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/networking.json"
     },
     {
       "id": "php",
@@ -253,7 +271,8 @@
       "questions": 14,
       "lessonsWithVeryShortOrMissingContent": 5,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/php.json"
     },
     {
       "id": "python",
@@ -266,7 +285,8 @@
       "questions": 9,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/python.json"
     },
     {
       "id": "python_libs",
@@ -279,7 +299,8 @@
       "questions": 14,
       "lessonsWithVeryShortOrMissingContent": 1,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/python_libs.json"
     },
     {
       "id": "sql",
@@ -292,7 +313,8 @@
       "questions": 9,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/sql.json"
     },
     {
       "id": "typescript",
@@ -305,7 +327,8 @@
       "questions": 14,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/typescript.json"
     },
     {
       "id": "windows",
@@ -318,7 +341,8 @@
       "questions": 14,
       "lessonsWithVeryShortOrMissingContent": 0,
       "sourceRepository": "ibrahemsy/flutter-programming-academy",
-      "sourceBranch": "main"
+      "sourceBranch": "main",
+      "normalizedPath": "content/catalog/imported/windows.json"
     }
   ],
   "sourceIndexDeclaredCourses": 64,
