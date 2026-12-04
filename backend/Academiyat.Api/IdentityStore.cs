@@ -90,6 +90,24 @@ public sealed class IdentityStore : IAsyncDisposable
             );
             CREATE INDEX IF NOT EXISTS ix_academy_course_instructors_user
                 ON academy_course_instructors(user_id, academy_id);
+            CREATE TABLE IF NOT EXISTS academy_media_assets (
+                id uuid PRIMARY KEY,
+                academy_id text NOT NULL,
+                course_id text NOT NULL,
+                level_id text NOT NULL,
+                lesson_id text NULL,
+                kind text NOT NULL CHECK (kind IN ('video','pdf')),
+                original_file_name text NOT NULL,
+                content_type text NOT NULL,
+                storage_key text NOT NULL UNIQUE,
+                size_bytes bigint NOT NULL CHECK (size_bytes > 0),
+                sha256 text NOT NULL,
+                status text NOT NULL DEFAULT 'ready' CHECK (status IN ('pending','ready','blocked','deleted')),
+                uploaded_by uuid NOT NULL REFERENCES academy_users(id),
+                created_at timestamptz NOT NULL DEFAULT now()
+            );
+            CREATE INDEX IF NOT EXISTS ix_academy_media_assets_target
+                ON academy_media_assets(academy_id, course_id, level_id, lesson_id, status);
             CREATE TABLE IF NOT EXISTS course_enrollments (
                 id uuid PRIMARY KEY,
                 academy_id text NOT NULL,
@@ -568,6 +586,98 @@ public sealed class IdentityStore : IAsyncDisposable
         return results;
     }
 
+    public async Task<Guid?> CreateMediaAssetAsync(
+        Guid id, string academyId, string courseId, string levelId, string? lessonId,
+        string kind, string originalFileName, string contentType, string storageKey,
+        long sizeBytes, string sha256, Guid uploadedBy, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO academy_media_assets
+                (id, academy_id, course_id, level_id, lesson_id, kind, original_file_name,
+                 content_type, storage_key, size_bytes, sha256, status, uploaded_by)
+            SELECT @id, @academy, @course, @level, @lesson, @kind, @name,
+                   @content_type, @storage_key, @size, @sha, 'ready', @user
+            WHERE EXISTS (
+                SELECT 1 FROM academy_memberships
+                WHERE academy_id = @academy AND user_id = @user
+                  AND status = 'active' AND role IN ('academy_admin','instructor')
+            ) OR EXISTS (
+                SELECT 1 FROM academy_users WHERE id = @user AND global_role = 'super_admin'
+            )
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        command.Parameters.AddWithValue("level", levelId);
+        command.Parameters.AddWithValue("lesson", (object?)lessonId ?? DBNull.Value);
+        command.Parameters.AddWithValue("kind", kind);
+        command.Parameters.AddWithValue("name", Path.GetFileName(originalFileName));
+        command.Parameters.AddWithValue("content_type", contentType);
+        command.Parameters.AddWithValue("storage_key", storageKey);
+        command.Parameters.AddWithValue("size", sizeBytes);
+        command.Parameters.AddWithValue("sha", sha256);
+        command.Parameters.AddWithValue("user", uploadedBy);
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        return result is Guid assetId ? assetId : null;
+    }
+
+    public async Task<MediaAssetRecord?> GetMediaAssetAsync(Guid assetId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, academy_id, course_id, level_id, lesson_id, kind, content_type,
+                   storage_key, size_bytes, sha256, status
+            FROM academy_media_assets WHERE id = @id;
+            """, connection);
+        command.Parameters.AddWithValue("id", assetId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        return new MediaAssetRecord(
+            reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
+            reader.IsDBNull(4) ? null : reader.GetString(4), reader.GetString(5),
+            reader.GetString(6), reader.GetString(7), reader.GetInt64(8), reader.GetString(9),
+            reader.GetString(10));
+    }
+
+    public async Task<bool> CanAccessMediaAsync(
+        Guid userId, string academyId, string courseId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT
+              EXISTS (SELECT 1 FROM academy_users WHERE id = @user AND global_role = 'super_admin')
+              OR EXISTS (
+                SELECT 1 FROM academy_memberships
+                WHERE user_id = @user AND academy_id = @academy
+                  AND status = 'active' AND role IN ('academy_admin','instructor')
+              )
+              OR EXISTS (
+                SELECT 1 FROM course_enrollments
+                WHERE user_id = @user AND academy_id = @academy
+                  AND course_id = @course AND status = 'active'
+              );
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
+    public async Task DeleteMediaAssetAsync(Guid assetId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            "DELETE FROM academy_media_assets WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("id", assetId);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     public async Task<bool> IsInstructorAssignedAsync(
         Guid userId, string academyId, string courseId, CancellationToken cancellationToken)
     {
@@ -874,3 +984,7 @@ public sealed class IdentityStore : IAsyncDisposable
 
     public ValueTask DisposeAsync() => _dataSource?.DisposeAsync() ?? ValueTask.CompletedTask;
 }
+
+public sealed record MediaAssetRecord(
+    Guid Id, string AcademyId, string CourseId, string LevelId, string? LessonId,
+    string Kind, string ContentType, string StorageKey, long SizeBytes, string Sha256, string Status);
