@@ -71,6 +71,22 @@ public sealed class CourseSecurityTests : IDisposable
     }
 
     [Fact]
+    public async Task Assessment_returns_validation_error_for_malformed_course_json()
+    {
+        var path = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "course.json");
+        File.WriteAllText(path, "{ invalid json");
+        var grader = new AssessmentGradingService(_environment, _configuration);
+
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]>(),
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_content_document", result.Error);
+    }
+
+    [Fact]
     public async Task Assessment_rejects_unknown_question_types_instead_of_grading_them_as_choice()
     {
         RewriteCourseQuestion(question => question["type"] = "essay");
