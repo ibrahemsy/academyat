@@ -267,6 +267,17 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, JsonObject replacement, int expectedVersion,
         CancellationToken cancellationToken)
     {
+        var catalogSnapshot = await ReadObjectAsync(
+            Path.Combine(ContentRoot, "catalog", "courses-index.json"), cancellationToken);
+        if (catalogSnapshot?["academies"] is not JsonArray academyEntries)
+            return Fail("catalog_academies_missing");
+        var academy = academyEntries.OfType<JsonObject>()
+            .FirstOrDefault(item => item["id"]?.GetValue<string>() == academyId);
+        var academyStage = academy?["stage"]?.GetValue<string>();
+        var requestedStage = replacement["academic"]?["stage"]?.GetValue<string>();
+        if (academyStage is null || requestedStage != academyStage)
+            return Fail("academy_stage_mismatch");
+
         var result = await UpdateDocumentAsync(
             CoursePath(academyId, courseId), "course", courseId, "contentVersion",
             replacement, expectedVersion, cancellationToken);
