@@ -850,6 +850,9 @@ public sealed class IdentityStore : IAsyncDisposable
                 (id, enrollment_id, level_id, lesson_id, state, progress_percent, last_position_seconds)
             SELECT @id, e.id, @level, @lesson, @state, @percent, @position
             FROM course_enrollments e
+            JOIN academy_memberships m
+              ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+             AND m.status = 'active' AND m.role = 'student'
             WHERE e.id = @enrollment AND e.user_id = @user
               AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active'
             ON CONFLICT (enrollment_id, level_id, lesson_id)
@@ -891,6 +894,9 @@ public sealed class IdentityStore : IAsyncDisposable
                    COUNT(p.id) FILTER (WHERE p.state = 'completed') AS completed_lessons,
                    COALESCE(ROUND(AVG(p.progress_percent), 2), 0) AS average_progress
             FROM course_enrollments e
+            JOIN academy_memberships m
+              ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+             AND m.status = 'active' AND m.role = 'student'
             LEFT JOIN lesson_progress p ON p.enrollment_id = e.id
             WHERE e.user_id = @user
             GROUP BY e.id
@@ -928,6 +934,9 @@ public sealed class IdentityStore : IAsyncDisposable
                 (id, enrollment_id, assessment_id, assessment_version, answers, score, max_score, passed, submitted_at)
             SELECT @id, e.id, @assessment, @version, @answers, @score, @maximum, @passed, now()
             FROM course_enrollments e
+            JOIN academy_memberships m
+              ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+             AND m.status = 'active' AND m.role = 'student'
             WHERE e.id = @enrollment AND e.user_id = @user
               AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active';
             """, connection);
