@@ -344,6 +344,75 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+    public Task<ContentWriteResult> AttachMediaAssetAsync(
+        string academyId, string courseId, string levelId, string? unitId, string? lessonId,
+        Guid assetId, string kind, int expectedVersion, CancellationToken cancellationToken) =>
+        MutateLevelAsync(academyId, courseId, levelId, expectedVersion, root =>
+        {
+            if (kind is not ("video" or "pdf") || (unitId is not null && lessonId is not null))
+                return "invalid_media_target";
+            JsonObject target = root;
+            var placement = "level_resource";
+            if (lessonId is not null)
+            {
+                var lesson = (root["units"] as JsonArray)?.OfType<JsonObject>()
+                    .SelectMany(unit => (unit["lessons"] as JsonArray)?.OfType<JsonObject>()
+                        ?? Enumerable.Empty<JsonObject>())
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == lessonId);
+                if (lesson is null) return "lesson_not_found";
+                target = lesson;
+                placement = "lesson_resource";
+            }
+            else if (unitId is not null)
+            {
+                var unit = (root["units"] as JsonArray)?.OfType<JsonObject>()
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == unitId);
+                if (unit is null) return "unit_not_found";
+                target = unit;
+                placement = "unit_resource";
+            }
+
+            if (target["media"] is not JsonObject media)
+            {
+                media = new JsonObject
+                {
+                    ["videos"] = new JsonArray(),
+                    ["pdfs"] = new JsonArray()
+                };
+                target["media"] = media;
+            }
+            media["videos"] ??= new JsonArray();
+            media["pdfs"] ??= new JsonArray();
+            var collection = media[kind == "video" ? "videos" : "pdfs"] as JsonArray;
+            if (collection is null) return "invalid_media_collection";
+            var assetIdText = assetId.ToString("N");
+            if (collection.OfType<JsonObject>().Any(item =>
+                item["assetId"]?.GetValue<string>() == assetIdText))
+                return "media_asset_already_attached";
+
+            if (kind == "video")
+            {
+                collection.Add(new JsonObject
+                {
+                    ["assetId"] = assetIdText,
+                    ["provider"] = "private_storage",
+                    ["streamingOnly"] = true,
+                    ["watermark"] = true
+                });
+            }
+            else
+            {
+                collection.Add(new JsonObject
+                {
+                    ["assetId"] = assetIdText,
+                    ["placement"] = placement,
+                    ["allowDownload"] = false,
+                    ["watermark"] = true
+                });
+            }
+            return null;
+        }, cancellationToken);
+
     public async Task<ContentWriteResult> AddLessonAsync(
         string academyId, string courseId, string levelId, AddLessonRequest request,
         CancellationToken cancellationToken)
