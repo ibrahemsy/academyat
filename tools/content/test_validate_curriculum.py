@@ -2,7 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate_curriculum import (\n    safe_path, validate_academy_ids, validate_assessments, validate_live_sessions,\n)
+from validate_curriculum import (
+    safe_path, validate_academy_ids, validate_assessments, validate_live_sessions,
+)
 
 
 class CurriculumValidatorTests(unittest.TestCase):
