@@ -24,7 +24,7 @@
           "points": {"type": "number", "minimum": 0},
           "options": {
             "type": "array",
-            "minItems": 2,
+            "minItems": 0,
             "items": {
               "type": "object",
               "required": ["id", "text"],
