@@ -68,6 +68,61 @@ public sealed class CourseContentStore(
         return FilterPublicLevel(json!);
     }
 
+    public async Task<string?> ReadLiveSessionsForEnrollmentAsync(
+        string academyId, string courseId, string levelId, CancellationToken cancellationToken)
+    {
+        if (!IsSafeId(academyId) || !IsSafeId(courseId) || !IsSafeId(levelId)) return null;
+        var courseJson = await ReadCourseAsync(academyId, courseId, cancellationToken);
+        if (courseJson is null) return null;
+        using (var course = JsonDocument.Parse(courseJson))
+        {
+            if (!course.RootElement.TryGetProperty("levelRefs", out var refs)
+                || refs.ValueKind != JsonValueKind.Array
+                || !refs.EnumerateArray().Any(item =>
+                    item.ValueKind == JsonValueKind.Object
+                    && item.TryGetProperty("id", out var id)
+                    && id.ValueKind == JsonValueKind.String
+                    && id.GetString() == levelId))
+                return null;
+        }
+
+        var path = Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json");
+        var json = await ReadJsonAsync(path, cancellationToken);
+        if (!HasPublicationState(json, requirePublicVisibility: false, includeDrafts: false)) return null;
+
+        using var document = JsonDocument.Parse(json!);
+        if (!document.RootElement.TryGetProperty("liveSessions", out var sessions)
+            || sessions.ValueKind != JsonValueKind.Array)
+            return JsonSerializer.Serialize(Array.Empty<object>());
+
+        var visible = new List<Dictionary<string, object?>>();
+        foreach (var session in sessions.EnumerateArray())
+        {
+            if (session.ValueKind != JsonValueKind.Object
+                || !session.TryGetProperty("status", out var status)
+                || status.GetString() != "scheduled"
+                || !session.TryGetProperty("provider", out var provider)
+                || provider.GetString() != "google_meet"
+                || !session.TryGetProperty("meetingUrl", out var meetingUrl)
+                || meetingUrl.ValueKind != JsonValueKind.String
+                || !Uri.TryCreate(meetingUrl.GetString(), UriKind.Absolute, out var uri)
+                || uri.Scheme != Uri.UriSchemeHttps
+                || !uri.Host.Equals("meet.google.com", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            visible.Add(new Dictionary<string, object?>
+            {
+                ["id"] = session.TryGetProperty("id", out var id) ? id.Clone() : default(JsonElement),
+                ["provider"] = "google_meet",
+                ["title"] = session.TryGetProperty("title", out var title) ? title.Clone() : default(JsonElement),
+                ["startsAt"] = session.TryGetProperty("startsAt", out var startsAt) ? startsAt.Clone() : default(JsonElement),
+                ["endsAt"] = session.TryGetProperty("endsAt", out var endsAt) ? endsAt.Clone() : default(JsonElement),
+                ["meetingUrl"] = uri.ToString()
+            });
+        }
+        return JsonSerializer.Serialize(visible);
+    }
+
     public async Task<string?> ReadCatalogAsync(CancellationToken cancellationToken, bool includeDrafts = false)
     {
         var path = Path.Combine(ContentRoot, "catalog", "courses-index.json");
