@@ -117,6 +117,25 @@ public sealed class CourseSecurityTests : IDisposable
     }
 
     [Fact]
+    public async Task Assessment_rejects_duplicate_options_in_a_multiple_choice_submission()
+    {
+        RewriteCourseQuestion(question =>
+        {
+            question["type"] = "multiple_choice";
+            question["correctOptionIds"] = new System.Text.Json.Nodes.JsonArray("option-1", "option-2");
+        });
+        var grader = new AssessmentGradingService(_environment, _configuration);
+
+        var result = await grader.GradeCourseAssessmentAsync(
+            "programming", "sample-course", "course-quiz",
+            new Dictionary<string, string[]> { ["q-1"] = ["option-1", "option-1"] },
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("duplicate_answer_option", result.Error);
+    }
+
+    [Fact]
     public async Task Assessment_rejects_null_answer_arrays_with_a_validation_error()
     {
         var grader = new AssessmentGradingService(_environment, _configuration);
