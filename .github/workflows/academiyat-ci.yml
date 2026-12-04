@@ -48,6 +48,8 @@ jobs:
           dotnet-version: 10.0.x
       - name: Build API
         run: dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release
+      - name: Run API security and grading tests
+        run: dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release
 
   analyze-flutter:
     runs-on: ubuntu-latest
