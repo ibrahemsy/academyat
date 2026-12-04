@@ -23,7 +23,7 @@ The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigati
 ```sh
 cd frontend/academiyat_app
 flutter pub get
-flutter run -d chrome --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
 ```
 
 For `dotnet run` outside Docker, use the API URL printed by ASP.NET Core (typically `http://localhost:5000` or `https://localhost:7000`). Public signup remains disabled unless `Auth__AllowPublicRegistration=true` is configured on the API.
