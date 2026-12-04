@@ -576,14 +576,15 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
                   const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: _enrolling || _enrollmentId != null ? null : _enroll,
-                    icon: _enrolling
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.school_outlined),
-                    label: Text(_enrollmentId == null ? 'التحاق بالدورة' : 'أنت مسجل في الدورة'),
-                  ),
-                  if (_enrollmentMessage != null) ...[
+                  if (!_isSuperAdmin)
+                    FilledButton.icon(
+                      onPressed: _enrolling || _enrollmentId != null ? null : _enroll,
+                      icon: _enrolling
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.school_outlined),
+                      label: Text(_enrollmentId == null ? 'التحاق بالدورة' : 'أنت مسجل في الدورة'),
+                    ),
+                  if (_enrollmentMessage != null && !_isSuperAdmin) ...[
                     const SizedBox(height: 8),
                     Text(_enrollmentMessage!),
                   ],
@@ -1046,11 +1047,12 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                         icon: const Icon(Icons.edit_outlined),
                                         label: const Text('تحرير الدرس'),
                                       ),
-                                    FilledButton.tonalIcon(
-                                      onPressed: () => _markLessonCompleted(rawLesson['id'].toString()),
-                                      icon: const Icon(Icons.check_circle_outline),
-                                      label: const Text('تحديد الدرس كمكتمل'),
-                                    ),
+                                    if (!_isSuperAdmin)
+                                      FilledButton.tonalIcon(
+                                        onPressed: () => _markLessonCompleted(rawLesson['id'].toString()),
+                                        icon: const Icon(Icons.check_circle_outline),
+                                        label: const Text('تحديد الدرس كمكتمل'),
+                                      ),
                                     if ((rawLesson['assessmentRefs'] as List? ?? const []).isNotEmpty)
                                       Text('الاختبارات المرتبطة: ${(rawLesson['assessmentRefs'] as List).length}'),
                                   ],
