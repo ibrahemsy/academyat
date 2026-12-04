@@ -674,9 +674,12 @@ public sealed class IdentityStore : IAsyncDisposable
                   AND i.course_id = @course AND m.status = 'active' AND m.role = 'instructor'
               )
               OR EXISTS (
-                SELECT 1 FROM course_enrollments
-                WHERE user_id = @user AND academy_id = @academy
-                  AND course_id = @course AND status = 'active'
+                SELECT 1 FROM course_enrollments e
+                JOIN academy_memberships m
+                  ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+                WHERE e.user_id = @user AND e.academy_id = @academy
+                  AND e.course_id = @course AND e.status = 'active'
+                  AND m.status = 'active' AND m.role = 'student'
               );
             """, connection);
         command.Parameters.AddWithValue("user", userId);
