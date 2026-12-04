@@ -602,7 +602,13 @@ public sealed class IdentityStore : IAsyncDisposable
             WHERE EXISTS (
                 SELECT 1 FROM academy_memberships
                 WHERE academy_id = @academy AND user_id = @user
-                  AND status = 'active' AND role IN ('academy_admin','instructor')
+                  AND status = 'active' AND role = 'academy_admin'
+            ) OR EXISTS (
+                SELECT 1 FROM academy_course_instructors i
+                JOIN academy_memberships m
+                  ON m.academy_id = i.academy_id AND m.user_id = i.user_id
+                WHERE i.academy_id = @academy AND i.course_id = @course
+                  AND i.user_id = @user AND m.status = 'active' AND m.role = 'instructor'
             ) OR EXISTS (
                 SELECT 1 FROM academy_users WHERE id = @user AND global_role = 'super_admin'
             )
@@ -654,7 +660,14 @@ public sealed class IdentityStore : IAsyncDisposable
               OR EXISTS (
                 SELECT 1 FROM academy_memberships
                 WHERE user_id = @user AND academy_id = @academy
-                  AND status = 'active' AND role IN ('academy_admin','instructor')
+                  AND status = 'active' AND role = 'academy_admin'
+              )
+              OR EXISTS (
+                SELECT 1 FROM academy_course_instructors i
+                JOIN academy_memberships m
+                  ON m.academy_id = i.academy_id AND m.user_id = i.user_id
+                WHERE i.user_id = @user AND i.academy_id = @academy
+                  AND i.course_id = @course AND m.status = 'active' AND m.role = 'instructor'
               )
               OR EXISTS (
                 SELECT 1 FROM course_enrollments
