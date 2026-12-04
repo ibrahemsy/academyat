@@ -16,7 +16,7 @@
           "streamingOnly": {"const": true},
           "durationSeconds": {"type": ["integer", "null"], "minimum": 0},
           "captionsAssetId": {"type": ["string", "null"]},
-          "watermark": {"const": true}
+          "watermark": {"type": "boolean"}
         },
         "additionalProperties": false
       }
