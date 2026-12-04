@@ -14,7 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate JSON files
+      - name: Convert legacy curriculum into split course and level files
+        run: python tools/content/import_legacy_curriculum.py
+      - name: Test curriculum conversion
+        run: python -m unittest discover -s tools/content -p 'test_*.py'
+      - name: Validate source and generated JSON files
         run: |
           python - <<'PY'
           import json
@@ -23,12 +27,14 @@ jobs:
           for path in files:
               with path.open(encoding="utf-8") as f:
                   json.load(f)
-          print(f"Validated {len(files)} JSON files")
+          courses = list(Path("content/academies/programming/courses").glob("*/course.json"))
+          levels = list(Path("content/academies/programming/courses").glob("*/levels/*.json"))
+          if len(courses) != 68:
+              raise SystemExit(f"Expected 68 split course documents, found {len(courses)}")
+          if len(levels) != 340:
+              raise SystemExit(f"Expected 340 split level documents, found {len(levels)}")
+          print(f"Validated {len(files)} JSON files, {len(courses)} courses and {len(levels)} levels")
           PY
-      - name: Validate legacy curriculum conversion
-        run: python tools/content/import_legacy_curriculum.py --check-only
-      - name: Test curriculum conversion
-        run: python -m unittest discover -s tools/content -p 'test_*.py'
 
   build-api:
     runs-on: ubuntu-latest
