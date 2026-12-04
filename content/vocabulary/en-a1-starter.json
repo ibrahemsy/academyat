@@ -19,12 +19,10 @@
       "id": "hello",
       "translations": {
         "en": {
-          "term": "Hello",
-          "meaning": ""
+          "term": "Hello"
         },
         "ar": {
-          "term": "Hello",
-          "meaning": "مرحباً"
+          "term": "مرحباً"
         }
       },
       "examples": [
@@ -34,7 +32,7 @@
         }
       ],
       "category": {
-        "en": "التحية",
+        "en": "Greetings",
         "ar": "التحية"
       },
       "media": {
@@ -50,12 +48,10 @@
       "id": "welcome",
       "translations": {
         "en": {
-          "term": "Welcome",
-          "meaning": ""
+          "term": "Welcome"
         },
         "ar": {
-          "term": "Welcome",
-          "meaning": "أهلاً وسهلاً"
+          "term": "أهلاً وسهلاً"
         }
       },
       "examples": [
@@ -65,7 +61,7 @@
         }
       ],
       "category": {
-        "en": "التحية",
+        "en": "Greetings",
         "ar": "التحية"
       },
       "media": {
@@ -81,12 +77,10 @@
       "id": "family",
       "translations": {
         "en": {
-          "term": "Family",
-          "meaning": ""
+          "term": "Family"
         },
         "ar": {
-          "term": "Family",
-          "meaning": "عائلة"
+          "term": "عائلة"
         }
       },
       "examples": [
@@ -96,7 +90,7 @@
         }
       ],
       "category": {
-        "en": "العائلة",
+        "en": "Family",
         "ar": "العائلة"
       },
       "media": {
@@ -112,12 +106,10 @@
       "id": "friend",
       "translations": {
         "en": {
-          "term": "Friend",
-          "meaning": ""
+          "term": "Friend"
         },
         "ar": {
-          "term": "Friend",
-          "meaning": "صديق"
+          "term": "صديق"
         }
       },
       "examples": [
@@ -127,7 +119,7 @@
         }
       ],
       "category": {
-        "en": "العائلة",
+        "en": "Family",
         "ar": "العائلة"
       },
       "media": {
@@ -143,12 +135,10 @@
       "id": "school",
       "translations": {
         "en": {
-          "term": "School",
-          "meaning": ""
+          "term": "School"
         },
         "ar": {
-          "term": "School",
-          "meaning": "مدرسة"
+          "term": "مدرسة"
         }
       },
       "examples": [
@@ -158,7 +148,7 @@
         }
       ],
       "category": {
-        "en": "الدراسة",
+        "en": "Study",
         "ar": "الدراسة"
       },
       "media": {
@@ -174,12 +164,10 @@
       "id": "teacher",
       "translations": {
         "en": {
-          "term": "Teacher",
-          "meaning": ""
+          "term": "Teacher"
         },
         "ar": {
-          "term": "Teacher",
-          "meaning": "معلّم / معلّمة"
+          "term": "معلّم / معلّمة"
         }
       },
       "examples": [
@@ -189,7 +177,7 @@
         }
       ],
       "category": {
-        "en": "الدراسة",
+        "en": "Study",
         "ar": "الدراسة"
       },
       "media": {
@@ -205,12 +193,10 @@
       "id": "water",
       "translations": {
         "en": {
-          "term": "Water",
-          "meaning": ""
+          "term": "Water"
         },
         "ar": {
-          "term": "Water",
-          "meaning": "ماء"
+          "term": "ماء"
         }
       },
       "examples": [
@@ -220,7 +206,7 @@
         }
       ],
       "category": {
-        "en": "الحياة اليومية",
+        "en": "Daily life",
         "ar": "الحياة اليومية"
       },
       "media": {
@@ -236,12 +222,10 @@
       "id": "breakfast",
       "translations": {
         "en": {
-          "term": "Breakfast",
-          "meaning": ""
+          "term": "Breakfast"
         },
         "ar": {
-          "term": "Breakfast",
-          "meaning": "وجبة الإفطار"
+          "term": "وجبة الإفطار"
         }
       },
       "examples": [
@@ -251,7 +235,7 @@
         }
       ],
       "category": {
-        "en": "الحياة اليومية",
+        "en": "Daily life",
         "ar": "الحياة اليومية"
       },
       "media": {
@@ -267,12 +251,10 @@
       "id": "morning",
       "translations": {
         "en": {
-          "term": "Morning",
-          "meaning": ""
+          "term": "Morning"
         },
         "ar": {
-          "term": "Morning",
-          "meaning": "الصباح"
+          "term": "الصباح"
         }
       },
       "examples": [
@@ -282,7 +264,7 @@
         }
       ],
       "category": {
-        "en": "الحياة اليومية",
+        "en": "Daily life",
         "ar": "الحياة اليومية"
       },
       "media": {
@@ -298,12 +280,10 @@
       "id": "beautiful",
       "translations": {
         "en": {
-          "term": "Beautiful",
-          "meaning": ""
+          "term": "Beautiful"
         },
         "ar": {
-          "term": "Beautiful",
-          "meaning": "جميل"
+          "term": "جميل"
         }
       },
       "examples": [
@@ -313,7 +293,7 @@
         }
       ],
       "category": {
-        "en": "الحياة اليومية",
+        "en": "Daily life",
         "ar": "الحياة اليومية"
       },
       "media": {
@@ -329,12 +309,10 @@
       "id": "important",
       "translations": {
         "en": {
-          "term": "Important",
-          "meaning": ""
+          "term": "Important"
         },
         "ar": {
-          "term": "Important",
-          "meaning": "مهم"
+          "term": "مهم"
         }
       },
       "examples": [
@@ -344,7 +322,7 @@
         }
       ],
       "category": {
-        "en": "الدراسة",
+        "en": "Study",
         "ar": "الدراسة"
       },
       "media": {
@@ -360,12 +338,10 @@
       "id": "usually",
       "translations": {
         "en": {
-          "term": "Usually",
-          "meaning": ""
+          "term": "Usually"
         },
         "ar": {
-          "term": "Usually",
-          "meaning": "عادةً"
+          "term": "عادةً"
         }
       },
       "examples": [
@@ -375,7 +351,7 @@
         }
       ],
       "category": {
-        "en": "الحياة اليومية",
+        "en": "Daily life",
         "ar": "الحياة اليومية"
       },
       "media": {
@@ -391,12 +367,10 @@
       "id": "goodbye",
       "translations": {
         "en": {
-          "term": "Goodbye",
-          "meaning": ""
+          "term": "Goodbye"
         },
         "ar": {
-          "term": "Goodbye",
-          "meaning": "إلى اللقاء"
+          "term": "إلى اللقاء"
         }
       },
       "examples": [
@@ -406,7 +380,7 @@
         }
       ],
       "category": {
-        "en": "التحية",
+        "en": "Greetings",
         "ar": "التحية"
       },
       "media": {
@@ -422,12 +396,10 @@
       "id": "please",
       "translations": {
         "en": {
-          "term": "Please",
-          "meaning": ""
+          "term": "Please"
         },
         "ar": {
-          "term": "Please",
-          "meaning": "من فضلك"
+          "term": "من فضلك"
         }
       },
       "examples": [
@@ -437,7 +409,7 @@
         }
       ],
       "category": {
-        "en": "التحية",
+        "en": "Greetings",
         "ar": "التحية"
       },
       "media": {
@@ -453,12 +425,10 @@
       "id": "thank_you",
       "translations": {
         "en": {
-          "term": "Thank you",
-          "meaning": ""
+          "term": "Thank you"
         },
         "ar": {
-          "term": "Thank you",
-          "meaning": "شكراً لك"
+          "term": "شكراً لك"
         }
       },
       "examples": [
@@ -468,7 +438,7 @@
         }
       ],
       "category": {
-        "en": "التحية",
+        "en": "Greetings",
         "ar": "التحية"
       },
       "media": {
@@ -484,12 +454,10 @@
       "id": "mother",
       "translations": {
         "en": {
-          "term": "Mother",
-          "meaning": ""
+          "term": "Mother"
         },
         "ar": {
-          "term": "Mother",
-          "meaning": "أم"
+          "term": "أم"
         }
       },
       "examples": [
@@ -499,7 +467,7 @@
         }
       ],
       "category": {
-        "en": "العائلة",
+        "en": "Family",
         "ar": "العائلة"
       },
       "media": {
@@ -515,12 +483,10 @@
       "id": "father",
       "translations": {
         "en": {
-          "term": "Father",
-          "meaning": ""
+          "term": "Father"
         },
         "ar": {
-          "term": "Father",
-          "meaning": "أب"
+          "term": "أب"
         }
       },
       "examples": [
@@ -530,7 +496,7 @@
         }
       ],
       "category": {
-        "en": "العائلة",
+        "en": "Family",
         "ar": "العائلة"
       },
       "media": {
@@ -546,12 +512,10 @@
       "id": "sister",
       "translations": {
         "en": {
-          "term": "Sister",
-          "meaning": ""
+          "term": "Sister"
         },
         "ar": {
-          "term": "Sister",
-          "meaning": "أخت"
+          "term": "أخت"
         }
       },
       "examples": [
@@ -561,7 +525,7 @@
         }
       ],
       "category": {
-        "en": "العائلة",
+        "en": "Family",
         "ar": "العائلة"
       },
       "media": {
@@ -577,12 +541,10 @@
       "id": "book",
       "translations": {
         "en": {
-          "term": "Book",
-          "meaning": ""
+          "term": "Book"
         },
         "ar": {
-          "term": "Book",
-          "meaning": "كتاب"
+          "term": "كتاب"
         }
       },
       "examples": [
@@ -592,7 +554,7 @@
         }
       ],
       "category": {
-        "en": "الدراسة",
+        "en": "Study",
         "ar": "الدراسة"
       },
       "media": {
@@ -608,12 +570,10 @@
       "id": "class",
       "translations": {
         "en": {
-          "term": "Class",
-          "meaning": ""
+          "term": "Class"
         },
         "ar": {
-          "term": "Class",
-          "meaning": "صف / حصة"
+          "term": "صف / حصة"
         }
       },
       "examples": [
@@ -623,7 +583,7 @@
         }
       ],
       "category": {
-        "en": "الدراسة",
+        "en": "Study",
         "ar": "الدراسة"
       },
       "media": {
@@ -639,12 +599,10 @@
       "id": "learn",
       "translations": {
         "en": {
-          "term": "Learn",
-          "meaning": ""
+          "term": "Learn"
         },
         "ar": {
-          "term": "Learn",
-          "meaning": "يتعلّم"
+          "term": "يتعلّم"
         }
       },
       "examples": [
@@ -654,7 +612,7 @@
         }
       ],
       "category": {
-        "en": "الدراسة",
+        "en": "Study",
         "ar": "الدراسة"
       },
       "media": {
@@ -670,12 +628,10 @@
       "id": "food",
       "translations": {
         "en": {
-          "term": "Food",
-          "meaning": ""
+          "term": "Food"
         },
         "ar": {
-          "term": "Food",
-          "meaning": "طعام"
+          "term": "طعام"
         }
       },
       "examples": [
@@ -685,7 +641,7 @@
         }
       ],
       "category": {
-        "en": "الحياة اليومية",
+        "en": "Daily life",
         "ar": "الحياة اليومية"
       },
       "media": {
@@ -701,12 +657,10 @@
       "id": "home",
       "translations": {
         "en": {
-          "term": "Home",
-          "meaning": ""
+          "term": "Home"
         },
         "ar": {
-          "term": "Home",
-          "meaning": "منزل"
+          "term": "منزل"
         }
       },
       "examples": [
@@ -716,7 +670,7 @@
         }
       ],
       "category": {
-        "en": "الحياة اليومية",
+        "en": "Daily life",
         "ar": "الحياة اليومية"
       },
       "media": {
@@ -732,12 +686,10 @@
       "id": "today",
       "translations": {
         "en": {
-          "term": "Today",
-          "meaning": ""
+          "term": "Today"
         },
         "ar": {
-          "term": "Today",
-          "meaning": "اليوم"
+          "term": "اليوم"
         }
       },
       "examples": [
@@ -747,7 +699,7 @@
         }
       ],
       "category": {
-        "en": "الحياة اليومية",
+        "en": "Daily life",
         "ar": "الحياة اليومية"
       },
       "media": {
