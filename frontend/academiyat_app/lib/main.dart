@@ -679,6 +679,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   .whereType<Map>()
                   .map((item) => Map<String, dynamic>.from(item))
                   .toList();
+              final courseAssessments = (course['assessments'] as List? ?? const [])
+                  .whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item))
+                  .toList();
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
@@ -728,6 +732,25 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   if (_enrollmentMessage != null && !_canViewPrivate) ...[
                     const SizedBox(height: 8),
                     Text(_enrollmentMessage!),
+                  ],
+                  if (courseAssessments.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Text('اختبارات الدورة', style: Theme.of(context).textTheme.titleLarge),
+                    for (final assessment in courseAssessments)
+                      ListTile(
+                        leading: const Icon(Icons.quiz_outlined),
+                        title: Text(_localizedText(assessment['title']) ?? assessment['id'].toString()),
+                        subtitle: Text('${(assessment['questions'] as List? ?? const []).length} أسئلة • الإصدار ${assessment['version'] ?? 1}'),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => AssessmentPage(
+                            academyId: widget.academyId,
+                            courseId: widget.courseId,
+                            levelId: null,
+                            assessment: assessment,
+                          ),
+                        )),
+                      ),
                   ],
                   const SizedBox(height: 20),
                   Text('المستويات', style: Theme.of(context).textTheme.titleLarge),
@@ -1257,7 +1280,7 @@ class AssessmentPage extends StatefulWidget {
 
   final String academyId;
   final String courseId;
-  final String levelId;
+  final String? levelId;
   final Map<String, dynamic> assessment;
 
   @override
@@ -1288,7 +1311,9 @@ class _AssessmentPageState extends State<AssessmentPage> {
       final answers = _answers.map((key, value) => MapEntry(key, value.toList()));
       final assessmentId = widget.assessment['id'].toString();
       final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/$assessmentId/attempts'),
+        Uri.parse(widget.levelId == null
+            ? '$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/assessments/$assessmentId/attempts'
+            : '$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/$assessmentId/attempts'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
