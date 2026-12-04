@@ -119,6 +119,7 @@ app.MapPost("/api/v1/auth/register", async (
             "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
             "invalid_email" => Results.BadRequest(new { code = error }),
             "email_already_registered" => Results.Conflict(new { code = error }),
+            "membership_already_exists" => Results.Conflict(new { code = error }),
             "academy_not_found" => Results.NotFound(new { code = error }),
             "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
@@ -197,6 +198,14 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
         });
 }).RequireAuthorization();
 
+
+app.MapGet("/api/v1/learning/enrollments", async (
+    ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, ct));
+}).RequireAuthorization();
 
 app.MapPost("/api/v1/learning/enrollments", async (
     CreateEnrollmentRequest request, ClaimsPrincipal principal, IdentityStore identity,
