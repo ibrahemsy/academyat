@@ -105,6 +105,17 @@ public sealed class CourseContentStore(
                 || !session.TryGetProperty("provider", out var provider)
                 || provider.ValueKind != JsonValueKind.String
                 || provider.GetString() != "google_meet"
+                || !session.TryGetProperty("id", out var sessionId)
+                || sessionId.ValueKind != JsonValueKind.String
+                || !session.TryGetProperty("title", out var title)
+                || title.ValueKind != JsonValueKind.Object
+                || !session.TryGetProperty("startsAt", out var startsAt)
+                || startsAt.ValueKind != JsonValueKind.String
+                || !session.TryGetProperty("endsAt", out var endsAt)
+                || endsAt.ValueKind != JsonValueKind.String
+                || !DateTimeOffset.TryParse(startsAt.GetString(), out var startTime)
+                || !DateTimeOffset.TryParse(endsAt.GetString(), out var endTime)
+                || endTime <= startTime
                 || !session.TryGetProperty("meetingUrl", out var meetingUrl)
                 || meetingUrl.ValueKind != JsonValueKind.String
                 || !Uri.TryCreate(meetingUrl.GetString(), UriKind.Absolute, out var uri)
@@ -114,11 +125,11 @@ public sealed class CourseContentStore(
 
             visible.Add(new Dictionary<string, object?>
             {
-                ["id"] = session.TryGetProperty("id", out var id) ? id.Clone() : default(JsonElement),
+                ["id"] = sessionId.Clone(),
                 ["provider"] = "google_meet",
-                ["title"] = session.TryGetProperty("title", out var title) ? title.Clone() : default(JsonElement),
-                ["startsAt"] = session.TryGetProperty("startsAt", out var startsAt) ? startsAt.Clone() : default(JsonElement),
-                ["endsAt"] = session.TryGetProperty("endsAt", out var endsAt) ? endsAt.Clone() : default(JsonElement),
+                ["title"] = title.Clone(),
+                ["startsAt"] = startsAt.Clone(),
+                ["endsAt"] = endsAt.Clone(),
                 ["meetingUrl"] = uri.ToString()
             });
         }
