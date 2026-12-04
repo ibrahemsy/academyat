@@ -940,10 +940,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     ),
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
-                                    if (_canViewPrivate) ...[
+                                    if (_canViewPrivate || courseVideos.isNotEmpty || coursePdfs.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text('ملفات الدورة', style: Theme.of(context).textTheme.titleLarge),
-                    if (_canEditCourse || _canViewPrivate) ...[
+                    if (_canViewPrivate) ...[
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -960,6 +960,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                           ),
                         ],
                       ),
+                      if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                     ],
                     for (final video in courseVideos)
                       ListTile(
@@ -973,7 +974,6 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                         title: const Text('ملف PDF للدورة'),
                         onTap: () => _openCourseMedia(pdf['assetId'].toString(), 'pdf'),
                       ),
-                    if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
                   const SizedBox(height: 16),
                   if (!_canViewPrivate)
