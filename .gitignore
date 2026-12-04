@@ -23,3 +23,5 @@ ios/Flutter/ephemeral/
 !.env.example
 *.jks
 *.keystore
+
+**/private-media/
