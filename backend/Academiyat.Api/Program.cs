@@ -141,6 +141,12 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         return Results.Problem(title: "Private media storage is unavailable", statusCode: 503);
     }
 
+    if (!await media.HasValidSignatureAsync(stored.StorageKey, extension, ct))
+    {
+        await media.DeleteAsync(stored.StorageKey);
+        return Results.BadRequest(new { code = "media_file_signature_mismatch" });
+    }
+
     var inserted = await identity.CreateMediaAssetAsync(
         assetId, academyId, courseId, levelId, lessonId, kind, file.FileName,
         validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
