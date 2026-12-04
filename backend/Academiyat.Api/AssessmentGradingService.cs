@@ -93,6 +93,24 @@ public sealed class AssessmentGradingService(
                 ? pointsValue.GetDecimal() : 1m;
             if (points < 0) return (null, "invalid_question_points");
             maximum += points;
+            var questionType = question.TryGetProperty("type", out var typeElement)
+                ? typeElement.GetString() : "single_choice";
+            if (questionType == "short_answer")
+            {
+                if (!question.TryGetProperty("correctTextAnswers", out var textAnswers)
+                    || textAnswers.ValueKind != JsonValueKind.Array
+                    || textAnswers.GetArrayLength() == 0)
+                    return (null, "question_has_no_answer_key");
+                var expected = textAnswers.EnumerateArray()
+                    .Where(item => item.ValueKind == JsonValueKind.String)
+                    .Select(item => NormalizeAnswer(item.GetString()!))
+                    .ToHashSet(StringComparer.Ordinal);
+                if (answers.TryGetValue(questionId, out var suppliedText)
+                    && suppliedText.Length == 1
+                    && expected.Contains(NormalizeAnswer(suppliedText[0])))
+                    score += points;
+                continue;
+            }
             var validOptions = new HashSet<string>(StringComparer.Ordinal);
             if (question.TryGetProperty("options", out var options)
                 && options.ValueKind == JsonValueKind.Array)
@@ -125,6 +143,8 @@ public sealed class AssessmentGradingService(
                 return (null, "answer_key_references_unknown_option");
             if (answers.TryGetValue(questionId, out var supplied))
             {
+                if (questionType == "single_choice" && supplied.Length > 1)
+                    return (null, "single_choice_accepts_one_answer");
                 if (supplied.Any(optionId => !validOptions.Contains(optionId)))
                     return (null, "invalid_answer_option");
                 var suppliedSet = new HashSet<string>(supplied, StringComparer.Ordinal);
@@ -140,6 +160,10 @@ public sealed class AssessmentGradingService(
         var safeAnswers = JsonSerializer.Serialize(answers);
         return (new AssessmentGrade(assessmentVersion, score, maximum, passed, threshold, safeAnswers), null);
     }
+
+    private static string NormalizeAnswer(string value) =>
+        string.Join(' ', value.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .ToUpperInvariant();
 
     private static bool IsApproved(JsonElement document) =>
         document.TryGetProperty("provenance", out var provenance)
