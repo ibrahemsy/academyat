@@ -443,6 +443,91 @@ public sealed class IdentityStore : IAsyncDisposable
         return results;
     }
 
+    public async Task<(Guid? EnrollmentId, string? Error)> CreateEnrollmentAsync(
+        Guid userId, string academyId, string courseId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO course_enrollments (id, academy_id, course_id, user_id, status)
+            SELECT @id, @academy, @course, m.user_id, 'active'
+            FROM academy_memberships m
+            WHERE m.academy_id = @academy AND m.user_id = @user
+              AND m.status = 'active' AND m.role = 'student'
+            ON CONFLICT (academy_id, course_id, user_id)
+            DO UPDATE SET status = 'active'
+            RETURNING id;
+            """, connection);
+        var enrollmentId = Guid.NewGuid();
+        command.Parameters.AddWithValue("id", enrollmentId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        command.Parameters.AddWithValue("user", userId);
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        return result is Guid id ? (id, null) : (null, "active_student_membership_required");
+    }
+
+    public async Task<string?> SaveLessonProgressAsync(
+        Guid userId, Guid enrollmentId, string levelId, string lessonId,
+        string state, decimal progressPercent, int lastPositionSeconds,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (state is not ("not_started" or "in_progress" or "completed")) return "invalid_progress_state";
+        if (progressPercent is < 0 or > 100 || lastPositionSeconds < 0) return "invalid_progress_value";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO lesson_progress
+                (id, enrollment_id, level_id, lesson_id, state, progress_percent, last_position_seconds)
+            SELECT @id, e.id, @level, @lesson, @state, @percent, @position
+            FROM course_enrollments e
+            WHERE e.id = @enrollment AND e.user_id = @user AND e.status = 'active'
+            ON CONFLICT (enrollment_id, level_id, lesson_id)
+            DO UPDATE SET state = EXCLUDED.state,
+                          progress_percent = EXCLUDED.progress_percent,
+                          last_position_seconds = EXCLUDED.last_position_seconds,
+                          updated_at = now();
+            """, connection);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("enrollment", enrollmentId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("level", levelId);
+        command.Parameters.AddWithValue("lesson", lessonId);
+        command.Parameters.AddWithValue("state", state);
+        command.Parameters.AddWithValue("percent", progressPercent);
+        command.Parameters.AddWithValue("position", lastPositionSeconds);
+        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        return changed == 1 ? null : "active_enrollment_required";
+    }
+
+    public async Task<Guid> RecordAssessmentAttemptAsync(
+        Guid userId, Guid enrollmentId, string assessmentId, AssessmentGrade grade,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("Identity database is not configured.");
+        var attemptId = Guid.NewGuid();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO assessment_attempts
+                (id, enrollment_id, assessment_id, assessment_version, answers, score, max_score, passed, submitted_at)
+            SELECT @id, e.id, @assessment, @version, @answers, @score, @maximum, @passed, now()
+            FROM course_enrollments e
+            WHERE e.id = @enrollment AND e.user_id = @user AND e.status = 'active';
+            """, connection);
+        command.Parameters.AddWithValue("id", attemptId);
+        command.Parameters.AddWithValue("enrollment", enrollmentId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("assessment", assessmentId);
+        command.Parameters.AddWithValue("version", grade.AssessmentVersion);
+        command.Parameters.Add("answers", NpgsqlDbType.Jsonb).Value = grade.AnswersJson;
+        command.Parameters.AddWithValue("score", grade.Score);
+        command.Parameters.AddWithValue("maximum", grade.MaxScore);
+        command.Parameters.AddWithValue("passed", grade.Passed);
+        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        if (changed != 1) throw new InvalidOperationException("Active enrollment is required to submit an assessment.");
+        return attemptId;
+    }
+
     public async Task RecordAuditEventAsync(
         Guid? actorUserId, string? academyId, string action,
         string resourceType, string resourceId, JsonObject? metadata,
