@@ -234,6 +234,7 @@ app.MapGet("/api/v1/media/{assetId:guid}", async (
     if (stream is null) return Results.NotFound();
     context.Response.Headers["Content-Disposition"] = "inline";
     context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
 }).RequireAuthorization();
