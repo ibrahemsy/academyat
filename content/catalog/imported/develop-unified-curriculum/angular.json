@@ -1,0 +1,1944 @@
+{
+  "schemaVersion": 1,
+  "id": "angular",
+  "title": {
+    "en": "Angular",
+    "ar": "أنجولر"
+  },
+  "description": {
+    "en": "إطار ويب بـ TypeScript",
+    "ar": ""
+  },
+  "category": {
+    "en": "",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🅰️",
+    "colorValue": 4292870193
+  },
+  "levels": [
+    {
+      "id": "ng_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "ng_01",
+          "title": {
+            "en": "ما هو Angular؟",
+            "ar": "ما هو Angular؟"
+          },
+          "content": {
+            "en": "ما هو Angular؟",
+            "ar": "Angular إطار لتطوير تطبيقات الويب باستخدام TypeScript، ويوفر بنية متكاملة للمكونات والتوجيه والنماذج وحقن الاعتماديات والاختبار. يناسب التطبيقات التي تحتاج إلى تنظيم واضح وتعاون فرق متعددة. يعتمد على Components لبناء الواجهة، وعلى Services لمشاركة المنطق والبيانات.\n\nابدأ بتثبيت Node.js وإصدار Angular CLI متوافق، ثم أنشئ مشروعاً جديداً وشغّله محلياً. افهم الفرق بين Angular framework وTypeScript وNode.js: الأول إطار الواجهة، والثاني لغة، والثالث بيئة تشغيل للأدوات والخدمات."
+          },
+          "codeExamples": [
+            "ng new academy-app\ncd academy-app\nng serve"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_01",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "من طور Angular؟",
+                  "ar": "من طور Angular؟"
+                },
+                "options": {
+                  "en": [
+                    "جوجل",
+                    "فيسبوك"
+                  ],
+                  "ar": [
+                    "جوجل",
+                    "فيسبوك"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "جوجل",
+                  "ar": "جوجل"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "b",
+                "prompt": {
+                  "en": "اللغة؟",
+                  "ar": "اللغة؟"
+                },
+                "options": {
+                  "en": [
+                    "TypeScript",
+                    "PHP"
+                  ],
+                  "ar": [
+                    "TypeScript",
+                    "PHP"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "TypeScript",
+                  "ar": "TypeScript"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_02",
+          "title": {
+            "en": "هيكل المشروع",
+            "ar": "هيكل المشروع"
+          },
+          "content": {
+            "en": "هيكل المشروع",
+            "ar": "يحتوي مشروع Angular على إعدادات البناء في angular.json، واعتماديات المشروع في package.json، ومصدر التطبيق داخل src. غالباً توجد نقطة الدخول وملف إعداد التطبيق ومجلد components أو routes بحسب القالب. افهم دور الملفات قبل نقلها أو حذفها حتى لا تكسر مسار البناء.\n\nاستخدم Angular CLI لإنشاء المكونات والخدمات والاختبارات بدلاً من إنشاء كل الملفات يدوياً. احتفظ بإعدادات البيئة غير السرية في ملفات مناسبة، ولا تضع مفاتيح API الخاصة في ملفات العميل."
+          },
+          "codeExamples": [
+            "ng generate component courses/course-list\nng generate service data/course"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مجلد التطبيق؟",
+                  "ar": "مجلد التطبيق؟"
+                },
+                "options": {
+                  "en": [
+                    "src/app",
+                    "only root"
+                  ],
+                  "ar": [
+                    "src/app",
+                    "only root"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "src/app",
+                  "ar": "src/app"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l0_typescript",
+          "title": {
+            "en": "أساسيات TypeScript",
+            "ar": "أساسيات TypeScript"
+          },
+          "content": {
+            "en": "أساسيات TypeScript",
+            "ar": "تضيف TypeScript أنواعاً ساكنة إلى JavaScript وتساعد على اكتشاف أخطاء كثيرة قبل التشغيل. تستخدم Angular TypeScript لتعريف المكونات والخدمات والنماذج. افهم الأنواع البدائية والواجهات والأنواع الاختيارية والدوال قبل بناء تطبيق كبير.\n\nتذكر أن الأنواع لا تتحقق من بيانات API وقت التشغيل تلقائياً؛ يجب فحص البيانات القادمة من الخارج. تجنب any كحل سريع، واستخدم unknown ثم تحقق من شكل القيمة قبل استعمالها."
+          },
+          "codeExamples": [
+            "interface Course { id: string; title: string; }"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l0_typescript",
+            "title": {
+              "en": "اختبار: أساسيات TypeScript",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l0_typescript",
+                "prompt": {
+                  "en": "ما الذي تضيفه TypeScript أساساً؟",
+                  "ar": "ما الذي تضيفه TypeScript أساساً؟"
+                },
+                "options": {
+                  "en": [
+                    "فحص أنواع ساكن وقت التطوير",
+                    "قاعدة بيانات مدمجة",
+                    "تشفير تلقائي للطلبات"
+                  ],
+                  "ar": [
+                    "فحص أنواع ساكن وقت التطوير",
+                    "قاعدة بيانات مدمجة",
+                    "تشفير تلقائي للطلبات"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "فحص أنواع ساكن وقت التطوير",
+                  "ar": "الإجابة الصحيحة: فحص أنواع ساكن وقت التطوير"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l0_cli",
+          "title": {
+            "en": "Angular CLI",
+            "ar": "Angular CLI"
+          },
+          "content": {
+            "en": "Angular CLI",
+            "ar": "توفر Angular CLI أوامر لإنشاء المشاريع والمكونات والخدمات والاختبارات وتشغيل خادم التطوير والبناء. استخدم ng generate لتوليد ملفات متوافقة مع بنية المشروع، وng test للاختبارات وng build للبناء.\n\nراجع خيارات الأمر وإصدار CLI المستخدم حتى تكون خطوات الفريق متسقة. لا تعدل ملفات الإعداد المولدة دون فهم أثرها، واستخدم scripts في package.json لتوحيد الأوامر الشائعة."
+          },
+          "codeExamples": [
+            "ng generate service services/auth"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l0_cli",
+            "title": {
+              "en": "اختبار: Angular CLI",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l0_cli",
+                "prompt": {
+                  "en": "أي أمر يولد خدمة Angular؟",
+                  "ar": "أي أمر يولد خدمة Angular؟"
+                },
+                "options": {
+                  "en": [
+                    "ng generate service",
+                    "ng create route",
+                    "npm init angular-service"
+                  ],
+                  "ar": [
+                    "ng generate service",
+                    "ng create route",
+                    "npm init angular-service"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ng generate service",
+                  "ar": "الإجابة الصحيحة: ng generate service"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l0_templates",
+          "title": {
+            "en": "قوالب HTML",
+            "ar": "قوالب HTML"
+          },
+          "content": {
+            "en": "قوالب HTML",
+            "ar": "تحدد Templates بنية واجهة المكون باستخدام HTML وتعبيرات Angular. استخدم @if و@for في الصياغات الحديثة أو الصيغ المتوافقة مع إصدار المشروع، وtrackBy أو track لتقليل إعادة إنشاء العناصر عند تحديث القوائم.\n\nاجعل القالب مسؤولاً عن العرض لا عن عمليات حسابية معقدة. لا تستخدم HTML غير موثوق دون تنقية، واستخدم خصائص Angular الآمنة بدلاً من إدخال نصوص عشوائية إلى DOM."
+          },
+          "codeExamples": [
+            "@for (course of courses; track course.id) {\n  <p>{{ course.title }}</p>\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l0_templates",
+            "title": {
+              "en": "اختبار: قوالب HTML",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l0_templates",
+                "prompt": {
+                  "en": "لماذا نستخدم track في القوائم؟",
+                  "ar": "لماذا نستخدم track في القوائم؟"
+                },
+                "options": {
+                  "en": [
+                    "لمساعدة Angular على تتبع العناصر وتقليل إعادة الإنشاء",
+                    "لإرسال طلب HTTP",
+                    "لتغيير عنوان التطبيق"
+                  ],
+                  "ar": [
+                    "لمساعدة Angular على تتبع العناصر وتقليل إعادة الإنشاء",
+                    "لإرسال طلب HTTP",
+                    "لتغيير عنوان التطبيق"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لمساعدة Angular على تتبع العناصر وتقليل إعادة الإنشاء",
+                  "ar": "الإجابة الصحيحة: لمساعدة Angular على تتبع العناصر وتقليل إعادة الإنشاء"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l0_styles",
+          "title": {
+            "en": "تنسيق المكونات",
+            "ar": "تنسيق المكونات"
+          },
+          "content": {
+            "en": "تنسيق المكونات",
+            "ar": "يمكن تعريف styles على مستوى المكون أو في ملفات عامة للتطبيق. يدعم Angular عزل الأنماط للمكونات وفق إعدادات encapsulation، مما يقلل تسرب CSS بين أجزاء الواجهة. استخدم أسماء classes واضحة ومتغيرات تصميم مشتركة للألوان والمسافات.\n\nاختبر التصميم مع أحجام شاشة مختلفة واتجاه RTL عند بناء واجهة عربية. تجنب الاعتماد على selectors عميقة أو قواعد عامة واسعة تجعل صيانة الواجهة صعبة."
+          },
+          "codeExamples": [
+            ":host { display: block; }\n.course-card { padding: 1rem; }"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l0_styles",
+            "title": {
+              "en": "اختبار: تنسيق المكونات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l0_styles",
+                "prompt": {
+                  "en": "ما فائدة تنسيق CSS على مستوى المكون؟",
+                  "ar": "ما فائدة تنسيق CSS على مستوى المكون؟"
+                },
+                "options": {
+                  "en": [
+                    "تقليل تسرب الأنماط إلى مكونات أخرى",
+                    "تغيير منطق الخادم",
+                    "تخزين بيانات النموذج"
+                  ],
+                  "ar": [
+                    "تقليل تسرب الأنماط إلى مكونات أخرى",
+                    "تغيير منطق الخادم",
+                    "تخزين بيانات النموذج"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تقليل تسرب الأنماط إلى مكونات أخرى",
+                  "ar": "الإجابة الصحيحة: تقليل تسرب الأنماط إلى مكونات أخرى"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ng_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "ng_q1",
+      "lessons": [
+        {
+          "id": "ng_11",
+          "title": {
+            "en": "المكونات Components",
+            "ar": "المكونات Components"
+          },
+          "content": {
+            "en": "المكونات Components",
+            "ar": "المكون وحدة واجهة تجمع class وtemplate وstyles وmetadata. يمكن للمكون استقبال بيانات من الأب وإرسال أحداث إلى الخارج، ويجب أن تكون مسؤوليته محددة. استخدم standalone components في المشاريع الحديثة عندما يناسب نمط التطبيق، ونظم الاعتماديات التي يحتاجها القالب.\n\nقسّم الشاشات الكبيرة إلى مكونات صغيرة قابلة لإعادة الاستخدام. لا تجعل المكون مسؤولاً عن كل طلبات الشبكة وقواعد الأعمال؛ انقل العمليات المشتركة إلى services حتى يسهل اختبارها."
+          },
+          "codeExamples": [
+            "@Component({\n  selector: 'app-course-card',\n  standalone: true,\n  template: '<h2>{{ title }}</h2>'\n})"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "أساس Angular؟",
+                  "ar": "أساس Angular؟"
+                },
+                "options": {
+                  "en": [
+                    "Component",
+                    "Servlet"
+                  ],
+                  "ar": [
+                    "Component",
+                    "Servlet"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Component",
+                  "ar": "Component"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_12",
+          "title": {
+            "en": "الربط Binding",
+            "ar": "الربط Binding"
+          },
+          "content": {
+            "en": "الربط Binding",
+            "ar": "يوفر Angular interpolation لعرض القيم، وproperty binding لربط خصائص العناصر، وevent binding للاستجابة للأحداث، وtwo-way binding لمزامنة القيمة عند الحاجة. استخدم الصيغة المناسبة حتى يبقى اتجاه البيانات واضحاً.\n\nلا تستخدم two-way binding لكل شيء؛ قد يجعل مصدر التغيير صعب التتبع. عالج الأحداث في component class، وحافظ على القالب بسيطاً، وتجنب تنفيذ دوال مكلفة تتكرر أثناء فحص التغييرات."
+          },
+          "codeExamples": [
+            "<input [value]=\"name\" (input)=\"onNameChange($event)\">"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "عرض قيمة؟",
+                  "ar": "عرض قيمة؟"
+                },
+                "options": {
+                  "en": [
+                    "{{ }}",
+                    "##"
+                  ],
+                  "ar": [
+                    "{{ }}",
+                    "##"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "{{ }}",
+                  "ar": "{{ }}"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l1_inputs_outputs",
+          "title": {
+            "en": "Inputs وOutputs",
+            "ar": "Inputs وOutputs"
+          },
+          "content": {
+            "en": "Inputs وOutputs",
+            "ar": "تستقبل المكونات الأبناء بيانات عبر Inputs، وترسل أحداثاً إلى الأب عبر Outputs أو آليات الأحداث المناسبة. اجعل تدفق البيانات واضحاً من الأعلى إلى الأسفل، والأحداث من الطفل إلى الأب. استخدم أسماء تصف معنى القيمة أو الحدث بدلاً من أسماء عامة مثل data أو event.\n\nلا تجعل المكون الطفل يعدل كائناً مشتركاً بصمت؛ أرسل حدثاً واضحاً حتى يبقى مصدر التغيير معروفاً. اختبر تحديث القيمة وإطلاق الحدث عند تفاعل المستخدم."
+          },
+          "codeExamples": [
+            "@Input() title = '';\n@Output() selected = new EventEmitter<string>();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l1_inputs_outputs",
+            "title": {
+              "en": "اختبار: Inputs وOutputs",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l1_inputs_outputs",
+                "prompt": {
+                  "en": "ما وظيفة Output؟",
+                  "ar": "ما وظيفة Output؟"
+                },
+                "options": {
+                  "en": [
+                    "إرسال حدث من المكون الابن إلى الأب",
+                    "تحميل CSS",
+                    "إنشاء Route"
+                  ],
+                  "ar": [
+                    "إرسال حدث من المكون الابن إلى الأب",
+                    "تحميل CSS",
+                    "إنشاء Route"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إرسال حدث من المكون الابن إلى الأب",
+                  "ar": "الإجابة الصحيحة: إرسال حدث من المكون الابن إلى الأب"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l1_directives",
+          "title": {
+            "en": "التوجيهات Directives",
+            "ar": "التوجيهات Directives"
+          },
+          "content": {
+            "en": "التوجيهات Directives",
+            "ar": "تغير Directives سلوك أو بنية عناصر DOM. تشمل structural directives التي تضيف أو تزيل أجزاء من القالب، وattribute directives التي تغير المظهر أو السلوك. يمكن إنشاء directive مخصصة عندما يكون السلوك قابلاً لإعادة الاستخدام عبر عدة مكونات.\n\nلا تنشئ directive لمجرد نقل بضعة أسطر؛ يجب أن تقدم مفهوماً واضحاً. احرص على تنظيف listeners والموارد عند تدمير التوجيه، واختبرها ضمن القالب الذي تستخدم فيه."
+          },
+          "codeExamples": [
+            "@HostListener('click') onClick() { this.activate(); }"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l1_directives",
+            "title": {
+              "en": "اختبار: التوجيهات Directives",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l1_directives",
+                "prompt": {
+                  "en": "ما وظيفة Attribute Directive؟",
+                  "ar": "ما وظيفة Attribute Directive؟"
+                },
+                "options": {
+                  "en": [
+                    "تغيير سلوك أو مظهر عنصر موجود",
+                    "إضافة قاعدة بيانات",
+                    "تغيير مسار الخادم"
+                  ],
+                  "ar": [
+                    "تغيير سلوك أو مظهر عنصر موجود",
+                    "إضافة قاعدة بيانات",
+                    "تغيير مسار الخادم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تغيير سلوك أو مظهر عنصر موجود",
+                  "ar": "الإجابة الصحيحة: تغيير سلوك أو مظهر عنصر موجود"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l1_pipes",
+          "title": {
+            "en": "Pipes",
+            "ar": "Pipes"
+          },
+          "content": {
+            "en": "Pipes",
+            "ar": "تحول Pipes القيم في القالب إلى صيغة عرض، مثل التاريخ والعملات والنصوص. يمكن إنشاء pipe مخصصة عندما تحتاج إلى تحويل متكرر وواضح، ويجب أن تكون التحويلات خفيفة لأن القالب قد يعاد تقييمه كثيراً.\n\nلا تستخدم pipe لتنفيذ طلب شبكة أو منطق عمل معقد. افصل تنسيق العرض عن البيانات الأصلية، وتأكد من أن التحويل لا يغير القيمة المخزنة أو يسبب أثراً جانبياً."
+          },
+          "codeExamples": [
+            "{{ price | currency }}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l1_pipes",
+            "title": {
+              "en": "اختبار: Pipes",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l1_pipes",
+                "prompt": {
+                  "en": "ما الغرض من Pipe؟",
+                  "ar": "ما الغرض من Pipe؟"
+                },
+                "options": {
+                  "en": [
+                    "تنسيق قيمة للعرض في القالب",
+                    "تخزين كلمة المرور",
+                    "إرسال طلب POST"
+                  ],
+                  "ar": [
+                    "تنسيق قيمة للعرض في القالب",
+                    "تخزين كلمة المرور",
+                    "إرسال طلب POST"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تنسيق قيمة للعرض في القالب",
+                  "ar": "الإجابة الصحيحة: تنسيق قيمة للعرض في القالب"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l1_lifecycle",
+          "title": {
+            "en": "دورة حياة المكون",
+            "ar": "دورة حياة المكون"
+          },
+          "content": {
+            "en": "دورة حياة المكون",
+            "ar": "توفر Angular lifecycle hooks مثل ngOnInit وngOnChanges وngOnDestroy لتنفيذ أعمال في مراحل حياة المكون. استخدم ngOnInit للتهيئة بعد إعداد المدخلات، وngOnChanges لمراقبة تغير Inputs، وngOnDestroy لتنظيف الاشتراكات والموارد.\n\nلا تضع عمليات ثقيلة في ngDoCheck لأنها قد تستدعى كثيراً. استخدم takeUntilDestroyed أو async pipe عندما يناسب ذلك لإدارة الاشتراكات، وتحقق من أن الموارد لا تبقى بعد إزالة المكون."
+          },
+          "codeExamples": [
+            "ngOnInit() { this.loadCourses(); }"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l1_lifecycle",
+            "title": {
+              "en": "اختبار: دورة حياة المكون",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l1_lifecycle",
+                "prompt": {
+                  "en": "أي hook مناسب لتنظيف الموارد عند إزالة المكون؟",
+                  "ar": "أي hook مناسب لتنظيف الموارد عند إزالة المكون؟"
+                },
+                "options": {
+                  "en": [
+                    "ngOnDestroy",
+                    "ngOnInit",
+                    "ngAfterViewInit دائماً"
+                  ],
+                  "ar": [
+                    "ngOnDestroy",
+                    "ngOnInit",
+                    "ngAfterViewInit دائماً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ngOnDestroy",
+                  "ar": "الإجابة الصحيحة: ngOnDestroy"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ng_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "ng_q1",
+      "lessons": [
+        {
+          "id": "ng_21",
+          "title": {
+            "en": "الخدمات و DI",
+            "ar": "الخدمات و DI"
+          },
+          "content": {
+            "en": "الخدمات و DI",
+            "ar": "تجمع Services منطقاً أو بيانات مشتركة بعيداً عن القوالب. يوفر Angular Dependency Injection لإنشاء الخدمات وتوفيرها للمكونات والخدمات الأخرى. استخدم providedIn: 'root' للخدمات المشتركة على مستوى التطبيق عندما يكون ذلك مناسباً، وحقنها في constructor أو عبر inject وفق نمط المشروع.\n\nلا تضع حالة عالمية في خدمة واحدة ضخمة. حدد عمر الخدمة ونطاقها، واستخدم interfaces أو abstractions عندما تحتاج إلى استبدال التنفيذ في الاختبارات."
+          },
+          "codeExamples": [
+            "@Injectable({ providedIn: 'root' })\nexport class CourseService {}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "DI؟",
+                  "ar": "DI؟"
+                },
+                "options": {
+                  "en": [
+                    "حقن اعتماديات",
+                    "تصميم"
+                  ],
+                  "ar": [
+                    "حقن اعتماديات",
+                    "تصميم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "حقن اعتماديات",
+                  "ar": "حقن اعتماديات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_22",
+          "title": {
+            "en": "التوجيه Router",
+            "ar": "التوجيه Router"
+          },
+          "content": {
+            "en": "التوجيه Router",
+            "ar": "يدير Angular Router الانتقال بين views دون إعادة تحميل الصفحة بالكامل. عرّف المسارات واربطها بالمكونات، واستخدم route parameters لتمرير معرفات الموارد. يمكن استخدام lazy loading لتحميل أجزاء التطبيق عند الحاجة وتقليل الحزمة الأولية.\n\nاحمِ المسارات عبر guards لتحسين تجربة التنقل، لكن لا تعتمد عليها وحدها لفرض الأمان؛ يجب أن يتحقق الخادم من الصلاحيات أيضاً. اختبر الروابط العميقة وزر الرجوع والمسارات غير الموجودة."
+          },
+          "codeExamples": [
+            "{ path: 'courses/:id', component: CourseDetailsComponent }"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "التوجيه؟",
+                  "ar": "التوجيه؟"
+                },
+                "options": {
+                  "en": [
+                    "Router",
+                    "Paint"
+                  ],
+                  "ar": [
+                    "Router",
+                    "Paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Router",
+                  "ar": "Router"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l2_guards",
+          "title": {
+            "en": "Route Guards",
+            "ar": "Route Guards"
+          },
+          "content": {
+            "en": "Route Guards",
+            "ar": "تساعد Route Guards على التحكم في التنقل بحسب حالة المستخدم أو البيانات المطلوبة. يمكن استخدامها لمنع فتح صفحة قبل تحميل بيانات أو إعادة توجيه المستخدم إلى تسجيل الدخول. لكنها لا تحمي API من الاستدعاء المباشر؛ يجب أن يفرض الخادم المصادقة والتفويض.\n\nاجعل guard قصيرة وتعتمد على خدمة واضحة، وتعامل مع انتهاء الجلسة أو فشل الشبكة. اختبر التنقل المسموح والمرفوض والعودة إلى المسار المقصود بعد تسجيل الدخول."
+          },
+          "codeExamples": [
+            "canActivate: [authGuard]"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l2_guards",
+            "title": {
+              "en": "اختبار: Route Guards",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l2_guards",
+                "prompt": {
+                  "en": "هل Route Guard بديل عن تفويض الخادم؟",
+                  "ar": "هل Route Guard بديل عن تفويض الخادم؟"
+                },
+                "options": {
+                  "en": [
+                    "لا، الحماية الحقيقية على الخادم",
+                    "نعم دائماً",
+                    "فقط في وضع الإنتاج"
+                  ],
+                  "ar": [
+                    "لا، الحماية الحقيقية على الخادم",
+                    "نعم دائماً",
+                    "فقط في وضع الإنتاج"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا، الحماية الحقيقية على الخادم",
+                  "ar": "الإجابة الصحيحة: لا، الحماية الحقيقية على الخادم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l2_interceptors",
+          "title": {
+            "en": "HTTP Interceptors",
+            "ar": "HTTP Interceptors"
+          },
+          "content": {
+            "en": "HTTP Interceptors",
+            "ar": "تعترض Interceptors طلبات HTTP واستجاباتها لمعالجة أمور مشتركة مثل إضافة headers أو تسجيل معلومات أو التعامل مع أخطاء عامة. استخدمها بحذر حتى لا تخفي سلوكاً خاصاً بكل خدمة أو تسجل بيانات حساسة.\n\nلا تضف رمز وصول إلى كل نطاق عشوائي؛ تحقق من وجهة الطلب قبل إرفاق بيانات المصادقة. اجعل إعادة المحاولة محدودة ومناسبة لطبيعة العملية، ولا تعِد إرسال طلبات غير آمنة تلقائياً دون فهم أثرها."
+          },
+          "codeExamples": [
+            "req.clone({ setHeaders: { 'X-App-Version': '1.0' } })"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l2_interceptors",
+            "title": {
+              "en": "اختبار: HTTP Interceptors",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l2_interceptors",
+                "prompt": {
+                  "en": "ما الاستخدام الشائع لـ Interceptor؟",
+                  "ar": "ما الاستخدام الشائع لـ Interceptor؟"
+                },
+                "options": {
+                  "en": [
+                    "إضافة headers مشتركة للطلبات",
+                    "إنشاء قاعدة بيانات",
+                    "رسم المكونات"
+                  ],
+                  "ar": [
+                    "إضافة headers مشتركة للطلبات",
+                    "إنشاء قاعدة بيانات",
+                    "رسم المكونات"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إضافة headers مشتركة للطلبات",
+                  "ar": "الإجابة الصحيحة: إضافة headers مشتركة للطلبات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l2_state",
+          "title": {
+            "en": "إدارة الحالة",
+            "ar": "إدارة الحالة"
+          },
+          "content": {
+            "en": "إدارة الحالة",
+            "ar": "تحتاج التطبيقات إلى إدارة بيانات مشتركة مثل المستخدم الحالي وسلة المشتريات ونتائج البحث. يمكن استخدام services وSignals أو مكتبات مثل NgRx بحسب تعقيد الحالة. ابدأ بأبسط نمط يوضح مصدر الحقيقة وتدفق التحديثات.\n\nلا تنقل كل متغير إلى مخزن عالمي؛ الحالة المحلية تبقى في المكون عندما لا يحتاجها غيره. افصل بيانات الخادم عن حالة الواجهة، وحدد سياسة تحديث وتخزين مؤقت عند تغير البيانات."
+          },
+          "codeExamples": [
+            "const selectedCourse = signal<Course | null>(null);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l2_state",
+            "title": {
+              "en": "اختبار: إدارة الحالة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l2_state",
+                "prompt": {
+                  "en": "متى نستخدم مخزن حالة مشتركاً؟",
+                  "ar": "متى نستخدم مخزن حالة مشتركاً؟"
+                },
+                "options": {
+                  "en": [
+                    "عندما تحتاج عدة أجزاء إلى حالة مشتركة منظمة",
+                    "لكل متغير محلي صغير",
+                    "بدلاً من كل اختبار"
+                  ],
+                  "ar": [
+                    "عندما تحتاج عدة أجزاء إلى حالة مشتركة منظمة",
+                    "لكل متغير محلي صغير",
+                    "بدلاً من كل اختبار"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "عندما تحتاج عدة أجزاء إلى حالة مشتركة منظمة",
+                  "ar": "الإجابة الصحيحة: عندما تحتاج عدة أجزاء إلى حالة مشتركة منظمة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l2_lazy",
+          "title": {
+            "en": "التحميل الكسول",
+            "ar": "التحميل الكسول"
+          },
+          "content": {
+            "en": "التحميل الكسول",
+            "ar": "يؤجل Lazy Loading تحميل أجزاء من التطبيق حتى يحتاج المستخدم إليها، مما يقلل حجم الحزمة الأولية ويحسن بدء التشغيل في التطبيقات الكبيرة. يمكن تحميل route components أو feature areas عند التنقل إليها.\n\nلا تقسم التطبيق إلى وحدات صغيرة بلا داعٍ؛ كل جزء إضافي قد يزيد طلبات التحميل وتعقيد الشبكة. قس حجم الحزم وزمن التحميل، واختبر الروابط العميقة والتوجيه بعد النشر."
+          },
+          "codeExamples": [
+            "loadComponent: () => import('./admin.page')"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l2_lazy",
+            "title": {
+              "en": "اختبار: التحميل الكسول",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l2_lazy",
+                "prompt": {
+                  "en": "ما فائدة Lazy Loading؟",
+                  "ar": "ما فائدة Lazy Loading؟"
+                },
+                "options": {
+                  "en": [
+                    "تقليل التحميل الأولي للأجزاء غير المستخدمة",
+                    "تشفير API",
+                    "إلغاء التوجيه"
+                  ],
+                  "ar": [
+                    "تقليل التحميل الأولي للأجزاء غير المستخدمة",
+                    "تشفير API",
+                    "إلغاء التوجيه"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تقليل التحميل الأولي للأجزاء غير المستخدمة",
+                  "ar": "الإجابة الصحيحة: تقليل التحميل الأولي للأجزاء غير المستخدمة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ng_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "ng_q2",
+      "lessons": [
+        {
+          "id": "ng_31",
+          "title": {
+            "en": "RxJS",
+            "ar": "RxJS"
+          },
+          "content": {
+            "en": "RxJS",
+            "ar": "تقدم RxJS Observables لتدفق القيم والأحداث عبر الزمن. تستخدم pipe مع operators مثل map وfilter وswitchMap وcatchError لتحويل التدفق وإدارة الطلبات. يختلف Observable عن Promise لأنه قد يصدر عدة قيم ويمكن الاشتراك فيه وإلغاؤه.\n\nتجنب الاشتراكات التي لا يتم تنظيفها عندما تكون طويلة العمر؛ استخدم async pipe أو takeUntilDestroyed في السياقات المناسبة. اختر switchMap عند استبدال الطلب السابق بطلب أحدث، وconcatMap عندما يجب الحفاظ على ترتيب التنفيذ."
+          },
+          "codeExamples": [
+            "this.courses$ = this.service.getCourses().pipe(\n  map(items => items.filter(item => item.active))\n);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مكتبة تفاعلية؟",
+                  "ar": "مكتبة تفاعلية؟"
+                },
+                "options": {
+                  "en": [
+                    "RxJS",
+                    "jQuery only"
+                  ],
+                  "ar": [
+                    "RxJS",
+                    "jQuery only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "RxJS",
+                  "ar": "RxJS"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_32",
+          "title": {
+            "en": "النماذج Forms",
+            "ar": "النماذج Forms"
+          },
+          "content": {
+            "en": "النماذج Forms",
+            "ar": "تدعم Angular Template-driven Forms وReactive Forms. توفر Reactive Forms تحكماً برمجياً واضحاً عبر FormControl وFormGroup وValidators، وتناسب النماذج المعقدة والاختبارات. اربط رسائل التحقق بالحقل واعرضها عندما يكون المستخدم قد تفاعل معه أو حاول الإرسال.\n\nلا تعتمد على تحقق المتصفح وحده؛ يجب أن يعيد الخادم التحقق من البيانات. افصل نموذج الواجهة عن نموذج API عندما تختلف متطلبات العرض عن بنية التخزين."
+          },
+          "codeExamples": [
+            "const form = new FormGroup({\n  name: new FormControl('', Validators.required)\n});"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "نموذج تفاعلي؟",
+                  "ar": "نموذج تفاعلي؟"
+                },
+                "options": {
+                  "en": [
+                    "FormGroup",
+                    "div only"
+                  ],
+                  "ar": [
+                    "FormGroup",
+                    "div only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "FormGroup",
+                  "ar": "FormGroup"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l3_async_patterns",
+          "title": {
+            "en": "إدارة التدفقات غير المتزامنة",
+            "ar": "إدارة التدفقات غير المتزامنة"
+          },
+          "content": {
+            "en": "إدارة التدفقات غير المتزامنة",
+            "ar": "تساعد switchMap وmergeMap وconcatMap وexhaustMap على إدارة تدفقات الطلبات بطريقة مختلفة. يستخدم switchMap لإلغاء نتيجة الطلب السابق عند وصول قيمة أحدث، وconcatMap للحفاظ على ترتيب التنفيذ، وmergeMap للتوازي، وexhaustMap لتجاهل المدخلات الجديدة أثناء تنفيذ طلب حالي.\n\nاختر operator وفق سلوك المستخدم المطلوب، مثل البحث الحي أو إرسال نموذج أو منع الضغط المتكرر. اختبر الإلغاء والترتيب والأخطاء حتى لا تتسبب الاستجابة القديمة في استبدال بيانات أحدث."
+          },
+          "codeExamples": [
+            "searchTerms$.pipe(switchMap(term => api.search(term)))"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l3_async_patterns",
+            "title": {
+              "en": "اختبار: إدارة التدفقات غير المتزامنة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l3_async_patterns",
+                "prompt": {
+                  "en": "أي operator يناسب البحث الحي وإلغاء الطلب السابق؟",
+                  "ar": "أي operator يناسب البحث الحي وإلغاء الطلب السابق؟"
+                },
+                "options": {
+                  "en": [
+                    "switchMap",
+                    "concatMap دائماً",
+                    "reduce"
+                  ],
+                  "ar": [
+                    "switchMap",
+                    "concatMap دائماً",
+                    "reduce"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "switchMap",
+                  "ar": "الإجابة الصحيحة: switchMap"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l3_reactive_validation",
+          "title": {
+            "en": "التحقق المتقدم من النماذج",
+            "ar": "التحقق المتقدم من النماذج"
+          },
+          "content": {
+            "en": "التحقق المتقدم من النماذج",
+            "ar": "تدعم Reactive Forms validators مدمجة ومخصصة، ويمكن التحقق غير المتزامن من قيمة مثل توفر اسم مستخدم. اجعل رسائل الخطأ مفهومة ومحددة، ولا تعرض الخطأ قبل تفاعل المستخدم إلا إذا حاول الإرسال.\n\nتحقق من العلاقات بين الحقول باستخدام group-level validators، مثل تطابق كلمتي المرور. يجب أن يعيد الخادم التحقق من كل القواعد المهمة لأن العميل قابل للتعديل."
+          },
+          "codeExamples": [
+            "Validators.minLength(8)"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l3_reactive_validation",
+            "title": {
+              "en": "اختبار: التحقق المتقدم من النماذج",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l3_reactive_validation",
+                "prompt": {
+                  "en": "أين نضع التحقق الذي يعتمد على أكثر من حقل؟",
+                  "ar": "أين نضع التحقق الذي يعتمد على أكثر من حقل؟"
+                },
+                "options": {
+                  "en": [
+                    "على مستوى FormGroup",
+                    "في CSS",
+                    "في اسم route"
+                  ],
+                  "ar": [
+                    "على مستوى FormGroup",
+                    "في CSS",
+                    "في اسم route"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "على مستوى FormGroup",
+                  "ar": "الإجابة الصحيحة: على مستوى FormGroup"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l3_testing",
+          "title": {
+            "en": "اختبارات Angular",
+            "ar": "اختبارات Angular"
+          },
+          "content": {
+            "en": "اختبارات Angular",
+            "ar": "تختبر اختبارات المكونات القالب والتفاعل، بينما تختبر الخدمات منطق البيانات والطلبات. استخدم TestBed لتهيئة بيئة المكون، وHttpTestingController لاعتراض طلبات HTTP دون شبكة حقيقية. اختبر الحالات الناجحة والفاشلة وحالات التحميل.\n\nلا تختبر تفاصيل التنفيذ الداخلية إذا كان السلوك الظاهر هو ما يهم. اجعل الاختبارات مستقلة وسريعة، وشغّلها في CI مع build الإنتاجي قبل الدمج."
+          },
+          "codeExamples": [
+            "expect(component.title).toBe('Courses');"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l3_testing",
+            "title": {
+              "en": "اختبار: اختبارات Angular",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l3_testing",
+                "prompt": {
+                  "en": "ما الأداة المناسبة لاختبار طلبات HttpClient دون شبكة؟",
+                  "ar": "ما الأداة المناسبة لاختبار طلبات HttpClient دون شبكة؟"
+                },
+                "options": {
+                  "en": [
+                    "HttpTestingController",
+                    "RouterTesting فقط",
+                    "localStorage"
+                  ],
+                  "ar": [
+                    "HttpTestingController",
+                    "RouterTesting فقط",
+                    "localStorage"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "HttpTestingController",
+                  "ar": "الإجابة الصحيحة: HttpTestingController"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l3_http_client",
+          "title": {
+            "en": "HttpClient",
+            "ar": "HttpClient"
+          },
+          "content": {
+            "en": "HttpClient",
+            "ar": "يوفر HttpClient إرسال طلبات HTTP مع دعم الأنواع والاعتراضات والاختبارات. أنشئ خدمة تتعامل مع API وتعيد Observable أو Promise بحسب تصميم التطبيق، وتحقق من الأخطاء عبر catchError. لا تجعل كل مكون ينشئ عنوان الخدمة ويكرر تفاصيل الطلب.\n\nاستخدم بيئات إعداد مناسبة لعناوين API، ولا تضع مفاتيح سرية في تطبيق Angular لأن ملفات العميل متاحة للمستخدم. تعامل مع حالات التحميل والفراغ والفشل في الواجهة."
+          },
+          "codeExamples": [
+            "this.http.get<Course[]>('/api/courses')"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l3_http_client",
+            "title": {
+              "en": "اختبار: HttpClient",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l3_http_client",
+                "prompt": {
+                  "en": "أي خدمة Angular ترسل طلبات HTTP؟",
+                  "ar": "أي خدمة Angular ترسل طلبات HTTP؟"
+                },
+                "options": {
+                  "en": [
+                    "HttpClient",
+                    "Router",
+                    "Renderer2 فقط"
+                  ],
+                  "ar": [
+                    "HttpClient",
+                    "Router",
+                    "Renderer2 فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "HttpClient",
+                  "ar": "الإجابة الصحيحة: HttpClient"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ng_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "ng_q3",
+      "lessons": [
+        {
+          "id": "ng_41",
+          "title": {
+            "en": "Standalone وSignals",
+            "ar": "Standalone وSignals"
+          },
+          "content": {
+            "en": "Standalone وSignals",
+            "ar": "تسمح Standalone Components بتعريف المكونات والاعتماديات مباشرة دون الحاجة إلى NgModule في كثير من التطبيقات الحديثة. توفر Signals نموذجاً تفاعلياً لإدارة قيم تتغير، مع signal وcomputed وeffect بحسب الحاجة.\n\nاستخدم Signals للحالة المحلية أو المشتقة عندما تجعل تدفق البيانات أوضح، ولا تخلطها عشوائياً مع RxJS دون حدود واضحة. اختر أداة الحالة وفق طبيعة البيانات ومصدرها وطريقة اشتراك المكونات بها."
+          },
+          "codeExamples": [
+            "const count = signal(0);\nconst doubled = computed(() => count() * 2);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مكون مستقل؟",
+                  "ar": "مكون مستقل؟"
+                },
+                "options": {
+                  "en": [
+                    "standalone",
+                    "legacy only"
+                  ],
+                  "ar": [
+                    "standalone",
+                    "legacy only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "standalone",
+                  "ar": "standalone"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_42",
+          "title": {
+            "en": "الأداء وSSR",
+            "ar": "الأداء وSSR"
+          },
+          "content": {
+            "en": "الأداء وSSR",
+            "ar": "يتحسن أداء Angular عبر lazy loading وتقليل الحزم وتحسين الصور واستخدام change detection المناسب. يسمح Server-Side Rendering بإنتاج HTML على الخادم لتحسين العرض الأولي والفهرسة في حالات مناسبة، لكنه يتطلب الانتباه إلى APIs المتاحة في المتصفح فقط وإلى hydration.\n\nقِس الأداء باستخدام أدوات المتصفح وAngular DevTools قبل التحسين. لا تستخدم SSR لمجرد أنه متاح؛ حدد متطلبات SEO والتحميل الأولي والاستضافة، واختبر الصفحات على أجهزة وشبكات بطيئة."
+          },
+          "codeExamples": [
+            "ng build --configuration production"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "SSR؟",
+                  "ar": "SSR؟"
+                },
+                "options": {
+                  "en": [
+                    "عرض من الخادم",
+                    "CSS فقط"
+                  ],
+                  "ar": [
+                    "عرض من الخادم",
+                    "CSS فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "عرض من الخادم",
+                  "ar": "عرض من الخادم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l4_security",
+          "title": {
+            "en": "أمن Angular",
+            "ar": "أمن Angular"
+          },
+          "content": {
+            "en": "أمن Angular",
+            "ar": "تعالج Angular كثيراً من مخاطر إدخال HTML عبر آليات تنقية القوالب، لكن استخدام bypassSecurityTrust أو DOM APIs مباشرة قد يتجاوز الحماية. لا تضع أسراراً في ملفات البيئة العامة، ولا تعتمد على إخفاء المكونات لحماية بيانات أو APIs.\n\nاستخدم HTTPS وCSP وسياسات Cookies مناسبة، وتحقق من الصلاحيات على الخادم. حدّث الحزم وراجع الاعتماديات، ولا تعرض بيانات حساسة في console أو رسائل الخطأ."
+          },
+          "codeExamples": [
+            "# keep authorization enforced by the API"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l4_security",
+            "title": {
+              "en": "اختبار: أمن Angular",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l4_security",
+                "prompt": {
+                  "en": "هل إخفاء زر Admin يحمي endpoint؟",
+                  "ar": "هل إخفاء زر Admin يحمي endpoint؟"
+                },
+                "options": {
+                  "en": [
+                    "لا، يجب التحقق على الخادم",
+                    "نعم، يكفي دائماً",
+                    "فقط إذا كان الزر داخل component"
+                  ],
+                  "ar": [
+                    "لا، يجب التحقق على الخادم",
+                    "نعم، يكفي دائماً",
+                    "فقط إذا كان الزر داخل component"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا، يجب التحقق على الخادم",
+                  "ar": "الإجابة الصحيحة: لا، يجب التحقق على الخادم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l4_deployment",
+          "title": {
+            "en": "بناء ونشر Angular",
+            "ar": "بناء ونشر Angular"
+          },
+          "content": {
+            "en": "بناء ونشر Angular",
+            "ar": "يستخدم ng build لإنتاج ملفات ثابتة جاهزة للاستضافة، ويمكن ضبط إعدادات الإنتاج والبيئات ومسارات التطبيق. عند النشر خلف مسار فرعي، اضبط base href، وتأكد من إعداد خادم الويب لإرجاع index.html للمسارات التي يديرها Angular Router.\n\nاختبر نسخة الإنتاج بعد رفعها، لا تكتفِ بنجاح build. تحقق من caching والروابط العميقة وملفات الأصول وخرائط المصدر، ولا تضع أسراراً في متغيرات العميل."
+          },
+          "codeExamples": [
+            "ng build --configuration production"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l4_deployment",
+            "title": {
+              "en": "اختبار: بناء ونشر Angular",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l4_deployment",
+                "prompt": {
+                  "en": "ما الملف الذي يعيد الخادم تقديمه عادةً لمسارات Angular؟",
+                  "ar": "ما الملف الذي يعيد الخادم تقديمه عادةً لمسارات Angular؟"
+                },
+                "options": {
+                  "en": [
+                    "index.html",
+                    "package-lock.json",
+                    "angular.json"
+                  ],
+                  "ar": [
+                    "index.html",
+                    "package-lock.json",
+                    "angular.json"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "index.html",
+                  "ar": "الإجابة الصحيحة: index.html"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l4_accessibility",
+          "title": {
+            "en": "إتاحة تطبيقات Angular",
+            "ar": "إتاحة تطبيقات Angular"
+          },
+          "content": {
+            "en": "إتاحة تطبيقات Angular",
+            "ar": "تجعل الإتاحة التطبيق قابلاً للاستخدام عبر لوحة المفاتيح وقارئات الشاشة وتكبير النص والتباين. استخدم عناصر HTML دلالية، واربط labels بالحقول، وأضف أسماء مفهومة للأزرار ذات الأيقونات، وحافظ على ترتيب تركيز منطقي.\n\nاختبر التنقل بلوحة المفاتيح ورسائل التحقق وقوائم الحوار، ولا تعتمد على اللون وحده لعرض الحالة. استخدم أدوات فحص آلية مع مراجعة يدوية لأن الأدوات لا تكشف كل مشكلات تجربة الاستخدام."
+          },
+          "codeExamples": [
+            "<button aria-label=\"إغلاق\">×</button>"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l4_accessibility",
+            "title": {
+              "en": "اختبار: إتاحة تطبيقات Angular",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l4_accessibility",
+                "prompt": {
+                  "en": "ما الذي يضيفه aria-label؟",
+                  "ar": "ما الذي يضيفه aria-label؟"
+                },
+                "options": {
+                  "en": [
+                    "اسماً وصفياً لقارئ الشاشة",
+                    "تشفيراً للزر",
+                    "تغييراً في مسار API"
+                  ],
+                  "ar": [
+                    "اسماً وصفياً لقارئ الشاشة",
+                    "تشفيراً للزر",
+                    "تغييراً في مسار API"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "اسماً وصفياً لقارئ الشاشة",
+                  "ar": "الإجابة الصحيحة: اسماً وصفياً لقارئ الشاشة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l4_performance",
+          "title": {
+            "en": "تحسين الأداء",
+            "ar": "تحسين الأداء"
+          },
+          "content": {
+            "en": "تحسين الأداء",
+            "ar": "راقب أداء Angular باستخدام Angular DevTools وأدوات المتصفح. قلل الحزم غير الضرورية، واستخدم lazy loading، وحافظ على مراجع مستقرة في القوائم، وتجنب العمليات الحسابية الثقيلة داخل القوالب. يمكن أن تساعد Signals وOnPush بحسب بنية التطبيق.\n\nلا تطبق تحسيناً قبل قياس المشكلة. اختبر على جهاز وشبكة ممثلين للمستخدمين، وراقب حجم الحزمة وزمن العرض الأولي وتفاعل الصفحة بعد التحميل."
+          },
+          "codeExamples": [
+            "ng build --stats-json"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_ng_l4_performance",
+            "title": {
+              "en": "اختبار: تحسين الأداء",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_ng_l4_performance",
+                "prompt": {
+                  "en": "ما الذي يجب فعله قبل تحسين الأداء؟",
+                  "ar": "ما الذي يجب فعله قبل تحسين الأداء؟"
+                },
+                "options": {
+                  "en": [
+                    "قياس الأداء وتحديد السبب",
+                    "إضافة مكتبات أكثر",
+                    "تعطيل الاختبارات"
+                  ],
+                  "ar": [
+                    "قياس الأداء وتحديد السبب",
+                    "إضافة مكتبات أكثر",
+                    "تعطيل الاختبارات"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "قياس الأداء وتحديد السبب",
+                  "ar": "الإجابة الصحيحة: قياس الأداء وتحديد السبب"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "ng_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "ng_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "من طور Angular؟",
+            "ar": "من طور Angular؟"
+          },
+          "options": {
+            "en": [
+              "جوجل",
+              "فيسبوك"
+            ],
+            "ar": [
+              "جوجل",
+              "فيسبوك"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "جوجل",
+            "ar": "جوجل"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ng_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "ng_l1",
+        "ng_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Component؟",
+            "ar": "Component؟"
+          },
+          "options": {
+            "en": [
+              "أساس الواجهة",
+              "قاعدة بيانات"
+            ],
+            "ar": [
+              "أساس الواجهة",
+              "قاعدة بيانات"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "أساس الواجهة",
+            "ar": "أساس الواجهة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ng_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "ng_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "RxJS؟",
+            "ar": "RxJS؟"
+          },
+          "options": {
+            "en": [
+              "تفاعلي",
+              "رسم"
+            ],
+            "ar": [
+              "تفاعلي",
+              "رسم"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تفاعلي",
+            "ar": "تفاعلي"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ng_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "ng_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "SSR؟",
+            "ar": "SSR؟"
+          },
+          "options": {
+            "en": [
+              "عرض من الخادم",
+              "CSS"
+            ],
+            "ar": [
+              "عرض من الخادم",
+              "CSS"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "عرض من الخادم",
+            "ar": "عرض من الخادم"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "commit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "path": "assets/courses/angular.json",
+    "blobSha": "7ce28a2ec09bbb13aac184f4f0c00e06b53fdb17",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
