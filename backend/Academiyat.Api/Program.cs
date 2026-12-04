@@ -152,10 +152,19 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         return Results.BadRequest(new { code = "media_file_signature_mismatch" });
     }
 
-    var inserted = await identity.CreateMediaAssetAsync(
-        assetId, academyId, courseId, null, null, null, kind, file.FileName,
-        validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
-        stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
+    Guid? inserted;
+    try
+    {
+        inserted = await identity.CreateMediaAssetAsync(
+            assetId, academyId, courseId, null, null, null, kind, file.FileName,
+            validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
+            stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
+    }
+    catch
+    {
+        await media.DeleteAsync(stored.StorageKey);
+        throw;
+    }
     if (inserted is null)
     {
         await media.DeleteAsync(stored.StorageKey);
@@ -236,10 +245,19 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         return Results.BadRequest(new { code = "media_file_signature_mismatch" });
     }
 
-    var inserted = await identity.CreateMediaAssetAsync(
-        assetId, academyId, courseId, levelId, unitId, lessonId, kind, file.FileName,
-        validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
-        stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
+    Guid? inserted;
+    try
+    {
+        inserted = await identity.CreateMediaAssetAsync(
+            assetId, academyId, courseId, levelId, unitId, lessonId, kind, file.FileName,
+            validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
+            stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
+    }
+    catch
+    {
+        await media.DeleteAsync(stored.StorageKey);
+        throw;
+    }
     if (inserted is null)
     {
         await media.DeleteAsync(stored.StorageKey);
