@@ -203,14 +203,15 @@ public sealed class IdentityStore : IAsyncDisposable
         var verification = _passwordHasher.VerifyHashedPassword(user, hash, password);
         if (verification == PasswordVerificationResult.Failed)
         {
-            var nextFailures = failures + 1;
             await using var failed = new NpgsqlCommand("""
                 UPDATE academy_users
-                SET failed_login_count = @count,
-                    lockout_until = CASE WHEN @count >= 8 THEN now() + interval '15 minutes' ELSE NULL END
+                SET failed_login_count = failed_login_count + 1,
+                    lockout_until = CASE
+                        WHEN failed_login_count + 1 >= 8 THEN now() + interval '15 minutes'
+                        ELSE NULL
+                    END
                 WHERE id = @id;
                 """, connection);
-            failed.Parameters.AddWithValue("count", nextFailures);
             failed.Parameters.AddWithValue("id", id);
             await failed.ExecuteNonQueryAsync(cancellationToken);
             return (null, "invalid_credentials");
