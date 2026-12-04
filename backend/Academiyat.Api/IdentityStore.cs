@@ -900,6 +900,36 @@ public sealed class IdentityStore : IAsyncDisposable
         return changed == 1 ? null : "active_enrollment_required";
     }
 
+    public async Task<LessonProgressRecord?> GetLessonProgressAsync(
+        Guid userId, Guid enrollmentId, string academyId, string courseId,
+        string levelId, string lessonId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT p.state, p.progress_percent, p.last_position_seconds, p.updated_at
+            FROM lesson_progress p
+            JOIN course_enrollments e ON e.id = p.enrollment_id
+            JOIN academy_memberships m
+              ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+             AND m.status = 'active' AND m.role = 'student'
+            WHERE e.id = @enrollment AND e.user_id = @user
+              AND e.academy_id = @academy AND e.course_id = @course
+              AND e.status = 'active' AND p.level_id = @level AND p.lesson_id = @lesson;
+            """, connection);
+        command.Parameters.AddWithValue("enrollment", enrollmentId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        command.Parameters.AddWithValue("level", levelId);
+        command.Parameters.AddWithValue("lesson", lessonId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        return new LessonProgressRecord(
+            reader.GetString(0), reader.GetDecimal(1), reader.GetInt32(2),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(3), DateTimeKind.Utc)));
+    }
+
     public async Task<bool> HasActiveEnrollmentAsync(
         Guid userId, Guid enrollmentId, string academyId, string courseId,
         CancellationToken cancellationToken)
@@ -1059,3 +1089,6 @@ public sealed class IdentityStore : IAsyncDisposable
 public sealed record MediaAssetRecord(
     Guid Id, string AcademyId, string CourseId, string? LevelId, string? UnitId, string? LessonId,
     string Kind, string ContentType, string StorageKey, long SizeBytes, string Sha256, string Status);
+
+public sealed record LessonProgressRecord(
+    string State, decimal ProgressPercent, int LastPositionSeconds, DateTimeOffset UpdatedAt);
