@@ -620,9 +620,9 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.AddWithValue("id", id);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
-        command.Parameters.AddWithValue("level", (object?)levelId ?? DBNull.Value);
-        command.Parameters.AddWithValue("unit", (object?)unitId ?? DBNull.Value);
-        command.Parameters.AddWithValue("lesson", (object?)lessonId ?? DBNull.Value);
+        command.Parameters.Add("level", NpgsqlDbType.Text).Value = (object?)levelId ?? DBNull.Value;
+        command.Parameters.Add("unit", NpgsqlDbType.Text).Value = (object?)unitId ?? DBNull.Value;
+        command.Parameters.Add("lesson", NpgsqlDbType.Text).Value = (object?)lessonId ?? DBNull.Value;
         command.Parameters.AddWithValue("kind", kind);
         command.Parameters.AddWithValue("name", Path.GetFileName(originalFileName));
         command.Parameters.AddWithValue("content_type", contentType);
