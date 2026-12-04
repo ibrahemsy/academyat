@@ -306,7 +306,8 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
 
 app.MapGet("/api/v1/media/{assetId:guid}/access", async (
     Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
-    AuthTokenService tokens, HttpRequest request, CancellationToken ct) =>
+    AuthTokenService tokens, HttpRequest request, IConfiguration configuration,
+    IWebHostEnvironment environment, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -315,7 +316,24 @@ app.MapGet("/api/v1/media/{assetId:guid}/access", async (
     if (!await identity.CanAccessMediaAsync(userId.Value, asset.AcademyId, asset.CourseId, ct))
         return Results.Forbid();
     var token = tokens.CreateMediaAccessToken(assetId, userId.Value);
-    var streamUrl = $"{request.Scheme}://{request.Host}/api/v1/media/{assetId}/stream?token={Uri.EscapeDataString(token)}";
+    var configuredOrigin = configuration["Media:PublicBaseUrl"]?.TrimEnd('/');
+    string publicOrigin;
+    if (!string.IsNullOrWhiteSpace(configuredOrigin))
+    {
+        if (!Uri.TryCreate(configuredOrigin, UriKind.Absolute, out var publicUri)
+            || (publicUri.Scheme != Uri.UriSchemeHttps
+                && !(environment.IsDevelopment() && publicUri.Host is "localhost" or "127.0.0.1")))
+            return Results.Problem(title: "Media public origin must be HTTPS", statusCode: 503);
+        publicOrigin = configuredOrigin;
+    }
+    else
+    {
+        var localHost = request.Host.Host is "localhost" or "127.0.0.1";
+        if (!environment.IsDevelopment() && !localHost)
+            return Results.Problem(title: "Configure Media:PublicBaseUrl with the public HTTPS API origin", statusCode: 503);
+        publicOrigin = $"{request.Scheme}://{request.Host}";
+    }
+    var streamUrl = $"{publicOrigin}/api/v1/media/{assetId}/stream?token={Uri.EscapeDataString(token)}";
     return Results.Ok(new
     {
         streamUrl,
