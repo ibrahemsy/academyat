@@ -215,7 +215,7 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 
 
 app.MapPost("/api/v1/admin/academies", async (
-    CreateAcademyRequest request, IdentityStore store, CancellationToken ct) =>
+    CreateAcademyRequest request, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     var error = await store.CreateAcademyAsync(request.Id, request.Title, ct);
     if (error is not null)
@@ -225,6 +225,7 @@ app.MapPost("/api/v1/admin/academies", async (
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             _ => Results.BadRequest(new { code = error })
         };
+    await store.RecordAuditEventAsync(ActorId(principal), request.Id, "academy.created", "academy", request.Id, null, ct);
     return Results.Created($"/api/v1/admin/academies/{request.Id}", new
     {
         id = request.Id,
@@ -234,7 +235,7 @@ app.MapPost("/api/v1/admin/academies", async (
 }).RequireAuthorization("SuperAdmin");
 
 app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
-    string academyId, AcademyMembershipRequest request, IdentityStore store, CancellationToken ct) =>
+    string academyId, AcademyMembershipRequest request, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     var error = await store.AddMembershipAsync(
         academyId, request.Email, request.Role, request.Status ?? "active", ct);
@@ -245,6 +246,8 @@ app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             _ => Results.BadRequest(new { code = error })
         };
+    await store.RecordAuditEventAsync(ActorId(principal), academyId, "academy.member_assigned", "membership", request.Email,
+        new JsonObject { ["role"] = request.Role, ["status"] = request.Status ?? "active" }, ct);
     return Results.Ok(new { academyId, email = request.Email, role = request.Role, status = request.Status ?? "active" });
 }).RequireAuthorization("SuperAdmin");
 
@@ -255,48 +258,64 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
-    ContentAuthoringStore store, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     var result = await store.UpdateCourseAsync(
         academyId, courseId, request.Document, request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.updated", "course", courseId, null, ct);
     return ToWriteResult(result);
 }).RequireAuthorization("SuperAdmin");
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
     string academyId, string courseId, string levelId, UpdateDocumentRequest request,
-    ContentAuthoringStore store, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.updated", "level", levelId, null, ct);
     return ToWriteResult(result);
 }).RequireAuthorization("SuperAdmin");
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons", async (
     string academyId, string courseId, string levelId, AddLessonRequest request,
-    ContentAuthoringStore store, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.created", "lesson",
+            request.Lesson["id"]?.ToString() ?? "unknown", new JsonObject { ["placement"] = request.Placement }, ct);
     return ToWriteResult(result);
 }).RequireAuthorization("SuperAdmin");
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons/{lessonId}", async (
     string academyId, string courseId, string levelId, string lessonId,
-    UpdateDocumentRequest request, ContentAuthoringStore store, CancellationToken ct) =>
+    UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
 {
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.updated", "lesson", lessonId, null, ct);
     return ToWriteResult(result);
 }).RequireAuthorization("SuperAdmin");
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}", async (
     string academyId, string courseId, string levelId, string assessmentId,
-    UpdateDocumentRequest request, ContentAuthoringStore store, CancellationToken ct) =>
+    UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
 {
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "assessment.updated", "assessment", assessmentId, null, ct);
     return ToWriteResult(result);
 }).RequireAuthorization("SuperAdmin");
 
+
+static Guid? ActorId(ClaimsPrincipal principal) =>
+    Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
 static IResult ToWriteResult(ContentWriteResult result)
 {
