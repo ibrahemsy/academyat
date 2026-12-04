@@ -442,6 +442,23 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
         result.Document);
 }).RequireAuthorization("SuperAdmin");
 
+
+app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
+    string academyId, string courseId, ContentAuthoringStore content, CancellationToken ct) =>
+{
+    var json = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
+    return json is null ? Results.NotFound(new { code = "course_not_found" })
+        : Results.Content(json, "application/json; charset=utf-8");
+}).RequireAuthorization("SuperAdmin");
+
+app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
+    string academyId, string courseId, string levelId, ContentAuthoringStore content, CancellationToken ct) =>
+{
+    var json = await content.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
+    return json is null ? Results.NotFound(new { code = "level_not_found" })
+        : Results.Content(json, "application/json; charset=utf-8");
+}).RequireAuthorization("SuperAdmin");
+
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
