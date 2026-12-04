@@ -29,22 +29,22 @@ public sealed class CourseContentStore(
     }
 
     public async Task<string?> ReadCourseAsync(
-        string academyId, string courseId, CancellationToken cancellationToken)
+        string academyId, string courseId, CancellationToken cancellationToken, bool includeDrafts = false)
     {
         if (!IsSafeId(academyId) || !IsSafeId(courseId)) return null;
         var json = await ReadJsonAsync(
             Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "course.json"),
             cancellationToken);
-        return HasPublicationState(json, requirePublicVisibility: true) ? json : null;
+        return HasPublicationState(json, requirePublicVisibility: true, includeDrafts) ? json : null;
     }
 
     public async Task<string?> ReadLevelAsync(
-        string academyId, string courseId, string levelId, CancellationToken cancellationToken)
+        string academyId, string courseId, string levelId, CancellationToken cancellationToken, bool includeDrafts = false)
     {
         if (!IsSafeId(academyId) || !IsSafeId(courseId) || !IsSafeId(levelId)) return null;
 
         // A published level is not public unless its parent course is public too.
-        var courseJson = await ReadCourseAsync(academyId, courseId, cancellationToken);
+        var courseJson = await ReadCourseAsync(academyId, courseId, cancellationToken, includeDrafts);
         if (courseJson is null) return null;
         using (var course = JsonDocument.Parse(courseJson))
         {
@@ -61,10 +61,10 @@ public sealed class CourseContentStore(
         var json = await ReadJsonAsync(
             Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json"),
             cancellationToken);
-        return HasPublicationState(json, requirePublicVisibility: false) ? json : null;
+        return HasPublicationState(json, requirePublicVisibility: false, includeDrafts) ? json : null;
     }
 
-    public async Task<string?> ReadCatalogAsync(CancellationToken cancellationToken)
+    public async Task<string?> ReadCatalogAsync(CancellationToken cancellationToken, bool includeDrafts = false)
     {
         var path = Path.Combine(ContentRoot, "catalog", "courses-index.json");
         if (!File.Exists(path))
@@ -83,12 +83,13 @@ public sealed class CourseContentStore(
         var publishedCourses = courses.EnumerateArray()
             .Where(course =>
                 course.ValueKind == JsonValueKind.Object
-                && course.TryGetProperty("status", out var status)
-                && status.ValueKind == JsonValueKind.String
-                && status.GetString() == "published"
-                && course.TryGetProperty("visibility", out var visibility)
-                && visibility.ValueKind == JsonValueKind.String
-                && visibility.GetString() == "public")
+                && (includeDrafts || (
+                    course.TryGetProperty("status", out var status)
+                    && status.ValueKind == JsonValueKind.String
+                    && status.GetString() == "published"
+                    && course.TryGetProperty("visibility", out var visibility)
+                    && visibility.ValueKind == JsonValueKind.String
+                    && visibility.GetString() == "public")))
             .Select(course => course.Clone())
             .ToArray();
 
@@ -110,11 +111,12 @@ public sealed class CourseContentStore(
         });
     }
 
-    private static bool HasPublicationState(string? json, bool requirePublicVisibility)
+    private static bool HasPublicationState(string? json, bool requirePublicVisibility, bool includeDrafts)
     {
         if (json is null) return false;
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
+        if (includeDrafts) return root.ValueKind == JsonValueKind.Object;
         if (root.ValueKind != JsonValueKind.Object
             || !root.TryGetProperty("status", out var status)
             || status.ValueKind != JsonValueKind.String
