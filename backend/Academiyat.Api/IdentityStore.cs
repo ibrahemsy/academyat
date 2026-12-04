@@ -59,11 +59,14 @@ public sealed class IdentityStore : IAsyncDisposable
                 display_name jsonb NOT NULL,
                 stage text NOT NULL DEFAULT 'professional'
                     CHECK (stage IN ('basic','secondary','university','professional')),
+                registration_mode text NOT NULL DEFAULT 'approval'
+                    CHECK (registration_mode IN ('open','approval','invite_only')),
                 status text NOT NULL DEFAULT 'draft'
                     CHECK (status IN ('draft','active','suspended','archived')),
                 created_at timestamptz NOT NULL DEFAULT now()
             );
             ALTER TABLE academies ADD COLUMN IF NOT EXISTS stage text NOT NULL DEFAULT 'professional';
+            ALTER TABLE academies ADD COLUMN IF NOT EXISTS registration_mode text NOT NULL DEFAULT 'approval';
             CREATE TABLE IF NOT EXISTS academy_memberships (
                 academy_id text NOT NULL REFERENCES academies(id) ON DELETE CASCADE,
                 user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE CASCADE,
@@ -434,24 +437,28 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<string?> CreateAcademyAsync(
-        string academyId, JsonObject displayName, string stage, CancellationToken cancellationToken)
+        string academyId, JsonObject displayName, string stage, string registrationMode,
+        CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
         if (!System.Text.RegularExpressions.Regex.IsMatch(academyId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"))
             return "invalid_academy_id";
         if (stage is not ("basic" or "secondary" or "university" or "professional"))
             return "invalid_academic_stage";
+        if (registrationMode is not ("open" or "approval" or "invite_only"))
+            return "invalid_registration_mode";
         if (!displayName.Any(pair => pair.Value is JsonValue value && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text)))
             return "academy_title_required";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            INSERT INTO academies (id, display_name, stage, status)
-            VALUES (@id, @display_name, @stage, 'active')
+            INSERT INTO academies (id, display_name, stage, registration_mode, status)
+            VALUES (@id, @display_name, @stage, @registration_mode, 'active')
             ON CONFLICT (id) DO NOTHING;
             """, connection);
         command.Parameters.AddWithValue("id", academyId);
         command.Parameters.AddWithValue("stage", stage);
+        command.Parameters.AddWithValue("registration_mode", registrationMode);
         command.Parameters.Add("display_name", NpgsqlDbType.Jsonb).Value = displayName.ToJsonString();
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
         return changed == 1 ? null : "academy_already_exists";
