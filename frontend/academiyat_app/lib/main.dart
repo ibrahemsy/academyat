@@ -1430,6 +1430,20 @@ class _AuthPageState extends State<AuthPage> {
                               icon: const Icon(Icons.admin_panel_settings_outlined),
                               label: const Text('لوحة المدير العام'),
                             ),
+                          ] else if ((_profile!['memberships'] as List? ?? const []).isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => AcademyWorkspacePage(
+                                  memberships: (_profile!['memberships'] as List)
+                                      .whereType<Map>()
+                                      .map((item) => Map<String, dynamic>.from(item))
+                                      .toList(),
+                                ),
+                              )),
+                              icon: const Icon(Icons.school_outlined),
+                              label: const Text('مساحة عمل الأكاديميات'),
+                            ),
                           ],
                           const SizedBox(height: 24),
                           OutlinedButton.icon(
@@ -1498,6 +1512,170 @@ class _AuthPageState extends State<AuthPage> {
                       ),
               ),
             ),
+          ),
+        ),
+      );
+}
+
+
+class AcademyWorkspacePage extends StatelessWidget {
+  const AcademyWorkspacePage({required this.memberships, super.key});
+
+  final List<Map<String, dynamic>> memberships;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('مساحة عمل الأكاديميات')),
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              for (final membership in memberships)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.apartment_outlined),
+                    title: Text(membership['academyId'].toString()),
+                    subtitle: Text('${membership['role']} • ${membership['status']}'),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: membership['status'] != 'active' ? null : () =>
+                        Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => AcademyCoursesPage(academyId: membership['academyId'].toString()),
+                        )),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+}
+
+class AcademyCoursesPage extends StatefulWidget {
+  const AcademyCoursesPage({required this.academyId, super.key});
+  final String academyId;
+
+  @override
+  State<AcademyCoursesPage> createState() => _AcademyCoursesPageState();
+}
+
+class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
+  late Future<Catalogue> _catalogue;
+  final _memberEmail = TextEditingController();
+  String _memberRole = 'student';
+  bool _savingMember = false;
+  String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    _catalogue = _loadCatalogue();
+  }
+
+  @override
+  void dispose() {
+    _memberEmail.dispose();
+    super.dispose();
+  }
+
+  Future<Catalogue> _loadCatalogue() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/academies/${widget.academyId}/admin/catalog/courses'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('تعذر تحميل مناهج الأكاديمية (HTTP ${response.statusCode})');
+    return Catalogue.fromJson(Map<String, dynamic>.from(jsonDecode(response.body) as Map));
+  }
+
+  Future<void> _addMember() async {
+    if (_savingMember) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    setState(() {
+      _savingMember = true;
+      _message = null;
+    });
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/members'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'email': _memberEmail.text.trim(),
+          'role': _memberRole,
+          'status': 'active',
+        }),
+      ).timeout(const Duration(seconds: 15));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إضافة العضو');
+      if (mounted) setState(() => _message = 'تم إسناد دور $_memberRole إلى ${_memberEmail.text.trim()}');
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _savingMember = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: Text('أكاديمية ${widget.academyId}')),
+          body: FutureBuilder<Catalogue>(
+            future: _catalogue,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+              if (snapshot.hasError) return Center(child: Text(snapshot.error.toString()));
+              final courses = snapshot.data!.courses;
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  Text('الدورات والمناهج: ${courses.length}', style: Theme.of(context).textTheme.titleLarge),
+                  for (final course in courses)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.menu_book_outlined),
+                        title: Text(_localizedText(course['title']) ?? course['id'].toString()),
+                        subtitle: Text('${course['status']} • ${course['reviewStatus']}'),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => CourseDetailPage(
+                            academyId: widget.academyId,
+                            courseId: course['id'].toString(),
+                          ),
+                        )),
+                      ),
+                    ),
+                  const Divider(height: 32),
+                  Text('إسناد طالب أو مدرب', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _memberEmail,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(labelText: 'البريد الإلكتروني للحساب الموجود', border: OutlineInputBorder()),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: _memberRole,
+                    decoration: const InputDecoration(labelText: 'الدور داخل الأكاديمية'),
+                    items: const [
+                      DropdownMenuItem(value: 'student', child: Text('طالب')),
+                      DropdownMenuItem(value: 'instructor', child: Text('مدرب')),
+                    ],
+                    onChanged: _savingMember ? null : (value) => setState(() => _memberRole = value ?? 'student'),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _savingMember ? null : _addMember,
+                    child: _savingMember ? const CircularProgressIndicator() : const Text('إسناد العضوية'),
+                  ),
+                  if (_message != null) Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(_message!),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       );
