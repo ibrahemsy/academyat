@@ -1,0 +1,83 @@
+using System.Text;
+using Academiyat.Api;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.FileProviders;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class PrivateMediaStoreTests : IDisposable
+{
+    private readonly string _root;
+    private readonly string _mediaRoot;
+    private readonly TestEnvironment _environment;
+    private readonly IConfiguration _configuration;
+
+    public PrivateMediaStoreTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "academiyat-media-tests", Guid.NewGuid().ToString("N"));
+        _mediaRoot = Path.Combine(_root, "private");
+        Directory.CreateDirectory(_root);
+        _environment = new TestEnvironment(_root);
+        _configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Media:Root"] = _mediaRoot
+            })
+            .Build();
+    }
+
+    [Fact]
+    public async Task Pdf_is_saved_outside_web_root_with_random_key_and_hash()
+    {
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7\nAcademiyat private test");
+        await using var source = new MemoryStream(bytes);
+        var formFile = new FormFile(source, 0, bytes.Length, "file", "student-private.pdf")
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "application/pdf"
+        };
+        var store = new PrivateMediaStore(_environment, _configuration);
+        var id = Guid.NewGuid();
+
+        var saved = await store.SaveAsync(
+            formFile, "programming", id, ".pdf", CancellationToken.None);
+
+        Assert.DoesNotContain("student-private.pdf", saved.StorageKey);
+        Assert.Matches("^[a-zA-Z0-9_-]+/[a-fA-F0-9]{32}[.]pdf$", saved.StorageKey);
+        Assert.Equal(bytes.Length, saved.SizeBytes);
+        Assert.Equal(64, saved.Sha256.Length);
+        Assert.True(await store.HasValidSignatureAsync(saved.StorageKey, ".pdf", CancellationToken.None));
+        Assert.StartsWith(Path.GetFullPath(_mediaRoot), Path.GetFullPath(Path.Combine(_mediaRoot, saved.StorageKey.Replace('/', Path.DirectorySeparatorChar))));
+        Assert.False(Path.GetFullPath(Path.Combine(_environment.WebRootPath, saved.StorageKey.Replace('/', Path.DirectorySeparatorChar)))
+            .StartsWith(Path.GetFullPath(_environment.WebRootPath) + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+        await store.DeleteAsync(saved.StorageKey);
+        Assert.Null(store.OpenRead(saved.StorageKey));
+    }
+
+    [Fact]
+    public void Storage_key_cannot_escape_private_root()
+    {
+        var store = new PrivateMediaStore(_environment, _configuration);
+        Assert.Null(store.OpenRead("../outside.pdf"));
+        Assert.Null(store.OpenRead("programming/../../outside.pdf"));
+        Assert.Null(store.OpenRead("programming/not-a-random-name.pdf"));
+    }
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
+    }
+
+    private sealed class TestEnvironment(string contentRoot) : IWebHostEnvironment
+    {
+        public string ApplicationName { get; set; } = "Academiyat.Api.Tests";
+        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+        public string WebRootPath { get; set; } = Path.Combine(contentRoot, "wwwroot");
+        public string EnvironmentName { get; set; } = "Development";
+        public string ContentRootPath { get; set; } = contentRoot;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+}
