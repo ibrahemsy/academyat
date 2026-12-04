@@ -563,67 +563,46 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   }
 
   Future<void> _editLesson(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
-    final titleAr = TextEditingController(text: (lesson['title'] as Map?)?['ar']?.toString() ?? '');
-    final titleEn = TextEditingController(text: (lesson['title'] as Map?)?['en']?.toString() ?? '');
-    final blocks = ((lesson['content'] as Map?)?['blocks'] as List? ?? const [])
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-    Map<String, dynamic>? textBlock;
-    for (final block in blocks) {
-      if (block['type'] == 'text') {
-        textBlock = block;
-        break;
-      }
-    }
-    final contentAr = TextEditingController(text: (textBlock?['text'] as Map?)?['ar']?.toString() ?? '');
-    final contentEn = TextEditingController(text: (textBlock?['text'] as Map?)?['en']?.toString() ?? '');
+    final controller = TextEditingController(
+      text: const JsonEncoder.withIndent('  ').convert(lesson),
+    );
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          title: const Text('تحرير الدرس'),
+          title: const Text('تحرير محتوى الدرس بالكامل'),
           content: SizedBox(
-            width: 520,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'عنوان الدرس بالعربية')),
-                  TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'عنوان الدرس بالإنجليزية')),
-                  const SizedBox(height: 12),
-                  TextField(controller: contentAr, minLines: 4, maxLines: 8, decoration: const InputDecoration(labelText: 'المحتوى العربي')),
-                  TextField(controller: contentEn, minLines: 4, maxLines: 8, decoration: const InputDecoration(labelText: 'المحتوى الإنجليزي')),
-                ],
+            width: 680,
+            child: TextField(
+              controller: controller,
+              minLines: 14,
+              maxLines: 28,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                helperText: 'يمكن تعديل العنوان والمحتوى والكتل البرمجية والوسائط والملفات والمراجع.',
               ),
             ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ التعديلات')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ الدرس')),
           ],
         ),
       ),
     );
     if (accepted != true) {
-      titleAr.dispose(); titleEn.dispose(); contentAr.dispose(); contentEn.dispose();
+      controller.dispose();
       return;
     }
-    final updated = Map<String, dynamic>.from(lesson);
-    updated['title'] = {'ar': titleAr.text, 'en': titleEn.text};
-    final updatedBlocks = blocks.map((item) => Map<String, dynamic>.from(item)).toList();
-    final index = updatedBlocks.indexWhere((item) => item['type'] == 'text');
-    final newText = {'ar': contentAr.text, 'en': contentEn.text};
-    if (index >= 0) {
-      updatedBlocks[index]['text'] = newText;
-    } else {
-      updatedBlocks.insert(0, {'type': 'text', 'text': newText});
+    try {
+      final updated = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
+      await _saveLessonDocument(level, updated);
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = 'صيغة JSON غير صحيحة: $error');
+    } finally {
+      controller.dispose();
     }
-    updated['content'] = {'blocks': updatedBlocks};
-    titleAr.dispose(); titleEn.dispose(); contentAr.dispose(); contentEn.dispose();
-
-    await _saveLessonDocument(level, updated);
   }
 
   Future<void> _saveLessonDocument(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
