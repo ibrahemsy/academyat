@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "meteo2026net-oss/spa-academy",
+  "sourceBranch": "work/curriculum-catalog-coverage",
+  "sourceCommit": "11dba658242006913855d54cae5388ab33ec01c8",
+  "importedAt": "2026-12-04",
+  "description": "Preserved original SPA Academy lesson experience, vocabulary review, content contract, and documentation as source modules for later integration into the unified Academiyat app. The documented 35 sample lessons and 24 vocabulary items are original starter material, not a licensed/accredited publisher curriculum.",
+  "qualityStatus": "source-preserved; needs extraction into canonical course JSON and editorial review",
+  "files": [
+    {
+      "sourcePath": "lib/features/lessons/lesson_experience.dart",
+      "destinationPath": "legacy-imports/spa-academy/lib/features/lessons/lesson_experience.dart",
+      "sourceBlobSha": "4d14d68212d53c6ba501afca96bb17e6854b54a5",
+      "commitSha": "5164afa120ad742aff5675bf8229b5e381894933",
+      "bytes": 24316
+    },
+    {
+      "sourcePath": "lib/features/vocabulary/vocabulary_review.dart",
+      "destinationPath": "legacy-imports/spa-academy/lib/features/vocabulary/vocabulary_review.dart",
+      "sourceBlobSha": "3843a4ffaa8b4b541cae9762d17201df2c6fec32",
+      "commitSha": "1c1faa69db1bcea217942218ff2a715826062d97",
+      "bytes": 11695
+    },
+    {
+      "sourcePath": "lib/core/content/lesson_content_record.dart",
+      "destinationPath": "legacy-imports/spa-academy/lib/core/content/lesson_content_record.dart",
+      "sourceBlobSha": "0645cc77c5b82d3a29f24f8932eabc30e0ec6ba8",
+      "commitSha": "57829ad72022684645b18fe69bff2a053c75fdbe",
+      "bytes": 7738
+    },
+    {
+      "sourcePath": "docs/LESSON_CONTENT.md",
+      "destinationPath": "legacy-imports/spa-academy/docs/LESSON_CONTENT.md",
+      "sourceBlobSha": "765180643bccfd329894603229479447d968ad4e",
+      "commitSha": "55203ec056bab34de35190b801fa0499ec924a51",
+      "bytes": 3864
+    },
+    {
+      "sourcePath": "docs/LESSON_CONTENT_MODEL.md",
+      "destinationPath": "legacy-imports/spa-academy/docs/LESSON_CONTENT_MODEL.md",
+      "sourceBlobSha": "614b8ec203b0a3ec91286682002cf55f7c01d2ca",
+      "commitSha": "0320c89049a041683133463037d5efb5ce9f4c9a",
+      "bytes": 1154
+    }
+  ]
+}
