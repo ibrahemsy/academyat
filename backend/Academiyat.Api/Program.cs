@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
-const long maxMediaUploadBytes = 2L * 1024 * 1024 * 1024;
+const long maxMediaUploadBytes = 2L * 1024 * 1024 * 1024 + 10L * 1024 * 1024;
 builder.WebHost.ConfigureKestrel(options =>
     options.Limits.MaxRequestBodySize = maxMediaUploadBytes);
 builder.Services.Configure<FormOptions>(options =>
@@ -60,6 +60,16 @@ builder.Services.AddRateLimiter(options =>
             {
                 PermitLimit = 10,
                 Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.AddPolicy("media-upload", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromHours(1),
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
@@ -172,7 +182,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         sha256 = stored.Sha256,
         attachedDocumentVersion = attached.Document?["contentVersion"]?.GetValue<int>()
     });
-}).RequireAuthorization().DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").DisableAntiforgery();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/media", async (
     string academyId, string courseId, string levelId, HttpRequest request,
