@@ -32,23 +32,31 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
         Directory.CreateDirectory(directory);
         var fileName = $"{assetId:N}{extension}";
         var fullPath = Path.Combine(directory, fileName);
-        await using (var output = new FileStream(
-            fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-            1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+        try
         {
-            await file.CopyToAsync(output, cancellationToken);
-            await output.FlushAsync(cancellationToken);
-        }
+            await using (var output = new FileStream(
+                fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            {
+                await file.CopyToAsync(output, cancellationToken);
+                await output.FlushAsync(cancellationToken);
+            }
 
-        await using var input = new FileStream(
-            fullPath, FileMode.Open, FileAccess.Read, FileShare.Read,
-            1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
-        var hash = await SHA256.HashDataAsync(input, cancellationToken);
-        return new StoredMediaFile(
-            $"{academyId}/{fileName}",
-            file.ContentType,
-            file.Length,
-            Convert.ToHexString(hash).ToLowerInvariant());
+            await using var input = new FileStream(
+                fullPath, FileMode.Open, FileAccess.Read, FileShare.Read,
+                1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+            var hash = await SHA256.HashDataAsync(input, cancellationToken);
+            return new StoredMediaFile(
+                $"{academyId}/{fileName}",
+                file.ContentType,
+                file.Length,
+                Convert.ToHexString(hash).ToLowerInvariant());
+        }
+        catch
+        {
+            if (File.Exists(fullPath)) File.Delete(fullPath);
+            throw;
+        }
     }
 
     public async Task<bool> HasValidSignatureAsync(
