@@ -302,6 +302,7 @@ def main() -> int:
             "stage": "professional",
             "title": course_doc["title"],
             "description": course_doc["description"],
+            "stage": course_doc["academic"]["stage"],
             "path": f"academies/programming/courses/{course_id}/course.json",
             "levelCount": len(levels),
             "status": "draft",
