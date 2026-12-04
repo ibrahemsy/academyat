@@ -107,6 +107,8 @@ public sealed class IdentityStore : IAsyncDisposable
                 uploaded_by uuid NOT NULL REFERENCES academy_users(id),
                 created_at timestamptz NOT NULL DEFAULT now()
             );
+            ALTER TABLE academy_media_assets ADD COLUMN IF NOT EXISTS unit_id text NULL;
+            ALTER TABLE academy_media_assets ALTER COLUMN level_id DROP NOT NULL;
             CREATE INDEX IF NOT EXISTS ix_academy_media_assets_target
                 ON academy_media_assets(academy_id, course_id, level_id, lesson_id, status);
             CREATE TABLE IF NOT EXISTS course_enrollments (
