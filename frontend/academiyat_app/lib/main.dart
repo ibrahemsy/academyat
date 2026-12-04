@@ -1669,6 +1669,9 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   late Future<Catalogue> _catalogue;
   late Future<List<Map<String, dynamic>>> _members;
   final _memberEmail = TextEditingController();
+  final _courseId = TextEditingController();
+  final _courseTitleAr = TextEditingController();
+  final _courseTitleEn = TextEditingController();
   String _memberRole = 'student';
   bool _savingMember = false;
   String? _message;
@@ -1697,6 +1700,9 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   @override
   void dispose() {
     _memberEmail.dispose();
+    _courseId.dispose();
+    _courseTitleAr.dispose();
+    _courseTitleEn.dispose();
     super.dispose();
   }
 
@@ -1711,6 +1717,57 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     return Catalogue.fromJson(Map<String, dynamic>.from(jsonDecode(response.body) as Map));
   }
 
+
+
+  Future<void> _createAcademyCourse(String stage) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    setState(() {
+      _savingMember = true;
+      _message = null;
+    });
+    try {
+      final id = _courseId.text.trim();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'schemaVersion': '1.0.0',
+          'documentType': 'course',
+          'id': id,
+          'slug': id.toLowerCase().replaceAll('_', '-'),
+          'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
+          'description': {'ar': '', 'en': ''},
+          'academic': {
+            'stage': stage,
+            'gradeOrYear': null,
+            'subjectId': id,
+            'specialtyId': null,
+            'qualificationLevel': null,
+            'jurisdiction': null,
+          },
+          'delivery': {'mode': 'self_paced', 'liveProvider': null},
+          'language': 'ar',
+          'supportedLanguages': ['ar', 'en'],
+          'levelRefs': [],
+          'assessments': [],
+          'instructorIds': [],
+          'mediaPolicy': {'streamingOnly': true, 'allowDownload': false, 'watermark': true},
+          'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 201) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إنشاء الدورة');
+      if (mounted) setState(() {
+        _message = 'تم إنشاء الدورة كمسودة خاصة';
+        _catalogue = _loadCatalogue();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _savingMember = false);
+    }
+  }
 
   Future<void> _setMemberStatus(Map<String, dynamic> member, String status) async {
     final token = await _tokenStorage.read(key: 'access_token');
@@ -1797,6 +1854,28 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                       ),
                     ),
 
+
+                  if (widget.role == 'academy_admin') ...[
+                    const Divider(height: 32),
+                    Text('إضافة دورة جديدة', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 12),
+                    TextField(controller: _courseId, decoration: const InputDecoration(labelText: 'معرّف الدورة', border: OutlineInputBorder())),
+                    const SizedBox(height: 12),
+                    TextField(controller: _courseTitleAr, decoration: const InputDecoration(labelText: 'اسم الدورة بالعربية', border: OutlineInputBorder())),
+                    const SizedBox(height: 12),
+                    TextField(controller: _courseTitleEn, decoration: const InputDecoration(labelText: 'اسم الدورة بالإنجليزية', border: OutlineInputBorder())),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _savingMember ? null : () {
+                        final academy = snapshot.data!.academies.firstWhere(
+                          (item) => item['id'] == widget.academyId,
+                          orElse: () => {'stage': 'professional'},
+                        );
+                        _createAcademyCourse(academy['stage']?.toString() ?? 'professional');
+                      },
+                      child: const Text('إنشاء الدورة كمسودة'),
+                    ),
+                  ],
                   if (widget.role == 'academy_admin') ...[
                     const Divider(height: 32),
                     Text('أعضاء الأكاديمية وطلبات الانضمام', style: Theme.of(context).textTheme.titleLarge),
