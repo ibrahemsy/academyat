@@ -92,6 +92,48 @@ public sealed class CourseSecurityTests : IDisposable
         Assert.Equal("version_conflict", stale.Error);
     }
 
+
+    [Fact]
+    public async Task Level_media_can_be_attached_to_a_unit_or_lesson_with_version_checks()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var unitAssetId = Guid.NewGuid();
+        var unitResult = await store.AttachMediaAssetAsync(
+            "programming", "sample-course", "level-1", "unit-1", null,
+            unitAssetId, "pdf", 1, CancellationToken.None);
+
+        Assert.True(unitResult.Success);
+        Assert.Equal(2, unitResult.Document?["version"]?.GetValue<int>());
+        var levelPath = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "levels", "level-1.json");
+        using (var saved = JsonDocument.Parse(await File.ReadAllTextAsync(levelPath)))
+        {
+            var media = saved.RootElement.GetProperty("units")[0].GetProperty("media");
+            Assert.Equal(unitAssetId.ToString("N"), media.GetProperty("pdfs")[0].GetProperty("assetId").GetString());
+            Assert.Equal("unit_resource", media.GetProperty("pdfs")[0].GetProperty("placement").GetString());
+        }
+
+        var lessonAssetId = Guid.NewGuid();
+        var lessonResult = await store.AttachMediaAssetAsync(
+            "programming", "sample-course", "level-1", null, "lesson-1",
+            lessonAssetId, "video", 2, CancellationToken.None);
+
+        Assert.True(lessonResult.Success);
+        Assert.Equal(3, lessonResult.Document?["version"]?.GetValue<int>());
+        using (var saved = JsonDocument.Parse(await File.ReadAllTextAsync(levelPath)))
+        {
+            var media = saved.RootElement.GetProperty("units")[0]
+                .GetProperty("lessons")[0].GetProperty("media");
+            Assert.Equal(lessonAssetId.ToString("N"), media.GetProperty("videos")[0].GetProperty("assetId").GetString());
+            Assert.True(media.GetProperty("videos")[0].GetProperty("streamingOnly").GetBoolean());
+        }
+
+        var stale = await store.AttachMediaAssetAsync(
+            "programming", "sample-course", "level-1", null, "lesson-1",
+            Guid.NewGuid(), "pdf", 1, CancellationToken.None);
+        Assert.False(stale.Success);
+        Assert.Equal("version_conflict", stale.Error);
+    }
+
     [Fact]
     public async Task Live_meeting_url_is_returned_only_by_the_enrollment_session_feed()
     {
