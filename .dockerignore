@@ -4,6 +4,7 @@
 **/obj
 **/.dart_tool
 **/build
+private-media/
 **/.idea
 **/.vscode
 .env
