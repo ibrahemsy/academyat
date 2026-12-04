@@ -723,10 +723,15 @@ public sealed class IdentityStore : IAsyncDisposable
             WHERE e.id = @enrollment AND e.user_id = @user
               AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active'
             ON CONFLICT (enrollment_id, level_id, lesson_id)
-            DO UPDATE SET state = EXCLUDED.state,
-                          progress_percent = EXCLUDED.progress_percent,
-                          last_position_seconds = EXCLUDED.last_position_seconds,
-                          updated_at = now();
+            DO UPDATE SET
+                state = CASE
+                    WHEN lesson_progress.state = 'completed' THEN 'completed'
+                    ELSE EXCLUDED.state
+                END,
+                progress_percent = GREATEST(
+                    lesson_progress.progress_percent, EXCLUDED.progress_percent),
+                last_position_seconds = EXCLUDED.last_position_seconds,
+                updated_at = now();
             """, connection);
         command.Parameters.AddWithValue("id", Guid.NewGuid());
         command.Parameters.AddWithValue("enrollment", enrollmentId);
