@@ -30,7 +30,7 @@ app.MapGet("/api/v1/health/ready", () => Results.Ok(new
 // must be implemented behind authentication and tenant authorization.
 app.MapGet("/api/v1/catalog/courses", async (IWebHostEnvironment env, CancellationToken ct) =>
 {
-    var path = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", "..", "..", "content", "catalog", "courses.json"));
+    var path = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", "content", "catalog", "courses.json"));
     if (!File.Exists(path)) return Results.NotFound(new { code = "catalog_not_seeded" });
     await using var stream = File.OpenRead(path);
     using var document = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
