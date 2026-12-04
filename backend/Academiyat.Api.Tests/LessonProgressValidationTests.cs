@@ -20,6 +20,21 @@ public sealed class LessonProgressValidationTests
         Assert.Equal("invalid_progress_state", error);
     }
 
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(101, 0)]
+    [InlineData(20, -1)]
+    public async Task Out_of_range_progress_and_position_values_are_rejected(
+        int progressPercent, int lastPositionSeconds)
+    {
+        await using var store = CreateStore();
+        var error = await store.SaveLessonProgressAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "academy", "course", "level", "lesson",
+            "in_progress", progressPercent, lastPositionSeconds, CancellationToken.None);
+
+        Assert.Equal("invalid_progress_value", error);
+    }
+
     [Fact]
     public async Task Completed_progress_requires_one_hundred_percent()
     {
