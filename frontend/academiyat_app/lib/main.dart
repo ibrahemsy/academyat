@@ -989,6 +989,16 @@ class _AuthPageState extends State<AuthPage> {
                               style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 8),
                           Text('الدور: ${_profile!['role'] ?? 'student'}', textAlign: TextAlign.center),
+                          if (_profile!['role'] == 'super_admin') ...[
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => const AdminDashboardPage(),
+                              )),
+                              icon: const Icon(Icons.admin_panel_settings_outlined),
+                              label: const Text('لوحة المدير العام'),
+                            ),
+                          ],
                           const SizedBox(height: 24),
                           OutlinedButton.icon(
                             onPressed: _busy ? null : _changePassword,
@@ -1060,3 +1070,254 @@ class _AuthPageState extends State<AuthPage> {
         ),
       );
 }
+
+class AdminDashboardPage extends StatefulWidget {
+  const AdminDashboardPage({super.key});
+
+  @override
+  State<AdminDashboardPage> createState() => _AdminDashboardPageState();
+}
+
+class _AdminDashboardPageState extends State<AdminDashboardPage> {
+  final _academyId = TextEditingController();
+  final _academyAr = TextEditingController();
+  final _academyEn = TextEditingController();
+  final _userEmail = TextEditingController();
+  final _userPassword = TextEditingController();
+  final _userAcademy = TextEditingController();
+  final _courseId = TextEditingController();
+  final _courseTitleAr = TextEditingController();
+  final _courseTitleEn = TextEditingController();
+  final _levelId = TextEditingController();
+  final _levelTitleAr = TextEditingController();
+  final _levelTitleEn = TextEditingController();
+  String _stage = 'professional';
+  String _membershipRole = 'student';
+  int _courseVersion = 1;
+  bool _busy = false;
+  String? _message;
+
+  @override
+  void dispose() {
+    for (final controller in [
+      _academyId, _academyAr, _academyEn, _userEmail, _userPassword,
+      _userAcademy, _courseId, _courseTitleAr, _courseTitleEn,
+      _levelId, _levelTitleAr, _levelTitleEn,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<Map<String, dynamic>> _post(String path, Map<String, dynamic> payload) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    final response = await http.post(
+      Uri.parse('$apiBaseUrl$path'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode(payload),
+    ).timeout(const Duration(seconds: 20));
+    final decoded = response.bodyBytes.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}' : 'HTTP ${response.statusCode}');
+    }
+    return Map<String, dynamic>.from(decoded as Map);
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await action();
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _createAcademy() => _run(() async {
+    final result = await _post('/api/v1/admin/academies', {
+      'id': _academyId.text.trim(),
+      'title': {'ar': _academyAr.text.trim(), 'en': _academyEn.text.trim()},
+      'stage': _stage,
+    });
+    if (mounted) setState(() => _message = 'تم إنشاء الأكاديمية ${result['id']}');
+  });
+
+  Future<void> _createUser() => _run(() async {
+    final result = await _post('/api/v1/admin/users', {
+      'email': _userEmail.text.trim(),
+      'password': _userPassword.text,
+      'academyId': _userAcademy.text.trim(),
+      'role': _membershipRole,
+      'status': 'active',
+    });
+    if (mounted) setState(() => _message = 'تم إنشاء الحساب ${result['email']} بدور ${result['academyRole']}');
+  });
+
+  Future<void> _createCourse() => _run(() async {
+    final id = _courseId.text.trim();
+    final result = await _post('/api/v1/admin/academies/${_academyId.text.trim()}/courses', {
+      'schemaVersion': '1.0.0',
+      'documentType': 'course',
+      'id': id,
+      'slug': id.toLowerCase().replaceAll('_', '-'),
+      'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
+      'description': {'ar': '', 'en': ''},
+      'academic': {
+        'stage': _stage,
+        'gradeOrYear': null,
+        'subjectId': id,
+        'specialtyId': null,
+        'qualificationLevel': null,
+        'jurisdiction': null,
+      },
+      'delivery': {'mode': 'self_paced', 'liveProvider': null},
+      'language': 'ar',
+      'supportedLanguages': ['ar', 'en'],
+      'levelRefs': [],
+      'assessments': [],
+      'instructorIds': [],
+      'mediaPolicy': {'streamingOnly': true, 'allowDownload': false, 'watermark': true},
+      'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+    });
+    _courseVersion = result['contentVersion'] as int? ?? 1;
+    if (mounted) setState(() => _message = 'تم إنشاء الدورة ${result['id']} كمسودة خاصة');
+  });
+
+  Future<void> _createLevel() => _run(() async {
+    final levelId = _levelId.text.trim();
+    final result = await _post(
+      '/api/v1/admin/academies/${_academyId.text.trim()}/courses/${_courseId.text.trim()}/levels',
+      {
+        'expectedCourseVersion': _courseVersion,
+        'level': {
+          'schemaVersion': '1.0.0',
+          'documentType': 'level',
+          'id': levelId,
+          'courseId': _courseId.text.trim(),
+          'title': {'ar': _levelTitleAr.text.trim(), 'en': _levelTitleEn.text.trim()},
+          'description': {'ar': '', 'en': ''},
+          'units': [
+            {
+              'id': '${levelId}-unit-01',
+              'title': {'ar': 'الوحدة الأولى', 'en': 'Unit 1'},
+              'order': 1000,
+              'lessons': [],
+            }
+          ],
+          'assessments': [],
+          'liveSessions': [],
+          'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+        },
+      },
+    );
+    _courseVersion += 1;
+    if (mounted) setState(() => _message = 'تم إنشاء المستوى ${result['id']}');
+  });
+
+  Widget _field(TextEditingController controller, String label, {bool secret = false}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextField(
+          controller: controller,
+          obscureText: secret,
+          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        ),
+      );
+
+  Widget _section(String title, List<Widget> children) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 14),
+              ...children,
+            ],
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('إدارة الأكاديميات والمناهج')),
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              _section('1. إنشاء أكاديمية', [
+                _field(_academyId, 'معرّف الأكاديمية (مثال: languages)'),
+                _field(_academyAr, 'اسم الأكاديمية بالعربية'),
+                _field(_academyEn, 'اسم الأكاديمية بالإنجليزية'),
+                DropdownButtonFormField<String>(
+                  value: _stage,
+                  decoration: const InputDecoration(labelText: 'المرحلة التعليمية'),
+                  items: const [
+                    DropdownMenuItem(value: 'basic', child: Text('التعليم الأساسي')),
+                    DropdownMenuItem(value: 'secondary', child: Text('التعليم الثانوي')),
+                    DropdownMenuItem(value: 'university', child: Text('التعليم الجامعي')),
+                    DropdownMenuItem(value: 'professional', child: Text('الدورات المهنية')),
+                  ],
+                  onChanged: _busy ? null : (value) => setState(() => _stage = value ?? _stage),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _busy ? null : _createAcademy, child: const Text('إنشاء الأكاديمية')),
+              ]),
+              _section('2. إنشاء حساب وإسناده إلى أكاديمية', [
+                _field(_userEmail, 'البريد الإلكتروني'),
+                _field(_userPassword, 'كلمة مرور مؤقتة (12 محرفاً على الأقل)', secret: true),
+                _field(_userAcademy, 'معرّف الأكاديمية'),
+                DropdownButtonFormField<String>(
+                  value: _membershipRole,
+                  decoration: const InputDecoration(labelText: 'الدور داخل الأكاديمية'),
+                  items: const [
+                    DropdownMenuItem(value: 'student', child: Text('طالب')),
+                    DropdownMenuItem(value: 'instructor', child: Text('مدرب')),
+                    DropdownMenuItem(value: 'academy_admin', child: Text('مدير أكاديمية')),
+                  ],
+                  onChanged: _busy ? null : (value) => setState(() => _membershipRole = value ?? _membershipRole),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _busy ? null : _createUser, child: const Text('إنشاء الحساب')),
+              ]),
+              _section('3. إنشاء دورة', [
+                _field(_courseId, 'معرّف الدورة'),
+                _field(_courseTitleAr, 'اسم الدورة بالعربية'),
+                _field(_courseTitleEn, 'اسم الدورة بالإنجليزية'),
+                FilledButton(onPressed: _busy ? null : _createCourse, child: const Text('إنشاء دورة مسودة')),
+              ]),
+              _section('4. إنشاء مستوى للدورة', [
+                _field(_levelId, 'معرّف المستوى'),
+                _field(_levelTitleAr, 'اسم المستوى بالعربية'),
+                _field(_levelTitleEn, 'اسم المستوى بالإنجليزية'),
+                Text('إصدار الدورة المتوقع: $_courseVersion'),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _busy ? null : _createLevel, child: const Text('إنشاء المستوى')),
+              ]),
+              if (_busy) const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              if (_message != null)
+                Card(child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SelectableText(_message!),
+                )),
+            ],
+          ),
+        ),
+      );
+}
+
