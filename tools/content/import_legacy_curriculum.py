@@ -315,6 +315,7 @@ def main() -> int:
         "id": "programming",
         "title": {"ar": "أكاديمية البرمجة والتقنية", "en": "Programming & Technology"},
         "stage": "professional",
+        "registrationMode": "approval",
     }
     existing["academies"] = list(academies.values())
     existing["courses"] = [
