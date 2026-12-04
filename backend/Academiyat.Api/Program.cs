@@ -185,9 +185,9 @@ app.MapGet("/api/v1/media/{assetId:guid}", async (
         return Results.Forbid();
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();
-    context.Response.Headers.ContentDisposition = "inline";
-    context.Response.Headers.CacheControl = "private, no-store";
-    context.Response.Headers.XContentTypeOptions = "nosniff";
+    context.Response.Headers["Content-Disposition"] = "inline";
+    context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
 }).RequireAuthorization();
 
