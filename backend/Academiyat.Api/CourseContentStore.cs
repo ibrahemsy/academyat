@@ -198,6 +198,9 @@ public sealed class CourseContentStore(
                 question.Remove("correctIndex");
                 question.Remove("answer");
                 question.Remove("answers");
+                question.Remove("correctAnswer");
+                question.Remove("correctAnswers");
+                question.Remove("solution");
                 question.Remove("explanation");
             }
         }
