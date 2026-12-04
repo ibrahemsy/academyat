@@ -285,6 +285,7 @@ public sealed class ContentAuthoringStore(
             if (entry is null) return Fail("catalog_course_missing");
             entry["title"] = result.Document?["title"]?.DeepClone();
             entry["description"] = result.Document?["description"]?.DeepClone();
+            entry["stage"] = result.Document?["academic"]?["stage"]?.DeepClone();
             entry["status"] = result.Document?["status"]?.DeepClone();
             entry["visibility"] = result.Document?["visibility"]?.DeepClone();
             entry["reviewStatus"] = result.Document?["provenance"]?["reviewStatus"]?.DeepClone();
