@@ -1728,7 +1728,7 @@ class _AuthPageState extends State<AuthPage> {
                           const SizedBox(height: 8),
                           Text(
                             _registerMode
-                                ? 'أنشئ حساب طالب باستخدام بريدك الإلكتروني، ثم اختر الأكاديمية.'
+                                ? 'أنشئ حساباً جديداً أو استخدم حسابك الحالي للانضمام إلى أكاديمية أخرى.'
                                 : 'استخدم بريدك الإلكتروني وكلمة المرور للوصول إلى حسابك.',
                           ),
                           const SizedBox(height: 24),
@@ -1785,7 +1785,7 @@ class _AuthPageState extends State<AuthPage> {
                               _registerMode = !_registerMode;
                               _error = null;
                             }),
-                            child: Text(_registerMode ? 'لدي حساب بالفعل — تسجيل الدخول' : 'إنشاء حساب طالب جديد'),
+                            child: Text(_registerMode ? 'لدي حساب بالفعل — تسجيل الدخول' : 'إنشاء حساب أو الانضمام لأكاديمية'),
                           ),
                         ],
                       ),
