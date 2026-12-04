@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Identity;
 using Npgsql;
+using NpgsqlTypes;
+using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
@@ -243,6 +245,79 @@ public sealed class IdentityStore : IAsyncDisposable
         return new AcademyUser(
             reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetBoolean(3),
             new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)));
+    }
+
+    public async Task<string?> CreateAcademyAsync(
+        string academyId, JsonObject displayName, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (!System.Text.RegularExpressions.Regex.IsMatch(academyId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"))
+            return "invalid_academy_id";
+        if (!displayName.Any(pair => pair.Value is JsonValue value && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text)))
+            return "academy_title_required";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO academies (id, display_name, status)
+            VALUES (@id, @display_name, 'active')
+            ON CONFLICT (id) DO NOTHING;
+            """, connection);
+        command.Parameters.AddWithValue("id", academyId);
+        command.Parameters.Add("display_name", NpgsqlDbType.Jsonb).Value = displayName.ToJsonString();
+        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        return changed == 1 ? null : "academy_already_exists";
+    }
+
+    public async Task<string?> AddMembershipAsync(
+        string academyId, string email, string role, string status,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (role is not ("student" or "instructor" or "academy_admin")) return "invalid_membership_role";
+        if (status is not ("pending" or "active" or "suspended")) return "invalid_membership_status";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO academy_memberships (academy_id, user_id, role, status)
+            SELECT @academy_id, id, @role, @status
+            FROM academy_users
+            WHERE normalized_email = @email AND is_active = true
+            ON CONFLICT (academy_id, user_id)
+            DO UPDATE SET role = EXCLUDED.role, status = EXCLUDED.status;
+            """, connection);
+        command.Parameters.AddWithValue("academy_id", academyId);
+        command.Parameters.AddWithValue("role", role);
+        command.Parameters.AddWithValue("status", status);
+        command.Parameters.AddWithValue("email", NormalizeEmail(email));
+        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        return changed == 1 ? null : "academy_or_user_not_found";
+    }
+
+    public async Task<IReadOnlyList<object>> ListMembershipsAsync(
+        string academyId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<object>();
+        var results = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT u.id, u.email, m.role, m.status, m.joined_at
+            FROM academy_memberships m
+            JOIN academy_users u ON u.id = m.user_id
+            WHERE m.academy_id = @academy_id
+            ORDER BY m.joined_at, u.email;
+            """, connection);
+        command.Parameters.AddWithValue("academy_id", academyId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            results.Add(new
+            {
+                userId = reader.GetGuid(0),
+                email = reader.GetString(1),
+                role = reader.GetString(2),
+                status = reader.GetString(3),
+                joinedAt = reader.GetDateTime(4)
+            });
+        return results;
     }
 
     private async Task EnsureBootstrapAdminAsync(
