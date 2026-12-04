@@ -31,6 +31,13 @@ def safe_path(root: Path, relative: str) -> Path:
     return candidate
 
 
+def validate_academy_ids(academies: Any) -> set[str]:
+    if not isinstance(academies, list):
+        raise ValueError("Catalogue academies must be an array")
+    academy_ids = validate_academy_ids(academies)
+    return academy_ids
+
+
 def validate_assessments(assessments: Any, scope: str) -> None:
     if not isinstance(assessments, list):
         raise ValueError(f"{scope} assessments must be an array")
