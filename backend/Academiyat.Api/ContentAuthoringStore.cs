@@ -444,7 +444,7 @@ public sealed class ContentAuthoringStore(
                     ["assetId"] = assetIdText,
                     ["provider"] = "private_storage",
                     ["streamingOnly"] = true,
-                    ["watermark"] = false
+                    ["watermark"] = true
                 });
             }
             else
