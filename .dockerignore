@@ -10,3 +10,5 @@ private-media/
 .env
 .env.*
 !.env.example
+
+**/private-media/
