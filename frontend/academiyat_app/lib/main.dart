@@ -1313,10 +1313,11 @@ class _AuthPageState extends State<AuthPage> {
         throw Exception(code?.toString() ?? 'تعذر تسجيل الدخول (HTTP ${response.statusCode})');
       }
       final data = Map<String, dynamic>.from(decoded as Map);
-      await _tokenStorage.write(key: 'access_token', value: data['accessToken'] as String);
+      final accessToken = data['accessToken'] as String;
+      await _tokenStorage.write(key: 'access_token', value: accessToken);
       final profileResponse = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
-        headers: {'Authorization': 'Bearer ${data['accessToken']}'},
+        headers: {'Authorization': 'Bearer $accessToken'},
       ).timeout(const Duration(seconds: 12));
       if (profileResponse.statusCode != 200) throw Exception('تعذر تحميل الملف الشخصي بعد الدخول.');
       if (!mounted) return;
@@ -1352,10 +1353,11 @@ class _AuthPageState extends State<AuthPage> {
         throw Exception(reason?.toString() ?? 'تعذر إنشاء الحساب (HTTP ${response.statusCode})');
       }
       final data = Map<String, dynamic>.from(decoded as Map);
-      await _tokenStorage.write(key: 'access_token', value: data['accessToken'] as String);
+      final accessToken = data['accessToken'] as String;
+      await _tokenStorage.write(key: 'access_token', value: accessToken);
       final profileResponse = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
-        headers: {'Authorization': 'Bearer ${data['accessToken']}'},
+        headers: {'Authorization': 'Bearer $accessToken'},
       ).timeout(const Duration(seconds: 12));
       if (profileResponse.statusCode != 200) throw Exception('تم إنشاء الحساب لكن تعذر تحميل الملف الشخصي.');
       if (mounted) {
