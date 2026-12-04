@@ -1430,7 +1430,9 @@ class _AuthPageState extends State<AuthPage> {
                               icon: const Icon(Icons.admin_panel_settings_outlined),
                               label: const Text('لوحة المدير العام'),
                             ),
-                          ] else if ((_profile!['memberships'] as List? ?? const []).isNotEmpty) ...[
+                          ] else if ((_profile!['memberships'] as List? ?? const []).whereType<Map>().any((item) =>
+                              item['status'] == 'active'
+                              && (item['role'] == 'academy_admin' || item['role'] == 'instructor'))) ...[
                             const SizedBox(height: 16),
                             FilledButton.icon(
                               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
