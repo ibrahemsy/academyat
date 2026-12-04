@@ -55,6 +55,36 @@ public sealed class AssessmentGradingService(
             || !IsApproved(root))
             return (null, "level_not_published");
 
+        return GradeAssessment(root, assessmentId, answers);
+    }
+
+    public async Task<(AssessmentGrade? Grade, string? Error)> GradeCourseAssessmentAsync(
+        string academyId, string courseId, string assessmentId,
+        Dictionary<string, string[]> answers, CancellationToken cancellationToken)
+    {
+        if (!SafeId.IsMatch(academyId) || !SafeId.IsMatch(courseId) || !SafeId.IsMatch(assessmentId))
+            return (null, "invalid_identifier");
+
+        var path = Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "course.json");
+        if (!File.Exists(path)) return (null, "course_not_found");
+
+        await using var stream = File.OpenRead(path);
+        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("status", out var courseStatus)
+            || courseStatus.GetString() != "published"
+            || !root.TryGetProperty("visibility", out var visibility)
+            || visibility.GetString() != "public"
+            || !IsApproved(root))
+            return (null, "course_not_published");
+
+        return GradeAssessment(root, assessmentId, answers);
+    }
+
+    private static (AssessmentGrade? Grade, string? Error) GradeAssessment(
+        JsonElement root, string assessmentId, Dictionary<string, string[]> answers)
+    {
         if (!root.TryGetProperty("assessments", out var assessments)
             || assessments.ValueKind != JsonValueKind.Array)
             return (null, "assessment_not_found");
@@ -161,15 +191,5 @@ public sealed class AssessmentGradingService(
         var safeAnswers = JsonSerializer.Serialize(answers);
         return (new AssessmentGrade(assessmentVersion, score, maximum, passed, threshold, safeAnswers), null);
     }
-
-    private static string NormalizeAnswer(string value) =>
-        string.Join(" ", value.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
-            .ToUpperInvariant();
-
-    private static bool IsApproved(JsonElement document) =>
-        document.TryGetProperty("provenance", out var provenance)
-        && provenance.ValueKind == JsonValueKind.Object
-        && provenance.TryGetProperty("reviewStatus", out var status)
-        && status.ValueKind == JsonValueKind.String
-        && status.GetString() == "approved";
-}
+    
+    private static string NormalizeAnswer
