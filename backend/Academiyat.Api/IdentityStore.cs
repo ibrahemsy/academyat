@@ -182,6 +182,9 @@ public sealed class IdentityStore : IAsyncDisposable
         string password,
         CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(email)) return (null, "invalid_email");
+        if (string.IsNullOrEmpty(password) || password.Length < 12 || password.Length > 256)
+            return (null, "password_policy");
         if (_dataSource is null) return (null, "database_unavailable");
         var normalized = NormalizeEmail(email);
         if (normalized.Length is < 5 or > 254 || !normalized.Contains('@'))
@@ -219,6 +222,8 @@ public sealed class IdentityStore : IAsyncDisposable
         string password,
         CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+            return (null, "invalid_credentials");
         if (_dataSource is null) return (null, "database_unavailable");
         const string sql = """
             SELECT id, email, password_hash, global_role, email_confirmed, is_active,
@@ -282,8 +287,10 @@ public sealed class IdentityStore : IAsyncDisposable
     public async Task<string?> ChangePasswordAsync(
         Guid userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrEmpty(currentPassword)) return "current_password_required";
+        if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 12 || newPassword.Length > 256)
+            return "password_policy";
         if (_dataSource is null) return "database_unavailable";
-        if (newPassword.Length < 12 || newPassword.Length > 256) return "password_policy";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             SELECT email, password_hash, global_role, email_confirmed, created_at
@@ -338,6 +345,10 @@ public sealed class IdentityStore : IAsyncDisposable
     public async Task<(AcademyUser? User, string? MembershipStatus, string? Error)> RegisterForAcademyAsync(
         string email, string password, string academyId, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(email)) return (null, null, "invalid_email");
+        if (string.IsNullOrEmpty(password) || password.Length < 12 || password.Length > 256)
+            return (null, null, "password_policy");
+        if (string.IsNullOrWhiteSpace(academyId)) return (null, null, "invalid_academy");
         if (_dataSource is null) return (null, null, "database_unavailable");
         var normalized = NormalizeEmail(email);
         if (normalized.Length is < 5 or > 254 || !normalized.Contains('@'))
@@ -444,12 +455,14 @@ public sealed class IdentityStore : IAsyncDisposable
         string email, string password, string academyId, string role, string status,
         CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(email)) return (null, "invalid_email");
+        if (string.IsNullOrEmpty(password) || password.Length < 12 || password.Length > 256)
+            return (null, "password_policy");
+        if (string.IsNullOrWhiteSpace(academyId)) return (null, "invalid_academy");
         if (_dataSource is null) return (null, "database_unavailable");
         var normalized = NormalizeEmail(email);
         if (normalized.Length is < 5 or > 254 || !normalized.Contains('@'))
             return (null, "invalid_email");
-        if (password.Length < 12 || password.Length > 256)
-            return (null, "password_policy");
         if (role is not ("student" or "instructor" or "academy_admin"))
             return (null, "invalid_membership_role");
         if (status is not ("pending" or "active"))
