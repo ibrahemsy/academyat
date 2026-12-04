@@ -483,7 +483,11 @@ app.MapGet("/api/v1/academies/{academyId}/admin/catalog/courses", async (
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
         return Results.Forbid();
-    var json = await content.ReadAcademyCatalogAsync(academyId, ct);
+    IReadOnlyCollection<string>? assignedCourseIds = null;
+    if (!principal.IsInRole("super_admin")
+        && !await identity.HasAcademyRoleAsync(ActorId(principal)!.Value, academyId, ["academy_admin"], ct))
+        assignedCourseIds = await identity.GetAssignedCourseIdsAsync(ActorId(principal)!.Value, academyId, ct);
+    var json = await content.ReadAcademyCatalogAsync(academyId, ct, assignedCourseIds);
     return json is null
         ? Results.NotFound(new { code = "academy_catalog_not_found" })
         : Results.Content(json, "application/json; charset=utf-8");
@@ -502,7 +506,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
     var json = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
     return json is null ? Results.NotFound(new { code = "course_not_found" })
@@ -513,11 +517,32 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     string academyId, string courseId, string levelId, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
     var json = await content.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
     return json is null ? Results.NotFound(new { code = "level_not_found" })
         : Results.Content(json, "application/json; charset=utf-8");
+}).RequireAuthorization();
+
+
+app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors", async (
+    string academyId, string courseId, CourseInstructorRequest request,
+    ContentAuthoringStore content, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    if (await content.ReadCourseForEditingAsync(academyId, courseId, ct) is null)
+        return Results.NotFound(new { code = "course_not_found" });
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var error = await identity.AssignCourseInstructorAsync(academyId, courseId, request.Email, actorId.Value, ct);
+    if (error is not null)
+        return error == "active_instructor_membership_required"
+            ? Results.BadRequest(new { code = error })
+            : Results.Problem(title: "Instructor assignment failed", statusCode: 503);
+    await identity.RecordAuditEventAsync(actorId, academyId, "course.instructor_assigned", "course", courseId,
+        new JsonObject { ["email"] = request.Email }, ct);
+    return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "active" });
 }).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
@@ -537,7 +562,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     string academyId, string courseId, string levelId, UpdateDocumentRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
@@ -550,7 +575,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     string academyId, string courseId, string levelId, AddLessonRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
     if (result.Success)
@@ -564,7 +589,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
@@ -578,7 +603,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
@@ -599,6 +624,18 @@ static async Task<bool> CanManageAcademyAsync(
     var userId = ActorId(principal);
     return userId is not null
         && await store.HasAcademyRoleAsync(userId.Value, academyId, allowedRoles, cancellationToken);
+}
+
+static async Task<bool> CanAccessCourseAsync(
+    ClaimsPrincipal principal, IdentityStore store, string academyId, string courseId,
+    CancellationToken cancellationToken)
+{
+    if (principal.IsInRole("super_admin")) return true;
+    var userId = ActorId(principal);
+    if (userId is null) return false;
+    if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
+        return true;
+    return await store.IsInstructorAssignedAsync(userId.Value, academyId, courseId, cancellationToken);
 }
 
 static IResult ToWriteResult(ContentWriteResult result)
@@ -635,3 +672,5 @@ public sealed record SaveProgressRequest(
     string AcademyId, string CourseId, string LevelId, string LessonId,
     string State, decimal ProgressPercent, int LastPositionSeconds);
 public sealed record SubmitAssessmentRequest(Dictionary<string, string[]> Answers);
+
+public sealed record CourseInstructorRequest(string Email);
