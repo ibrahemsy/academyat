@@ -110,19 +110,21 @@ public sealed class AssessmentGradingService(
     private static (AssessmentGrade? Grade, string? Error) GradeAssessment(
         JsonElement root, string assessmentId, Dictionary<string, string[]> answers)
     {
-        if (answers is null || answers.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
+        if (answers is null || answers.Any(pair =>
+            string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
             return (null, "invalid_answers");
+
         if (!root.TryGetProperty("assessments", out var assessments)
             || assessments.ValueKind != JsonValueKind.Array)
             return (null, "assessment_not_found");
+
         var assessment = assessments.EnumerateArray().FirstOrDefault(item =>
             item.ValueKind == JsonValueKind.Object
             && TryGetString(item, "id", out var id)
             && id == assessmentId);
-        if (assessment.ValueKind != JsonValueKind.Object) return (null, "assessment_not_found");
-        if (!assessment.TryGetProperty("status", out var assessmentStatus)
-            || assessmentStatus.ValueKind != JsonValueKind.String
-            || assessmentStatus.GetString() != "published")
+        if (assessment.ValueKind != JsonValueKind.Object)
+            return (null, "assessment_not_found");
+        if (!TryGetString(assessment, "status", out var status) || status != "published")
             return (null, "assessment_not_published");
         if (!assessment.TryGetProperty("questions", out var questions)
             || questions.ValueKind != JsonValueKind.Array
@@ -133,10 +135,12 @@ public sealed class AssessmentGradingService(
         if (assessment.TryGetProperty("version", out var version)
             && (!version.TryGetInt32(out assessmentVersion) || assessmentVersion < 1))
             return (null, "invalid_assessment_version");
+
         var threshold = 70m;
         if (assessment.TryGetProperty("passThresholdPercent", out var thresholdValue)
             && (!thresholdValue.TryGetDecimal(out threshold) || threshold is < 0 or > 100))
             return (null, "invalid_pass_threshold");
+
         decimal score = 0;
         decimal maximum = 0;
         var questionIds = new HashSet<string>(StringComparer.Ordinal);
@@ -144,12 +148,11 @@ public sealed class AssessmentGradingService(
         foreach (var question in questions.EnumerateArray())
         {
             if (question.ValueKind != JsonValueKind.Object
-                || !question.TryGetProperty("id", out var questionIdElement)
-                || questionIdElement.ValueKind != JsonValueKind.String)
+                || !TryGetString(question, "id", out var questionId)
+                || !SafeId.IsMatch(questionId))
                 return (null, "invalid_assessment_question");
-            var questionId = questionIdElement.GetString()!;
-            if (!SafeId.IsMatch(questionId)) return (null, "invalid_assessment_question");
-            if (!questionIds.Add(questionId)) return (null, "duplicate_question_id");
+            if (!questionIds.Add(questionId))
+                return (null, "duplicate_question_id");
 
             var points = 1m;
             if (question.TryGetProperty("points", out var pointsValue)
@@ -158,87 +161,112 @@ public sealed class AssessmentGradingService(
             if (maximum > decimal.MaxValue - points)
                 return (null, "invalid_assessment_score");
             maximum += points;
+
             var questionType = "single_choice";
             if (question.TryGetProperty("type", out var typeElement))
             {
                 if (typeElement.ValueKind != JsonValueKind.String)
                     return (null, "invalid_question_type");
-                questionType = typeElement.GetString()!;
+                questionType = typeElement.GetString() ?? string.Empty;
             }
+
             if (questionType == "short_answer")
             {
                 if (!question.TryGetProperty("correctTextAnswers", out var textAnswers)
                     || textAnswers.ValueKind != JsonValueKind.Array
                     || textAnswers.GetArrayLength() == 0)
                     return (null, "question_has_no_answer_key");
-                var expected = textAnswers.EnumerateArray()
-                    .Where(item => item.ValueKind == JsonValueKind.String)
-                    .Select(item => NormalizeAnswer(item.GetString()!))
-                    .ToHashSet(StringComparer.Ordinal);
-                if (answers.TryGetValue(questionId, out var suppliedText)
-                    && suppliedText.Length == 1
-                    && suppliedText[0] is not null
-                    && expected.Contains(NormalizeAnswer(suppliedText[0])))
-                    score += points;
+
+                var expected = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var item in textAnswers.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.String)
+                        return (null, "invalid_answer_key");
+                    var normalized = NormalizeAnswer(item.GetString() ?? string.Empty);
+                    if (normalized.Length > 0) expected.Add(normalized);
+                }
+                if (expected.Count == 0)
+                    return (null, "question_has_no_answer_key");
+
+                if (answers.TryGetValue(questionId, out var suppliedText))
+                {
+                    if (suppliedText.Length != 1 || suppliedText[0] is null)
+                        return (null, "short_answer_accepts_one_answer");
+                    if (expected.Contains(NormalizeAnswer(suppliedText[0])))
+                        score += points;
+                }
                 continue;
             }
+
             if (questionType is not ("single_choice" or "multiple_choice"))
                 return (null, "unsupported_question_type");
+            if (!question.TryGetProperty("options", out var options)
+                || options.ValueKind != JsonValueKind.Array)
+                return (null, "choice_question_requires_two_options");
+
             var validOptions = new HashSet<string>(StringComparer.Ordinal);
-            if (question.TryGetProperty("options", out var options)
-                && options.ValueKind == JsonValueKind.Array)
+            foreach (var option in options.EnumerateArray())
             {
-                foreach (var option in options.EnumerateArray())
-                    if (option.ValueKind == JsonValueKind.Object
-                        && option.TryGetProperty("id", out var optionId)
-                        && optionId.ValueKind == JsonValueKind.String)
-                        validOptions.Add(optionId.GetString()!);
+                if (option.ValueKind != JsonValueKind.Object
+                    || !TryGetString(option, "id", out var optionId)
+                    || !SafeId.IsMatch(optionId)
+                    || !validOptions.Add(optionId))
+                    return (null, "invalid_or_duplicate_options");
             }
-            if (question.TryGetProperty("options", out options)
-                && options.ValueKind == JsonValueKind.Array
-                && validOptions.Count != options.GetArrayLength())
-                return (null, "invalid_or_duplicate_options");
-            if (validOptions.Count < 2) return (null, "choice_question_requires_two_options");
+            if (validOptions.Count < 2)
+                return (null, "choice_question_requires_two_options");
+
             var correct = new HashSet<string>(StringComparer.Ordinal);
-            if (question.TryGetProperty("correctOptionIds", out var correctIds)
-                && correctIds.ValueKind == JsonValueKind.Array)
+            if (question.TryGetProperty("correctOptionIds", out var correctIds))
             {
+                if (correctIds.ValueKind != JsonValueKind.Array)
+                    return (null, "invalid_answer_key");
                 foreach (var item in correctIds.EnumerateArray())
-                    if (item.ValueKind == JsonValueKind.String) correct.Add(item.GetString()!);
+                {
+                    if (item.ValueKind != JsonValueKind.String
+                        || !correct.Add(item.GetString() ?? string.Empty))
+                        return (null, "invalid_answer_key");
+                }
             }
-            else if (question.TryGetProperty("correctOptionId", out var correctId)
-                && correctId.ValueKind == JsonValueKind.String)
+            else if (question.TryGetProperty("correctOptionId", out var correctId))
             {
-                correct.Add(correctId.GetString()!);
+                if (correctId.ValueKind != JsonValueKind.String)
+                    return (null, "invalid_answer_key");
+                correct.Add(correctId.GetString() ?? string.Empty);
             }
 
-            if (correct.Count == 0) return (null, "question_has_no_answer_key");
+            if (correct.Count == 0)
+                return (null, "question_has_no_answer_key");
             if (correct.Any(optionId => !validOptions.Contains(optionId)))
                 return (null, "answer_key_references_unknown_option");
             if (questionType == "single_choice" && correct.Count != 1)
                 return (null, "single_choice_requires_one_correct_option");
+
             if (answers.TryGetValue(questionId, out var supplied))
             {
-                if (questionType == "single_choice" && supplied.Length > 1)
-                    return (null, "single_choice_accepts_one_answer");
-                if (supplied.Any(optionId => !validOptions.Contains(optionId)))
+                if (supplied.Any(optionId => optionId is null || !validOptions.Contains(optionId)))
                     return (null, "invalid_answer_option");
                 var suppliedSet = new HashSet<string>(supplied, StringComparer.Ordinal);
                 if (suppliedSet.Count != supplied.Length)
                     return (null, "duplicate_answer_option");
-                if (suppliedSet.SetEquals(correct)) score += points;
+                if (questionType == "single_choice" && supplied.Length > 1)
+                    return (null, "single_choice_accepts_one_answer");
+                if (suppliedSet.SetEquals(correct))
+                    score += points;
             }
         }
+
         if (answers.Keys.Any(answerId => !questionIds.Contains(answerId)))
             return (null, "unknown_question_answer");
-        if (maximum <= 0) return (null, "invalid_assessment_score");
+        if (maximum <= 0 || score > maximum)
+            return (null, "invalid_assessment_score");
 
-        var percentage = maximum <= 0 ? 0 : score / maximum * 100m;
-        var passed = percentage >= threshold;
+        var percentage = score / maximum * 100m;
         var safeAnswers = JsonSerializer.Serialize(answers);
-        return (new AssessmentGrade(assessmentVersion, score, maximum, passed, threshold, safeAnswers), null);
+        return (new AssessmentGrade(
+            assessmentVersion, score, maximum, percentage >= threshold, threshold, safeAnswers), null);
     }
-    
+
     private static bool TryGetString(JsonElement element, string propertyName, out string value)
     {
         value = string.Empty;
