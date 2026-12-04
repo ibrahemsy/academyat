@@ -636,6 +636,80 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+
+  Future<void> _changePassword() async {
+    final current = TextEditingController();
+    final replacement = TextEditingController();
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تغيير كلمة المرور'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: current,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'كلمة المرور الحالية'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: replacement,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'كلمة المرور الجديدة (12 محرفاً على الأقل)'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) {
+      current.dispose();
+      replacement.dispose();
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/change-password'),
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'currentPassword': current.text,
+          'newPassword': replacement.text,
+        }),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 204) {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر تغيير كلمة المرور');
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم تحديث كلمة المرور بنجاح')),
+        );
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      current.dispose();
+      replacement.dispose();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _logout() async {
     await _tokenStorage.delete(key: 'access_token');
     if (mounted) setState(() => _profile = null);
@@ -664,6 +738,16 @@ class _AuthPageState extends State<AuthPage> {
                           const SizedBox(height: 8),
                           Text('الدور: ${_profile!['role'] ?? 'student'}', textAlign: TextAlign.center),
                           const SizedBox(height: 24),
+                          OutlinedButton.icon(
+                            onPressed: _busy ? null : _changePassword,
+                            icon: const Icon(Icons.password_outlined),
+                            label: const Text('تغيير كلمة المرور'),
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                          ],
+                          const SizedBox(height: 12),
                           FilledButton.icon(
                             onPressed: _logout,
                             icon: const Icon(Icons.logout),
