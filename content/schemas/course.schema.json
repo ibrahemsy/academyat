@@ -213,6 +213,63 @@
             "download_allowed",
             "external_link"
           ]
+        },
+        "liveSession": {
+          "type": "object",
+          "required": [
+            "provider",
+            "startUtc",
+            "endUtc",
+            "timezone",
+            "joinPolicy"
+          ],
+          "properties": {
+            "provider": {
+              "const": "google_meet"
+            },
+            "calendarEventId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "conferenceId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "startUtc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "endUtc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "timezone": {
+              "type": "string"
+            },
+            "joinPolicy": {
+              "enum": [
+                "enrolled_only",
+                "invited_only"
+              ]
+            },
+            "joinUrl": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uri"
+            },
+            "organizerReference": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
         }
       }
     },
