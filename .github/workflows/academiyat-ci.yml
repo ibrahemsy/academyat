@@ -84,6 +84,9 @@ jobs:
       - name: Get Flutter dependencies
         working-directory: frontend/academiyat_app
         run: flutter pub get
+      - name: Run Flutter tests
+        working-directory: frontend/academiyat_app
+        run: flutter test
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
         run: flutter analyze
