@@ -243,6 +243,7 @@ def main() -> int:
             "path": f"academies/programming/courses/{course_id}/course.json",
             "levelCount": len(levels),
             "status": "draft",
+            "visibility": "private",
             "reviewStatus": "needs_review",
         })
 
