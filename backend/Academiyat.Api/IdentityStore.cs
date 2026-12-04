@@ -662,6 +662,42 @@ public sealed class IdentityStore : IAsyncDisposable
         return changed == 1 ? null : "active_enrollment_required";
     }
 
+    public async Task<IReadOnlyList<object>> ListEnrollmentsAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<object>();
+        var results = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT e.id, e.academy_id, e.course_id, e.status, e.enrolled_at,
+                   COUNT(p.id) AS tracked_lessons,
+                   COUNT(p.id) FILTER (WHERE p.state = 'completed') AS completed_lessons,
+                   COALESCE(ROUND(AVG(p.progress_percent), 2), 0) AS average_progress
+            FROM course_enrollments e
+            LEFT JOIN lesson_progress p ON p.enrollment_id = e.id
+            WHERE e.user_id = @user
+            GROUP BY e.id
+            ORDER BY e.enrolled_at DESC;
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            results.Add(new
+            {
+                enrollmentId = reader.GetGuid(0),
+                academyId = reader.GetString(1),
+                courseId = reader.GetString(2),
+                status = reader.GetString(3),
+                enrolledAt = reader.GetDateTime(4),
+                trackedLessons = reader.GetInt64(5),
+                completedLessons = reader.GetInt64(6),
+                averageProgressPercent = reader.GetDecimal(7)
+            });
+        }
+        return results;
+    }
+
     public async Task<Guid> RecordAssessmentAttemptAsync(
         Guid userId, Guid enrollmentId, string academyId, string courseId,
         string assessmentId, AssessmentGrade grade,
