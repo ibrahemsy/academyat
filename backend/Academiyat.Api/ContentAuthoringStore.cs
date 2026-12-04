@@ -407,7 +407,7 @@ public sealed class ContentAuthoringStore(
                     ["assetId"] = assetIdText,
                     ["placement"] = placement,
                     ["allowDownload"] = false,
-                    ["watermark"] = true
+                    ["watermark"] = false
                 });
             }
             return null;
