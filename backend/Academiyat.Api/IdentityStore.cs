@@ -243,6 +243,44 @@ public sealed class IdentityStore : IAsyncDisposable
         return (user, null);
     }
 
+    public async Task<string?> ChangePasswordAsync(
+        Guid userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (newPassword.Length < 12 || newPassword.Length > 256) return "password_policy";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT email, password_hash, global_role, email_confirmed, created_at
+            FROM academy_users WHERE id = @id AND is_active = true;
+            """, connection);
+        command.Parameters.AddWithValue("id", userId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return "account_not_found";
+        var email = reader.GetString(0);
+        var hash = reader.GetString(1);
+        var role = reader.GetString(2);
+        var confirmed = reader.GetBoolean(3);
+        var created = reader.GetDateTime(4);
+        await reader.CloseAsync();
+
+        var user = new AcademyUser(
+            userId, email, role, confirmed,
+            new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)));
+        if (_passwordHasher.VerifyHashedPassword(user, hash, currentPassword) == PasswordVerificationResult.Failed)
+            return "current_password_incorrect";
+
+        var replacement = _passwordHasher.HashPassword(user, newPassword);
+        await using var update = new NpgsqlCommand("""
+            UPDATE academy_users
+            SET password_hash = @hash, failed_login_count = 0, lockout_until = NULL
+            WHERE id = @id;
+            """, connection);
+        update.Parameters.AddWithValue("hash", replacement);
+        update.Parameters.AddWithValue("id", userId);
+        await update.ExecuteNonQueryAsync(cancellationToken);
+        return null;
+    }
+
     public async Task<AcademyUser?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return null;
