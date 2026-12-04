@@ -134,14 +134,7 @@ public sealed class CourseContentStore(
             document["levelRefs"] = new System.Text.Json.Nodes.JsonArray(visible);
         }
         if (document["assessments"] is System.Text.Json.Nodes.JsonArray assessments)
-        {
-            var visible = assessments
-                .OfType<System.Text.Json.Nodes.JsonObject>()
-                .Where(assessment => assessment["status"]?.GetValue<string>() == "published")
-                .Select(assessment => assessment.DeepClone())
-                .ToArray();
-            document["assessments"] = new System.Text.Json.Nodes.JsonArray(visible);
-        }
+            document["assessments"] = SanitizeAssessments(assessments);
         return document.ToJsonString();
     }
 
@@ -162,15 +155,53 @@ public sealed class CourseContentStore(
             }
         }
         if (document["assessments"] is System.Text.Json.Nodes.JsonArray assessments)
+            document["assessments"] = SanitizeAssessments(assessments);
+
+        if (document["liveSessions"] is System.Text.Json.Nodes.JsonArray sessions)
         {
-            var visible = assessments
-                .OfType<System.Text.Json.Nodes.JsonObject>()
-                .Where(assessment => assessment["status"]?.GetValue<string>() == "published")
-                .Select(assessment => assessment.DeepClone())
-                .ToArray();
-            document["assessments"] = new System.Text.Json.Nodes.JsonArray(visible);
+            var publicSessions = sessions.OfType<System.Text.Json.Nodes.JsonObject>()
+                .Select(session => new System.Text.Json.Nodes.JsonObject
+                {
+                    ["id"] = session["id"]?.DeepClone(),
+                    ["provider"] = session["provider"]?.DeepClone(),
+                    ["title"] = session["title"]?.DeepClone(),
+                    ["startsAt"] = session["startsAt"]?.DeepClone(),
+                    ["endsAt"] = session["endsAt"]?.DeepClone()
+                }).ToArray();
+            document["liveSessions"] = new System.Text.Json.Nodes.JsonArray(publicSessions);
         }
+
+        if (document["units"] is System.Text.Json.Nodes.JsonArray visibleUnits)
+            foreach (var lesson in visibleUnits.OfType<System.Text.Json.Nodes.JsonObject>()
+                .SelectMany(unit => (unit["lessons"] as System.Text.Json.Nodes.JsonArray
+                    ?? new System.Text.Json.Nodes.JsonArray()).OfType<System.Text.Json.Nodes.JsonObject>()))
+                lesson.Remove("review");
+
         return document.ToJsonString();
+    }
+
+    private static System.Text.Json.Nodes.JsonArray SanitizeAssessments(
+        System.Text.Json.Nodes.JsonArray assessments)
+    {
+        var visible = assessments
+            .OfType<System.Text.Json.Nodes.JsonObject>()
+            .Where(assessment => assessment["status"]?.GetValue<string>() == "published")
+            .Select(assessment => (System.Text.Json.Nodes.JsonObject)assessment.DeepClone())
+            .ToArray();
+        foreach (var assessment in visible)
+        {
+            if (assessment["questions"] is not System.Text.Json.Nodes.JsonArray questions) continue;
+            foreach (var question in questions.OfType<System.Text.Json.Nodes.JsonObject>())
+            {
+                question.Remove("correctOptionId");
+                question.Remove("correctOptionIds");
+                question.Remove("correctIndex");
+                question.Remove("answer");
+                question.Remove("answers");
+                question.Remove("explanation");
+            }
+        }
+        return new System.Text.Json.Nodes.JsonArray(visible);
     }
 
     private static bool HasPublicationState(string? json, bool requirePublicVisibility, bool includeDrafts)
