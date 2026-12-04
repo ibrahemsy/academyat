@@ -2155,7 +2155,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       'stage': _stage,
       'registrationMode': _registrationMode,
     });
-    if (mounted) setState(() => _message = 'تم إنشاء الأكاديمية ${result['id']}');
+    if (mounted) setState(() {
+      _message = 'تم إنشاء الأكاديمية ${result['id']}';
+      _adminCatalogue = _loadAdminCatalogue();
+    });
   });
 
   Future<void> _createUser() => _run(() async {
@@ -2196,7 +2199,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
     });
     _courseVersion = result['contentVersion'] as int? ?? 1;
-    if (mounted) setState(() => _message = 'تم إنشاء الدورة ${result['id']} كمسودة خاصة');
+    if (mounted) setState(() {
+      _message = 'تم إنشاء الدورة ${result['id']} كمسودة خاصة';
+      _adminCatalogue = _loadAdminCatalogue();
+    });
   });
 
   Future<void> _createLevel() => _run(() async {
@@ -2227,7 +2233,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       },
     );
     _courseVersion += 1;
-    if (mounted) setState(() => _message = 'تم إنشاء المستوى ${result['id']}');
+    if (mounted) setState(() {
+      _message = 'تم إنشاء المستوى ${result['id']}';
+      _adminCatalogue = _loadAdminCatalogue();
+    });
   });
 
   Widget _field(TextEditingController controller, String label, {bool secret = false}) =>
