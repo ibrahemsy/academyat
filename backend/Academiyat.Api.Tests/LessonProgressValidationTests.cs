@@ -1,0 +1,47 @@
+using Academiyat.Api;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class LessonProgressValidationTests
+{
+    [Theory]
+    [InlineData("paused")]
+    [InlineData("")]
+    public async Task Unknown_progress_states_are_rejected(string state)
+    {
+        await using var store = CreateStore();
+        var error = await store.SaveLessonProgressAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "academy", "course", "level", "lesson",
+            state, 25m, 10, CancellationToken.None);
+
+        Assert.Equal("invalid_progress_state", error);
+    }
+
+    [Fact]
+    public async Task Completed_progress_requires_one_hundred_percent()
+    {
+        await using var store = CreateStore();
+        var error = await store.SaveLessonProgressAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "academy", "course", "level", "lesson",
+            "completed", 99m, 10, CancellationToken.None);
+
+        Assert.Equal("invalid_progress_value", error);
+    }
+
+    [Fact]
+    public async Task Valid_progress_reports_database_unavailable_when_not_configured()
+    {
+        await using var store = CreateStore();
+        var error = await store.SaveLessonProgressAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "academy", "course", "level", "lesson",
+            "in_progress", 25m, 10, CancellationToken.None);
+
+        Assert.Equal("database_unavailable", error);
+    }
+
+    private static IdentityStore CreateStore() =>
+        new(new ConfigurationBuilder().Build(), NullLogger<IdentityStore>.Instance);
+}
