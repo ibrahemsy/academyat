@@ -62,7 +62,8 @@
             "assessment-001"
           ],
           "prerequisites": [],
-          "contentVersion": 1
+          "contentVersion": 1,
+          "reviewStatus": "needs_review"
         }
       ]
     }
@@ -103,12 +104,14 @@
               }
             }
           ],
-          "correctOptionId": "a",
           "points": 1,
           "feedback": {
             "ar": "تغذية راجعة",
             "en": "Feedback"
-          }
+          },
+          "correctOptionIds": [
+            "a"
+          ]
         }
       ]
     }
