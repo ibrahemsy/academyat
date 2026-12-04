@@ -53,6 +53,7 @@
           "title": {"$ref": "#/$defs/localized"},
           "order": {"type": "integer"},
           "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
+          "reviewStatus": {"enum": ["needs_review", "in_review", "approved", "rejected"]},
           "version": {"type": "integer", "minimum": 1}
         },
         "additionalProperties": false
