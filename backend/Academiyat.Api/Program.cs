@@ -658,7 +658,8 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     string academyId, string courseId, string levelId, UpdateDocumentRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, academyId, courseId, request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
@@ -685,7 +686,8 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, academyId, courseId, request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
@@ -699,7 +701,8 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, academyId, courseId, request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
@@ -732,6 +735,26 @@ static async Task<bool> CanAccessCourseAsync(
     if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
     return await store.IsInstructorAssignedAsync(userId.Value, academyId, courseId, cancellationToken);
+}
+
+static async Task<bool> CanEditContentWithoutPublishingAsync(
+    ClaimsPrincipal principal, IdentityStore store, string academyId, string courseId,
+    JsonObject document, CancellationToken cancellationToken)
+{
+    if (!await CanAccessCourseAsync(principal, store, academyId, courseId, cancellationToken))
+        return false;
+    if (principal.IsInRole("super_admin")) return true;
+
+    var userId = ActorId(principal);
+    if (userId is null) return false;
+    if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
+        return true;
+
+    var status = document["status"]?.GetValue<string>();
+    var reviewStatus = document["reviewStatus"]?.GetValue<string>()
+        ?? document["provenance"]?["reviewStatus"]?.GetValue<string>();
+    return status is "draft" or "review"
+        && (reviewStatus is null or "needs_review" or "in_review");
 }
 
 static IResult ToWriteResult(ContentWriteResult result)
