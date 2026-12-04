@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academiyat.example/schemas/media-reference.schema.json",
+  "title": "Private Media References",
+  "type": "object",
+  "required": ["videos", "pdfs"],
+  "properties": {
+    "videos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["assetId", "provider", "streamingOnly"],
+        "properties": {
+          "assetId": {"type": "string", "minLength": 8, "maxLength": 128},
+          "provider": {"enum": ["private_storage", "private_cdn"]},
+          "streamingOnly": {"const": true},
+          "durationSeconds": {"type": ["integer", "null"], "minimum": 0},
+          "captionsAssetId": {"type": ["string", "null"]},
+          "watermark": {"const": true}
+        },
+        "additionalProperties": false
+      }
+    },
+    "pdfs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["assetId", "placement", "allowDownload"],
+        "properties": {
+          "assetId": {"type": "string", "minLength": 8, "maxLength": 128},
+          "placement": {"enum": ["course_resource", "level_resource", "unit_resource", "lesson_resource"]},
+          "allowDownload": {"const": false},
+          "watermark": {"const": true}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
