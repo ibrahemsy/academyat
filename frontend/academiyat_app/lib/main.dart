@@ -1786,6 +1786,41 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(_authoringMessage!),
                     ),
+                  if (_canEditContent) ...[
+                    Text('جلسات Google Meet', style: Theme.of(context).textTheme.titleLarge),
+                    OutlinedButton.icon(
+                      onPressed: () => _addLiveSession(level),
+                      icon: const Icon(Icons.video_call_outlined),
+                      label: const Text('جدولة جلسة مباشرة'),
+                    ),
+                    ..._liveSessionTiles(
+                      (level['liveSessions'] as List? ?? const [])
+                          .whereType<Map>()
+                          .map((item) => Map<String, dynamic>.from(item))
+                          .where((item) => item['status'] == 'scheduled')
+                          .toList(),
+                    ),
+                  ] else if (widget.enrollmentId != null)
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: _liveSessions,
+                      builder: (context, sessionsSnapshot) {
+                        if (sessionsSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: LinearProgressIndicator(),
+                          );
+                        }
+                        final sessions = sessionsSnapshot.data ?? const [];
+                        if (sessions.isEmpty) return const SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('الجلسات المباشرة', style: Theme.of(context).textTheme.titleLarge),
+                            ..._liveSessionTiles(sessions),
+                          ],
+                        );
+                      },
+                    ),
                   ..._mediaActions(level['media']),
                   if (_canEditContent) ...[
                     Wrap(
