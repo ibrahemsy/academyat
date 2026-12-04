@@ -90,7 +90,18 @@ public sealed class AssessmentGradingService(
 
             var points = question.TryGetProperty("points", out var pointsValue)
                 ? pointsValue.GetDecimal() : 1m;
+            if (points < 0) return (null, "invalid_question_points");
             maximum += points;
+            var validOptions = new HashSet<string>(StringComparer.Ordinal);
+            if (question.TryGetProperty("options", out var options)
+                && options.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var option in options.EnumerateArray())
+                    if (option.ValueKind == JsonValueKind.Object
+                        && option.TryGetProperty("id", out var optionId)
+                        && optionId.ValueKind == JsonValueKind.String)
+                        validOptions.Add(optionId.GetString()!);
+            }
             var correct = new HashSet<string>(StringComparer.Ordinal);
             if (question.TryGetProperty("correctOptionIds", out var correctIds)
                 && correctIds.ValueKind == JsonValueKind.Array)
@@ -107,10 +118,15 @@ public sealed class AssessmentGradingService(
             if (correct.Count == 0) return (null, "question_has_no_answer_key");
             if (answers.TryGetValue(questionId, out var supplied))
             {
+                if (supplied.Any(optionId => !validOptions.Contains(optionId)))
+                    return (null, "invalid_answer_option");
                 var suppliedSet = new HashSet<string>(supplied, StringComparer.Ordinal);
                 if (suppliedSet.SetEquals(correct)) score += points;
             }
         }
+        if (answers.Keys.Any(answerId => !questionIds.Contains(answerId)))
+            return (null, "unknown_question_answer");
+        if (maximum <= 0) return (null, "invalid_assessment_score");
 
         var percentage = maximum <= 0 ? 0 : score / maximum * 100m;
         var passed = percentage >= threshold;
