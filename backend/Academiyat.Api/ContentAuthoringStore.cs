@@ -374,7 +374,7 @@ public sealed class ContentAuthoringStore(
                 ["assetId"] = assetIdText,
                 ["provider"] = "private_storage",
                 ["streamingOnly"] = true,
-                ["watermark"] = true
+                ["watermark"] = false
             });
         }
         else
@@ -444,7 +444,7 @@ public sealed class ContentAuthoringStore(
                     ["assetId"] = assetIdText,
                     ["provider"] = "private_storage",
                     ["streamingOnly"] = true,
-                    ["watermark"] = true
+                    ["watermark"] = false
                 });
             }
             else
