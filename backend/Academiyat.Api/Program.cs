@@ -285,7 +285,7 @@ app.MapGet("/api/v1/media/{assetId:guid}/access", async (
     return Results.Ok(new
     {
         streamUrl,
-        expiresAt = DateTimeOffset.UtcNow.AddMinutes(5)
+        expiresAt = DateTimeOffset.UtcNow.AddHours(2)
     });
 }).RequireAuthorization();
 
