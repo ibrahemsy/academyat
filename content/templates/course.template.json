@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course",
+  "id": "course-example-001",
+  "slug": "example-course",
+  "title": {
+    "ar": "اسم الدورة",
+    "en": "Course title"
+  },
+  "description": {
+    "ar": "وصف الدورة",
+    "en": "Course description"
+  },
+  "academic": {
+    "stage": "professional",
+    "gradeOrYear": null,
+    "subjectId": "subject-example",
+    "specialtyId": null,
+    "qualificationLevel": null,
+    "jurisdiction": null
+  },
+  "delivery": {
+    "mode": "self_paced",
+    "liveProvider": null
+  },
+  "status": "draft",
+  "visibility": "private",
+  "language": "ar",
+  "supportedLanguages": [
+    "ar",
+    "en"
+  ],
+  "levelRefs": [
+    {
+      "id": "level-001",
+      "path": "levels/level-001.json",
+      "title": {
+        "ar": "المستوى الأول",
+        "en": "Level 1"
+      },
+      "order": 1000,
+      "status": "draft",
+      "version": 1
+    }
+  ],
+  "instructorIds": [],
+  "mediaPolicy": {
+    "streamingOnly": true,
+    "allowDownload": false,
+    "watermark": true
+  },
+  "contentVersion": 1,
+  "createdAt": "2026-12-04T00:00:00Z",
+  "updatedAt": "2026-12-04T00:00:00Z",
+  "provenance": {
+    "sourceRepository": null,
+    "sourceCommit": null,
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  }
+}
