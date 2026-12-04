@@ -468,8 +468,8 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<string?> SaveLessonProgressAsync(
-        Guid userId, Guid enrollmentId, string levelId, string lessonId,
-        string state, decimal progressPercent, int lastPositionSeconds,
+        Guid userId, Guid enrollmentId, string academyId, string courseId,
+        string levelId, string lessonId, string state, decimal progressPercent, int lastPositionSeconds,
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
@@ -481,7 +481,8 @@ public sealed class IdentityStore : IAsyncDisposable
                 (id, enrollment_id, level_id, lesson_id, state, progress_percent, last_position_seconds)
             SELECT @id, e.id, @level, @lesson, @state, @percent, @position
             FROM course_enrollments e
-            WHERE e.id = @enrollment AND e.user_id = @user AND e.status = 'active'
+            WHERE e.id = @enrollment AND e.user_id = @user
+              AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active'
             ON CONFLICT (enrollment_id, level_id, lesson_id)
             DO UPDATE SET state = EXCLUDED.state,
                           progress_percent = EXCLUDED.progress_percent,
@@ -491,6 +492,8 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.AddWithValue("id", Guid.NewGuid());
         command.Parameters.AddWithValue("enrollment", enrollmentId);
         command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
         command.Parameters.AddWithValue("level", levelId);
         command.Parameters.AddWithValue("lesson", lessonId);
         command.Parameters.AddWithValue("state", state);
@@ -501,7 +504,8 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<Guid> RecordAssessmentAttemptAsync(
-        Guid userId, Guid enrollmentId, string assessmentId, AssessmentGrade grade,
+        Guid userId, Guid enrollmentId, string academyId, string courseId,
+        string assessmentId, AssessmentGrade grade,
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) throw new InvalidOperationException("Identity database is not configured.");
@@ -512,11 +516,14 @@ public sealed class IdentityStore : IAsyncDisposable
                 (id, enrollment_id, assessment_id, assessment_version, answers, score, max_score, passed, submitted_at)
             SELECT @id, e.id, @assessment, @version, @answers, @score, @maximum, @passed, now()
             FROM course_enrollments e
-            WHERE e.id = @enrollment AND e.user_id = @user AND e.status = 'active';
+            WHERE e.id = @enrollment AND e.user_id = @user
+              AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active';
             """, connection);
         command.Parameters.AddWithValue("id", attemptId);
         command.Parameters.AddWithValue("enrollment", enrollmentId);
         command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
         command.Parameters.AddWithValue("assessment", assessmentId);
         command.Parameters.AddWithValue("version", grade.AssessmentVersion);
         command.Parameters.Add("answers", NpgsqlDbType.Jsonb).Value = grade.AnswersJson;
