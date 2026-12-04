@@ -835,6 +835,64 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     } catch (_) {}
   }
 
+
+  Future<void> _editLevel(Map<String, dynamic> level) async {
+    final controller = TextEditingController(
+      text: const JsonEncoder.withIndent('  ').convert(level),
+    );
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تحرير المستوى والوحدات'),
+          content: SizedBox(
+            width: 680,
+            child: TextField(
+              controller: controller,
+              minLines: 14,
+              maxLines: 28,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                helperText: 'يمكن تعديل الوحدات وترتيبها والدروس والاختبارات والوسائط والجلسات.',
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ المستوى')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) {
+      controller.dispose();
+      return;
+    }
+    try {
+      final replacement = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة الدخول.');
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'expectedVersion': level['version'], 'document': replacement}),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ المستوى');
+      }
+      if (mounted) setState(() {
+        _level = Future.value(Map<String, dynamic>.from(body as Map));
+        _authoringMessage = 'تم حفظ المستوى وإصدار نسخة جديدة';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      controller.dispose();
+    }
+  }
+
   Future<void> _editLesson(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(lesson),
@@ -1181,6 +1239,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                         label: const Text('إضافة درس'),
                       ),
                     ),
+                  ],
                   if (_authoringMessage != null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
