@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "level-001",
+  "courseId": "course-example-001",
+  "title": {
+    "ar": "المستوى الأول",
+    "en": "Level 1"
+  },
+  "description": {
+    "ar": "وصف المستوى",
+    "en": "Level description"
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "unit-001",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "lesson-001",
+          "title": {
+            "ar": "الدرس الأول",
+            "en": "Lesson 1"
+          },
+          "order": 1000,
+          "status": "draft",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "محتوى الدرس",
+                  "en": "Lesson content"
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [
+              {
+                "assetId": "video-asset-id",
+                "provider": "private_storage",
+                "streamingOnly": true
+              }
+            ],
+            "pdfs": [
+              {
+                "assetId": "pdf-asset-id",
+                "placement": "lesson_resource",
+                "allowDownload": false
+              }
+            ]
+          },
+          "assessmentRefs": [
+            "assessment-001"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "assessment-001",
+      "title": {
+        "ar": "اختبار الدرس",
+        "en": "Lesson quiz"
+      },
+      "scope": "lesson",
+      "lessonId": "lesson-001",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "question-001",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "نص السؤال",
+            "en": "Question text"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "الخيار أ",
+                "en": "Option A"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "الخيار ب",
+                "en": "Option B"
+              }
+            }
+          ],
+          "correctOptionId": "a",
+          "points": 1,
+          "feedback": {
+            "ar": "تغذية راجعة",
+            "en": "Feedback"
+          }
+        }
+      ]
+    }
+  ],
+  "liveSessions": [
+    {
+      "id": "session-001",
+      "provider": "google_meet",
+      "startsAt": null,
+      "endsAt": null,
+      "meetingRef": null,
+      "joinPolicy": "authenticated_short_lived"
+    }
+  ],
+  "provenance": {
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-04T00:00:00Z"
+}
