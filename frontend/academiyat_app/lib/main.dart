@@ -2594,6 +2594,17 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                             ),
                             const SizedBox(height: 8),
                             Text('الدروس المكتملة: $completed من $tracked درساً تم تتبعه'),
+                            const SizedBox(height: 12),
+                            FilledButton.tonalIcon(
+                              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => CourseDetailPage(
+                                  academyId: item['academyId'].toString(),
+                                  courseId: item['courseId'].toString(),
+                                ),
+                              )),
+                              icon: const Icon(Icons.play_arrow),
+                              label: const Text('متابعة التعلم'),
+                            ),
                           ],
                         ),
                       ),
