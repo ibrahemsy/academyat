@@ -27,6 +27,8 @@ jobs:
           PY
       - name: Validate legacy curriculum conversion
         run: python tools/content/import_legacy_curriculum.py --check-only
+      - name: Test curriculum conversion
+        run: python -m unittest discover -s tools/content -p 'test_*.py'
 
   build-api:
     runs-on: ubuntu-latest
