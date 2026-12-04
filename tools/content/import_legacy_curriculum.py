@@ -260,6 +260,11 @@ def main() -> int:
     parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--catalog-output", type=Path, default=DEFAULT_CATALOG)
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace existing split documents. Without this flag, existing authored files are preserved.",
+    )
     args = parser.parse_args()
 
     metadata_path = ROOT / "content/catalog/courses.json"
@@ -324,10 +329,22 @@ def main() -> int:
         "registrationMode": "approval",
     }
     existing["academies"] = list(academies.values())
+    previous_programming = {
+        item.get("id"): item
+        for item in existing.get("courses", [])
+        if item.get("academyId") == "programming"
+    }
+    merged_programming = []
+    for item in course_entries:
+        previous = previous_programming.get(item["id"], {})
+        for state_field in ("status", "visibility", "reviewStatus"):
+            if state_field in previous:
+                item[state_field] = previous[state_field]
+        merged_programming.append(item)
     existing["courses"] = [
         item for item in existing.get("courses", [])
         if item.get("academyId") != "programming"
-    ] + course_entries
+    ] + merged_programming
 
     # Parse every generated document before writing anything.
     for _, document in converted:
@@ -342,12 +359,21 @@ def main() -> int:
     if args.check_only:
         return 0
 
+    written = 0
+    preserved = 0
     for path, document in converted:
+        if path.exists() and not args.overwrite:
+            preserved += 1
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        written += 1
     args.catalog_output.parent.mkdir(parents=True, exist_ok=True)
     args.catalog_output.write_text(json.dumps(existing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote split curriculum to {args.output_root}")
+    print(
+        f"Wrote {written} split documents and preserved {preserved} existing documents "
+        f"under {args.output_root}"
+    )
     return 0
 
 
