@@ -17,6 +17,13 @@ Only published/public documents are returned outside Development. Development mo
 - `POST /api/v1/auth/register` — creates a Student account only; public registration is disabled by default.
 - `POST /api/v1/auth/login` — verifies a password and issues a short-lived (30 minute) signed Bearer token.
 - `GET /api/v1/auth/me` — authenticated account profile.
+- `POST /api/v1/auth/change-password` — verifies the current password before changing it.
+- `POST /api/v1/admin/academies` — creates an academy and its catalogue entry (SuperAdmin only).
+- `POST /api/v1/admin/users` — provisions an account and academy-scoped role in one database transaction (SuperAdmin only).
+- `PUT /api/v1/admin/academies/{academyId}/members` and `GET .../members` — assigns and lists academy memberships (SuperAdmin only).
+- `POST /api/v1/admin/academies/{academyId}/courses` and `POST .../courses/{courseId}/levels` — creates draft curriculum documents.
+- `PUT /api/v1/admin/academies/{academyId}/courses/{courseId}` and level/lesson/assessment routes — version-checked content editing.
+- `POST .../levels/{levelId}/lessons` — inserts a lesson before/after an anchor or at the end of a unit.
 
 Registration/login are rate-limited. Passwords are stored using ASP.NET Core's adaptive PasswordHasher, never as plain text. Repeated failed logins trigger a temporary account lock. Public registration cannot choose a role. Global roles are constrained to Student, Instructor, AcademyAdmin and SuperAdmin. The bootstrap SuperAdmin is created only from server environment variables and only if that email does not already exist.
 
@@ -29,7 +36,7 @@ The API initializes the first schema idempotently at startup:
 - `lesson_progress` — learner progress and playback position.
 - `assessment_attempts` — versioned assessment attempts and submitted answers.
 
-The membership foreign key prevents a learner enrolment from existing outside an academy membership. Database backups and managed PostgreSQL availability remain deployment responsibilities.
+The membership foreign key prevents a learner enrolment from existing outside an academy membership. Privileged academy and content actions are written to `academy_audit_events`. Database backups and managed PostgreSQL availability remain deployment responsibilities.
 
 ## Configuration
 
@@ -79,4 +86,4 @@ The local launch profile sets `ASPNETCORE_ENVIRONMENT=Development`, allowing dra
 
 ## Security and remaining work
 
-The current identity foundation does not yet include email verification delivery, refresh-token rotation/revocation, password reset, per-academy authorization handlers, instructor authoring endpoints, audit log UI, protected media delivery, Google Meet OAuth/session provisioning, or payment processing. Do not treat those features as implemented until their APIs and tests are merged. Never expose draft documents or private assets through a production endpoint.
+The current identity foundation does not yet include email verification delivery, refresh-token rotation/revocation, password reset, per-academy authorization handlers for academy admins/instructors, audit log UI, protected media delivery, Google Meet OAuth/session provisioning, or payment processing. Content-file editing currently uses process-local locks and is suitable for a single API writer only; move authoring storage to a versioned shared object store or database transaction before running multiple API writers. Do not treat those features as implemented until their APIs and tests are merged. Never expose draft documents or private assets through a production endpoint.
