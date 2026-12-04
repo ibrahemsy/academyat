@@ -10,7 +10,10 @@ The Flutter application is in `academiyat_app/`. It provides responsive Arabic R
 - Loads only the selected level JSON when a level is opened.
 - Shows lesson text/code blocks and assessment summaries.
 - Includes loading, connection-error and retry states.
-- Includes email/password login, stores access tokens using platform secure storage, loads the signed-in profile and supports password change.
+- Includes email/password login and academy signup, stores access tokens using platform secure storage, loads academy-scoped memberships and supports password change.
+- Provides a SuperAdmin console for academy, user, course and level creation; academy staff workspace for scoped course access and member assignment.
+- Allows academy admins and instructors to edit course/level/lesson/assessment JSON with version checks; instructors can insert lessons before, after or at the end of a unit.
+- Lets students enrol in published courses, record lesson completion and submit quizzes graded by the server.
 - Filters the course list by basic, secondary, university and professional education stage.
 
 ## Run
