@@ -25,12 +25,15 @@ jobs:
                   json.load(f)
           print(f"Validated {len(files)} JSON files")
           PY
+      - name: Validate legacy curriculum conversion
+        run: python tools/content/import_legacy_curriculum.py --check-only
 
   build-api:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
       - name: Build API
@@ -40,7 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
       - name: Get Flutter dependencies
