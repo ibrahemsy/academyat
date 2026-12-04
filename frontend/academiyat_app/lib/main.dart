@@ -14,6 +14,13 @@ const apiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://localhost:8080',
 );
 
+double lessonPlaybackPercent(Duration position, Duration duration, {bool completed = false}) {
+  if (completed) return 100;
+  if (duration <= Duration.zero) return 0;
+  return (position.inMilliseconds * 100 / duration.inMilliseconds)
+      .clamp(0.0, 99.9).toDouble();
+}
+
 void main() {
   runApp(const AcademiyatApp());
 }
@@ -2143,8 +2150,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     final durationMs = _controller.value.duration.inMilliseconds;
     if (durationMs <= 0) return;
     final position = _controller.value.position;
-    final percent = completed ? 100.0 :
-        (position.inMilliseconds * 100 / durationMs).clamp(0.0, 99.9);
+    final percent = lessonPlaybackPercent(position, _controller.value.duration, completed: completed);
     _savingProgress = true;
     _lastProgressWrite = DateTime.now();
     try {
