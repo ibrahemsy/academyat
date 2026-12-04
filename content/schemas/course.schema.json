@@ -58,6 +58,23 @@
         "additionalProperties": false
       }
     },
+    "assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "scope", "status", "version", "questions"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"$ref": "#/$defs/localized"},
+          "scope": {"const": "course"},
+          "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
+          "version": {"type": "integer", "minimum": 1},
+          "passThresholdPercent": {"type": "number", "minimum": 0, "maximum": 100},
+          "questions": {"type": "array", "items": {"type": "object"}}
+        },
+        "additionalProperties": true
+      }
+    },
     "instructorIds": {"type": "array", "items": {"type": "string"}},
     "mediaPolicy": {
       "type": "object",
