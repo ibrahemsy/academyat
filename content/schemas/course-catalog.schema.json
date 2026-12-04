@@ -16,7 +16,8 @@
         "properties": {
           "id": {"type": "string"},
           "title": {"$ref": "#/$defs/localized"},
-          "stage": {"enum": ["basic", "secondary", "university", "professional"]}
+          "stage": {"enum": ["basic", "secondary", "university", "professional"]},
+          "registrationMode": {"enum": ["open", "approval", "invite_only"]}
         },
         "additionalProperties": false
       }
