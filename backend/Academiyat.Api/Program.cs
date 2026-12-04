@@ -148,7 +148,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     }
 
     var inserted = await identity.CreateMediaAssetAsync(
-        assetId, academyId, courseId, levelId, lessonId, kind, file.FileName,
+        assetId, academyId, courseId, levelId, unitId, lessonId, kind, file.FileName,
         validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
         stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
     if (inserted is null)
