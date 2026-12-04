@@ -16,7 +16,6 @@ class CurriculumConversionTests(unittest.TestCase):
             "assessments": [{
                 "id": "sample-level-exam",
                 "title": {"ar": "اختبار المستوى", "en": "Level exam"},
-                "requiredLevelIds": ["sample-level"],
                 "passPercent": 75,
                 "questions": [{
                     "id": "exam-question",
@@ -27,6 +26,7 @@ class CurriculumConversionTests(unittest.TestCase):
             }],
             "levels": [{
                 "id": "sample-level",
+                "requiredExamId": "sample-level-exam",
                 "title": {"ar": "المستوى الأول", "en": "Level one"},
                 "lessons": [{
                     "id": "sample-lesson",
