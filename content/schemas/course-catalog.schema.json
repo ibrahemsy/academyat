@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academiyat.example/schemas/course-catalog.schema.json",
+  "title": "Academiyat Lightweight Course Catalogue",
+  "type": "object",
+  "required": ["schemaVersion", "documentType", "academies", "courses"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "documentType": {"const": "course_catalog"},
+    "updatedAt": {"type": "string", "format": "date-time"},
+    "academies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "stage"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"$ref": "#/$defs/localized"},
+          "stage": {"enum": ["basic", "secondary", "university", "professional"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "courses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "academyId", "title", "path", "status", "visibility"],
+        "properties": {
+          "id": {"type": "string"},
+          "academyId": {"type": "string"},
+          "title": {"$ref": "#/$defs/localized"},
+          "description": {"$ref": "#/$defs/localized"},
+          "path": {"type": "string"},
+          "levelCount": {"type": "integer", "minimum": 0},
+          "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
+          "visibility": {"enum": ["private", "unlisted", "public"]}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "$defs": {
+    "localized": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "string"}
+    }
+  }
+}
