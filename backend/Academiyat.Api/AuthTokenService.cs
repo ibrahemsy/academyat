@@ -28,6 +28,7 @@ public sealed class AuthTokenService(IConfiguration configuration)
     public bool TryValidateMediaAccessToken(string token, Guid expectedAssetId, out Guid userId)
     {
         userId = Guid.Empty;
+        if (string.IsNullOrWhiteSpace(token) || token.Length > 512) return false;
         var parts = token.Split('.', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length != 2) return false;
         byte[] payloadBytes;
