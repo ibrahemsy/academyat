@@ -235,7 +235,28 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                             const Padding(
                               padding: EdgeInsets.only(top: 8),
                               child: Text('سيتم عرض الدورات عند إضافتها إلى الفهرس واعتماد نشرها.'),
-                            ),
+                            )
+                          else
+                            ...catalogue.courses.map((course) {
+                              final academyId = course['academyId'] as String? ?? 'programming';
+                              final courseId = course['id'] as String? ?? '';
+                              return Card(
+                                child: ListTile(
+                                  leading: const Icon(Icons.menu_book_outlined),
+                                  title: Text(_localizedText(course['title']) ?? courseId),
+                                  subtitle: Text('${course['levelCount'] ?? 0} مستويات • ${course['status'] ?? 'draft'}'),
+                                  trailing: const Icon(Icons.chevron_left),
+                                  onTap: courseId.isEmpty ? null : () {
+                                    Navigator.of(context).push(MaterialPageRoute<void>(
+                                      builder: (_) => CourseDetailPage(
+                                        academyId: academyId,
+                                        courseId: courseId,
+                                      ),
+                                    ));
+                                  },
+                                ),
+                              );
+                            }),
                         ],
                       );
                     },
@@ -315,4 +336,209 @@ class _Navigation extends StatelessWidget {
       ],
     );
   }
+}
+
+String? _localizedText(Object? value) {
+  if (value is Map) {
+    final map = Map<String, dynamic>.from(value);
+    return map['ar'] as String? ?? map['en'] as String?;
+  }
+  return value?.toString();
+}
+
+Future<Map<String, dynamic>> _loadDocument(String path) async {
+  final response = await http.get(Uri.parse('$apiBaseUrl$path'))
+      .timeout(const Duration(seconds: 15));
+  if (response.statusCode != 200) {
+    throw Exception('تعذر تحميل المحتوى (HTTP ${response.statusCode})');
+  }
+  final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+  if (decoded is! Map) throw const FormatException('صيغة المستند غير صحيحة');
+  return Map<String, dynamic>.from(decoded);
+}
+
+class CourseDetailPage extends StatefulWidget {
+  const CourseDetailPage({
+    required this.academyId,
+    required this.courseId,
+    super.key,
+  });
+
+  final String academyId;
+  final String courseId;
+
+  @override
+  State<CourseDetailPage> createState() => _CourseDetailPageState();
+}
+
+class _CourseDetailPageState extends State<CourseDetailPage> {
+  late Future<Map<String, dynamic>> _course;
+
+  @override
+  void initState() {
+    super.initState();
+    _course = _loadDocument('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}');
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('محتوى الدورة')),
+          body: FutureBuilder<Map<String, dynamic>>(
+            future: _course,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(child: Text('تعذر تحميل الدورة: ${snapshot.error}'));
+              }
+              final course = snapshot.data!;
+              final levels = (course['levelRefs'] as List? ?? const [])
+                  .whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item))
+                  .toList();
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  Text(_localizedText(course['title']) ?? widget.courseId,
+                      style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: 8),
+                  Text(_localizedText(course['description']) ?? ''),
+                  const SizedBox(height: 20),
+                  Text('المستويات', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  for (final level in levels)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.layers_outlined),
+                        title: Text(_localizedText(level['title']) ?? level['id'].toString()),
+                        subtitle: Text('المستوى • ${level['status'] ?? 'draft'}'),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => LevelDetailPage(
+                            academyId: widget.academyId,
+                            courseId: widget.courseId,
+                            levelId: level['id'].toString(),
+                          ),
+                        )),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+}
+
+class LevelDetailPage extends StatefulWidget {
+  const LevelDetailPage({
+    required this.academyId,
+    required this.courseId,
+    required this.levelId,
+    super.key,
+  });
+
+  final String academyId;
+  final String courseId;
+  final String levelId;
+
+  @override
+  State<LevelDetailPage> createState() => _LevelDetailPageState();
+}
+
+class _LevelDetailPageState extends State<LevelDetailPage> {
+  late Future<Map<String, dynamic>> _level;
+
+  @override
+  void initState() {
+    super.initState();
+    _level = _loadDocument(
+      '/api/v1/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('دروس المستوى')),
+          body: FutureBuilder<Map<String, dynamic>>(
+            future: _level,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(child: Text('تعذر تحميل المستوى: ${snapshot.error}'));
+              }
+              final level = snapshot.data!;
+              final units = (level['units'] as List? ?? const [])
+                  .whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item))
+                  .toList();
+              final assessments = (level['assessments'] as List? ?? const [])
+                  .whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item))
+                  .toList();
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  Text(_localizedText(level['title']) ?? widget.levelId,
+                      style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: 16),
+                  for (final unit in units) ...[
+                    Text(_localizedText(unit['title']) ?? 'الوحدة',
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    for (final rawLesson in (unit['lessons'] as List? ?? const []))
+                      if (rawLesson is Map)
+                        Card(
+                          child: ExpansionTile(
+                            leading: const Icon(Icons.play_lesson_outlined),
+                            title: Text(_localizedText(rawLesson['title']) ?? 'درس'),
+                            subtitle: Text('الحالة: ${rawLesson['status'] ?? 'draft'}'),
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (final block in ((rawLesson['content'] as Map?)?['blocks'] as List? ?? const []))
+                                      if (block is Map)
+                                        Padding(
+                                          padding: const EdgeInsets.only(bottom: 12),
+                                          child: SelectableText(
+                                            _localizedText(block['text']) ??
+                                            block['code']?.toString() ??
+                                            block['type']?.toString() ?? '',
+                                          ),
+                                        ),
+                                    if ((rawLesson['assessmentRefs'] as List? ?? const []).isNotEmpty)
+                                      Text('الاختبارات المرتبطة: ${(rawLesson['assessmentRefs'] as List).length}'),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (assessments.isNotEmpty) ...[
+                    Text('اختبارات المستوى', style: Theme.of(context).textTheme.titleLarge),
+                    for (final assessment in assessments)
+                      ListTile(
+                        leading: const Icon(Icons.quiz_outlined),
+                        title: Text(_localizedText(assessment['title']) ?? assessment['id'].toString()),
+                        subtitle: Text('${(assessment['questions'] as List? ?? const []).length} أسئلة • الإصدار ${assessment['version'] ?? 1}'),
+                      ),
+                  ],
+                ],
+              );
+            },
+          ),
+        ),
+      );
 }
