@@ -18,9 +18,14 @@ Only published/public documents are returned outside Development. Development mo
 - `POST /api/v1/auth/login` — verifies a password and issues a short-lived (30 minute) signed Bearer token.
 - `GET /api/v1/auth/me` — authenticated account profile.
 - `POST /api/v1/auth/change-password` — verifies the current password before changing it.
+- `POST /api/v1/learning/enrollments` — enrols an active Student member in a published course.
+- `PUT /api/v1/learning/enrollments/{enrollmentId}/progress` — saves progress only for that user's matching active enrolment.
+- `POST /api/v1/learning/enrollments/{enrollmentId}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}/attempts` — grades a published level assessment server-side and stores the versioned attempt.
+- `POST /api/v1/auth/change-password` — verifies the current password before changing it.
 - `POST /api/v1/admin/academies` — creates an academy and its catalogue entry (SuperAdmin only).
 - `POST /api/v1/admin/users` — provisions an account and academy-scoped role in one database transaction (SuperAdmin only).
 - `PUT /api/v1/admin/academies/{academyId}/members` and `GET .../members` — assigns and lists academy memberships (SuperAdmin only).
+- `POST /api/v1/admin/users` — creates a student account and academy membership in one transaction (SuperAdmin only).
 - `POST /api/v1/admin/academies/{academyId}/courses` and `POST .../courses/{courseId}/levels` — creates draft curriculum documents.
 - `PUT /api/v1/admin/academies/{academyId}/courses/{courseId}` and level/lesson/assessment routes — version-checked content editing.
 - `POST .../levels/{levelId}/lessons` — inserts a lesson before/after an anchor or at the end of a unit.
@@ -35,8 +40,9 @@ The API initializes the first schema idempotently at startup:
 - `course_enrollments` — enrolments.
 - `lesson_progress` — learner progress and playback position.
 - `assessment_attempts` — versioned assessment attempts and submitted answers.
+- `academy_audit_events` — records privileged academy and content changes.
 
-The membership foreign key prevents a learner enrolment from existing outside an academy membership. Privileged academy and content actions are written to `academy_audit_events`. Database backups and managed PostgreSQL availability remain deployment responsibilities.
+The membership foreign key prevents a learner enrolment from existing outside an academy membership. Assessment answers are graded on the server; correct-answer keys, reviewer notes and private meeting references are removed from public JSON responses. Privileged academy and content actions are written to `academy_audit_events`. Database backups and managed PostgreSQL availability remain deployment responsibilities.
 
 ## Configuration
 
