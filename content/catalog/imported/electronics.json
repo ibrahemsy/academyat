@@ -1,0 +1,828 @@
+{
+  "schemaVersion": 1,
+  "id": "electronics",
+  "title": {
+    "en": "Electronics",
+    "ar": "الإلكترونيات"
+  },
+  "description": {
+    "en": "مبادئ الدوائر والمتحكمات",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🔌",
+    "colorValue": 4294921984
+  },
+  "levels": [
+    {
+      "id": "el_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "el_01",
+          "title": {
+            "en": "ما هي الإلكترونيات؟",
+            "ar": "ما هي الإلكترونيات؟"
+          },
+          "content": {
+            "en": "ما هي الإلكترونيات؟",
+            "ar": "دراسة التيار الكهربائي والمكونات والدوائر."
+          },
+          "codeExamples": [
+            "V = I × R"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_01",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "قانون أوم؟",
+                  "ar": "قانون أوم؟"
+                },
+                "options": {
+                  "en": [
+                    "V=IR",
+                    "E=mc²"
+                  ],
+                  "ar": [
+                    "V=IR",
+                    "E=mc²"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "V=IR",
+                  "ar": "V=IR"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "b",
+                "prompt": {
+                  "en": "وحدة المقاومة؟",
+                  "ar": "وحدة المقاومة؟"
+                },
+                "options": {
+                  "en": [
+                    "أوم",
+                    "متر"
+                  ],
+                  "ar": [
+                    "أوم",
+                    "متر"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أوم",
+                  "ar": "أوم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "el_02",
+          "title": {
+            "en": "الجهد والتيار",
+            "ar": "الجهد والتيار"
+          },
+          "content": {
+            "en": "الجهد والتيار",
+            "ar": "الجهد بالفولت. التيار بالأمبير."
+          },
+          "codeExamples": [
+            "Volt",
+            "Ampere"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "وحدة الجهد؟",
+                  "ar": "وحدة الجهد؟"
+                },
+                "options": {
+                  "en": [
+                    "فولت",
+                    "كغ"
+                  ],
+                  "ar": [
+                    "فولت",
+                    "كغ"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "فولت",
+                  "ar": "فولت"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "el_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "el_q1",
+      "lessons": [
+        {
+          "id": "el_11",
+          "title": {
+            "en": "المقاومة والمكثف",
+            "ar": "المقاومة والمكثف"
+          },
+          "content": {
+            "en": "مكونات",
+            "ar": "Resistor تحد التيار. Capacitor يخزن شحنة."
+          },
+          "codeExamples": [
+            "Resistor",
+            "Capacitor"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تحد التيار؟",
+                  "ar": "تحد التيار؟"
+                },
+                "options": {
+                  "en": [
+                    "Resistor",
+                    "Speaker"
+                  ],
+                  "ar": [
+                    "Resistor",
+                    "Speaker"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Resistor",
+                  "ar": "Resistor"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "el_12",
+          "title": {
+            "en": "الدايود والترانزستور",
+            "ar": "الدايود والترانزستور"
+          },
+          "content": {
+            "en": "دايود",
+            "ar": "Diode يمرر باتجاه واحد. Transistor للتكبير."
+          },
+          "codeExamples": [
+            "LED",
+            "NPN"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "اتجاه واحد؟",
+                  "ar": "اتجاه واحد؟"
+                },
+                "options": {
+                  "en": [
+                    "Diode",
+                    "Resistor"
+                  ],
+                  "ar": [
+                    "Diode",
+                    "Resistor"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Diode",
+                  "ar": "Diode"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "el_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "el_q1",
+      "lessons": [
+        {
+          "id": "el_21",
+          "title": {
+            "en": "البوابات المنطقية",
+            "ar": "البوابات المنطقية"
+          },
+          "content": {
+            "en": "Logic",
+            "ar": "AND، OR، NOT أساس الدوائر الرقمية."
+          },
+          "codeExamples": [
+            "AND gate",
+            "OR gate"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "بوابة AND؟",
+                  "ar": "بوابة AND؟"
+                },
+                "options": {
+                  "en": [
+                    "خرج 1 إذا الكل 1",
+                    "جمع أعداد"
+                  ],
+                  "ar": [
+                    "خرج 1 إذا الكل 1",
+                    "جمع أعداد"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "خرج 1 إذا الكل 1",
+                  "ar": "خرج 1 إذا الكل 1"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "el_22",
+          "title": {
+            "en": "اللوحة Breadboard",
+            "ar": "اللوحة Breadboard"
+          },
+          "content": {
+            "en": "Breadboard",
+            "ar": "تجربة الدوائر بدون لحام."
+          },
+          "codeExamples": [
+            "Breadboard"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "بدون لحام؟",
+                  "ar": "بدون لحام؟"
+                },
+                "options": {
+                  "en": [
+                    "Breadboard",
+                    "Hammer"
+                  ],
+                  "ar": [
+                    "Breadboard",
+                    "Hammer"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Breadboard",
+                  "ar": "Breadboard"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "el_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "el_q2",
+      "lessons": [
+        {
+          "id": "el_31",
+          "title": {
+            "en": "Arduino",
+            "ar": "Arduino"
+          },
+          "content": {
+            "en": "Arduino",
+            "ar": "لوحة متحكم سهلة للبرمجة والحساسات."
+          },
+          "codeExamples": [
+            "void setup() {}",
+            "void loop() {}",
+            "digitalWrite(13, HIGH)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "لوحة شائعة؟",
+                  "ar": "لوحة شائعة؟"
+                },
+                "options": {
+                  "en": [
+                    "Arduino",
+                    "Excel"
+                  ],
+                  "ar": [
+                    "Arduino",
+                    "Excel"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Arduino",
+                  "ar": "Arduino"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "el_32",
+          "title": {
+            "en": "الحساسات",
+            "ar": "الحساسات"
+          },
+          "content": {
+            "en": "Sensors",
+            "ar": "analogRead و digitalRead."
+          },
+          "codeExamples": [
+            "analogRead(A0)",
+            "digitalRead(2)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "قراءة تماثلية؟",
+                  "ar": "قراءة تماثلية؟"
+                },
+                "options": {
+                  "en": [
+                    "analogRead",
+                    "printOnly"
+                  ],
+                  "ar": [
+                    "analogRead",
+                    "printOnly"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "analogRead",
+                  "ar": "analogRead"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "el_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "el_q3",
+      "lessons": [
+        {
+          "id": "el_41",
+          "title": {
+            "en": "PWM والمحركات",
+            "ar": "PWM والمحركات"
+          },
+          "content": {
+            "en": "PWM",
+            "ar": "تعديل عرض النبضة للتحكم بالسرعة."
+          },
+          "codeExamples": [
+            "analogWrite(pin, 128)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تحكم شدة؟",
+                  "ar": "تحكم شدة؟"
+                },
+                "options": {
+                  "en": [
+                    "PWM",
+                    "HTTP"
+                  ],
+                  "ar": [
+                    "PWM",
+                    "HTTP"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "PWM",
+                  "ar": "PWM"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "el_42",
+          "title": {
+            "en": "ESP32 وإنترنت الأشياء",
+            "ar": "ESP32 وإنترنت الأشياء"
+          },
+          "content": {
+            "en": "ESP32",
+            "ar": "متحكم مع WiFi لبناء أجهزة IoT."
+          },
+          "codeExamples": [
+            "WiFi.begin(ssid, pass)",
+            "ESP32"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_el_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "IoT مع WiFi؟",
+                  "ar": "IoT مع WiFi؟"
+                },
+                "options": {
+                  "en": [
+                    "ESP32",
+                    "Notepad"
+                  ],
+                  "ar": [
+                    "ESP32",
+                    "Notepad"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ESP32",
+                  "ar": "ESP32"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "el_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "el_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "قانون أوم؟",
+            "ar": "قانون أوم؟"
+          },
+          "options": {
+            "en": [
+              "V=IR",
+              "E=mc²"
+            ],
+            "ar": [
+              "V=IR",
+              "E=mc²"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "V=IR",
+            "ar": "V=IR"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "el_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "el_l1",
+        "el_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Diode؟",
+            "ar": "Diode؟"
+          },
+          "options": {
+            "en": [
+              "اتجاه واحد",
+              "مقاومة فقط"
+            ],
+            "ar": [
+              "اتجاه واحد",
+              "مقاومة فقط"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "اتجاه واحد",
+            "ar": "اتجاه واحد"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "el_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "el_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Arduino؟",
+            "ar": "Arduino؟"
+          },
+          "options": {
+            "en": [
+              "متحكم",
+              "متصفح"
+            ],
+            "ar": [
+              "متحكم",
+              "متصفح"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "متحكم",
+            "ar": "متحكم"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "el_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "el_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "ESP32؟",
+            "ar": "ESP32؟"
+          },
+          "options": {
+            "en": [
+              "IoT WiFi",
+              "Excel"
+            ],
+            "ar": [
+              "IoT WiFi",
+              "Excel"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "IoT WiFi",
+            "ar": "IoT WiFi"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/electronics.json",
+    "blobSha": "4212d56803092e3c26d00af5b294e732f35caad4",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
