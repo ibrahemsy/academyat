@@ -108,7 +108,10 @@ app.MapPost("/api/v1/auth/register", async (
     if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
         return Results.BadRequest(new { code = "email_and_password_required" });
 
-    var (user, error) = await store.RegisterAsync(request.Email, request.Password, ct);
+    if (string.IsNullOrWhiteSpace(request.AcademyId))
+        return Results.BadRequest(new { code = "academy_id_required" });
+    var (user, membershipStatus, error) = await store.RegisterForAcademyAsync(
+        request.Email, request.Password, request.AcademyId, ct);
     if (error is not null)
         return error switch
         {
@@ -116,14 +119,19 @@ app.MapPost("/api/v1/auth/register", async (
             "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
             "invalid_email" => Results.BadRequest(new { code = error }),
             "email_already_registered" => Results.Conflict(new { code = error }),
+            "academy_not_found" => Results.NotFound(new { code = error }),
+            "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
         };
+    await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
+        user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
     return Results.Ok(new
     {
-        accessToken = tokens.Create(user!),
+        accessToken = tokens.Create(user),
         tokenType = "Bearer",
         expiresIn = 1800,
-        user = new { id = user!.Id, email = user.Email, role = user.Role }
+        membershipStatus,
+        user = new { id = user.Id, email = user.Email, role = user.Role }
     });
 }).RequireRateLimiting("auth");
 
@@ -351,7 +359,7 @@ app.MapPost("/api/v1/admin/academies", async (
     CreateAcademyRequest request, IdentityStore store, ContentAuthoringStore content,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    var error = await store.CreateAcademyAsync(request.Id, request.Title, request.Stage, ct);
+    var error = await store.CreateAcademyAsync(request.Id, request.Title, request.Stage, request.RegistrationMode, ct);
     if (error is not null)
         return error switch
         {
@@ -359,7 +367,7 @@ app.MapPost("/api/v1/admin/academies", async (
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             _ => Results.BadRequest(new { code = error })
         };
-    var contentResult = await content.CreateAcademyAsync(request.Id, request.Title, request.Stage, ct);
+    var contentResult = await content.CreateAcademyAsync(request.Id, request.Title, request.Stage, request.RegistrationMode, ct);
     if (!contentResult.Success)
         return Results.Problem(title: contentResult.Error ?? "Unable to create academy catalogue entry", statusCode: 500);
     await store.RecordAuditEventAsync(ActorId(principal), request.Id, "academy.created", "academy", request.Id, null, ct);
@@ -601,10 +609,10 @@ app.Run();
 public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
 
 
-public sealed record RegisterRequest(string Email, string Password);
+public sealed record RegisterRequest(string Email, string Password, string AcademyId);
 public sealed record LoginRequest(string Email, string Password);
 
-public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage);
+public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
 
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
