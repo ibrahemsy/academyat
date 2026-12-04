@@ -550,7 +550,14 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       ).timeout(const Duration(seconds: 10));
       if (response.statusCode == 200 && mounted) {
         final profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
-        setState(() => _isSuperAdmin = profile['role'] == 'super_admin');
+        if (profile['role'] == 'super_admin') {
+          setState(() {
+            _isSuperAdmin = true;
+            _level = _loadDocument(
+              '/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}',
+            );
+          });
+        }
       }
     } catch (_) {}
   }
