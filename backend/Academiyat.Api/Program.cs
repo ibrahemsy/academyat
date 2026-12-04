@@ -443,6 +443,16 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
 }).RequireAuthorization("SuperAdmin");
 
 
+
+app.MapGet("/api/v1/admin/catalog/courses", async (
+    CourseContentStore content, CancellationToken ct) =>
+{
+    var json = await content.ReadCatalogAsync(ct, includeDrafts: true);
+    return json is null
+        ? Results.NotFound(new { code = "catalog_not_seeded" })
+        : Results.Content(json, "application/json; charset=utf-8");
+}).RequireAuthorization("SuperAdmin");
+
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content, CancellationToken ct) =>
 {
