@@ -1494,6 +1494,8 @@ class _AuthPageState extends State<AuthPage> {
                                 builder: (_) => AcademyWorkspacePage(
                                   memberships: (_profile!['memberships'] as List)
                                       .whereType<Map>()
+                                      .where((item) => item['status'] == 'active'
+                                          && (item['role'] == 'academy_admin' || item['role'] == 'instructor'))
                                       .map((item) => Map<String, dynamic>.from(item))
                                       .toList(),
                                 ),
