@@ -563,9 +563,14 @@ app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
         request.LevelId, request.LessonId, request.State,
         request.ProgressPercent, request.LastPositionSeconds, ct);
     if (error is not null)
-        return error == "database_unavailable"
-            ? Results.Problem(title: "Identity database is not configured", statusCode: 503)
-            : Results.Forbid();
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(
+                title: "Identity database is not configured", statusCode: 503),
+            "invalid_progress_state" or "invalid_progress_value" =>
+                Results.BadRequest(new { code = error }),
+            _ => Results.Forbid()
+        };
     return Results.NoContent();
 }).RequireAuthorization();
 
