@@ -127,14 +127,33 @@ def convert_course(source: dict[str, Any], source_path: Path) -> tuple[dict[str,
     levels = []
     level_documents = []
     source_assessments = source.get("assessments", []) or []
+    source_levels = source.get("levels", []) or []
+    referenced_level_exam_ids = {
+        level.get("requiredExamId")
+        for level in source_levels
+        if isinstance(level, dict) and level.get("requiredExamId")
+    }
+    valid_level_ids = {
+        str(level.get("id"))
+        for level in source_levels
+        if isinstance(level, dict) and level.get("id")
+    }
+    for raw_assessment in source_assessments:
+        unknown_level_ids = set(raw_assessment.get("requiredLevelIds", []) or []) - valid_level_ids
+        if unknown_level_ids:
+            raise ValueError(
+                f"Assessment {raw_assessment.get('id')} references unknown levels: "
+                f"{sorted(unknown_level_ids)}"
+            )
     course_assessments = [
         assessment
         for raw_assessment in source_assessments
         if not raw_assessment.get("requiredLevelIds")
+        and raw_assessment.get("id") not in referenced_level_exam_ids
         for assessment in [convert_assessment(raw_assessment, scope="course")]
         if assessment is not None
     ]
-    for level_index, raw_level in enumerate(source.get("levels", [])):
+    for level_index, raw_level in enumerate(source_levels):
         level_id = str(raw_level.get("id") or f"{course_id}-level-{level_index + 1}")
         lessons = []
         assessments = []
