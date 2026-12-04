@@ -33,14 +33,15 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "provider", "joinPolicy"],
+        "required": ["id", "provider", "title", "startsAt", "endsAt", "meetingUrl", "status"],
         "properties": {
-          "id": {"type": "string"},
+          "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"},
           "provider": {"const": "google_meet"},
-          "startsAt": {"type": ["string", "null"], "format": "date-time"},
-          "endsAt": {"type": ["string", "null"], "format": "date-time"},
-          "meetingRef": {"type": ["string", "null"]},
-          "joinPolicy": {"enum": ["authenticated_short_lived", "instructor_only"]}
+          "title": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
+          "startsAt": {"type": "string", "format": "date-time"},
+          "endsAt": {"type": "string", "format": "date-time"},
+          "meetingUrl": {"type": "string", "format": "uri", "pattern": "^https://meet[.]google[.]com/"},
+          "status": {"enum": ["draft", "scheduled", "cancelled"]}
         },
         "additionalProperties": false
       }
