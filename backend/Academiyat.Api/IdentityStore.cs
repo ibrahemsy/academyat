@@ -94,7 +94,8 @@ public sealed class IdentityStore : IAsyncDisposable
                 id uuid PRIMARY KEY,
                 academy_id text NOT NULL,
                 course_id text NOT NULL,
-                level_id text NOT NULL,
+                level_id text NULL,
+                unit_id text NULL,
                 lesson_id text NULL,
                 kind text NOT NULL CHECK (kind IN ('video','pdf')),
                 original_file_name text NOT NULL,
@@ -587,7 +588,7 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<Guid?> CreateMediaAssetAsync(
-        Guid id, string academyId, string courseId, string levelId, string? lessonId,
+        Guid id, string academyId, string courseId, string? levelId, string? unitId, string? lessonId,
         string kind, string originalFileName, string contentType, string storageKey,
         long sizeBytes, string sha256, Guid uploadedBy, CancellationToken cancellationToken)
     {
@@ -595,9 +596,9 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             INSERT INTO academy_media_assets
-                (id, academy_id, course_id, level_id, lesson_id, kind, original_file_name,
+                (id, academy_id, course_id, level_id, unit_id, lesson_id, kind, original_file_name,
                  content_type, storage_key, size_bytes, sha256, status, uploaded_by)
-            SELECT @id, @academy, @course, @level, @lesson, @kind, @name,
+            SELECT @id, @academy, @course, @level, @unit, @lesson, @kind, @name,
                    @content_type, @storage_key, @size, @sha, 'ready', @user
             WHERE EXISTS (
                 SELECT 1 FROM academy_memberships
@@ -617,7 +618,8 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.AddWithValue("id", id);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
-        command.Parameters.AddWithValue("level", levelId);
+        command.Parameters.AddWithValue("level", (object?)levelId ?? DBNull.Value);
+        command.Parameters.AddWithValue("unit", (object?)unitId ?? DBNull.Value);
         command.Parameters.AddWithValue("lesson", (object?)lessonId ?? DBNull.Value);
         command.Parameters.AddWithValue("kind", kind);
         command.Parameters.AddWithValue("name", Path.GetFileName(originalFileName));
@@ -635,7 +637,7 @@ public sealed class IdentityStore : IAsyncDisposable
         if (_dataSource is null) return null;
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            SELECT id, academy_id, course_id, level_id, lesson_id, kind, content_type,
+            SELECT id, academy_id, course_id, level_id, unit_id, lesson_id, kind, content_type,
                    storage_key, size_bytes, sha256, status
             FROM academy_media_assets WHERE id = @id;
             """, connection);
@@ -643,10 +645,12 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken)) return null;
         return new MediaAssetRecord(
-            reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
-            reader.IsDBNull(4) ? null : reader.GetString(4), reader.GetString(5),
-            reader.GetString(6), reader.GetString(7), reader.GetInt64(8), reader.GetString(9),
-            reader.GetString(10));
+            reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+            reader.IsDBNull(3) ? null : reader.GetString(3),
+            reader.IsDBNull(4) ? null : reader.GetString(4),
+            reader.IsDBNull(5) ? null : reader.GetString(5),
+            reader.GetString(6), reader.GetString(7), reader.GetString(8),
+            reader.GetInt64(9), reader.GetString(10), reader.GetString(11));
     }
 
     public async Task<bool> CanAccessMediaAsync(
@@ -999,5 +1003,5 @@ public sealed class IdentityStore : IAsyncDisposable
 }
 
 public sealed record MediaAssetRecord(
-    Guid Id, string AcademyId, string CourseId, string LevelId, string? LessonId,
+    Guid Id, string AcademyId, string CourseId, string? LevelId, string? UnitId, string? LessonId,
     string Kind, string ContentType, string StorageKey, long SizeBytes, string Sha256, string Status);
