@@ -390,7 +390,7 @@ public sealed class IdentityStore : IAsyncDisposable
         try
         {
             await using (var academy = new NpgsqlCommand(
-                "SELECT EXISTS (SELECT 1 FROM academies WHERE id = @id);", connection, transaction))
+                "SELECT EXISTS (SELECT 1 FROM academies WHERE id = @id AND status = 'active');", connection, transaction))
             {
                 academy.Parameters.AddWithValue("id", academyId);
                 if (!(bool)(await academy.ExecuteScalarAsync(cancellationToken) ?? false))
@@ -476,8 +476,9 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var command = new NpgsqlCommand("""
             INSERT INTO academy_memberships (academy_id, user_id, role, status)
             SELECT @academy_id, id, @role, @status
-            FROM academy_users
-            WHERE normalized_email = @email AND is_active = true
+            FROM academy_users u
+            JOIN academies a ON a.id = @academy_id AND a.status = 'active'
+            WHERE u.normalized_email = @email AND u.is_active = true
             ON CONFLICT (academy_id, user_id)
             DO UPDATE SET role = EXCLUDED.role, status = EXCLUDED.status;
             """, connection);
