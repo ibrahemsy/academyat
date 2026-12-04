@@ -124,9 +124,16 @@ def validate(root: Path, expected_courses: int | None = None,
     if not isinstance(academies, list) or not isinstance(courses, list):
         raise ValueError("Catalogue academies and courses must be arrays")
 
-    academy_ids = {item.get("id") for item in academies if isinstance(item, dict)}
-    if len(academy_ids) != len(academies):
-        raise ValueError("Academy IDs must be unique and all academy entries must be objects")
+    academy_ids: set[str] = set()
+    for academy in academies:
+        if not isinstance(academy, dict):
+            raise ValueError("Academy entries must be objects")
+        academy_id = academy.get("id")
+        if not isinstance(academy_id, str) or not SAFE_ID.fullmatch(academy_id):
+            raise ValueError(f"Invalid academy ID: {academy_id}")
+        if academy_id in academy_ids:
+            raise ValueError(f"Duplicate academy ID: {academy_id}")
+        academy_ids.add(academy_id)
 
     seen_courses: set[tuple[str, str]] = set()
     course_count = level_count = lesson_count = 0
