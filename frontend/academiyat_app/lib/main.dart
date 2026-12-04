@@ -10,7 +10,7 @@ import 'package:http_parser/http_parser.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
-  defaultValue: 'http://localhost:5000',
+  defaultValue: 'http://localhost:8080',
 );
 
 void main() {
