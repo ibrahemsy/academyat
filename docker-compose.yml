@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: academiyat-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: academiyat
+      POSTGRES_USER: academiyat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - academiyat-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academiyat -d academiyat"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: academiyat-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Content__Root: /app/content
+      ConnectionStrings__Academiyat: Host=db;Port=5432;Database=academiyat;Username=academiyat;Password=${POSTGRES_PASSWORD}
+      Auth__SigningKey: ${ACADEMIYAT_SIGNING_KEY:?Set ACADEMIYAT_SIGNING_KEY in .env}
+      Auth__Issuer: academiyat
+      Auth__Audience: academiyat-clients
+      Auth__AllowPublicRegistration: ${ALLOW_PUBLIC_REGISTRATION:-false}
+      BootstrapAdmin__Email: ${BOOTSTRAP_ADMIN_EMAIL:?Set BOOTSTRAP_ADMIN_EMAIL in .env}
+      BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:?Set BOOTSTRAP_ADMIN_PASSWORD in .env}
+      Cors__AllowedOrigins__0: ${ACADEMIYAT_WEB_ORIGIN:-http://localhost:8081}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./content:/app/content
+
+volumes:
+  academiyat-postgres:
