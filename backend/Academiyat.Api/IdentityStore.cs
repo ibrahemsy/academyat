@@ -443,6 +443,50 @@ public sealed class IdentityStore : IAsyncDisposable
         return results;
     }
 
+    public async Task<bool> HasAcademyRoleAsync(
+        Guid userId, string academyId, string[] allowedRoles,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || allowedRoles.Length == 0) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM academy_memberships
+                WHERE user_id = @user AND academy_id = @academy
+                  AND status = 'active' AND role = ANY(@roles)
+            );
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("roles", allowedRoles);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
+    public async Task<IReadOnlyList<object>> GetUserMembershipsAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<object>();
+        var results = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT academy_id, role, status, joined_at
+            FROM academy_memberships
+            WHERE user_id = @user
+            ORDER BY joined_at;
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            results.Add(new
+            {
+                academyId = reader.GetString(0),
+                role = reader.GetString(1),
+                status = reader.GetString(2),
+                joinedAt = reader.GetDateTime(3)
+            });
+        return results;
+    }
+
     public async Task<(Guid? EnrollmentId, string? Error)> CreateEnrollmentAsync(
         Guid userId, string academyId, string courseId, CancellationToken cancellationToken)
     {
