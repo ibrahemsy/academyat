@@ -89,7 +89,10 @@ public sealed class CourseContentStore(
                     && status.GetString() == "published"
                     && course.TryGetProperty("visibility", out var visibility)
                     && visibility.ValueKind == JsonValueKind.String
-                    && visibility.GetString() == "public")))
+                    && visibility.GetString() == "public"
+                    && course.TryGetProperty("reviewStatus", out var reviewStatus)
+                    && reviewStatus.ValueKind == JsonValueKind.String
+                    && reviewStatus.GetString() == "approved")))
             .Select(course => course.Clone())
             .ToArray();
 
@@ -122,10 +125,16 @@ public sealed class CourseContentStore(
             || status.ValueKind != JsonValueKind.String
             || status.GetString() != "published")
             return false;
-        return !requirePublicVisibility
-            || (root.TryGetProperty("visibility", out var visibility)
-                && visibility.ValueKind == JsonValueKind.String
-                && visibility.GetString() == "public");
+        if (requirePublicVisibility
+            && (!root.TryGetProperty("visibility", out var visibility)
+                || visibility.ValueKind != JsonValueKind.String
+                || visibility.GetString() != "public"))
+            return false;
+        return root.TryGetProperty("provenance", out var provenance)
+            && provenance.ValueKind == JsonValueKind.Object
+            && provenance.TryGetProperty("reviewStatus", out var reviewStatus)
+            && reviewStatus.ValueKind == JsonValueKind.String
+            && reviewStatus.GetString() == "approved";
     }
 
     private static bool IsSafeId(string value) => SafeId.IsMatch(value);
