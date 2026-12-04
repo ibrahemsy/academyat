@@ -1627,6 +1627,17 @@ class _AuthPageState extends State<AuthPage> {
                               label: const Text('مساحة عمل الأكاديميات'),
                             ),
                           ],
+                          if ((_profile!['memberships'] as List? ?? const []).whereType<Map>().any((item) =>
+                              item['role'] == 'student' && item['status'] == 'active')) ...[
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => const StudentLearningPage(),
+                              )),
+                              icon: const Icon(Icons.auto_stories_outlined),
+                              label: const Text('تعلمي ودوراتي'),
+                            ),
+                          ],
                           const SizedBox(height: 24),
                           OutlinedButton.icon(
                             onPressed: _busy ? null : _changePassword,
@@ -2386,3 +2397,139 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       );
 }
 
+
+
+class StudentLearningPage extends StatefulWidget {
+  const StudentLearningPage({super.key});
+
+  @override
+  State<StudentLearningPage> createState() => _StudentLearningPageState();
+}
+
+class _StudentLearningPageState extends State<StudentLearningPage> {
+  late Future<List<Map<String, dynamic>>> _enrollments;
+
+  @override
+  void initState() {
+    super.initState();
+    _enrollments = _loadEnrollments();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadEnrollments() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/learning/enrollments'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل دوراتك (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الدورات غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  void _refresh() => setState(() => _enrollments = _loadEnrollments());
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('تعلمي ودوراتي'),
+            actions: [
+              IconButton(onPressed: _refresh, tooltip: 'تحديث', icon: const Icon(Icons.refresh)),
+            ],
+          ),
+          body: FutureBuilder<List<Map<String, dynamic>>>(
+            future: _enrollments,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.cloud_off_outlined, size: 42),
+                        const SizedBox(height: 12),
+                        Text(snapshot.error.toString(), textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          onPressed: _refresh,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('إعادة المحاولة'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              final items = snapshot.data ?? const [];
+              if (items.isEmpty) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('لم تسجل في أي دورة بعد. تصفح الأكاديميات لاختيار دورتك الأولى.'),
+                  ),
+                );
+              }
+              return RefreshIndicator(
+                onRefresh: () async => _refresh(),
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(20),
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    final progress = (item['averageProgressPercent'] as num?)?.toDouble() ?? 0;
+                    final completed = item['completedLessons'] ?? 0;
+                    final tracked = item['trackedLessons'] ?? 0;
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(item['courseId']?.toString() ?? 'دورة تعليمية',
+                                style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 4),
+                            Text('الأكاديمية: ${item['academyId'] ?? '-'}'),
+                            Text('الحالة: ${item['status'] ?? '-'}'),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: LinearProgressIndicator(
+                                      value: (progress / 100).clamp(0.0, 1.0),
+                                      minHeight: 9,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text('${progress.toStringAsFixed(0)}%'),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text('الدروس المكتملة: $completed من $tracked درساً تم تتبعه'),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      );
+}
