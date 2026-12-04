@@ -726,6 +726,8 @@ public sealed class IdentityStore : IAsyncDisposable
             DO UPDATE SET
                 state = CASE
                     WHEN lesson_progress.state = 'completed' THEN 'completed'
+                    WHEN lesson_progress.state = 'in_progress'
+                         AND EXCLUDED.state = 'not_started' THEN 'in_progress'
                     ELSE EXCLUDED.state
                 END,
                 progress_percent = GREATEST(
