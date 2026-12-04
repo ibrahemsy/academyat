@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "operation": "insert_lesson",
+  "request": {
+    "courseId": "course-id",
+    "levelId": "level-id",
+    "unitId": "unit-id",
+    "anchorLessonId": "existing-lesson-id",
+    "placement": "before",
+    "lesson": {
+      "id": "new-stable-id",
+      "title": {
+        "ar": "عنوان الدرس",
+        "en": "Lesson title"
+      },
+      "content": {
+        "ar": "",
+        "en": ""
+      },
+      "status": "draft"
+    }
+  },
+  "placementValues": [
+    "before",
+    "after"
+  ],
+  "serverRules": [
+    "The trainer must be assigned to the course or have an authorized elevated role.",
+    "The anchor lesson must belong to the specified unit.",
+    "The server assigns an order key atomically; the client cannot submit arbitrary order indexes.",
+    "The operation uses optimistic concurrency and returns a conflict if the unit revision changed.",
+    "All reorder operations are audited."
+  ],
+  "response": {
+    "unitRevision": 2,
+    "insertedLessonId": "new-stable-id",
+    "orderKey": "generated-by-server"
+  }
+}
