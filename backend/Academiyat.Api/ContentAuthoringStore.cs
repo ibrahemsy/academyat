@@ -31,6 +31,24 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+    public async Task<string?> ReadCourseForEditingAsync(
+        string academyId, string courseId, CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId) || !Safe(courseId)) return null;
+        var path = CoursePath(academyId, courseId);
+        if (!File.Exists(path)) return null;
+        return await File.ReadAllTextAsync(path, cancellationToken);
+    }
+
+    public async Task<string?> ReadLevelForEditingAsync(
+        string academyId, string courseId, string levelId, CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId)) return null;
+        var path = LevelPath(academyId, courseId, levelId);
+        if (!File.Exists(path)) return null;
+        return await File.ReadAllTextAsync(path, cancellationToken);
+    }
+
     public async Task<ContentWriteResult> CreateAcademyAsync(
         string academyId, JsonObject title, string stage, CancellationToken cancellationToken)
     {
