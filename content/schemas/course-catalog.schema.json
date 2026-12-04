@@ -26,7 +26,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "academyId", "title", "path", "status", "visibility"],
+        "required": ["id", "academyId", "title", "path", "stage", "status", "visibility"],
         "properties": {
           "id": {"type": "string"},
           "academyId": {"type": "string"},
@@ -34,6 +34,7 @@
           "title": {"$ref": "#/$defs/localized"},
           "description": {"$ref": "#/$defs/localized"},
           "path": {"type": "string"},
+          "stage": {"enum": ["basic", "secondary", "university", "professional"]},
           "levelCount": {"type": "integer", "minimum": 0},
           "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
           "visibility": {"enum": ["private", "unlisted", "public"]},
