@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course_catalog",
+  "updatedAt": "2026-12-05T00:00:00Z",
+  "academies": [
+    {"id":"languages","title":{"ar":"أكاديمية اللغات","en":"Languages Academy"},"stage":"professional"},
+    {"id":"programming","title":{"ar":"أكاديمية البرمجة والتقنية","en":"Programming & Technology"},"stage":"professional"},
+    {"id":"basic-education","title":{"ar":"التعليم الأساسي","en":"Basic Education"},"stage":"basic"},
+    {"id":"secondary-education","title":{"ar":"التعليم الثانوي","en":"Secondary Education"},"stage":"secondary"},
+    {"id":"university-education","title":{"ar":"التعليم الجامعي","en":"University Education"},"stage":"university"}
+  ],
+  "courses": []
+}
