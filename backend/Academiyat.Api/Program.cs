@@ -238,6 +238,33 @@ app.MapPost("/api/v1/admin/academies", async (
     });
 }).RequireAuthorization("SuperAdmin");
 
+
+app.MapPost("/api/v1/admin/users", async (
+    CreateAcademyUserRequest request, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var (user, error) = await store.CreateUserForAcademyAsync(
+        request.Email, request.Password, request.AcademyId, request.Role, request.Status ?? "active", ct);
+    if (error is not null)
+        return error switch
+        {
+            "email_already_registered" => Results.Conflict(new { code = error }),
+            "academy_not_found" => Results.NotFound(new { code = error }),
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    await store.RecordAuditEventAsync(ActorId(principal), request.AcademyId, "academy.user_created",
+        "user", user!.Id.ToString(), new JsonObject { ["role"] = request.Role, ["status"] = request.Status ?? "active" }, ct);
+    return Results.Created($"/api/v1/admin/academies/{request.AcademyId}/members/{user!.Id}", new
+    {
+        id = user.Id,
+        email = user.Email,
+        globalRole = user.Role,
+        academyRole = request.Role,
+        membershipStatus = request.Status ?? "active"
+    });
+}).RequireAuthorization("SuperAdmin");
+
 app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
     string academyId, AcademyMembershipRequest request, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
 {
@@ -373,3 +400,5 @@ public sealed record CreateAcademyRequest(string Id, JsonObject Title, string St
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
 
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
+
+public sealed record CreateAcademyUserRequest(string Email, string Password, string AcademyId, string Role, string? Status);
