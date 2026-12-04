@@ -443,6 +443,90 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     } catch (_) {}
   }
 
+
+  Future<void> _addLevel(Map<String, dynamic> course) async {
+    final id = TextEditingController();
+    final titleAr = TextEditingController();
+    final titleEn = TextEditingController();
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('إضافة مستوى جديد'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(controller: id, decoration: const InputDecoration(labelText: 'معرّف المستوى')),
+              TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'اسم المستوى بالعربية')),
+              TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'اسم المستوى بالإنجليزية')),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('إنشاء المستوى')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) {
+      id.dispose(); titleAr.dispose(); titleEn.dispose();
+      return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) {
+      id.dispose(); titleAr.dispose(); titleEn.dispose();
+      return;
+    }
+    try {
+      final levelId = id.text.trim();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'expectedCourseVersion': course['contentVersion'],
+          'level': {
+            'schemaVersion': '1.0.0',
+            'documentType': 'level',
+            'id': levelId,
+            'courseId': widget.courseId,
+            'title': {'ar': titleAr.text.trim(), 'en': titleEn.text.trim()},
+            'description': {'ar': '', 'en': ''},
+            'units': [
+              {
+                'id': '${levelId}-unit-01',
+                'title': {'ar': 'الوحدة الأولى', 'en': 'Unit 1'},
+                'order': 1000,
+                'lessons': [],
+              }
+            ],
+            'assessments': [],
+            'liveSessions': [],
+            'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+          },
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 201) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إنشاء المستوى');
+      }
+      final refreshed = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (refreshed.statusCode == 200 && mounted) {
+        setState(() {
+          _course = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
+          _courseEditorMessage = 'تم إنشاء المستوى وإضافته إلى الدورة';
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      id.dispose(); titleAr.dispose(); titleEn.dispose();
+    }
+  }
+
   Future<void> _editCourse(Map<String, dynamic> course) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(course),
@@ -584,6 +668,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       onPressed: () => _editCourse(course),
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text('تحرير الدورة والمناهج والاختبارات'),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => _addLevel(course),
+                      icon: const Icon(Icons.add),
+                      label: const Text('إضافة مستوى'),
                     ),
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
