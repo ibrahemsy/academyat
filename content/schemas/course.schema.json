@@ -87,6 +87,14 @@
       },
       "additionalProperties": false
     },
+    "media": {
+      "type": "object",
+      "properties": {
+        "videos": {"type": "array", "items": {"type": "object", "required": ["assetId"], "properties": {"assetId": {"type": "string"}, "provider": {"type": "string"}, "streamingOnly": {"type": "boolean"}, "watermark": {"type": "boolean"}}, "additionalProperties": true}},
+        "pdfs": {"type": "array", "items": {"type": "object", "required": ["assetId"], "properties": {"assetId": {"type": "string"}, "placement": {"type": "string"}, "allowDownload": {"type": "boolean"}, "watermark": {"type": "boolean"}}, "additionalProperties": true}}
+      },
+      "additionalProperties": false
+    },
     "contentVersion": {"type": "integer", "minimum": 1},
     "createdAt": {"type": "string", "format": "date-time"},
     "updatedAt": {"type": "string", "format": "date-time"},
