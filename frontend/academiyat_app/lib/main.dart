@@ -725,8 +725,9 @@ class _AssessmentPageState extends State<AssessmentPage> {
     });
     try {
       final answers = _answers.map((key, value) => MapEntry(key, [value]));
+      final assessmentId = widget.assessment['id'].toString();
       final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/${widget.assessment['id']}/attempts'),
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/$assessmentId/attempts'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
