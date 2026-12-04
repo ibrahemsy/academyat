@@ -288,6 +288,7 @@ public sealed class ContentAuthoringStore(
             entry["status"] = result.Document?["status"]?.DeepClone();
             entry["visibility"] = result.Document?["visibility"]?.DeepClone();
             entry["reviewStatus"] = result.Document?["provenance"]?["reviewStatus"]?.DeepClone();
+            entry["levelCount"] = (result.Document?["levelRefs"] as JsonArray)?.Count ?? 0;
             await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
             return result;
         }
