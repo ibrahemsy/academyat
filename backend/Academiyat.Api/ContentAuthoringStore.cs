@@ -31,6 +31,172 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+    public async Task<ContentWriteResult> CreateAcademyAsync(
+        string academyId, JsonObject title, string stage, CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId)) return Fail("invalid_identifier");
+        if (stage is not ("basic" or "secondary" or "university" or "professional"))
+            return Fail("invalid_academic_stage");
+        var path = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+        var gate = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            var catalog = await ReadObjectAsync(path, cancellationToken);
+            if (catalog is null) return Fail("catalog_not_found");
+            if (catalog["academies"] is not JsonArray academies) return Fail("catalog_academies_missing");
+            if (academies.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == academyId))
+                return Fail("academy_already_exists");
+            academies.Add(new JsonObject
+            {
+                ["id"] = academyId,
+                ["title"] = title.DeepClone(),
+                ["stage"] = stage
+            });
+            catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+            await WriteAtomicallyAsync(path, catalog, cancellationToken);
+            return new ContentWriteResult(true, null, catalog);
+        }
+        catch (JsonException)
+        {
+            return Fail("catalog_invalid_json");
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public async Task<ContentWriteResult> CreateCourseAsync(
+        string academyId, JsonObject course, CancellationToken cancellationToken)
+    {
+        var courseId = course["id"]?.GetValue<string>() ?? "";
+        if (!Safe(academyId) || !Safe(courseId)) return Fail("invalid_identifier");
+        if (course["documentType"]?.GetValue<string>() != "course") return Fail("invalid_course_document");
+        var coursePath = CoursePath(academyId, courseId);
+        var gate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            if (File.Exists(coursePath)) return Fail("course_already_exists");
+            var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+            var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
+            await catalogGate.WaitAsync(cancellationToken);
+            try
+            {
+                var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
+                if (catalog?["academies"] is not JsonArray academies
+                    || !academies.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == academyId))
+                    return Fail("academy_not_found");
+                if (catalog["courses"] is not JsonArray courses) return Fail("catalog_courses_missing");
+                if (courses.OfType<JsonObject>().Any(item =>
+                    item["academyId"]?.GetValue<string>() == academyId
+                    && item["id"]?.GetValue<string>() == courseId))
+                    return Fail("course_already_exists");
+
+                var document = (JsonObject)course.DeepClone();
+                document["schemaVersion"] ??= "1.0.0";
+                document["status"] = "draft";
+                document["visibility"] = "private";
+                document["contentVersion"] = 1;
+                document["createdAt"] ??= DateTimeOffset.UtcNow.ToString("O");
+                document["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                document["levelRefs"] ??= new JsonArray();
+                await WriteAtomicallyAsync(coursePath, document, cancellationToken);
+
+                var academy = academies.OfType<JsonObject>()
+                    .First(item => item["id"]?.GetValue<string>() == academyId);
+                courses.Add(new JsonObject
+                {
+                    ["id"] = courseId,
+                    ["academyId"] = academyId,
+                    ["title"] = document["title"]?.DeepClone(),
+                    ["description"] = document["description"]?.DeepClone(),
+                    ["path"] = $"academies/{academyId}/courses/{courseId}/course.json",
+                    ["levelCount"] = 0,
+                    ["stage"] = academy["stage"]?.DeepClone(),
+                    ["status"] = "draft",
+                    ["visibility"] = "private"
+                });
+                catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+                return new ContentWriteResult(true, null, document);
+            }
+            finally
+            {
+                catalogGate.Release();
+            }
+        }
+        catch (JsonException)
+        {
+            return Fail("course_document_invalid");
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public async Task<ContentWriteResult> CreateLevelAsync(
+        string academyId, string courseId, JsonObject level, int expectedCourseVersion,
+        CancellationToken cancellationToken)
+    {
+        var levelId = level["id"]?.GetValue<string>() ?? "";
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId)) return Fail("invalid_identifier");
+        if (level["documentType"]?.GetValue<string>() != "level"
+            || level["courseId"]?.GetValue<string>() != courseId)
+            return Fail("invalid_level_document");
+
+        var coursePath = CoursePath(academyId, courseId);
+        var gate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            var course = await ReadObjectAsync(coursePath, cancellationToken);
+            if (course is null) return Fail("course_not_found");
+            var version = course["contentVersion"]?.GetValue<int>() ?? 1;
+            if (version != expectedCourseVersion) return Fail("version_conflict");
+            if (course["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
+            if (references.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == levelId))
+                return Fail("level_already_exists");
+
+            var levelPath = LevelPath(academyId, courseId, levelId);
+            if (File.Exists(levelPath)) return Fail("level_already_exists");
+            var document = (JsonObject)level.DeepClone();
+            document["schemaVersion"] ??= "1.0.0";
+            document["status"] = "draft";
+            document["version"] = 1;
+            document["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+            document["units"] ??= new JsonArray();
+            document["assessments"] ??= new JsonArray();
+            var order = references.OfType<JsonObject>()
+                .Select(item => item["order"]?.GetValue<int>() ?? 0)
+                .DefaultIfEmpty(0).Max() + 1000;
+            await WriteAtomicallyAsync(levelPath, document, cancellationToken);
+            references.Add(new JsonObject
+            {
+                ["id"] = levelId,
+                ["path"] = $"levels/{levelId}.json",
+                ["title"] = document["title"]?.DeepClone(),
+                ["order"] = order,
+                ["status"] = "draft",
+                ["version"] = 1
+            });
+            course["contentVersion"] = version + 1;
+            course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+            await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+            return new ContentWriteResult(true, null, document);
+        }
+        catch (JsonException)
+        {
+            return Fail("course_document_invalid");
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
     public Task<ContentWriteResult> UpdateCourseAsync(
         string academyId, string courseId, JsonObject replacement, int expectedVersion,
         CancellationToken cancellationToken) =>
