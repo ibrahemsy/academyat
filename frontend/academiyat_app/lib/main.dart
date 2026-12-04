@@ -416,12 +416,16 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       if (response.statusCode == 200 && mounted) {
         final profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
         if (profile['role'] == 'super_admin') {
-          setState(() {
-            _isSuperAdmin = true;
-            _course = _loadDocument(
-              '/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}',
-            );
-          });
+          final adminResponse = await http.get(
+            Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 12));
+          if (adminResponse.statusCode == 200 && mounted) {
+            setState(() {
+              _isSuperAdmin = true;
+              _course = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
+            });
+          }
         }
       }
     } catch (_) {}
@@ -642,12 +646,16 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       if (response.statusCode == 200 && mounted) {
         final profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
         if (profile['role'] == 'super_admin') {
-          setState(() {
-            _isSuperAdmin = true;
-            _level = _loadDocument(
-              '/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}',
-            );
-          });
+          final adminResponse = await http.get(
+            Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 12));
+          if (adminResponse.statusCode == 200 && mounted) {
+            setState(() {
+              _isSuperAdmin = true;
+              _level = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
+            });
+          }
         }
       }
     } catch (_) {}
