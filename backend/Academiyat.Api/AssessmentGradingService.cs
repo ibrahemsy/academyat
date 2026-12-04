@@ -162,7 +162,7 @@ public sealed class AssessmentGradingService(
     }
 
     private static string NormalizeAnswer(string value) =>
-        string.Join(' ', value.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        string.Join(" ", value.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
             .ToUpperInvariant();
 
     private static bool IsApproved(JsonElement document) =>
