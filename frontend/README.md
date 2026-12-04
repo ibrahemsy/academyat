@@ -13,7 +13,7 @@ The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigati
 - Course and level editors support publication status and review metadata.
 - Lesson editor supports full lesson JSON, including content blocks and media references.
 - Add lesson before an existing lesson, after it, or at the end of a unit.
-- Assessment editor supports question and answer-key editing; student assessment UI supports single-choice, multiple-choice and short-answer questions.
+- Assessment editor supports question and answer-key editing; student assessment UI supports course-level and level-level single-choice, multiple-choice and short-answer questions.
 - Students can enrol in published courses, mark lessons complete and submit assessments for server-side grading.
 - Loading, connection-error and retry states.
 
@@ -31,6 +31,6 @@ No Supabase client dependency is included. The Flutter app never connects direct
 
 ## Not implemented yet
 
-Private video/PDF upload and streaming, watermarking, PDF viewer, Google Meet OAuth and session provisioning, course-level quiz taking, password reset and email verification UI, refresh-token rotation, offline sync, payment flows, accessibility review and production performance testing.
+Private video/PDF upload and streaming, watermarking, PDF viewer, Google Meet OAuth and session provisioning, password reset and email verification UI, refresh-token rotation, offline sync, payment flows, accessibility review and production performance testing.
 
 The Flutter application and API have not yet completed a successful automated build in GitHub Actions. Do not treat the client as production-ready until Flutter analyze/build and device tests have passed.
