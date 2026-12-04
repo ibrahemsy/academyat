@@ -1704,6 +1704,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _levelTitleAr = TextEditingController();
   final _levelTitleEn = TextEditingController();
   String _stage = 'professional';
+  String _registrationMode = 'approval';
   String _membershipRole = 'student';
   int _courseVersion = 1;
   bool _busy = false;
@@ -1782,6 +1783,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       'id': _academyId.text.trim(),
       'title': {'ar': _academyAr.text.trim(), 'en': _academyEn.text.trim()},
       'stage': _stage,
+      'registrationMode': _registrationMode,
     });
     if (mounted) setState(() => _message = 'تم إنشاء الأكاديمية ${result['id']}');
   });
@@ -1944,6 +1946,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     DropdownMenuItem(value: 'professional', child: Text('الدورات المهنية')),
                   ],
                   onChanged: _busy ? null : (value) => setState(() => _stage = value ?? _stage),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _registrationMode,
+                  decoration: const InputDecoration(labelText: 'سياسة التسجيل'),
+                  items: const [
+                    DropdownMenuItem(value: 'open', child: Text('تسجيل مباشر')),
+                    DropdownMenuItem(value: 'approval', child: Text('يتطلب موافقة الإدارة')),
+                    DropdownMenuItem(value: 'invite_only', child: Text('بدعوة فقط')),
+                  ],
+                  onChanged: _busy ? null : (value) => setState(() => _registrationMode = value ?? 'approval'),
                 ),
                 const SizedBox(height: 12),
                 FilledButton(onPressed: _busy ? null : _createAcademy, child: const Text('إنشاء الأكاديمية')),
