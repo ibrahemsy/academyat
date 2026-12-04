@@ -369,7 +369,9 @@ public sealed class ContentAuthoringStore(
             }
 
             var lesson = (JsonObject)request.Lesson.DeepClone();
-            lesson["status"] ??= "draft";
+            // Instructors may create content, but publication and approval remain an admin action.
+            lesson["status"] = "draft";
+            lesson["reviewStatus"] = "needs_review";
             lesson["contentVersion"] ??= 1;
             lessons.Insert(insertAt, lesson);
             for (var index = 0; index < lessons.Count; index++)
