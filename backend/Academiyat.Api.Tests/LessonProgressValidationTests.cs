@@ -46,6 +46,22 @@ public sealed class LessonProgressValidationTests
         Assert.Equal("invalid_progress_value", error);
     }
 
+    [Theory]
+    [InlineData("in_progress", 100, 10)]
+    [InlineData("not_started", 1, 0)]
+    [InlineData("not_started", 0, 5)]
+    [InlineData("completed", 99, 10)]
+    public async Task Progress_state_must_match_percentage_and_position(
+        string state, int progressPercent, int lastPositionSeconds)
+    {
+        await using var store = CreateStore();
+        var error = await store.SaveLessonProgressAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "academy", "course", "level", "lesson",
+            state, progressPercent, lastPositionSeconds, CancellationToken.None);
+
+        Assert.Equal("invalid_progress_value", error);
+    }
+
     [Fact]
     public async Task Valid_progress_reports_database_unavailable_when_not_configured()
     {
