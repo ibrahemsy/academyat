@@ -232,6 +232,16 @@ public sealed class AssessmentGradingService(
         return (new AssessmentGrade(assessmentVersion, score, maximum, passed, threshold, safeAnswers), null);
     }
     
+    private static bool TryGetString(JsonElement element, string propertyName, out string value)
+    {
+        value = string.Empty;
+        if (!element.TryGetProperty(propertyName, out var property)
+            || property.ValueKind != JsonValueKind.String)
+            return false;
+        value = property.GetString() ?? string.Empty;
+        return value.Length > 0;
+    }
+
     private static string NormalizeAnswer(string value) =>
         string.Join(" ", value.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
             .ToUpperInvariant();
