@@ -1590,7 +1590,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                               child: IgnorePointer(
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.45),
+                                    color: Colors.black.withOpacity(0.45),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: const Padding(
