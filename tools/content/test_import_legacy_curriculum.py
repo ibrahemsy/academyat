@@ -5,6 +5,29 @@ from import_legacy_curriculum import ROOT, convert_assessment, convert_course, l
 
 
 class CurriculumConversionTests(unittest.TestCase):
+    def test_assessment_answer_keys_must_reference_existing_options(self):
+        assessment = [{
+            "id": "quiz-1",
+            "questions": [{
+                "id": "question-1",
+                "options": [{"id": "option-1"}, {"id": "option-2"}],
+                "correctOptionIds": ["option-3"],
+            }],
+        }]
+        with self.assertRaisesRegex(ValueError, "unknown correct option"):
+            validate_assessments(assessment, "test course")
+
+    def test_assessment_question_and_option_ids_must_be_unique(self):
+        assessment = [{
+            "id": "quiz-1",
+            "questions": [{
+                "id": "question-1",
+                "options": [{"id": "option-1"}, {"id": "option-1"}],
+            }],
+        }]
+        with self.assertRaisesRegex(ValueError, "duplicate option ID"):
+            validate_assessments(assessment, "test course")
+
     def test_localized_text_is_preserved_for_both_languages(self):
         self.assertEqual(localized({"ar": "مرحبا", "en": "Hello"}), {"ar": "مرحبا", "en": "Hello"})
 
