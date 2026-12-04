@@ -117,10 +117,11 @@ public sealed class AssessmentGradingService(
             return (null, "assessment_not_found");
         var assessment = assessments.EnumerateArray().FirstOrDefault(item =>
             item.ValueKind == JsonValueKind.Object
-            && item.TryGetProperty("id", out var id)
-            && id.GetString() == assessmentId);
+            && TryGetString(item, "id", out var id)
+            && id == assessmentId);
         if (assessment.ValueKind != JsonValueKind.Object) return (null, "assessment_not_found");
         if (!assessment.TryGetProperty("status", out var assessmentStatus)
+            || assessmentStatus.ValueKind != JsonValueKind.String
             || assessmentStatus.GetString() != "published")
             return (null, "assessment_not_published");
         if (!assessment.TryGetProperty("questions", out var questions)
@@ -173,6 +174,7 @@ public sealed class AssessmentGradingService(
                     .ToHashSet(StringComparer.Ordinal);
                 if (answers.TryGetValue(questionId, out var suppliedText)
                     && suppliedText.Length == 1
+                    && suppliedText[0] is not null
                     && expected.Contains(NormalizeAnswer(suppliedText[0])))
                     score += points;
                 continue;
