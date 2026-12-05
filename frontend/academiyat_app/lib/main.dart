@@ -4064,6 +4064,10 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _slug = TextEditingController();
   final _courseTitle = TextEditingController();
   final _courseDescription = TextEditingController();
+  final _editCourseTitleAr = TextEditingController();
+  final _editCourseTitleEn = TextEditingController();
+  final _editCourseDescriptionAr = TextEditingController();
+  final _editCourseDescriptionEn = TextEditingController();
   final _levelTitle = TextEditingController();
   final _unitTitle = TextEditingController();
   final _lessonTitle = TextEditingController();
@@ -4106,6 +4110,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   void dispose() {
     for (final controller in [
       _educatorName, _educatorBio, _slug, _courseTitle, _courseDescription,
+      _editCourseTitleAr, _editCourseTitleEn, _editCourseDescriptionAr, _editCourseDescriptionEn,
       _levelTitle, _unitTitle, _lessonTitle, _lessonTitleEn, _assessmentTitle, _channelId, _channelTitle,
       _channelUrl, _playlistTitle, _playlistDescription, _playlistUrl,
       _videoUrl, _videoTitle, _videoDescription,
@@ -4283,6 +4288,49 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         body: {'courseDocument': document}, accepted: {201});
     _courseTitle.clear();
     _courseDescription.clear();
+    final result = await _request('GET', '/api/v1/creator/courses');
+    if (mounted) {
+      setState(() => _courses = (result['_data'] as List? ?? const [])
+          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    }
+  });
+
+  void _loadCourseMetadata(Map<String, dynamic> course) {
+    final document = course['courseDocument'] is Map
+        ? Map<String, dynamic>.from(course['courseDocument'] as Map)
+        : <String, dynamic>{};
+    final title = document['title'] is Map ? document['title'] as Map : const {};
+    final description = document['description'] is Map
+        ? document['description'] as Map : const {};
+    _editCourseTitleAr.text = title['ar']?.toString() ?? course['title']?.toString() ?? '';
+    _editCourseTitleEn.text = title['en']?.toString() ?? _editCourseTitleAr.text;
+    _editCourseDescriptionAr.text = description['ar']?.toString() ?? course['description']?.toString() ?? '';
+    _editCourseDescriptionEn.text = description['en']?.toString() ?? _editCourseDescriptionAr.text;
+  }
+
+  Future<void> _updateCourseMetadata(Map<String, dynamic> course) =>
+      _perform(() async {
+    final courseId = course['id']?.toString();
+    if (courseId == null) throw Exception('الدورة غير محددة.');
+    final titleAr = _editCourseTitleAr.text.trim();
+    final titleEn = _editCourseTitleEn.text.trim();
+    if (titleAr.length < 2 || titleEn.length < 2) {
+      throw Exception('أدخل اسم الدورة بالعربية والإنجليزية.');
+    }
+    final document = course['courseDocument'] is Map
+        ? Map<String, dynamic>.from(jsonDecode(
+            jsonEncode(course['courseDocument'])) as Map)
+        : <String, dynamic>{};
+    if (document.isEmpty) throw Exception('تعذر تحميل مستند الدورة.');
+    document['title'] = {'ar': titleAr, 'en': titleEn};
+    document['description'] = {
+      'ar': _editCourseDescriptionAr.text.trim(),
+      'en': _editCourseDescriptionEn.text.trim(),
+    };
+    await _request('PUT', '/api/v1/creator/courses/$courseId', body: {
+      'expectedVersion': (course['version'] as num?)?.toInt() ?? 1,
+      'courseDocument': document,
+    }, accepted: {200});
     final result = await _request('GET', '/api/v1/creator/courses');
     if (mounted) {
       setState(() => _courses = (result['_data'] as List? ?? const [])
@@ -4769,6 +4817,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     onTap: _busy ? null : () async {
                       setState(() {
                         _selectedCourseId = course['id'].toString();
+                        _loadCourseMetadata(course);
                         _selectedLevelId = null;
                         _selectedUnitId = null;
                         _editingLessonId = null;
@@ -4788,6 +4837,20 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                 ),
               if (_selectedCourseId != null && _courses.any((course) =>
                   course['id'].toString() == _selectedCourseId && course['status'] == 'draft')) ...[
+                const Divider(height: 24),
+                Text('بيانات الدورة المختارة',
+                    style: Theme.of(context).textTheme.titleMedium),
+                _field(_editCourseTitleAr, 'اسم الدورة بالعربية'),
+                _field(_editCourseTitleEn, 'اسم الدورة بالإنجليزية'),
+                _field(_editCourseDescriptionAr, 'وصف الدورة بالعربية', maxLines: 3),
+                _field(_editCourseDescriptionEn, 'وصف الدورة بالإنجليزية', maxLines: 3),
+                FilledButton.icon(
+                  onPressed: _busy ? null : () => _updateCourseMetadata(
+                      _courses.firstWhere((item) =>
+                          item['id'].toString() == _selectedCourseId)),
+                  icon: const Icon(Icons.save_outlined),
+                  label: const Text('حفظ بيانات الدورة'),
+                ),
                 const Divider(height: 24),
                 Text('مستويات الدورة المختارة',
                     style: Theme.of(context).textTheme.titleMedium),
