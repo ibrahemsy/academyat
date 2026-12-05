@@ -3546,7 +3546,11 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     return enrollments;
   }
 
-  void _refresh() => setState(() => _enrollments = _loadEnrollments());
+  Future<void> _refresh() async {
+    final refreshed = _loadEnrollments();
+    setState(() => _enrollments = refreshed);
+    await refreshed;
+  }
 
   String _enrollmentStatusLabel(String? status) => switch (status) {
     'active' => 'نشطة',
@@ -3626,8 +3630,12 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                   sum + ((item['trackedLessons'] as num?)?.toInt() ?? 0));
               final totalCompleted = items.fold<int>(0, (sum, item) =>
                   sum + ((item['completedLessons'] as num?)?.toInt() ?? 0));
-              final overallProgress = items.fold<double>(0, (sum, item) =>
-                  sum + ((item['averageProgressPercent'] as num?)?.toDouble() ?? 0)) / items.length;
+              final weightedProgress = items.fold<double>(0, (sum, item) {
+                final tracked = (item['trackedLessons'] as num?)?.toDouble() ?? 0;
+                final progress = (item['averageProgressPercent'] as num?)?.toDouble() ?? 0;
+                return sum + (tracked * progress);
+              });
+              final overallProgress = totalTracked == 0 ? 0.0 : weightedProgress / totalTracked;
               return RefreshIndicator(
                 onRefresh: () async => _refresh(),
                 child: ListView.separated(
