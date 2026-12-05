@@ -3839,6 +3839,9 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   Map<String, String> _courseTitles = {};
   String? _certificateRequestingFor;
   late Future<List<Map<String, dynamic>>> _certificates;
+  bool _recommendationsLoading = false;
+  List<Map<String, dynamic>> _recommendations = [];
+  String? _recommendationError;
 
   @override
   void initState() {
@@ -4010,6 +4013,129 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     }
   }
 
+  Future<void> _requestCourseRecommendations() async {
+    final goalController = TextEditingController();
+    final interestsController = TextEditingController();
+    final request = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('اكتشف دورات تناسب هدفك'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: goalController,
+              autofocus: true,
+              maxLength: 300,
+              minLines: 1,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'ما الذي تريد تعلمه؟',
+                hintText: 'مثال: تعلم تطوير تطبيقات الهاتف',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: interestsController,
+              maxLength: 300,
+              decoration: const InputDecoration(
+                labelText: 'اهتمامات إضافية (اختياري)',
+                hintText: 'برمجة، تصميم، قواعد بيانات',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final goal = goalController.text.trim();
+              if (goal.length >= 2) {
+                Navigator.of(dialogContext).pop({
+                  'goal': goal,
+                  'interests': interestsController.text.trim(),
+                });
+              }
+            },
+            child: const Text('ابحث عن دورات'),
+          ),
+        ],
+      ),
+    );
+    goalController.dispose();
+    interestsController.dispose();
+    if (request == null || !mounted) return;
+
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('انتهت جلسة الدخول. سجّل الدخول مجدداً.')),
+      );
+      return;
+    }
+
+    final interests = (request['interests'] ?? '')
+        .split(RegExp(r'[,،;；]'))
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty && value.length <= 100)
+        .take(20)
+        .toList();
+
+    setState(() {
+      _recommendationsLoading = true;
+      _recommendationError = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/learning/recommendations/courses'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json; charset=utf-8',
+        },
+        body: jsonEncode({
+          'goal': request['goal'],
+          'interests': interests,
+          'learnerLevel': 'unknown',
+          'locale': 'ar',
+        }),
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) {
+        final message = switch (response.statusCode) {
+          429 => 'وصلت إلى حد طلبات الاقتراح. حاول بعد دقيقة.',
+          503 => 'خدمة الاقتراحات غير مفعّلة حالياً أو لا تتوفر دورات منشورة ومعتمدة.',
+          _ => 'تعذر الحصول على الاقتراحات (HTTP ${response.statusCode}).',
+        };
+        throw Exception(message);
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map || decoded['recommendations'] is! List) {
+        throw const FormatException('صيغة اقتراحات الدورات غير صحيحة');
+      }
+      final recommendations = (decoded['recommendations'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      if (mounted) {
+        setState(() {
+          _recommendations = recommendations;
+          _recommendationError = null;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _recommendations = [];
+          _recommendationError = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _recommendationsLoading = false);
+    }
+  }
+
   String _enrollmentStatusLabel(String? status) => switch (status) {
     'active' => 'نشطة',
     'completed' => 'مكتملة',
@@ -4085,7 +4211,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                 onRefresh: () async => _refresh(),
                 child: ListView.separated(
                   padding: const EdgeInsets.all(20),
-                  itemCount: items.length + (items.isEmpty ? 3 : 2),
+                  itemCount: items.length + (items.isEmpty ? 4 : 3),
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     if (index == 0) {
@@ -4164,13 +4290,96 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                         },
                       );
                     }
+                    if (index == 2) {
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.auto_awesome_outlined),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'اقتراحات تناسب أهدافك',
+                                      style: Theme.of(context).textTheme.titleLarge,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'طلب اقتراحات جديدة',
+                                    onPressed: _recommendationsLoading
+                                        ? null
+                                        : _requestCourseRecommendations,
+                                    icon: const Icon(Icons.refresh),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              const Text('اكتب هدفك التعليمي لنرتب لك الدورات المنشورة والمعتمدة الأقرب إليه.'),
+                              const SizedBox(height: 12),
+                              FilledButton.icon(
+                                onPressed: _recommendationsLoading
+                                    ? null
+                                    : _requestCourseRecommendations,
+                                icon: _recommendationsLoading
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Icon(Icons.lightbulb_outline),
+                                label: Text(_recommendationsLoading
+                                    ? 'جارٍ البحث...'
+                                    : 'اقترح لي دورات'),
+                              ),
+                              if (_recommendationError != null) ...[
+                                const SizedBox(height: 10),
+                                Text(
+                                  _recommendationError!,
+                                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                                ),
+                              ],
+                              if (_recommendations.isNotEmpty) ...[
+                                const Divider(height: 24),
+                                ..._recommendations.map((recommendation) {
+                                  final academyId = recommendation['academyId']?.toString() ?? '';
+                                  final courseId = recommendation['courseId']?.toString() ?? '';
+                                  final title = _courseTitles['$academyId:$courseId'] ?? courseId;
+                                  final score = (recommendation['score'] as num?)?.toInt() ?? 0;
+                                  return ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: const CircleAvatar(child: Icon(Icons.school_outlined)),
+                                    title: Text(title),
+                                    subtitle: Text(recommendation['rationale']?.toString() ?? ''),
+                                    trailing: Text('$score%'),
+                                    onTap: academyId.isEmpty || courseId.isEmpty
+                                        ? null
+                                        : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                              builder: (_) => CourseDetailPage(
+                                                academyId: academyId,
+                                                courseId: courseId,
+                                              ),
+                                            )),
+                                  );
+                                }),
+                              ] else if (!_recommendationsLoading && _recommendationError == null) ...[
+                                const SizedBox(height: 8),
+                                const Text('ستظهر الاقتراحات هنا بعد طلبها.'),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    }
                     if (items.isEmpty) {
                       return const Card(child: Padding(
                         padding: EdgeInsets.all(20),
                         child: Text('لم تسجل في أي دورة بعد. تصفح الأكاديميات لاختيار دورتك الأولى.'),
                       ));
                     }
-                    final item = items[index - 2];
+                    final item = items[index - 3];
                     final progress = (item['averageProgressPercent'] as num?)?.toDouble() ?? 0;
                     final completed = item['completedLessons'] ?? 0;
                     final tracked = item['trackedLessons'] ?? 0;
