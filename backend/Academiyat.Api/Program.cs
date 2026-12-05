@@ -500,6 +500,8 @@ app.MapGet("/api/v1/learning/enrollments", async (
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
     return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, ct));
 }).RequireAuthorization();
 
