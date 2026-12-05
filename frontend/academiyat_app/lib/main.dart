@@ -1872,7 +1872,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       if (refreshed.statusCode != 200) throw Exception('تم رفع الملف لكن تعذر تحديث المستوى.');
       if (mounted) setState(() {
         _level = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
-        _authoringMessage = kind == 'video' ? 'تم رفع الفيديو وربطه بالمحتوى' : 'تم رفع PDF وربطه بالمحتوى';
+        _authoringMessage = switch (kind) {
+          'video' => 'تم رفع الفيديو وربطه بالمحتوى',
+          'image' => 'تم رفع الصورة وربطها بالمحتوى',
+          _ => 'تم رفع PDF وربطه بالمحتوى',
+        };
       });
     } catch (error) {
       if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
@@ -2772,6 +2776,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                             icon: const Icon(Icons.picture_as_pdf_outlined),
                                             label: const Text('PDF للدرس'),
                                           ),
+                                          TextButton.icon(
+                                            onPressed: () => _uploadMedia(level, 'image', lessonId: rawLesson['id'].toString()),
+                                            icon: const Icon(Icons.image_outlined),
+                                            label: const Text('صورة للدرس'),
+                                          ),
                                         ],
                                       ),
                                     if (_canEditContent)
@@ -2866,7 +2875,7 @@ class _PrivateLessonImageState extends State<_PrivateLessonImage> {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) throw Exception('سجّل الدخول لعرض الصورة التعليمية.');
     final response = await http.get(
-      Uri.parse('$apiBaseUrl/api/v1/media/\${widget.assetId}/access'),
+      Uri.parse('$apiBaseUrl/api/v1/media/${widget.assetId}/access'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
     final body = jsonDecode(utf8.decode(response.bodyBytes));
