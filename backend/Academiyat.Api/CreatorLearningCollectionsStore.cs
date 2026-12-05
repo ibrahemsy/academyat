@@ -1,0 +1,468 @@
+using Npgsql;
+
+namespace Academiyat.Api;
+
+public sealed record CreatorPlaylistRecord(
+    Guid Id,
+    Guid CreatorWorkspaceId,
+    string Title,
+    string Description,
+    string SourcePlaylistId,
+    string SourceUrl,
+    string Status,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
+
+public sealed record CreatorPlaylistItemRecord(
+    Guid Id,
+    Guid PlaylistId,
+    string ExternalVideoId,
+    string CanonicalUrl,
+    string Title,
+    string Description,
+    int Position,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
+
+public sealed record CreatorPublicPlaylist(
+    CreatorPlaylistRecord Playlist,
+    IReadOnlyList<CreatorPlaylistItemRecord> Items);
+
+/// <summary>
+/// Stores manually curated references to YouTube playlists/videos. It never downloads,
+/// re-hosts, or claims ownership of third-party videos.
+/// </summary>
+public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
+{
+    private readonly NpgsqlDataSource? _dataSource;
+
+    public CreatorLearningCollectionsStore(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Academiyat")
+            ?? configuration["Database:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            _dataSource = NpgsqlDataSource.Create(connectionString);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_dataSource is not null)
+            await _dataSource.DisposeAsync();
+    }
+
+    public static bool TryNormalizePlaylistUrl(
+        string? value, out string canonicalUrl, out string playlistId)
+    {
+        canonicalUrl = "";
+        playlistId = "";
+        if (!Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps
+            || !(uri.Host.Equals("youtube.com", StringComparison.OrdinalIgnoreCase)
+                || uri.Host.Equals("www.youtube.com", StringComparison.OrdinalIgnoreCase)
+                || uri.Host.Equals("m.youtube.com", StringComparison.OrdinalIgnoreCase))
+            || !uri.AbsolutePath.Equals("/playlist", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = pair.Split('=', 2);
+            if (parts.Length != 2
+                || !Uri.UnescapeDataString(parts[0]).Equals("list", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var candidate = Uri.UnescapeDataString(parts[1]);
+            if (candidate.Length is < 1 or > 128
+                || !candidate.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'))
+                return false;
+
+            playlistId = candidate;
+            canonicalUrl = $"https://www.youtube.com/playlist?list={Uri.EscapeDataString(candidate)}";
+            return true;
+        }
+
+        return false;
+    }
+
+    public static bool TryNormalizeVideoUrl(
+        string? value, out string canonicalUrl, out string videoId)
+    {
+        canonicalUrl = "";
+        videoId = "";
+        if (!Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps)
+            return false;
+
+        string? candidate = null;
+        if (uri.Host.Equals("youtu.be", StringComparison.OrdinalIgnoreCase))
+        {
+            candidate = uri.AbsolutePath.Trim('/').Split('/').FirstOrDefault();
+        }
+        else if (uri.Host.Equals("youtube.com", StringComparison.OrdinalIgnoreCase)
+            || uri.Host.Equals("www.youtube.com", StringComparison.OrdinalIgnoreCase)
+            || uri.Host.Equals("m.youtube.com", StringComparison.OrdinalIgnoreCase))
+        {
+            if (uri.AbsolutePath.Equals("/watch", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var parts = pair.Split('=', 2);
+                    if (parts.Length == 2
+                        && Uri.UnescapeDataString(parts[0]).Equals("v", StringComparison.OrdinalIgnoreCase))
+                    {
+                        candidate = Uri.UnescapeDataString(parts[1]);
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                if (segments.Length == 2
+                    && (segments[0].Equals("embed", StringComparison.OrdinalIgnoreCase)
+                        || segments[0].Equals("shorts", StringComparison.OrdinalIgnoreCase)))
+                    candidate = segments[1];
+            }
+        }
+
+        if (candidate is null || candidate.Length != 11
+            || !candidate.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'))
+            return false;
+
+        videoId = candidate;
+        canonicalUrl = $"https://www.youtube.com/watch?v={Uri.EscapeDataString(candidate)}";
+        return true;
+    }
+
+    public async Task<(CreatorPlaylistRecord? Playlist, string? Error)> CreatePlaylistAsync(
+        Guid userId, string title, string? description, string sourceUrl, CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > 200)
+            return (null, "invalid_title");
+        if ((description?.Length ?? 0) > 4000)
+            return (null, "description_too_long");
+        if (!TryNormalizePlaylistUrl(sourceUrl, out var canonicalUrl, out var sourcePlaylistId))
+            return (null, "invalid_youtube_playlist_url");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        Guid workspaceId;
+        await using (var workspace = new NpgsqlCommand("""
+            SELECT id FROM creator_workspaces WHERE user_id = @user_id;
+            """, connection))
+        {
+            workspace.Parameters.AddWithValue("user_id", userId);
+            var result = await workspace.ExecuteScalarAsync(ct);
+            if (result is not Guid id) return (null, "creator_workspace_required");
+            workspaceId = id;
+        }
+
+        var id = Guid.NewGuid();
+        try
+        {
+            await using var command = new NpgsqlCommand("""
+                INSERT INTO creator_playlists (
+                    id, creator_workspace_id, title, description, source_playlist_id,
+                    source_url, status, created_at, updated_at)
+                VALUES (
+                    @id, @workspace_id, @title, @description, @playlist_id,
+                    @source_url, 'draft', now(), now())
+                RETURNING created_at, updated_at;
+                """, connection);
+            command.Parameters.AddWithValue("id", id);
+            command.Parameters.AddWithValue("workspace_id", workspaceId);
+            command.Parameters.AddWithValue("title", title.Trim());
+            command.Parameters.AddWithValue("description", description?.Trim() ?? "");
+            command.Parameters.AddWithValue("playlist_id", sourcePlaylistId);
+            command.Parameters.AddWithValue("source_url", canonicalUrl);
+
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct)) return (null, "playlist_create_failed");
+            var createdAt = reader.GetDateTime(0);
+            var updatedAt = reader.GetDateTime(1);
+            return (new CreatorPlaylistRecord(
+                id, workspaceId, title.Trim(), description?.Trim() ?? "",
+                sourcePlaylistId, canonicalUrl, "draft",
+                new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))), null);
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return (null, "playlist_already_added");
+        }
+    }
+
+    public async Task<IReadOnlyList<CreatorPlaylistRecord>> ListOwnedPlaylistsAsync(
+        Guid userId, CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorPlaylistRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT p.id, p.creator_workspace_id, p.title, p.description,
+                   p.source_playlist_id, p.source_url, p.status, p.created_at, p.updated_at
+            FROM creator_playlists p
+            JOIN creator_workspaces w ON w.id = p.creator_workspace_id
+            WHERE w.user_id = @user_id
+            ORDER BY p.updated_at DESC, p.id;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var items = new List<CreatorPlaylistRecord>();
+        while (await reader.ReadAsync(ct)) items.Add(ReadPlaylist(reader));
+        return items;
+    }
+
+    public async Task<IReadOnlyList<CreatorPlaylistItemRecord>> ListOwnedItemsAsync(
+        Guid userId, Guid playlistId, CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorPlaylistItemRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT i.id, i.playlist_id, i.external_video_id, i.canonical_url,
+                   i.title, i.description, i.position, i.created_at, i.updated_at
+            FROM creator_playlist_items i
+            JOIN creator_playlists p ON p.id = i.playlist_id
+            JOIN creator_workspaces w ON w.id = p.creator_workspace_id
+            WHERE w.user_id = @user_id AND p.id = @playlist_id
+            ORDER BY i.position, i.id;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("playlist_id", playlistId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var items = new List<CreatorPlaylistItemRecord>();
+        while (await reader.ReadAsync(ct)) items.Add(ReadPlaylistItem(reader));
+        return items;
+    }
+
+    public async Task<(CreatorPlaylistItemRecord? Item, string? Error)> AddItemAsync(
+        Guid userId, Guid playlistId, string videoUrl, string title,
+        string? description, CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > 200)
+            return (null, "invalid_title");
+        if ((description?.Length ?? 0) > 4000)
+            return (null, "description_too_long");
+        if (!TryNormalizeVideoUrl(videoUrl, out var canonicalUrl, out var videoId))
+            return (null, "invalid_youtube_video_url");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            string status;
+            await using (var playlist = new NpgsqlCommand("""
+                SELECT p.status
+                FROM creator_playlists p
+                JOIN creator_workspaces w ON w.id = p.creator_workspace_id
+                WHERE p.id = @playlist_id AND w.user_id = @user_id
+                FOR UPDATE OF p;
+                """, connection, transaction))
+            {
+                playlist.Parameters.AddWithValue("playlist_id", playlistId);
+                playlist.Parameters.AddWithValue("user_id", userId);
+                var result = await playlist.ExecuteScalarAsync(ct);
+                if (result is not string value) return (null, "playlist_not_found");
+                status = value;
+            }
+            if (status != "draft") return (null, "playlist_locked");
+
+            int position;
+            await using (var max = new NpgsqlCommand("""
+                SELECT COALESCE(MAX(position) + 1, 0)
+                FROM creator_playlist_items WHERE playlist_id = @playlist_id;
+                """, connection, transaction))
+            {
+                max.Parameters.AddWithValue("playlist_id", playlistId);
+                position = Convert.ToInt32(await max.ExecuteScalarAsync(ct));
+            }
+
+            var id = Guid.NewGuid();
+            await using var insert = new NpgsqlCommand("""
+                INSERT INTO creator_playlist_items (
+                    id, playlist_id, external_video_id, canonical_url,
+                    title, description, position, created_at, updated_at)
+                VALUES (
+                    @id, @playlist_id, @video_id, @url,
+                    @title, @description, @position, now(), now())
+                RETURNING created_at, updated_at;
+                """, connection, transaction);
+            insert.Parameters.AddWithValue("id", id);
+            insert.Parameters.AddWithValue("playlist_id", playlistId);
+            insert.Parameters.AddWithValue("video_id", videoId);
+            insert.Parameters.AddWithValue("url", canonicalUrl);
+            insert.Parameters.AddWithValue("title", title.Trim());
+            insert.Parameters.AddWithValue("description", description?.Trim() ?? "");
+            insert.Parameters.AddWithValue("position", position);
+            await using var reader = await insert.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct)) return (null, "playlist_item_create_failed");
+            var createdAt = reader.GetDateTime(0);
+            var updatedAt = reader.GetDateTime(1);
+            await reader.CloseAsync();
+            await transaction.CommitAsync(ct);
+
+            return (new CreatorPlaylistItemRecord(
+                id, playlistId, videoId, canonicalUrl, title.Trim(),
+                description?.Trim() ?? "", position,
+                new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))), null);
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            await transaction.RollbackAsync(ct);
+            return (null, "video_already_added");
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    public async Task<string?> ReorderItemsAsync(
+        Guid userId, Guid playlistId, IReadOnlyList<Guid> orderedItemIds, CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (orderedItemIds.Count > 500 || orderedItemIds.Distinct().Count() != orderedItemIds.Count)
+            return "invalid_item_order";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            string status;
+            await using (var playlist = new NpgsqlCommand("""
+                SELECT p.status
+                FROM creator_playlists p
+                JOIN creator_workspaces w ON w.id = p.creator_workspace_id
+                WHERE p.id = @playlist_id AND w.user_id = @user_id
+                FOR UPDATE OF p;
+                """, connection, transaction))
+            {
+                playlist.Parameters.AddWithValue("playlist_id", playlistId);
+                playlist.Parameters.AddWithValue("user_id", userId);
+                var result = await playlist.ExecuteScalarAsync(ct);
+                if (result is not string value) return "playlist_not_found";
+                status = value;
+            }
+            if (status != "draft") return "playlist_locked";
+
+            var actualIds = new List<Guid>();
+            await using (var select = new NpgsqlCommand("""
+                SELECT id FROM creator_playlist_items
+                WHERE playlist_id = @playlist_id;
+                """, connection, transaction))
+            {
+                select.Parameters.AddWithValue("playlist_id", playlistId);
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct)) actualIds.Add(reader.GetGuid(0));
+            }
+            if (actualIds.Count != orderedItemIds.Count
+                || !actualIds.ToHashSet().SetEquals(orderedItemIds))
+                return "item_order_must_include_all_playlist_items";
+
+            await using (var shift = new NpgsqlCommand("""
+                UPDATE creator_playlist_items
+                SET position = position + 1000000, updated_at = now()
+                WHERE playlist_id = @playlist_id;
+                """, connection, transaction))
+            {
+                shift.Parameters.AddWithValue("playlist_id", playlistId);
+                await shift.ExecuteNonQueryAsync(ct);
+            }
+
+            for (var position = 0; position < orderedItemIds.Count; position++)
+            {
+                await using var update = new NpgsqlCommand("""
+                    UPDATE creator_playlist_items
+                    SET position = @position, updated_at = now()
+                    WHERE id = @item_id AND playlist_id = @playlist_id;
+                    """, connection, transaction);
+                update.Parameters.AddWithValue("position", position);
+                update.Parameters.AddWithValue("item_id", orderedItemIds[position]);
+                update.Parameters.AddWithValue("playlist_id", playlistId);
+                await update.ExecuteNonQueryAsync(ct);
+            }
+
+            await transaction.CommitAsync(ct);
+            return null;
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    public async Task<string?> SubmitForReviewAsync(Guid userId, Guid playlistId, CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_playlists p
+            SET status = 'submitted', updated_at = now()
+            FROM creator_workspaces w
+            WHERE p.creator_workspace_id = w.id
+              AND w.user_id = @user_id
+              AND w.status = 'active'
+              AND p.id = @playlist_id
+              AND p.status = 'draft'
+              AND EXISTS (
+                  SELECT 1 FROM creator_playlist_items i WHERE i.playlist_id = p.id
+              );
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("playlist_id", playlistId);
+        var changed = await command.ExecuteNonQueryAsync(ct);
+        return changed == 1 ? null : "active_creator_and_nonempty_draft_playlist_required";
+    }
+
+    public async Task<CreatorPublicPlaylist?> GetPublishedPlaylistAsync(
+        string publicSlug, Guid playlistId, CancellationToken ct)
+    {
+        if (_dataSource is null || string.IsNullOrWhiteSpace(publicSlug)) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        CreatorPlaylistRecord? playlist;
+        await using (var command = new NpgsqlCommand("""
+            SELECT p.id, p.creator_workspace_id, p.title, p.description,
+                   p.source_playlist_id, p.source_url, p.status, p.created_at, p.updated_at
+            FROM creator_playlists p
+            JOIN creator_workspaces w ON w.id = p.creator_workspace_id
+            WHERE w.public_slug = @slug AND w.status = 'active'
+              AND p.id = @playlist_id AND p.status = 'published';
+            """, connection))
+        {
+            command.Parameters.AddWithValue("slug", publicSlug.Trim().ToLowerInvariant());
+            command.Parameters.AddWithValue("playlist_id", playlistId);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct)) return null;
+            playlist = ReadPlaylist(reader);
+        }
+
+        var items = new List<CreatorPlaylistItemRecord>();
+        await using (var command = new NpgsqlCommand("""
+            SELECT id, playlist_id, external_video_id, canonical_url,
+                   title, description, position, created_at, updated_at
+            FROM creator_playlist_items
+            WHERE playlist_id = @playlist_id
+            ORDER BY position, id;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("playlist_id", playlistId);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct)) items.Add(ReadPlaylistItem(reader));
+        }
+        return new CreatorPublicPlaylist(playlist!, items);
+    }
+
+    private static CreatorPlaylistRecord ReadPlaylist(NpgsqlDataReader reader) => new(
+        reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+        reader.GetString(4), reader.GetString(5), reader.GetString(6),
+        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)));
+
+    private static CreatorPlaylistItemRecord ReadPlaylistItem(NpgsqlDataReader reader) => new(
+        reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+        reader.GetString(4), reader.GetString(5), reader.GetInt32(6),
+        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)));
+}
