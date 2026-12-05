@@ -40,6 +40,17 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _lessonId = TextEditingController(text: 'lesson-1');
   final _lessonTitleAr = TextEditingController();
   final _lessonTitleEn = TextEditingController();
+  final _assessmentId = TextEditingController(text: 'quiz-1');
+  final _assessmentTitleAr = TextEditingController();
+  final _assessmentTitleEn = TextEditingController();
+  final _questionPromptAr = TextEditingController();
+  final _questionPromptEn = TextEditingController();
+  final _optionAAr = TextEditingController();
+  final _optionAEn = TextEditingController();
+  final _optionBAr = TextEditingController();
+  final _optionBEn = TextEditingController();
+  String _correctOptionId = 'a';
+  List<Map<String, dynamic>> _assessments = [];
   String? _selectedCourseId;
   List<Map<String, dynamic>> _levels = [];
   String _stage = 'professional';
@@ -65,6 +76,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       _courseDescriptionEn, _subjectId, _languages, _creatorTypes,
       _levelId, _levelTitleAr, _levelTitleEn, _unitId, _unitTitleAr,
       _unitTitleEn, _lessonId, _lessonTitleAr, _lessonTitleEn,
+      _assessmentId, _assessmentTitleAr, _assessmentTitleEn,
+      _questionPromptAr, _questionPromptEn, _optionAAr, _optionAEn,
+      _optionBAr, _optionBEn,
     ]) {
       controller.dispose();
     }
@@ -307,6 +321,55 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       throw Exception('تعذر إنشاء المستوى (HTTP ${response.statusCode}): ${response.body}');
     }
   }, 'تم إنشاء المستوى والوحدة والدرس الأول كمسودات.');
+
+  Future<void> _loadAssessments(String courseId) async {
+    final response = await _send('GET', '/api/v1/creator/courses/$courseId/assessments');
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('تعذر تحميل الاختبارات (HTTP ${response.statusCode}).');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (!mounted) return;
+    setState(() {
+      _assessments = decoded is List
+          ? decoded.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+          : [];
+    });
+  }
+
+  Future<void> _createAssessment() => _run(() async {
+    final courseId = _selectedCourseId;
+    if (courseId == null) throw Exception('اختر دورة أولاً.');
+    if (_assessmentTitleAr.text.trim().length < 2 ||
+        _questionPromptAr.text.trim().length < 3 ||
+        _optionAAr.text.trim().isEmpty || _optionBAr.text.trim().isEmpty) {
+      throw Exception('أكمل عنوان الاختبار والسؤال وخياري الإجابة على الأقل.');
+    }
+    final assessment = <String, dynamic>{
+      'id': _assessmentId.text.trim().toLowerCase(),
+      'title': {'ar': _assessmentTitleAr.text.trim(), 'en': _assessmentTitleEn.text.trim()},
+      'scope': 'course',
+      'status': 'draft',
+      'version': 1,
+      'passThresholdPercent': 60,
+      'questions': [
+        {
+          'id': 'question-1',
+          'type': 'single_choice',
+          'prompt': {'ar': _questionPromptAr.text.trim(), 'en': _questionPromptEn.text.trim()},
+          'options': [
+            {'id': 'a', 'text': {'ar': _optionAAr.text.trim(), 'en': _optionAEn.text.trim()}},
+            {'id': 'b', 'text': {'ar': _optionBAr.text.trim(), 'en': _optionBEn.text.trim()}},
+          ],
+          'correctOptionIds': [_correctOptionId],
+        }
+      ],
+    };
+    final response = await _send('POST', '/api/v1/creator/courses/$courseId/assessments',
+        body: {'assessment': assessment});
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('تعذر إنشاء الاختبار (HTTP ${response.statusCode}): ${response.body}');
+    }
+  }, 'تم إنشاء الاختبار.');
 
   Future<void> _submitCourse(String id) => _run(() async {
     final response = await _send('POST', '/api/v1/creator/courses/$id/submit');
