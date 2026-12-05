@@ -4508,6 +4508,49 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     setState(() {});
   }
 
+  Future<void> _moveLesson(String unitId, String lessonId, int delta) =>
+      _perform(() async {
+    final courseId = _selectedCourseId;
+    final levelId = _selectedLevelId;
+    if (courseId == null || levelId == null) {
+      throw Exception('اختر الدورة والمستوى أولاً.');
+    }
+    final selected = _levels.firstWhere(
+        (level) => level['id'].toString() == levelId);
+    final expectedVersion = (selected['version'] as num?)?.toInt() ?? 1;
+    final document = Map<String, dynamic>.from(
+        jsonDecode(jsonEncode(selected)) as Map);
+    final units = (document['units'] as List? ?? []).toList();
+    final unitIndex = units.indexWhere((item) =>
+        item is Map && item['id']?.toString() == unitId);
+    if (unitIndex < 0) throw Exception('الوحدة غير موجودة.');
+    final unit = Map<String, dynamic>.from(units[unitIndex] as Map);
+    final lessons = (unit['lessons'] as List? ?? []).toList();
+    final index = lessons.indexWhere((item) =>
+        item is Map && item['id']?.toString() == lessonId);
+    final target = index + delta;
+    if (index < 0 || target < 0 || target >= lessons.length) return;
+    final moved = lessons.removeAt(index);
+    lessons.insert(target, moved);
+    for (var position = 0; position < lessons.length; position++) {
+      if (lessons[position] is Map) {
+        final item = Map<String, dynamic>.from(lessons[position] as Map);
+        item['order'] = position * 1000;
+        lessons[position] = item;
+      }
+    }
+    unit['lessons'] = lessons;
+    units[unitIndex] = unit;
+    document['units'] = units;
+    await _request('PUT',
+        '/api/v1/creator/courses/$courseId/levels/$levelId',
+        body: {
+          'expectedVersion': expectedVersion,
+          'levelDocument': document,
+        }, accepted: {200});
+    await _loadLevels(courseId);
+  });
+
   void _beginEditLesson(Map<String, dynamic> lesson) {
     for (final block in _lessonBlocks) {
       block.dispose();
@@ -4907,26 +4950,50 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         as List? ?? const []))
                       if (unit is Map &&
                           unit['id']?.toString() == _selectedUnitId)
-                        for (final lesson in (unit['lessons'] as List? ?? const []))
-                          if (lesson is Map)
+                        for (var lessonIndex = 0;
+                            lessonIndex < ((unit['lessons'] as List? ?? const []).length);
+                            lessonIndex++)
+                          if ((unit['lessons'] as List)[lessonIndex] is Map)
                             ListTile(
                               dense: true,
                               leading: const Icon(Icons.article_outlined),
-                              title: Text(lesson['title'] is Map
-                                  ? (lesson['title']['ar']?.toString() ?? 'درس')
-                                  : (lesson['title']?.toString() ?? 'درس')),
+                              title: Text((unit['lessons'] as List)[lessonIndex]['title'] is Map
+                                  ? ((unit['lessons'] as List)[lessonIndex]['title']['ar']?.toString() ?? 'درس')
+                                  : ((unit['lessons'] as List)[lessonIndex]['title']?.toString() ?? 'درس')),
                               subtitle: Text('الحالة: ' +
-                                  (lesson['status']?.toString() ?? 'draft')),
-                              trailing: lesson['status'] == 'draft'
-                                  ? IconButton(
+                                  (((unit['lessons'] as List)[lessonIndex]['status'])?.toString() ?? 'draft')),
+                              trailing: Wrap(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    tooltip: 'تحريك لأعلى',
+                                    onPressed: _busy || lessonIndex == 0
+                                        ? null
+                                        : () => _moveLesson(_selectedUnitId!,
+                                            (unit['lessons'] as List)[lessonIndex]['id'].toString(), -1),
+                                    icon: const Icon(Icons.arrow_upward),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'تحريك لأسفل',
+                                    onPressed: _busy || lessonIndex == ((unit['lessons'] as List).length - 1)
+                                        ? null
+                                        : () => _moveLesson(_selectedUnitId!,
+                                            (unit['lessons'] as List)[lessonIndex]['id'].toString(), 1),
+                                    icon: const Icon(Icons.arrow_downward),
+                                  ),
+                                  if ((unit['lessons'] as List)[lessonIndex]['status'] == 'draft')
+                                    IconButton(
                                       tooltip: 'تعديل الدرس',
                                       onPressed: _busy
                                           ? null
-                                          : () => _beginEditLesson(
-                                              Map<String, dynamic>.from(lesson)),
+                                          : () => _beginEditLesson(Map<String, dynamic>.from(
+                                              (unit['lessons'] as List)[lessonIndex] as Map)),
                                       icon: const Icon(Icons.edit_outlined),
                                     )
-                                  : const Icon(Icons.lock_outline),
+                                  else
+                                    const Icon(Icons.lock_outline),
+                                ],
+                              ),
                             ),
                   ],
                   _field(_unitTitle, 'عنوان الوحدة الجديدة'),
