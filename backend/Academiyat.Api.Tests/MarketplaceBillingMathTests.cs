@@ -1,0 +1,53 @@
+using Xunit;
+using Academiyat.Api;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class MarketplaceBillingMathTests
+{
+    [Theory]
+    [InlineData(10000, 2000, 2000, 8000)]   // 20% of 100.00
+    [InlineData(10000, 0, 0, 10000)]        // 0% platform
+    [InlineData(10000, 10000, 10000, 0)]    // 100% platform
+    [InlineData(1, 2000, 0, 1)]             // floor: 1 * 2000 / 10000 = 0
+    [InlineData(999, 2500, 249, 750)]       // 24.9% floor
+    [InlineData(0, 2000, 0, 0)]
+    public void CalculateSplit_AlwaysBalances(
+        long gross, int bps, long expectedPlatform, long expectedCreator)
+    {
+        var (platform, creator) = MarketplaceBillingStore.CalculateSplit(gross, bps);
+
+        Assert.Equal(expectedPlatform, platform);
+        Assert.Equal(expectedCreator, creator);
+        Assert.Equal(gross, platform + creator);
+    }
+
+    [Fact]
+    public void CalculateSplit_RejectsNegativeGross()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => MarketplaceBillingStore.CalculateSplit(-1, 2000));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(10001)]
+    public void CalculateSplit_RejectsInvalidBasisPoints(int bps)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => MarketplaceBillingStore.CalculateSplit(1000, bps));
+    }
+
+    [Fact]
+    public void CalculateSplit_NoFloatingPointDrift_OnLargeAmounts()
+    {
+        // 1_000_000.00 in minor units with 17.5%
+        const long gross = 100_000_000L;
+        const int bps = 1750;
+        var (platform, creator) = MarketplaceBillingStore.CalculateSplit(gross, bps);
+
+        Assert.Equal(17_500_000L, platform);
+        Assert.Equal(82_500_000L, creator);
+        Assert.Equal(gross, platform + creator);
+    }
+}
