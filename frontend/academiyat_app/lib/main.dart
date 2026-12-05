@@ -3779,6 +3779,140 @@ class _AuthPageState extends State<AuthPage> {
 }
 
 
+class CreatorContentReviewPage extends StatefulWidget {
+  const CreatorContentReviewPage({super.key});
+  @override
+  State<CreatorContentReviewPage> createState()=>_CreatorContentReviewPageState();
+}
+
+class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
+  bool _busy=false;
+  String? _error;
+  List<Map<String,dynamic>> _courses=[];
+  List<Map<String,dynamic>> _playlists=[];
+
+  @override
+  void initState(){super.initState();_load();}
+
+  Future<String> _authToken() async{
+    final token=await _tokenStorage.read(key:'access_token');
+    if(token==null||token.isEmpty)throw Exception('سجّل الدخول بحساب المدير العام.');
+    return token;
+  }
+
+  Future<void> _load() async{
+    if(_busy)return;
+    setState(()=>_busy=true);
+    try{
+      final token=await _authToken();
+      final headers={'Authorization':'Bearer $token'};
+      final responses=await Future.wait([
+        http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-courses/submissions'),headers:headers),
+        http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-playlists/submissions'),headers:headers),
+      ]);
+      final courseData=jsonDecode(utf8.decode(responses[0].bodyBytes));
+      final playlistData=jsonDecode(utf8.decode(responses[1].bodyBytes));
+      if(responses[0].statusCode!=200||responses[1].statusCode!=200){
+        final failed=responses[0].statusCode!=200?courseData:playlistData;
+        throw Exception(failed is Map?failed['code']??failed['title']:'تعذر تحميل طلبات المراجعة');
+      }
+      if(mounted)setState((){
+        _courses=(courseData as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
+        _playlists=(playlistData as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
+      });
+    }catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
+    finally{if(mounted)setState(()=>_busy=false);}
+  }
+
+  Future<void> _review(String kind,Map<String,dynamic> item,String status) async{
+    if(_busy)return;
+    setState(()=>_busy=true);
+    try{
+      final token=await _authToken();
+      final id=item['id'].toString();
+      final path=kind=='course'
+          ? '/api/v1/admin/creator-courses/$id/review'
+          : '/api/v1/admin/creator-playlists/$id/review';
+      final response=await http.post(Uri.parse('$apiBaseUrl$path'),
+        headers:{'Authorization':'Bearer $token','Content-Type':'application/json'},
+        body:jsonEncode({'status':status})).timeout(const Duration(seconds:20));
+      final decoded=response.body.isEmpty?{}:jsonDecode(utf8.decode(response.bodyBytes));
+      if(response.statusCode!=200){
+        throw Exception(decoded is Map?decoded['code']??decoded['title']:'تعذر حفظ قرار المراجعة');
+      }
+      if(mounted)setState((){
+        if(kind=='course'){
+          _courses.removeWhere((entry)=>entry['id'].toString()==id);
+        }else{
+          _playlists.removeWhere((entry)=>entry['id'].toString()==id);
+        }
+      });
+    }catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
+    finally{if(mounted)setState(()=>_busy=false);}
+  }
+
+  Widget _reviewActions(String kind,Map<String,dynamic> item)=>Wrap(
+    spacing:8,
+    children:[
+      FilledButton.icon(
+        onPressed:_busy?null:()=>_review(kind,item,'published'),
+        icon:const Icon(Icons.publish_outlined),
+        label:const Text('نشر'),
+      ),
+      OutlinedButton.icon(
+        onPressed:_busy?null:()=>_review(kind,item,'suspended'),
+        icon:const Icon(Icons.block_outlined),
+        label:const Text('رفض / تعليق'),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context)=>Directionality(
+    textDirection:TextDirection.rtl,
+    child:Scaffold(
+      appBar:AppBar(title:const Text('مراجعة المحتوى المستقل'),
+        actions:[IconButton(onPressed:_busy?null:_load,icon:const Icon(Icons.refresh))]),
+      body:ListView(padding:const EdgeInsets.all(20),children:[
+        if(_error!=null)Card(color:Theme.of(context).colorScheme.errorContainer,
+          child:Padding(padding:const EdgeInsets.all(12),child:Text(_error!))),
+        if(_busy)const LinearProgressIndicator(),
+        Text('الدورات المرسلة للمراجعة',style:Theme.of(context).textTheme.titleLarge),
+        if(!_busy&&_courses.isEmpty)const Padding(
+          padding:EdgeInsets.symmetric(vertical:12),child:Text('لا توجد دورات معلقة.')),
+        for(final course in _courses)Card(child:Padding(
+          padding:const EdgeInsets.all(12),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(course['title']?.toString()??'دورة تعليمية',
+              style:Theme.of(context).textTheme.titleMedium),
+            Text('معرّف الدورة: '+(course['id']?.toString()??'—')),
+            Text('مساحة المدرس: '+(course['creatorWorkspaceId']?.toString()??'—')),
+            Text('اللغة: '+(course['languageCode']?.toString()??'—')+
+              ' • الإصدار: '+(course['version']?.toString()??'1')),
+            const SizedBox(height:8),
+            _reviewActions('course',course),
+          ]),
+        )),
+        const Divider(height:32),
+        Text('قوائم YouTube المرسلة للمراجعة',style:Theme.of(context).textTheme.titleLarge),
+        if(!_busy&&_playlists.isEmpty)const Padding(
+          padding:EdgeInsets.symmetric(vertical:12),child:Text('لا توجد قوائم معلقة.')),
+        for(final playlist in _playlists)Card(child:Padding(
+          padding:const EdgeInsets.all(12),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(playlist['title']?.toString()??'قائمة تعليمية',
+              style:Theme.of(context).textTheme.titleMedium),
+            Text('رابط المصدر: '+(playlist['sourceUrl']?.toString()??'—')),
+            Text('مساحة المدرس: '+(playlist['creatorWorkspaceId']?.toString()??'—')),
+            const SizedBox(height:8),
+            _reviewActions('playlist',playlist),
+          ]),
+        )),
+      ]),
+    ),
+  );
+}
+
 class CreatorWorkspaceReviewPage extends StatefulWidget {
   const CreatorWorkspaceReviewPage({super.key});
   @override
@@ -5105,6 +5239,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   )),
                   icon: const Icon(Icons.fact_check_outlined),
                   label: const Text('مراجعة طلبات مساحات المدرسين'),
+                ),
+              ]),
+              _section('مراجعة الدورات والقوائم المستقلة', [
+                const Text('راجع الدورات وقوائم YouTube التي أرسلها المدرسون وصناع المحتوى قبل نشرها للطلاب.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const CreatorContentReviewPage(),
+                  )),
+                  icon: const Icon(Icons.rate_review_outlined),
+                  label: const Text('مراجعة الدورات والقوائم التعليمية'),
                 ),
               ]),
               _section('المحتوى الحالي وإدارته', [
