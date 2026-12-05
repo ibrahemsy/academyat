@@ -964,7 +964,8 @@ public sealed class IdentityStore : IAsyncDisposable
             SELECT e.id, e.academy_id, e.course_id, e.status, e.enrolled_at,
                    COUNT(p.id) AS tracked_lessons,
                    COUNT(p.id) FILTER (WHERE p.state = 'completed') AS completed_lessons,
-                   COALESCE(ROUND(AVG(p.progress_percent), 2), 0) AS average_progress
+                   COALESCE(ROUND(AVG(p.progress_percent), 2), 0) AS average_progress,
+                   MAX(p.updated_at) AS last_activity_at
             FROM course_enrollments e
             JOIN academy_memberships m
               ON m.academy_id = e.academy_id AND m.user_id = e.user_id
@@ -987,7 +988,8 @@ public sealed class IdentityStore : IAsyncDisposable
                 enrolledAt = reader.GetDateTime(4),
                 trackedLessons = reader.GetInt64(5),
                 completedLessons = reader.GetInt64(6),
-                averageProgressPercent = reader.GetDecimal(7)
+                averageProgressPercent = reader.GetDecimal(7),
+                lastActivityAt = reader.IsDBNull(8) ? (DateTime?)null : reader.GetDateTime(8)
             });
         }
         return results;
