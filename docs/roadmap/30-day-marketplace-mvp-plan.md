@@ -133,3 +133,16 @@ No secrets or private credentials should be committed to GitHub.
 ## Schedule risk and honest commitment
 
 Thirty days is achievable for a controlled MVP only with focused scope, prompt access to external accounts and credentials, a small team working in parallel, and a single launch-country payment integration. External approval delays must not block the core creator studio; integrations can remain feature-flagged until approved. If only one developer is available, expect the same work to take materially longer or reduce the 30-day release to independent educator + YouTube collections + sandbox marketplace first.
+
+
+## Current implementation status — 2026-12-07
+
+- Existing educator identity remains canonical in `educator_profiles`; the creator marketplace adds a separate `creator_workspaces` record keyed to that profile rather than creating a second user identity.
+- An additive SQL foundation is present at `backend/Academiyat.Api/Migrations/20261207_creator_marketplace_billing.sql`. It defines creator workspaces/types, YouTube channel and playlist metadata, Drive connection/folder metadata, referral attribution, regional subscription prices and price audit, provider configuration, commission rules/entries, payment transactions and payout requests.
+- The SQL stores secret-vault references, not OAuth refresh tokens or payment credentials.
+- Static source checks confirmed the workspace reuses `educator_profiles`, payment idempotency keys are unique, commission shares balance to gross, and price-change audit rows are restricted to the `super_admin` actor role.
+- The migration has **not** been applied to a live or test PostgreSQL database. The current API initializes portions of its schema inline; migration-runner integration and clean-database upgrade tests remain required before deployment.
+- No Google OAuth/Drive or YouTube production connection, payment-provider checkout, Google Play price publishing, creator API endpoints, or Flutter creator/admin screens are claimed complete by this schema work.
+- GitHub Actions was queued for the migration commit at the time of this status update; its result must be checked before treating CI as passed.
+
+This status is intentionally conservative: a schema file and static checks are not an end-to-end marketplace implementation.
