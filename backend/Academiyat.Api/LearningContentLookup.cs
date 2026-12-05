@@ -17,6 +17,42 @@ public static class LearningContentLookup
     public static bool ContainsLevel(string json, string levelId) =>
         FindInArray(json, "levelRefs", null, levelId);
 
+    public static int CountLessons(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return 0;
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("units", out var units)
+                || units.ValueKind != JsonValueKind.Array)
+                return 0;
+
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var unit in units.EnumerateArray())
+            {
+                if (unit.ValueKind != JsonValueKind.Object
+                    || !unit.TryGetProperty("lessons", out var lessons)
+                    || lessons.ValueKind != JsonValueKind.Array)
+                    continue;
+                foreach (var lesson in lessons.EnumerateArray())
+                {
+                    if (lesson.ValueKind == JsonValueKind.Object
+                        && lesson.TryGetProperty("id", out var id)
+                        && id.ValueKind == JsonValueKind.String
+                        && !string.IsNullOrWhiteSpace(id.GetString()))
+                        ids.Add(id.GetString()!);
+                }
+            }
+            return ids.Count;
+        }
+        catch (JsonException)
+        {
+            return 0;
+        }
+    }
+
     private static bool FindInArray(string json, string parentArray, string? childArray, string expectedId)
     {
         if (string.IsNullOrWhiteSpace(json) || string.IsNullOrWhiteSpace(expectedId))
