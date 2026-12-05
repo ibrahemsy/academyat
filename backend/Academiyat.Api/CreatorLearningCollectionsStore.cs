@@ -417,6 +417,43 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
         return changed == 1 ? null : "active_creator_and_nonempty_draft_playlist_required";
     }
 
+    public async Task<IReadOnlyList<CreatorPlaylistRecord>> ListSubmittedPlaylistsAsync(CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorPlaylistRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, creator_workspace_id, title, description, source_playlist_id,
+                   source_url, status, verification_status, created_at, updated_at
+            FROM creator_playlists
+            WHERE status = 'submitted'
+            ORDER BY created_at, id
+            LIMIT 200;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var playlists = new List<CreatorPlaylistRecord>();
+        while (await reader.ReadAsync(ct)) playlists.Add(ReadPlaylist(reader));
+        return playlists;
+    }
+
+    public async Task<string?> ReviewPlaylistAsync(
+        Guid playlistId, string requestedStatus, CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (requestedStatus is not ("published" or "suspended"))
+            return "invalid_review_status";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_playlists
+            SET status = @status, updated_at = now()
+            WHERE id = @id AND status = 'submitted';
+            """, connection);
+        command.Parameters.AddWithValue("status", requestedStatus);
+        command.Parameters.AddWithValue("id", playlistId);
+        var changed = await command.ExecuteNonQueryAsync(ct);
+        return changed == 1 ? null : "submitted_playlist_not_found";
+    }
+
     public async Task<CreatorPublicPlaylist?> GetPublishedPlaylistAsync(
         string publicSlug, Guid playlistId, CancellationToken ct)
     {
