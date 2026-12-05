@@ -155,5 +155,6 @@ This status is intentionally conservative: a schema file and static checks are n
 - Added `academiyat_schema_migrations` history with SHA-256 checksums, checksum drift detection, and a PostgreSQL session advisory lock so multiple API instances do not apply the same migration concurrently.
 - Migration files must contain explicit `BEGIN;` and `COMMIT;` boundaries. Line endings are normalized before checksumming so Windows and Linux calculate the same checksum.
 - Added unit tests for ordering, verification-script exclusion, stable checksums, naming validation, transaction-boundary validation and empty files.
-- These tests have been committed but have **not yet been executed successfully in CI or locally**. No live database was contacted and no migration has been applied to a deployed database. A PostgreSQL-backed upgrade test remains the next verification gate.
+- Added a PostgreSQL-backed startup integration test that initializes the baseline schema, applies both versioned migrations, initializes a second time, and asserts that exactly two history rows exist and the educator/creator tables are present. CI now provisions PostgreSQL 16 for this test.
+- The latest GitHub Actions push and pull-request runs both failed before any job step started; GitHub returned no step logs. Compilation and tests therefore remain **unverified**, not passed. No live database was contacted and no migration has been applied to a deployed database.
 - Once a migration is applied, its SQL file must remain immutable; subsequent schema changes require a new versioned migration.
