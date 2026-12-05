@@ -85,7 +85,7 @@ public static class SqlMigrationRunner
             await using (var createHistory = new NpgsqlCommand("""
                 CREATE TABLE IF NOT EXISTS public.academiyat_schema_migrations (
                     version text PRIMARY KEY,
-                    checksum_sha256 char(64) NOT NULL,
+                    checksum_sha256 varchar(64) NOT NULL,
                     applied_at timestamptz NOT NULL DEFAULT now()
                 );
                 """, connection))
@@ -169,10 +169,18 @@ public static class SqlMigrationRunner
         }
         finally
         {
-            await using var releaseLock = new NpgsqlCommand(
-                "SELECT pg_advisory_unlock(@lock_key);", connection);
-            releaseLock.Parameters.AddWithValue("lock_key", AdvisoryLockKey);
-            await releaseLock.ExecuteNonQueryAsync(CancellationToken.None);
+            try
+            {
+                await using var releaseLock = new NpgsqlCommand(
+                    "SELECT pg_advisory_unlock(@lock_key);", connection);
+                releaseLock.Parameters.AddWithValue("lock_key", AdvisoryLockKey);
+                await releaseLock.ExecuteNonQueryAsync(CancellationToken.None);
+            }
+            catch (NpgsqlException exception)
+            {
+                // Disposing a broken PostgreSQL connection releases session locks.
+                logger.LogWarning(exception, "Could not explicitly release the SQL migration lock");
+            }
         }
     }
 }
