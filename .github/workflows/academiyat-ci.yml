@@ -2,7 +2,6 @@ name: Academiyat CI
 
 on:
   pull_request:
-    branches: [main, feature/platform-multitenant-foundation]
   push:
     branches: [feature/platform-multitenant-foundation]
 
