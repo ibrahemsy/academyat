@@ -40,6 +40,7 @@ services:
       Cors__AllowedOrigins__0: ${ACADEMIYAT_WEB_ORIGIN:-http://localhost:8081}
       LearningIntelligence__BaseUrl: ${ACADEMIYAT_AI_SERVICE_BASE_URL:-}
       LearningIntelligence__ServiceToken: ${ACADEMIYAT_AI_SERVICE_TOKEN:-}
+      LearningIntelligence__RecommendationsEnabled: ${ACADEMIYAT_AI_RECOMMENDATIONS_ENABLED:-false}
     ports:
       - "8080:8080"
     volumes:
