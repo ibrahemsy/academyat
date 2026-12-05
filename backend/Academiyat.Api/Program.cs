@@ -76,6 +76,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("learning-recommendations", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
 });
 builder.Services.AddSingleton<CourseContentStore>();
 builder.Services.AddCors(options =>
@@ -562,7 +573,7 @@ app.MapPost("/api/v1/learning/recommendations/courses", async (
     return recommendation is null
         ? Results.Problem(title: "Learning recommendations are temporarily unavailable", statusCode: 503)
         : Results.Ok(recommendation);
-}).RequireAuthorization();
+}).RequireAuthorization().RequireRateLimiting("learning-recommendations");
 
 app.MapGet("/api/v1/learning/enrollments", async (
     ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
