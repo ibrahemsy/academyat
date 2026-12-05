@@ -539,6 +539,39 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         subtitle: Text('الحالة: ${level['status'] ?? 'draft'} • الوحدات: ${(level['units'] as List?)?.length ?? 0}'),
                       )),
                   ],
+                  _sectionTitle(context, '5. الاختبارات والأسئلة'),
+                  _field(_assessmentId, 'معرّف الاختبار'),
+                  _field(_assessmentTitleAr, 'عنوان الاختبار بالعربية'),
+                  _field(_assessmentTitleEn, 'عنوان الاختبار بالإنجليزية'),
+                  _field(_questionPromptAr, 'نص السؤال بالعربية'),
+                  _field(_questionPromptEn, 'نص السؤال بالإنجليزية'),
+                  _field(_optionAAr, 'الخيار الأول بالعربية'),
+                  _field(_optionAEn, 'الخيار الأول بالإنجليزية'),
+                  _field(_optionBAr, 'الخيار الثاني بالعربية'),
+                  _field(_optionBEn, 'الخيار الثاني بالإنجليزية'),
+                  DropdownButtonFormField<String>(
+                    value: _correctOptionId,
+                    decoration: const InputDecoration(labelText: 'الإجابة الصحيحة'),
+                    items: const [
+                      DropdownMenuItem(value: 'a', child: Text('الخيار الأول')),
+                      DropdownMenuItem(value: 'b', child: Text('الخيار الثاني')),
+                    ],
+                    onChanged: _busy ? null : (value) => setState(() => _correctOptionId = value ?? 'a'),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _busy || _selectedCourseId == null ? null : _createAssessment,
+                    icon: const Icon(Icons.quiz_outlined),
+                    label: const Text('إنشاء الاختبار'),
+                  ),
+                  if (_assessments.isNotEmpty)
+                    ..._assessments.map((assessment) => ListTile(
+                      leading: const Icon(Icons.fact_check_outlined),
+                      title: Text(assessment['title'] is Map
+                          ? (assessment['title']['ar'] ?? assessment['id']).toString()
+                          : (assessment['id'] ?? 'اختبار').toString()),
+                      subtitle: Text('الحالة: ${assessment['status'] ?? 'draft'} • الأسئلة: ${(assessment['questions'] as List?)?.length ?? 0}'),
+                    )),
                   if (_notice != null) ...[
                     const SizedBox(height: 16),
                     Text(_notice!, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
