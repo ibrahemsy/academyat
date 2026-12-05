@@ -360,6 +360,22 @@ public sealed class CreatorCourseDocumentTests
     }
 
     [Fact]
+    public void IsValidLevelDocument_RejectsMoreThanOneHundredUnits()
+    {
+        var document = ValidLevelDocument();
+        var template = document["units"]![0]!.DeepClone();
+        for (var index = 1; index < 101; index++)
+        {
+            var unit = template.DeepClone().AsObject();
+            unit["id"] = "unit-" + index;
+            unit["order"] = index * 1000;
+            document["units"]!.AsArray().Add(unit);
+        }
+
+        Assert.False(CreatorCourseStore.IsValidLevelDocument(document));
+    }
+
+    [Fact]
     public void IsValidLevelDocument_RejectsMissingUnitsOrLocalizedTitle()
     {
         var document = ValidLevelDocument();
