@@ -54,6 +54,21 @@ ASP.NET Core / C# API على .NET 10. PostgreSQL هو مخزن بيانات ال
 
 التصحيح يدعم الاختيار الواحد والمتعدد والإجابة القصيرة. مفاتيح الإجابات والتفسيرات وملاحظات المراجعة ومراجع اجتماعات Meet الخاصة لا تُرسل في استجابات المحتوى العامة.
 
+## قوائم التعلم لصناع محتوى YouTube
+
+تدعم المرحلة الحالية إضافة روابط قوائم YouTube يدوياً، وإدراج روابط الفيديو وترتيبها داخل قائمة يملكها المدرّس. لا يتم تنزيل الفيديو أو إعادة استضافته، ولا يُدّعى امتلاك المحتوى.
+
+- `POST /api/v1/creator/playlists` — إنشاء قائمة مرتبطة بمساحة المنشئ؛ تبدأ كمسودة.
+- `GET /api/v1/creator/playlists` — قوائم المنشئ.
+- `POST /api/v1/creator/playlists/{playlistId}/items` — إضافة فيديو YouTube يدوياً.
+- `GET /api/v1/creator/playlists/{playlistId}/items` — عرض عناصر القائمة لصاحبها.
+- `PUT /api/v1/creator/playlists/{playlistId}/items/order` — إعادة ترتيب جميع العناصر.
+- `POST /api/v1/creator/playlists/{playlistId}/submit` — إرسال قائمة غير فارغة للمراجعة بعد تفعيل مساحة المنشئ.
+- `GET /api/v1/creator/{slug}/playlists/{playlistId}` — عرض قائمة منشورة فقط.
+- `GET /api/v1/admin/creator-playlists/submissions` و`POST /api/v1/admin/creator-playlists/{playlistId}/review` — مراجعة القوائم ونشرها أو تعليقها بواسطة SuperAdmin.
+
+تُحفظ القوائم اليدوية بحالة ملكية `unverified` حتى إجراء تحقق مستقل. الترتيب محدود بـ500 فيديو لكل قائمة. لا يوجد بعد ربط OAuth أو استيراد YouTube Data API أو التحقق الآلي من ملكية القناة/القائمة، ولا يُسمح باعتبار المشاهدات أو إيرادات YouTube إيراداً للمنصة.
+
 ## جداول PostgreSQL
 
 تُنشأ البنية الأولى تلقائياً وبشكل idempotent عند بدء API:
