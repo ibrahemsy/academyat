@@ -3882,6 +3882,32 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     await Future.wait([refreshed, refreshedCertificates]);
   }
 
+  Future<void> _openCertificate(Map<String, dynamic> certificate) async {
+    final number = certificate['certificateNumber']?.toString();
+    if (number == null || number.isEmpty || certificate['status'] != 'issued') return;
+
+    final uri = Uri.parse('$apiBaseUrl/certificate.html').replace(
+      queryParameters: {
+        'api': apiBaseUrl,
+        'code': number,
+      },
+    );
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح صفحة الشهادة. تحقق من نشر certificate.html بجانب واجهة المنصة.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح صفحة الشهادة. تحقق من إعدادات المتصفح.')),
+        );
+      }
+    }
+  }
+
   Future<void> _requestCertificate(Map<String, dynamic> enrollment) async {
     final enrollmentId = enrollment['enrollmentId']?.toString();
     final academyId = enrollment['academyId']?.toString();
@@ -4103,7 +4129,13 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                                           ? Icons.verified_outlined : Icons.gpp_bad_outlined),
                                       title: SelectableText(certificate['certificateNumber']?.toString() ?? '-'),
                                       subtitle: Text('الدورة: ${_courseTitles['${certificate['academyId']}:${certificate['courseId']}'] ?? certificate['courseId']} • ${_formatLearningActivity(certificate['issuedAt']?.toString() ?? '')}'),
-                                      trailing: Text(certificate['status'] == 'issued' ? 'سارية' : 'ملغاة'),
+                                      trailing: certificate['status'] == 'issued'
+                                          ? IconButton(
+                                              tooltip: 'عرض الشهادة وطباعتها',
+                                              onPressed: () => _openCertificate(certificate),
+                                              icon: const Icon(Icons.open_in_new),
+                                            )
+                                          : const Text('ملغاة'),
                                     )),
                                 ],
                               ),
