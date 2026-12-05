@@ -6143,7 +6143,13 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
                           onPressed: _busy ? null : () => _review(item['id'].toString(), 'rejected'),
                           child: const Text('رفض'),
                         ),
-                        if (item['status'] == 'approved' || item['status'] == 'processing')
+                        if (item['status'] == 'approved')
+                          OutlinedButton(
+                            onPressed: _busy
+                                ? null : () => _review(item['id'].toString(), 'processing'),
+                            child: const Text('بدء تنفيذ التحويل'),
+                          ),
+                        if (item['status'] == 'processing')
                           FilledButton.tonal(
                             onPressed: _busy
                                 ? null : () => _review(item['id'].toString(), 'paid'),
