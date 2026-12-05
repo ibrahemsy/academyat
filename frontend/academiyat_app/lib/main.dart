@@ -3840,7 +3840,13 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
       if(response.statusCode!=200){
         throw Exception(decoded is Map?decoded['code']??decoded['title']:'تعذر حفظ قرار المراجعة');
       }
-      await _load();
+      if(mounted)setState((){
+        if(kind=='course'){
+          _courses.removeWhere((entry)=>entry['id'].toString()==id);
+        }else{
+          _playlists.removeWhere((entry)=>entry['id'].toString()==id);
+        }
+      });
     }catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
     finally{if(mounted)setState(()=>_busy=false);}
   }
