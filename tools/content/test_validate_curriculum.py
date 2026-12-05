@@ -23,6 +23,15 @@ class CurriculumValidatorTests(unittest.TestCase):
             {"languages", "programming_101"},
         )
 
+    def test_academy_ids_reject_missing_or_non_string_ids(self):
+        for entry in ({}, {"id": None}, {"id": 123}, {"id": " with-space"}):
+            with self.subTest(entry=entry):
+                with self.assertRaisesRegex(ValueError, "Invalid academy ID"):
+                    validate_academy_ids([entry])
+
+    def test_academy_ids_allow_empty_catalogue(self):
+        self.assertEqual(validate_academy_ids([]), set())
+
     def test_safe_path_rejects_parent_traversal(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "content"
