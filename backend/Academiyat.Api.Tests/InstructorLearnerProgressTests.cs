@@ -35,10 +35,10 @@ public sealed class InstructorLearnerProgressTests
             82.5m,
             false);
 
-        Assert.Equal(8, learner.TrackedLessons);
-        Assert.Equal(3, learner.CompletedLessons);
+        Assert.Equal(8L, learner.TrackedLessons);
+        Assert.Equal(3L, learner.CompletedLessons);
         Assert.Equal(37.5m, learner.AverageProgressPercent);
-        Assert.Equal(2, learner.AssessmentAttempts);
+        Assert.Equal(2L, learner.AssessmentAttempts);
         Assert.Equal(82.5m, learner.AverageAssessmentScore);
         Assert.False(learner.HasIssuedCertificate);
     }
