@@ -3827,7 +3827,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       final p=await _request('GET','/api/v1/creator/playlists');
       if(!mounted)return;
       setState((){
-        _workspace=w.containsKey('_data')?null:w;
+        _workspace=(w.containsKey('_data') || w['code']=='workspace_not_found')?null:w;
         _channels=(c['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
         _playlists=(p['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
       });
@@ -3877,6 +3877,19 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       'videoUrl':_videoUrl.text.trim(),'title':_videoTitle.text.trim(),
       'description':_videoDescription.text.trim()},accepted:{201});
     _videoUrl.clear();_videoTitle.clear();_videoDescription.clear();await _loadItems(id);
+  });
+  Future<void> _moveItem(int index, int delta) => _perform(() async {
+    final id=_selectedPlaylistId;
+    if(id==null)return;
+    final target=index+delta;
+    if(target<0||target>=_playlistItems.length)return;
+    final reordered=List<Map<String,dynamic>>.from(_playlistItems);
+    final moved=reordered.removeAt(index);
+    reordered.insert(target,moved);
+    await _request('PUT','/api/v1/creator/playlists/$id/items/order',body:{
+      'itemIds':reordered.map((item)=>item['id'].toString()).toList()
+    },accepted:{204});
+    await _loadItems(id);
   });
   Future<void> _submit(Map<String,dynamic> p)=>_perform(() async {
     await _request('POST','/api/v1/creator/playlists/'+p['id'].toString()+'/submit',body:{},accepted:{200});
@@ -3934,12 +3947,16 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
             const Divider(height:32),
             Text('محتوى القائمة المختارة',style:Theme.of(context).textTheme.titleLarge),
             if(_playlistItems.isEmpty)const Text('أضف روابط الفيديوهات التعليمية إلى هذه القائمة.'),
-            for(final item in _playlistItems)ListTile(
-              leading:const Icon(Icons.play_circle_outline),
-              title:Text(item['title']?.toString()??'درس فيديو'),
-              subtitle:Text(item['canonicalUrl']?.toString()??''),
-              trailing:Text('#'+((item['position'] as num?)?.toInt()??0).toString()),
-              onTap:(){final uri=Uri.tryParse(item['canonicalUrl']?.toString()??'');if(uri!=null)launchUrl(uri,mode:LaunchMode.externalApplication);}),
+            for(var index=0;index<_playlistItems.length;index++)
+              ListTile(
+                leading:const Icon(Icons.play_circle_outline),
+                title:Text(_playlistItems[index]['title']?.toString()??'درس فيديو'),
+                subtitle:Text(_playlistItems[index]['canonicalUrl']?.toString()??''),
+                trailing:Wrap(mainAxisSize:MainAxisSize.min,children:[
+                  IconButton(tooltip:'تحريك لأعلى',onPressed:_busy||index==0?null:()=>_moveItem(index,-1),icon:const Icon(Icons.arrow_upward)),
+                  IconButton(tooltip:'تحريك لأسفل',onPressed:_busy||index==_playlistItems.length-1?null:()=>_moveItem(index,1),icon:const Icon(Icons.arrow_downward)),
+                ]),
+                onTap:(){final uri=Uri.tryParse(_playlistItems[index]['canonicalUrl']?.toString()??'');if(uri!=null)launchUrl(uri,mode:LaunchMode.externalApplication);}),
             _field(_videoTitle,'عنوان الفيديو'),_field(_videoUrl,'رابط فيديو YouTube'),
             _field(_videoDescription,'وصف الفيديو'),
             FilledButton.icon(onPressed:_busy?null:_addVideo,
