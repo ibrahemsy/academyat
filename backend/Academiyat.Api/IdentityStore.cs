@@ -12,6 +12,20 @@ public sealed record AcademyUser(
     bool EmailConfirmed,
     DateTimeOffset CreatedAt);
 
+public sealed record CourseLearnerProgressRecord(
+    Guid EnrollmentId,
+    Guid UserId,
+    string Email,
+    string EnrollmentStatus,
+    DateTimeOffset EnrolledAt,
+    long TrackedLessons,
+    long CompletedLessons,
+    decimal AverageProgressPercent,
+    DateTimeOffset? LastActivityAt,
+    long AssessmentAttempts,
+    decimal? AverageAssessmentScore,
+    bool HasIssuedCertificate);
+
 public sealed class IdentityStore : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource;
@@ -1096,6 +1110,90 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
+    public async Task<IReadOnlyList<CourseLearnerProgressRecord>> ListCourseLearnerProgressAsync(
+        Guid instructorId, string academyId, string courseId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CourseLearnerProgressRecord>();
+        var results = new List<CourseLearnerProgressRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            WITH learner_progress AS (
+                SELECT enrollment_id,
+                       COUNT(*) AS tracked_lessons,
+                       COUNT(*) FILTER (WHERE state = 'completed') AS completed_lessons,
+                       COALESCE(ROUND(AVG(progress_percent), 2), 0) AS average_progress,
+                       MAX(updated_at) AS last_activity_at
+                FROM lesson_progress
+                GROUP BY enrollment_id
+            ),
+            learner_assessments AS (
+                SELECT enrollment_id,
+                       COUNT(*) AS attempts,
+                       ROUND(AVG(score), 2) AS average_score
+                FROM assessment_attempts
+                WHERE submitted_at IS NOT NULL AND score IS NOT NULL
+                GROUP BY enrollment_id
+            )
+            SELECT e.id, u.id, u.email, e.status, e.enrolled_at,
+                   COALESCE(p.tracked_lessons, 0),
+                   COALESCE(p.completed_lessons, 0),
+                   COALESCE(p.average_progress, 0),
+                   p.last_activity_at,
+                   COALESCE(a.attempts, 0),
+                   a.average_score,
+                   EXISTS (
+                       SELECT 1 FROM course_certificates cert
+                       WHERE cert.enrollment_id = e.id AND cert.status = 'issued'
+                   )
+            FROM academy_course_instructors assigned
+            JOIN academy_memberships instructor_membership
+              ON instructor_membership.academy_id = assigned.academy_id
+             AND instructor_membership.user_id = assigned.user_id
+             AND instructor_membership.role = 'instructor'
+             AND instructor_membership.status = 'active'
+            JOIN academy_users instructor_user
+              ON instructor_user.id = assigned.user_id AND instructor_user.is_active = true
+            JOIN course_enrollments e
+              ON e.academy_id = assigned.academy_id
+             AND e.course_id = assigned.course_id
+             AND e.status IN ('active', 'completed')
+            JOIN academy_memberships student_membership
+              ON student_membership.academy_id = e.academy_id
+             AND student_membership.user_id = e.user_id
+             AND student_membership.role = 'student'
+             AND student_membership.status = 'active'
+            JOIN academy_users u ON u.id = e.user_id AND u.is_active = true
+            LEFT JOIN learner_progress p ON p.enrollment_id = e.id
+            LEFT JOIN learner_assessments a ON a.enrollment_id = e.id
+            WHERE assigned.user_id = @instructor
+              AND assigned.academy_id = @academy
+              AND assigned.course_id = @course
+            ORDER BY COALESCE(p.last_activity_at, e.enrolled_at) DESC, lower(u.email);
+            """, connection);
+        command.Parameters.AddWithValue("instructor", instructorId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            results.Add(new CourseLearnerProgressRecord(
+                reader.GetGuid(0),
+                reader.GetGuid(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc)),
+                reader.GetInt64(5),
+                reader.GetInt64(6),
+                reader.GetDecimal(7),
+                reader.IsDBNull(8) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
+                reader.GetInt64(9),
+                reader.IsDBNull(10) ? null : reader.GetDecimal(10),
+                reader.GetBoolean(11)));
+        }
+        return results;
     }
 
     public async Task<IReadOnlyList<object>> ListEnrollmentsAsync(
