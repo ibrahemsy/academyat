@@ -1167,6 +1167,35 @@ public sealed class IdentityStore : IAsyncDisposable
                 revokedAt.Value, DateTimeKind.Utc)));
     }
 
+    public async Task<IReadOnlyList<CourseCertificateRecord>> ListCertificatesForUserAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CourseCertificateRecord>();
+        var certificates = new List<CourseCertificateRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, certificate_number, academy_id, course_id, lesson_count,
+                   status, issued_at, revoked_at
+            FROM course_certificates
+            WHERE user_id = @user
+            ORDER BY issued_at DESC, certificate_number;
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var issuedAt = reader.GetDateTime(6);
+            var revokedAt = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7);
+            certificates.Add(new CourseCertificateRecord(
+                reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
+                reader.GetInt32(4), reader.GetString(5),
+                new DateTimeOffset(DateTime.SpecifyKind(issuedAt, DateTimeKind.Utc)),
+                revokedAt is null ? null : new DateTimeOffset(DateTime.SpecifyKind(
+                    revokedAt.Value, DateTimeKind.Utc))));
+        }
+        return certificates;
+    }
+
     public async Task<Guid> RecordAssessmentAttemptAsync(
         Guid userId, Guid enrollmentId, string academyId, string courseId,
         string assessmentId, AssessmentGrade grade,
