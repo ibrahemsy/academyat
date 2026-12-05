@@ -89,6 +89,9 @@ jobs:
       - name: Build Flutter Web release
         working-directory: frontend/academiyat_app
         run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+      - name: Include the verified certificate page in the web artifact
+        working-directory: frontend/academiyat_app
+        run: cp ../../certificate.html build/web/certificate.html
       - name: Upload Flutter Web artifact
         uses: actions/upload-artifact@v4
         with:
