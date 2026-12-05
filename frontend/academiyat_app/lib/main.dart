@@ -3117,7 +3117,12 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  Text('الدورات والمناهج: ${courses.length}', style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    widget.role == 'instructor'
+                        ? 'الدورات المكلّف بها: ${courses.length}'
+                        : 'الدورات والمناهج: ${courses.length}',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   for (final course in courses)
                     Card(
                       child: ListTile(
