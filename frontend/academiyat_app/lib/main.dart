@@ -4530,11 +4530,12 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   });
 
   Widget _field(TextEditingController controller, String label,
-          {String? hint}) =>
+          {String? hint, int maxLines = 1}) =>
       Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: TextField(
           controller: controller,
+          maxLines: maxLines,
           decoration: InputDecoration(
             labelText: label,
             hintText: hint,
@@ -4699,9 +4700,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                       const SizedBox(height:8),
                       _field(_questionDrafts[questionIndex].points,'الدرجة'),
                       if(_questionDrafts[questionIndex].type=='short_answer')...[
-                        _field(_questionDrafts[questionIndex].correctAnswers,'الإجابات الصحيحة المقبولة (كل إجابة بسطر)'),
+                        _field(_questionDrafts[questionIndex].correctAnswers,'الإجابات الصحيحة المقبولة (كل إجابة بسطر)',maxLines:3),
                       ]else...[
-                        _field(_questionDrafts[questionIndex].options,'الخيارات (كل خيار بسطر)'),
+                        _field(_questionDrafts[questionIndex].options,'الخيارات (كل خيار بسطر)',maxLines:4),
                         _field(_questionDrafts[questionIndex].correctAnswers,
                           _questionDrafts[questionIndex].type=='single_choice'
                             ? 'رقم الخيار الصحيح' : 'أرقام الخيارات الصحيحة مفصولة بفواصل'),
