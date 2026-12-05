@@ -374,7 +374,7 @@ public sealed class ContentAuthoringStore(
                 ["assetId"] = assetIdText,
                 ["provider"] = "private_storage",
                 ["streamingOnly"] = true,
-                ["watermark"] = false
+                ["watermark"] = true
             });
         }
         else
@@ -384,7 +384,7 @@ public sealed class ContentAuthoringStore(
                 ["assetId"] = assetIdText,
                 ["placement"] = "course_resource",
                 ["allowDownload"] = false,
-                ["watermark"] = false
+                ["watermark"] = true
             });
         }
         return await UpdateDocumentAsync(
@@ -454,7 +454,7 @@ public sealed class ContentAuthoringStore(
                     ["assetId"] = assetIdText,
                     ["placement"] = placement,
                     ["allowDownload"] = false,
-                    ["watermark"] = false
+                    ["watermark"] = true
                 });
             }
             return null;
