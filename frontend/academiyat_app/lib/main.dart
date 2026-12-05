@@ -1923,18 +1923,20 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
           ),
         );
       case 'image':
-        final assetId = block['assetId']?.toString() ?? '';
-        if (assetId.isEmpty) {
-          return ListTile(
-            leading: const Icon(Icons.image_not_supported_outlined),
-            title: Text(text.isEmpty ? 'صورة تعليمية' : text),
-            subtitle: const Text('لم يتم ربط ملف الصورة بعد'),
+        {
+          final assetId = block['assetId']?.toString() ?? '';
+          if (assetId.isEmpty) {
+            return ListTile(
+              leading: const Icon(Icons.image_not_supported_outlined),
+              title: Text(text.isEmpty ? 'صورة تعليمية' : text),
+              subtitle: const Text('لم يتم ربط ملف الصورة بعد'),
+            );
+          }
+          return _PrivateLessonImage(
+            assetId: assetId,
+            title: text.isEmpty ? 'صورة تعليمية' : text,
           );
         }
-        return _PrivateLessonImage(
-          assetId: assetId,
-          title: text.isEmpty ? 'صورة تعليمية' : text,
-        );
       default:
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
