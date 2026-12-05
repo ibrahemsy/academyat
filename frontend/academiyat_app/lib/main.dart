@@ -4639,7 +4639,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         : const Icon(Icons.lock_outline),
                   ),
                 ),
-              if (_selectedCourseId != null) ...[
+              if (_selectedCourseId != null && _courses.any((course) =>
+                  course['id'].toString() == _selectedCourseId && course['status'] == 'draft')) ...[
                 const Divider(height: 24),
                 Text('مستويات الدورة المختارة',
                     style: Theme.of(context).textTheme.titleMedium),
