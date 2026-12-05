@@ -26,6 +26,64 @@ public sealed class CreatorCourseDocumentTests
     """)!.AsObject();
 
     [Fact]
+    public void ToStudentAssessment_RemovesAllAnswerKeysButKeepsQuestionOptions()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "options": [{"id": "a", "text": {"ar": "أ"}}, {"id": "b", "text": {"ar": "ب"}}],
+              "correctOptionId": "a",
+              "correctOptionIds": ["a"],
+              "correctTextAnswers": ["answer"]
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        var projected = CreatorCourseStore.ToStudentAssessment(assessment);
+        var question = projected["questions"]![0]!.AsObject();
+
+        Assert.Null(question["correctOptionId"]);
+        Assert.Null(question["correctOptionIds"]);
+        Assert.Null(question["correctTextAnswers"]);
+        Assert.Equal(2, question["options"]!.AsArray().Count);
+        Assert.NotNull(assessment["questions"]![0]!["correctOptionIds"]);
+    }
+
+    [Fact]
+    public void ToStudentLevelDocument_OnlyIncludesPublishedAssessmentsAndSanitizesKeys()
+    {
+        var level = JsonNode.Parse("""
+        {
+          "id": "level-1",
+          "assessments": [
+            {
+              "id": "published-quiz",
+              "status": "published",
+              "questions": [{"id": "q1", "correctOptionIds": ["a"]}]
+            },
+            {
+              "id": "draft-quiz",
+              "status": "draft",
+              "questions": [{"id": "q2", "correctOptionIds": ["b"]}]
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        var projected = CreatorCourseStore.ToStudentLevelDocument(level);
+        var assessments = projected["assessments"]!.AsArray();
+
+        Assert.Single(assessments);
+        Assert.Equal("published-quiz", assessments[0]!["id"]!.GetValue<string>());
+        Assert.Null(assessments[0]!["questions"]![0]!["correctOptionIds"]);
+        Assert.Equal(2, level["assessments"]!.AsArray().Count);
+    }
+
+    [Fact]
     public void IsValidCourseDocument_AcceptsCanonicalLocalizedCourseDocument()
     {
         Assert.True(CreatorCourseStore.IsValidCourseDocument(ValidDocument()));
