@@ -559,7 +559,7 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", asyn
     if (userId is null) return Results.Unauthorized();
     if (!identity.IsAvailable)
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
-    if (!await identity.HasActiveEnrollmentAsync(
+    if (!await identity.HasCertificateEnrollmentAsync(
         userId.Value, enrollmentId, academyId, courseId, ct))
         return Results.Forbid();
 
