@@ -11,6 +11,7 @@ public static class CreatorLearningCollectionsEndpoints
             CreateCreatorPlaylistRequest request,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
+            IdentityStore identity,
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -24,7 +25,10 @@ public static class CreatorLearningCollectionsEndpoints
                     ? Results.Conflict(new { code = error })
                     : Results.BadRequest(new { code = error });
 
-            return Results.Created($"/api/v1/creator/playlists/{playlist!.Id}", playlist);
+            await identity.RecordAuditEventAsync(
+                userId, null, "creator.playlist_created", "creator_playlist",
+                playlist!.Id.ToString(), new JsonObject { ["verificationStatus"] = playlist.VerificationStatus }, ct);
+            return Results.Created($"/api/v1/creator/playlists/{playlist.Id}", playlist);
         }).RequireAuthorization();
 
         app.MapGet("/api/v1/creator/playlists", async (
@@ -53,6 +57,7 @@ public static class CreatorLearningCollectionsEndpoints
             AddCreatorPlaylistItemRequest request,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
+            IdentityStore identity,
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -68,8 +73,11 @@ public static class CreatorLearningCollectionsEndpoints
                         ? Results.Conflict(new { code = error })
                         : Results.BadRequest(new { code = error });
 
+            await identity.RecordAuditEventAsync(
+                userId, null, "creator.playlist_item_added", "creator_playlist_item",
+                item!.Id.ToString(), new JsonObject { ["playlistId"] = playlistId.ToString(), ["videoId"] = item.ExternalVideoId }, ct);
             return Results.Created(
-                $"/api/v1/creator/playlists/{playlistId}/items/{item!.Id}", item);
+                $"/api/v1/creator/playlists/{playlistId}/items/{item.Id}", item);
         }).RequireAuthorization();
 
         app.MapPut("/api/v1/creator/playlists/{playlistId:guid}/items/order", async (
@@ -77,6 +85,7 @@ public static class CreatorLearningCollectionsEndpoints
             ReorderCreatorPlaylistItemsRequest request,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
+            IdentityStore identity,
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -91,6 +100,9 @@ public static class CreatorLearningCollectionsEndpoints
                         ? Results.Conflict(new { code = error })
                         : Results.BadRequest(new { code = error });
 
+            await identity.RecordAuditEventAsync(
+                userId, null, "creator.playlist_reordered", "creator_playlist",
+                playlistId.ToString(), new JsonObject { ["itemCount"] = request.ItemIds?.Length ?? 0 }, ct);
             return Results.NoContent();
         }).RequireAuthorization();
 
@@ -98,6 +110,7 @@ public static class CreatorLearningCollectionsEndpoints
             Guid playlistId,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
+            IdentityStore identity,
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -105,6 +118,9 @@ public static class CreatorLearningCollectionsEndpoints
 
             var error = await collections.SubmitForReviewAsync(userId.Value, playlistId, ct);
             if (error is not null) return Results.Conflict(new { code = error });
+            await identity.RecordAuditEventAsync(
+                userId, null, "creator.playlist_submitted", "creator_playlist",
+                playlistId.ToString(), new JsonObject(), ct);
             return Results.Ok(new { status = "submitted" });
         }).RequireAuthorization();
 
