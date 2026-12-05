@@ -133,6 +133,7 @@ public sealed class CreatorCourseDocumentTests
             {
               "id": "q1",
               "type": "single_choice",
+              "points": 1,
               "prompt": { "ar": "اختر الإجابة", "en": "Choose the answer" },
               "options": [
                 { "id": "a", "text": { "ar": "أ", "en": "A" } },
@@ -158,6 +159,7 @@ public sealed class CreatorCourseDocumentTests
             {
               "id": "q1",
               "type": "single_choice",
+              "points": 1,
               "prompt": { "ar": "سؤال" },
               "options": [
                 { "id": "a", "text": { "ar": "الخيار أ" } },
@@ -183,6 +185,7 @@ public sealed class CreatorCourseDocumentTests
             {
               "id": "q1",
               "type": "single_choice",
+              "points": 1,
               "prompt": { "ar": "سؤال" },
               "options": [{ "id": "a" }, { "id": "b" }],
               "correctOptionIds": ["missing"]
@@ -208,6 +211,7 @@ public sealed class CreatorCourseDocumentTests
             {
               "id": "q1",
               "type": "single_choice",
+              "points": 1,
               "prompt": { "ar": "سؤال" },
               "options": [{ "id": "a" }, { "id": "b" }],
               "correctOptionIds": ["a", "b"]
