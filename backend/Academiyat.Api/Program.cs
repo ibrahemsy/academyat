@@ -577,8 +577,7 @@ app.MapGet("/api/v1/learning/certificates", async (
 app.MapGet("/api/v1/certificates/{certificateNumber}/verify", async (
     string certificateNumber, IdentityStore identity, CancellationToken ct) =>
 {
-    if (certificateNumber.Length != 45
-        || !certificateNumber.StartsWith("ACA-", StringComparison.Ordinal))
+    if (!CertificateNumberValidation.IsValid(certificateNumber))
         return Results.BadRequest(new { code = "invalid_certificate_number" });
     if (!identity.IsAvailable)
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
