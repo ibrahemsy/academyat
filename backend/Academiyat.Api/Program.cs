@@ -152,7 +152,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     var validPdf = kind == "pdf" && extension == ".pdf"
         && file.ContentType == "application/pdf";
     var validImage = kind == "image"
-        && ((extension is ".jpg" or ".jpeg" && file.ContentType == "image/jpeg")
+        && (((extension is ".jpg" or ".jpeg") && file.ContentType == "image/jpeg")
             || (extension == ".png" && file.ContentType == "image/png")
             || (extension == ".webp" && file.ContentType == "image/webp"));
     if (!validVideo && !validPdf && !validImage)
@@ -187,7 +187,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         inserted = await identity.CreateMediaAssetAsync(
             assetId, academyId, courseId, null, null, null, kind, file.FileName,
             validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm")
-                : validImage ? (extension is ".jpg" or ".jpeg" ? "image/jpeg" : "image/" + extension.TrimStart('.'))
+                : validImage ? ((extension is ".jpg" or ".jpeg") ? "image/jpeg" : "image/" + extension.TrimStart('.'))
                 : "application/pdf",
             stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
     }
