@@ -130,11 +130,11 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
               .map((item) => Map<String, dynamic>.from(item)).toList();
         }
       }
-      final unexpected = [
+      final serverErrors = [
         profileResponse, workspaceResponse, coursesResponse,
-      ].where((response) => response.statusCode >= 500).firstOrNull;
-      if (unexpected != null) {
-        throw Exception('الخادم غير متاح مؤقتاً (HTTP ${unexpected.statusCode}).');
+      ].where((response) => response.statusCode >= 500).toList();
+      if (serverErrors.isNotEmpty) {
+        throw Exception('الخادم غير متاح مؤقتاً (HTTP ${serverErrors.first.statusCode}).');
       }
     } catch (error) {
       if (mounted) _error = error.toString().replaceFirst('Exception: ', '');
