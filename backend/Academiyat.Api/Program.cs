@@ -111,8 +111,8 @@ var isDevelopment = app.Environment.IsDevelopment();
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseCors("ClientApps");
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 var identityStore = app.Services.GetRequiredService<IdentityStore>();
@@ -515,7 +515,8 @@ app.MapPost("/api/v1/learning/recommendations/courses", async (
     CancellationToken ct) =>
 {
     if (ActorId(principal) is null) return Results.Unauthorized();
-    if (string.IsNullOrWhiteSpace(request.Goal) || request.Goal.Trim().Length > 300
+    if (string.IsNullOrWhiteSpace(request.Goal) || request.Goal.Trim().Length < 2
+        || request.Goal.Trim().Length > 300
         || request.Interests is { Length: > 20 }
         || request.Interests?.Any(item => string.IsNullOrWhiteSpace(item) || item.Length > 100) == true)
         return Results.BadRequest(new { code = "invalid_recommendation_request" });
