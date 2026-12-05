@@ -2732,6 +2732,42 @@ class _AssessmentPageState extends State<AssessmentPage> {
   bool _submitting = false;
   Map<String, dynamic>? _result;
   String? _error;
+  List<Map<String, dynamic>> _attemptHistory = [];
+  bool _loadingHistory = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAttemptHistory();
+  }
+
+  Future<void> _loadAttemptHistory() async {
+    if (_loadingHistory) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    final enrollmentId = await _tokenStorage.read(
+      key: 'enrollment:${widget.academyId}:${widget.courseId}',
+    );
+    if (token == null || enrollmentId == null) return;
+    if (mounted) setState(() => _loadingHistory = true);
+    try {
+      final assessmentId = widget.assessment['id'].toString();
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/assessments/$assessmentId/attempts'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) return;
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      final rows = body is Map ? body['attempts'] : null;
+      if (mounted && rows is List) {
+        setState(() => _attemptHistory = rows.whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList());
+      }
+    } catch (_) {
+      // History is supplementary; it must not block assessment completion.
+    } finally {
+      if (mounted) setState(() => _loadingHistory = false);
+    }
+  }
 
   Future<void> _submit() async {
     if (_submitting || _result != null) return;
@@ -2774,6 +2810,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر تصحيح الاختبار');
       }
       if (mounted) setState(() => _result = Map<String, dynamic>.from(body as Map));
+      await _loadAttemptHistory();
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -2858,6 +2895,20 @@ class _AssessmentPageState extends State<AssessmentPage> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
               ),
+            if (_attemptHistory.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text('سجل محاولاتك السابقة', style: Theme.of(context).textTheme.titleMedium),
+              if (_loadingHistory) const LinearProgressIndicator(),
+              for (final attempt in _attemptHistory)
+                Card(
+                  child: ListTile(
+                    leading: Icon(attempt['passed'] == true
+                        ? Icons.verified_outlined : Icons.history),
+                    title: Text('النتيجة: ${attempt['score'] ?? '—'} من ${attempt['maxScore'] ?? '—'}'),
+                    subtitle: Text('الإصدار ${attempt['assessmentVersion'] ?? '—'} • ${attempt['passed'] == true ? 'ناجح' : 'لم يجتز'}'),
+                  ),
+                ),
+            ],
             if (_result != null)
               Card(
                 child: ListTile(
