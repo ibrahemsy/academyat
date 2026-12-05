@@ -197,6 +197,200 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return await reader.ReadAsync(ct) ? Read(reader) : null;
     }
 
+    public async Task<string?> CreateAssessmentAsync(
+        Guid userId, Guid courseId, JsonObject assessment, CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (!IsValidAssessmentDocument(assessment)) return "invalid_assessment_document";
+        assessment["scope"] = "course";
+        assessment["status"] = "draft";
+        assessment["version"] = 1;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_courses c
+            SET course_document = jsonb_set(
+                    jsonb_set(
+                        course_document,
+                        '{assessments}',
+                        COALESCE(course_document->'assessments', '[]'::jsonb) ||
+                            jsonb_build_array(@assessment::jsonb),
+                        true),
+                    '{contentVersion}',
+                    to_jsonb(COALESCE((course_document->>'contentVersion')::int, 1) + 1), true),
+                version = version + 1, updated_at = now()
+            FROM creator_workspaces w
+            WHERE c.creator_workspace_id = w.id AND w.user_id = @user_id
+              AND w.status = 'active' AND c.id = @course_id AND c.status = 'draft'
+              AND NOT EXISTS (
+                  SELECT 1 FROM jsonb_array_elements(
+                      COALESCE(c.course_document->'assessments', '[]'::jsonb)) existing
+                  WHERE existing->>'id' = @assessment_id);
+            """, connection);
+        command.Parameters.Add(new NpgsqlParameter("assessment", NpgsqlDbType.Text)
+            { Value = assessment.ToJsonString() });
+        command.Parameters.AddWithValue("assessment_id", assessment["id"]!.GetValue<string>());
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("user_id", userId);
+        return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "course_not_found_locked_or_assessment_exists";
+    }
+
+    public async Task<IReadOnlyList<JsonObject>> ListAssessmentsAsync(
+        Guid userId, Guid courseId, CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<JsonObject>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT COALESCE(course_document->'assessments', '[]'::jsonb)::text
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE c.id = @course_id AND w.user_id = @user_id;
+            """, connection);
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("user_id", userId);
+        var json = await command.ExecuteScalarAsync(ct) as string;
+        if (json is null) return Array.Empty<JsonObject>();
+        return JsonNode.Parse(json)!.AsArray().OfType<JsonObject>()
+            .Select(item => (JsonObject)item.DeepClone()).ToArray();
+    }
+
+    public async Task<string?> CreateLevelAsync(
+        Guid userId, Guid courseId, JsonObject document, CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (!IsValidLevelDocument(document)) return "invalid_level_document";
+        var levelId = ReadString(document["id"])!;
+        var title = document["title"]!;
+        document["documentType"] = "level";
+        document["status"] = "draft";
+        document["version"] = 1;
+        if (document["units"] is not JsonArray) document["units"] = new JsonArray();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        await using var insert = new NpgsqlCommand("""
+            INSERT INTO creator_course_levels
+                (id, creator_course_id, title, level_document, sort_order)
+            SELECT @level_id, c.id, @title::jsonb, @document::jsonb,
+                   COALESCE((SELECT max(sort_order) + 1 FROM creator_course_levels
+                             WHERE creator_course_id = c.id), 0)
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE c.id = @course_id AND w.user_id = @user_id
+              AND w.status = 'active' AND c.status = 'draft'
+            RETURNING sort_order;
+            """, connection, transaction);
+        insert.Parameters.AddWithValue("level_id", levelId);
+        insert.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Text) { Value = title.ToJsonString() });
+        insert.Parameters.Add(new NpgsqlParameter("document", NpgsqlDbType.Text) { Value = document.ToJsonString() });
+        insert.Parameters.AddWithValue("course_id", courseId);
+        insert.Parameters.AddWithValue("user_id", userId);
+        var orderValue = await insert.ExecuteScalarAsync(ct);
+        if (orderValue is null) return "course_not_found_locked_or_level_exists";
+        var order = Convert.ToInt32(orderValue);
+        await using var update = new NpgsqlCommand("""
+            UPDATE creator_courses
+            SET course_document = jsonb_set(
+                jsonb_set(
+                    course_document, '{levelRefs}',
+                    COALESCE(course_document->'levelRefs', '[]'::jsonb) ||
+                    jsonb_build_array(jsonb_build_object(
+                        'id', @level_id, 'path', 'levels/' || @level_id || '.json',
+                        'title', @title::jsonb, 'order', @sort_order,
+                        'status', 'draft', 'reviewStatus', 'needs_review', 'version', 1)),
+                    true),
+                '{contentVersion}',
+                to_jsonb(COALESCE((course_document->>'contentVersion')::int, 1) + 1), true),
+                version = version + 1, updated_at = now()
+            WHERE id = @course_id;
+            """, connection, transaction);
+        update.Parameters.AddWithValue("level_id", levelId);
+        update.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Text) { Value = title.ToJsonString() });
+        update.Parameters.AddWithValue("sort_order", order);
+        update.Parameters.AddWithValue("course_id", courseId);
+        await update.ExecuteNonQueryAsync(ct);
+        await transaction.CommitAsync(ct);
+        return null;
+    }
+
+    public async Task<IReadOnlyList<JsonObject>> ListLevelsAsync(
+        Guid userId, Guid courseId, CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<JsonObject>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT l.level_document::text
+            FROM creator_course_levels l
+            JOIN creator_courses c ON c.id = l.creator_course_id
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE c.id = @course_id AND w.user_id = @user_id
+            ORDER BY l.sort_order, l.id;
+            """, connection);
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("user_id", userId);
+        var result = new List<JsonObject>();
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+            result.Add(JsonNode.Parse(reader.GetString(0))!.AsObject());
+        return result;
+    }
+
+    public async Task<string?> UpdateLevelAsync(
+        Guid userId, Guid courseId, string levelId, int expectedVersion,
+        JsonObject document, CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        var title = document["title"];
+        if (expectedVersion < 1 || ReadString(document["id"]) != levelId
+            || !IsValidLevelDocument(document))
+            return "invalid_level_document";
+        document["documentType"] = "level";
+        document["status"] = "draft";
+        document["version"] = expectedVersion + 1;
+        if (document["units"] is not JsonArray) document["units"] = new JsonArray();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_course_levels l
+            SET title = @title::jsonb, level_document = @document::jsonb,
+                version = version + 1, updated_at = now()
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE l.creator_course_id = c.id AND c.id = @course_id
+              AND w.user_id = @user_id AND w.status = 'active'
+              AND c.status = 'draft' AND l.id = @level_id AND l.status = 'draft'
+              AND l.version = @expected_version;
+            """, connection, transaction);
+        command.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Text) { Value = title.ToJsonString() });
+        command.Parameters.Add(new NpgsqlParameter("document", NpgsqlDbType.Text) { Value = document.ToJsonString() });
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("level_id", levelId);
+        command.Parameters.AddWithValue("expected_version", expectedVersion);
+        if (await command.ExecuteNonQueryAsync(ct) != 1) return "level_not_found_locked_or_version_conflict";
+        await using var sync = new NpgsqlCommand("""
+            UPDATE creator_courses
+            SET course_document = jsonb_set(
+                jsonb_set(course_document, '{levelRefs}',
+                    (SELECT jsonb_agg(
+                        CASE WHEN item->>'id' = @level_id
+                             THEN jsonb_set(jsonb_set(item, '{version}', to_jsonb(@version), true),
+                                            '{title}', @title::jsonb, true)
+                             ELSE item END ORDER BY (item->>'order')::int)
+                     FROM jsonb_array_elements(course_document->'levelRefs') item), true),
+                '{contentVersion}',
+                to_jsonb(COALESCE((course_document->>'contentVersion')::int, 1) + 1), true),
+                version = version + 1, updated_at = now()
+            WHERE id = @course_id;
+            """, connection, transaction);
+        sync.Parameters.AddWithValue("level_id", levelId);
+        sync.Parameters.AddWithValue("version", expectedVersion + 1);
+        sync.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Text) { Value = title.ToJsonString() });
+        sync.Parameters.AddWithValue("course_id", courseId);
+        await sync.ExecuteNonQueryAsync(ct);
+        await transaction.CommitAsync(ct);
+        return null;
+    }
+
     private static async Task<List<CreatorCourseRecord>> ReadManyAsync(NpgsqlCommand command, CancellationToken ct)
     {
         var result = new List<CreatorCourseRecord>();
@@ -245,6 +439,124 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             && (ReadInt(document["contentVersion"]) is > 0)
             && !string.IsNullOrWhiteSpace(license)
             && (reviewStatus is "needs_review" or "in_review" or "approved" or "rejected");
+    }
+
+    public static bool IsValidAssessmentDocument(JsonObject assessment)
+    {
+        var id = ReadString(assessment["id"]) ?? "";
+        var title = assessment["title"] as JsonObject;
+        var questions = assessment["questions"] as JsonArray;
+        var threshold = assessment["passThresholdPercent"] is JsonValue thresholdValue
+            && thresholdValue.TryGetValue<double>(out var parsedThreshold) ? parsedThreshold : 60d;
+        if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
+            || title is null || title.Count == 0
+            || title.Any(item => item.Value is not JsonValue value
+                || !value.TryGetValue<string>(out var text) || string.IsNullOrWhiteSpace(text))
+            || threshold is < 0 or > 100
+            || questions is null || questions.Count == 0 || questions.Count > 200)
+            return false;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var question in questions.OfType<JsonObject>())
+        {
+            var questionId = ReadString(question["id"]) ?? "";
+            var prompt = question["prompt"] as JsonObject;
+            var type = ReadString(question["type"]);
+            if (!System.Text.RegularExpressions.Regex.IsMatch(
+                    questionId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
+                || !seen.Add(questionId) || prompt is null || prompt.Count == 0
+                || prompt.Any(item => item.Value is not JsonValue promptValue
+                    || !promptValue.TryGetValue<string>(out var promptText)
+                    || string.IsNullOrWhiteSpace(promptText))
+                || (type is not ("single_choice" or "multiple_choice" or "short_answer")))
+                return false;
+            if (type is "single_choice" or "multiple_choice")
+            {
+                var options = question["options"] as JsonArray;
+                var correct = question["correctOptionIds"] as JsonArray;
+                var optionObjects = options?.OfType<JsonObject>().ToArray() ?? [];
+                var optionIds = optionObjects.Select(option => ReadString(option["id"]))
+                    .Where(optionId => !string.IsNullOrWhiteSpace(optionId)).ToHashSet(StringComparer.Ordinal);
+                var correctIds = correct?.Select(ReadString).ToArray() ?? [];
+                var optionsValid = optionObjects.All(option =>
+                    System.Text.RegularExpressions.Regex.IsMatch(
+                        ReadString(option["id"]) ?? "", "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
+                    && option["text"] is JsonObject optionText && optionText.Count > 0
+                    && optionText.All(item => item.Value is JsonValue textValue
+                        && textValue.TryGetValue<string>(out var optionLabel)
+                        && !string.IsNullOrWhiteSpace(optionLabel)));
+                if (options is null || options.Count < 2 || options.Count > 10
+                    || optionObjects.Length != options.Count || !optionsValid || optionIds.Count != options.Count
+                    || correctIds.Length == 0 || correctIds.Any(answer => answer is null || !optionIds.Contains(answer))
+                    || correctIds.Distinct(StringComparer.Ordinal).Count() != correctIds.Length
+                    || (type == "single_choice" && correctIds.Length != 1))
+                    return false;
+            }
+        }
+        return questions.Count == questions.OfType<JsonObject>().Count();
+    }
+
+    public static bool IsValidLevelDocument(JsonObject document)
+    {
+        static bool ValidId(string? value) =>
+            value is not null && System.Text.RegularExpressions.Regex.IsMatch(
+                value, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$");
+        static bool ValidLocalized(JsonNode? node) =>
+            node is JsonObject localized && localized.Count > 0
+            && localized.All(item => item.Value is JsonValue value
+                && value.TryGetValue<string>(out var text)
+                && !string.IsNullOrWhiteSpace(text));
+        static bool ValidOrder(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<int>(out var order) && order >= 0;
+
+        if (!ValidId(ReadString(document["id"]))
+            || !ValidId(ReadString(document["courseId"]))
+            || !ValidLocalized(document["title"])
+            || ReadString(document["documentType"]) != "level"
+            || document["units"] is not JsonArray units
+            || document["assessments"] is not JsonArray)
+            return false;
+
+        var unitIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var unit in units.OfType<JsonObject>())
+        {
+            var unitId = ReadString(unit["id"]);
+            if (!ValidId(unitId) || !unitIds.Add(unitId) || !ValidLocalized(unit["title"])
+                || !ValidOrder(unit["order"]) || unit["lessons"] is not JsonArray lessons)
+                return false;
+
+            var lessonIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var lesson in lessons.OfType<JsonObject>())
+            {
+                var lessonId = ReadString(lesson["id"]);
+                var content = lesson["content"] as JsonObject;
+                var blocks = content?["blocks"] as JsonArray;
+                if (!ValidId(lessonId) || !lessonIds.Add(lessonId)
+                    || !ValidLocalized(lesson["title"]) || !ValidOrder(lesson["order"])
+                    || lesson["contentVersion"] is not JsonValue contentVersionValue
+                    || !contentVersionValue.TryGetValue<int>(out var contentVersion)
+                    || contentVersion < 1
+                    || ReadString(lesson["status"]) is not ("draft" or "review" or "approved" or "published" or "archived")
+                    || blocks is null)
+                    return false;
+                foreach (var block in blocks.OfType<JsonObject>())
+                {
+                    var type = ReadString(block["type"]);
+                    if (type is not ("text" or "heading" or "code" or "quote" or "image" or "callout"))
+                        return false;
+                    if (type is "text" or "heading" or "quote" or "callout")
+                    {
+                        if (!ValidLocalized(block["text"])) return false;
+                    }
+                    if (type == "code" && string.IsNullOrWhiteSpace(ReadString(block["code"])))
+                        return false;
+                    if (type == "image" && string.IsNullOrWhiteSpace(ReadString(block["assetId"])))
+                        return false;
+                }
+                if (blocks.Count != blocks.OfType<JsonObject>().Count()) return false;
+            }
+            if (lessons.Count != lessons.OfType<JsonObject>().Count()) return false;
+        }
+        return units.Count == units.OfType<JsonObject>().Count();
     }
 
     private static string? ReadString(JsonNode? node) =>

@@ -65,6 +65,182 @@ public sealed class CreatorCourseDocumentTests
     }
 
     [Fact]
+    public void IsValidAssessmentDocument_AcceptsMultipleChoiceWithCorrectOptionIds()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-1",
+          "title": { "ar": "اختبار", "en": "Quiz" },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single_choice",
+              "prompt": { "ar": "اختر الإجابة", "en": "Choose the answer" },
+              "options": [
+                { "id": "a", "text": { "ar": "أ", "en": "A" } },
+                { "id": "b", "text": { "ar": "ب", "en": "B" } }
+              ],
+              "correctOptionIds": ["a"]
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        Assert.True(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    [Fact]
+    public void IsValidAssessmentDocument_RejectsOptionsWithoutLocalizedLabels()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-1",
+          "title": { "ar": "اختبار" },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single_choice",
+              "prompt": { "ar": "سؤال" },
+              "options": [
+                { "id": "a", "text": { "ar": "الخيار أ" } },
+                { "id": "b", "text": {} }
+              ],
+              "correctOptionIds": ["a"]
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    [Fact]
+    public void IsValidAssessmentDocument_RejectsUnknownCorrectOptionAndDuplicateQuestionIds()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-1",
+          "title": { "ar": "اختبار" },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single_choice",
+              "prompt": { "ar": "سؤال" },
+              "options": [{ "id": "a" }, { "id": "b" }],
+              "correctOptionIds": ["missing"]
+            }
+          ]
+        }
+        """)!.AsObject();
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+
+        var questions = assessment["questions"]!.AsArray();
+        questions.Add(questions[0]!.DeepClone());
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    [Fact]
+    public void IsValidAssessmentDocument_RejectsMultipleCorrectAnswersForSingleChoice()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-1",
+          "title": { "ar": "اختبار" },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single_choice",
+              "prompt": { "ar": "سؤال" },
+              "options": [{ "id": "a" }, { "id": "b" }],
+              "correctOptionIds": ["a", "b"]
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+        assessment["passThresholdPercent"] = 120;
+        assessment["questions"]![0]!["correctOptionIds"] = new JsonArray("a");
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    private static JsonObject ValidLevelDocument() => JsonNode.Parse("""
+    {
+      "schemaVersion": "1.0.0",
+      "documentType": "level",
+      "id": "beginner",
+      "courseId": "course-guid",
+      "title": { "ar": "المبتدئ", "en": "Beginner" },
+      "status": "draft",
+      "version": 1,
+      "units": [
+        {
+          "id": "unit-1",
+          "title": { "ar": "الوحدة الأولى", "en": "Unit One" },
+          "order": 0,
+          "lessons": [
+            {
+              "id": "lesson-1",
+              "title": { "ar": "الدرس الأول", "en": "Lesson One" },
+              "order": 0,
+              "status": "draft",
+              "contentVersion": 1,
+              "content": { "blocks": [
+                { "type": "text", "text": { "ar": "محتوى", "en": "Content" } }
+              ] }
+            }
+          ]
+        }
+      ],
+      "assessments": [],
+      "provenance": { "license": "all-rights-reserved", "reviewStatus": "needs_review" }
+    }
+    """)!.AsObject();
+
+    [Fact]
+    public void IsValidLevelDocument_AcceptsCanonicalNestedLevelAndLesson()
+    {
+        Assert.True(CreatorCourseStore.IsValidLevelDocument(ValidLevelDocument()));
+    }
+
+    [Fact]
+    public void IsValidLevelDocument_RejectsDuplicateNestedIdsAndInvalidLessonBlocks()
+    {
+        var document = ValidLevelDocument();
+        var unit = document["units"]![0]!;
+        unit["lessons"]!.AsArray().Add(unit["lessons"]![0]!.DeepClone());
+        Assert.False(CreatorCourseStore.IsValidLevelDocument(document));
+
+        document = ValidLevelDocument();
+        document["units"]![0]!["lessons"]![0]!["content"]!["blocks"]![0]!["type"] = "script";
+        Assert.False(CreatorCourseStore.IsValidLevelDocument(document));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("../outside")]
+    [InlineData("level with spaces")]
+    public void IsValidLevelDocument_RejectsUnsafeIds(string id)
+    {
+        var document = ValidLevelDocument();
+        document["id"] = id;
+
+        Assert.False(CreatorCourseStore.IsValidLevelDocument(document));
+    }
+
+    [Fact]
+    public void IsValidLevelDocument_RejectsMissingUnitsOrLocalizedTitle()
+    {
+        var document = ValidLevelDocument();
+        document.Remove("units");
+        Assert.False(CreatorCourseStore.IsValidLevelDocument(document));
+
+        document = ValidLevelDocument();
+        document["title"] = new JsonObject();
+        Assert.False(CreatorCourseStore.IsValidLevelDocument(document));
+    }
+
+    [Fact]
     public void IsValidCourseDocument_RejectsMissingRightsProvenance()
     {
         var document = ValidDocument();
