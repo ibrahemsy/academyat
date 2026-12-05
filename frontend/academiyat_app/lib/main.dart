@@ -1205,6 +1205,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   : <String, dynamic>{};
               final courseVideos = (courseMedia['videos'] as List? ?? const []).whereType<Map>().toList();
               final coursePdfs = (courseMedia['pdfs'] as List? ?? const []).whereType<Map>().toList();
+              final courseImages = (courseMedia['images'] as List? ?? const []).whereType<Map>().toList();
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
@@ -1445,7 +1446,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     ),
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
-                                    if (_canViewPrivate || courseVideos.isNotEmpty || coursePdfs.isNotEmpty) ...[
+                                    if (_canViewPrivate || courseVideos.isNotEmpty || coursePdfs.isNotEmpty || courseImages.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text('ملفات الدورة', style: Theme.of(context).textTheme.titleLarge),
                     if (_canViewPrivate) ...[
@@ -1463,6 +1464,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                             icon: const Icon(Icons.picture_as_pdf_outlined),
                             label: const Text('رفع PDF للدورة'),
                           ),
+                          OutlinedButton.icon(
+                            onPressed: () => _uploadCourseMedia(course, 'image'),
+                            icon: const Icon(Icons.image_outlined),
+                            label: const Text('رفع صورة للدورة'),
+                          ),
                         ],
                       ),
                       if (_courseEditorMessage != null) Text(_courseEditorMessage!),
@@ -1478,6 +1484,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                         leading: const Icon(Icons.picture_as_pdf_outlined),
                         title: const Text('ملف PDF للدورة'),
                         onTap: () => _openCourseMedia(pdf['assetId'].toString(), 'pdf'),
+                      ),
+                    for (final image in courseImages)
+                      _PrivateLessonImage(
+                        assetId: image['assetId'].toString(),
+                        title: 'صورة الدورة',
                       ),
                   ],
                   const SizedBox(height: 16),
