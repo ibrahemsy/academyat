@@ -201,12 +201,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         Guid userId, Guid courseId, JsonObject document, CancellationToken ct)
     {
         if (_dataSource is null) return "database_unavailable";
-        var levelId = ReadString(document["id"]) ?? "";
-        var title = document["title"];
-        if (!System.Text.RegularExpressions.Regex.IsMatch(levelId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
-            || title is not JsonObject localizedTitle || localizedTitle.Count == 0
-            || localizedTitle.Any(item => item.Value is not JsonValue value || !value.TryGetValue<string>(out _)))
-            return "invalid_level_document";
+        if (!IsValidLevelDocument(document)) return "invalid_level_document";
+        var levelId = ReadString(document["id"])!;
+        var title = document["title"]!;
         document["documentType"] = "level";
         document["status"] = "draft";
         document["version"] = 1;
@@ -285,8 +282,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is null) return "database_unavailable";
         var title = document["title"];
         if (expectedVersion < 1 || ReadString(document["id"]) != levelId
-            || title is not JsonObject localizedTitle || localizedTitle.Count == 0
-            || localizedTitle.Any(item => item.Value is not JsonValue value || !value.TryGetValue<string>(out _)))
+            || !IsValidLevelDocument(document))
             return "invalid_level_document";
         document["documentType"] = "level";
         document["status"] = "draft";
@@ -381,6 +377,18 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             && (ReadInt(document["contentVersion"]) is > 0)
             && !string.IsNullOrWhiteSpace(license)
             && (reviewStatus is "needs_review" or "in_review" or "approved" or "rejected");
+    }
+
+    public static bool IsValidLevelDocument(JsonObject document)
+    {
+        var levelId = ReadString(document["id"]) ?? "";
+        var title = document["title"];
+        return System.Text.RegularExpressions.Regex.IsMatch(
+                levelId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
+            && title is JsonObject localizedTitle && localizedTitle.Count > 0
+            && localizedTitle.All(item => item.Value is JsonValue value
+                && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text))
+            && (document["units"] is JsonArray);
     }
 
     private static string? ReadString(JsonNode? node) =>
