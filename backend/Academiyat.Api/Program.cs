@@ -1177,6 +1177,23 @@ app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners
     }));
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners/{enrollmentId:guid}/assessment-attempts", async (
+    string academyId, string courseId, Guid enrollmentId, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    var instructorId = ActorId(principal);
+    if (instructorId is null) return Results.Unauthorized();
+    if (!await identity.IsInstructorAssignedAsync(instructorId.Value, academyId, courseId, ct))
+        return Results.Forbid();
+    var attempts = await identity.ListInstructorAssessmentAttemptsAsync(
+        instructorId.Value, academyId, courseId, enrollmentId, ct);
+    return attempts is null
+        ? Results.NotFound(new { code = "active_course_learner_not_found" })
+        : Results.Ok(attempts);
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors", async (
     string academyId, string courseId, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
