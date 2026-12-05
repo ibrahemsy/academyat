@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "academiyat-global-curriculum-index",
+  "title": {
+    "ar": "فهرس المناهج العالمي — المرحلة 1",
+    "en": "Global Curriculum Index — Phase 1"
+  },
+  "generatedAt": "2026-12-06T00:00:00Z",
+  "branch": "feature/phase1-global-curriculum",
+  "coordinatesWith": {
+    "courseModel": "content/schemas and adopted Course JSON model (schemaVersion 1)",
+    "noDuplicateTables": true,
+    "backendUntouched": true,
+    "flutterUntouched": true
+  },
+  "taxonomyPath": "content/taxonomy/global-specializations.json",
+  "primaryImport": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "commit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "normalizedPrefix": "content/catalog/imported/develop-unified-curriculum/",
+    "declaredCourses": 68,
+    "lessons": 2315,
+    "levels": 340
+  },
+  "additionalSources": [
+    {
+      "repository": "meteo2026net-oss/spa-academy",
+      "courses": ["english_a1", "grammar_basics", "conversation"],
+      "pathPrefix": "content/catalog/imported/spa-academy/"
+    }
+  ],
+  "enrichedOriginalContent": [
+    {
+      "courseId": "python",
+      "path": "content/curriculum/courses/programming/python/python-enriched-foundation.json",
+      "scope": "Foundation level fully enriched with objectives, bilingual content, exercises, quizzes",
+      "origin": "original-academiyat"
+    },
+    {
+      "courseId": "accounting_1",
+      "path": "content/curriculum/courses/business/accounting/accounting_1-unit1-enriched.json",
+      "scope": "Foundation unit: definition, equation, double-entry",
+      "origin": "original-academiyat",
+      "caveat": "Requires expert and jurisdiction review before any professional claim"
+    }
+  ],
+  "specializationSummary": [
+    { "id": "spec-computer-science", "courseCountApprox": 45, "status": "imported_draft" },
+    { "id": "spec-digital-literacy", "courseCountApprox": 11, "status": "imported_draft" },
+    { "id": "spec-business-accounting", "courseCountApprox": 4, "status": "imported_draft_partially_enriched" },
+    { "id": "spec-languages", "courseCountApprox": 3, "status": "imported_draft" },
+    { "id": "spec-engineering-sciences", "courseCountApprox": 1, "status": "imported_draft" }
+  ],
+  "qualityGates": {
+    "defaultLessonStatus": "draft",
+    "humanReviewRequired": true,
+    "rightsReviewRequired": true,
+    "minContentChars": 80,
+    "requireObjectives": true,
+    "requireAssessment": true,
+    "completenessScript": "content/curriculum/scripts/curriculum_audit.py"
+  },
+  "knownGaps": [
+    "Turkish CEFR track referenced in root README not fully present as course JSON in catalog",
+    "Meteorology Science Academy placeholder file empty on main",
+    "Many imported lessons lack explicit learningObjectives field (pre-enrichment schema)",
+    "No LICENSE file found in source tree at import time — public redistribution blocked until rights documented",
+    "Al-Ameen and accounting paths need version-specific expert review"
+  ],
+  "duplicationNotes": [
+    "Historical snapshot from flutter-programming-academy main (24 courses) kept under content/catalog/imported/ and historicalSnapshots in courses.json — do not treat as second live catalog",
+    "develop-unified-curriculum is the canonical import of 68 courses",
+    "Top-level content/catalog/imported/*.json (ai, angular, …) are older thinner imports superseded by develop-unified-curriculum/"
+  ]
+}

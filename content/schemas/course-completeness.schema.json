@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academiyat.org/schemas/course-completeness.schema.json",
+  "title": "Course Completeness Checklist",
+  "type": "object",
+  "required": ["courseId", "checks", "overallScore", "status"],
+  "properties": {
+    "courseId": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "hasFiveLevels": { "type": "boolean" },
+        "minLessonsPerLevel": { "type": "integer" },
+        "allLessonsHaveObjectives": { "type": "boolean" },
+        "allLessonsHaveAssessment": { "type": "boolean" },
+        "allLessonsHaveDuration": { "type": "boolean" },
+        "bilingualTitles": { "type": "boolean" },
+        "sourceDocumented": { "type": "boolean" },
+        "licenseDocumented": { "type": "boolean" },
+        "noEmptyContent": { "type": "boolean" },
+        "practicalExercisesPresent": { "type": "boolean" }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lessonId": { "type": "string" },
+          "issue": { "type": "string" },
+          "severity": { "type": "string", "enum": ["low", "medium", "high"] }
+        }
+      }
+    },
+    "overallScore": { "type": "number", "minimum": 0, "maximum": 100 },
+    "status": { "type": "string", "enum": ["incomplete", "partial", "ready_for_review", "approved"] }
+  }
+}
