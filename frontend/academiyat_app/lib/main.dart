@@ -1814,6 +1814,129 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
   }
 
+  Future<void> _editLessonStructured(
+    Map<String, dynamic> level, Map<String, dynamic> lesson,
+  ) async {
+    final title = lesson['title'] is Map
+        ? Map<String, dynamic>.from(lesson['title'] as Map) : <String, dynamic>{};
+    final blocks = ((lesson['content'] as Map?)?['blocks'] as List? ?? const [])
+        .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+    final textIndex = blocks.indexWhere((item) => item['type'] == 'text');
+    final codeIndex = blocks.indexWhere((item) => item['type'] == 'code');
+    final textBlock = textIndex >= 0 ? blocks[textIndex] : <String, dynamic>{};
+    final localized = textBlock['text'] is Map
+        ? Map<String, dynamic>.from(textBlock['text'] as Map) : <String, dynamic>{};
+    final titleAr = TextEditingController(text: title['ar']?.toString() ?? '');
+    final titleEn = TextEditingController(text: title['en']?.toString() ?? '');
+    final bodyAr = TextEditingController(text: localized['ar']?.toString() ?? '');
+    final bodyEn = TextEditingController(text: localized['en']?.toString() ?? '');
+    final code = TextEditingController(text: codeIndex >= 0 ? blocks[codeIndex]['code']?.toString() ?? '' : '');
+    final language = TextEditingController(text: codeIndex >= 0 ? blocks[codeIndex]['language']?.toString() ?? 'text' : 'text');
+    final minutes = TextEditingController(text: (lesson['estimatedMinutes'] ?? 15).toString());
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('محرر الدرس'),
+          content: SizedBox(
+            width: 720,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'عنوان الدرس بالعربية')),
+                  TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'عنوان الدرس بالإنجليزية')),
+                  TextField(
+                    controller: minutes,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'المدة التقديرية بالدقائق'),
+                  ),
+                  const Divider(height: 28),
+                  TextField(
+                    controller: bodyAr, minLines: 5, maxLines: 12,
+                    decoration: const InputDecoration(labelText: 'شرح الدرس بالعربية', border: OutlineInputBorder()),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: bodyEn, minLines: 4, maxLines: 10,
+                    decoration: const InputDecoration(labelText: 'شرح الدرس بالإنجليزية', border: OutlineInputBorder()),
+                  ),
+                  const Divider(height: 28),
+                  TextField(controller: language, decoration: const InputDecoration(labelText: 'لغة المثال البرمجي (مثل dart أو python أو sql)')),
+                  TextField(
+                    controller: code, minLines: 3, maxLines: 10,
+                    style: const TextStyle(fontFamily: 'monospace'),
+                    decoration: const InputDecoration(labelText: 'مثال برمجي / نص توضيحي', border: OutlineInputBorder()),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('يحافظ المحرر على بقية كتل المحتوى والوسائط والاختبارات المرتبطة بالدرس.'),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ التعديلات')),
+          ],
+        ),
+      ),
+    );
+    if (accepted == true) {
+      final parsedMinutes = int.tryParse(minutes.text.trim());
+      if (titleAr.text.trim().isEmpty || parsedMinutes == null || parsedMinutes < 0 || parsedMinutes > 1440) {
+        if (mounted) setState(() => _authoringMessage = 'أدخل عنواناً عربياً ومدة صحيحة بين 0 و1440 دقيقة.');
+      } else {
+        final updated = Map<String, dynamic>.from(lesson);
+        updated['title'] = {
+          'ar': titleAr.text.trim(),
+          if (titleEn.text.trim().isNotEmpty) 'en': titleEn.text.trim(),
+        };
+        updated['estimatedMinutes'] = parsedMinutes;
+        final nextBlocks = List<Map<String, dynamic>>.from(blocks);
+        if (bodyAr.text.trim().isNotEmpty || bodyEn.text.trim().isNotEmpty) {
+          final nextText = <String, dynamic>{
+            'type': 'text',
+            'text': {
+              if (bodyAr.text.trim().isNotEmpty) 'ar': bodyAr.text.trim(),
+              if (bodyEn.text.trim().isNotEmpty) 'en': bodyEn.text.trim(),
+            },
+          };
+          if (textIndex >= 0) {
+            nextBlocks[textIndex] = {...nextBlocks[textIndex], ...nextText};
+          } else {
+            nextBlocks.insert(0, nextText);
+          }
+        } else if (textIndex >= 0) {
+          nextBlocks.removeAt(textIndex);
+        }
+        final refreshedCodeIndex = nextBlocks.indexWhere((item) => item['type'] == 'code');
+        if (code.text.trim().isNotEmpty) {
+          final nextCode = {
+            'type': 'code',
+            'language': language.text.trim().isEmpty ? 'text' : language.text.trim(),
+            'code': code.text,
+          };
+          if (refreshedCodeIndex >= 0) {
+            nextBlocks[refreshedCodeIndex] = {...nextBlocks[refreshedCodeIndex], ...nextCode};
+          } else {
+            nextBlocks.add(nextCode);
+          }
+        } else if (refreshedCodeIndex >= 0) {
+          nextBlocks.removeAt(refreshedCodeIndex);
+        }
+        final content = lesson['content'] is Map
+            ? Map<String, dynamic>.from(lesson['content'] as Map) : <String, dynamic>{};
+        content['blocks'] = nextBlocks;
+        updated['content'] = content;
+        await _saveLessonDocument(level, updated);
+      }
+    }
+    for (final controller in [titleAr, titleEn, bodyAr, bodyEn, code, language, minutes]) {
+      controller.dispose();
+    }
+  }
+
   Future<void> _editLesson(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(lesson),
@@ -2436,10 +2559,20 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                         ],
                                       ),
                                     if (_canEditContent)
-                                      OutlinedButton.icon(
-                                        onPressed: () => _editLesson(level, Map<String, dynamic>.from(rawLesson)),
-                                        icon: const Icon(Icons.edit_outlined),
-                                        label: const Text('تحرير الدرس'),
+                                      Wrap(
+                                        spacing: 8,
+                                        children: [
+                                          OutlinedButton.icon(
+                                            onPressed: () => _editLessonStructured(level, Map<String, dynamic>.from(rawLesson)),
+                                            icon: const Icon(Icons.edit_note_outlined),
+                                            label: const Text('محرر الدرس'),
+                                          ),
+                                          TextButton.icon(
+                                            onPressed: () => _editLesson(level, Map<String, dynamic>.from(rawLesson)),
+                                            icon: const Icon(Icons.code_outlined),
+                                            label: const Text('تحرير JSON متقدم'),
+                                          ),
+                                        ],
                                       ),
                                     if (!_canEditContent)
                                       FilledButton.tonalIcon(
