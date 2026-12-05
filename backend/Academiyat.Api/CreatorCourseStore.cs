@@ -33,6 +33,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is null) return (null, "database_unavailable");
         if (!TryReadMetadata(document, out var title, out var description, out var language))
             return (null, "invalid_course_document");
+        document["status"] = "draft";
+        document["visibility"] = "private";
+        document["contentVersion"] = 1;
+        if (document["provenance"] is JsonObject createProvenance)
+            createProvenance["reviewStatus"] = "needs_review";
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         Guid workspaceId;
@@ -75,6 +80,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is null) return (null, "database_unavailable");
         if (expectedVersion < 1 || !TryReadMetadata(document, out var title, out var description, out var language))
             return (null, "invalid_course_document");
+        document["status"] = "draft";
+        document["visibility"] = "private";
+        document["contentVersion"] = expectedVersion + 1;
+        if (document["provenance"] is JsonObject updateProvenance)
+            updateProvenance["reviewStatus"] = "needs_review";
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
@@ -151,10 +161,15 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             UPDATE creator_courses SET status = @status, reviewed_at = now(),
-                reviewed_by = @reviewer_id, updated_at = now()
+                reviewed_by = @reviewer_id, updated_at = now(),
+                course_document = jsonb_set(
+                    jsonb_set(course_document, '{status}', to_jsonb(@document_status::text), true),
+                    '{visibility}', to_jsonb(@visibility::text), true)
             WHERE id = @course_id AND status = 'submitted';
             """, connection);
         command.Parameters.AddWithValue("status", status);
+        command.Parameters.AddWithValue("document_status", status == "published" ? "published" : "archived");
+        command.Parameters.AddWithValue("visibility", status == "published" ? "public" : "private");
         command.Parameters.AddWithValue("reviewer_id", reviewerId);
         command.Parameters.AddWithValue("course_id", courseId);
         return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "submitted_course_not_found";
@@ -202,13 +217,30 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         description = ReadLocalized(document["description"]);
         language = document["language"]?.GetValue<string>()?.Trim() ?? "";
         var hasLevelReferences = document["levelRefs"] is JsonArray || document["levels"] is JsonArray;
+        var academic = document["academic"] as JsonObject;
+        var delivery = document["delivery"] as JsonObject;
+        var provenance = document["provenance"] as JsonObject;
+        var stage = academic?["stage"]?.GetValue<string>();
+        var subjectId = academic?["subjectId"]?.GetValue<string>();
+        var deliveryMode = delivery?["mode"]?.GetValue<string>();
+        var license = provenance?["license"]?.GetValue<string>();
+        var reviewStatus = provenance?["reviewStatus"]?.GetValue<string>();
+        var courseId = document["id"]?.GetValue<string>() ?? "";
+        var slug = document["slug"]?.GetValue<string>() ?? "";
         return document["documentType"]?.GetValue<string>() == "course"
-            && !string.IsNullOrWhiteSpace(document["id"]?.GetValue<string>())
-            && !string.IsNullOrWhiteSpace(document["slug"]?.GetValue<string>())
+            && System.Text.RegularExpressions.Regex.IsMatch(courseId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
+            && System.Text.RegularExpressions.Regex.IsMatch(slug, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$")
             && title.Length is >= 2 and <= 200
             && description.Length <= 10000
             && System.Text.RegularExpressions.Regex.IsMatch(language, "^[a-z]{2,3}(-[A-Z]{2})?$")
-            && hasLevelReferences;
+            && (stage is "basic" or "secondary" or "university" or "professional")
+            && !string.IsNullOrWhiteSpace(subjectId)
+            && (deliveryMode is "self_paced" or "instructor_led" or "blended" or "live_online")
+            && (document["visibility"]?.GetValue<string>() is "private" or "unlisted" or "public")
+            && document["levelRefs"] is JsonArray
+            && document["contentVersion"]?.GetValue<int>() > 0
+            && !string.IsNullOrWhiteSpace(license)
+            && (reviewStatus is "needs_review" or "in_review" or "approved" or "rejected");
     }
 
     private static string ReadLocalized(JsonNode? node)
