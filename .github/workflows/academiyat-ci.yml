@@ -50,6 +50,22 @@ jobs:
 
   build-api:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: academiyat_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d academiyat_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      ACADEMIYAT_TEST_CONNECTION_STRING: Host=localhost;Port=5432;Database=academiyat_test;Username=postgres;Password=postgres
     steps:
       - uses: actions/checkout@v4
       - name: Setup .NET
