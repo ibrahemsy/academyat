@@ -1,0 +1,93 @@
+# Educators, instructors, lecturers and university faculty
+
+## Product decision
+
+Academiyat is a multi-sided learning marketplace. It supports learners, individual educators, and educational organizations. A person may hold more than one professional capacity at the same time (for example, university lecturer and independent course instructor); these capacities must not require duplicate accounts.
+
+## Educator categories
+
+The profile supports one or more categories:
+
+- School teacher: school subjects, grade levels, curricula, tutoring and classroom teaching.
+- Professional trainer: technical, vocational, language, business and practical skills.
+- University lecturer / faculty member: undergraduate and postgraduate teaching, seminars, academic supervision where authorized.
+- Lecturer / guest speaker: lectures, webinars, workshops and short programs.
+- Subject-matter expert: specialist courses, practical demonstrations and professional learning.
+- Tutor: individual or small-group support and exam preparation.
+- Institution educator: a teacher or trainer affiliated with a school, university, institute, training center or academy.
+
+Categories describe the educator's services; authorization and permissions are granted separately and never inferred merely from a profile label.
+
+## One identity, multiple affiliations
+
+- A person has one platform identity and one educator profile.
+- An educator may be affiliated with multiple academies and institutions.
+- Each affiliation has its own role, status, permissions, start/end dates and approval record.
+- A course may have one or several assigned educators, with explicit responsibilities such as lead instructor, co-instructor, teaching assistant or academic reviewer.
+- An educator can also enroll as a learner; teaching and learning records remain separate.
+
+## Educator profile
+
+Public profile fields should include display name, biography, professional categories, subjects and specializations, languages, teaching modes (live, recorded, in-person where supported), country/time zone, availability, experience, portfolio and published courses.
+
+Credential records should support qualification name, issuing institution, country, issue date, optional expiry, verification state, reviewer and evidence stored privately. Sensitive identity documents and certificates must never be exposed on the public profile.
+
+Use clear verification states: unsubmitted, pending review, verified, rejected, expired, and revoked. A verified badge means only that the stated evidence was reviewed under the platform's defined process; it is not a guarantee of teaching quality or official professional licensing.
+
+## Discovery and learner experience
+
+Learners can discover educators by category, subject, course, language, country/time zone, teaching mode, availability, institution, qualification and learner feedback. Search results show verified status accurately and distinguish institution-affiliated educators from independent educators.
+
+Educator pages show biography, verified qualifications (public-safe details only), teaching areas, courses, upcoming sessions, languages, teaching format and reviews. Learners can follow or contact educators through approved platform messaging, subject to privacy and safety controls.
+
+## Teaching workspace
+
+Educators need a workspace to:
+
+- Create and propose courses, curricula, levels, units, lessons and assessments.
+- Upload recorded lessons and learning resources under content, copyright and storage policies.
+- Schedule live sessions, manage attendance and communicate with enrolled learners.
+- Review submissions, grade work, provide feedback and track learner progress.
+- Manage office hours, availability, enrollment requests and course announcements.
+- Collaborate with co-instructors and teaching assistants using least-privilege access.
+- View course analytics and their own teaching activity.
+
+Course publication, pricing and enrollment policy remain subject to the academy's approval workflow where applicable.
+
+## Institutions and academic governance
+
+Institutions can invite and approve educators, verify institutional affiliation, assign educators to courses, set teaching permissions and review content. An educator's global profile must not grant access to an institution's private learners, records or course materials without an active scoped affiliation and course assignment.
+
+University-specific features may include department/faculty, program, academic year, course code, credits, prerequisites, lecture/tutorial/lab groups, office hours and academic supervision. These fields are optional and configurable by institution; the platform must not assume one country's academic structure applies globally.
+
+## Trust, safety and quality
+
+- Separate qualification verification from course quality ratings and learner reviews.
+- Provide report, moderation, appeal and suspension workflows.
+- Protect minors with age-appropriate communication, consent and safeguarding controls.
+- Keep private contact information and credential evidence access-controlled.
+- Record audit events for credential review, affiliation changes, course publication, grading disputes and account restrictions.
+- Prevent educators from editing or grading learners outside their assigned courses.
+- Label medical, legal, financial and other regulated professional instruction with appropriate jurisdictional and qualification requirements. Do not imply that platform participation grants a professional license.
+
+## Marketplace and compensation
+
+Support institution-employed, contracted, volunteer and independent educators. Compensation may be salary/outside-platform, fixed course fee, per-session, revenue share or marketplace payout. Country, currency, tax, payment-provider and compliance rules are configurable. Commission and payout calculations must be transparent and tied to auditable enrollments/refunds; educator onboarding does not itself activate payouts.
+
+## Suggested core entities
+
+- `educator_profiles`: one-to-one with platform user.
+- `educator_categories`: many-to-many professional categories.
+- `educator_credentials`: private evidence metadata and verification lifecycle.
+- `educator_affiliations`: institution/academy relationship and scoped role.
+- `course_educators`: educator assignment and course responsibility.
+- `educator_availability`: time-zone-aware availability and exceptions.
+- `educator_reviews`: verified learner feedback linked to eligible learning activity.
+- `teaching_sessions` and `session_attendance`: scheduled teaching and attendance.
+- `educator_payout_accounts` and `educator_ledger_entries`: provider references and auditable balances, with sensitive payment data delegated to compliant providers.
+
+All records must use stable identifiers, timestamps, status history and tenant scoping. Do not store raw card or bank credentials in Academiyat.
+
+## Implementation status
+
+The current API already has academy-scoped course educator assignments and membership roles. This document extends the product requirements to a complete educator lifecycle; it does not claim that public profiles, credential verification, discovery, scheduling, reviews or payouts are already implemented.
