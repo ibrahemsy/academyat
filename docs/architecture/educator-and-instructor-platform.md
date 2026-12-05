@@ -90,4 +90,4 @@ All records must use stable identifiers, timestamps, status history and tenant s
 
 ## Implementation status
 
-The current API already has academy-scoped course educator assignments and membership roles. This document extends the product requirements to a complete educator lifecycle; it does not claim that public profiles, credential verification, discovery, scheduling, reviews or payouts are already implemented.
+The current API already has academy-scoped course educator assignments and membership roles. An additive PostgreSQL migration now defines educator profiles, multi-category profiles, private credential metadata and review states, academy affiliations, and explicit course assignment responsibilities. Apply `backend/Academiyat.Api/Migrations/20261206_educator_lifecycle.sql` before using these new tables, then run `verify_educator_lifecycle.sql`. The migration has been committed but has not been applied to a live database or runtime-tested in this work session. Public profile APIs, credential-review workflows, discovery, scheduling, reviews, payout processing and their authorization tests remain future implementation work.
