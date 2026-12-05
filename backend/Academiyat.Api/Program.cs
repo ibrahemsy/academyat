@@ -984,6 +984,11 @@ app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
         {
             "academy_or_user_not_found" => Results.NotFound(new { code = error }),
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "last_active_academy_admin" => Results.Conflict(new
+            {
+                code = error,
+                message = "لا يمكن تعليق أو تغيير دور آخر مدير نشط في الأكاديمية. عيّن مديراً نشطاً آخر أولاً."
+            }),
             _ => Results.BadRequest(new { code = error })
         };
     await store.RecordAuditEventAsync(ActorId(principal), academyId, "academy.member_assigned", "membership", request.Email,
