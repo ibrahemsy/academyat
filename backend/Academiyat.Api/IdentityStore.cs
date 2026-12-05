@@ -12,7 +12,7 @@ public sealed record AcademyUser(
     bool EmailConfirmed,
     DateTimeOffset CreatedAt);
 
-public sealed record CourseLearnerProgressRecord(
+public sealed record AssessmentAttemptRecord(\n    Guid AttemptId, int AssessmentVersion, decimal? Score, decimal? MaxScore, bool? Passed,\n    DateTimeOffset StartedAt, DateTimeOffset? SubmittedAt);\n\npublic sealed record CourseLearnerProgressRecord(
     Guid EnrollmentId,
     Guid UserId,
     string Email,
@@ -1414,6 +1414,47 @@ public sealed class IdentityStore : IAsyncDisposable
                     revokedAt.Value, DateTimeKind.Utc))));
         }
         return certificates;
+    }
+
+    public async Task<IReadOnlyList<AssessmentAttemptRecord>?> ListAssessmentAttemptsAsync(
+        Guid userId, Guid enrollmentId, string assessmentId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT a.id, a.assessment_version, a.score, a.max_score, a.passed,
+                   a.started_at, a.submitted_at
+            FROM course_enrollments e
+            JOIN academy_memberships m
+              ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+             AND m.status = 'active' AND m.role = 'student'
+            LEFT JOIN assessment_attempts a
+              ON a.enrollment_id = e.id AND a.assessment_id = @assessment
+            WHERE e.id = @enrollment AND e.user_id = @user AND e.status = 'active'
+            ORDER BY a.submitted_at DESC NULLS LAST, a.started_at DESC
+            LIMIT 100;
+            """, connection);
+        command.Parameters.AddWithValue("enrollment", enrollmentId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("assessment", assessmentId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var attempts = new List<AssessmentAttemptRecord>();
+        var enrollmentFound = false;
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            enrollmentFound = true;
+            if (reader.IsDBNull(0)) continue;
+            var started = reader.GetDateTime(5);
+            var submitted = reader.IsDBNull(6) ? (DateTime?)null : reader.GetDateTime(6);
+            attempts.Add(new AssessmentAttemptRecord(
+                reader.GetGuid(0), reader.GetInt32(1),
+                reader.IsDBNull(2) ? null : reader.GetDecimal(2),
+                reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                reader.IsDBNull(4) ? null : reader.GetBoolean(4),
+                new DateTimeOffset(DateTime.SpecifyKind(started, DateTimeKind.Utc)),
+                submitted is null ? null : new DateTimeOffset(DateTime.SpecifyKind(submitted.Value, DateTimeKind.Utc))));
+        }
+        return enrollmentFound ? attempts : null;
     }
 
     public async Task<Guid> RecordAssessmentAttemptAsync(
