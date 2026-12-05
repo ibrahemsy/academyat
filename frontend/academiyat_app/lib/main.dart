@@ -4070,6 +4070,10 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _editCourseDescriptionEn = TextEditingController();
   final _levelTitle = TextEditingController();
   final _unitTitle = TextEditingController();
+  final _unitTitleEn = TextEditingController();
+  final _editUnitTitleAr = TextEditingController();
+  final _editUnitTitleEn = TextEditingController();
+  String? _editingUnitId;
   final _lessonTitle = TextEditingController();
   final _lessonTitleEn = TextEditingController();
   final List<_CreatorLessonBlockDraft> _lessonBlocks = [_CreatorLessonBlockDraft()];
@@ -4111,7 +4115,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     for (final controller in [
       _educatorName, _educatorBio, _slug, _courseTitle, _courseDescription,
       _editCourseTitleAr, _editCourseTitleEn, _editCourseDescriptionAr, _editCourseDescriptionEn,
-      _levelTitle, _unitTitle, _lessonTitle, _lessonTitleEn, _assessmentTitle, _channelId, _channelTitle,
+      _levelTitle, _unitTitle, _unitTitleEn, _editUnitTitleAr, _editUnitTitleEn, _lessonTitle, _lessonTitleEn, _assessmentTitle, _channelId, _channelTitle,
       _channelUrl, _playlistTitle, _playlistDescription, _playlistUrl,
       _videoUrl, _videoTitle, _videoDescription,
     ]) {
@@ -4394,7 +4398,10 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       throw Exception('اختر دورة ومستوى أولاً.');
     }
     final title = _unitTitle.text.trim();
-    if (title.length < 2) throw Exception('أدخل عنواناً صحيحاً للوحدة.');
+    final titleEn = _unitTitleEn.text.trim();
+    if (title.length < 2 || titleEn.length < 2) {
+      throw Exception('أدخل عنوان الوحدة بالعربية والإنجليزية.');
+    }
     final selected = _levels.firstWhere(
         (level) => level['id'].toString() == levelId);
     final expectedVersion = (selected['version'] as num?)?.toInt() ?? 1;
@@ -4405,7 +4412,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     final unitId = 'unit_' + DateTime.now().microsecondsSinceEpoch.toString();
     units.add({
       'id': unitId,
-      'title': {'ar': title, 'en': title},
+      'title': {'ar': title, 'en': titleEn},
       'order': units.length * 1000,
       'lessons': <Map<String, dynamic>>[],
     });
@@ -4417,6 +4424,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           'levelDocument': document,
         }, accepted: {200});
     _unitTitle.clear();
+    _unitTitleEn.clear();
     await _loadLevels(courseId);
     if (mounted) setState(() => _selectedUnitId = unitId);
   });
@@ -4507,6 +4515,47 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     removed.dispose();
     setState(() {});
   }
+
+  void _loadUnitForEdit(Map<String, dynamic> unit) {
+    final title = unit['title'] is Map ? unit['title'] as Map : const {};
+    _editUnitTitleAr.text = title['ar']?.toString() ?? '';
+    _editUnitTitleEn.text = title['en']?.toString() ?? _editUnitTitleAr.text;
+    setState(() => _editingUnitId = unit['id']?.toString());
+  }
+
+  Future<void> _updateUnitTitle() => _perform(() async {
+    final courseId = _selectedCourseId;
+    final levelId = _selectedLevelId;
+    final unitId = _editingUnitId;
+    if (courseId == null || levelId == null || unitId == null) {
+      throw Exception('اختر الوحدة المراد تعديلها.');
+    }
+    final titleAr = _editUnitTitleAr.text.trim();
+    final titleEn = _editUnitTitleEn.text.trim();
+    if (titleAr.length < 2 || titleEn.length < 2) {
+      throw Exception('أدخل عنوان الوحدة بالعربية والإنجليزية.');
+    }
+    final selected = _levels.firstWhere(
+        (level) => level['id'].toString() == levelId);
+    final expectedVersion = (selected['version'] as num?)?.toInt() ?? 1;
+    final document = Map<String, dynamic>.from(
+        jsonDecode(jsonEncode(selected)) as Map);
+    final units = (document['units'] as List? ?? []).toList();
+    final index = units.indexWhere((item) =>
+        item is Map && item['id']?.toString() == unitId);
+    if (index < 0) throw Exception('الوحدة لم تعد موجودة.');
+    final unit = Map<String, dynamic>.from(units[index] as Map);
+    unit['title'] = {'ar': titleAr, 'en': titleEn};
+    units[index] = unit;
+    document['units'] = units;
+    await _request('PUT',
+        '/api/v1/creator/courses/$courseId/levels/$levelId',
+        body: {
+          'expectedVersion': expectedVersion,
+          'levelDocument': document,
+        }, accepted: {200});
+    await _loadLevels(courseId);
+  });
 
   Future<void> _moveUnit(String unitId, int delta) => _perform(() async {
     final courseId = _selectedCourseId;
@@ -4898,6 +4947,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         _loadCourseMetadata(course);
                         _selectedLevelId = null;
                         _selectedUnitId = null;
+                        _editingUnitId = null;
                         _editingLessonId = null;
                         _levels = [];
                       });
@@ -4943,6 +4993,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     subtitle: Text('الإصدار: ' + (level['version']?.toString() ?? '1')),
                     onTap: () => setState(() {
                       _selectedLevelId = level['id'].toString();
+                      _editingUnitId = null;
                       _editingLessonId = null;
                       final units = level['units'] as List? ?? const [];
                       _selectedUnitId = units.isEmpty
@@ -4983,6 +5034,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                           onTap: () => setState(() {
                             _selectedUnitId = unitId;
                             _editingLessonId = null;
+                            _loadUnitForEdit(Map<String, dynamic>.from(unit));
                           }),
                           trailing: Wrap(
                             mainAxisSize: MainAxisSize.min,
@@ -5058,7 +5110,18 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                               ),
                             ),
                   ],
-                  _field(_unitTitle, 'عنوان الوحدة الجديدة'),
+                  _field(_unitTitle, 'عنوان الوحدة الجديدة بالعربية'),
+                  _field(_unitTitleEn, 'عنوان الوحدة الجديدة بالإنجليزية'),
+                  if (_editingUnitId != null) ...[
+                    _field(_editUnitTitleAr, 'عنوان الوحدة بالعربية'),
+                    _field(_editUnitTitleEn, 'عنوان الوحدة بالإنجليزية'),
+                    FilledButton.icon(
+                      onPressed: _busy ? null : _updateUnitTitle,
+                      icon: const Icon(Icons.save_outlined),
+                      label: const Text('حفظ عنوان الوحدة'),
+                    ),
+                  ],
+
                   FilledButton.icon(
                     onPressed: _busy ? null : _createUnit,
                     icon: const Icon(Icons.create_new_folder_outlined),
