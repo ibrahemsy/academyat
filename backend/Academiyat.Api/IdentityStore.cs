@@ -773,6 +773,24 @@ public sealed class IdentityStore : IAsyncDisposable
         return changed == 1 ? null : "active_instructor_membership_required";
     }
 
+    public async Task<string?> UnassignCourseInstructorAsync(
+        string academyId, string courseId, string email, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            DELETE FROM academy_course_instructors i
+            USING academy_users u
+            WHERE i.academy_id = @academy AND i.course_id = @course
+              AND u.id = i.user_id AND u.normalized_email = @email;
+            """, connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        command.Parameters.AddWithValue("email", NormalizeEmail(email));
+        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        return changed > 0 ? null : "course_instructor_assignment_not_found";
+    }
+
     public async Task<IReadOnlyList<string>> GetAssignedCourseIdsAsync(
         Guid userId, string academyId, CancellationToken cancellationToken)
     {
