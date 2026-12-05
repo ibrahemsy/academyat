@@ -4485,7 +4485,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
               ? (raw['text']['ar']?.toString() ?? '')
               : (raw['text']?.toString() ?? ''));
       draft.contentEn.text = raw['text'] is Map
-          ? (raw['text']['en']?.toString() ?? '')
+          ? ((raw['text']['en']?.toString().trim().isNotEmpty ?? false)
+              ? raw['text']['en'].toString()
+              : (raw['text']['ar']?.toString() ?? ''))
           : (raw['text']?.toString() ?? '');
       _lessonBlocks.add(draft);
     }
@@ -4526,7 +4528,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     final title = _lessonTitle.text.trim();
     final titleEn = _lessonTitleEn.text.trim();
     if (title.length < 2 || titleEn.length < 2 || _lessonBlocks.isEmpty || _lessonBlocks.length > 100) {
-      throw Exception('أدخل عنوان الدرس وأضف كتلة محتوى واحدة على الأقل.');
+      throw Exception('أدخل عنوان الدرس بالعربية والإنجليزية وأضف كتلة محتوى واحدة على الأقل.');
     }
     final contentBlocks = <Map<String, dynamic>>[];
     for (final block in _lessonBlocks) {
