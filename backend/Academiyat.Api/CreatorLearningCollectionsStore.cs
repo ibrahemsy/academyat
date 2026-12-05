@@ -10,6 +10,7 @@ public sealed record CreatorPlaylistRecord(
     string SourcePlaylistId,
     string SourceUrl,
     string Status,
+    string VerificationStatus,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
 
@@ -162,10 +163,10 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             await using var command = new NpgsqlCommand("""
                 INSERT INTO creator_playlists (
                     id, creator_workspace_id, title, description, source_playlist_id,
-                    source_url, status, created_at, updated_at)
+                    source_url, status, verification_status, created_at, updated_at)
                 VALUES (
                     @id, @workspace_id, @title, @description, @playlist_id,
-                    @source_url, 'draft', now(), now())
+                    @source_url, 'draft', 'unverified', now(), now())
                 RETURNING created_at, updated_at;
                 """, connection);
             command.Parameters.AddWithValue("id", id);
@@ -181,7 +182,7 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             var updatedAt = reader.GetDateTime(1);
             return (new CreatorPlaylistRecord(
                 id, workspaceId, title.Trim(), description?.Trim() ?? "",
-                sourcePlaylistId, canonicalUrl, "draft",
+                sourcePlaylistId, canonicalUrl, "draft", "unverified",
                 new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
                 new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))), null);
         }
@@ -198,7 +199,7 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT p.id, p.creator_workspace_id, p.title, p.description,
-                   p.source_playlist_id, p.source_url, p.status, p.created_at, p.updated_at
+                   p.source_playlist_id, p.source_url, p.status, p.verification_status, p.created_at, p.updated_at
             FROM creator_playlists p
             JOIN creator_workspaces w ON w.id = p.creator_workspace_id
             WHERE w.user_id = @user_id
@@ -456,9 +457,9 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
 
     private static CreatorPlaylistRecord ReadPlaylist(NpgsqlDataReader reader) => new(
         reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
-        reader.GetString(4), reader.GetString(5), reader.GetString(6),
-        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
-        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)));
+        reader.GetString(4), reader.GetString(5), reader.GetString(6), reader.GetString(7),
+        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
+        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)));
 
     private static CreatorPlaylistItemRecord ReadPlaylistItem(NpgsqlDataReader reader) => new(
         reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
