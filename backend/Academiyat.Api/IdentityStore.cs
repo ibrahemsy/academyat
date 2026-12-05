@@ -961,7 +961,7 @@ public sealed class IdentityStore : IAsyncDisposable
                   ON m.academy_id = e.academy_id AND m.user_id = e.user_id
                 WHERE e.id = @enrollment AND e.user_id = @user
                   AND e.academy_id = @academy AND e.course_id = @course
-                  AND e.status = 'active' AND m.status = 'active' AND m.role = 'student'
+                  AND e.status IN ('active','completed') AND m.status = 'active' AND m.role = 'student'
             );
             """, connection);
         command.Parameters.AddWithValue("enrollment", enrollmentId);
