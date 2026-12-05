@@ -1059,8 +1059,21 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   Text(_localizedText(course['description']) ?? ''),
                   if (_isAssignedInstructor) ...[
                     const SizedBox(height: 16),
-                    Text('طلاب الدورة ومتابعة تقدمهم',
-                        style: Theme.of(context).textTheme.titleLarge),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text('طلاب الدورة ومتابعة تقدمهم',
+                              style: Theme.of(context).textTheme.titleLarge),
+                        ),
+                        IconButton(
+                          tooltip: 'تحديث تقدم الطلاب',
+                          onPressed: () => setState(() {
+                            _instructorLearners = _loadInstructorLearners();
+                          }),
+                          icon: const Icon(Icons.refresh),
+                        ),
+                      ],
+                    ),
                     FutureBuilder<List<Map<String, dynamic>>>(
                       future: _instructorLearners,
                       builder: (context, learnerSnapshot) {
