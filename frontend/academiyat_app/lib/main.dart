@@ -1889,6 +1889,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     final bodyEn = TextEditingController(text: localized['en']?.toString() ?? '');
     final code = TextEditingController(text: codeIndex >= 0 ? blocks[codeIndex]['code']?.toString() ?? '' : '');
     final language = TextEditingController(text: codeIndex >= 0 ? blocks[codeIndex]['language']?.toString() ?? 'text' : 'text');
+    final headingAr = TextEditingController();
+    final headingEn = TextEditingController();
+    final quoteAr = TextEditingController();
+    final calloutAr = TextEditingController();
     final minutes = TextEditingController(text: (lesson['estimatedMinutes'] ?? 15).toString());
     final accepted = await showDialog<bool>(
       context: context,
@@ -1926,6 +1930,12 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                     style: const TextStyle(fontFamily: 'monospace'),
                     decoration: const InputDecoration(labelText: 'مثال برمجي / نص توضيحي', border: OutlineInputBorder()),
                   ),
+                  const Divider(height: 28),
+                  Text('إضافة عناصر تعليمية جديدة', style: Theme.of(context).textTheme.titleMedium),
+                  TextField(controller: headingAr, decoration: const InputDecoration(labelText: 'عنوان فرعي جديد بالعربية (اختياري)')),
+                  TextField(controller: headingEn, decoration: const InputDecoration(labelText: 'عنوان فرعي جديد بالإنجليزية (اختياري)')),
+                  TextField(controller: quoteAr, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'اقتباس أو ملاحظة (اختياري)')),
+                  TextField(controller: calloutAr, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'مربع تنبيه / معلومة مهمة (اختياري)')),
                   const SizedBox(height: 8),
                   const Text('يحافظ المحرر على بقية كتل المحتوى والوسائط والاختبارات المرتبطة بالدرس.'),
                 ],
@@ -1982,6 +1992,21 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         } else if (refreshedCodeIndex >= 0) {
           nextBlocks.removeAt(refreshedCodeIndex);
         }
+        if (headingAr.text.trim().isNotEmpty || headingEn.text.trim().isNotEmpty) {
+          nextBlocks.add({
+            'type': 'heading',
+            'text': {
+              if (headingAr.text.trim().isNotEmpty) 'ar': headingAr.text.trim(),
+              if (headingEn.text.trim().isNotEmpty) 'en': headingEn.text.trim(),
+            },
+          });
+        }
+        if (quoteAr.text.trim().isNotEmpty) {
+          nextBlocks.add({'type': 'quote', 'text': {'ar': quoteAr.text.trim()}});
+        }
+        if (calloutAr.text.trim().isNotEmpty) {
+          nextBlocks.add({'type': 'callout', 'text': {'ar': calloutAr.text.trim()}});
+        }
         final content = lesson['content'] is Map
             ? Map<String, dynamic>.from(lesson['content'] as Map) : <String, dynamic>{};
         content['blocks'] = nextBlocks;
@@ -1989,7 +2014,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         await _saveLessonDocument(level, updated);
       }
     }
-    for (final controller in [titleAr, titleEn, bodyAr, bodyEn, code, language, minutes]) {
+    for (final controller in [titleAr, titleEn, bodyAr, bodyEn, code, language, minutes, headingAr, headingEn, quoteAr, calloutAr]) {
       controller.dispose();
     }
   }
