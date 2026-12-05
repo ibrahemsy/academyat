@@ -1086,10 +1086,10 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
     string academyId, string courseId, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
-        return Results.Forbid();
     if (!identity.IsAvailable)
         return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
     if (await content.ReadCourseForEditingAsync(academyId, courseId, ct) is null)
         return Results.NotFound(new { code = "course_not_found" });
     var assignments = await identity.ListCourseInstructorsAsync(academyId, courseId, ct);
