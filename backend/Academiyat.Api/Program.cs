@@ -593,7 +593,7 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", asyn
     if (courseJson is null)
         return Results.NotFound(new { code = "published_course_not_found" });
 
-    var requiredLessons = new List<(string LevelId, string LessonId)>();
+    var requiredLessons = new HashSet<(string LevelId, string LessonId)>();
     try
     {
         using var course = System.Text.Json.JsonDocument.Parse(courseJson);
