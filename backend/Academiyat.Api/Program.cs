@@ -551,6 +551,29 @@ app.MapPost("/api/v1/learning/enrollments", async (
     });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/learning/certificates", async (
+    ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+
+    var certificates = await identity.ListCertificatesForUserAsync(userId.Value, ct);
+    return Results.Ok(certificates.Select(certificate => new
+    {
+        id = certificate.Id,
+        certificateNumber = certificate.CertificateNumber,
+        academyId = certificate.AcademyId,
+        courseId = certificate.CourseId,
+        lessonCount = certificate.LessonCount,
+        status = certificate.Status,
+        issuedAt = certificate.IssuedAt,
+        revokedAt = certificate.RevokedAt,
+        verificationUrl = $"/api/v1/certificates/{Uri.EscapeDataString(certificate.CertificateNumber)}/verify"
+    }));
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/certificates/{certificateNumber}/verify", async (
     string certificateNumber, IdentityStore identity, CancellationToken ct) =>
 {
