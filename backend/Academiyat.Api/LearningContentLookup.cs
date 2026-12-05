@@ -17,9 +17,11 @@ public static class LearningContentLookup
     public static bool ContainsLevel(string json, string levelId) =>
         FindInArray(json, "levelRefs", null, levelId);
 
-    public static int CountLessons(string json)
+    public static int CountLessons(string json) => GetLessonIds(json).Count;
+
+    public static IReadOnlyList<string> GetLessonIds(string json)
     {
-        if (string.IsNullOrWhiteSpace(json)) return 0;
+        if (string.IsNullOrWhiteSpace(json)) return Array.Empty<string>();
         try
         {
             using var document = JsonDocument.Parse(json);
@@ -27,7 +29,7 @@ public static class LearningContentLookup
             if (root.ValueKind != JsonValueKind.Object
                 || !root.TryGetProperty("units", out var units)
                 || units.ValueKind != JsonValueKind.Array)
-                return 0;
+                return Array.Empty<string>();
 
             var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (var unit in units.EnumerateArray())
@@ -45,11 +47,11 @@ public static class LearningContentLookup
                         ids.Add(id.GetString()!);
                 }
             }
-            return ids.Count;
+            return ids.ToArray();
         }
         catch (JsonException)
         {
-            return 0;
+            return Array.Empty<string>();
         }
     }
 
