@@ -35,6 +35,7 @@ builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddMarketplaceBilling();
+builder.Services.AddSingleton<CreatorLearningCollectionsStore>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -124,6 +125,7 @@ app.MapHealthChecks("/health/live");
 // Independent educator profiles, affiliations, and creator workspaces.
 app.MapEducatorCreatorEndpoints();
 app.MapMarketplaceBillingEndpoints();
+app.MapCreatorLearningCollectionsEndpoints();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", async (
     string academyId, string courseId, HttpRequest request,

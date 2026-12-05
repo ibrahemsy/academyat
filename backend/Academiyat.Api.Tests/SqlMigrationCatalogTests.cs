@@ -56,6 +56,20 @@ public sealed class SqlMigrationCatalogTests
     }
 
     [Fact]
+    public void RepositoryMigrations_AreDiscoverableAndIncludeCreatorLearningCollections()
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "Migrations");
+        var migrations = SqlMigrationCatalog.Discover(directory);
+
+        Assert.NotEmpty(migrations);
+        Assert.Contains(migrations, migration =>
+            migration.Version == "20261206_z_creator_learning_collections");
+        Assert.Equal(
+            migrations.Count,
+            migrations.Select(migration => migration.Version).Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
     public void Discover_RejectsEmptyMigrationFiles()
     {
         using var directory = new TemporaryDirectory();
