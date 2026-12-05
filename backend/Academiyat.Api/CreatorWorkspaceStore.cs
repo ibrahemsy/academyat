@@ -1,0 +1,394 @@
+using System.Text.RegularExpressions;
+using Npgsql;
+
+namespace Academiyat.Api;
+
+public sealed record CreatorWorkspaceRecord(
+    Guid Id,
+    Guid UserId,
+    string PublicSlug,
+    string Status,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt,
+    IReadOnlyList<string> CreatorTypes);
+
+public sealed record CreatorExternalChannelRecord(
+    Guid Id,
+    Guid CreatorProfileId,
+    string Provider,
+    string ExternalChannelId,
+    string ChannelTitle,
+    string ChannelUrl,
+    string VerificationStatus,
+    DateTimeOffset? VerifiedAt,
+    DateTimeOffset CreatedAt);
+
+public sealed class CreatorWorkspaceStore : IAsyncDisposable
+{
+    private static readonly Regex SlugPattern = new(
+        @"^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+        RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    private readonly NpgsqlDataSource? _dataSource;
+    private readonly ILogger<CreatorWorkspaceStore> _logger;
+
+    public CreatorWorkspaceStore(IConfiguration configuration, ILogger<CreatorWorkspaceStore> logger)
+    {
+        _logger = logger;
+        var connectionString = configuration.GetConnectionString("Academiyat")
+            ?? configuration["Database:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            _dataSource = NpgsqlDataSource.Create(connectionString);
+    }
+
+    public bool IsAvailable => _dataSource is not null;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_dataSource is not null)
+            await _dataSource.DisposeAsync();
+    }
+
+    public async Task<(CreatorWorkspaceRecord? Workspace, string? Error)> CreateWorkspaceAsync(
+        Guid userId,
+        string publicSlug,
+        IReadOnlyList<string> creatorTypes,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (string.IsNullOrWhiteSpace(publicSlug))
+            return (null, "invalid_slug");
+
+        var slug = publicSlug.Trim().ToLowerInvariant();
+        if (!SlugPattern.IsMatch(slug))
+            return (null, "invalid_slug_format");
+
+        var allowedTypes = new HashSet<string>
+        {
+            "independent_teacher", "professional_trainer", "private_tutor",
+            "university_lecturer", "youtube_educator"
+        };
+        var types = creatorTypes
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => t.Trim().ToLowerInvariant())
+            .Distinct()
+            .Where(allowedTypes.Contains)
+            .ToArray();
+
+        if (types.Length == 0)
+            return (null, "at_least_one_creator_type_required");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            // Educator profile must exist first (canonical identity)
+            await using (var profileCheck = new NpgsqlCommand(
+                "SELECT 1 FROM educator_profiles WHERE user_id = @user_id;", connection, transaction))
+            {
+                profileCheck.Parameters.AddWithValue("user_id", userId);
+                if (await profileCheck.ExecuteScalarAsync(cancellationToken) is null)
+                    return (null, "educator_profile_required");
+            }
+
+            // One workspace per user
+            await using (var existing = new NpgsqlCommand(
+                "SELECT 1 FROM creator_workspaces WHERE user_id = @user_id;", connection, transaction))
+            {
+                existing.Parameters.AddWithValue("user_id", userId);
+                if (await existing.ExecuteScalarAsync(cancellationToken) is not null)
+                    return (null, "workspace_already_exists");
+            }
+
+            var id = Guid.NewGuid();
+            await using (var insert = new NpgsqlCommand("""
+                INSERT INTO creator_workspaces (id, user_id, public_slug, status, created_at, updated_at)
+                VALUES (@id, @user_id, @slug, 'pending_review', now(), now())
+                RETURNING created_at, updated_at;
+                """, connection, transaction))
+            {
+                insert.Parameters.AddWithValue("id", id);
+                insert.Parameters.AddWithValue("user_id", userId);
+                insert.Parameters.AddWithValue("slug", slug);
+
+                await using var reader = await insert.ExecuteReaderAsync(cancellationToken);
+                if (!await reader.ReadAsync(cancellationToken))
+                    return (null, "insert_failed");
+                var createdAt = reader.GetDateTime(0);
+                var updatedAt = reader.GetDateTime(1);
+                await reader.CloseAsync();
+
+                foreach (var type in types)
+                {
+                    await using var typeInsert = new NpgsqlCommand("""
+                        INSERT INTO creator_profile_types (creator_profile_id, creator_type)
+                        VALUES (@id, @type);
+                        """, connection, transaction);
+                    typeInsert.Parameters.AddWithValue("id", id);
+                    typeInsert.Parameters.AddWithValue("type", type);
+                    await typeInsert.ExecuteNonQueryAsync(cancellationToken);
+                }
+
+                await transaction.CommitAsync(cancellationToken);
+
+                return (new CreatorWorkspaceRecord(
+                    id, userId, slug, "pending_review",
+                    new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
+                    types), null);
+            }
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "slug_or_workspace_conflict");
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
+    }
+
+    public async Task<CreatorWorkspaceRecord?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, public_slug, status, created_at, updated_at
+            FROM creator_workspaces
+            WHERE user_id = @user_id;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+
+        var id = reader.GetGuid(0);
+        var slug = reader.GetString(1);
+        var status = reader.GetString(2);
+        var createdAt = reader.GetDateTime(3);
+        var updatedAt = reader.GetDateTime(4);
+        await reader.CloseAsync();
+
+        var types = new List<string>();
+        await using (var typeCmd = new NpgsqlCommand("""
+            SELECT creator_type FROM creator_profile_types
+            WHERE creator_profile_id = @id ORDER BY creator_type;
+            """, connection))
+        {
+            typeCmd.Parameters.AddWithValue("id", id);
+            await using var typeReader = await typeCmd.ExecuteReaderAsync(cancellationToken);
+            while (await typeReader.ReadAsync(cancellationToken))
+                types.Add(typeReader.GetString(0));
+        }
+
+        return new CreatorWorkspaceRecord(
+            id, userId, slug, status,
+            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
+            types);
+    }
+
+    public async Task<CreatorWorkspaceRecord?> GetBySlugAsync(string publicSlug, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || string.IsNullOrWhiteSpace(publicSlug)) return null;
+
+        var slug = publicSlug.Trim().ToLowerInvariant();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, user_id, status, created_at, updated_at
+            FROM creator_workspaces
+            WHERE public_slug = @slug AND status = 'active';
+            """, connection);
+        command.Parameters.AddWithValue("slug", slug);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+
+        var id = reader.GetGuid(0);
+        var userId = reader.GetGuid(1);
+        var status = reader.GetString(2);
+        var createdAt = reader.GetDateTime(3);
+        var updatedAt = reader.GetDateTime(4);
+        await reader.CloseAsync();
+
+        var types = new List<string>();
+        await using (var typeCmd = new NpgsqlCommand("""
+            SELECT creator_type FROM creator_profile_types
+            WHERE creator_profile_id = @id ORDER BY creator_type;
+            """, connection))
+        {
+            typeCmd.Parameters.AddWithValue("id", id);
+            await using var typeReader = await typeCmd.ExecuteReaderAsync(cancellationToken);
+            while (await typeReader.ReadAsync(cancellationToken))
+                types.Add(typeReader.GetString(0));
+        }
+
+        return new CreatorWorkspaceRecord(
+            id, userId, slug, status,
+            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
+            types);
+    }
+
+    public async Task<(string? Error)> UpdateStatusAsync(
+        Guid workspaceId,
+        Guid actorUserId,
+        string newStatus,
+        bool isSuperAdmin,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (newStatus is not ("draft" or "pending_review" or "active" or "suspended" or "closed"))
+            return "invalid_status";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        // Ownership or super_admin
+        await using (var ownerCheck = new NpgsqlCommand("""
+            SELECT user_id FROM creator_workspaces WHERE id = @id;
+            """, connection))
+        {
+            ownerCheck.Parameters.AddWithValue("id", workspaceId);
+            var owner = await ownerCheck.ExecuteScalarAsync(cancellationToken);
+            if (owner is null) return "workspace_not_found";
+            if (!isSuperAdmin && (Guid)owner != actorUserId)
+                return "forbidden";
+        }
+
+        // Only super_admin can set active/suspended/closed from pending_review
+        if (newStatus is "active" or "suspended" or "closed" && !isSuperAdmin)
+            return "forbidden_status_change";
+
+        await using var update = new NpgsqlCommand("""
+            UPDATE creator_workspaces
+            SET status = @status, updated_at = now()
+            WHERE id = @id;
+            """, connection);
+        update.Parameters.AddWithValue("id", workspaceId);
+        update.Parameters.AddWithValue("status", newStatus);
+        await update.ExecuteNonQueryAsync(cancellationToken);
+        return null;
+    }
+
+    public async Task<(CreatorExternalChannelRecord? Channel, string? Error)> LinkYouTubeChannelAsync(
+        Guid userId,
+        string externalChannelId,
+        string channelTitle,
+        string channelUrl,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (string.IsNullOrWhiteSpace(externalChannelId) || externalChannelId.Length > 128)
+            return (null, "invalid_channel_id");
+        if (string.IsNullOrWhiteSpace(channelTitle) || channelTitle.Length > 300)
+            return (null, "invalid_channel_title");
+        if (string.IsNullOrWhiteSpace(channelUrl) || !Uri.TryCreate(channelUrl, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            return (null, "invalid_channel_url");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        Guid workspaceId;
+        await using (var ws = new NpgsqlCommand(
+            "SELECT id FROM creator_workspaces WHERE user_id = @user_id;", connection))
+        {
+            ws.Parameters.AddWithValue("user_id", userId);
+            var result = await ws.ExecuteScalarAsync(cancellationToken);
+            if (result is null) return (null, "workspace_required");
+            workspaceId = (Guid)result;
+        }
+
+        var id = Guid.NewGuid();
+        try
+        {
+            await using var insert = new NpgsqlCommand("""
+                INSERT INTO creator_external_channels (
+                    id, creator_profile_id, provider, external_channel_id,
+                    channel_title, channel_url, verification_status, created_at)
+                VALUES (
+                    @id, @workspace_id, 'youtube', @external_id,
+                    @title, @url, 'pending', now())
+                RETURNING created_at;
+                """, connection);
+            insert.Parameters.AddWithValue("id", id);
+            insert.Parameters.AddWithValue("workspace_id", workspaceId);
+            insert.Parameters.AddWithValue("external_id", externalChannelId.Trim());
+            insert.Parameters.AddWithValue("title", channelTitle.Trim());
+            insert.Parameters.AddWithValue("url", channelUrl.Trim());
+
+            var created = (DateTime)(await insert.ExecuteScalarAsync(cancellationToken) ?? DateTime.UtcNow);
+            return (new CreatorExternalChannelRecord(
+                id, workspaceId, "youtube", externalChannelId.Trim(),
+                channelTitle.Trim(), channelUrl.Trim(), "pending", null,
+                new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc))), null);
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return (null, "channel_already_linked");
+        }
+    }
+
+    public async Task<IReadOnlyList<CreatorExternalChannelRecord>> ListChannelsAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorExternalChannelRecord>();
+
+        var list = new List<CreatorExternalChannelRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        Guid? workspaceId = null;
+        await using (var ws = new NpgsqlCommand(
+            "SELECT id FROM creator_workspaces WHERE user_id = @user_id;", connection))
+        {
+            ws.Parameters.AddWithValue("user_id", userId);
+            var result = await ws.ExecuteScalarAsync(cancellationToken);
+            if (result is null) return list;
+            workspaceId = (Guid)result;
+        }
+
+        await using var command = new NpgsqlCommand("""
+            SELECT id, provider, external_channel_id, channel_title, channel_url,
+                   verification_status, verified_at, created_at
+            FROM creator_external_channels
+            WHERE creator_profile_id = @workspace_id
+            ORDER BY created_at DESC;
+            """, connection);
+        command.Parameters.AddWithValue("workspace_id", workspaceId!.Value);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            list.Add(new CreatorExternalChannelRecord(
+                reader.GetGuid(0),
+                workspaceId.Value,
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.GetString(4),
+                reader.GetString(5),
+                reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc))));
+        }
+
+        return list;
+    }
+
+    /// <summary>
+    /// Ownership check used by API layer to enforce isolation.
+    /// </summary>
+    public async Task<bool> OwnsWorkspaceAsync(Guid userId, Guid workspaceId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT 1 FROM creator_workspaces
+            WHERE id = @workspace_id AND user_id = @user_id;
+            """, connection);
+        command.Parameters.AddWithValue("workspace_id", workspaceId);
+        command.Parameters.AddWithValue("user_id", userId);
+        return await command.ExecuteScalarAsync(cancellationToken) is not null;
+    }
+}
