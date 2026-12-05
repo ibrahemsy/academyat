@@ -525,8 +525,10 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 var blocks = content?["blocks"] as JsonArray;
                 if (!ValidId(lessonId) || !lessonIds.Add(lessonId)
                     || !ValidLocalized(lesson["title"]) || !ValidOrder(lesson["order"])
-                    || !ValidOrder(lesson["contentVersion"])
-                    || !ValidLocalized(lesson["status"] is JsonObject ? lesson["status"] : null)
+                    || lesson["contentVersion"] is not JsonValue contentVersionValue
+                    || !contentVersionValue.TryGetValue<int>(out var contentVersion)
+                    || contentVersion < 1
+                    || ReadString(lesson["status"]) is not ("draft" or "review" or "approved" or "published" or "archived")
                     || blocks is null)
                     return false;
                 foreach (var block in blocks.OfType<JsonObject>())
