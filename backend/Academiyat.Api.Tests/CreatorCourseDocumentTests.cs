@@ -65,6 +65,56 @@ public sealed class CreatorCourseDocumentTests
     }
 
     [Fact]
+    public void IsValidAssessmentDocument_AcceptsMultipleChoiceWithCorrectOptionIds()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-1",
+          "title": { "ar": "اختبار", "en": "Quiz" },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single_choice",
+              "prompt": { "ar": "اختر الإجابة", "en": "Choose the answer" },
+              "options": [
+                { "id": "a", "text": { "ar": "أ", "en": "A" } },
+                { "id": "b", "text": { "ar": "ب", "en": "B" } }
+              ],
+              "correctOptionIds": ["a"]
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        Assert.True(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    [Fact]
+    public void IsValidAssessmentDocument_RejectsUnknownCorrectOptionAndDuplicateQuestionIds()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-1",
+          "title": { "ar": "اختبار" },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single_choice",
+              "prompt": { "ar": "سؤال" },
+              "options": [{ "id": "a" }, { "id": "b" }],
+              "correctOptionIds": ["missing"]
+            }
+          ]
+        }
+        """)!.AsObject();
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+
+        var questions = assessment["questions"]!.AsArray();
+        questions.Add(questions[0]!.DeepClone());
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    [Fact]
     public void IsValidLevelDocument_AcceptsLocalizedLevelWithUnits()
     {
         var document = JsonNode.Parse("""
