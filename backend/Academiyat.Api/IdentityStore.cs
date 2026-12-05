@@ -612,9 +612,11 @@ public sealed class IdentityStore : IAsyncDisposable
         if (currentRole is not null)
         {
             await using var count = new NpgsqlCommand("""
-                SELECT count(*) FROM academy_memberships
-                WHERE academy_id = @academy_id
-                  AND role = 'academy_admin' AND status = 'active';
+                SELECT count(*)
+                FROM academy_memberships m
+                JOIN academy_users u ON u.id = m.user_id AND u.is_active = true
+                WHERE m.academy_id = @academy_id
+                  AND m.role = 'academy_admin' AND m.status = 'active';
                 """, connection, transaction);
             count.Parameters.AddWithValue("academy_id", academyId);
             var activeAdmins = Convert.ToInt32(await count.ExecuteScalarAsync(cancellationToken));
