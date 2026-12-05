@@ -27,16 +27,27 @@ public sealed class LearningIntelligenceClient(
         message.Headers.Add("X-Academiyat-Service-Token", serviceToken);
         message.Content = JsonContent.Create(request, options: JsonOptions);
 
-        using var response = await httpClient.SendAsync(
-            message,
-            HttpCompletionOption.ResponseHeadersRead,
-            cancellationToken);
-        if (!response.IsSuccessStatusCode)
-            return null;
+        try
+        {
+            using var response = await httpClient.SendAsync(
+                message,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+            if (!response.IsSuccessStatusCode)
+                return null;
 
-        return await response.Content.ReadFromJsonAsync<CourseRecommendationResponse>(
-            JsonOptions,
-            cancellationToken);
+            return await response.Content.ReadFromJsonAsync<CourseRecommendationResponse>(
+                JsonOptions,
+                cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return null;
+        }
     }
 }
 
