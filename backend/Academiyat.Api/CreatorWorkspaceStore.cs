@@ -467,6 +467,55 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyList<CreatorExternalChannelRecord>> ListPendingChannelsAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorExternalChannelRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT c.id, c.creator_profile_id, c.provider, c.external_channel_id,
+                   c.channel_title, c.channel_url, c.verification_status,
+                   c.verified_at, c.created_at
+            FROM creator_external_channels c
+            JOIN creator_workspaces w ON w.id = c.creator_profile_id
+            WHERE c.verification_status = 'pending'
+            ORDER BY c.created_at, c.id
+            LIMIT 200;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var channels = new List<CreatorExternalChannelRecord>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            channels.Add(new CreatorExternalChannelRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+                reader.GetString(3), reader.GetString(4), reader.GetString(5),
+                reader.GetString(6),
+                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+        }
+        return channels;
+    }
+
+    public async Task<string?> ReviewChannelAsync(
+        Guid channelId, string requestedStatus, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (requestedStatus is not ("verified" or "rejected"))
+            return "invalid_channel_review_status";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_external_channels
+            SET verification_status = @status,
+                verified_at = CASE WHEN @status = 'verified' THEN now() ELSE NULL END
+            WHERE id = @id AND verification_status = 'pending';
+            """, connection);
+        command.Parameters.AddWithValue("status", requestedStatus);
+        command.Parameters.AddWithValue("id", channelId);
+        return await command.ExecuteNonQueryAsync(cancellationToken) == 1
+            ? null
+            : "pending_channel_not_found";
+    }
+
     /// <summary>
     /// Ownership check used by API layer to enforce isolation.
     /// </summary>
