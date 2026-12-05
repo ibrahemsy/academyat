@@ -174,3 +174,8 @@ The SuperAdmin console has separate queues for pending creator workspaces and su
 ## YouTube channel ownership verification
 
 Newly linked YouTube channels remain in `pending` verification state. A SuperAdmin reviews the channel URL and external channel ID in a dedicated bounded moderation queue, then marks the channel `verified` or `rejected`. The decision is audited. The creator cannot self-assert verification, and the API does not expose a channel as verified merely because a URL was supplied.
+
+
+## Creator-owned course assessments
+
+Course owners can create a draft assessment containing multiple questions. The authoring interface supports single-choice, multiple-choice and short-answer questions, localized prompts/options, points, and answer keys. The API validates question and answer structure server-side. Draft assessments remain private; public student projections remove all answer keys and only include assessments approved for publication.
