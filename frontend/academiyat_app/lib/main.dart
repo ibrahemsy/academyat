@@ -6200,6 +6200,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _commissionBasisPoints = TextEditingController(text: '1500');
   final _providerCountry = TextEditingController();
   final _providerCurrency = TextEditingController(text: 'USD');
+  final _billingPlanKey = TextEditingController();
+  final _billingPlanNameAr = TextEditingController();
+  final _billingPlanNameEn = TextEditingController();
+  final _billingPlanId = TextEditingController();
+  final _billingPriceCountry = TextEditingController();
+  final _billingPriceCurrency = TextEditingController(text: 'USD');
+  final _billingPriceAmountMinor = TextEditingController();
+  final _billingPriceReason = TextEditingController();
+  String _billingInterval = 'monthly';
+  String _billingPriceProvider = 'web';
   String _commissionProductType = 'course';
   String _sandboxProviderStatus = 'disabled';
   String _stage = 'professional';
@@ -6238,6 +6248,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       _levelId, _levelTitleAr, _levelTitleEn,
       _commissionCreatorId, _commissionCountry, _commissionBasisPoints,
       _providerCountry, _providerCurrency,
+      _billingPlanKey, _billingPlanNameAr, _billingPlanNameEn, _billingPlanId,
+      _billingPriceCountry, _billingPriceCurrency, _billingPriceAmountMinor, _billingPriceReason,
     ]) {
       controller.dispose();
     }
@@ -6278,6 +6290,57 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  Future<void> _createBillingPlan() => _run(() async {
+    final key = _billingPlanKey.text.trim().toLowerCase();
+    final nameAr = _billingPlanNameAr.text.trim();
+    final nameEn = _billingPlanNameEn.text.trim();
+    if (!RegExp(r'^[a-z0-9][a-z0-9_-]{1,63}$').hasMatch(key)) {
+      throw Exception('مفتاح الخطة يجب أن يكون من 2 إلى 64 حرفاً لاتينياً أو رقماً أو - أو _.');
+    }
+    if (nameAr.length < 2 || nameEn.length < 2) {
+      throw Exception('أدخل اسم الخطة بالعربية والإنجليزية.');
+    }
+    final result = await _post('/api/v1/admin/billing/plans', {
+      'planKey': key,
+      'displayName': {'ar': nameAr, 'en': nameEn},
+      'billingInterval': _billingInterval,
+    });
+    _billingPlanId.text = result['id']?.toString() ?? '';
+    if (mounted) setState(() => _message =
+        'تم إنشاء الخطة. معرّفها: ${_billingPlanId.text}. استخدمه لتحديد أسعار البلدان والعملات.');
+  });
+
+  Future<void> _saveBillingPrice() => _run(() async {
+    final planId = _billingPlanId.text.trim();
+    final country = _billingPriceCountry.text.trim().toUpperCase();
+    final currency = _billingPriceCurrency.text.trim().toUpperCase();
+    final amount = int.tryParse(_billingPriceAmountMinor.text.trim());
+    final reason = _billingPriceReason.text.trim();
+    if (!RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+        .hasMatch(planId)) throw Exception('أدخل معرّف خطة UUID صحيحاً.');
+    if (country.isNotEmpty && !RegExp(r'^[A-Z]{2}$').hasMatch(country)) {
+      throw Exception('رمز الدولة يجب أن يتكون من حرفين.');
+    }
+    if (!RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
+      throw Exception('رمز العملة يجب أن يتكون من ثلاثة أحرف.');
+    }
+    if (amount == null || amount < 0) throw Exception('أدخل السعر بأصغر وحدة للعملة.');
+    if (reason.length < 3 || reason.length > 500) {
+      throw Exception('اكتب سبب تغيير السعر (3 إلى 500 محرف).');
+    }
+    await _post('/api/v1/admin/billing/plans/$planId/prices', {
+      'countryCode': country.isEmpty ? null : country,
+      'currencyCode': currency,
+      'amountMinor': amount,
+      'provider': _billingPriceProvider,
+      'providerProductId': null,
+      'reason': reason,
+    });
+    if (mounted) setState(() => _message =
+        'تم حفظ السعر: $amount بوحدات العملة الصغرى من $currency' +
+        (country.isEmpty ? ' (افتراضي).' : ' — $country.'));
+  });
 
   Future<void> _saveCommissionRule() => _run(() async {
     final rawCreatorId = _commissionCreatorId.text.trim();
@@ -6452,6 +6515,54 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              _section('خطط اشتراك المنصة وأسعارها', [
+                const Text(
+                  'المدير العام وحده يستطيع إنشاء الخطط وتحديد أسعارها. تحفظ الأسعار بحسب البلد والعملة ومزود المتجر. استخدم أصغر وحدة للعملة (مثلاً 1000 = 10.00 في العملات ذات منزلتين عشريتين).',
+                ),
+                _field(_billingPlanKey, 'مفتاح الخطة (مثل learner_monthly)'),
+                _field(_billingPlanNameAr, 'اسم الخطة بالعربية'),
+                _field(_billingPlanNameEn, 'اسم الخطة بالإنجليزية'),
+                DropdownButtonFormField<String>(
+                  value: _billingInterval,
+                  decoration: const InputDecoration(labelText: 'دورية الفوترة'),
+                  items: const [
+                    DropdownMenuItem(value: 'monthly', child: Text('شهري')),
+                    DropdownMenuItem(value: 'yearly', child: Text('سنوي')),
+                    DropdownMenuItem(value: 'one_time', child: Text('دفعة واحدة')),
+                  ],
+                  onChanged: _busy ? null : (value) =>
+                      setState(() => _billingInterval = value ?? 'monthly'),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _createBillingPlan,
+                  icon: const Icon(Icons.add_card),
+                  label: const Text('إنشاء خطة اشتراك'),
+                ),
+                _field(_billingPlanId, 'معرّف الخطة UUID (يُملأ بعد الإنشاء)'),
+                _field(_billingPriceCountry, 'رمز البلد (اختياري — اتركه عاماً إن لزم)'),
+                _field(_billingPriceCurrency, 'رمز العملة (3 أحرف)'),
+                _field(_billingPriceAmountMinor, 'السعر بأصغر وحدة للعملة', keyboard: TextInputType.number),
+                _field(_billingPriceReason, 'سبب إنشاء السعر أو تغييره'),
+                DropdownButtonFormField<String>(
+                  value: _billingPriceProvider,
+                  decoration: const InputDecoration(labelText: 'قناة الفوترة'),
+                  items: const [
+                    DropdownMenuItem(value: 'web', child: Text('الويب')),
+                    DropdownMenuItem(value: 'google_play', child: Text('Google Play')),
+                    DropdownMenuItem(value: 'apple_app_store', child: Text('Apple App Store')),
+                    DropdownMenuItem(value: 'local_provider', child: Text('مزود محلي')),
+                  ],
+                  onChanged: _busy ? null : (value) =>
+                      setState(() => _billingPriceProvider = value ?? 'web'),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _saveBillingPrice,
+                  icon: const Icon(Icons.price_change_outlined),
+                  label: const Text('حفظ سعر الخطة'),
+                ),
+              ]),
               _section('طلبات سحب المدرسين', [
                 const Text('راجع طلبات السحب وحدث حالتها. لا تؤكد الدفع إلا بعد تنفيذ التحويل خارج المنصة.'),
                 FilledButton.icon(
