@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "id": "python",
+  "title": { "en": "Python", "ar": "بايثون" },
+  "description": {
+    "en": "From zero to professional Python: syntax, data structures, OOP, modules, and practical projects.",
+    "ar": "من الصفر إلى احتراف بايثون: الصياغة، هياكل البيانات، البرمجة كائنية التوجه، الوحدات، ومشاريع عملية."
+  },
+  "category": { "en": "Programming Languages", "ar": "لغات البرمجة" },
+  "specializationId": "spec-computer-science",
+  "subcategoryId": "sub-programming-languages",
+  "presentation": { "icon": "🐍", "colorValue": 4281898667 },
+  "languages": ["ar", "en"],
+  "source": {
+    "origin": "adapted",
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "attribution": "Base structure imported; foundation level enriched with original Academiyat educational content (2026-12).",
+    "license": "Original enrichment © Academiyat; imported base requires rights review before public redistribution."
+  },
+  "review": { "status": "draft", "issues": ["rights_review_pending_for_imported_levels"] },
+  "levels": [
+    {
+      "id": "py_foundation",
+      "title": { "en": "Foundation", "ar": "أساسيات" },
+      "description": {
+        "en": "Install Python, write first programs, understand variables, types, I/O, and comments.",
+        "ar": "تثبيت بايثون، كتابة أول البرامج، فهم المتغيرات والأنواع والإدخال/الإخراج والتعليقات."
+      },
+      "order": 0,
+      "requiredExamId": "py_foundation_exam",
+      "lessons": [
+        {
+          "id": "py_f1",
+          "title": { "en": "What is Python and why learn it?", "ar": "ما هي بايثون ولماذا نتعلمها؟" },
+          "learningObjectives": [
+            { "ar": "أن يشرح المتعلم خصائص لغة بايثون واستخداماتها الشائعة", "en": "Explain Python characteristics and common use cases", "bloom": "understand" },
+            { "ar": "أن يفرق بين اللغة المفسَّرة والمترجمة بمثال بسيط", "en": "Distinguish interpreted vs compiled languages with a simple example", "bloom": "understand" }
+          ],
+          "prerequisites": [],
+          "content": {
+            "ar": "بايثون لغة برمجة عالية المستوى، مفسَّرة، متعددة الأغراض. صُممت لتكون مقروءة وسهلة التعلم دون التضحية بالقوة.\n\n**لماذا بايثون؟**\n- بناء الجملة واضح وقريب من اللغة الطبيعية.\n- مجتمع كبير ومكتبات جاهزة للويب، البيانات، الذكاء الاصطناعي، والأتمتة.\n- تُستخدم في التعليم، الشركات الناشئة، والبحث العلمي.\n\n**مفسَّرة تعني:** يقرأ المفسّر الكود سطراً بسطر وينفذه مباشرة.\n\n```python\nprint(\"مرحباً من بايثون\")\n```",
+            "en": "Python is a high-level, interpreted, general-purpose language designed for readability.\n\n**Why Python?** Clear syntax, large ecosystem (web, data, AI, automation), and wide adoption in education and industry.\n\n```python\nprint(\"Hello from Python\")\n```"
+          },
+          "codeExamples": ["print(\"مرحباً من بايثون\")"],
+          "durationMinutes": 15,
+          "practicalExercises": [
+            {
+              "id": "ex_py_f1_1",
+              "prompt": { "ar": "شغّل بايثون واطبع اسمك في سطر واحد.", "en": "Run Python and print your name in one line." },
+              "expectedOutcome": { "ar": "ظهور الاسم في الطرفية دون أخطاء.", "en": "Name appears in the terminal with no errors." }
+            }
+          ],
+          "assessment": {
+            "id": "q_py_f1",
+            "title": { "en": "Quiz: Intro to Python", "ar": "اختبار: مقدمة بايثون" },
+            "type": "lesson_quiz",
+            "passPercent": 70,
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": { "ar": "بايثون لغة…", "en": "Python is primarily an…" },
+                "options": {
+                  "ar": ["مفسَّرة عالية المستوى", "تجميع فقط دون تشغيل", "لغة آلة خام"],
+                  "en": ["high-level interpreted language", "assembly-only language", "raw machine code"]
+                },
+                "correctIndex": 0,
+                "explanation": { "ar": "بايثون عالية المستوى ومفسَّرة في الاستخدام الشائع.", "en": "Python is high-level and commonly used as an interpreted language." }
+              },
+              {
+                "id": "q2",
+                "prompt": { "ar": "أي أمر يطبع نصاً على الشاشة؟", "en": "Which prints text to the screen?" },
+                "options": {
+                  "ar": ["print(...)", "input(...)", "import sys"],
+                  "en": ["print(...)", "input(...)", "import sys"]
+                },
+                "correctIndex": 0,
+                "explanation": { "ar": "print يعرض الناتج.", "en": "print displays output." }
+              }
+            ]
+          },
+          "review": { "status": "draft", "issues": [] },
+          "completeness": { "hasObjectives": true, "hasContentAr": true, "hasContentEn": true, "hasAssessment": true, "hasExercises": true, "minContentLengthMet": true, "score": 100 }
+        },
+        {
+          "id": "py_foundation_l2",
+          "title": { "en": "Variables and assignment", "ar": "المتغيرات والإسناد" },
+          "learningObjectives": [
+            { "ar": "أن يعرّف المتغير ويُسند إليه قيمة", "en": "Define a variable and assign a value", "bloom": "apply" },
+            { "ar": "أن يعيد إسناد قيمة جديدة لنفس الاسم", "en": "Reassign a new value to the same name", "bloom": "apply" }
+          ],
+          "prerequisites": ["py_f1"],
+          "content": {
+            "ar": "المتغير اسم يشير إلى قيمة في الذاكرة. في بايثون لا تُعلن النوع مسبقاً؛ النوع يُستنتج من القيمة.\n\n```python\nname = \"سارة\"\nage = 20\nage = age + 1\nprint(name, age)\n```\n\n**قواعد التسمية:** تبدأ بحرف أو `_`، ويمكن أن تحتوي أرقاماً بعدها. تجنّب الكلمات المحجوزة.",
+            "en": "A variable is a name bound to a value. Python uses dynamic typing.\n\n```python\nname = \"Sara\"\nage = 20\nage = age + 1\nprint(name, age)\n```"
+          },
+          "codeExamples": ["name = \"سارة\"\nage = 20\nage = age + 1\nprint(name, age)"],
+          "durationMinutes": 18,
+          "practicalExercises": [
+            {
+              "id": "ex_py_f2_1",
+              "prompt": { "ar": "أنشئ متغيرين للطول والعرض واحسب المساحة ثم اطبعها.", "en": "Create width and height variables, compute area, and print it." },
+              "expectedOutcome": { "ar": "طباعة ناتج الضرب الصحيح.", "en": "Correct product printed." }
+            }
+          ],
+          "assessment": {
+            "id": "q_py_foundation_l2",
+            "type": "lesson_quiz",
+            "passPercent": 70,
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": { "ar": "ماذا يفعل الإسناد x = 5؟", "en": "What does x = 5 do?" },
+                "options": {
+                  "ar": ["يربط الاسم x بالقيمة 5", "يقارن x مع 5", "يحذف x"],
+                  "en": ["binds name x to value 5", "compares x with 5", "deletes x"]
+                },
+                "correctIndex": 0,
+                "explanation": { "ar": "الإسناد يخزّن ارتباطاً بين الاسم والقيمة.", "en": "Assignment binds the name to the value." }
+              }
+            ]
+          },
+          "review": { "status": "draft", "issues": [] },
+          "completeness": { "hasObjectives": true, "hasContentAr": true, "hasContentEn": true, "hasAssessment": true, "hasExercises": true, "minContentLengthMet": true, "score": 100 }
+        },
+        {
+          "id": "py_foundation_l3",
+          "title": { "en": "Basic data types", "ar": "أنواع البيانات الأساسية" },
+          "learningObjectives": [
+            { "ar": "أن يميز بين str و int و float و bool", "en": "Distinguish str, int, float, and bool", "bloom": "understand" },
+            { "ar": "أن يستخدم type() لفحص نوع قيمة", "en": "Use type() to inspect a value's type", "bloom": "apply" }
+          ],
+          "prerequisites": ["py_foundation_l2"],
+          "content": {
+            "ar": "الأنواع الأساسية: str, int, float, bool.\n\n```python\nname = \"علي\"\nage = 18\nheight = 1.75\nactive = True\nprint(type(name), type(age), type(height), type(active))\n```",
+            "en": "Common built-in types: str, int, float, bool.\n\n```python\nname = \"Ali\"\nage = 18\nheight = 1.75\nactive = True\nprint(type(name), type(age), type(height), type(active))\n```"
+          },
+          "codeExamples": ["name = \"علي\"\nage = 18\nheight = 1.75\nactive = True\nprint(type(name), type(age), type(height), type(active))"],
+          "durationMinutes": 20,
+          "practicalExercises": [
+            {
+              "id": "ex_py_f3_1",
+              "prompt": { "ar": "حوّل النص \"42\" إلى عدد صحيح وأضف إليه 8 ثم اطبع الناتج.", "en": "Convert \"42\" to int, add 8, print the result." },
+              "expectedOutcome": { "ar": "طباعة 50.", "en": "Prints 50." }
+            }
+          ],
+          "assessment": {
+            "id": "q_py_foundation_l3",
+            "type": "lesson_quiz",
+            "passPercent": 70,
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": { "ar": "ما نوع القيمة 3.14؟", "en": "What is the type of 3.14?" },
+                "options": { "ar": ["float", "str", "bool"], "en": ["float", "str", "bool"] },
+                "correctIndex": 0,
+                "explanation": { "ar": "الأعداد العشرية من نوع float.", "en": "Decimals are float." }
+              }
+            ]
+          },
+          "review": { "status": "draft", "issues": [] },
+          "completeness": { "hasObjectives": true, "hasContentAr": true, "hasContentEn": true, "hasAssessment": true, "hasExercises": true, "minContentLengthMet": true, "score": 100 }
+        },
+        {
+          "id": "py_foundation_l4",
+          "title": { "en": "Input and output", "ar": "الإدخال والإخراج" },
+          "learningObjectives": [
+            { "ar": "أن يستخدم input لقراءة نص من المستخدم", "en": "Use input to read text from the user", "bloom": "apply" },
+            { "ar": "أن يطبع نتائج منسقة بـ print", "en": "Print formatted results with print", "bloom": "apply" }
+          ],
+          "prerequisites": ["py_foundation_l3"],
+          "content": {
+            "ar": "`input(prompt)` يعيد دائماً نصاً (str). إذا احتجت عدداً، حوّله صراحة.\n\n```python\nname = input(\"اسمك: \")\nage = int(input(\"عمرك: \"))\nprint(\"مرحباً\", name, age + 1)\n```",
+            "en": "`input()` always returns a string. Convert explicitly when you need numbers."
+          },
+          "codeExamples": ["name = input(\"اسمك: \")\nage = int(input(\"عمرك: \"))\nprint(\"مرحباً\", name, age + 1)"],
+          "durationMinutes": 18,
+          "practicalExercises": [
+            {
+              "id": "ex_py_f4_1",
+              "prompt": { "ar": "اطلب رقمين من المستخدم واطبع مجموعهما.", "en": "Ask for two numbers and print their sum." },
+              "expectedOutcome": { "ar": "مجموع صحيح للمدخلات الرقمية.", "en": "Correct numeric sum." }
+            }
+          ],
+          "assessment": {
+            "id": "q_py_foundation_l4",
+            "type": "lesson_quiz",
+            "passPercent": 70,
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": { "ar": "ما نوع القيمة التي تعيدها input افتراضياً؟", "en": "What type does input return by default?" },
+                "options": { "ar": ["str", "int", "bool"], "en": ["str", "int", "bool"] },
+                "correctIndex": 0,
+                "explanation": { "ar": "input تعيد نصاً دائماً.", "en": "input always returns str." }
+              }
+            ]
+          },
+          "review": { "status": "draft", "issues": [] },
+          "completeness": { "hasObjectives": true, "hasContentAr": true, "hasContentEn": true, "hasAssessment": true, "hasExercises": true, "minContentLengthMet": true, "score": 100 }
+        },
+        {
+          "id": "py_foundation_l5",
+          "title": { "en": "Comments and code readability", "ar": "التعليقات ووضوح الكود" },
+          "learningObjectives": [
+            { "ar": "أن يكتب تعليقاً أحادي السطر بـ #", "en": "Write a single-line comment with #", "bloom": "apply" },
+            { "ar": "أن يشرح لماذا التعليق يصف السبب لا إعادة صياغة الكود", "en": "Explain why comments should state intent, not restate code", "bloom": "understand" }
+          ],
+          "prerequisites": ["py_foundation_l4"],
+          "content": {
+            "ar": "التعليق يبدأ بـ `#` ويمتد حتى نهاية السطر. المفسّر يتجاهله.\n\n```python\n# حساب مساحة مستطيل بالوحدات المترية\nwidth = 4\nheight = 3\narea = width * height\nprint(area)\n```",
+            "en": "Comments start with `#` to end of line. Prefer explaining why over restating what the code already shows."
+          },
+          "codeExamples": ["# حساب مساحة مستطيل\nwidth = 4\nheight = 3\narea = width * height\nprint(area)"],
+          "durationMinutes": 12,
+          "practicalExercises": [
+            {
+              "id": "ex_py_f5_1",
+              "prompt": { "ar": "أضف تعليقاً يوضح وحدة القياس في برنامج مساحة بسيط.", "en": "Add a comment clarifying measurement units in a simple area program." },
+              "expectedOutcome": { "ar": "تعليق واضح غير مكرر للكود.", "en": "Clear intent comment, not redundant." }
+            }
+          ],
+          "assessment": {
+            "id": "q_py_foundation_l5",
+            "type": "lesson_quiz",
+            "passPercent": 70,
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": { "ar": "أي رمز يبدأ تعليقاً أحادي السطر في بايثون؟", "en": "Which starts a single-line comment in Python?" },
+                "options": { "ar": ["#", "//", "--"], "en": ["#", "//", "--"] },
+                "correctIndex": 0,
+                "explanation": { "ar": "بايثون تستخدم # للتعليق أحادي السطر.", "en": "Python uses # for single-line comments." }
+              }
+            ]
+          },
+          "review": { "status": "draft", "issues": [] },
+          "completeness": { "hasObjectives": true, "hasContentAr": true, "hasContentEn": true, "hasAssessment": true, "hasExercises": true, "minContentLengthMet": true, "score": 100 }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "py_foundation_exam",
+      "title": { "ar": "اختبار مستوى الأساسيات — بايثون", "en": "Python Foundation Level Exam" },
+      "type": "level_exam",
+      "passPercent": 70,
+      "requiredLevelIds": ["py_foundation"],
+      "questions": [
+        {
+          "id": "fe1",
+          "prompt": { "ar": "أي تعبير صحيح لطباعة مجموع 3 و 4؟", "en": "Which correctly prints the sum of 3 and 4?" },
+          "options": {
+            "ar": ["print(3 + 4)", "print(\"3\" + 4)", "input(3 + 4)"],
+            "en": ["print(3 + 4)", "print(\"3\" + 4)", "input(3 + 4)"]
+          },
+          "correctIndex": 0,
+          "explanation": { "ar": "جمع عددين ثم طباعة الناتج.", "en": "Add then print." }
+        },
+        {
+          "id": "fe2",
+          "prompt": { "ar": "بعد x = \"5\" ثم y = int(x) + 1، ما قيمة y؟", "en": "After x=\"5\"; y=int(x)+1, what is y?" },
+          "options": { "ar": ["6", "\"51\"", "خطأ دائماً"], "en": ["6", "\"51\"", "always error"] },
+          "correctIndex": 0,
+          "explanation": { "ar": "التحويل إلى int ثم الجمع يعطي 6.", "en": "int conversion then add yields 6." }
+        }
+      ]
+    }
+  ]
+}
