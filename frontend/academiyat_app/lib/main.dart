@@ -4750,6 +4750,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         _selectedCourseId = course['id'].toString();
                         _selectedLevelId = null;
                         _selectedUnitId = null;
+                        _editingLessonId = null;
                         _levels = [];
                       });
                       await _loadLevels(course['id'].toString());
@@ -4780,6 +4781,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     subtitle: Text('الإصدار: ' + (level['version']?.toString() ?? '1')),
                     onTap: () => setState(() {
                       _selectedLevelId = level['id'].toString();
+                      _editingLessonId = null;
                       final units = level['units'] as List? ?? const [];
                       _selectedUnitId = units.isEmpty
                           ? null
@@ -4806,8 +4808,10 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                           ((unit is Map ? unit['lessons'] as List? : null)
                                   ?.length ?? 0).toString()),
                       onTap: unit is Map
-                          ? () => setState(() =>
-                              _selectedUnitId = unit['id']?.toString())
+                          ? () => setState(() {
+                              _selectedUnitId = unit['id']?.toString();
+                              _editingLessonId = null;
+                            })
                           : null,
                     ),
                   if (_selectedUnitId != null) ...[
@@ -4829,14 +4833,16 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                                   : (lesson['title']?.toString() ?? 'درس')),
                               subtitle: Text('الحالة: ' +
                                   (lesson['status']?.toString() ?? 'draft')),
-                              trailing: IconButton(
-                                tooltip: 'تعديل الدرس',
-                                onPressed: _busy
-                                    ? null
-                                    : () => _beginEditLesson(
-                                        Map<String, dynamic>.from(lesson)),
-                                icon: const Icon(Icons.edit_outlined),
-                              ),
+                              trailing: lesson['status'] == 'draft'
+                                  ? IconButton(
+                                      tooltip: 'تعديل الدرس',
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _beginEditLesson(
+                                              Map<String, dynamic>.from(lesson)),
+                                      icon: const Icon(Icons.edit_outlined),
+                                    )
+                                  : const Icon(Icons.lock_outline),
                             ),
                   ],
                   _field(_unitTitle, 'عنوان الوحدة الجديدة'),
