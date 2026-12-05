@@ -227,7 +227,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
             WHERE w.public_slug = @slug AND w.status = 'active'
               AND c.id = @course_id AND c.status = 'published'
-              AND l.id = @level_id;
+              AND l.id = @level_id AND l.status = 'published';
             """, connection);
         command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
         command.Parameters.AddWithValue("course_id", courseId);
