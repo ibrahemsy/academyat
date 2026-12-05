@@ -824,6 +824,21 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       setState(() => _courseEditorMessage = 'أدخل بريد المدرب لإلغاء إسناده');
       return;
     }
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تأكيد إلغاء الإسناد'),
+          content: Text('هل تريد إزالة المدرب $email من هذه الدورة؟'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('تأكيد الإزالة')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true || !mounted) return;
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) return;
     try {
