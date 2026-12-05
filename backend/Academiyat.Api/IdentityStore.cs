@@ -139,6 +139,20 @@ public sealed class IdentityStore : IAsyncDisposable
                 updated_at timestamptz NOT NULL DEFAULT now(),
                 UNIQUE (enrollment_id, level_id, lesson_id)
             );
+            CREATE TABLE IF NOT EXISTS course_certificates (
+                id uuid PRIMARY KEY,
+                enrollment_id uuid NOT NULL UNIQUE REFERENCES course_enrollments(id) ON DELETE CASCADE,
+                academy_id text NOT NULL,
+                course_id text NOT NULL,
+                user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE CASCADE,
+                certificate_number text NOT NULL UNIQUE,
+                lesson_count integer NOT NULL CHECK (lesson_count > 0),
+                status text NOT NULL DEFAULT 'issued' CHECK (status IN ('issued','revoked')),
+                issued_at timestamptz NOT NULL DEFAULT now(),
+                revoked_at timestamptz NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_course_certificates_user
+                ON course_certificates(user_id, issued_at DESC);
             CREATE TABLE IF NOT EXISTS assessment_attempts (
                 id uuid PRIMARY KEY,
                 enrollment_id uuid NOT NULL REFERENCES course_enrollments(id) ON DELETE CASCADE,
@@ -995,6 +1009,68 @@ public sealed class IdentityStore : IAsyncDisposable
         return results;
     }
 
+    public async Task<(CourseCertificateRecord? Certificate, string? Error)> IssueCertificateAsync(
+        Guid userId, Guid enrollmentId, string academyId, string courseId,
+        int requiredLessonCount, CancellationToken cancellationToken)
+    {
+        if (requiredLessonCount <= 0) return (null, "course_has_no_published_lessons");
+        if (_dataSource is null) return (null, "database_unavailable");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        var certificateId = Guid.NewGuid();
+        var certificateNumber = $"ACA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..25].ToUpperInvariant();
+
+        await using (var issue = new NpgsqlCommand("""
+            INSERT INTO course_certificates
+                (id, enrollment_id, academy_id, course_id, user_id, certificate_number, lesson_count)
+            SELECT @id, e.id, e.academy_id, e.course_id, e.user_id, @number, @lesson_count
+            FROM course_enrollments e
+            JOIN academy_memberships m
+              ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+             AND m.status = 'active' AND m.role = 'student'
+            WHERE e.id = @enrollment AND e.user_id = @user
+              AND e.academy_id = @academy AND e.course_id = @course
+              AND e.status = 'active'
+              AND (
+                  SELECT COUNT(*) FROM lesson_progress p
+                  WHERE p.enrollment_id = e.id AND p.state = 'completed'
+              ) >= @lesson_count
+            ON CONFLICT (enrollment_id) DO NOTHING;
+            """, connection))
+        {
+            issue.Parameters.AddWithValue("id", certificateId);
+            issue.Parameters.AddWithValue("enrollment", enrollmentId);
+            issue.Parameters.AddWithValue("user", userId);
+            issue.Parameters.AddWithValue("academy", academyId);
+            issue.Parameters.AddWithValue("course", courseId);
+            issue.Parameters.AddWithValue("number", certificateNumber);
+            issue.Parameters.AddWithValue("lesson_count", requiredLessonCount);
+            await issue.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using var lookup = new NpgsqlCommand("""
+            SELECT id, certificate_number, academy_id, course_id, lesson_count,
+                   status, issued_at, revoked_at
+            FROM course_certificates
+            WHERE enrollment_id = @enrollment AND user_id = @user
+              AND academy_id = @academy AND course_id = @course;
+            """, connection);
+        lookup.Parameters.AddWithValue("enrollment", enrollmentId);
+        lookup.Parameters.AddWithValue("user", userId);
+        lookup.Parameters.AddWithValue("academy", academyId);
+        lookup.Parameters.AddWithValue("course", courseId);
+        await using var reader = await lookup.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return (null, "course_not_completed");
+
+        var issued = reader.GetDateTime(6);
+        var revoked = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7);
+        return (new CourseCertificateRecord(
+            reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
+            reader.GetInt32(4), reader.GetString(5),
+            new DateTimeOffset(DateTime.SpecifyKind(issued, DateTimeKind.Utc)),
+            revoked is null ? null : new DateTimeOffset(DateTime.SpecifyKind(revoked.Value, DateTimeKind.Utc))), null);
+    }
+
     public async Task<Guid> RecordAssessmentAttemptAsync(
         Guid userId, Guid enrollmentId, string academyId, string courseId,
         string assessmentId, AssessmentGrade grade,
@@ -1094,3 +1170,8 @@ public sealed record MediaAssetRecord(
 
 public sealed record LessonProgressRecord(
     string State, decimal ProgressPercent, int LastPositionSeconds, DateTimeOffset UpdatedAt);
+
+public sealed record CourseCertificateRecord(
+    Guid Id, string CertificateNumber, string AcademyId, string CourseId,
+    int LessonCount, string Status, DateTimeOffset IssuedAt, DateTimeOffset? RevokedAt);
+
