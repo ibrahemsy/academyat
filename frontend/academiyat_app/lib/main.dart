@@ -5782,6 +5782,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _levelId = TextEditingController();
   final _levelTitleAr = TextEditingController();
   final _levelTitleEn = TextEditingController();
+  final _commissionCreatorId = TextEditingController();
+  final _commissionCountry = TextEditingController();
+  final _commissionBasisPoints = TextEditingController(text: '1500');
+  final _providerCountry = TextEditingController();
+  final _providerCurrency = TextEditingController(text: 'USD');
+  String _commissionProductType = 'course';
+  String _sandboxProviderStatus = 'disabled';
   String _stage = 'professional';
   String _registrationMode = 'approval';
   String _membershipRole = 'student';
@@ -5816,6 +5823,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       _academyId, _academyAr, _academyEn, _userEmail, _userPassword,
       _userAcademy, _courseId, _courseTitleAr, _courseTitleEn,
       _levelId, _levelTitleAr, _levelTitleEn,
+      _commissionCreatorId, _commissionCountry, _commissionBasisPoints,
+      _providerCountry, _providerCurrency,
     ]) {
       controller.dispose();
     }
@@ -5856,6 +5865,56 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  Future<void> _saveCommissionRule() => _run(() async {
+    final rawCreatorId = _commissionCreatorId.text.trim();
+    final creatorId = rawCreatorId.isEmpty ? null : rawCreatorId;
+    if (creatorId != null && !RegExp(
+        r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+        .hasMatch(creatorId)) {
+      throw Exception('معرّف المدرس يجب أن يكون UUID صحيحاً أو يترك فارغاً كقاعدة عامة.');
+    }
+    final basisPoints = int.tryParse(_commissionBasisPoints.text.trim());
+    if (basisPoints == null || basisPoints < 0 || basisPoints > 10000) {
+      throw Exception('أدخل نسبة عمولة بين 0 و10000 نقطة أساس.');
+    }
+    await _post('/api/v1/admin/billing/commission-rules', {
+      'creatorProfileId': creatorId,
+      'countryCode': _commissionCountry.text.trim().isEmpty
+          ? null : _commissionCountry.text.trim().toUpperCase(),
+      'productType': _commissionProductType,
+      'commissionBasisPoints': basisPoints,
+    });
+    if (mounted) setState(() => _message =
+        'تم حفظ قاعدة العمولة: ${(basisPoints / 100).toStringAsFixed(2)}%');
+  });
+
+  Future<void> _saveSandboxProvider() => _run(() async {
+    final country = _providerCountry.text.trim().toUpperCase();
+    final currency = _providerCurrency.text.trim().toUpperCase();
+    if (country.isNotEmpty && !RegExp(r'^[A-Z]{2}$').hasMatch(country)) {
+      throw Exception('رمز الدولة يجب أن يتكون من حرفين مثل SY أو TR.');
+    }
+    if (!RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
+      throw Exception('رمز العملة يجب أن يتكون من ثلاثة أحرف مثل USD أو TRY.');
+    }
+    final result = await _post('/api/v1/admin/billing/providers', {
+      'providerKey': 'sandbox',
+      'countryCode': country.isEmpty ? null : country,
+      'currencyCode': currency,
+      'environment': 'sandbox',
+      'status': _sandboxProviderStatus,
+      'credentialsSecretReference': null,
+      'capabilities': {
+        'checkout': true,
+        'refunds': true,
+        'payouts': false,
+        'mode': 'simulated_only',
+      },
+    });
+    if (mounted) setState(() => _message =
+        'تم حفظ إعداد sandbox للبلد ${country.isEmpty ? 'الافتراضي' : country} والعملة $currency. لا توجد حركة أموال حقيقية. الحالة: ${result['status']}');
+  });
 
   Future<void> _createAcademy() => _run(() async {
     final result = await _post('/api/v1/admin/academies', {
@@ -5980,6 +6039,54 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              _section('السوق التعليمي: العمولات ومزود الدفع التجريبي', [
+                const Text(
+                  'اضبط عمولة المنصة حسب نوع المنتج والبلد أو المدرس. اترك البلد ومعرّف المدرس فارغين لتكوين قاعدة عامة. النسبة بالنقاط الأساسية: 1500 = 15%.',
+                ),
+                _field(_commissionCreatorId, 'معرّف مساحة المدرس (اختياري — UUID)'),
+                _field(_commissionCountry, 'رمز الدولة (اختياري — حرفان مثل SY أو TR)'),
+                DropdownButtonFormField<String>(
+                  value: _commissionProductType,
+                  decoration: const InputDecoration(labelText: 'نوع المنتج'),
+                  items: const [
+                    DropdownMenuItem(value: 'course', child: Text('دورة')),
+                    DropdownMenuItem(value: 'subscription', child: Text('اشتراك')),
+                    DropdownMenuItem(value: 'live_session', child: Text('جلسة مباشرة')),
+                    DropdownMenuItem(value: 'digital_resource', child: Text('مورد رقمي')),
+                  ],
+                  onChanged: _busy ? null : (value) =>
+                      setState(() => _commissionProductType = value ?? 'course'),
+                ),
+                const SizedBox(height: 12),
+                _field(_commissionBasisPoints, 'العمولة بالنقاط الأساسية (0 إلى 10000)'),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _saveCommissionRule,
+                  icon: const Icon(Icons.percent),
+                  label: const Text('حفظ قاعدة العمولة'),
+                ),
+                const Divider(height: 28),
+                const Text(
+                  'تهيئة الدفع التجريبي فقط. هذا لا يفعّل أي مزود دفع حقيقي ولا ينفّذ تحويلات مالية.',
+                ),
+                _field(_providerCountry, 'رمز الدولة (اختياري)'),
+                _field(_providerCurrency, 'رمز العملة (3 أحرف)'),
+                DropdownButtonFormField<String>(
+                  value: _sandboxProviderStatus,
+                  decoration: const InputDecoration(labelText: 'حالة sandbox'),
+                  items: const [
+                    DropdownMenuItem(value: 'disabled', child: Text('معطّل')),
+                    DropdownMenuItem(value: 'active', child: Text('مفعّل للاختبار المحاكى')),
+                  ],
+                  onChanged: _busy ? null : (value) =>
+                      setState(() => _sandboxProviderStatus = value ?? 'disabled'),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _saveSandboxProvider,
+                  icon: const Icon(Icons.science_outlined),
+                  label: const Text('حفظ إعداد الدفع التجريبي'),
+                ),
+              ]),
               _section('طلبات المدرسين وصناع المحتوى', [
                 const Text('راجع طلبات إنشاء مساحات المدرسين المستقلين وقنوات المحتوى قبل تفعيلها.'),
                 FilledButton.icon(
