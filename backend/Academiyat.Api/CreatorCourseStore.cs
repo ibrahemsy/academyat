@@ -446,10 +446,13 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         var id = ReadString(assessment["id"]) ?? "";
         var title = assessment["title"] as JsonObject;
         var questions = assessment["questions"] as JsonArray;
+        var threshold = assessment["passThresholdPercent"] is JsonValue thresholdValue
+            && thresholdValue.TryGetValue<double>(out var parsedThreshold) ? parsedThreshold : 60d;
         if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
             || title is null || title.Count == 0
             || title.Any(item => item.Value is not JsonValue value
                 || !value.TryGetValue<string>(out var text) || string.IsNullOrWhiteSpace(text))
+            || threshold is < 0 or > 100
             || questions is null || questions.Count == 0 || questions.Count > 200)
             return false;
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -461,16 +464,24 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             if (!System.Text.RegularExpressions.Regex.IsMatch(
                     questionId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
                 || !seen.Add(questionId) || prompt is null || prompt.Count == 0
+                || prompt.Any(item => item.Value is not JsonValue promptValue
+                    || !promptValue.TryGetValue<string>(out var promptText)
+                    || string.IsNullOrWhiteSpace(promptText))
                 || (type is not ("single_choice" or "multiple_choice" or "short_answer")))
                 return false;
             if (type is "single_choice" or "multiple_choice")
             {
                 var options = question["options"] as JsonArray;
                 var correct = question["correctOptionIds"] as JsonArray;
+                var optionObjects = options?.OfType<JsonObject>().ToArray() ?? [];
+                var optionIds = optionObjects.Select(option => ReadString(option["id"]))
+                    .Where(optionId => !string.IsNullOrWhiteSpace(optionId)).ToHashSet(StringComparer.Ordinal);
+                var correctIds = correct?.Select(ReadString).ToArray() ?? [];
                 if (options is null || options.Count < 2 || options.Count > 10
-                    || correct is null || correct.Count == 0
-                    || correct.Any(answer => !options.OfType<JsonObject>().Any(option =>
-                        ReadString(option["id"]) == ReadString(answer))))
+                    || optionObjects.Length != options.Count || optionIds.Count != options.Count
+                    || correctIds.Length == 0 || correctIds.Any(answer => answer is null || !optionIds.Contains(answer))
+                    || correctIds.Distinct(StringComparer.Ordinal).Count() != correctIds.Length
+                    || (type == "single_choice" && correctIds.Length != 1))
                     return false;
             }
         }
