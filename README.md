@@ -4,6 +4,8 @@
 
 ## التقنية
 
+- **لا توجد تبعية Firebase:** المصادقة والبيانات والوسائط في المنصة الجديدة تُدار عبر ASP.NET Core وPostgreSQL ومخازن خاصة موثوقة. أزيلت ملفات Firebase Hosting وFirestore وStorage القديمة من مسار التطوير.
+
 - **Client:** Flutter (Arabic RTL foundation, Web/mobile-ready structure).
 - **Core API:** C# / ASP.NET Core على .NET 10، وهو المصدر الموثوق للمصادقة والصلاحيات وقواعد الأعمال.
 - **Intelligence services:** Python لخدمات الذكاء التعليمي المستقلة؛ لا تستبدل API الأساسي ولا تتصل مباشرة بقاعدة البيانات.
