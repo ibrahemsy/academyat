@@ -44,6 +44,10 @@ public sealed class LearningIntelligenceClient(
         {
             return null;
         }
+        catch (JsonException)
+        {
+            return null;
+        }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return null;
