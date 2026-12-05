@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
@@ -107,6 +108,37 @@ public static class CreatorLearningCollectionsEndpoints
             return Results.Ok(new { status = "submitted" });
         }).RequireAuthorization();
 
+        app.MapGet("/api/v1/admin/creator-playlists/submissions", async (
+            CreatorLearningCollectionsStore collections,
+            CancellationToken ct) =>
+        {
+            return Results.Ok(await collections.ListSubmittedPlaylistsAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapPost("/api/v1/admin/creator-playlists/{playlistId:guid}/review", async (
+            Guid playlistId,
+            ReviewCreatorPlaylistRequest request,
+            ClaimsPrincipal principal,
+            CreatorLearningCollectionsStore collections,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var status = request.Status ?? "";
+            var error = await collections.ReviewPlaylistAsync(playlistId, status, ct);
+            if (error is not null)
+                return error == "submitted_playlist_not_found"
+                    ? Results.NotFound(new { code = error })
+                    : Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "creator.playlist_reviewed", "creator_playlist",
+                playlistId.ToString(), new JsonObject { ["status"] = status }, ct);
+            return Results.Ok(new { playlistId, status });
+        }).RequireAuthorization("SuperAdmin");
+
         app.MapGet("/api/v1/creator/{slug}/playlists/{playlistId:guid}", async (
             string slug,
             Guid playlistId,
@@ -136,3 +168,5 @@ public sealed record AddCreatorPlaylistItemRequest(
     string? Description);
 
 public sealed record ReorderCreatorPlaylistItemsRequest(Guid[]? ItemIds);
+
+public sealed record ReviewCreatorPlaylistRequest(string? Status);
