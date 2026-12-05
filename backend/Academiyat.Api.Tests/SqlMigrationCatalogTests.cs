@@ -9,9 +9,9 @@ public sealed class SqlMigrationCatalogTests
     public void Discover_ReturnsMigrationsInOrdinalOrder_AndSkipsVerificationScripts()
     {
         using var directory = new TemporaryDirectory();
-        File.WriteAllText(Path.Combine(directory.Path, "20261207_second.sql"), "BEGIN;\\nSELECT 2;\\nCOMMIT;");
+        File.WriteAllText(Path.Combine(directory.Path, "20261207_second.sql"), "BEGIN;\nSELECT 2;\nCOMMIT;");
         File.WriteAllText(Path.Combine(directory.Path, "verify_educator_lifecycle.sql"), "SELECT 3;");
-        File.WriteAllText(Path.Combine(directory.Path, "20261206_first.sql"), "BEGIN;\\nSELECT 1;\\nCOMMIT;");
+        File.WriteAllText(Path.Combine(directory.Path, "20261206_first.sql"), "BEGIN;\nSELECT 1;\nCOMMIT;");
 
         var migrations = SqlMigrationCatalog.Discover(directory.Path);
 
