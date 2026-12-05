@@ -110,3 +110,21 @@ jobs:
           name: academiyat-android-qa
           path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+
+  test-learning-ai:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/learning-ai
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/learning-ai/requirements-dev.txt
+      - name: Install service dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run learning-intelligence service tests
+        run: python -m pytest -q
