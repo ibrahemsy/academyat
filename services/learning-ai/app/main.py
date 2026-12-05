@@ -39,7 +39,7 @@ async def recommend_courses(
 ) -> CourseRecommendationResponse:
     """Rank only the candidate courses authorized and supplied by the .NET API."""
     expected_token = os.environ.get("ACADEMIYAT_AI_SERVICE_TOKEN", "")
-    if not expected_token:
+    if len(expected_token) < 32:
         raise HTTPException(
             status_code=503,
             detail="service_auth_not_configured",
