@@ -3050,6 +3050,23 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   }
 
   Future<void> _setMemberStatus(Map<String, dynamic> member, String status) async {
+    if (status == 'suspended') {
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('تأكيد تعليق العضوية'),
+            content: Text('سيُمنع ${member['email']} من استخدام مساحة الأكاديمية. هل تريد المتابعة؟'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('تعليق العضوية')),
+            ],
+          ),
+        ),
+      );
+      if (accepted != true || !mounted) return;
+    }
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) return;
     try {
@@ -3064,7 +3081,9 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       ).timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) throw Exception('تعذر تحديث حالة العضوية');
       if (mounted) setState(() {
-        _message = 'تم تفعيل عضوية ${member['email']}';
+        _message = status == 'active'
+            ? 'تم تفعيل عضوية ${member['email']}'
+            : 'تم تعليق عضوية ${member['email']}';
         _members = _loadMembers();
       });
     } catch (error) {
@@ -3189,7 +3208,20 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                         icon: const Icon(Icons.check_circle_outline),
                                         onPressed: () => _setMemberStatus(member, 'active'),
                                       )
-                                    : null,
+                                    : member['role'] == 'academy_admin'
+                                        ? null
+                                        : IconButton(
+                                            tooltip: member['status'] == 'suspended'
+                                                ? 'إعادة تفعيل العضوية'
+                                                : 'تعليق العضوية',
+                                            icon: Icon(member['status'] == 'suspended'
+                                                ? Icons.play_circle_outline
+                                                : Icons.pause_circle_outline),
+                                            onPressed: () => _setMemberStatus(
+                                              member,
+                                              member['status'] == 'suspended' ? 'active' : 'suspended',
+                                            ),
+                                          ),
                               ),
                             TextButton.icon(
                               onPressed: () => setState(() => _members = _loadMembers()),
