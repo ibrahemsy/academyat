@@ -216,7 +216,6 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         title = ReadLocalized(document["title"]);
         description = ReadLocalized(document["description"]);
         language = document["language"]?.GetValue<string>()?.Trim() ?? "";
-        var hasLevelReferences = document["levelRefs"] is JsonArray || document["levels"] is JsonArray;
         var academic = document["academic"] as JsonObject;
         var delivery = document["delivery"] as JsonObject;
         var provenance = document["provenance"] as JsonObject;
