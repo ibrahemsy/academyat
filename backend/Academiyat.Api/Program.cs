@@ -1117,7 +1117,7 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
         return error switch
         {
             "course_instructor_assignment_not_found" => Results.NotFound(new { code = error }),
-            _ => Results.Problem(title = "Instructor unassignment failed", statusCode: 503)
+            _ => Results.Problem(title: "Instructor unassignment failed", statusCode: 503)
         };
     await identity.RecordAuditEventAsync(actorId, academyId, "course.instructor_unassigned", "course", courseId,
         new JsonObject { ["email"] = request.Email }, ct);
