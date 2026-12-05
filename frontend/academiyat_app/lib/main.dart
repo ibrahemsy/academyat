@@ -810,6 +810,30 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
 
+  Future<void> _unassignInstructor() async {
+    final email = _instructorEmail.text.trim();
+    if (email.isEmpty) {
+      setState(() => _courseEditorMessage = 'أدخل بريد المدرب لإلغاء إسناده');
+      return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.delete(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/\${widget.academyId}/courses/\${widget.courseId}/instructors'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'email': email}),
+      ).timeout(const Duration(seconds: 15));
+      final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إلغاء إسناد المدرب');
+      }
+      if (mounted) setState(() => _courseEditorMessage = 'تم إلغاء إسناد المدرب من الدورة');
+    } catch (error) {
+      if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<void> _openCourseMedia(String assetId, String kind, String title) async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) return;
@@ -1035,6 +1059,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       onPressed: _assignInstructor,
                       icon: const Icon(Icons.person_add_alt_1),
                       label: const Text('إسناد المدرب لهذه الدورة'),
+                    ),
+                    const SizedBox(height: 4),
+                    OutlinedButton.icon(
+                      onPressed: _unassignInstructor,
+                      icon: const Icon(Icons.person_remove_alt_1),
+                      label: const Text('إلغاء إسناد المدرب من الدورة'),
                     ),
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
