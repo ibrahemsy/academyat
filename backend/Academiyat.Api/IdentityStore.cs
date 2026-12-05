@@ -1039,10 +1039,17 @@ public sealed class IdentityStore : IAsyncDisposable
 
     public async Task<(CourseCertificateRecord? Certificate, string? Error)> IssueCertificateAsync(
         Guid userId, Guid enrollmentId, string academyId, string courseId,
-        int requiredLessonCount, CancellationToken cancellationToken)
+        IReadOnlyCollection<(string LevelId, string LessonId)> requiredLessons,
+        CancellationToken cancellationToken)
     {
-        if (requiredLessonCount <= 0) return (null, "course_has_no_published_lessons");
+        if (requiredLessons.Count == 0) return (null, "course_has_no_published_lessons");
         if (_dataSource is null) return (null, "database_unavailable");
+        var requiredLessonCount = requiredLessons.Count;
+        var requiredLessonsJson = System.Text.Json.JsonSerializer.Serialize(
+            requiredLessons.Select(lesson => new {
+                levelId = lesson.LevelId,
+                lessonId = lesson.LessonId
+            }));
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -1061,9 +1068,15 @@ public sealed class IdentityStore : IAsyncDisposable
               AND e.academy_id = @academy AND e.course_id = @course
               AND e.status IN ('active','completed')
               AND (
-                  SELECT COUNT(*) FROM lesson_progress p
-                  WHERE p.enrollment_id = e.id AND p.state = 'completed'
-              ) >= @lesson_count
+                  SELECT COUNT(*)
+                  FROM jsonb_to_recordset(@required_lessons::jsonb)
+                    AS required(level_id text, lesson_id text)
+                  JOIN lesson_progress p
+                    ON p.enrollment_id = e.id
+                   AND p.level_id = required.level_id
+                   AND p.lesson_id = required.lesson_id
+                   AND p.state = 'completed'
+              ) = @lesson_count
             ON CONFLICT (enrollment_id) DO NOTHING;
             """, connection, transaction))
         {
@@ -1074,6 +1087,7 @@ public sealed class IdentityStore : IAsyncDisposable
             issue.Parameters.AddWithValue("course", courseId);
             issue.Parameters.AddWithValue("number", certificateNumber);
             issue.Parameters.AddWithValue("lesson_count", requiredLessonCount);
+            issue.Parameters.Add("required_lessons", NpgsqlDbType.Jsonb).Value = requiredLessonsJson;
             await issue.ExecuteNonQueryAsync(cancellationToken);
         }
 
@@ -1084,9 +1098,15 @@ public sealed class IdentityStore : IAsyncDisposable
               AND e.academy_id = @academy AND e.course_id = @course
               AND e.status IN ('active','completed')
               AND (
-                  SELECT COUNT(*) FROM lesson_progress p
-                  WHERE p.enrollment_id = e.id AND p.state = 'completed'
-              ) >= @lesson_count;
+                  SELECT COUNT(*)
+                  FROM jsonb_to_recordset(@required_lessons::jsonb)
+                    AS required(level_id text, lesson_id text)
+                  JOIN lesson_progress p
+                    ON p.enrollment_id = e.id
+                   AND p.level_id = required.level_id
+                   AND p.lesson_id = required.lesson_id
+                   AND p.state = 'completed'
+              ) = @lesson_count;
             """, connection, transaction))
         {
             completeEnrollment.Parameters.AddWithValue("enrollment", enrollmentId);
@@ -1094,6 +1114,7 @@ public sealed class IdentityStore : IAsyncDisposable
             completeEnrollment.Parameters.AddWithValue("academy", academyId);
             completeEnrollment.Parameters.AddWithValue("course", courseId);
             completeEnrollment.Parameters.AddWithValue("lesson_count", requiredLessonCount);
+            completeEnrollment.Parameters.Add("required_lessons", NpgsqlDbType.Jsonb).Value = requiredLessonsJson;
             await completeEnrollment.ExecuteNonQueryAsync(cancellationToken);
         }
 
