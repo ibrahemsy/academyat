@@ -65,6 +65,51 @@ public sealed class CreatorCourseDocumentTests
     }
 
     [Fact]
+    public void IsValidLevelDocument_AcceptsLocalizedLevelWithUnits()
+    {
+        var document = JsonNode.Parse("""
+        {
+          "id": "beginner",
+          "title": { "ar": "المبتدئ", "en": "Beginner" },
+          "units": []
+        }
+        """)!.AsObject();
+
+        Assert.True(CreatorCourseStore.IsValidLevelDocument(document));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("../outside")]
+    [InlineData("level with spaces")]
+    public void IsValidLevelDocument_RejectsUnsafeIds(string id)
+    {
+        var document = JsonNode.Parse("""
+        {
+          "id": "beginner",
+          "title": { "ar": "المبتدئ" },
+          "units": []
+        }
+        """)!.AsObject();
+        document["id"] = id;
+
+        Assert.False(CreatorCourseStore.IsValidLevelDocument(document));
+    }
+
+    [Fact]
+    public void IsValidLevelDocument_RejectsMissingUnitsOrLocalizedTitle()
+    {
+        var document = JsonNode.Parse("""
+        { "id": "beginner", "title": { "ar": "المبتدئ" } }
+        """)!.AsObject();
+        Assert.False(CreatorCourseStore.IsValidLevelDocument(document));
+
+        document["units"] = new JsonArray();
+        document["title"] = new JsonObject();
+        Assert.False(CreatorCourseStore.IsValidLevelDocument(document));
+    }
+
+    [Fact]
     public void IsValidCourseDocument_RejectsMissingRightsProvenance()
     {
         var document = ValidDocument();
