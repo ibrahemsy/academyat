@@ -41,7 +41,7 @@ public sealed class LearningIntelligenceClientTests
         using var http = new HttpClient(handler);
         var client = new LearningIntelligenceClient(http, Configuration(
             "http://learning-ai:8090",
-            "test-service-token"));
+            "test-service-token-with-at-least-thirty-two-characters"));
 
         var result = await client.RecommendCoursesAsync(
             new CourseRecommendationRequest(
