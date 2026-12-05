@@ -21,6 +21,20 @@
         "additionalProperties": false
       }
     },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["assetId", "provider", "allowDownload", "watermark"],
+        "properties": {
+          "assetId": {"type": "string", "minLength": 8, "maxLength": 128},
+          "provider": {"enum": ["private_storage", "private_cdn"]},
+          "allowDownload": {"const": false},
+          "watermark": {"const": true}
+        },
+        "additionalProperties": false
+      }
+    },
     "pdfs": {
       "type": "array",
       "items": {

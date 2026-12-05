@@ -348,7 +348,7 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, Guid assetId, string kind,
         int expectedVersion, CancellationToken cancellationToken)
     {
-        if (kind is not ("video" or "pdf")) return Fail("invalid_media_kind");
+        if (kind is not ("video" or "pdf" or "image")) return Fail("invalid_media_kind");
         var path = CoursePath(academyId, courseId);
         var current = await ReadObjectAsync(path, cancellationToken);
         if (current is null) return Fail("course_not_found");
@@ -357,12 +357,18 @@ public sealed class ContentAuthoringStore(
 
         if (current["media"] is not JsonObject media)
         {
-            media = new JsonObject { ["videos"] = new JsonArray(), ["pdfs"] = new JsonArray() };
+            media = new JsonObject
+            {
+                ["videos"] = new JsonArray(),
+                ["pdfs"] = new JsonArray(),
+                ["images"] = new JsonArray()
+            };
             current["media"] = media;
         }
         media["videos"] ??= new JsonArray();
         media["pdfs"] ??= new JsonArray();
-        var collection = media[kind == "video" ? "videos" : "pdfs"] as JsonArray;
+        media["images"] ??= new JsonArray();
+        var collection = media[kind == "video" ? "videos" : kind == "image" ? "images" : "pdfs"] as JsonArray;
         if (collection is null) return Fail("invalid_media_collection");
         var assetIdText = assetId.ToString("N");
         if (collection.OfType<JsonObject>().Any(item => item["assetId"]?.GetValue<string>() == assetIdText))
@@ -374,6 +380,16 @@ public sealed class ContentAuthoringStore(
                 ["assetId"] = assetIdText,
                 ["provider"] = "private_storage",
                 ["streamingOnly"] = true,
+                ["watermark"] = true
+            });
+        }
+        else if (kind == "image")
+        {
+            collection.Add(new JsonObject
+            {
+                ["assetId"] = assetIdText,
+                ["provider"] = "private_storage",
+                ["allowDownload"] = false,
                 ["watermark"] = true
             });
         }
@@ -396,7 +412,7 @@ public sealed class ContentAuthoringStore(
         Guid assetId, string kind, int expectedVersion, CancellationToken cancellationToken) =>
         MutateLevelAsync(academyId, courseId, levelId, expectedVersion, root =>
         {
-            if (kind is not ("video" or "pdf") || (unitId is not null && lessonId is not null))
+            if (kind is not ("video" or "pdf" or "image") || (unitId is not null && lessonId is not null))
                 return "invalid_media_target";
             JsonObject target = root;
             var placement = "level_resource";
@@ -424,13 +440,15 @@ public sealed class ContentAuthoringStore(
                 media = new JsonObject
                 {
                     ["videos"] = new JsonArray(),
-                    ["pdfs"] = new JsonArray()
+                    ["pdfs"] = new JsonArray(),
+                    ["images"] = new JsonArray()
                 };
                 target["media"] = media;
             }
             media["videos"] ??= new JsonArray();
             media["pdfs"] ??= new JsonArray();
-            var collection = media[kind == "video" ? "videos" : "pdfs"] as JsonArray;
+            media["images"] ??= new JsonArray();
+            var collection = media[kind == "video" ? "videos" : kind == "image" ? "images" : "pdfs"] as JsonArray;
             if (collection is null) return "invalid_media_collection";
             var assetIdText = assetId.ToString("N");
             if (collection.OfType<JsonObject>().Any(item =>
@@ -444,6 +462,16 @@ public sealed class ContentAuthoringStore(
                     ["assetId"] = assetIdText,
                     ["provider"] = "private_storage",
                     ["streamingOnly"] = true,
+                    ["watermark"] = true
+                });
+            }
+            else if (kind == "image")
+            {
+                collection.Add(new JsonObject
+                {
+                    ["assetId"] = assetIdText,
+                    ["provider"] = "private_storage",
+                    ["allowDownload"] = false,
                     ["watermark"] = true
                 });
             }

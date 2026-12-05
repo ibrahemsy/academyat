@@ -82,6 +82,30 @@ public sealed class PrivateMediaStoreTests : IDisposable
         await store.DeleteAsync(saved.StorageKey);
     }
 
+    [Theory]
+    [InlineData(".jpg", "image/jpeg", new byte[] { 255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1 })]
+    [InlineData(".png", "image/png", new byte[] { 137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0 })]
+    [InlineData(".webp", "image/webp", new byte[] { 82, 73, 70, 70, 4, 0, 0, 0, 87, 69, 66, 80 })]
+    public async Task Supported_image_formats_are_signature_checked(
+        string extension, string contentType, byte[] bytes)
+    {
+        await using var source = new MemoryStream(bytes);
+        var formFile = new FormFile(source, 0, bytes.Length, "file", "lesson" + extension)
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = contentType
+        };
+        var store = new PrivateMediaStore(_environment, _configuration);
+        var saved = await store.SaveAsync(
+            formFile, "programming", Guid.NewGuid(), extension, CancellationToken.None);
+
+        Assert.True(await store.HasValidSignatureAsync(
+            saved.StorageKey, extension, CancellationToken.None));
+        using (var opened = store.OpenRead(saved.StorageKey))
+            Assert.NotNull(opened);
+        await store.DeleteAsync(saved.StorageKey);
+    }
+
     [Fact]
     public async Task File_extension_does_not_override_invalid_content_signature()
     {

@@ -151,9 +151,14 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
             || (extension == ".webm" && file.ContentType == "video/webm"));
     var validPdf = kind == "pdf" && extension == ".pdf"
         && file.ContentType == "application/pdf";
-    if (!validVideo && !validPdf)
+    var validImage = kind == "image"
+        && (((extension is ".jpg" or ".jpeg") && file.ContentType == "image/jpeg")
+            || (extension == ".png" && file.ContentType == "image/png")
+            || (extension == ".webp" && file.ContentType == "image/webp"));
+    if (!validVideo && !validPdf && !validImage)
         return Results.BadRequest(new { code = "unsupported_media_type" });
-    var maximumBytes = validVideo ? 2L * 1024 * 1024 * 1024 : 50L * 1024 * 1024;
+    var maximumBytes = validVideo ? 2L * 1024 * 1024 * 1024
+        : validImage ? 20L * 1024 * 1024 : 50L * 1024 * 1024;
     if (file.Length > maximumBytes)
         return Results.BadRequest(new { code = "media_file_too_large", maximumBytes });
     if (!int.TryParse(form["expectedVersion"], out var expectedVersion) || expectedVersion < 1)
@@ -181,7 +186,9 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     {
         inserted = await identity.CreateMediaAssetAsync(
             assetId, academyId, courseId, null, null, null, kind, file.FileName,
-            validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
+            validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm")
+                : validImage ? ((extension is ".jpg" or ".jpeg") ? "image/jpeg" : "image/" + extension.TrimStart('.'))
+                : "application/pdf",
             stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
     }
     catch
@@ -255,9 +262,14 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
             || (extension == ".webm" && file.ContentType == "video/webm"));
     var validPdf = kind == "pdf" && extension == ".pdf"
         && file.ContentType == "application/pdf";
-    if (!validVideo && !validPdf)
+    var validImage = kind == "image"
+        && (((extension is ".jpg" or ".jpeg") && file.ContentType == "image/jpeg")
+            || (extension == ".png" && file.ContentType == "image/png")
+            || (extension == ".webp" && file.ContentType == "image/webp"));
+    if (!validVideo && !validPdf && !validImage)
         return Results.BadRequest(new { code = "unsupported_media_type" });
-    var maximumBytes = validVideo ? 2L * 1024 * 1024 * 1024 : 50L * 1024 * 1024;
+    var maximumBytes = validVideo ? 2L * 1024 * 1024 * 1024
+        : validImage ? 20L * 1024 * 1024 : 50L * 1024 * 1024;
     if (file.Length > maximumBytes)
         return Results.BadRequest(new { code = "media_file_too_large", maximumBytes });
 
@@ -290,7 +302,9 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     {
         inserted = await identity.CreateMediaAssetAsync(
             assetId, academyId, courseId, levelId, unitId, lessonId, kind, file.FileName,
-            validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
+            validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm")
+                : validImage ? ((extension is ".jpg" or ".jpeg") ? "image/jpeg" : "image/" + extension.TrimStart('.'))
+                : "application/pdf",
             stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
     }
     catch

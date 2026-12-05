@@ -894,7 +894,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   Future<void> _uploadCourseMedia(Map<String, dynamic> course, String kind) async {
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: kind == 'video' ? ['mp4', 'webm'] : ['pdf'],
+      allowedExtensions: kind == 'video'
+          ? ['mp4', 'webm']
+          : kind == 'image'
+              ? ['jpg', 'jpeg', 'png', 'webp']
+              : ['pdf'],
       withReadStream: true,
       withData: false,
     );
@@ -907,7 +911,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             ? 'video/webm'
             : extension == 'pdf'
                 ? 'application/pdf'
-                : null;
+                : extension == 'jpg' || extension == 'jpeg'
+                    ? 'image/jpeg'
+                    : extension == 'png'
+                        ? 'image/png'
+                        : extension == 'webp'
+                            ? 'image/webp'
+                            : null;
     if (contentType == null) {
       setState(() => _courseEditorMessage = 'نوع الملف غير مدعوم.');
       return;
@@ -1048,7 +1058,27 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر فتح الوسائط');
       }
       final streamUrl = (body as Map)['streamUrl'].toString();
-      if (kind == 'video') {
+      if (kind == 'image') {
+        if (!mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => Dialog(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: InteractiveViewer(
+                child: Image.network(
+                  streamUrl,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('تعذر تحميل الصورة التعليمية'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      } else if (kind == 'video') {
         if (mounted) await Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => VideoPlayerPage(title: 'فيديو الدورة', streamUrl: streamUrl),
         ));
@@ -1070,7 +1100,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   Future<void> _uploadCourseMedia(Map<String, dynamic> course, String kind) async {
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: kind == 'video' ? ['mp4', 'webm'] : ['pdf'],
+      allowedExtensions: kind == 'video'
+          ? ['mp4', 'webm']
+          : kind == 'image'
+              ? ['jpg', 'jpeg', 'png', 'webp']
+              : ['pdf'],
       withReadStream: true,
       withData: false,
     );
@@ -1083,9 +1117,16 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             ? 'video/webm'
             : extension == 'pdf'
                 ? 'application/pdf'
-                : null;
+                : extension == 'jpg' || extension == 'jpeg'
+                    ? 'image/jpeg'
+                    : extension == 'png'
+                        ? 'image/png'
+                        : extension == 'webp'
+                            ? 'image/webp'
+                            : null;
     if (contentType == null || (kind == 'pdf' && extension != 'pdf')
-        || (kind == 'video' && !['mp4', 'webm'].contains(extension))) {
+        || (kind == 'video' && !['mp4', 'webm'].contains(extension))
+        || (kind == 'image' && !['jpg', 'jpeg', 'png', 'webp'].contains(extension))) {
       setState(() => _courseEditorMessage = 'نوع الملف غير مدعوم.');
       return;
     }
@@ -1164,6 +1205,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   : <String, dynamic>{};
               final courseVideos = (courseMedia['videos'] as List? ?? const []).whereType<Map>().toList();
               final coursePdfs = (courseMedia['pdfs'] as List? ?? const []).whereType<Map>().toList();
+              final courseImages = (courseMedia['images'] as List? ?? const []).whereType<Map>().toList();
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
@@ -1404,7 +1446,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     ),
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
-                                    if (_canViewPrivate || courseVideos.isNotEmpty || coursePdfs.isNotEmpty) ...[
+                                    if (_canViewPrivate || courseVideos.isNotEmpty || coursePdfs.isNotEmpty || courseImages.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text('ملفات الدورة', style: Theme.of(context).textTheme.titleLarge),
                     if (_canViewPrivate) ...[
@@ -1422,6 +1464,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                             icon: const Icon(Icons.picture_as_pdf_outlined),
                             label: const Text('رفع PDF للدورة'),
                           ),
+                          OutlinedButton.icon(
+                            onPressed: () => _uploadCourseMedia(course, 'image'),
+                            icon: const Icon(Icons.image_outlined),
+                            label: const Text('رفع صورة للدورة'),
+                          ),
                         ],
                       ),
                       if (_courseEditorMessage != null) Text(_courseEditorMessage!),
@@ -1437,6 +1484,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                         leading: const Icon(Icons.picture_as_pdf_outlined),
                         title: const Text('ملف PDF للدورة'),
                         onTap: () => _openCourseMedia(pdf['assetId'].toString(), 'pdf'),
+                      ),
+                    for (final image in courseImages)
+                      _PrivateLessonImage(
+                        assetId: image['assetId'].toString(),
+                        title: 'صورة الدورة',
                       ),
                   ],
                   const SizedBox(height: 16),
@@ -1748,7 +1800,13 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     final media = Map<String, dynamic>.from(rawMedia);
     final videos = (media['videos'] as List? ?? const []).whereType<Map>();
     final pdfs = (media['pdfs'] as List? ?? const []).whereType<Map>();
+    final images = (media['images'] as List? ?? const []).whereType<Map>();
     return [
+      for (final image in images)
+        _PrivateLessonImage(
+          assetId: image['assetId'].toString(),
+          title: 'صورة تعليمية',
+        ),
       for (final video in videos)
         ListTile(
           leading: const Icon(Icons.play_circle_outline),
@@ -1773,7 +1831,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   }) async {
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: kind == 'video' ? ['mp4', 'webm'] : ['pdf'],
+      allowedExtensions: kind == 'video'
+          ? ['mp4', 'webm']
+          : kind == 'image'
+              ? ['jpg', 'jpeg', 'png', 'webp']
+              : ['pdf'],
       withReadStream: true,
       withData: false,
     );
@@ -1786,7 +1848,13 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
             ? 'video/webm'
             : extension == 'pdf'
                 ? 'application/pdf'
-                : null;
+                : extension == 'jpg' || extension == 'jpeg'
+                    ? 'image/jpeg'
+                    : extension == 'png'
+                        ? 'image/png'
+                        : extension == 'webp'
+                            ? 'image/webp'
+                            : null;
     if (contentType == null || (kind == 'pdf' && extension != 'pdf')
         || (kind == 'video' && !['mp4', 'webm'].contains(extension))) {
       setState(() => _authoringMessage = 'نوع الملف غير مدعوم.');
@@ -1834,7 +1902,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       if (refreshed.statusCode != 200) throw Exception('تم رفع الملف لكن تعذر تحديث المستوى.');
       if (mounted) setState(() {
         _level = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
-        _authoringMessage = kind == 'video' ? 'تم رفع الفيديو وربطه بالمحتوى' : 'تم رفع PDF وربطه بالمحتوى';
+        _authoringMessage = switch (kind) {
+          'video' => 'تم رفع الفيديو وربطه بالمحتوى',
+          'image' => 'تم رفع الصورة وربطها بالمحتوى',
+          _ => 'تم رفع PDF وربطه بالمحتوى',
+        };
       });
     } catch (error) {
       if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
@@ -1885,11 +1957,20 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
           ),
         );
       case 'image':
-        return ListTile(
-          leading: const Icon(Icons.image_outlined),
-          title: Text(text.isEmpty ? 'صورة تعليمية' : text),
-          subtitle: Text(block['assetId']?.toString() ?? 'لم يتم ربط ملف الصورة بعد'),
-        );
+        {
+          final assetId = block['assetId']?.toString() ?? '';
+          if (assetId.isEmpty) {
+            return ListTile(
+              leading: const Icon(Icons.image_not_supported_outlined),
+              title: Text(text.isEmpty ? 'صورة تعليمية' : text),
+              subtitle: const Text('لم يتم ربط ملف الصورة بعد'),
+            );
+          }
+          return _PrivateLessonImage(
+            assetId: assetId,
+            title: text.isEmpty ? 'صورة تعليمية' : text,
+          );
+        }
       default:
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -2659,6 +2740,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                           icon: const Icon(Icons.picture_as_pdf_outlined),
                           label: const Text('رفع PDF للمستوى'),
                         ),
+                        OutlinedButton.icon(
+                          onPressed: () => _uploadMedia(level, 'image'),
+                          icon: const Icon(Icons.image_outlined),
+                          label: const Text('رفع صورة للمستوى'),
+                        ),
                       ],
                     ),
                   ],
@@ -2678,6 +2764,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                             onPressed: () => _uploadMedia(level, 'pdf', unitId: unit['id'].toString()),
                             icon: const Icon(Icons.picture_as_pdf_outlined),
                             label: const Text('PDF للوحدة'),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => _uploadMedia(level, 'image', unitId: unit['id'].toString()),
+                            icon: const Icon(Icons.image_outlined),
+                            label: const Text('صورة للوحدة'),
                           ),
                         ],
                       ),
@@ -2714,6 +2805,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                             onPressed: () => _uploadMedia(level, 'pdf', lessonId: rawLesson['id'].toString()),
                                             icon: const Icon(Icons.picture_as_pdf_outlined),
                                             label: const Text('PDF للدرس'),
+                                          ),
+                                          TextButton.icon(
+                                            onPressed: () => _uploadMedia(level, 'image', lessonId: rawLesson['id'].toString()),
+                                            icon: const Icon(Icons.image_outlined),
+                                            label: const Text('صورة للدرس'),
                                           ),
                                         ],
                                       ),
@@ -2791,6 +2887,73 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
 }
 
 
+
+class _PrivateLessonImage extends StatefulWidget {
+  const _PrivateLessonImage({required this.assetId, required this.title});
+
+  final String assetId;
+  final String title;
+
+  @override
+  State<_PrivateLessonImage> createState() => _PrivateLessonImageState();
+}
+
+class _PrivateLessonImageState extends State<_PrivateLessonImage> {
+  late final Future<String> _streamUrl = _loadStreamUrl();
+
+  Future<String> _loadStreamUrl() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول لعرض الصورة التعليمية.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/media/${widget.assetId}/access'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    final body = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر فتح الصورة');
+    }
+    return (body as Map)['streamUrl'].toString();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String>(
+    future: _streamUrl,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return ListTile(
+          leading: const Icon(Icons.image_not_supported_outlined),
+          title: Text(widget.title),
+          subtitle: const Text('تعذر تحميل الصورة أو لا تملك صلاحية الوصول إليها'),
+        );
+      }
+      if (!snapshot.hasData) {
+        return const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(
+                snapshot.data!,
+                width: double.infinity,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Text('تعذر عرض الصورة التعليمية'),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
 
 class VideoPlayerPage extends StatefulWidget {
   const VideoPlayerPage({
