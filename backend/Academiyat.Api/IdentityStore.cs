@@ -12,6 +12,10 @@ public sealed record AcademyUser(
     bool EmailConfirmed,
     DateTimeOffset CreatedAt);
 
+public sealed record InstructorAssessmentAttemptRecord(
+    Guid AttemptId, string AssessmentId, int AssessmentVersion,
+    decimal? Score, decimal? MaxScore, bool? Passed, DateTimeOffset SubmittedAt);
+
 public sealed record AssessmentAttemptRecord(\n    Guid AttemptId, int AssessmentVersion, decimal? Score, decimal? MaxScore, bool? Passed,\n    DateTimeOffset StartedAt, DateTimeOffset? SubmittedAt);\n\npublic sealed record CourseLearnerProgressRecord(
     Guid EnrollmentId,
     Guid UserId,
@@ -1121,6 +1125,65 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
+    public async Task<IReadOnlyList<InstructorAssessmentAttemptRecord>?> ListInstructorAssessmentAttemptsAsync(
+        Guid instructorId, string academyId, string courseId, Guid enrollmentId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT a.id, a.assessment_id, a.assessment_version, a.score,
+                   a.max_score, a.passed, a.submitted_at
+            FROM academy_course_instructors assigned
+            JOIN academy_memberships instructor_membership
+              ON instructor_membership.academy_id = assigned.academy_id
+             AND instructor_membership.user_id = assigned.user_id
+             AND instructor_membership.role = 'instructor'
+             AND instructor_membership.status = 'active'
+            JOIN academy_users instructor_user
+              ON instructor_user.id = assigned.user_id AND instructor_user.is_active = true
+            JOIN course_enrollments e
+              ON e.academy_id = assigned.academy_id
+             AND e.course_id = assigned.course_id
+             AND e.id = @enrollment
+             AND e.status IN ('active', 'completed')
+            JOIN academy_memberships student_membership
+              ON student_membership.academy_id = e.academy_id
+             AND student_membership.user_id = e.user_id
+             AND student_membership.role = 'student'
+             AND student_membership.status = 'active'
+            JOIN academy_users student_user
+              ON student_user.id = e.user_id AND student_user.is_active = true
+            LEFT JOIN assessment_attempts a
+              ON a.enrollment_id = e.id AND a.submitted_at IS NOT NULL
+            WHERE assigned.user_id = @instructor
+              AND assigned.academy_id = @academy
+              AND assigned.course_id = @course
+            ORDER BY a.submitted_at DESC
+            LIMIT 200;
+            """, connection);
+        command.Parameters.AddWithValue("instructor", instructorId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        command.Parameters.AddWithValue("enrollment", enrollmentId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var attempts = new List<InstructorAssessmentAttemptRecord>();
+        var learnerFound = false;
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            learnerFound = true;
+            if (reader.IsDBNull(0)) continue;
+            var submitted = reader.GetDateTime(6);
+            attempts.Add(new InstructorAssessmentAttemptRecord(
+                reader.GetGuid(0), reader.GetString(1), reader.GetInt32(2),
+                reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                reader.IsDBNull(4) ? null : reader.GetDecimal(4),
+                reader.IsDBNull(5) ? null : reader.GetBoolean(5),
+                new DateTimeOffset(DateTime.SpecifyKind(submitted, DateTimeKind.Utc))));
+        }
+        return learnerFound ? attempts : null;
     }
 
     public async Task<IReadOnlyList<CourseLearnerProgressRecord>> ListCourseLearnerProgressAsync(
