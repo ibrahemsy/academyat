@@ -4054,7 +4054,6 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _courseTitle = TextEditingController();
   final _courseDescription = TextEditingController();
   final _levelTitle = TextEditingController();
-  final _unitTitle = TextEditingController();
   final _lessonTitle = TextEditingController();
   final _lessonBody = TextEditingController();
   final _assessmentTitle = TextEditingController();
@@ -4073,7 +4072,6 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   String? _error;
   String? _selectedCourseId;
   String? _selectedLevelId;
-  String? _selectedUnitId;
   String? _selectedPlaylistId;
   Map<String, dynamic>? _workspace;
   List<Map<String, dynamic>> _courses = [];
@@ -4093,7 +4091,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   void dispose() {
     for (final controller in [
       _educatorName, _educatorBio, _slug, _courseTitle, _courseDescription,
-      _levelTitle, _unitTitle, _lessonTitle, _lessonBody, _assessmentTitle, _channelId, _channelTitle,
+      _levelTitle, _lessonTitle, _lessonBody, _assessmentTitle, _channelId, _channelTitle,
       _channelUrl, _playlistTitle, _playlistDescription, _playlistUrl,
       _videoUrl, _videoTitle, _videoDescription,
     ]) {
@@ -4323,40 +4321,6 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     await _loadLevels(courseId);
   });
 
-  Future<void> _createUnit() => _perform(() async {
-    final courseId = _selectedCourseId;
-    final levelId = _selectedLevelId;
-    if (courseId == null || levelId == null) {
-      throw Exception('اختر دورة ومستوى أولاً.');
-    }
-    final title = _unitTitle.text.trim();
-    if (title.length < 2) throw Exception('أدخل عنواناً صحيحاً للوحدة.');
-    final selected = _levels.firstWhere(
-        (level) => level['id'].toString() == levelId);
-    final expectedVersion = (selected['version'] as num?)?.toInt() ?? 1;
-    final document = Map<String, dynamic>.from(
-        jsonDecode(jsonEncode(selected)) as Map);
-    final units = (document['units'] as List? ?? []).toList();
-    if (units.length >= 100) throw Exception('بلغ المستوى الحد الأقصى للوحدات.');
-    final unitId = 'unit_' + DateTime.now().microsecondsSinceEpoch.toString();
-    units.add({
-      'id': unitId,
-      'title': {'ar': title, 'en': title},
-      'order': units.length * 1000,
-      'lessons': <Map<String, dynamic>>[],
-    });
-    document['units'] = units;
-    await _request('PUT',
-        '/api/v1/creator/courses/$courseId/levels/$levelId',
-        body: {
-          'expectedVersion': expectedVersion,
-          'levelDocument': document,
-        }, accepted: {200});
-    _unitTitle.clear();
-    await _loadLevels(courseId);
-    if (mounted) setState(() => _selectedUnitId = unitId);
-  });
-
   Future<void> _loadAssessments(String courseId) async {
     final result=await _request('GET','/api/v1/creator/courses/$courseId/assessments');
     if(mounted)setState(()=>_assessments=(result['_data'] as List? ?? const [])
@@ -4447,10 +4411,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         jsonDecode(jsonEncode(selected)) as Map);
     final units = (document['units'] as List? ?? []);
     if (units.isEmpty) throw Exception('لا توجد وحدة في هذا المستوى.');
-    final unitIndex = units.indexWhere((item) => item is Map &&
-        item['id']?.toString() == _selectedUnitId);
-    final targetUnitIndex = unitIndex >= 0 ? unitIndex : 0;
-    final unit = Map<String, dynamic>.from(units[targetUnitIndex] as Map);
+    final unit = Map<String, dynamic>.from(units.first as Map);
     final lessons = (unit['lessons'] as List? ?? []).toList();
     final title = _lessonTitle.text.trim();
     final body = _lessonBody.text.trim();
@@ -4468,7 +4429,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       },
     });
     unit['lessons'] = lessons;
-    units[targetUnitIndex] = unit;
+    units[0] = unit;
     document['units'] = units;
     await _request('PUT',
         '/api/v1/creator/courses/$courseId/levels/$levelId',
@@ -4692,45 +4653,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         ? (level['title']['ar']?.toString() ?? 'مستوى')
                         : (level['title']?.toString() ?? 'مستوى')),
                     subtitle: Text('الإصدار: ' + (level['version']?.toString() ?? '1')),
-                    onTap: () => setState(() {
-                      _selectedLevelId = level['id'].toString();
-                      final units = level['units'] as List? ?? const [];
-                      _selectedUnitId = units.isEmpty
-                          ? null
-                          : (units.first as Map)['id']?.toString();
-                    }),
+                    onTap: () => setState(() => _selectedLevelId = level['id'].toString()),
                   ),
-                if (_selectedLevelId != null && _levels.any((level) =>
-                    level['id'].toString() == _selectedLevelId)) ...[
-                  const SizedBox(height: 8),
-                  Text('وحدات المستوى المحدد',
-                      style: Theme.of(context).textTheme.titleSmall),
-                  for (final unit in (_levels.firstWhere((level) =>
-                      level['id'].toString() == _selectedLevelId)['units']
-                      as List? ?? const []))
-                    ListTile(
-                      dense: true,
-                      selected: unit is Map &&
-                          unit['id']?.toString() == _selectedUnitId,
-                      leading: const Icon(Icons.folder_open_outlined),
-                      title: Text(unit is Map && unit['title'] is Map
-                          ? (unit['title']['ar']?.toString() ?? 'وحدة')
-                          : 'وحدة'),
-                      subtitle: Text('الدروس: ' +
-                          ((unit is Map ? unit['lessons'] as List? : null)
-                                  ?.length ?? 0).toString()),
-                      onTap: unit is Map
-                          ? () => setState(() =>
-                              _selectedUnitId = unit['id']?.toString())
-                          : null,
-                    ),
-                  _field(_unitTitle, 'عنوان الوحدة الجديدة'),
-                  FilledButton.icon(
-                    onPressed: _busy ? null : _createUnit,
-                    icon: const Icon(Icons.create_new_folder_outlined),
-                    label: const Text('إضافة وحدة إلى المستوى'),
-                  ),
-                ],
                 _field(_levelTitle, 'عنوان المستوى الجديد'),
                 FilledButton.icon(
                   onPressed: _busy ? null : _createLevel,
