@@ -1,0 +1,207 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Npgsql;
+using NpgsqlTypes;
+
+namespace Academiyat.Api;
+
+public sealed record CreatorCourseRecord(
+    Guid Id, Guid CreatorWorkspaceId, string Title, string Description,
+    string LanguageCode, JsonObject CourseDocument, string Status, int Version,
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+
+public sealed class CreatorCourseStore : IAsyncDisposable
+{
+    private readonly NpgsqlDataSource? _dataSource;
+
+    public CreatorCourseStore(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Academiyat")
+            ?? configuration["Database:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            _dataSource = NpgsqlDataSource.Create(connectionString);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_dataSource is not null) await _dataSource.DisposeAsync();
+    }
+
+    public async Task<(CreatorCourseRecord? Course, string? Error)> CreateAsync(
+        Guid userId, JsonObject document, CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (!TryReadMetadata(document, out var title, out var description, out var language))
+            return (null, "invalid_course_document");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        Guid workspaceId;
+        await using (var workspace = new NpgsqlCommand("""
+            SELECT id FROM creator_workspaces
+            WHERE user_id = @user_id AND status = 'active';
+            """, connection))
+        {
+            workspace.Parameters.AddWithValue("user_id", userId);
+            var result = await workspace.ExecuteScalarAsync(ct);
+            if (result is null) return (null, "active_creator_workspace_required");
+            workspaceId = (Guid)result;
+        }
+
+        var id = Guid.NewGuid();
+        await using var insert = new NpgsqlCommand("""
+            INSERT INTO creator_courses
+                (id, creator_workspace_id, title, description, language_code, course_document)
+            VALUES (@id, @workspace_id, @title, @description, @language, @document::jsonb)
+            RETURNING status, version, created_at, updated_at;
+            """, connection);
+        insert.Parameters.AddWithValue("id", id);
+        insert.Parameters.AddWithValue("workspace_id", workspaceId);
+        insert.Parameters.AddWithValue("title", title);
+        insert.Parameters.AddWithValue("description", description);
+        insert.Parameters.AddWithValue("language", language);
+        insert.Parameters.Add(new NpgsqlParameter("document", NpgsqlDbType.Text)
+            { Value = document.ToJsonString() });
+        await using var reader = await insert.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct)) return (null, "course_create_failed");
+        var course = new CreatorCourseRecord(id, workspaceId, title, description, language,
+            (JsonObject)document.DeepClone(), reader.GetString(0), reader.GetInt32(1),
+            Utc(reader.GetDateTime(2)), Utc(reader.GetDateTime(3)));
+        return (course, null);
+    }
+
+    public async Task<(CreatorCourseRecord? Course, string? Error)> UpdateAsync(
+        Guid userId, Guid courseId, int expectedVersion, JsonObject document, CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (expectedVersion < 1 || !TryReadMetadata(document, out var title, out var description, out var language))
+            return (null, "invalid_course_document");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_courses c
+            SET title = @title, description = @description, language_code = @language,
+                course_document = @document::jsonb, version = version + 1, updated_at = now()
+            FROM creator_workspaces w
+            WHERE c.creator_workspace_id = w.id AND w.user_id = @user_id
+              AND w.status = 'active' AND c.id = @course_id
+              AND c.status = 'draft' AND c.version = @expected_version
+            RETURNING c.creator_workspace_id, c.status, c.version, c.created_at, c.updated_at;
+            """, connection);
+        command.Parameters.AddWithValue("title", title);
+        command.Parameters.AddWithValue("description", description);
+        command.Parameters.AddWithValue("language", language);
+        command.Parameters.Add(new NpgsqlParameter("document", NpgsqlDbType.Text)
+            { Value = document.ToJsonString() });
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("expected_version", expectedVersion);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct)) return (null, "course_not_found_locked_or_version_conflict");
+        return (new CreatorCourseRecord(courseId, reader.GetGuid(0), title, description, language,
+            (JsonObject)document.DeepClone(), reader.GetString(1), reader.GetInt32(2),
+            Utc(reader.GetDateTime(3)), Utc(reader.GetDateTime(4))), null);
+    }
+
+    public async Task<IReadOnlyList<CreatorCourseRecord>> ListOwnedAsync(Guid userId, CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorCourseRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT c.id, c.creator_workspace_id, c.title, c.description, c.language_code,
+                   c.course_document::text, c.status, c.version, c.created_at, c.updated_at
+            FROM creator_courses c JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE w.user_id = @user_id ORDER BY c.updated_at DESC, c.id;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        return await ReadManyAsync(command, ct);
+    }
+
+    public async Task<IReadOnlyList<CreatorCourseRecord>> ListSubmittedAsync(CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorCourseRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, creator_workspace_id, title, description, language_code,
+                   course_document::text, status, version, created_at, updated_at
+            FROM creator_courses WHERE status = 'submitted'
+            ORDER BY submitted_at, id LIMIT 200;
+            """, connection);
+        return await ReadManyAsync(command, ct);
+    }
+
+    public async Task<string?> SubmitAsync(Guid userId, Guid courseId, CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_courses c SET status = 'submitted', submitted_at = now(), updated_at = now()
+            FROM creator_workspaces w
+            WHERE c.creator_workspace_id = w.id AND w.user_id = @user_id
+              AND w.status = 'active' AND c.id = @course_id AND c.status = 'draft';
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("course_id", courseId);
+        return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "draft_course_not_found";
+    }
+
+    public async Task<string?> ReviewAsync(Guid reviewerId, Guid courseId, string status, CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (status is not ("published" or "suspended")) return "invalid_review_status";
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_courses SET status = @status, reviewed_at = now(),
+                reviewed_by = @reviewer_id, updated_at = now()
+            WHERE id = @course_id AND status = 'submitted';
+            """, connection);
+        command.Parameters.AddWithValue("status", status);
+        command.Parameters.AddWithValue("reviewer_id", reviewerId);
+        command.Parameters.AddWithValue("course_id", courseId);
+        return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "submitted_course_not_found";
+    }
+
+    public async Task<CreatorCourseRecord?> GetPublishedAsync(string slug, Guid courseId, CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT c.id, c.creator_workspace_id, c.title, c.description, c.language_code,
+                   c.course_document::text, c.status, c.version, c.created_at, c.updated_at
+            FROM creator_courses c JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE w.public_slug = @slug AND w.status = 'active'
+              AND c.id = @course_id AND c.status = 'published';
+            """, connection);
+        command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
+        command.Parameters.AddWithValue("course_id", courseId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        return await reader.ReadAsync(ct) ? Read(reader) : null;
+    }
+
+    private static async Task<List<CreatorCourseRecord>> ReadManyAsync(NpgsqlCommand command, CancellationToken ct)
+    {
+        var result = new List<CreatorCourseRecord>();
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct)) result.Add(Read(reader));
+        return result;
+    }
+
+    private static CreatorCourseRecord Read(NpgsqlDataReader reader) => new(
+        reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+        reader.GetString(4), JsonNode.Parse(reader.GetString(5))!.AsObject(),
+        reader.GetString(6), reader.GetInt32(7), Utc(reader.GetDateTime(8)), Utc(reader.GetDateTime(9)));
+
+    private static DateTimeOffset Utc(DateTime value) =>
+        new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
+
+    private static bool TryReadMetadata(JsonObject document, out string title, out string description, out string language)
+    {
+        title = document["title"]?.GetValue<string>()?.Trim() ?? "";
+        description = document["description"]?.GetValue<string>()?.Trim() ?? "";
+        language = document["language"]?.GetValue<string>()?.Trim() ?? "";
+        return document["documentType"]?.GetValue<string>() == "course"
+            && title.Length is >= 2 and <= 200
+            && description.Length <= 10000
+            && System.Text.RegularExpressions.Regex.IsMatch(language, "^[a-z]{2,3}(-[A-Z]{2})?$")
+            && document["levels"] is JsonArray;
+    }
+}
