@@ -54,7 +54,7 @@ def test_recommendations_require_internal_service_token(monkeypatch) -> None:
         "/internal/v1/recommendations/courses",
         json={
             "goal": "learn Python",
-            "candidates": [{"course_id": "python", "title": "Python", "level": "beginner"}],
+            "candidates": [{"academy_id": "programming", "course_id": "python", "title": "Python", "level": "beginner"}],
         },
     )
 
@@ -69,7 +69,7 @@ def test_recommendation_contract_rejects_unexpected_personal_data(monkeypatch) -
         json={
             "goal": "learn Python",
             "student_email": "student@example.org",
-            "candidates": [{"course_id": "python", "title": "Python"}],
+            "candidates": [{"academy_id": "programming", "course_id": "python", "title": "Python"}],
         },
     )
 
