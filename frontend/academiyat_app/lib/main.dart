@@ -4508,6 +4508,41 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     setState(() {});
   }
 
+  Future<void> _moveUnit(String unitId, int delta) => _perform(() async {
+    final courseId = _selectedCourseId;
+    final levelId = _selectedLevelId;
+    if (courseId == null || levelId == null) {
+      throw Exception('اختر الدورة والمستوى أولاً.');
+    }
+    final selected = _levels.firstWhere(
+        (level) => level['id'].toString() == levelId);
+    final expectedVersion = (selected['version'] as num?)?.toInt() ?? 1;
+    final document = Map<String, dynamic>.from(
+        jsonDecode(jsonEncode(selected)) as Map);
+    final units = (document['units'] as List? ?? []).toList();
+    final index = units.indexWhere((item) =>
+        item is Map && item['id']?.toString() == unitId);
+    final target = index + delta;
+    if (index < 0 || target < 0 || target >= units.length) return;
+    final moved = units.removeAt(index);
+    units.insert(target, moved);
+    for (var position = 0; position < units.length; position++) {
+      if (units[position] is Map) {
+        final item = Map<String, dynamic>.from(units[position] as Map);
+        item['order'] = position * 1000;
+        units[position] = item;
+      }
+    }
+    document['units'] = units;
+    await _request('PUT',
+        '/api/v1/creator/courses/$courseId/levels/$levelId',
+        body: {
+          'expectedVersion': expectedVersion,
+          'levelDocument': document,
+        }, accepted: {200});
+    await _loadLevels(courseId);
+  });
+
   Future<void> _moveLesson(String unitId, String lessonId, int delta) =>
       _perform(() async {
     final courseId = _selectedCourseId;
@@ -4920,27 +4955,54 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                   const SizedBox(height: 8),
                   Text('وحدات المستوى المحدد',
                       style: Theme.of(context).textTheme.titleSmall),
-                  for (final unit in (_levels.firstWhere((level) =>
-                      level['id'].toString() == _selectedLevelId)['units']
-                      as List? ?? const []))
-                    ListTile(
-                      dense: true,
-                      selected: unit is Map &&
-                          unit['id']?.toString() == _selectedUnitId,
-                      leading: const Icon(Icons.folder_open_outlined),
-                      title: Text(unit is Map && unit['title'] is Map
-                          ? (unit['title']['ar']?.toString() ?? 'وحدة')
-                          : 'وحدة'),
-                      subtitle: Text('الدروس: ' +
-                          ((unit is Map ? unit['lessons'] as List? : null)
-                                  ?.length ?? 0).toString()),
-                      onTap: unit is Map
-                          ? () => setState(() {
-                              _selectedUnitId = unit['id']?.toString();
-                              _editingLessonId = null;
-                            })
-                          : null,
-                    ),
+                  for (var unitIndex = 0;
+                      unitIndex < ((_levels.firstWhere((level) =>
+                          level['id'].toString() == _selectedLevelId)['units']
+                          as List? ?? const []).length);
+                      unitIndex++)
+                    if ((_levels.firstWhere((level) =>
+                        level['id'].toString() == _selectedLevelId)['units']
+                        as List)[unitIndex] is Map)
+                      Builder(builder: (context) {
+                        final unit = (_levels.firstWhere((level) =>
+                            level['id'].toString() == _selectedLevelId)['units']
+                            as List)[unitIndex] as Map;
+                        final unitId = unit['id']?.toString() ?? '';
+                        final unitCount = (_levels.firstWhere((level) =>
+                            level['id'].toString() == _selectedLevelId)['units']
+                            as List).length;
+                        return ListTile(
+                          dense: true,
+                          selected: unitId == _selectedUnitId,
+                          leading: const Icon(Icons.folder_open_outlined),
+                          title: Text(unit['title'] is Map
+                              ? (unit['title']['ar']?.toString() ?? 'وحدة')
+                              : 'وحدة'),
+                          subtitle: Text('الدروس: ' +
+                              ((unit['lessons'] as List?)?.length ?? 0).toString()),
+                          onTap: () => setState(() {
+                            _selectedUnitId = unitId;
+                            _editingLessonId = null;
+                          }),
+                          trailing: Wrap(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: 'تحريك الوحدة لأعلى',
+                                onPressed: _busy || unitIndex == 0
+                                    ? null : () => _moveUnit(unitId, -1),
+                                icon: const Icon(Icons.arrow_upward),
+                              ),
+                              IconButton(
+                                tooltip: 'تحريك الوحدة لأسفل',
+                                onPressed: _busy || unitIndex == unitCount - 1
+                                    ? null : () => _moveUnit(unitId, 1),
+                                icon: const Icon(Icons.arrow_downward),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
                   if (_selectedUnitId != null) ...[
                     const SizedBox(height: 8),
                     Text('دروس الوحدة المختارة',
