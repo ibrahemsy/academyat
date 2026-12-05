@@ -551,6 +551,84 @@ app.MapPost("/api/v1/learning/enrollments", async (
     });
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", async (
+    Guid enrollmentId, string academyId, string courseId, ClaimsPrincipal principal,
+    IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (!await identity.HasActiveEnrollmentAsync(
+        userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
+
+    var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
+    if (courseJson is null)
+        return Results.NotFound(new { code = "published_course_not_found" });
+
+    var requiredLessonCount = 0;
+    try
+    {
+        using var course = System.Text.Json.JsonDocument.Parse(courseJson);
+        if (!course.RootElement.TryGetProperty("levelRefs", out var levelRefs)
+            || levelRefs.ValueKind != System.Text.Json.JsonValueKind.Array)
+            return Results.Conflict(new { code = "course_has_no_published_levels" });
+
+        foreach (var reference in levelRefs.EnumerateArray())
+        {
+            if (reference.ValueKind != System.Text.Json.JsonValueKind.Object
+                || !reference.TryGetProperty("id", out var levelId)
+                || levelId.ValueKind != System.Text.Json.JsonValueKind.String
+                || string.IsNullOrWhiteSpace(levelId.GetString()))
+                continue;
+
+            var levelJson = await content.ReadLevelAsync(
+                academyId, courseId, levelId.GetString()!, ct);
+            if (levelJson is null)
+                return Results.Conflict(new { code = "published_level_unavailable" });
+            requiredLessonCount += LearningContentLookup.CountLessons(levelJson);
+        }
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return Results.Problem(title: "Published course document is invalid", statusCode: 500);
+    }
+
+    var (certificate, error) = await identity.IssueCertificateAsync(
+        userId.Value, enrollmentId, academyId, courseId, requiredLessonCount, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(
+                title: "Identity database is not configured", statusCode: 503),
+            "course_has_no_published_lessons" or "course_not_completed" =>
+                Results.Conflict(new { code = error }),
+            _ => Results.Forbid()
+        };
+    if (certificate!.Status == "revoked")
+        return Results.Conflict(new { code = "certificate_revoked" });
+
+    await identity.RecordAuditEventAsync(
+        userId.Value, academyId, "certificate.issued_or_retrieved", "certificate",
+        certificate.Id.ToString(), new JsonObject
+        {
+            ["certificateNumber"] = certificate.CertificateNumber,
+            ["courseId"] = courseId
+        }, ct);
+
+    return Results.Ok(new
+    {
+        id = certificate.Id,
+        certificateNumber = certificate.CertificateNumber,
+        academyId = certificate.AcademyId,
+        courseId = certificate.CourseId,
+        lessonCount = certificate.LessonCount,
+        status = certificate.Status,
+        issuedAt = certificate.IssuedAt
+    });
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
     Guid enrollmentId, string academyId, string courseId, string levelId, string lessonId,
     ClaimsPrincipal principal, IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
