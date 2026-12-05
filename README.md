@@ -5,7 +5,8 @@
 ## التقنية
 
 - **Client:** Flutter (Arabic RTL foundation, Web/mobile-ready structure).
-- **API:** C# / ASP.NET Core على .NET 10.
+- **Core API:** C# / ASP.NET Core على .NET 10، وهو المصدر الموثوق للمصادقة والصلاحيات وقواعد الأعمال.
+- **Intelligence services:** Python لخدمات الذكاء التعليمي المستقلة؛ لا تستبدل API الأساسي ولا تتصل مباشرة بقاعدة البيانات.
 - **Operational data:** PostgreSQL خلف API فقط.
 - **Curriculum:** ملفات JSON مستقلة لكل دورة ولكل مستوى، مع مخططات JSON قابلة للتحقق.
 - **Identity:** بريد إلكتروني وكلمة مرور، JWT قصير العمر، أدوار عامة وعضويات مؤسسية.
@@ -15,6 +16,7 @@
 
 - `frontend/academiyat_app/`: تطبيق Flutter.
 - `backend/Academiyat.Api/`: API، الهوية، الصلاحيات، التعلم وإدارة المحتوى.
+- `services/learning-ai/`: خدمة Python مستقلة (FastAPI)؛ حالياً نقطة فحص صحة فقط.
 - `content/catalog/courses-index.json`: فهرس خفيف للأكاديميات والدورات.
 - `content/academies/<academy>/courses/<course>/course.json`: ملف مستقل لكل دورة.
 - `content/academies/<academy>/courses/<course>/levels/<level>.json`: ملف مستقل لكل مستوى.
@@ -40,6 +42,14 @@ docker compose up --build -d
 
 الخلفية تعمل على `http://localhost:8080`. حساب المدير العام الأول يُنشأ من `BOOTSTRAP_ADMIN_EMAIL` و`BOOTSTRAP_ADMIN_PASSWORD` في `.env`.
 
+لتشغيل خدمة Python الاختيارية وفحصها محلياً:
+
+```sh
+docker compose --profile ai up --build -d learning-ai
+```
+
+ثم افتح `http://127.0.0.1:8090/health/live`. هذه الخدمة غير مستدعاة من .NET بعد، ولا تنفذ توصيات أو تعالج بيانات الطلاب في هذه المرحلة.
+
 لتشغيل Flutter Web:
 
 ```sh
@@ -48,7 +58,7 @@ flutter pub get
 flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
 ```
 
-التفاصيل في [دليل التشغيل المحلي](docs/deployment/local-compose.md).
+التفاصيل في [دليل التشغيل المحلي](docs/deployment/local-compose.md) و[قرار البنية الهجينة .NET وPython](docs/architecture/hybrid-dotnet-python-platform.md).
 
 ## الوظائف الموجودة في فرع التطوير
 
@@ -72,10 +82,13 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 - منع تنزيل أو تسجيل الفيديو وملفات PDF بنسبة 100% غير ممكن تقنياً؛ يلزم لاحقاً تشغيل وسائط خاصة وروابط قصيرة العمر وعلامات مائية.
 - لا تنقل محتوى محمياً بحقوق نشر دون ترخيص ومراجعة.
 - لا تضع أسراراً أو مفاتيح اتصال في Git.
+- خدمة Python لا تتلقى بيانات شخصية مباشرة ولا تتصل بقاعدة البيانات؛ يجب أن تمر كل طلبات الذكاء التعليمي عبر .NET بعد التحقق من صلاحيات المستخدم وتقليل البيانات.
 
 ## ما لم يكتمل بعد
 
 هذه **نسخة تطوير تأسيسية وليست إصداراً إنتاجياً نهائياً**. ما زال يلزم واجهة مشغل الوسائط داخل Flutter، ونقل التخزين المحلي إلى object storage/CDN متعدد المناطق، وفحص البرمجيات الضارة وتحويل الفيديو والعلامات المائية، والإنشاء التلقائي لاجتماعات Google Meet عبر OAuth/Calendar API (المتاح حالياً جدولة رابط ينشئه المدرب)، والتحقق من البريد واستعادة كلمة المرور وتدوير refresh tokens، والاختبارات على الأجهزة، والمدفوعات والعمولات، وسجلات المراقبة والنسخ الاحتياطي واختبارات الحمل.
+
+خدمة Python المضافة حالياً هي أساس تشغيلي مع فحص صحة فقط. لم يُنفذ بعد تكامل .NET معها أو أي نموذج ذكاء اصطناعي أو توصيات تعلم فعلية. يجب إكمال المصادقة بين الخدمات وعقود API واختبارات الخصوصية قبل تفعيل أي ميزة ذكية.
 
 تحرير ملفات المحتوى يستخدم حالياً أقفالاً داخل عملية API واحدة ومجلد محتوى مشترك؛ لا تشغّل عدة نسخ API ككتّاب للمحتوى قبل نقل التخزين إلى مخزن مشترك ذي إصدارات وقفل موزع.
 
