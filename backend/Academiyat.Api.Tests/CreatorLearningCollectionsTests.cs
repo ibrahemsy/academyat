@@ -1,0 +1,59 @@
+using Academiyat.Api;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class CreatorLearningCollectionsTests
+{
+    [Theory]
+    [InlineData("https://www.youtube.com/playlist?list=PL1234567890", "PL1234567890")]
+    [InlineData("https://youtube.com/playlist?list=PL_ab-123", "PL_ab-123")]
+    public void TryNormalizePlaylistUrl_AcceptsSupportedPlaylistLinks(string input, string expectedId)
+    {
+        var valid = CreatorLearningCollectionsStore.TryNormalizePlaylistUrl(
+            input, out var canonical, out var playlistId);
+
+        Assert.True(valid);
+        Assert.Equal(expectedId, playlistId);
+        Assert.Equal($"https://www.youtube.com/playlist?list={expectedId}", canonical);
+    }
+
+    [Theory]
+    [InlineData("http://www.youtube.com/playlist?list=PL1234567890")]
+    [InlineData("https://example.com/playlist?list=PL1234567890")]
+    [InlineData("https://www.youtube.com/watch?v=abcdefghijk")]
+    [InlineData("https://www.youtube.com/playlist")]
+    [InlineData("https://www.youtube.com/playlist?list=bad%20id")]
+    public void TryNormalizePlaylistUrl_RejectsUnsupportedOrUnsafeLinks(string input)
+    {
+        Assert.False(CreatorLearningCollectionsStore.TryNormalizePlaylistUrl(
+            input, out _, out _));
+    }
+
+    [Theory]
+    [InlineData("https://www.youtube.com/watch?v=abcdefghijk", "abcdefghijk")]
+    [InlineData("https://youtu.be/abcdefghijk", "abcdefghijk")]
+    [InlineData("https://www.youtube.com/embed/abcdefghijk", "abcdefghijk")]
+    [InlineData("https://m.youtube.com/shorts/abcdefghijk", "abcdefghijk")]
+    public void TryNormalizeVideoUrl_AcceptsSupportedVideoLinks(string input, string expectedId)
+    {
+        var valid = CreatorLearningCollectionsStore.TryNormalizeVideoUrl(
+            input, out var canonical, out var videoId);
+
+        Assert.True(valid);
+        Assert.Equal(expectedId, videoId);
+        Assert.Equal($"https://www.youtube.com/watch?v={expectedId}", canonical);
+    }
+
+    [Theory]
+    [InlineData("http://youtu.be/abcdefghijk")]
+    [InlineData("https://example.com/watch?v=abcdefghijk")]
+    [InlineData("https://www.youtube.com/watch?v=short")]
+    [InlineData("https://www.youtube.com/playlist?list=PL1234567890")]
+    [InlineData("javascript:alert(1)")]
+    public void TryNormalizeVideoUrl_RejectsUnsupportedOrUnsafeLinks(string input)
+    {
+        Assert.False(CreatorLearningCollectionsStore.TryNormalizeVideoUrl(
+            input, out _, out _));
+    }
+}
