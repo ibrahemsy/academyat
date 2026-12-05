@@ -544,9 +544,13 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             var questionId = ReadString(question["id"]) ?? "";
             var prompt = question["prompt"] as JsonObject;
             var type = ReadString(question["type"]);
+            var pointsValid = question["points"] is JsonValue pointsValue
+                && pointsValue.TryGetValue<double>(out var points) && points >= 0;
+            var questionOptions = question["options"] as JsonArray;
             if (!System.Text.RegularExpressions.Regex.IsMatch(
                     questionId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
-                || !seen.Add(questionId) || prompt is null || prompt.Count == 0
+                || !seen.Add(questionId) || !pointsValid || questionOptions is null
+                || prompt is null || prompt.Count == 0
                 || prompt.Any(item => item.Value is not JsonValue promptValue
                     || !promptValue.TryGetValue<string>(out var promptText)
                     || string.IsNullOrWhiteSpace(promptText))
