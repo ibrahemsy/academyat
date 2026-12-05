@@ -4469,7 +4469,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         ? (lesson['title']['ar']?.toString() ?? '')
         : (lesson['title']?.toString() ?? '');
     _lessonTitleEn.text = lesson['title'] is Map
-        ? (lesson['title']['en']?.toString() ?? '')
+        ? ((lesson['title']['en']?.toString().trim().isNotEmpty ?? false)
+            ? lesson['title']['en'].toString()
+            : (lesson['title']['ar']?.toString() ?? ''))
         : (lesson['title']?.toString() ?? '');
     final blocks = (lesson['content'] is Map
             ? lesson['content']['blocks'] as List? : null) ?? const [];
