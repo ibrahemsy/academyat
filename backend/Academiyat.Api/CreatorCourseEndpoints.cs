@@ -85,7 +85,20 @@ public static class CreatorCourseEndpoints
             string slug, Guid courseId, CreatorCourseStore courses, CancellationToken ct) =>
         {
             var course = await courses.GetPublishedAsync(slug, courseId, ct);
-            return course is null ? Results.NotFound() : Results.Ok(course);
+            if (course is null) return Results.NotFound();
+            // Public responses expose metadata only, never private assessment or media fields.
+            return Results.Ok(new
+            {
+                course.Id,
+                course.Title,
+                course.Description,
+                course.LanguageCode,
+                course.Status,
+                course.Version,
+                levelRefs = course.CourseDocument["levelRefs"]?.DeepClone(),
+                course.CreatedAt,
+                course.UpdatedAt
+            });
         });
     }
 
