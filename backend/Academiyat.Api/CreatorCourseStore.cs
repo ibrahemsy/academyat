@@ -613,7 +613,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             || !ValidId(ReadString(document["courseId"]))
             || !ValidLocalized(document["title"])
             || ReadString(document["documentType"]) != "level"
-            || document["units"] is not JsonArray units
+            || document["units"] is not JsonArray units || units.Count > 100
             || document["assessments"] is not JsonArray)
             return false;
 
