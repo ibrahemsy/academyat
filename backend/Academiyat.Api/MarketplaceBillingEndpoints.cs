@@ -1,0 +1,515 @@
+using System.Security.Claims;
+using System.Text.Json.Nodes;
+
+namespace Academiyat.Api;
+
+public static class MarketplaceBillingEndpoints
+{
+    public static void MapMarketplaceBillingEndpoints(this WebApplication app)
+    {
+        // ---------- Super-admin: platform plans ----------
+        app.MapPost("/api/v1/admin/billing/plans", async (
+            CreatePlanRequest request,
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var display = request.DisplayName ?? new JsonObject { ["en"] = request.PlanKey ?? "plan" };
+            var (plan, error) = await billing.CreatePlanAsync(
+                request.PlanKey ?? "",
+                display,
+                request.BillingInterval ?? "monthly",
+                ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "billing.plan_created", "platform_subscription_plan",
+                plan!.Id.ToString(), new JsonObject { ["planKey"] = plan.PlanKey }, ct);
+
+            return Results.Created($"/api/v1/admin/billing/plans/{plan.Id}", plan);
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapGet("/api/v1/admin/billing/plans", async (
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            bool? activeOnly,
+            CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var plans = await billing.ListPlansAsync(activeOnly ?? true, ct);
+            return Results.Ok(plans);
+        }).RequireAuthorization("SuperAdmin");
+
+        // ---------- Super-admin: prices (only super_admin may change) ----------
+        app.MapPost("/api/v1/admin/billing/plans/{planId:guid}/prices", async (
+            Guid planId,
+            SetPriceRequest request,
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            // Defense in depth: policy + explicit role check
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (price, error) = await billing.SetPriceAsync(
+                planId,
+                request.CountryCode,
+                request.CurrencyCode ?? "",
+                request.AmountMinor,
+                request.Provider ?? "web",
+                request.ProviderProductId,
+                userId.Value,
+                request.Reason ?? "",
+                ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "billing.price_changed", "platform_price",
+                price!.Id.ToString(),
+                new JsonObject
+                {
+                    ["planId"] = planId.ToString(),
+                    ["amountMinor"] = price.AmountMinor,
+                    ["currency"] = price.CurrencyCode,
+                    ["provider"] = price.Provider,
+                    ["country"] = price.CountryCode
+                }, ct);
+
+            return Results.Created($"/api/v1/admin/billing/prices/{price.Id}", price);
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapGet("/api/v1/billing/plans/{planId:guid}/price", async (
+            Guid planId,
+            string? countryCode,
+            string currencyCode,
+            string? provider,
+            MarketplaceBillingStore billing,
+            CancellationToken ct) =>
+        {
+            var price = await billing.GetEffectivePriceAsync(
+                planId, countryCode, currencyCode, provider ?? "web", DateTimeOffset.UtcNow, ct);
+            if (price is null) return Results.NotFound(new { code = "price_not_found" });
+            return Results.Ok(price);
+        });
+
+        // ---------- Super-admin: commission rules ----------
+        app.MapPost("/api/v1/admin/billing/commission-rules", async (
+            UpsertCommissionRuleRequest request,
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (rule, error) = await billing.UpsertCommissionRuleAsync(
+                request.CreatorProfileId,
+                request.CountryCode,
+                request.ProductType ?? "course",
+                request.CommissionBasisPoints,
+                userId.Value,
+                ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "billing.commission_rule_set", "marketplace_commission_rule",
+                rule!.Id.ToString(),
+                new JsonObject
+                {
+                    ["productType"] = rule.ProductType,
+                    ["basisPoints"] = rule.CommissionBasisPoints,
+                    ["country"] = rule.CountryCode
+                }, ct);
+
+            return Results.Created($"/api/v1/admin/billing/commission-rules/{rule.Id}", rule);
+        }).RequireAuthorization("SuperAdmin");
+
+        // ---------- Super-admin: provider eligibility ----------
+        app.MapPost("/api/v1/admin/billing/providers", async (
+            UpsertProviderConfigRequest request,
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (config, error) = await billing.UpsertProviderConfigAsync(
+                request.ProviderKey ?? "",
+                request.CountryCode,
+                request.CurrencyCode,
+                request.Environment ?? "sandbox",
+                request.Status ?? "disabled",
+                request.CredentialsSecretReference,
+                request.Capabilities,
+                ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "billing.provider_config_upserted", "payment_provider_config",
+                config!.Id.ToString(),
+                new JsonObject
+                {
+                    ["providerKey"] = config.ProviderKey,
+                    ["country"] = config.CountryCode,
+                    ["status"] = config.Status,
+                    ["environment"] = config.Environment
+                }, ct);
+
+            return Results.Ok(new
+            {
+                config.Id,
+                config.ProviderKey,
+                config.CountryCode,
+                config.CurrencyCode,
+                config.Environment,
+                config.Status,
+                // Never expose secret reference content to clients beyond existence flag
+                hasCredentialsReference = !string.IsNullOrEmpty(config.CredentialsSecretReference),
+                config.Capabilities,
+                config.CreatedAt
+            });
+        }).RequireAuthorization("SuperAdmin");
+
+        // ---------- Creator: earnings & payouts ----------
+        app.MapGet("/api/v1/creator/earnings/balance", async (
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            MarketplaceBillingStore billing,
+            string currencyCode,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
+            if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
+
+            var balance = await billing.GetAvailableBalanceAsync(
+                workspace.Id, currencyCode, ct);
+            return Results.Ok(new
+            {
+                creatorProfileId = workspace.Id,
+                currencyCode = currencyCode.Trim().ToUpperInvariant(),
+                availableMinor = balance
+            });
+        }).RequireAuthorization();
+
+        app.MapPost("/api/v1/creator/payouts", async (
+            CreatePayoutRequest request,
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            MarketplaceBillingStore billing,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
+            if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
+            if (workspace.Status != "active")
+                return Results.BadRequest(new { code = "workspace_not_active" });
+
+            var (payout, error) = await billing.CreatePayoutRequestAsync(
+                workspace.Id,
+                request.CurrencyCode ?? "",
+                request.AmountMinor,
+                request.PayoutProvider ?? "sandbox",
+                request.DestinationReference ?? "",
+                ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "billing.payout_requested", "creator_payout_request",
+                payout!.Id.ToString(),
+                new JsonObject
+                {
+                    ["amountMinor"] = payout.AmountMinor,
+                    ["currency"] = payout.CurrencyCode
+                }, ct);
+
+            return Results.Created($"/api/v1/creator/payouts/{payout.Id}", payout);
+        }).RequireAuthorization();
+
+        app.MapPost("/api/v1/admin/billing/payouts/{requestId:guid}/review", async (
+            Guid requestId,
+            ReviewPayoutRequest request,
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (payout, error) = await billing.ReviewPayoutRequestAsync(
+                requestId, userId.Value, request.Status ?? "", request.ProviderPayoutReference, ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "billing.payout_reviewed", "creator_payout_request",
+                payout!.Id.ToString(),
+                new JsonObject { ["status"] = payout.Status }, ct);
+
+            return Results.Ok(payout);
+        }).RequireAuthorization("SuperAdmin");
+
+        // ---------- Checkout (sandbox) ----------
+        app.MapPost("/api/v1/billing/checkout", async (
+            CheckoutRequest request,
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            PaymentProviderResolver resolver,
+            CreatorWorkspaceStore creator,
+            IConfiguration configuration,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            if (request.CreatorProfileId is null)
+                return Results.BadRequest(new { code = "creator_required" });
+
+            var targetCreator = await creator.GetByIdAsync(request.CreatorProfileId.Value, ct);
+            if (targetCreator is null || targetCreator.Status != "active")
+                return Results.NotFound(new { code = "active_creator_not_found" });
+
+            if (request.AmountMinor <= 0)
+                return Results.BadRequest(new { code = "invalid_amount" });
+
+            var currency = request.CurrencyCode?.Trim().ToUpperInvariant();
+            if (currency is null || currency.Length != 3 || !currency.All(c => c is >= 'A' and <= 'Z'))
+                return Results.BadRequest(new { code = "invalid_currency_code" });
+
+            var successUrl = request.SuccessUrl ?? "https://localhost/success";
+            var cancelUrl = request.CancelUrl ?? "https://localhost/cancel";
+            if (!Uri.TryCreate(successUrl, UriKind.Absolute, out var successUri)
+                || successUri.Scheme != Uri.UriSchemeHttps
+                || !Uri.TryCreate(cancelUrl, UriKind.Absolute, out var cancelUri)
+                || cancelUri.Scheme != Uri.UriSchemeHttps)
+                return Results.BadRequest(new { code = "https_return_urls_required" });
+
+            // This release exposes only the sandbox adapter. Never accept caller-supplied
+            // prices in a live environment until a server-side product/price lookup exists.
+            var env = configuration["Payments:Environment"] ?? "sandbox";
+            if (!env.Equals("sandbox", StringComparison.OrdinalIgnoreCase))
+                return Results.Problem(
+                    title: "Live checkout is not enabled for this release",
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+
+            var provider = await resolver.ResolveAsync(
+                request.CountryCode, currency, env, ct);
+
+            if (provider is null)
+                return Results.BadRequest(new { code = "payment_provider_unavailable_for_market" });
+
+            var session = await provider.CreateCheckoutSessionAsync(new PaymentCheckoutRequest(
+                userId,
+                request.CreatorProfileId.Value,
+                request.IdempotencyKey ?? Guid.NewGuid().ToString("N"),
+                currency,
+                request.AmountMinor,
+                request.ProductType ?? "course",
+                request.CountryCode,
+                request.Description,
+                successUrl,
+                cancelUrl,
+                request.Metadata), ct);
+
+            if (!session.Success)
+                return Results.BadRequest(new { code = session.ErrorCode ?? "checkout_failed" });
+
+            return Results.Ok(new
+            {
+                checkoutUrl = session.CheckoutUrl,
+                providerSessionId = session.ProviderSessionId,
+                provider = provider.ProviderKey,
+                environment = provider.Environment
+            });
+        }).RequireAuthorization();
+
+        // ---------- Webhook (sandbox) — no auth; signature verified ----------
+        app.MapPost("/api/v1/billing/webhooks/sandbox", async (
+            HttpRequest httpRequest,
+            SandboxPaymentProvider sandbox,
+            MarketplaceBillingStore billing,
+            CancellationToken ct) =>
+        {
+            using var reader = new StreamReader(httpRequest.Body);
+            var rawBody = await reader.ReadToEndAsync(ct);
+
+            var headers = httpRequest.Headers.ToDictionary(
+                h => h.Key, h => h.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+
+            var result = await sandbox.ProcessWebhookAsync(rawBody, headers, ct);
+            if (!result.Accepted)
+                return Results.Unauthorized();
+
+            if (result.Status == "captured"
+                && result.IdempotencyKey is not null
+                && result.AmountMinor is not null
+                && result.CurrencyCode is not null)
+            {
+                // Creator and product type should be in the webhook payload metadata in production.
+                // For sandbox we accept explicit fields when present.
+                JsonObject? payload = null;
+                try { payload = JsonNode.Parse(rawBody) as JsonObject; } catch { /* ignore */ }
+
+                var creatorIdStr = payload?["creator_profile_id"]?.GetValue<string>();
+                if (!Guid.TryParse(creatorIdStr, out var creatorId))
+                    return Results.BadRequest(new { code = "creator_profile_id_required" });
+
+                var productType = payload?["product_type"]?.GetValue<string>() ?? "course";
+                var country = payload?["country_code"]?.GetValue<string>();
+                Guid? learnerId = null;
+                if (Guid.TryParse(payload?["learner_user_id"]?.GetValue<string>(), out var lid))
+                    learnerId = lid;
+
+                var (tx, entry, error) = await billing.RecordCapturedPaymentAsync(
+                    learnerId,
+                    creatorId,
+                    sandbox.ProviderKey,
+                    result.ProviderTransactionId,
+                    result.IdempotencyKey,
+                    result.CurrencyCode,
+                    result.AmountMinor.Value,
+                    productType,
+                    country,
+                    payload,
+                    ct);
+
+                if (error is not null)
+                    return Results.BadRequest(new { code = error });
+
+                return Results.Ok(new
+                {
+                    accepted = true,
+                    transactionId = tx!.Id,
+                    commissionEntryId = entry?.Id,
+                    status = tx.Status
+                });
+            }
+
+            if (result.Status is "failed" or "cancelled"
+                && result.ProviderTransactionId is not null)
+            {
+                // Best-effort status update by provider transaction id would need a lookup;
+                // sandbox webhooks for failure include transaction_id when available.
+                return Results.Ok(new { accepted = true, status = result.Status });
+            }
+
+            return Results.Ok(new { accepted = true, eventType = result.EventType });
+        }).DisableAntiforgery();
+
+        // ---------- Refund (admin) ----------
+        app.MapPost("/api/v1/admin/billing/transactions/{transactionId:guid}/refund", async (
+            Guid transactionId,
+            RefundRequest request,
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (tx, error) = await billing.ApplyRefundAsync(
+                transactionId, request.AmountMinor, request.Reason ?? "admin_refund", ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "billing.refund_applied", "marketplace_payment_transaction",
+                tx!.Id.ToString(),
+                new JsonObject
+                {
+                    ["amountMinor"] = request.AmountMinor,
+                    ["status"] = tx.Status
+                }, ct);
+
+            return Results.Ok(tx);
+        }).RequireAuthorization("SuperAdmin");
+    }
+
+    private static Guid? ActorId(ClaimsPrincipal principal)
+    {
+        var value = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(value, out var id) ? id : null;
+    }
+
+    private static bool IsSuperAdmin(ClaimsPrincipal principal)
+        => principal.IsInRole("super_admin");
+}
+
+public sealed record CreatePlanRequest(
+    string? PlanKey,
+    JsonObject? DisplayName,
+    string? BillingInterval);
+
+public sealed record SetPriceRequest(
+    string? CountryCode,
+    string? CurrencyCode,
+    long AmountMinor,
+    string? Provider,
+    string? ProviderProductId,
+    string? Reason);
+
+public sealed record UpsertCommissionRuleRequest(
+    Guid? CreatorProfileId,
+    string? CountryCode,
+    string? ProductType,
+    int CommissionBasisPoints);
+
+public sealed record UpsertProviderConfigRequest(
+    string? ProviderKey,
+    string? CountryCode,
+    string? CurrencyCode,
+    string? Environment,
+    string? Status,
+    string? CredentialsSecretReference,
+    JsonObject? Capabilities);
+
+public sealed record CreatePayoutRequest(
+    string? CurrencyCode,
+    long AmountMinor,
+    string? PayoutProvider,
+    string? DestinationReference);
+
+public sealed record ReviewPayoutRequest(
+    string? Status,
+    string? ProviderPayoutReference);
+
+public sealed record CheckoutRequest(
+    Guid? CreatorProfileId,
+    string? IdempotencyKey,
+    string? CurrencyCode,
+    long AmountMinor,
+    string? ProductType,
+    string? CountryCode,
+    string? Description,
+    string? SuccessUrl,
+    string? CancelUrl,
+    JsonObject? Metadata);
+
+public sealed record RefundRequest(long AmountMinor, string? Reason);

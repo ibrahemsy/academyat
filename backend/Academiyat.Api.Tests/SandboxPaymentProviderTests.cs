@@ -1,0 +1,105 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
+using Academiyat.Api;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class SandboxPaymentProviderTests
+{
+    private static SandboxPaymentProvider CreateProvider(string? secret = null)
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Payments:Sandbox:WebhookSecret"] = secret ?? "test-webhook-secret"
+            })
+            .Build();
+        return new SandboxPaymentProvider(config, NullLogger<SandboxPaymentProvider>.Instance);
+    }
+
+    [Fact]
+    public async Task CreateCheckoutSession_IsDeterministicForSameIdempotencyKey()
+    {
+        var provider = CreateProvider();
+        var request = new PaymentCheckoutRequest(
+            Guid.NewGuid(), Guid.NewGuid(), "idem-123", "USD", 5000,
+            "course", "SA", "Test", "https://ok", "https://cancel", null);
+
+        var a = await provider.CreateCheckoutSessionAsync(request, CancellationToken.None);
+        var b = await provider.CreateCheckoutSessionAsync(request, CancellationToken.None);
+
+        Assert.True(a.Success);
+        Assert.Equal(a.ProviderSessionId, b.ProviderSessionId);
+        Assert.Contains("sandbox_sess_", a.ProviderSessionId);
+    }
+
+    [Fact]
+    public async Task ProcessWebhook_RejectsMissingSignature()
+    {
+        var provider = CreateProvider();
+        var result = await provider.ProcessWebhookAsync(
+            "{}", new Dictionary<string, string>(), CancellationToken.None);
+
+        Assert.False(result.Accepted);
+        Assert.Equal("missing_signature", result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task ProcessWebhook_RejectsInvalidSignature()
+    {
+        var provider = CreateProvider();
+        var result = await provider.ProcessWebhookAsync(
+            "{}",
+            new Dictionary<string, string> { ["X-Sandbox-Signature"] = "deadbeef" },
+            CancellationToken.None);
+
+        Assert.False(result.Accepted);
+        Assert.Equal("invalid_signature", result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task ProcessWebhook_AcceptsValidSignature()
+    {
+        const string secret = "test-webhook-secret";
+        var provider = CreateProvider(secret);
+        var body = new JsonObject
+        {
+            ["event_type"] = "payment.captured",
+            ["provider_transaction_id"] = "sandbox_tx_1",
+            ["idempotency_key"] = "idem-abc",
+            ["status"] = "captured",
+            ["amount_minor"] = 2500,
+            ["currency_code"] = "USD"
+        }.ToJsonString();
+
+        var signature = Convert.ToHexString(
+            HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(body)))
+            .ToLowerInvariant();
+
+        var result = await provider.ProcessWebhookAsync(
+            body,
+            new Dictionary<string, string> { ["X-Sandbox-Signature"] = signature },
+            CancellationToken.None);
+
+        Assert.True(result.Accepted);
+        Assert.Equal("captured", result.Status);
+        Assert.Equal(2500, result.AmountMinor);
+        Assert.Equal("USD", result.CurrencyCode);
+        Assert.Equal("idem-abc", result.IdempotencyKey);
+    }
+
+    [Fact]
+    public async Task Refund_ReturnsDeterministicId()
+    {
+        var provider = CreateProvider();
+        var a = await provider.RefundAsync("tx_1", 1000, "USD", "test", CancellationToken.None);
+        var b = await provider.RefundAsync("tx_1", 1000, "USD", "test", CancellationToken.None);
+
+        Assert.True(a.Success);
+        Assert.Equal(a.ProviderRefundId, b.ProviderRefundId);
+    }
+}

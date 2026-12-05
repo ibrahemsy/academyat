@@ -1,0 +1,1162 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Npgsql;
+using NpgsqlTypes;
+
+namespace Academiyat.Api;
+
+// ---------- Records ----------
+
+public sealed record PlatformPlanRecord(
+    Guid Id,
+    string PlanKey,
+    JsonObject DisplayName,
+    string BillingInterval,
+    bool IsActive,
+    DateTimeOffset CreatedAt);
+
+public sealed record PlatformPriceRecord(
+    Guid Id,
+    Guid PlanId,
+    string? CountryCode,
+    string CurrencyCode,
+    long AmountMinor,
+    string Provider,
+    string? ProviderProductId,
+    DateTimeOffset EffectiveFrom,
+    DateTimeOffset? EffectiveUntil,
+    DateTimeOffset CreatedAt);
+
+public sealed record CommissionRuleRecord(
+    Guid Id,
+    Guid? CreatorProfileId,
+    string? CountryCode,
+    string ProductType,
+    int CommissionBasisPoints,
+    DateTimeOffset EffectiveFrom,
+    DateTimeOffset? EffectiveUntil);
+
+public sealed record PaymentTransactionRecord(
+    Guid Id,
+    Guid? LearnerUserId,
+    Guid? CreatorProfileId,
+    string ProviderKey,
+    string? ProviderTransactionId,
+    string IdempotencyKey,
+    string CurrencyCode,
+    long GrossAmountMinor,
+    long RefundedAmountMinor,
+    string Status,
+    JsonObject Metadata,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
+
+public sealed record CommissionEntryRecord(
+    Guid Id,
+    Guid TransactionId,
+    Guid CreatorProfileId,
+    Guid? RuleId,
+    string CurrencyCode,
+    long GrossAmountMinor,
+    long PlatformAmountMinor,
+    long CreatorAmountMinor,
+    string Status,
+    DateTimeOffset? AvailableAt,
+    DateTimeOffset CreatedAt);
+
+public sealed record PayoutRequestRecord(
+    Guid Id,
+    Guid CreatorProfileId,
+    string CurrencyCode,
+    long AmountMinor,
+    string PayoutProvider,
+    string DestinationReference,
+    string Status,
+    Guid? ReviewedBy,
+    string? ProviderPayoutReference,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
+
+public sealed record ProviderConfigRecord(
+    Guid Id,
+    string ProviderKey,
+    string? CountryCode,
+    string? CurrencyCode,
+    string Environment,
+    string Status,
+    string? CredentialsSecretReference,
+    JsonObject Capabilities,
+    DateTimeOffset CreatedAt);
+
+/// <summary>
+/// Authoritative store for platform subscription pricing, marketplace commissions,
+/// payment transactions, ledger entries and payout requests.
+/// Never stores card numbers, CVV or raw provider secrets.
+/// </summary>
+public sealed class MarketplaceBillingStore : IAsyncDisposable
+{
+    private readonly NpgsqlDataSource? _dataSource;
+    private readonly ILogger<MarketplaceBillingStore> _logger;
+
+    public MarketplaceBillingStore(IConfiguration configuration, ILogger<MarketplaceBillingStore> logger)
+    {
+        _logger = logger;
+        var connectionString = configuration.GetConnectionString("Academiyat")
+            ?? configuration["Database:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            _dataSource = NpgsqlDataSource.Create(connectionString);
+    }
+
+    public bool IsAvailable => _dataSource is not null;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_dataSource is not null)
+            await _dataSource.DisposeAsync();
+    }
+
+    // ---------- Platform subscription plans ----------
+
+    public async Task<(PlatformPlanRecord? Plan, string? Error)> CreatePlanAsync(
+        string planKey,
+        JsonObject displayName,
+        string billingInterval,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (string.IsNullOrWhiteSpace(planKey) || planKey.Length > 64)
+            return (null, "invalid_plan_key");
+        if (billingInterval is not ("monthly" or "yearly" or "one_time"))
+            return (null, "invalid_billing_interval");
+
+        var id = Guid.NewGuid();
+        var key = planKey.Trim().ToLowerInvariant();
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var cmd = new NpgsqlCommand("""
+                INSERT INTO platform_subscription_plans (id, plan_key, display_name, billing_interval, is_active, created_at)
+                VALUES (@id, @key, @display::jsonb, @interval, true, now())
+                RETURNING created_at;
+                """, connection);
+            cmd.Parameters.AddWithValue("id", id);
+            cmd.Parameters.AddWithValue("key", key);
+            cmd.Parameters.AddWithValue("display", displayName.ToJsonString());
+            cmd.Parameters.AddWithValue("interval", billingInterval);
+
+            var created = (DateTime)(await cmd.ExecuteScalarAsync(ct) ?? DateTime.UtcNow);
+            return (new PlatformPlanRecord(
+                id, key, displayName, billingInterval, true,
+                new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc))), null);
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return (null, "plan_key_exists");
+        }
+    }
+
+    public async Task<IReadOnlyList<PlatformPlanRecord>> ListPlansAsync(bool activeOnly, CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<PlatformPlanRecord>();
+
+        var list = new List<PlatformPlanRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        var sql = activeOnly
+            ? "SELECT id, plan_key, display_name, billing_interval, is_active, created_at FROM platform_subscription_plans WHERE is_active = true ORDER BY plan_key;"
+            : "SELECT id, plan_key, display_name, billing_interval, is_active, created_at FROM platform_subscription_plans ORDER BY plan_key;";
+
+        await using var cmd = new NpgsqlCommand(sql, connection);
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            var display = JsonNode.Parse(reader.GetString(2)) as JsonObject ?? new JsonObject();
+            list.Add(new PlatformPlanRecord(
+                reader.GetGuid(0),
+                reader.GetString(1),
+                display,
+                reader.GetString(3),
+                reader.GetBoolean(4),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc))));
+        }
+        return list;
+    }
+
+    // ---------- Platform prices (super-admin only at API layer) ----------
+
+    public async Task<(PlatformPriceRecord? Price, string? Error)> SetPriceAsync(
+        Guid planId,
+        string? countryCode,
+        string currencyCode,
+        long amountMinor,
+        string provider,
+        string? providerProductId,
+        Guid actorUserId,
+        string reason,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (amountMinor < 0) return (null, "invalid_amount");
+        if (string.IsNullOrWhiteSpace(currencyCode) || currencyCode.Length != 3)
+            return (null, "invalid_currency");
+        if (provider is not ("google_play" or "apple_app_store" or "web" or "local_provider"))
+            return (null, "invalid_provider");
+        if (string.IsNullOrWhiteSpace(reason) || reason.Length > 500)
+            return (null, "reason_required");
+
+        var currency = currencyCode.Trim().ToUpperInvariant();
+        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+        if (country is not null && country.Length != 2) return (null, "invalid_country_code");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            // Close previous open-ended price for same plan/country/currency/provider
+            long? previousAmount = null;
+            Guid? previousPriceId = null;
+            await using (var find = new NpgsqlCommand("""
+                SELECT id, amount_minor FROM platform_prices
+                WHERE plan_id = @plan_id
+                  AND ((country_code IS NULL AND @country IS NULL) OR country_code = @country)
+                  AND currency_code = @currency
+                  AND provider = @provider
+                  AND effective_until IS NULL
+                ORDER BY effective_from DESC
+                LIMIT 1
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                find.Parameters.AddWithValue("plan_id", planId);
+                find.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+                find.Parameters.AddWithValue("currency", currency);
+                find.Parameters.AddWithValue("provider", provider);
+                await using var reader = await find.ExecuteReaderAsync(ct);
+                if (await reader.ReadAsync(ct))
+                {
+                    previousPriceId = reader.GetGuid(0);
+                    previousAmount = reader.GetInt64(1);
+                }
+                await reader.CloseAsync();
+            }
+
+            if (previousPriceId is not null)
+            {
+                await using var close = new NpgsqlCommand("""
+                    UPDATE platform_prices SET effective_until = now()
+                    WHERE id = @id AND effective_until IS NULL;
+                    """, connection, transaction);
+                close.Parameters.AddWithValue("id", previousPriceId.Value);
+                await close.ExecuteNonQueryAsync(ct);
+            }
+
+            var priceId = Guid.NewGuid();
+            DateTime effectiveFrom;
+            await using (var insert = new NpgsqlCommand("""
+                INSERT INTO platform_prices (
+                    id, plan_id, country_code, currency_code, amount_minor,
+                    provider, provider_product_id, effective_from, created_at)
+                VALUES (
+                    @id, @plan_id, @country, @currency, @amount,
+                    @provider, @product_id, now(), now())
+                RETURNING effective_from, created_at;
+                """, connection, transaction))
+            {
+                insert.Parameters.AddWithValue("id", priceId);
+                insert.Parameters.AddWithValue("plan_id", planId);
+                insert.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+                insert.Parameters.AddWithValue("currency", currency);
+                insert.Parameters.AddWithValue("amount", amountMinor);
+                insert.Parameters.AddWithValue("provider", provider);
+                insert.Parameters.AddWithValue("product_id", (object?)providerProductId ?? DBNull.Value);
+
+                await using var reader = await insert.ExecuteReaderAsync(ct);
+                if (!await reader.ReadAsync(ct))
+                {
+                    await transaction.RollbackAsync(ct);
+                    return (null, "insert_failed");
+                }
+                effectiveFrom = reader.GetDateTime(0);
+                var createdAt = reader.GetDateTime(1);
+                await reader.CloseAsync();
+
+                // Immutable audit — actor_platform_role constrained to super_admin in schema
+                await using var audit = new NpgsqlCommand("""
+                    INSERT INTO platform_price_change_audit (
+                        id, price_id, plan_id, actor_user_id, actor_platform_role,
+                        previous_amount_minor, new_amount_minor, currency_code, provider, reason, created_at)
+                    VALUES (
+                        @id, @price_id, @plan_id, @actor, 'super_admin',
+                        @prev, @new, @currency, @provider, @reason, now());
+                    """, connection, transaction);
+                audit.Parameters.AddWithValue("id", Guid.NewGuid());
+                audit.Parameters.AddWithValue("price_id", priceId);
+                audit.Parameters.AddWithValue("plan_id", planId);
+                audit.Parameters.AddWithValue("actor", actorUserId);
+                audit.Parameters.AddWithValue("prev", (object?)previousAmount ?? DBNull.Value);
+                audit.Parameters.AddWithValue("new", amountMinor);
+                audit.Parameters.AddWithValue("currency", currency);
+                audit.Parameters.AddWithValue("provider", provider);
+                audit.Parameters.AddWithValue("reason", reason.Trim());
+                await audit.ExecuteNonQueryAsync(ct);
+
+                await transaction.CommitAsync(ct);
+
+                return (new PlatformPriceRecord(
+                    priceId, planId, country, currency, amountMinor, provider, providerProductId,
+                    new DateTimeOffset(DateTime.SpecifyKind(effectiveFrom, DateTimeKind.Utc)),
+                    null,
+                    new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc))), null);
+            }
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
+        {
+            await transaction.RollbackAsync(ct);
+            return (null, "plan_not_found");
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    public async Task<PlatformPriceRecord?> GetEffectivePriceAsync(
+        Guid planId,
+        string? countryCode,
+        string currencyCode,
+        string provider,
+        DateTimeOffset at,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        var currency = currencyCode.Trim().ToUpperInvariant();
+        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        // Prefer country-specific, fall back to global (NULL country)
+        await using var cmd = new NpgsqlCommand("""
+            SELECT id, plan_id, country_code, currency_code, amount_minor, provider,
+                   provider_product_id, effective_from, effective_until, created_at
+            FROM platform_prices
+            WHERE plan_id = @plan_id
+              AND currency_code = @currency
+              AND provider = @provider
+              AND effective_from <= @at
+              AND (effective_until IS NULL OR effective_until > @at)
+              AND ((country_code IS NULL AND @country IS NULL) OR country_code = @country OR country_code IS NULL)
+            ORDER BY
+              CASE WHEN country_code = @country THEN 0 WHEN country_code IS NULL THEN 1 ELSE 2 END,
+              effective_from DESC
+            LIMIT 1;
+            """, connection);
+        cmd.Parameters.AddWithValue("plan_id", planId);
+        cmd.Parameters.AddWithValue("currency", currency);
+        cmd.Parameters.AddWithValue("provider", provider);
+        cmd.Parameters.AddWithValue("at", at.UtcDateTime);
+        cmd.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct)) return null;
+
+        return new PlatformPriceRecord(
+            reader.GetGuid(0),
+            reader.GetGuid(1),
+            reader.IsDBNull(2) ? null : reader.GetString(2),
+            reader.GetString(3),
+            reader.GetInt64(4),
+            reader.GetString(5),
+            reader.IsDBNull(6) ? null : reader.GetString(6),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+            reader.IsDBNull(8) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)));
+    }
+
+    // ---------- Commission rules ----------
+
+    public async Task<(CommissionRuleRecord? Rule, string? Error)> UpsertCommissionRuleAsync(
+        Guid? creatorProfileId,
+        string? countryCode,
+        string productType,
+        int commissionBasisPoints,
+        Guid createdBy,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (productType is not ("course" or "subscription" or "live_session" or "digital_resource"))
+            return (null, "invalid_product_type");
+        if (commissionBasisPoints is < 0 or > 10000)
+            return (null, "invalid_basis_points");
+
+        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+        var id = Guid.NewGuid();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            // Close overlapping open-ended rule for same scope
+            await using (var close = new NpgsqlCommand("""
+                UPDATE marketplace_commission_rules
+                SET effective_until = now()
+                WHERE effective_until IS NULL
+                  AND product_type = @product
+                  AND ((creator_profile_id IS NULL AND @creator IS NULL) OR creator_profile_id = @creator)
+                  AND ((country_code IS NULL AND @country IS NULL) OR country_code = @country);
+                """, connection, transaction))
+            {
+                close.Parameters.AddWithValue("product", productType);
+                close.Parameters.AddWithValue("creator", (object?)creatorProfileId ?? DBNull.Value);
+                close.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+                await close.ExecuteNonQueryAsync(ct);
+            }
+
+            await using var insert = new NpgsqlCommand("""
+                INSERT INTO marketplace_commission_rules (
+                    id, creator_profile_id, country_code, product_type,
+                    commission_basis_points, effective_from, created_by, created_at)
+                VALUES (
+                    @id, @creator, @country, @product,
+                    @bps, now(), @actor, now())
+                RETURNING effective_from;
+                """, connection, transaction);
+            insert.Parameters.AddWithValue("id", id);
+            insert.Parameters.AddWithValue("creator", (object?)creatorProfileId ?? DBNull.Value);
+            insert.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+            insert.Parameters.AddWithValue("product", productType);
+            insert.Parameters.AddWithValue("bps", commissionBasisPoints);
+            insert.Parameters.AddWithValue("actor", createdBy);
+
+            var from = (DateTime)(await insert.ExecuteScalarAsync(ct) ?? DateTime.UtcNow);
+            await transaction.CommitAsync(ct);
+
+            return (new CommissionRuleRecord(
+                id, creatorProfileId, country, productType, commissionBasisPoints,
+                new DateTimeOffset(DateTime.SpecifyKind(from, DateTimeKind.Utc)), null), null);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    public async Task<CommissionRuleRecord?> ResolveCommissionRuleAsync(
+        Guid? creatorProfileId,
+        string? countryCode,
+        string productType,
+        DateTimeOffset at,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+
+        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        // Most specific first: creator+country > creator > country > global
+        await using var cmd = new NpgsqlCommand("""
+            SELECT id, creator_profile_id, country_code, product_type,
+                   commission_basis_points, effective_from, effective_until
+            FROM marketplace_commission_rules
+            WHERE product_type = @product
+              AND effective_from <= @at
+              AND (effective_until IS NULL OR effective_until > @at)
+              AND (
+                    (creator_profile_id = @creator AND country_code = @country)
+                 OR (creator_profile_id = @creator AND country_code IS NULL)
+                 OR (creator_profile_id IS NULL AND country_code = @country)
+                 OR (creator_profile_id IS NULL AND country_code IS NULL)
+              )
+            ORDER BY
+              CASE
+                WHEN creator_profile_id IS NOT NULL AND country_code IS NOT NULL THEN 0
+                WHEN creator_profile_id IS NOT NULL THEN 1
+                WHEN country_code IS NOT NULL THEN 2
+                ELSE 3
+              END,
+              effective_from DESC
+            LIMIT 1;
+            """, connection);
+        cmd.Parameters.AddWithValue("product", productType);
+        cmd.Parameters.AddWithValue("at", at.UtcDateTime);
+        cmd.Parameters.AddWithValue("creator", (object?)creatorProfileId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct)) return null;
+
+        return new CommissionRuleRecord(
+            reader.GetGuid(0),
+            reader.IsDBNull(1) ? null : reader.GetGuid(1),
+            reader.IsDBNull(2) ? null : reader.GetString(2),
+            reader.GetString(3),
+            reader.GetInt32(4),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
+            reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)));
+    }
+
+    /// <summary>
+    /// Pure calculation: platform share from basis points. Always balances.
+    /// </summary>
+    public static (long PlatformAmount, long CreatorAmount) CalculateSplit(
+        long grossAmountMinor, int commissionBasisPoints)
+    {
+        if (grossAmountMinor < 0) throw new ArgumentOutOfRangeException(nameof(grossAmountMinor));
+        if (commissionBasisPoints is < 0 or > 10000)
+            throw new ArgumentOutOfRangeException(nameof(commissionBasisPoints));
+
+        // Integer math avoids floating point drift; platform takes floor of share.
+        var platform = grossAmountMinor * commissionBasisPoints / 10000L;
+        var creator = grossAmountMinor - platform;
+        return (platform, creator);
+    }
+
+    // ---------- Payment transactions & commission ledger ----------
+
+    public async Task<(PaymentTransactionRecord? Tx, CommissionEntryRecord? Entry, string? Error)> RecordCapturedPaymentAsync(
+        Guid? learnerUserId,
+        Guid creatorProfileId,
+        string providerKey,
+        string? providerTransactionId,
+        string idempotencyKey,
+        string currencyCode,
+        long grossAmountMinor,
+        string productType,
+        string? countryCode,
+        JsonObject? metadata,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, null, "database_unavailable");
+        if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128)
+            return (null, null, "invalid_idempotency_key");
+        if (grossAmountMinor < 0) return (null, null, "invalid_amount");
+        if (string.IsNullOrWhiteSpace(currencyCode) || currencyCode.Length != 3)
+            return (null, null, "invalid_currency");
+
+        var currency = currencyCode.Trim().ToUpperInvariant();
+        var meta = metadata ?? new JsonObject();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            // Idempotency: return existing if same key already processed
+            await using (var existing = new NpgsqlCommand("""
+                SELECT id, learner_user_id, creator_profile_id, provider_key, provider_transaction_id,
+                       idempotency_key, currency_code, gross_amount_minor, refunded_amount_minor,
+                       status, metadata, created_at, updated_at
+                FROM marketplace_payment_transactions
+                WHERE idempotency_key = @key
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                existing.Parameters.AddWithValue("key", idempotencyKey.Trim());
+                await using var reader = await existing.ExecuteReaderAsync(ct);
+                if (await reader.ReadAsync(ct))
+                {
+                    var existingTx = ReadTransaction(reader);
+                    await reader.CloseAsync();
+
+                    CommissionEntryRecord? existingEntry = null;
+                    await using (var entryCmd = new NpgsqlCommand("""
+                        SELECT id, transaction_id, creator_profile_id, rule_id, currency_code,
+                               gross_amount_minor, platform_amount_minor, creator_amount_minor,
+                               status, available_at, created_at
+                        FROM marketplace_commission_entries
+                        WHERE transaction_id = @tx_id
+                        LIMIT 1;
+                        """, connection, transaction))
+                    {
+                        entryCmd.Parameters.AddWithValue("tx_id", existingTx.Id);
+                        await using var er = await entryCmd.ExecuteReaderAsync(ct);
+                        if (await er.ReadAsync(ct))
+                            existingEntry = ReadCommissionEntry(er);
+                    }
+
+                    await transaction.CommitAsync(ct);
+                    return (existingTx, existingEntry, null);
+                }
+                await reader.CloseAsync();
+            }
+
+            var rule = await ResolveCommissionRuleAsync(
+                creatorProfileId, countryCode, productType, DateTimeOffset.UtcNow, ct);
+            var bps = rule?.CommissionBasisPoints ?? 2000; // default 20% if no rule
+            var (platformAmt, creatorAmt) = CalculateSplit(grossAmountMinor, bps);
+
+            var txId = Guid.NewGuid();
+            DateTime createdAt;
+            await using (var insertTx = new NpgsqlCommand("""
+                INSERT INTO marketplace_payment_transactions (
+                    id, learner_user_id, creator_profile_id, provider_key, provider_transaction_id,
+                    idempotency_key, currency_code, gross_amount_minor, refunded_amount_minor,
+                    status, metadata, created_at, updated_at)
+                VALUES (
+                    @id, @learner, @creator, @provider, @provider_tx,
+                    @idem, @currency, @gross, 0,
+                    'captured', @meta::jsonb, now(), now())
+                RETURNING created_at, updated_at;
+                """, connection, transaction))
+            {
+                insertTx.Parameters.AddWithValue("id", txId);
+                insertTx.Parameters.AddWithValue("learner", (object?)learnerUserId ?? DBNull.Value);
+                insertTx.Parameters.AddWithValue("creator", creatorProfileId);
+                insertTx.Parameters.AddWithValue("provider", providerKey.Trim());
+                insertTx.Parameters.AddWithValue("provider_tx", (object?)providerTransactionId ?? DBNull.Value);
+                insertTx.Parameters.AddWithValue("idem", idempotencyKey.Trim());
+                insertTx.Parameters.AddWithValue("currency", currency);
+                insertTx.Parameters.AddWithValue("gross", grossAmountMinor);
+                insertTx.Parameters.AddWithValue("meta", meta.ToJsonString());
+
+                await using var reader = await insertTx.ExecuteReaderAsync(ct);
+                await reader.ReadAsync(ct);
+                createdAt = reader.GetDateTime(0);
+                var updatedAt = reader.GetDateTime(1);
+                await reader.CloseAsync();
+
+                var entryId = Guid.NewGuid();
+                var availableAt = DateTime.UtcNow.AddDays(14); // hold period
+                await using var insertEntry = new NpgsqlCommand("""
+                    INSERT INTO marketplace_commission_entries (
+                        id, transaction_id, creator_profile_id, rule_id, currency_code,
+                        gross_amount_minor, platform_amount_minor, creator_amount_minor,
+                        status, available_at, created_at)
+                    VALUES (
+                        @id, @tx_id, @creator, @rule_id, @currency,
+                        @gross, @platform, @creator_amt,
+                        'pending', @available, now())
+                    RETURNING created_at;
+                    """, connection, transaction);
+                insertEntry.Parameters.AddWithValue("id", entryId);
+                insertEntry.Parameters.AddWithValue("tx_id", txId);
+                insertEntry.Parameters.AddWithValue("creator", creatorProfileId);
+                insertEntry.Parameters.AddWithValue("rule_id", (object?)rule?.Id ?? DBNull.Value);
+                insertEntry.Parameters.AddWithValue("currency", currency);
+                insertEntry.Parameters.AddWithValue("gross", grossAmountMinor);
+                insertEntry.Parameters.AddWithValue("platform", platformAmt);
+                insertEntry.Parameters.AddWithValue("creator_amt", creatorAmt);
+                insertEntry.Parameters.AddWithValue("available", availableAt);
+
+                var entryCreated = (DateTime)(await insertEntry.ExecuteScalarAsync(ct) ?? DateTime.UtcNow);
+
+                await transaction.CommitAsync(ct);
+
+                var tx = new PaymentTransactionRecord(
+                    txId, learnerUserId, creatorProfileId, providerKey.Trim(), providerTransactionId,
+                    idempotencyKey.Trim(), currency, grossAmountMinor, 0, "captured", meta,
+                    new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)));
+
+                var entry = new CommissionEntryRecord(
+                    entryId, txId, creatorProfileId, rule?.Id, currency,
+                    grossAmountMinor, platformAmt, creatorAmt, "pending",
+                    new DateTimeOffset(DateTime.SpecifyKind(availableAt, DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(entryCreated, DateTimeKind.Utc)));
+
+                return (tx, entry, null);
+            }
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            await transaction.RollbackAsync(ct);
+            // Concurrent insert with same idempotency key — retry read
+            return await RecordCapturedPaymentAsync(
+                learnerUserId, creatorProfileId, providerKey, providerTransactionId,
+                idempotencyKey, currencyCode, grossAmountMinor, productType, countryCode, metadata, ct);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    public async Task<(PaymentTransactionRecord? Tx, string? Error)> ApplyRefundAsync(
+        Guid transactionId,
+        long refundAmountMinor,
+        string reason,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (refundAmountMinor <= 0) return (null, "invalid_refund_amount");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            PaymentTransactionRecord? tx = null;
+            await using (var lockCmd = new NpgsqlCommand("""
+                SELECT id, learner_user_id, creator_profile_id, provider_key, provider_transaction_id,
+                       idempotency_key, currency_code, gross_amount_minor, refunded_amount_minor,
+                       status, metadata, created_at, updated_at
+                FROM marketplace_payment_transactions
+                WHERE id = @id
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                lockCmd.Parameters.AddWithValue("id", transactionId);
+                await using var reader = await lockCmd.ExecuteReaderAsync(ct);
+                if (!await reader.ReadAsync(ct))
+                {
+                    await reader.CloseAsync();
+                    await transaction.RollbackAsync(ct);
+                    return (null, "transaction_not_found");
+                }
+                tx = ReadTransaction(reader);
+                await reader.CloseAsync();
+            }
+
+            if (tx.Status is "failed" or "cancelled")
+            {
+                await transaction.RollbackAsync(ct);
+                return (null, "transaction_not_refundable");
+            }
+
+            var remaining = tx.GrossAmountMinor - tx.RefundedAmountMinor;
+            if (refundAmountMinor > remaining)
+            {
+                await transaction.RollbackAsync(ct);
+                return (null, "refund_exceeds_remaining");
+            }
+
+            var newRefunded = tx.RefundedAmountMinor + refundAmountMinor;
+            var newStatus = newRefunded >= tx.GrossAmountMinor ? "refunded" : "partially_refunded";
+
+            await using (var update = new NpgsqlCommand("""
+                UPDATE marketplace_payment_transactions
+                SET refunded_amount_minor = @refunded,
+                    status = @status,
+                    updated_at = now(),
+                    metadata = metadata || @meta::jsonb
+                WHERE id = @id
+                RETURNING updated_at;
+                """, connection, transaction))
+            {
+                update.Parameters.AddWithValue("id", transactionId);
+                update.Parameters.AddWithValue("refunded", newRefunded);
+                update.Parameters.AddWithValue("status", newStatus);
+                var metaPatch = new JsonObject
+                {
+                    ["last_refund_reason"] = reason,
+                    ["last_refund_amount_minor"] = refundAmountMinor,
+                    ["last_refund_at"] = DateTimeOffset.UtcNow.ToString("O")
+                };
+                update.Parameters.AddWithValue("meta", metaPatch.ToJsonString());
+                var updatedAt = (DateTime)(await update.ExecuteScalarAsync(ct) ?? DateTime.UtcNow);
+
+                // Reverse commission proportionally on full refund; mark reversed
+                if (newStatus == "refunded")
+                {
+                    await using var reverse = new NpgsqlCommand("""
+                        UPDATE marketplace_commission_entries
+                        SET status = 'reversed'
+                        WHERE transaction_id = @tx_id AND status IN ('pending', 'available', 'held');
+                        """, connection, transaction);
+                    reverse.Parameters.AddWithValue("tx_id", transactionId);
+                    await reverse.ExecuteNonQueryAsync(ct);
+                }
+
+                await transaction.CommitAsync(ct);
+
+                return (tx with
+                {
+                    RefundedAmountMinor = newRefunded,
+                    Status = newStatus,
+                    UpdatedAt = new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))
+                }, null);
+            }
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    public async Task<(PaymentTransactionRecord? Tx, string? Error)> MarkFailedOrCancelledAsync(
+        Guid transactionId,
+        string newStatus,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (newStatus is not ("failed" or "cancelled"))
+            return (null, "invalid_status");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            await using var cmd = new NpgsqlCommand("""
+                UPDATE marketplace_payment_transactions
+                SET status = @status, updated_at = now()
+                WHERE id = @id AND status IN ('created', 'pending', 'authorized')
+                RETURNING id, learner_user_id, creator_profile_id, provider_key, provider_transaction_id,
+                          idempotency_key, currency_code, gross_amount_minor, refunded_amount_minor,
+                          status, metadata, created_at, updated_at;
+                """, connection, transaction);
+            cmd.Parameters.AddWithValue("id", transactionId);
+            cmd.Parameters.AddWithValue("status", newStatus);
+
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct))
+            {
+                await reader.CloseAsync();
+                await transaction.RollbackAsync(ct);
+                return (null, "transaction_not_found_or_not_cancellable");
+            }
+            var tx = ReadTransaction(reader);
+            await reader.CloseAsync();
+            await transaction.CommitAsync(ct);
+            return (tx, null);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    // ---------- Payout requests ----------
+
+    public async Task<(PayoutRequestRecord? Request, string? Error)> CreatePayoutRequestAsync(
+        Guid creatorProfileId,
+        string currencyCode,
+        long amountMinor,
+        string payoutProvider,
+        string destinationReference,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (amountMinor <= 0) return (null, "invalid_amount");
+        if (string.IsNullOrWhiteSpace(currencyCode) || currencyCode.Length != 3)
+            return (null, "invalid_currency");
+        if (string.IsNullOrWhiteSpace(destinationReference) || destinationReference.Length > 256)
+            return (null, "invalid_destination");
+
+        var currency = currencyCode.Trim().ToUpperInvariant();
+
+        // Available balance check
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        long available;
+        await using (var bal = new NpgsqlCommand("""
+            SELECT COALESCE(SUM(creator_amount_minor), 0)
+            FROM marketplace_commission_entries
+            WHERE creator_profile_id = @creator
+              AND currency_code = @currency
+              AND status = 'available';
+            """, connection))
+        {
+            bal.Parameters.AddWithValue("creator", creatorProfileId);
+            bal.Parameters.AddWithValue("currency", currency);
+            available = (long)(await bal.ExecuteScalarAsync(ct) ?? 0L);
+        }
+
+        // Subtract pending/processing payouts
+        long pending;
+        await using (var pend = new NpgsqlCommand("""
+            SELECT COALESCE(SUM(amount_minor), 0)
+            FROM creator_payout_requests
+            WHERE creator_profile_id = @creator
+              AND currency_code = @currency
+              AND status IN ('requested', 'under_review', 'approved', 'processing');
+            """, connection))
+        {
+            pend.Parameters.AddWithValue("creator", creatorProfileId);
+            pend.Parameters.AddWithValue("currency", currency);
+            pending = (long)(await pend.ExecuteScalarAsync(ct) ?? 0L);
+        }
+
+        if (amountMinor > available - pending)
+            return (null, "insufficient_available_balance");
+
+        var id = Guid.NewGuid();
+        await using var insert = new NpgsqlCommand("""
+            INSERT INTO creator_payout_requests (
+                id, creator_profile_id, currency_code, amount_minor,
+                payout_provider, destination_reference, status, created_at, updated_at)
+            VALUES (
+                @id, @creator, @currency, @amount,
+                @provider, @dest, 'requested', now(), now())
+            RETURNING created_at, updated_at;
+            """, connection);
+        insert.Parameters.AddWithValue("id", id);
+        insert.Parameters.AddWithValue("creator", creatorProfileId);
+        insert.Parameters.AddWithValue("currency", currency);
+        insert.Parameters.AddWithValue("amount", amountMinor);
+        insert.Parameters.AddWithValue("provider", payoutProvider.Trim());
+        insert.Parameters.AddWithValue("dest", destinationReference.Trim());
+
+        await using var reader = await insert.ExecuteReaderAsync(ct);
+        await reader.ReadAsync(ct);
+        var created = reader.GetDateTime(0);
+        var updated = reader.GetDateTime(1);
+
+        return (new PayoutRequestRecord(
+            id, creatorProfileId, currency, amountMinor, payoutProvider.Trim(),
+            destinationReference.Trim(), "requested", null, null,
+            new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc))), null);
+    }
+
+    public async Task<(PayoutRequestRecord? Request, string? Error)> ReviewPayoutRequestAsync(
+        Guid requestId,
+        Guid reviewerUserId,
+        string newStatus,
+        string? providerPayoutReference,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (newStatus is not ("under_review" or "approved" or "processing" or "paid" or "rejected" or "failed" or "cancelled"))
+            return (null, "invalid_status");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            await using var cmd = new NpgsqlCommand("""
+                UPDATE creator_payout_requests
+                SET status = @status,
+                    reviewed_by = @reviewer,
+                    provider_payout_reference = COALESCE(@ref, provider_payout_reference),
+                    updated_at = now()
+                WHERE id = @id
+                  AND status IN ('requested', 'under_review', 'approved', 'processing')
+                RETURNING id, creator_profile_id, currency_code, amount_minor, payout_provider,
+                          destination_reference, status, reviewed_by, provider_payout_reference,
+                          created_at, updated_at;
+                """, connection, transaction);
+            cmd.Parameters.AddWithValue("id", requestId);
+            cmd.Parameters.AddWithValue("status", newStatus);
+            cmd.Parameters.AddWithValue("reviewer", reviewerUserId);
+            cmd.Parameters.AddWithValue("ref", (object?)providerPayoutReference ?? DBNull.Value);
+
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct))
+            {
+                await reader.CloseAsync();
+                await transaction.RollbackAsync(ct);
+                return (null, "request_not_found_or_invalid_transition");
+            }
+
+            var record = new PayoutRequestRecord(
+                reader.GetGuid(0),
+                reader.GetGuid(1),
+                reader.GetString(2),
+                reader.GetInt64(3),
+                reader.GetString(4),
+                reader.GetString(5),
+                reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetGuid(7),
+                reader.IsDBNull(8) ? null : reader.GetString(8),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)));
+            await reader.CloseAsync();
+
+            // When paid, mark matching available commission entries as paid (FIFO by created_at)
+            if (newStatus == "paid")
+            {
+                await using var markPaid = new NpgsqlCommand("""
+                    WITH to_pay AS (
+                        SELECT id, creator_amount_minor,
+                               SUM(creator_amount_minor) OVER (ORDER BY created_at) AS running
+                        FROM marketplace_commission_entries
+                        WHERE creator_profile_id = @creator
+                          AND currency_code = @currency
+                          AND status = 'available'
+                        ORDER BY created_at
+                    )
+                    UPDATE marketplace_commission_entries e
+                    SET status = 'paid'
+                    FROM to_pay t
+                    WHERE e.id = t.id AND t.running <= @amount;
+                    """, connection, transaction);
+                markPaid.Parameters.AddWithValue("creator", record.CreatorProfileId);
+                markPaid.Parameters.AddWithValue("currency", record.CurrencyCode);
+                markPaid.Parameters.AddWithValue("amount", record.AmountMinor);
+                await markPaid.ExecuteNonQueryAsync(ct);
+            }
+
+            await transaction.CommitAsync(ct);
+            return (record, null);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    public async Task<long> GetAvailableBalanceAsync(
+        Guid creatorProfileId, string currencyCode, CancellationToken ct)
+    {
+        if (_dataSource is null) return 0;
+        var currency = currencyCode.Trim().ToUpperInvariant();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var cmd = new NpgsqlCommand("""
+            SELECT COALESCE(SUM(creator_amount_minor), 0)
+            FROM marketplace_commission_entries
+            WHERE creator_profile_id = @creator
+              AND currency_code = @currency
+              AND status = 'available';
+            """, connection);
+        cmd.Parameters.AddWithValue("creator", creatorProfileId);
+        cmd.Parameters.AddWithValue("currency", currency);
+        return (long)(await cmd.ExecuteScalarAsync(ct) ?? 0L);
+    }
+
+    // ---------- Provider configs (eligibility by country) ----------
+
+    public async Task<(ProviderConfigRecord? Config, string? Error)> UpsertProviderConfigAsync(
+        string providerKey,
+        string? countryCode,
+        string? currencyCode,
+        string environment,
+        string status,
+        string? credentialsSecretReference,
+        JsonObject? capabilities,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (environment is not ("sandbox" or "production"))
+            return (null, "invalid_environment");
+        if (status is not ("disabled" or "pending_setup" or "testing" or "active" or "suspended"))
+            return (null, "invalid_status");
+
+        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+        var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim().ToUpperInvariant();
+        var caps = capabilities ?? new JsonObject();
+        var id = Guid.NewGuid();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        try
+        {
+            await using var cmd = new NpgsqlCommand("""
+                INSERT INTO payment_provider_configs (
+                    id, provider_key, country_code, currency_code, environment,
+                    status, credentials_secret_reference, capabilities, created_at)
+                VALUES (
+                    @id, @key, @country, @currency, @env,
+                    @status, @secret_ref, @caps::jsonb, now())
+                ON CONFLICT (provider_key, country_code, currency_code, environment)
+                DO UPDATE SET
+                    status = EXCLUDED.status,
+                    credentials_secret_reference = COALESCE(EXCLUDED.credentials_secret_reference, payment_provider_configs.credentials_secret_reference),
+                    capabilities = EXCLUDED.capabilities
+                RETURNING id, created_at;
+                """, connection);
+            cmd.Parameters.AddWithValue("id", id);
+            cmd.Parameters.AddWithValue("key", providerKey.Trim().ToLowerInvariant());
+            cmd.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("currency", (object?)currency ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("env", environment);
+            cmd.Parameters.AddWithValue("status", status);
+            cmd.Parameters.AddWithValue("secret_ref", (object?)credentialsSecretReference ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("caps", caps.ToJsonString());
+
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            await reader.ReadAsync(ct);
+            var returnedId = reader.GetGuid(0);
+            var created = reader.GetDateTime(1);
+
+            return (new ProviderConfigRecord(
+                returnedId, providerKey.Trim().ToLowerInvariant(), country, currency,
+                environment, status, credentialsSecretReference, caps,
+                new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc))), null);
+        }
+        catch (PostgresException)
+        {
+            return (null, "provider_config_conflict");
+        }
+    }
+
+    public async Task<ProviderConfigRecord?> FindActiveProviderAsync(
+        string? countryCode,
+        string? currencyCode,
+        string environment,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+
+        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+        var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim().ToUpperInvariant();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var cmd = new NpgsqlCommand("""
+            SELECT id, provider_key, country_code, currency_code, environment,
+                   status, credentials_secret_reference, capabilities, created_at
+            FROM payment_provider_configs
+            WHERE environment = @env
+              AND status = 'active'
+              AND (
+                    (country_code = @country AND currency_code = @currency)
+                 OR (country_code = @country AND currency_code IS NULL)
+                 OR (country_code IS NULL AND currency_code = @currency)
+                 OR (country_code IS NULL AND currency_code IS NULL)
+              )
+            ORDER BY
+              CASE
+                WHEN country_code IS NOT NULL AND currency_code IS NOT NULL THEN 0
+                WHEN country_code IS NOT NULL THEN 1
+                WHEN currency_code IS NOT NULL THEN 2
+                ELSE 3
+              END
+            LIMIT 1;
+            """, connection);
+        cmd.Parameters.AddWithValue("env", environment);
+        cmd.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("currency", (object?)currency ?? DBNull.Value);
+
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct)) return null;
+
+        var caps = JsonNode.Parse(reader.GetString(7)) as JsonObject ?? new JsonObject();
+        return new ProviderConfigRecord(
+            reader.GetGuid(0),
+            reader.GetString(1),
+            reader.IsDBNull(2) ? null : reader.GetString(2),
+            reader.IsDBNull(3) ? null : reader.GetString(3),
+            reader.GetString(4),
+            reader.GetString(5),
+            reader.IsDBNull(6) ? null : reader.GetString(6),
+            caps,
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)));
+    }
+
+    // ---------- Helpers ----------
+
+    private static PaymentTransactionRecord ReadTransaction(NpgsqlDataReader reader)
+    {
+        var meta = JsonNode.Parse(reader.GetString(10)) as JsonObject ?? new JsonObject();
+        return new PaymentTransactionRecord(
+            reader.GetGuid(0),
+            reader.IsDBNull(1) ? null : reader.GetGuid(1),
+            reader.IsDBNull(2) ? null : reader.GetGuid(2),
+            reader.GetString(3),
+            reader.IsDBNull(4) ? null : reader.GetString(4),
+            reader.GetString(5),
+            reader.GetString(6),
+            reader.GetInt64(7),
+            reader.GetInt64(8),
+            reader.GetString(9),
+            meta,
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(11), DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(12), DateTimeKind.Utc)));
+    }
+
+    private static CommissionEntryRecord ReadCommissionEntry(NpgsqlDataReader reader)
+    {
+        return new CommissionEntryRecord(
+            reader.GetGuid(0),
+            reader.GetGuid(1),
+            reader.GetGuid(2),
+            reader.IsDBNull(3) ? null : reader.GetGuid(3),
+            reader.GetString(4),
+            reader.GetInt64(5),
+            reader.GetInt64(6),
+            reader.GetInt64(7),
+            reader.GetString(8),
+            reader.IsDBNull(9) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)));
+    }
+}

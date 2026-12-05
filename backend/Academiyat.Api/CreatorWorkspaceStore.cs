@@ -191,6 +191,47 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             types);
     }
 
+    public async Task<CreatorWorkspaceRecord?> GetByIdAsync(Guid workspaceId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT user_id, public_slug, status, created_at, updated_at
+            FROM creator_workspaces
+            WHERE id = @id;
+            """, connection);
+        command.Parameters.AddWithValue("id", workspaceId);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+
+        var userId = reader.GetGuid(0);
+        var slug = reader.GetString(1);
+        var status = reader.GetString(2);
+        var createdAt = reader.GetDateTime(3);
+        var updatedAt = reader.GetDateTime(4);
+        await reader.CloseAsync();
+
+        var types = new List<string>();
+        await using (var typeCommand = new NpgsqlCommand("""
+            SELECT creator_type FROM creator_profile_types
+            WHERE creator_profile_id = @id ORDER BY creator_type;
+            """, connection))
+        {
+            typeCommand.Parameters.AddWithValue("id", workspaceId);
+            await using var typeReader = await typeCommand.ExecuteReaderAsync(cancellationToken);
+            while (await typeReader.ReadAsync(cancellationToken))
+                types.Add(typeReader.GetString(0));
+        }
+
+        return new CreatorWorkspaceRecord(
+            workspaceId, userId, slug, status,
+            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
+            types);
+    }
+
     public async Task<CreatorWorkspaceRecord?> GetBySlugAsync(string publicSlug, CancellationToken cancellationToken)
     {
         if (_dataSource is null || string.IsNullOrWhiteSpace(publicSlug)) return null;
