@@ -199,7 +199,8 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         academyId, courseId, assetId, kind, expectedVersion, ct);
     if (!attached.Success)
     {
-        await identity.DeleteMediaAssetAsync(assetId, ct);        await media.DeleteAsync(stored.StorageKey);
+        await identity.DeleteMediaAssetAsync(assetId, ct);
+        await media.DeleteAsync(stored.StorageKey);
         return ToWriteResult(attached);
     }
 
@@ -398,7 +399,8 @@ app.MapGet("/api/v1/media/{assetId:guid}", async (
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();
     context.Response.Headers["Content-Disposition"] = "inline";
-    context.Response.Headers["Cache-Control"] = "private, no-store";    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
 }).RequireAuthorization();
@@ -597,7 +599,8 @@ app.MapGet("/api/v1/learning/enrollments", async (
     return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, ct));
 }).RequireAuthorization();
 
-app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (    Guid enrollmentId, string academyId, string courseId, string levelId,
+app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
+    Guid enrollmentId, string academyId, string courseId, string levelId,
     ClaimsPrincipal principal, IdentityStore identity, CourseContentStore content,
     CancellationToken ct) =>
 {
@@ -796,7 +799,8 @@ app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
         });
 }).RequireAuthorization();
 
-app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (    Guid enrollmentId, SaveProgressRequest request, ClaimsPrincipal principal,
+app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
+    Guid enrollmentId, SaveProgressRequest request, ClaimsPrincipal principal,
     IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
@@ -995,7 +999,8 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}", async (
 
 app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
     string academyId, string courseId, string levelId, CourseContentStore store, CancellationToken ct) =>
-{    try
+{
+    try
     {
         var json = await store.ReadLevelAsync(academyId, courseId, levelId, ct, includeDrafts: isDevelopment);
         return json is null
@@ -1194,7 +1199,8 @@ app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners
         enrollmentId = learner.EnrollmentId,
         studentId = learner.UserId,
         email = learner.Email,
-        enrollmentStatus = learner.EnrollmentStatus,        enrolledAt = learner.EnrolledAt,
+        enrollmentStatus = learner.EnrollmentStatus,
+        enrolledAt = learner.EnrolledAt,
         trackedLessons = learner.TrackedLessons,
         completedLessons = learner.CompletedLessons,
         averageProgressPercent = learner.AverageProgressPercent,
@@ -1394,6 +1400,7 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
     if (userId is null) return false;
     if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
+
     var status = document["status"]?.GetValue<string>();
     var reviewStatus = document["reviewStatus"]?.GetValue<string>()
         ?? document["provenance"]?["reviewStatus"]?.GetValue<string>();
