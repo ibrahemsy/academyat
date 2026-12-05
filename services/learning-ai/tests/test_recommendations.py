@@ -4,7 +4,7 @@ from app.main import app
 
 
 client = TestClient(app)
-SERVICE_TOKEN = "test-only-service-token"
+SERVICE_TOKEN = "test-only-service-token-with-at-least-thirty-two-characters"
 
 
 def _headers() -> dict[str, str]:
