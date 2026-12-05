@@ -1,0 +1,74 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+client = TestClient(app)
+SERVICE_TOKEN = "test-only-service-token"
+
+
+def _headers() -> dict[str, str]:
+    return {"X-Academiyat-Service-Token": SERVICE_TOKEN}
+
+
+def test_recommendations_rank_matching_course_first(monkeypatch) -> None:
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", SERVICE_TOKEN)
+    response = client.post(
+        "/internal/v1/recommendations/courses",
+        headers=_headers(),
+        json={
+            "goal": "learn Python programming",
+            "interests": ["automation"],
+            "learner_level": "beginner",
+            "candidates": [
+                {
+                    "course_id": "design",
+                    "title": "Graphic design foundations",
+                    "summary": "Visual communication and layout",
+                    "topics": ["typography"],
+                    "level": "beginner",
+                },
+                {
+                    "course_id": "python",
+                    "title": "Python programming for beginners",
+                    "summary": "Learn coding and automation",
+                    "topics": ["Python", "programming"],
+                    "level": "beginner",
+                },
+            ],
+        },
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["ranking_method"] == "transparent-rules-v1"
+    assert payload["recommendations"][0]["course_id"] == "python"
+    assert payload["recommendations"][0]["score"] > payload["recommendations"][1]["score"]
+
+
+def test_recommendations_require_internal_service_token(monkeypatch) -> None:
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", SERVICE_TOKEN)
+    response = client.post(
+        "/internal/v1/recommendations/courses",
+        json={
+            "goal": "learn Python",
+            "candidates": [{"course_id": "python", "title": "Python", "level": "beginner"}],
+        },
+    )
+
+    assert response.status_code == 401
+
+
+def test_recommendation_contract_rejects_unexpected_personal_data(monkeypatch) -> None:
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", SERVICE_TOKEN)
+    response = client.post(
+        "/internal/v1/recommendations/courses",
+        headers=_headers(),
+        json={
+            "goal": "learn Python",
+            "student_email": "student@example.org",
+            "candidates": [{"course_id": "python", "title": "Python"}],
+        },
+    )
+
+    assert response.status_code == 422
