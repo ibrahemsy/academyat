@@ -4033,6 +4033,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
               decoration: const InputDecoration(
                 labelText: 'ما الذي تريد تعلمه؟',
                 hintText: 'مثال: تعلم تطوير تطبيقات الهاتف',
+                helperText: 'لا تكتب اسمك أو بريدك أو أي معلومات شخصية.',
               ),
             ),
             const SizedBox(height: 8),
@@ -4042,6 +4043,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
               decoration: const InputDecoration(
                 labelText: 'اهتمامات إضافية (اختياري)',
                 hintText: 'برمجة، تصميم، قواعد بيانات',
+              helperText: 'اكتب موضوعات تعليمية فقط، دون بيانات شخصية.',
               ),
             ),
           ],
