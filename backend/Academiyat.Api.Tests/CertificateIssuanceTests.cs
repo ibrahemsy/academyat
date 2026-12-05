@@ -13,8 +13,8 @@ public sealed class CertificateIssuanceTests
         await using var store = CreateStore();
 
         var (certificate, error) = await store.IssueCertificateAsync(
-            Guid.NewGuid(), Guid.NewGuid(), "academy", "course", 0,
-            CancellationToken.None);
+            Guid.NewGuid(), Guid.NewGuid(), "academy", "course",
+            Array.Empty<(string LevelId, string LessonId)>(), CancellationToken.None);
 
         Assert.Null(certificate);
         Assert.Equal("course_has_no_published_lessons", error);
@@ -26,8 +26,8 @@ public sealed class CertificateIssuanceTests
         await using var store = CreateStore();
 
         var (certificate, error) = await store.IssueCertificateAsync(
-            Guid.NewGuid(), Guid.NewGuid(), "academy", "course", 3,
-            CancellationToken.None);
+            Guid.NewGuid(), Guid.NewGuid(), "academy", "course",
+            new[] { (LevelId: "level-1", LessonId: "lesson-1") }, CancellationToken.None);
 
         Assert.Null(certificate);
         Assert.Equal("database_unavailable", error);
