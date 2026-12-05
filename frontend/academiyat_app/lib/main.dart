@@ -3079,7 +3079,13 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
           'status': status,
         }),
       ).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) throw Exception('تعذر تحديث حالة العضوية');
+      if (response.statusCode != 200) {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code == 'last_active_academy_admin'
+            ? 'لا يمكن تعليق آخر مدير نشط أو تغيير دوره. عيّن مديراً نشطاً آخر أولاً.'
+            : 'تعذر تحديث حالة العضوية');
+      }
       if (mounted) setState(() {
         _message = status == 'active'
             ? 'تم تفعيل عضوية ${member['email']}'
@@ -3110,7 +3116,12 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
         }),
       ).timeout(const Duration(seconds: 15));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode != 200) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إضافة العضو');
+      if (response.statusCode != 200) {
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code == 'last_active_academy_admin'
+            ? 'لا يمكن تغيير دور آخر مدير نشط. عيّن مديراً نشطاً آخر أولاً.'
+            : body is Map ? body['code'] ?? body['title'] : 'تعذر إضافة العضو');
+      }
       if (mounted) setState(() {
         _message = 'تم إسناد دور $_memberRole إلى ${_memberEmail.text.trim()}';
         _members = _loadMembers();
