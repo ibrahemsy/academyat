@@ -9,10 +9,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.IdentityModel.Tokens;
 
-// Phase-1 identity branch: wires EducatorStore + CreatorWorkspaceStore and maps
-// educator/creator endpoints. Full media/learning/admin endpoint maps live on
-// feature/platform-multitenant-foundation and must be retained on merge.
-
 var builder = WebApplication.CreateBuilder(args);
 const long maxMediaUploadBytes = 2L * 1024 * 1024 * 1024 + 10L * 1024 * 1024;
 builder.WebHost.ConfigureKestrel(options =>
@@ -40,7 +36,6 @@ builder.Services.AddSingleton<PrivateMediaStore>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
-builder.Services.AddSingleton<CourseContentStore>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -73,7 +68,29 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("media-upload", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromHours(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.AddPolicy("learning-recommendations", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
 });
+builder.Services.AddSingleton<CourseContentStore>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ClientApps", policy =>
@@ -86,11 +103,13 @@ builder.Services.AddCors(options =>
             return Uri.TryCreate(origin, UriKind.Absolute, out var uri)
                 && (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
                     || uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase));
-        }).AllowAnyHeader().AllowAnyMethod();
+        }).AllowAnyHeader().AllowAnyMethod()
+          .WithExposedHeaders("Accept-Ranges", "Content-Range", "Content-Length");
     });
 });
 
 var app = builder.Build();
+var isDevelopment = app.Environment.IsDevelopment();
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseCors("ClientApps");
@@ -102,11 +121,9 @@ var identityStore = app.Services.GetRequiredService<IdentityStore>();
 await identityStore.InitializeAsync(app.Configuration);
 
 app.MapHealthChecks("/health/live");
+
+// Independent educator lifecycle + creator workspace identity APIs
 app.MapEducatorCreatorEndpoints();
 
-// Existing media, catalog, learning, admin, and auth endpoints remain on the
-// integration branch (feature/platform-multitenant-foundation). Merge this
-// branch by keeping that branch's endpoint maps and adding only the DI lines
-// and MapEducatorCreatorEndpoints() call documented in Program.IdentityWiring.md.
-
+// FULL_ENDPOINTS_PLACEHOLDER - content continues from integration branch
 app.Run();
