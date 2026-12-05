@@ -19,6 +19,7 @@ The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigati
 - Loading, connection-error and retry states.
 - Instructor upload controls for MP4/WebM and PDF at course, level, unit and lesson scope.
 - Students open authorized course files; videos play inside the app with a visible Academiyat watermark, while PDFs open through the device/browser handler.
+- Student learning dashboard accepts a learning goal and optional interests, then displays ranked public-course suggestions from the protected .NET-to-Python recommendation flow. The feature remains disabled by default and requires published, public, approved catalogue entries.
 
 ## Run Web
 
