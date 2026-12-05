@@ -3779,6 +3779,78 @@ class _AuthPageState extends State<AuthPage> {
 }
 
 
+class CreatorWorkspaceReviewPage extends StatefulWidget {
+  const CreatorWorkspaceReviewPage({super.key});
+  @override
+  State<CreatorWorkspaceReviewPage> createState()=>_CreatorWorkspaceReviewPageState();
+}
+class _CreatorWorkspaceReviewPageState extends State<CreatorWorkspaceReviewPage>{
+  bool _busy=false;
+  String? _error;
+  List<Map<String,dynamic>> _items=[];
+  @override void initState(){super.initState();_load();}
+  Future<String?> _token() async=>_tokenStorage.read(key:'access_token');
+  Future<void> _load() async{
+    setState(()=>_busy=true);
+    try{
+      final token=await _token();
+      if(token==null)throw Exception('سجّل الدخول بحساب المدير العام.');
+      final response=await http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-workspaces/submissions'),
+        headers:{'Authorization':'Bearer $token'}).timeout(const Duration(seconds:15));
+      final decoded=jsonDecode(utf8.decode(response.bodyBytes));
+      if(response.statusCode!=200)throw Exception(decoded is Map?decoded['code']??decoded['title']:'تعذر تحميل الطلبات');
+      if(mounted)setState(()=>_items=(decoded as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+    }catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
+    finally{if(mounted)setState(()=>_busy=false);}
+  }
+  Future<void> _review(Map<String,dynamic> item,String status) async{
+    if(_busy)return;
+    setState(()=>_busy=true);
+    try{
+      final token=await _token();
+      if(token==null)throw Exception('انتهت جلسة الدخول.');
+      final id=item['id'].toString();
+      final response=await http.post(Uri.parse('$apiBaseUrl/api/v1/admin/creator-workspaces/$id/review'),
+        headers:{'Authorization':'Bearer $token','Content-Type':'application/json'},
+        body:jsonEncode({'status':status})).timeout(const Duration(seconds:15));
+      final decoded=response.body.isEmpty?{}:jsonDecode(utf8.decode(response.bodyBytes));
+      if(response.statusCode!=200)throw Exception(decoded is Map?decoded['code']??decoded['title']:'تعذر تحديث الطلب');
+      await _load();
+    }catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
+    finally{if(mounted)setState(()=>_busy=false);}
+  }
+  @override Widget build(BuildContext context)=>Directionality(
+    textDirection:TextDirection.rtl,
+    child:Scaffold(
+      appBar:AppBar(title:const Text('مراجعة طلبات المدرسين'),
+        actions:[IconButton(onPressed:_busy?null:_load,icon:const Icon(Icons.refresh))]),
+      body:ListView(padding:const EdgeInsets.all(20),children:[
+        if(_error!=null)Card(color:Theme.of(context).colorScheme.errorContainer,
+          child:Padding(padding:const EdgeInsets.all(12),child:Text(_error!))),
+        if(_busy)const LinearProgressIndicator(),
+        if(!_busy&&_items.isEmpty)const Center(child:Padding(
+          padding:EdgeInsets.all(24),child:Text('لا توجد طلبات معلقة للمراجعة.'))),
+        for(final item in _items)Card(child:Padding(
+          padding:const EdgeInsets.all(12),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(item['publicSlug']?.toString()??'مساحة مدرس',
+              style:Theme.of(context).textTheme.titleLarge),
+            Text('معرّف صاحب الطلب: '+(item['userId']?.toString()??'—')),
+            Text('أنواع النشاط: '+((item['creatorTypes'] as List? ?? const []).join('، '))),
+            Text('تاريخ الطلب: '+(item['createdAt']?.toString()??'—')),
+            const SizedBox(height:10),
+            Wrap(spacing:8,children:[
+              FilledButton.icon(onPressed:_busy?null:()=>_review(item,'active'),
+                icon:const Icon(Icons.check_circle_outline),label:const Text('قبول وتفعيل')),
+              OutlinedButton.icon(onPressed:_busy?null:()=>_review(item,'suspended'),
+                icon:const Icon(Icons.block_outlined),label:const Text('رفض / تعليق')),
+            ]),
+          ]),
+        )),
+      ]),
+    ));
+}
+
 class CreatorWorkspacePage extends StatefulWidget {
   const CreatorWorkspacePage({super.key});
   @override
@@ -4581,6 +4653,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              _section('طلبات المدرسين وصناع المحتوى', [
+                const Text('راجع طلبات إنشاء مساحات المدرسين المستقلين وقنوات المحتوى قبل تفعيلها.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const CreatorWorkspaceReviewPage(),
+                  )),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('مراجعة طلبات مساحات المدرسين'),
+                ),
+              ]),
               _section('المحتوى الحالي وإدارته', [
                 FutureBuilder<Catalogue>(
                   future: _adminCatalogue,
