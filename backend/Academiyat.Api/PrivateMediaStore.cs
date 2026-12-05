@@ -86,6 +86,9 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
                 ".pdf" => read >= 5 && header.AsSpan(0, 5).SequenceEqual("%PDF-"u8),
                 ".mp4" => read >= 8 && header.AsSpan(4, 4).SequenceEqual("ftyp"u8),
                 ".webm" => read >= 4 && header.AsSpan(0, 4).SequenceEqual(new byte[] { 0x1A, 0x45, 0xDF, 0xA3 }),
+                ".jpg" or ".jpeg" => read >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+                ".png" => read >= 8 && header.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
+                ".webp" => read >= 12 && header.AsSpan(0, 4).SequenceEqual("RIFF"u8) && header.AsSpan(8, 4).SequenceEqual("WEBP"u8),
                 _ => false
             };
         }
@@ -96,7 +99,7 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
         var parts = storageKey.Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length != 2
             || !System.Text.RegularExpressions.Regex.IsMatch(parts[0], "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
-            || !System.Text.RegularExpressions.Regex.IsMatch(parts[1], "^[a-fA-F0-9]{32}[.](mp4|webm|pdf)$"))
+            || !System.Text.RegularExpressions.Regex.IsMatch(parts[1], "^[a-fA-F0-9]{32}[.](mp4|webm|pdf|jpg|jpeg|png|webp)$"))
             return null;
 
         var path = Path.GetFullPath(Path.Combine(Root, parts[0], parts[1]));
