@@ -497,6 +497,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   bool _canEditCourse = false;
   String? _courseEditorMessage;
   late Future<List<Map<String, dynamic>>> _assignedInstructors;
+  late Future<List<Map<String, dynamic>>> _instructorLearners;
+  bool _isAssignedInstructor = false;
   final _instructorEmail = TextEditingController();
   String? _enrollmentId;
   bool _enrolling = false;
@@ -507,8 +509,27 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     super.initState();
     _course = _loadDocument('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}');
     _assignedInstructors = Future.value(<Map<String, dynamic>>[]);
+    _instructorLearners = Future.value(<Map<String, dynamic>>[]);
     _loadEnrollment();
     _checkAdminRole();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadInstructorLearners() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/instructor/academies/${widget.academyId}/courses/${widget.courseId}/learners'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      final code = decoded is Map ? decoded['code']?.toString() : null;
+      throw Exception(code ?? 'تعذر تحميل طلاب الدورة (HTTP ${response.statusCode})');
+    }
+    return (decoded as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
   }
 
   Future<void> _checkAdminRole() async {
@@ -545,7 +566,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             setState(() {
               _canViewPrivate = true;
               _canEditCourse = superAdmin || membership?['role'] == 'academy_admin';
+              _isAssignedInstructor = !superAdmin && membership?['role'] == 'instructor';
               if (_canEditCourse) _assignedInstructors = _loadAssignedInstructors();
+              if (_isAssignedInstructor) _instructorLearners = _loadInstructorLearners();
               _course = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
             });
           }
@@ -1034,6 +1057,100 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),
                   Text(_localizedText(course['description']) ?? ''),
+                  if (_isAssignedInstructor) ...[
+                    const SizedBox(height: 16),
+                    Text('طلاب الدورة ومتابعة تقدمهم',
+                        style: Theme.of(context).textTheme.titleLarge),
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: _instructorLearners,
+                      builder: (context, learnerSnapshot) {
+                        if (learnerSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        if (learnerSnapshot.hasError) {
+                          return _StatusCard(
+                            icon: Icons.warning_amber_outlined,
+                            title: 'تعذر تحميل قائمة الطلاب',
+                            message: learnerSnapshot.error.toString(),
+                            action: TextButton.icon(
+                              onPressed: () => setState(() {
+                                _instructorLearners = _loadInstructorLearners();
+                              }),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('إعادة المحاولة'),
+                            ),
+                          );
+                        }
+                        final learners = learnerSnapshot.data ?? const <Map<String, dynamic>>[];
+                        if (learners.isEmpty) {
+                          return const _StatusCard(
+                            icon: Icons.people_outline,
+                            title: 'لا يوجد طلاب مسجلون بعد',
+                            message: 'ستظهر هنا حسابات الطلاب الذين التحقوا بهذه الدورة مع تقدمهم التعليمي.',
+                          );
+                        }
+                        final completed = learners.where((item) =>
+                            item['enrollmentStatus'] == 'completed').length;
+                        final certificates = learners.where((item) =>
+                            item['hasIssuedCertificate'] == true).length;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                Chip(label: Text('الطلاب: ${learners.length}')),
+                                Chip(label: Text('مكتملة: $completed')),
+                                Chip(label: Text('شهادات صادرة: $certificates')),
+                              ],
+                            ),
+                            for (final learner in learners)
+                              Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          const Icon(Icons.person_outline),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(learner['email']?.toString() ?? 'طالب',
+                                                style: Theme.of(context).textTheme.titleSmall),
+                                          ),
+                                          if (learner['hasIssuedCertificate'] == true)
+                                            const Tooltip(
+                                              message: 'صدرت شهادة إتمام',
+                                              child: Icon(Icons.workspace_premium_outlined),
+                                            ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      LinearProgressIndicator(
+                                        value: ((learner['averageProgressPercent'] as num?)?.toDouble() ?? 0)
+                                            .clamp(0, 100) / 100,
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text('التقدم: ${learner['averageProgressPercent'] ?? 0}%'
+                                          ' • الدروس المكتملة: ${learner['completedLessons'] ?? 0}'
+                                          ' من ${learner['trackedLessons'] ?? 0}'),
+                                      Text('محاولات الاختبارات: ${learner['assessmentAttempts'] ?? 0}'
+                                          ' • متوسط الدرجات: ${learner['averageAssessmentScore'] ?? '—'}'),
+                                      Text('آخر نشاط: ${learner['lastActivityAt'] ?? 'لم يبدأ بعد'}'),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                   if (_canEditCourse) ...[
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
