@@ -164,3 +164,8 @@ Independent educator onboarding is a two-stage workflow: the user first creates 
 ## Independent creator course authoring
 
 Once a creator workspace is activated by a SuperAdmin, its owner can create private draft courses, add course levels, add an initial unit, and author draft lessons. Course and level writes use the existing optimistic-version endpoints; submissions remain drafts/private until the platform review workflow publishes them. The Flutter creator workspace hides course-authoring controls while the workspace is pending review or suspended.
+
+
+## Creator content moderation
+
+The SuperAdmin console has separate queues for pending creator workspaces and submitted creator courses/YouTube collections. Course and playlist submissions remain private until a reviewer explicitly publishes them. Rejection/suspension is recorded through the existing review APIs and the pending item is removed from the moderation queue. Public creator catalogues expose only published content.
