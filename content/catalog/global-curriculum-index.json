@@ -8,7 +8,7 @@
   "generatedAt": "2026-12-06T00:00:00Z",
   "branch": "feature/phase1-global-curriculum",
   "coordinatesWith": {
-    "courseModel": "content/schemas and adopted Course JSON model (schemaVersion 1)",
+    "courseModel": "Imported nested documents use legacy-imported-course.schema.json; the platform canonical split-document contract remains course.schema.json",
     "noDuplicateTables": true,
     "backendUntouched": true,
     "flutterUntouched": true
@@ -66,7 +66,8 @@
     "Meteorology Science Academy placeholder file empty on main",
     "Many imported lessons lack explicit learningObjectives field (pre-enrichment schema)",
     "No LICENSE file found in source tree at import time — public redistribution blocked until rights documented",
-    "Al-Ameen and accounting paths need version-specific expert review"
+    "Al-Ameen and accounting paths need version-specific expert review",
+    "Stage-track subject IDs are not yet reconciled with the global specialization taxonomy; see taxonomy-reference-gaps.md"
   ],
   "duplicationNotes": [
     "Historical snapshot from flutter-programming-academy main (24 courses) kept under content/catalog/imported/ and historicalSnapshots in courses.json — do not treat as second live catalog",
