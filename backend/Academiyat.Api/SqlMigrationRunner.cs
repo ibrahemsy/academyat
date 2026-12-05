@@ -40,6 +40,13 @@ public static partial class SqlMigrationCatalog
                 throw new InvalidOperationException(
                     $"SQL migration '{Path.GetFileName(filePath)}' is empty.");
 
+            if (!Regex.IsMatch(sql, @"(?im)^\\s*BEGIN\\s*;")
+                || !Regex.IsMatch(sql, @"(?im)^\\s*COMMIT\\s*;\\s*$"))
+            {
+                throw new InvalidOperationException(
+                    $"SQL migration '{Path.GetFileName(filePath)}' must wrap all changes in BEGIN; and COMMIT;.");
+            }
+
             var checksum = Convert.ToHexString(
                 SHA256.HashData(Encoding.UTF8.GetBytes(sql)));
 
