@@ -14,7 +14,7 @@ public sealed record SqlMigration(
 public static partial class SqlMigrationCatalog
 {
     private static readonly Regex MigrationName = new(
-        @"^\\d{8}_[a-z0-9][a-z0-9_-]*$",
+        @"^\d{8}_[a-z0-9][a-z0-9_-]*$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     public static IReadOnlyList<SqlMigration> Discover(string directory)
@@ -25,7 +25,7 @@ public static partial class SqlMigrationCatalog
 
         var migrations = new List<SqlMigration>();
         foreach (var filePath in Directory.EnumerateFiles(directory, "*.sql")
-                     .OrderBy(Path.GetFileName, StringComparer.Ordinal))
+                     .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal))
         {
             var fileName = Path.GetFileNameWithoutExtension(filePath);
             if (fileName.StartsWith("verify_", StringComparison.OrdinalIgnoreCase))
@@ -98,7 +98,7 @@ public static class SqlMigrationRunner
                 {
                     check.Parameters.AddWithValue("version", migration.Version);
                     var result = await check.ExecuteScalarAsync(cancellationToken);
-                    appliedChecksum = result is null or DBNull ? null : (string)result;
+                    appliedChecksum = result is null || result is DBNull ? null : (string)result;
                 }
 
                 if (appliedChecksum is not null)
