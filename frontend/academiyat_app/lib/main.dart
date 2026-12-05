@@ -42,6 +42,24 @@ double lessonPlaybackPercent(Duration position, Duration duration, {bool complet
       .clamp(0.0, 99.9).toDouble();
 }
 
+List<String> missingAssessmentQuestionIds(
+  Iterable<Map<String, dynamic>> questions,
+  Map<String, Set<String>> answers,
+) {
+  final missing = <String>[];
+  for (final question in questions) {
+    final id = question['id']?.toString() ?? '';
+    if (id.isEmpty) continue;
+    final selected = answers[id] ?? const <String>{};
+    final type = question['type']?.toString() ?? 'single_choice';
+    final answered = type == 'short_answer'
+        ? selected.any((value) => value.trim().isNotEmpty)
+        : selected.isNotEmpty;
+    if (!answered) missing.add(id);
+  }
+  return missing;
+}
+
 double calculateWeightedLearningProgress(
   Iterable<Map<String, dynamic>> enrollments,
 ) {
@@ -2573,6 +2591,15 @@ class _AssessmentPageState extends State<AssessmentPage> {
 
   Future<void> _submit() async {
     if (_submitting || _result != null) return;
+    final questions = (widget.assessment['questions'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+    final missing = missingAssessmentQuestionIds(questions, _answers);
+    if (missing.isNotEmpty) {
+      setState(() => _error = 'أجب عن جميع الأسئلة قبل إرسال الاختبار (' + missing.length.toString() + ' متبقية)');
+      return;
+    }
     final token = await _tokenStorage.read(key: 'access_token');
     final enrollmentId = await _tokenStorage.read(
       key: 'enrollment:${widget.academyId}:${widget.courseId}',
