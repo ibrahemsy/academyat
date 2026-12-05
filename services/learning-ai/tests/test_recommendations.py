@@ -74,3 +74,22 @@ def test_recommendation_contract_rejects_unexpected_personal_data(monkeypatch) -
     )
 
     assert response.status_code == 422
+
+def test_weak_service_token_configuration_disables_recommendations(monkeypatch) -> None:
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", "too-short")
+    response = client.post(
+        "/internal/v1/recommendations/courses",
+        headers={"X-Academiyat-Service-Token": "too-short"},
+        json={
+            "goal": "learn Python",
+            "candidates": [
+                {
+                    "academy_id": "programming",
+                    "course_id": "python",
+                    "title": "Python",
+                }
+            ],
+        },
+    )
+
+    assert response.status_code == 503
