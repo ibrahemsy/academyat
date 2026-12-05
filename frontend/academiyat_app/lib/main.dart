@@ -4043,9 +4043,13 @@ class _CreatorQuestionDraft {
 
 class _CreatorLessonBlockDraft {
   final content = TextEditingController();
+  final contentEn = TextEditingController();
   String type = 'text';
 
-  void dispose() => content.dispose();
+  void dispose() {
+    content.dispose();
+    contentEn.dispose();
+  }
 }
 
 class CreatorWorkspacePage extends StatefulWidget {
@@ -4063,6 +4067,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _levelTitle = TextEditingController();
   final _unitTitle = TextEditingController();
   final _lessonTitle = TextEditingController();
+  final _lessonTitleEn = TextEditingController();
   final List<_CreatorLessonBlockDraft> _lessonBlocks = [_CreatorLessonBlockDraft()];
   final _assessmentTitle = TextEditingController();
   final List<_CreatorQuestionDraft> _questionDrafts = [_CreatorQuestionDraft()];
@@ -4101,7 +4106,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   void dispose() {
     for (final controller in [
       _educatorName, _educatorBio, _slug, _courseTitle, _courseDescription,
-      _levelTitle, _unitTitle, _lessonTitle, _assessmentTitle, _channelId, _channelTitle,
+      _levelTitle, _unitTitle, _lessonTitle, _lessonTitleEn, _assessmentTitle, _channelId, _channelTitle,
       _channelUrl, _playlistTitle, _playlistDescription, _playlistUrl,
       _videoUrl, _videoTitle, _videoDescription,
     ]) {
@@ -4463,6 +4468,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     _lessonTitle.text = lesson['title'] is Map
         ? (lesson['title']['ar']?.toString() ?? '')
         : (lesson['title']?.toString() ?? '');
+    _lessonTitleEn.text = lesson['title'] is Map
+        ? (lesson['title']['en']?.toString() ?? '')
+        : (lesson['title']?.toString() ?? '');
     final blocks = (lesson['content'] is Map
             ? lesson['content']['blocks'] as List? : null) ?? const [];
     for (final raw in blocks) {
@@ -4474,6 +4482,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           : (raw['text'] is Map
               ? (raw['text']['ar']?.toString() ?? '')
               : (raw['text']?.toString() ?? ''));
+      draft.contentEn.text = raw['text'] is Map
+          ? (raw['text']['en']?.toString() ?? '')
+          : (raw['text']?.toString() ?? '');
       _lessonBlocks.add(draft);
     }
     if (_lessonBlocks.isEmpty) _lessonBlocks.add(_CreatorLessonBlockDraft());
@@ -4488,6 +4499,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       ..clear()
       ..add(_CreatorLessonBlockDraft());
     _lessonTitle.clear();
+    _lessonTitleEn.clear();
     setState(() => _editingLessonId = null);
   }
 
@@ -4510,19 +4522,23 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     final unit = Map<String, dynamic>.from(units[targetUnitIndex] as Map);
     final lessons = (unit['lessons'] as List? ?? []).toList();
     final title = _lessonTitle.text.trim();
-    if (title.length < 2 || _lessonBlocks.isEmpty || _lessonBlocks.length > 100) {
+    final titleEn = _lessonTitleEn.text.trim();
+    if (title.length < 2 || titleEn.length < 2 || _lessonBlocks.isEmpty || _lessonBlocks.length > 100) {
       throw Exception('أدخل عنوان الدرس وأضف كتلة محتوى واحدة على الأقل.');
     }
     final contentBlocks = <Map<String, dynamic>>[];
     for (final block in _lessonBlocks) {
       final value = block.content.text.trim();
-      if (value.isEmpty) throw Exception('لا تترك كتلة محتوى فارغة.');
+      final valueEn = block.contentEn.text.trim();
+      if (value.isEmpty || (block.type != 'code' && valueEn.isEmpty)) {
+        throw Exception('أدخل المحتوى بالعربية والإنجليزية لكل كتلة.');
+      }
       if (block.type == 'code') {
         contentBlocks.add({'type': 'code', 'code': value});
       } else {
         contentBlocks.add({
           'type': block.type,
-          'text': {'ar': value, 'en': value},
+          'text': {'ar': value, 'en': valueEn},
         });
       }
     }
@@ -4531,7 +4547,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           item['id']?.toString() == _editingLessonId);
       if (lessonIndex < 0) throw Exception('الدرس المراد تعديله لم يعد موجوداً في هذه الوحدة.');
       final updated = Map<String, dynamic>.from(lessons[lessonIndex] as Map);
-      updated['title'] = {'ar': title, 'en': title};
+      updated['title'] = {'ar': title, 'en': titleEn};
       updated['contentVersion'] =
           ((updated['contentVersion'] as num?)?.toInt() ?? 1) + 1;
       updated['content'] = {'blocks': contentBlocks};
@@ -4539,7 +4555,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     } else {
       lessons.add({
         'id': 'lesson_' + DateTime.now().microsecondsSinceEpoch.toString(),
-        'title': {'ar': title, 'en': title},
+        'title': {'ar': title, 'en': titleEn},
         'order': lessons.length * 1000,
         'status': 'draft',
         'contentVersion': 1,
@@ -4556,6 +4572,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           'levelDocument': document,
         }, accepted: {200});
     _lessonTitle.clear();
+    _lessonTitleEn.clear();
     _editingLessonId = null;
     for (final block in _lessonBlocks) {
       block.dispose();
@@ -4915,7 +4932,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                   const Divider(height: 24),
                   Text(_editingLessonId == null ? 'إضافة درس إلى الوحدة' : 'تعديل الدرس المحدد',
                       style: Theme.of(context).textTheme.titleSmall),
-                  _field(_lessonTitle, 'عنوان الدرس'),
+                  _field(_lessonTitle, 'عنوان الدرس بالعربية'),
+                  _field(_lessonTitleEn, 'عنوان الدرس بالإنجليزية'),
                   for (var blockIndex = 0;
                       blockIndex < _lessonBlocks.length;
                       blockIndex++)
@@ -4961,11 +4979,17 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                               _lessonBlocks[blockIndex].content,
                               _lessonBlocks[blockIndex].type == 'code'
                                   ? 'محتوى الكود'
-                                  : 'النص',
+                                  : 'النص بالعربية',
                               maxLines: _lessonBlocks[blockIndex].type == 'code'
                                   ? 8
                                   : 4,
                             ),
+                            if (_lessonBlocks[blockIndex].type != 'code')
+                              _field(
+                                _lessonBlocks[blockIndex].contentEn,
+                                'النص بالإنجليزية',
+                                maxLines: 4,
+                              ),
                           ],
                         ),
                       ),
