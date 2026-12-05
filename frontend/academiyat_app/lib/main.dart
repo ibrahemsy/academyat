@@ -4081,6 +4081,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   String? _selectedCourseId;
   String? _selectedLevelId;
   String? _selectedUnitId;
+  String? _editingLessonId;
   String? _selectedPlaylistId;
   Map<String, dynamic>? _workspace;
   List<Map<String, dynamic>> _courses = [];
@@ -4454,6 +4455,42 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     setState(() {});
   }
 
+  void _beginEditLesson(Map<String, dynamic> lesson) {
+    for (final block in _lessonBlocks) {
+      block.dispose();
+    }
+    _lessonBlocks.clear();
+    _lessonTitle.text = lesson['title'] is Map
+        ? (lesson['title']['ar']?.toString() ?? '')
+        : (lesson['title']?.toString() ?? '');
+    final blocks = (lesson['content'] is Map
+            ? lesson['content']['blocks'] as List? : null) ?? const [];
+    for (final raw in blocks) {
+      if (raw is! Map) continue;
+      final draft = _CreatorLessonBlockDraft();
+      draft.type = raw['type']?.toString() ?? 'text';
+      draft.content.text = draft.type == 'code'
+          ? (raw['code']?.toString() ?? '')
+          : (raw['text'] is Map
+              ? (raw['text']['ar']?.toString() ?? '')
+              : (raw['text']?.toString() ?? ''));
+      _lessonBlocks.add(draft);
+    }
+    if (_lessonBlocks.isEmpty) _lessonBlocks.add(_CreatorLessonBlockDraft());
+    setState(() => _editingLessonId = lesson['id']?.toString());
+  }
+
+  void _cancelEditLesson() {
+    for (final block in _lessonBlocks) {
+      block.dispose();
+    }
+    _lessonBlocks
+      ..clear()
+      ..add(_CreatorLessonBlockDraft());
+    _lessonTitle.clear();
+    setState(() => _editingLessonId = null);
+  }
+
   Future<void> _createLesson() => _perform(() async {
     final courseId = _selectedCourseId;
     final levelId = _selectedLevelId;
@@ -4489,14 +4526,26 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         });
       }
     }
-    lessons.add({
-      'id': 'lesson_' + DateTime.now().microsecondsSinceEpoch.toString(),
-      'title': {'ar': title, 'en': title},
-      'order': lessons.length * 1000,
-      'status': 'draft',
-      'contentVersion': 1,
-      'content': {'blocks': contentBlocks},
-    });
+    if (_editingLessonId != null) {
+      final lessonIndex = lessons.indexWhere((item) => item is Map &&
+          item['id']?.toString() == _editingLessonId);
+      if (lessonIndex < 0) throw Exception('الدرس المراد تعديله لم يعد موجوداً في هذه الوحدة.');
+      final updated = Map<String, dynamic>.from(lessons[lessonIndex] as Map);
+      updated['title'] = {'ar': title, 'en': title};
+      updated['contentVersion'] =
+          ((updated['contentVersion'] as num?)?.toInt() ?? 1) + 1;
+      updated['content'] = {'blocks': contentBlocks};
+      lessons[lessonIndex] = updated;
+    } else {
+      lessons.add({
+        'id': 'lesson_' + DateTime.now().microsecondsSinceEpoch.toString(),
+        'title': {'ar': title, 'en': title},
+        'order': lessons.length * 1000,
+        'status': 'draft',
+        'contentVersion': 1,
+        'content': {'blocks': contentBlocks},
+      });
+    }
     unit['lessons'] = lessons;
     units[targetUnitIndex] = unit;
     document['units'] = units;
@@ -4507,7 +4556,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           'levelDocument': document,
         }, accepted: {200});
     _lessonTitle.clear();
-    for (final block in _lessonBlocks) {
+    _editingLessonId = null;
+    for (final block of _lessonBlocks) {
       block.dispose();
     }
     _lessonBlocks
@@ -4760,6 +4810,35 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                               _selectedUnitId = unit['id']?.toString())
                           : null,
                     ),
+                  if (_selectedUnitId != null) ...[
+                    const SizedBox(height: 8),
+                    Text('دروس الوحدة المختارة',
+                        style: Theme.of(context).textTheme.titleSmall),
+                    for (final unit in (_levels.firstWhere((level) =>
+                        level['id'].toString() == _selectedLevelId)['units']
+                        as List? ?? const []))
+                      if (unit is Map &&
+                          unit['id']?.toString() == _selectedUnitId)
+                        for (final lesson in (unit['lessons'] as List? ?? const []))
+                          if (lesson is Map)
+                            ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.article_outlined),
+                              title: Text(lesson['title'] is Map
+                                  ? (lesson['title']['ar']?.toString() ?? 'درس')
+                                  : (lesson['title']?.toString() ?? 'درس')),
+                              subtitle: Text('الحالة: ' +
+                                  (lesson['status']?.toString() ?? 'draft')),
+                              trailing: IconButton(
+                                tooltip: 'تعديل الدرس',
+                                onPressed: _busy
+                                    ? null
+                                    : () => _beginEditLesson(
+                                        Map<String, dynamic>.from(lesson)),
+                                icon: const Icon(Icons.edit_outlined),
+                              ),
+                            ),
+                  ],
                   _field(_unitTitle, 'عنوان الوحدة الجديدة'),
                   FilledButton.icon(
                     onPressed: _busy ? null : _createUnit,
@@ -4828,7 +4907,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                   icon:const Icon(Icons.save_outlined),label:const Text('حفظ الاختبار كمسودة')),
                 if (_selectedLevelId != null) ...[
                   const Divider(height: 24),
-                  Text('إضافة درس إلى المستوى',
+                  Text(_editingLessonId == null ? 'إضافة درس إلى الوحدة' : 'تعديل الدرس المحدد',
                       style: Theme.of(context).textTheme.titleSmall),
                   _field(_lessonTitle, 'عنوان الدرس'),
                   for (var blockIndex = 0;
@@ -4892,11 +4971,20 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     icon: const Icon(Icons.add),
                     label: const Text('إضافة كتلة محتوى'),
                   ),
-                  FilledButton.icon(
-                    onPressed: _busy ? null : _createLesson,
-                    icon: const Icon(Icons.post_add),
-                    label: const Text('حفظ الدرس كمسودة'),
-                  ),
+                  Row(children: [
+                    Expanded(child: FilledButton.icon(
+                      onPressed: _busy ? null : _createLesson,
+                      icon: const Icon(Icons.save_outlined),
+                      label: Text(_editingLessonId == null ? 'حفظ الدرس كمسودة' : 'حفظ تعديلات الدرس'),
+                    )),
+                    if (_editingLessonId != null) ...[
+                      const SizedBox(width: 8),
+                      OutlinedButton(
+                        onPressed: _busy ? null : _cancelEditLesson,
+                        child: const Text('إلغاء'),
+                      ),
+                    ],
+                  ]),
                 ],
               ],
             ],
