@@ -166,18 +166,75 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 reviewed_by = @reviewer_id, updated_at = now(),
                 course_document = jsonb_set(
                     jsonb_set(
-                        jsonb_set(course_document, '{status}', to_jsonb(@document_status::text), true),
-                        '{visibility}', to_jsonb(@visibility::text), true),
-                    '{provenance,reviewStatus}', to_jsonb(@review_status::text), true)
+                        jsonb_set(
+                            jsonb_set(course_document, '{status}', to_jsonb(@document_status::text), true),
+                            '{visibility}', to_jsonb(@visibility::text), true),
+                        '{provenance,reviewStatus}', to_jsonb(@review_status::text), true),
+                    '{assessments}',
+                    COALESCE((
+                        SELECT jsonb_agg(jsonb_set(item, '{status}',
+                            to_jsonb(@assessment_status::text), true))
+                        FROM jsonb_array_elements(
+                            COALESCE(course_document->'assessments', '[]'::jsonb)) item
+                    ), '[]'::jsonb), true)
             WHERE id = @course_id AND status = 'submitted';
             """, connection);
         command.Parameters.AddWithValue("status", status);
         command.Parameters.AddWithValue("document_status", status == "published" ? "published" : "archived");
         command.Parameters.AddWithValue("visibility", status == "published" ? "public" : "private");
         command.Parameters.AddWithValue("review_status", status == "published" ? "approved" : "rejected");
+        command.Parameters.AddWithValue("assessment_status", status == "published" ? "published" : "archived");
         command.Parameters.AddWithValue("reviewer_id", reviewerId);
         command.Parameters.AddWithValue("course_id", courseId);
         return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "submitted_course_not_found";
+    }
+
+    public async Task<JsonObject?> GetPublishedLevelAsync(
+        string slug, Guid courseId, string levelId, CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT l.level_document::text
+            FROM creator_course_levels l
+            JOIN creator_courses c ON c.id = l.creator_course_id
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE w.public_slug = @slug AND w.status = 'active'
+              AND c.id = @course_id AND c.status = 'published'
+              AND l.id = @level_id;
+            """, connection);
+        command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("level_id", levelId);
+        var json = await command.ExecuteScalarAsync(ct) as string;
+        return json is null ? null : JsonNode.Parse(json)!.AsObject();
+    }
+
+    public static JsonObject ToStudentAssessment(JsonObject source)
+    {
+        var assessment = (JsonObject)source.DeepClone();
+        if (assessment["questions"] is JsonArray questions)
+        {
+            foreach (var question in questions.OfType<JsonObject>())
+            {
+                question.Remove("correctOptionId");
+                question.Remove("correctOptionIds");
+                question.Remove("correctTextAnswers");
+            }
+        }
+        return assessment;
+    }
+
+    public static JsonObject ToStudentLevelDocument(JsonObject source)
+    {
+        var level = (JsonObject)source.DeepClone();
+        if (level["assessments"] is JsonArray assessments)
+        {
+            level["assessments"] = new JsonArray(assessments.OfType<JsonObject>()
+                .Where(item => ReadString(item["status"]) == "published")
+                .Select(ToStudentAssessment).Cast<JsonNode?>().ToArray());
+        }
+        return level;
     }
 
     public async Task<CreatorCourseRecord?> GetPublishedAsync(string slug, Guid courseId, CancellationToken ct)
