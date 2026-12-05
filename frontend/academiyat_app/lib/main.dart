@@ -3635,6 +3635,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
           ],
         ),
       );
+      if (mounted) await _refresh();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
