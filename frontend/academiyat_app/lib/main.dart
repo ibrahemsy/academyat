@@ -4041,6 +4041,13 @@ class _CreatorQuestionDraft {
   }
 }
 
+class _CreatorLessonBlockDraft {
+  final content = TextEditingController();
+  String type = 'text';
+
+  void dispose() => content.dispose();
+}
+
 class CreatorWorkspacePage extends StatefulWidget {
   const CreatorWorkspacePage({super.key});
   @override
@@ -4056,7 +4063,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _levelTitle = TextEditingController();
   final _unitTitle = TextEditingController();
   final _lessonTitle = TextEditingController();
-  final _lessonBody = TextEditingController();
+  final List<_CreatorLessonBlockDraft> _lessonBlocks = [_CreatorLessonBlockDraft()];
   final _assessmentTitle = TextEditingController();
   final List<_CreatorQuestionDraft> _questionDrafts = [_CreatorQuestionDraft()];
   final _channelId = TextEditingController();
@@ -4093,7 +4100,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   void dispose() {
     for (final controller in [
       _educatorName, _educatorBio, _slug, _courseTitle, _courseDescription,
-      _levelTitle, _unitTitle, _lessonTitle, _lessonBody, _assessmentTitle, _channelId, _channelTitle,
+      _levelTitle, _unitTitle, _lessonTitle, _assessmentTitle, _channelId, _channelTitle,
       _channelUrl, _playlistTitle, _playlistDescription, _playlistUrl,
       _videoUrl, _videoTitle, _videoDescription,
     ]) {
@@ -4101,6 +4108,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     }
     for (final question in _questionDrafts) {
       question.dispose();
+    }
+    for (final block in _lessonBlocks) {
+      block.dispose();
     }
     super.dispose();
   }
@@ -4434,6 +4444,16 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     await _loadAssessments(courseId);
   });
 
+  void _addLessonBlock() =>
+      setState(() => _lessonBlocks.add(_CreatorLessonBlockDraft()));
+
+  void _removeLessonBlock(int index) {
+    if (_lessonBlocks.length <= 1) return;
+    final removed = _lessonBlocks.removeAt(index);
+    removed.dispose();
+    setState(() {});
+  }
+
   Future<void> _createLesson() => _perform(() async {
     final courseId = _selectedCourseId;
     final levelId = _selectedLevelId;
@@ -4453,9 +4473,21 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     final unit = Map<String, dynamic>.from(units[targetUnitIndex] as Map);
     final lessons = (unit['lessons'] as List? ?? []).toList();
     final title = _lessonTitle.text.trim();
-    final body = _lessonBody.text.trim();
-    if (title.length < 2 || body.isEmpty) {
-      throw Exception('أدخل عنوان الدرس ومحتواه.');
+    if (title.length < 2 || _lessonBlocks.isEmpty || _lessonBlocks.length > 100) {
+      throw Exception('أدخل عنوان الدرس وأضف كتلة محتوى واحدة على الأقل.');
+    }
+    final contentBlocks = <Map<String, dynamic>>[];
+    for (final block in _lessonBlocks) {
+      final value = block.content.text.trim();
+      if (value.isEmpty) throw Exception('لا تترك كتلة محتوى فارغة.');
+      if (block.type == 'code') {
+        contentBlocks.add({'type': 'code', 'code': value});
+      } else {
+        contentBlocks.add({
+          'type': block.type,
+          'text': {'ar': value, 'en': value},
+        });
+      }
     }
     lessons.add({
       'id': 'lesson_' + DateTime.now().microsecondsSinceEpoch.toString(),
@@ -4463,9 +4495,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       'order': lessons.length * 1000,
       'status': 'draft',
       'contentVersion': 1,
-      'content': {
-        'blocks': [{'type': 'text', 'text': {'ar': body, 'en': body}}],
-      },
+      'content': {'blocks': contentBlocks},
     });
     unit['lessons'] = lessons;
     units[targetUnitIndex] = unit;
@@ -4477,7 +4507,12 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           'levelDocument': document,
         }, accepted: {200});
     _lessonTitle.clear();
-    _lessonBody.clear();
+    for (final block in _lessonBlocks) {
+      block.dispose();
+    }
+    _lessonBlocks
+      ..clear()
+      ..add(_CreatorLessonBlockDraft());
     await _loadLevels(courseId);
   });
 
@@ -4796,7 +4831,67 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                   Text('إضافة درس إلى المستوى',
                       style: Theme.of(context).textTheme.titleSmall),
                   _field(_lessonTitle, 'عنوان الدرس'),
-                  _field(_lessonBody, 'نص الدرس'),
+                  for (var blockIndex = 0;
+                      blockIndex < _lessonBlocks.length;
+                      blockIndex++)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(child: Text('كتلة المحتوى ' +
+                                    (blockIndex + 1).toString())),
+                                if (_lessonBlocks.length > 1)
+                                  IconButton(
+                                    tooltip: 'حذف الكتلة',
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _removeLessonBlock(blockIndex),
+                                    icon: const Icon(Icons.delete_outline),
+                                  ),
+                              ],
+                            ),
+                            DropdownButtonFormField<String>(
+                              value: _lessonBlocks[blockIndex].type,
+                              decoration: const InputDecoration(
+                                  labelText: 'نوع المحتوى'),
+                              items: const [
+                                DropdownMenuItem(value: 'text', child: Text('نص')),
+                                DropdownMenuItem(value: 'heading', child: Text('عنوان فرعي')),
+                                DropdownMenuItem(value: 'quote', child: Text('اقتباس')),
+                                DropdownMenuItem(value: 'callout', child: Text('ملاحظة')),
+                                DropdownMenuItem(value: 'code', child: Text('كتلة برمجية')),
+                              ],
+                              onChanged: _busy
+                                  ? null
+                                  : (value) => setState(() =>
+                                      _lessonBlocks[blockIndex].type =
+                                          value ?? 'text'),
+                            ),
+                            const SizedBox(height: 8),
+                            _field(
+                              _lessonBlocks[blockIndex].content,
+                              _lessonBlocks[blockIndex].type == 'code'
+                                  ? 'محتوى الكود'
+                                  : 'النص',
+                              maxLines: _lessonBlocks[blockIndex].type == 'code'
+                                  ? 8
+                                  : 4,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  OutlinedButton.icon(
+                    onPressed: _busy || _lessonBlocks.length >= 100
+                        ? null
+                        : _addLessonBlock,
+                    icon: const Icon(Icons.add),
+                    label: const Text('إضافة كتلة محتوى'),
+                  ),
                   FilledButton.icon(
                     onPressed: _busy ? null : _createLesson,
                     icon: const Icon(Icons.post_add),
