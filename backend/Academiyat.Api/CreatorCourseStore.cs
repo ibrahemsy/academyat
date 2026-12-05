@@ -477,8 +477,15 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 var optionIds = optionObjects.Select(option => ReadString(option["id"]))
                     .Where(optionId => !string.IsNullOrWhiteSpace(optionId)).ToHashSet(StringComparer.Ordinal);
                 var correctIds = correct?.Select(ReadString).ToArray() ?? [];
+                var optionsValid = optionObjects.All(option =>
+                    System.Text.RegularExpressions.Regex.IsMatch(
+                        ReadString(option["id"]) ?? "", "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
+                    && option["text"] is JsonObject optionText && optionText.Count > 0
+                    && optionText.All(item => item.Value is JsonValue textValue
+                        && textValue.TryGetValue<string>(out var optionLabel)
+                        && !string.IsNullOrWhiteSpace(optionLabel)));
                 if (options is null || options.Count < 2 || options.Count > 10
-                    || optionObjects.Length != options.Count || optionIds.Count != options.Count
+                    || optionObjects.Length != options.Count || !optionsValid || optionIds.Count != options.Count
                     || correctIds.Length == 0 || correctIds.Any(answer => answer is null || !optionIds.Contains(answer))
                     || correctIds.Distinct(StringComparer.Ordinal).Count() != correctIds.Length
                     || (type == "single_choice" && correctIds.Length != 1))
