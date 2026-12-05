@@ -549,7 +549,9 @@ app.MapPost("/api/v1/learning/recommendations/courses", async (
 
         var title = LocalizedCatalogText(course, "title", locale);
         if (string.IsNullOrWhiteSpace(title)) continue;
+        if (title.Length > 200) title = title[..200];
         var summary = LocalizedCatalogText(course, "description", locale);
+        if (summary.Length > 1_000) summary = summary[..1_000];
         candidates.Add(new CourseRecommendationCandidate(
             academyId.GetString()!,
             courseId.GetString()!,
