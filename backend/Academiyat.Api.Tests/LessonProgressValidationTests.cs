@@ -63,6 +63,14 @@ public sealed class LessonProgressValidationTests
     }
 
     [Fact]
+    public async Task Database_availability_is_false_without_a_connection_string()
+    {
+        await using var store = CreateStore();
+
+        Assert.False(store.IsAvailable);
+    }
+
+    [Fact]
     public async Task Valid_progress_reports_database_unavailable_when_not_configured()
     {
         await using var store = CreateStore();
