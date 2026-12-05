@@ -220,18 +220,18 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     {
         title = ReadLocalized(document["title"]);
         description = ReadLocalized(document["description"]);
-        language = document["language"]?.GetValue<string>()?.Trim() ?? "";
+        language = ReadString(document["language"])?.Trim() ?? "";
         var academic = document["academic"] as JsonObject;
         var delivery = document["delivery"] as JsonObject;
         var provenance = document["provenance"] as JsonObject;
-        var stage = academic?["stage"]?.GetValue<string>();
-        var subjectId = academic?["subjectId"]?.GetValue<string>();
-        var deliveryMode = delivery?["mode"]?.GetValue<string>();
-        var license = provenance?["license"]?.GetValue<string>();
-        var reviewStatus = provenance?["reviewStatus"]?.GetValue<string>();
-        var courseId = document["id"]?.GetValue<string>() ?? "";
-        var slug = document["slug"]?.GetValue<string>() ?? "";
-        return document["documentType"]?.GetValue<string>() == "course"
+        var stage = ReadString(academic?["stage"]);
+        var subjectId = ReadString(academic?["subjectId"]);
+        var deliveryMode = ReadString(delivery?["mode"]);
+        var license = ReadString(provenance?["license"]);
+        var reviewStatus = ReadString(provenance?["reviewStatus"]);
+        var courseId = ReadString(document["id"]) ?? "";
+        var slug = ReadString(document["slug"]) ?? "";
+        return ReadString(document["documentType"]) == "course"
             && System.Text.RegularExpressions.Regex.IsMatch(courseId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
             && System.Text.RegularExpressions.Regex.IsMatch(slug, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$")
             && title.Length is >= 2 and <= 200
@@ -242,10 +242,16 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             && (deliveryMode is "self_paced" or "instructor_led" or "blended" or "live_online")
             && (document["visibility"]?.GetValue<string>() is "private" or "unlisted" or "public")
             && document["levelRefs"] is JsonArray
-            && document["contentVersion"]?.GetValue<int>() > 0
+            && (ReadInt(document["contentVersion"]) is > 0)
             && !string.IsNullOrWhiteSpace(license)
             && (reviewStatus is "needs_review" or "in_review" or "approved" or "rejected");
     }
+
+    private static string? ReadString(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    private static int? ReadInt(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<int>(out var number) ? number : null;
 
     private static string ReadLocalized(JsonNode? node)
     {
