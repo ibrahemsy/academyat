@@ -1122,6 +1122,30 @@ public sealed class IdentityStore : IAsyncDisposable
         return (record, null);
     }
 
+    public async Task<CourseCertificateRecord?> FindCertificateByNumberAsync(
+        string certificateNumber, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || string.IsNullOrWhiteSpace(certificateNumber)) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, certificate_number, academy_id, course_id, lesson_count,
+                   status, issued_at, revoked_at
+            FROM course_certificates
+            WHERE certificate_number = @number;
+            """, connection);
+        command.Parameters.AddWithValue("number", certificateNumber.Trim());
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        var issuedAt = reader.GetDateTime(6);
+        var revokedAt = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7);
+        return new CourseCertificateRecord(
+            reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
+            reader.GetInt32(4), reader.GetString(5),
+            new DateTimeOffset(DateTime.SpecifyKind(issuedAt, DateTimeKind.Utc)),
+            revokedAt is null ? null : new DateTimeOffset(DateTime.SpecifyKind(
+                revokedAt.Value, DateTimeKind.Utc)));
+    }
+
     public async Task<Guid> RecordAssessmentAttemptAsync(
         Guid userId, Guid enrollmentId, string academyId, string courseId,
         string assessmentId, AssessmentGrade grade,
