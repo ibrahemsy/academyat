@@ -3859,8 +3859,8 @@ class CreatorWorkspacePage extends StatefulWidget {
 class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _educatorName=TextEditingController(), _educatorBio=TextEditingController();
   final _courseTitle=TextEditingController(), _courseDescription=TextEditingController();
-  final _levelTitle=TextEditingController();
-  String? _selectedCourseId;
+  final _levelTitle=TextEditingController(), _lessonTitle=TextEditingController(), _lessonBody=TextEditingController();
+  String? _selectedCourseId, _selectedLevelId;
   List<Map<String,dynamic>> _levels=[];
   final _slug=TextEditingController(), _channelId=TextEditingController(),
     _channelTitle=TextEditingController(), _channelUrl=TextEditingController(),
@@ -3873,7 +3873,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   List<Map<String,dynamic>> _channels=[], _playlists=[], _playlistItems=[], _courses=[];
   @override void initState(){super.initState();_reload();}
   @override void dispose(){
-    for(final c in [_educatorName,_educatorBio,_courseTitle,_courseDescription,_levelTitle,_slug,_channelId,_channelTitle,_channelUrl,_playlistTitle,
+    for(final c in [_educatorName,_educatorBio,_courseTitle,_courseDescription,_levelTitle,_lessonTitle,_lessonBody,_slug,_channelId,_channelTitle,_channelUrl,_playlistTitle,
       _playlistDescription,_playlistUrl,_videoUrl,_videoTitle,_videoDescription]){c.dispose();}
     super.dispose();
   }
@@ -4046,12 +4046,22 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
               Text('مستويات الدورة المختارة',style:Theme.of(context).textTheme.titleMedium),
               if(_levels.isEmpty)const Text('لم تضف مستويات لهذه الدورة بعد.'),
               for(final level in _levels)ListTile(
+                selected:level['id']?.toString()==_selectedLevelId,
                 leading:const Icon(Icons.layers_outlined),
                 title:Text((level['title'] is Map?level['title']['ar']:level['title']?.toString())??'مستوى'),
-                subtitle:Text('المعرّف: '+(level['id']?.toString()??''))),
+                subtitle:Text('الدروس: '+((level['units'] as List? ?? const []).fold<int>(0,(sum,unit)=>sum+((unit['lessons'] as List? ?? const []).length))).toString()),
+                onTap:()=>setState(()=>_selectedLevelId=level['id'].toString())),
               _field(_levelTitle,'عنوان المستوى الجديد'),
               FilledButton.icon(onPressed:_busy?null:_createLevel,
                 icon:const Icon(Icons.add),label:const Text('إضافة مستوى أولي')),
+              if(_selectedLevelId!=null)...[
+                const Divider(height:24),
+                Text('إضافة درس إلى المستوى',style:Theme.of(context).textTheme.titleSmall),
+                _field(_lessonTitle,'عنوان الدرس'),
+                _field(_lessonBody,'نص الدرس'),
+                FilledButton.icon(onPressed:_busy?null:_createLesson,
+                  icon:const Icon(Icons.post_add),label:const Text('حفظ الدرس كمسودة')),
+              ],
             ],
           ],
           const Divider(height:32),
@@ -5538,6 +5548,32 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     };
     await _request('POST','/api/v1/creator/courses/$courseId/levels',body:{'levelDocument':document},accepted:{201});
     _levelTitle.clear();await _loadLevels(courseId);
+  });
+  Future<void> _createLesson()=>_perform(() async {
+    final courseId=_selectedCourseId, levelId=_selectedLevelId;
+    if(courseId==null||levelId==null)throw Exception('اختر دورة ومستوى أولاً.');
+    final selected=_levels.firstWhere((level)=>level['id'].toString()==levelId);
+    final expectedVersion=(selected['version'] as num?)?.toInt()??1;
+    final document=Map<String,dynamic>.from(jsonDecode(jsonEncode(selected)) as Map);
+    final units=(document['units'] as List? ?? []);
+    if(units.isEmpty)throw Exception('أضف وحدة إلى المستوى أولاً.');
+    final unit=Map<String,dynamic>.from(units.first as Map);
+    final lessons=(unit['lessons'] as List? ?? []).toList();
+    final title=_lessonTitle.text.trim(), body=_lessonBody.text.trim();
+    if(title.length<2||body.isEmpty)throw Exception('أدخل عنوان الدرس ومحتواه.');
+    lessons.add({
+      'id':'lesson_'+DateTime.now().microsecondsSinceEpoch.toString(),
+      'title':{'ar':title,'en':title},
+      'order':lessons.length*1000,
+      'status':'draft','contentVersion':1,
+      'content':{'blocks':[{'type':'text','text':{'ar':body,'en':body}}]},
+    });
+    unit['lessons']=lessons;
+    units[0]=unit;
+    document['units']=units;
+    await _request('PUT','/api/v1/creator/courses/$courseId/levels/$levelId',
+      body:{'expectedVersion':expectedVersion,'levelDocument':document},accepted:{200});
+    _lessonTitle.clear();_lessonBody.clear();await _loadLevels(courseId);
   });
   Future<void> _submitCourse(Map<String,dynamic> course)=>_perform(() async {
     await _request('POST','/api/v1/creator/courses/'+course['id'].toString()+'/submit',body:{},accepted:{200});
