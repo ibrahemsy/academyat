@@ -572,6 +572,77 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         .toList();
   }
 
+  Future<void> _showLearnerAssessmentAttempts(String enrollmentId) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول مجدداً.')),
+      );
+      return;
+    }
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/instructor/academies/${widget.academyId}/courses/${widget.courseId}/learners/$enrollmentId/assessment-attempts'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+      if (response.statusCode != 200) {
+        throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] : 'تعذر تحميل نتائج الاختبارات');
+      }
+      final attempts = decoded is List ? decoded.whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item)).toList() : <Map<String, dynamic>>[];
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('تفاصيل نتائج اختبارات الطالب'),
+            content: SizedBox(
+              width: 560,
+              child: attempts.isEmpty
+                  ? const Text('لم يقدّم الطالب أي اختبار بعد.')
+                  : ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: attempts.length,
+                      separatorBuilder: (_, __) => const Divider(),
+                      itemBuilder: (context, index) {
+                        final attempt = attempts[index];
+                        return ListTile(
+                          leading: Icon(attempt['passed'] == true
+                              ? Icons.verified_outlined : Icons.assignment_outlined),
+                          title: Text(attempt['assessmentId']?.toString() ?? 'اختبار'),
+                          subtitle: Text(
+                            'الدرجة: ${attempt['score'] ?? '—'} / ${attempt['maxScore'] ?? '—'}'
+                            ' • إصدار ${attempt['assessmentVersion'] ?? '—'}',
+                          ),
+                          trailing: Text(attempt['passed'] == true ? 'ناجح' : 'لم يجتز'),
+                        );
+                      },
+                    ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق')),
+            ],
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).maybePop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
+    }
+  }
+
   Future<void> _checkAdminRole() async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) return;
@@ -1226,6 +1297,17 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                       Text('محاولات الاختبارات: ${learner['assessmentAttempts'] ?? 0}'
                                           ' • متوسط الدرجات: ${learner['averageAssessmentScore'] ?? '—'}'),
                                       Text('آخر نشاط: ${learner['lastActivityAt'] ?? 'لم يبدأ بعد'}'),
+                                      const SizedBox(height: 8),
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton.icon(
+                                          onPressed: learner['enrollmentId'] == null
+                                              ? null
+                                              : () => _showLearnerAssessmentAttempts(learner['enrollmentId'].toString()),
+                                          icon: const Icon(Icons.quiz_outlined),
+                                          label: const Text('عرض تفاصيل محاولات الاختبارات'),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
