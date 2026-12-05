@@ -1156,7 +1156,7 @@ public sealed class IdentityStore : IAsyncDisposable
              AND student_membership.status = 'active'
             JOIN academy_users student_user
               ON student_user.id = e.user_id AND student_user.is_active = true
-            JOIN assessment_attempts a
+            LEFT JOIN assessment_attempts a
               ON a.enrollment_id = e.id AND a.submitted_at IS NOT NULL
             WHERE assigned.user_id = @instructor
               AND assigned.academy_id = @academy
@@ -1170,8 +1170,11 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.AddWithValue("enrollment", enrollmentId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         var attempts = new List<InstructorAssessmentAttemptRecord>();
+        var learnerFound = false;
         while (await reader.ReadAsync(cancellationToken))
         {
+            learnerFound = true;
+            if (reader.IsDBNull(0)) continue;
             var submitted = reader.GetDateTime(6);
             attempts.Add(new InstructorAssessmentAttemptRecord(
                 reader.GetGuid(0), reader.GetString(1), reader.GetInt32(2),
@@ -1180,7 +1183,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 reader.IsDBNull(5) ? null : reader.GetBoolean(5),
                 new DateTimeOffset(DateTime.SpecifyKind(submitted, DateTimeKind.Utc))));
         }
-        return attempts;
+        return learnerFound ? attempts : null;
     }
 
     public async Task<IReadOnlyList<CourseLearnerProgressRecord>> ListCourseLearnerProgressAsync(
