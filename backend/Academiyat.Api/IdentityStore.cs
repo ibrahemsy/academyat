@@ -791,6 +791,32 @@ public sealed class IdentityStore : IAsyncDisposable
         return changed > 0 ? null : "course_instructor_assignment_not_found";
     }
 
+    public async Task<IReadOnlyList<CourseInstructorAssignmentRecord>> ListCourseInstructorsAsync(
+        string academyId, string courseId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CourseInstructorAssignmentRecord>();
+        var assignments = new List<CourseInstructorAssignmentRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT u.email, i.assigned_at
+            FROM academy_course_instructors i
+            JOIN academy_users u ON u.id = i.user_id
+            JOIN academy_memberships m
+              ON m.academy_id = i.academy_id AND m.user_id = i.user_id
+            WHERE i.academy_id = @academy AND i.course_id = @course
+              AND m.status = 'active' AND m.role = 'instructor'
+              AND u.is_active = true
+            ORDER BY lower(u.email);
+            """, connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            assignments.Add(new CourseInstructorAssignmentRecord(
+                reader.GetString(0), new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(1), DateTimeKind.Utc))));
+        return assignments;
+    }
+
     public async Task<IReadOnlyList<string>> GetAssignedCourseIdsAsync(
         Guid userId, string academyId, CancellationToken cancellationToken)
     {
@@ -1313,6 +1339,8 @@ public sealed record MediaAssetRecord(
 
 public sealed record LessonProgressRecord(
     string State, decimal ProgressPercent, int LastPositionSeconds, DateTimeOffset UpdatedAt);
+
+public sealed record CourseInstructorAssignmentRecord(string Email, DateTimeOffset AssignedAt);
 
 public sealed record CourseCertificateRecord(
     Guid Id, string CertificateNumber, string AcademyId, string CourseId,
