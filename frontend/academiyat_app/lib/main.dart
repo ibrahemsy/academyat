@@ -3526,11 +3526,29 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   late Future<List<Map<String, dynamic>>> _enrollments;
   Map<String, String> _courseTitles = {};
   String? _certificateRequestingFor;
+  late Future<List<Map<String, dynamic>>> _certificates;
 
   @override
   void initState() {
     super.initState();
     _enrollments = _loadEnrollments();
+    _certificates = _loadCertificates();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadCertificates() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) return const [];
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/learning/certificates'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل شهاداتك (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الشهادات غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item)).toList();
   }
 
   Future<List<Map<String, dynamic>>> _loadEnrollments() async {
@@ -3565,8 +3583,12 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
 
   Future<void> _refresh() async {
     final refreshed = _loadEnrollments();
-    setState(() => _enrollments = refreshed);
-    await refreshed;
+    final refreshedCertificates = _loadCertificates();
+    setState(() {
+      _enrollments = refreshed;
+      _certificates = refreshedCertificates;
+    });
+    await Future.wait([refreshed, refreshedCertificates]);
   }
 
   Future<void> _requestCertificate(Map<String, dynamic> enrollment) async {
@@ -3710,14 +3732,6 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                 );
               }
               final items = [...(snapshot.data ?? const <Map<String, dynamic>>[])];
-              if (items.isEmpty) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text('لم تسجل في أي دورة بعد. تصفح الأكاديميات لاختيار دورتك الأولى.'),
-                  ),
-                );
-              }
               items.sort((a, b) {
                 final aDate = DateTime.tryParse(a['lastActivityAt']?.toString() ?? '');
                 final bDate = DateTime.tryParse(b['lastActivityAt']?.toString() ?? '');
@@ -3734,7 +3748,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                 onRefresh: () async => _refresh(),
                 child: ListView.separated(
                   padding: const EdgeInsets.all(20),
-                  itemCount: items.length + 1,
+                  itemCount: items.length + (items.isEmpty ? 3 : 2),
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     if (index == 0) {
@@ -3762,7 +3776,58 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                         ),
                       );
                     }
-                    final item = items[index - 1];
+                    if (index == 1) {
+                      return FutureBuilder<List<Map<String, dynamic>>>(
+                        future: _certificates,
+                        builder: (context, certificateSnapshot) {
+                          if (certificateSnapshot.hasError) {
+                            return Card(child: ListTile(
+                              leading: const Icon(Icons.workspace_premium_outlined),
+                              title: const Text('شهاداتي'),
+                              subtitle: Text(certificateSnapshot.error.toString()),
+                              trailing: IconButton(
+                                tooltip: 'إعادة تحميل الشهادات',
+                                onPressed: () => setState(() => _certificates = _loadCertificates()),
+                                icon: const Icon(Icons.refresh),
+                              ),
+                            ));
+                          }
+                          final certificates = certificateSnapshot.data ?? const [];
+                          return Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('شهاداتي', style: Theme.of(context).textTheme.titleLarge),
+                                  const SizedBox(height: 8),
+                                  if (certificateSnapshot.connectionState == ConnectionState.waiting)
+                                    const LinearProgressIndicator()
+                                  else if (certificates.isEmpty)
+                                    const Text('ستظهر هنا شهادات الدورات التي أكملتها وأُصدرت لك.')
+                                  else
+                                    ...certificates.map((certificate) => ListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(certificate['status'] == 'issued'
+                                          ? Icons.verified_outlined : Icons.gpp_bad_outlined),
+                                      title: SelectableText(certificate['certificateNumber']?.toString() ?? '-'),
+                                      subtitle: Text('الدورة: ${_courseTitles['${certificate['academyId']}:${certificate['courseId']}'] ?? certificate['courseId']} • ${_formatLearningActivity(certificate['issuedAt']?.toString() ?? '')}'),
+                                      trailing: Text(certificate['status'] == 'issued' ? 'سارية' : 'ملغاة'),
+                                    )),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    }
+                    if (items.isEmpty) {
+                      return const Card(child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text('لم تسجل في أي دورة بعد. تصفح الأكاديميات لاختيار دورتك الأولى.'),
+                      ));
+                    }
+                    final item = items[index - 2];
                     final progress = (item['averageProgressPercent'] as num?)?.toDouble() ?? 0;
                     final completed = item['completedLessons'] ?? 0;
                     final tracked = item['trackedLessons'] ?? 0;
