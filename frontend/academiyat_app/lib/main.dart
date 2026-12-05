@@ -3470,6 +3470,35 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
 
 
+class _LearningMetric extends StatelessWidget {
+  const _LearningMetric({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+          const SizedBox(width: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(value, style: Theme.of(context).textTheme.titleMedium),
+              Text(label, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ],
+      );
+}
+
 class StudentLearningPage extends StatefulWidget {
   const StudentLearningPage({super.key});
 
@@ -3519,6 +3548,27 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
 
   void _refresh() => setState(() => _enrollments = _loadEnrollments());
 
+  String _enrollmentStatusLabel(String? status) => switch (status) {
+    'active' => 'نشطة',
+    'completed' => 'مكتملة',
+    'pending' => 'بانتظار الموافقة',
+    'cancelled' => 'ملغاة',
+    'expired' => 'منتهية',
+    _ => status ?? 'غير محددة',
+  };
+
+  String _formatLearningActivity(String value) {
+    final parsed = DateTime.tryParse(value);
+    if (parsed == null) return value;
+    final local = parsed.toLocal();
+    final date = '${local.year.toString().padLeft(4, '0')}-'
+        '${local.month.toString().padLeft(2, '0')}-'
+        '${local.day.toString().padLeft(2, '0')}';
+    final time = '${local.hour.toString().padLeft(2, '0')}:'
+        '${local.minute.toString().padLeft(2, '0')}';
+    return '$date • $time';
+  }
+
   @override
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.rtl,
@@ -3556,7 +3606,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                   ),
                 );
               }
-              final items = snapshot.data ?? const [];
+              final items = [...(snapshot.data ?? const <Map<String, dynamic>>[])];
               if (items.isEmpty) {
                 return const Center(
                   child: Padding(
@@ -3565,14 +3615,52 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                   ),
                 );
               }
+              items.sort((a, b) {
+                final aDate = DateTime.tryParse(a['lastActivityAt']?.toString() ?? '');
+                final bDate = DateTime.tryParse(b['lastActivityAt']?.toString() ?? '');
+                return (bDate ?? DateTime.fromMillisecondsSinceEpoch(0))
+                    .compareTo(aDate ?? DateTime.fromMillisecondsSinceEpoch(0));
+              });
+              final completedCourses = items.where((item) => item['status'] == 'completed').length;
+              final totalTracked = items.fold<int>(0, (sum, item) =>
+                  sum + ((item['trackedLessons'] as num?)?.toInt() ?? 0));
+              final totalCompleted = items.fold<int>(0, (sum, item) =>
+                  sum + ((item['completedLessons'] as num?)?.toInt() ?? 0));
+              final overallProgress = items.fold<double>(0, (sum, item) =>
+                  sum + ((item['averageProgressPercent'] as num?)?.toDouble() ?? 0)) / items.length;
               return RefreshIndicator(
                 onRefresh: () async => _refresh(),
                 child: ListView.separated(
                   padding: const EdgeInsets.all(20),
-                  itemCount: items.length,
+                  itemCount: items.length + 1,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    final item = items[index];
+                    if (index == 0) {
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('ملخص رحلتك التعليمية',
+                                  style: Theme.of(context).textTheme.titleLarge),
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 20,
+                                runSpacing: 12,
+                                children: [
+                                  _LearningMetric(label: 'الدورات', value: '\${items.length}', icon: Icons.menu_book_outlined),
+                                  _LearningMetric(label: 'المكتملة', value: '\${completedCourses}', icon: Icons.verified_outlined),
+                                  _LearningMetric(label: 'الدروس المكتملة', value: '\${totalCompleted} / \${totalTracked}', icon: Icons.task_alt_outlined),
+                                  _LearningMetric(label: 'متوسط التقدم', value: '\${overallProgress.toStringAsFixed(0)}%', icon: Icons.trending_up),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    final item = items[index - 1];
                     final progress = (item['averageProgressPercent'] as num?)?.toDouble() ?? 0;
                     final completed = item['completedLessons'] ?? 0;
                     final tracked = item['trackedLessons'] ?? 0;
@@ -3590,7 +3678,12 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                             ),
                             const SizedBox(height: 4),
                             Text('الأكاديمية: ${item['academyId'] ?? '-'}'),
-                            Text('الحالة: ${item['status'] ?? '-'}'),
+                            Text('الحالة: ${_enrollmentStatusLabel(item['status']?.toString())}'),
+                            if (item['lastActivityAt'] != null)
+                              Text(
+                                'آخر نشاط: ${_formatLearningActivity(item['lastActivityAt'].toString())}',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
                             const SizedBox(height: 12),
                             Row(
                               children: [
