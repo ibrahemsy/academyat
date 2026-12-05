@@ -580,6 +580,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       );
       return;
     }
+    var loadingDialogOpen = true;
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -592,6 +593,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       ).timeout(const Duration(seconds: 15));
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (mounted) Navigator.of(context, rootNavigator: true).pop();
+      loadingDialogOpen = false;
       if (response.statusCode != 200) {
         throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] : 'تعذر تحميل نتائج الاختبارات');
       }
@@ -635,7 +637,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       );
     } catch (error) {
       if (mounted) {
-        Navigator.of(context, rootNavigator: true).maybePop();
+        if (loadingDialogOpen) Navigator.of(context, rootNavigator: true).maybePop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
         );
