@@ -115,6 +115,31 @@ public sealed class CreatorCourseDocumentTests
     }
 
     [Fact]
+    public void IsValidAssessmentDocument_RejectsMultipleCorrectAnswersForSingleChoice()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-1",
+          "title": { "ar": "اختبار" },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single_choice",
+              "prompt": { "ar": "سؤال" },
+              "options": [{ "id": "a" }, { "id": "b" }],
+              "correctOptionIds": ["a", "b"]
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+        assessment["passThresholdPercent"] = 120;
+        assessment["questions"]![0]!["correctOptionIds"] = new JsonArray("a");
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    [Fact]
     public void IsValidLevelDocument_AcceptsLocalizedLevelWithUnits()
     {
         var document = JsonNode.Parse("""
