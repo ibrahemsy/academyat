@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS creator_playlists (
     source_url text NOT NULL,
     status text NOT NULL DEFAULT 'draft'
         CHECK (status IN ('draft','submitted','published','suspended')),
+    verification_status text NOT NULL DEFAULT 'unverified'
+        CHECK (verification_status IN ('unverified','verified','rejected')),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE (creator_workspace_id, source_provider, source_playlist_id)
