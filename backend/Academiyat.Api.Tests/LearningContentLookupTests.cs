@@ -42,6 +42,31 @@ public sealed class LearningContentLookupTests
     }
 
     [Fact]
+    public void CountLessons_counts_distinct_lesson_ids_across_units()
+    {
+        const string json = """
+            {
+              "units": [
+                {"lessons": [{"id":"lesson-1"},{"id":"lesson-2"}]},
+                {"lessons": [{"id":"lesson-2"},{"id":"lesson-3"}]}
+              ]
+            }
+            """;
+
+        Assert.Equal(3, LearningContentLookup.CountLessons(json));
+    }
+
+    [Theory]
+    [InlineData("""{"units":null}""")]
+    [InlineData("""{"units":[{"lessons":{}}]}""")]
+    [InlineData("""{"units":[{"lessons":[null,{"id":42},{"name":"missing"}]}]}""")]
+    [InlineData("""not-json""")]
+    public void CountLessons_returns_zero_for_invalid_content(string json)
+    {
+        Assert.Equal(0, LearningContentLookup.CountLessons(json));
+    }
+
+    [Fact]
     public void Lookup_rejects_empty_identifiers_and_empty_documents()
     {
         Assert.False(LearningContentLookup.ContainsLesson("", "lesson-1"));
