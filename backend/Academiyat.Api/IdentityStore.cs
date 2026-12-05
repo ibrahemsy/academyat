@@ -851,7 +851,10 @@ public sealed class IdentityStore : IAsyncDisposable
             WHERE m.academy_id = @academy AND m.user_id = @user
               AND m.status = 'active' AND m.role = 'student'
             ON CONFLICT (academy_id, course_id, user_id)
-            DO UPDATE SET status = 'active'
+            DO UPDATE SET status = CASE
+                WHEN course_enrollments.status = 'completed' THEN 'completed'
+                ELSE 'active'
+            END
             RETURNING id;
             """, connection);
         var enrollmentId = Guid.NewGuid();
