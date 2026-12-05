@@ -31,6 +31,27 @@ public sealed class CreatorLearningCollectionsTests
     }
 
     [Theory]
+    [InlineData("https://www.youtube.com/@academiyat", "https://www.youtube.com/@academiyat")]
+    [InlineData("https://youtube.com/channel/UC1234567890123456789012", "https://www.youtube.com/channel/UC1234567890123456789012")]
+    public void TryNormalizeYouTubeChannelUrl_AcceptsChannelPages(string input, string expected)
+    {
+        var valid = CreatorWorkspaceStore.TryNormalizeYouTubeChannelUrl(input, out var canonical);
+
+        Assert.True(valid);
+        Assert.Equal(expected, canonical);
+    }
+
+    [Theory]
+    [InlineData("http://www.youtube.com/@academiyat")]
+    [InlineData("https://youtube.com.evil.example/@academiyat")]
+    [InlineData("https://www.youtube.com/watch?v=abcdefghijk")]
+    [InlineData("https://www.youtube.com/playlist?list=PL1234567890")]
+    public void TryNormalizeYouTubeChannelUrl_RejectsNonChannelOrUnsafeUrls(string input)
+    {
+        Assert.False(CreatorWorkspaceStore.TryNormalizeYouTubeChannelUrl(input, out _));
+    }
+
+    [Theory]
     [InlineData("https://www.youtube.com/watch?v=abcdefghijk", "abcdefghijk")]
     [InlineData("https://youtu.be/abcdefghijk", "abcdefghijk")]
     [InlineData("https://www.youtube.com/embed/abcdefghijk", "abcdefghijk")]
