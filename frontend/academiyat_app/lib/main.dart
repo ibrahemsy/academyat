@@ -4582,7 +4582,11 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                 child: ListTile(
                   leading: const Icon(Icons.smart_display_outlined),
                   title: Text(channel['channelTitle']?.toString() ?? 'قناة YouTube'),
-                  subtitle: Text(channel['channelUrl']?.toString() ?? ''),
+                  subtitle: Text(
+                    (channel['channelUrl']?.toString() ?? '') +
+                    ' • حالة التحقق: ' +
+                    (channel['verificationStatus']?.toString() ?? 'pending'),
+                  ),
                 ),
               ),
             _field(_channelTitle, 'اسم القناة'),
