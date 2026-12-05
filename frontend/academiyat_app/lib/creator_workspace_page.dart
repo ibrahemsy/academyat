@@ -31,6 +31,17 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _subjectId = TextEditingController(text: 'general');
   final _languages = TextEditingController(text: 'ar,en');
   final _creatorTypes = TextEditingController(text: 'independent_teacher');
+  final _levelId = TextEditingController(text: 'level-1');
+  final _levelTitleAr = TextEditingController();
+  final _levelTitleEn = TextEditingController();
+  final _unitId = TextEditingController(text: 'unit-1');
+  final _unitTitleAr = TextEditingController();
+  final _unitTitleEn = TextEditingController();
+  final _lessonId = TextEditingController(text: 'lesson-1');
+  final _lessonTitleAr = TextEditingController();
+  final _lessonTitleEn = TextEditingController();
+  String? _selectedCourseId;
+  List<Map<String, dynamic>> _levels = [];
   String _stage = 'professional';
   String _delivery = 'self_paced';
   bool _busy = false;
@@ -52,6 +63,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       _displayName, _biography, _countryCode, _timeZone, _publicSlug,
       _courseId, _courseTitleAr, _courseTitleEn, _courseDescriptionAr,
       _courseDescriptionEn, _subjectId, _languages, _creatorTypes,
+      _levelId, _levelTitleAr, _levelTitleEn, _unitId, _unitTitleAr,
+      _unitTitleEn, _lessonId, _lessonTitleAr, _lessonTitleEn,
     ]) {
       controller.dispose();
     }
@@ -83,6 +96,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         return http.get(uri, headers: headers).timeout(const Duration(seconds: 20));
       case 'POST':
         return http.post(uri, headers: headers, body: jsonEncode(body ?? {}))
+            .timeout(const Duration(seconds: 20));
+      case 'PUT':
+        return http.put(uri, headers: headers, body: jsonEncode(body ?? {}))
             .timeout(const Duration(seconds: 20));
       default:
         throw ArgumentError('Unsupported request method');
@@ -233,6 +249,62 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     }
   }, 'تم إنشاء مسودة الدورة في مساحة المدرس.');
 
+  Future<void> _loadLevels(String courseId) async {
+    final response = await _send('GET', '/api/v1/creator/courses/$courseId/levels');
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('تعذر تحميل مستويات الدورة (HTTP ${response.statusCode}).');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (!mounted) return;
+    setState(() {
+      _selectedCourseId = courseId;
+      _levels = decoded is List
+          ? decoded.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+          : [];
+    });
+  }
+
+  Future<void> _createLevel() => _run(() async {
+    final courseId = _selectedCourseId;
+    final levelId = _levelId.text.trim().toLowerCase();
+    final unitId = _unitId.text.trim().toLowerCase();
+    final lessonId = _lessonId.text.trim().toLowerCase();
+    if (courseId == null) throw Exception('اختر دورة أولاً.');
+    if (levelId.isEmpty || _levelTitleAr.text.trim().length < 2 ||
+        _levelTitleEn.text.trim().length < 2) {
+      throw Exception('أدخل معرّف المستوى وعنوانيه بالعربية والإنجليزية.');
+    }
+    final unit = <String, dynamic>{
+      'id': unitId,
+      'title': {'ar': _unitTitleAr.text.trim(), 'en': _unitTitleEn.text.trim()},
+      'order': 1,
+      'lessons': [
+        {
+          'id': lessonId,
+          'title': {'ar': _lessonTitleAr.text.trim(), 'en': _lessonTitleEn.text.trim()},
+          'type': 'article',
+          'order': 1,
+          'content': {'blocks': []},
+          'status': 'draft',
+        }
+      ],
+    };
+    final level = <String, dynamic>{
+      'schemaVersion': '1.0.0',
+      'documentType': 'level',
+      'id': levelId,
+      'title': {'ar': _levelTitleAr.text.trim(), 'en': _levelTitleEn.text.trim()},
+      'status': 'draft',
+      'version': 1,
+      'units': [unit],
+    };
+    final response = await _send('POST', '/api/v1/creator/courses/$courseId/levels',
+        body: {'levelDocument': level});
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('تعذر إنشاء المستوى (HTTP ${response.statusCode}): ${response.body}');
+    }
+  }, 'تم إنشاء المستوى والوحدة والدرس الأول كمسودات.');
+
   Future<void> _submitCourse(String id) => _run(() async {
     final response = await _send('POST', '/api/v1/creator/courses/$id/submit');
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -353,6 +425,53 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                             : const Icon(Icons.hourglass_top),
                       ),
                     )),
+                  const SizedBox(height: 20),
+                  _sectionTitle(context, '4. بناء المنهج: مستوى ← وحدة ← درس'),
+                  const Text('اختر إحدى دوراتك ثم أضف مستوى يحتوي على وحدة ودرس أولي.'),
+                  DropdownButtonFormField<String>(
+                    value: _selectedCourseId,
+                    decoration: const InputDecoration(labelText: 'الدورة المستهدفة'),
+                    items: _courses.map((course) => DropdownMenuItem<String>(
+                      value: course['id']?.toString(),
+                      child: Text(course['title']?.toString() ?? course['id'].toString()),
+                    )).toList(),
+                    onChanged: _busy ? null : (value) {
+                      if (value == null) return;
+                      _loadLevels(value).catchError((error) {
+                        if (mounted) setState(() => _error = error.toString());
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  if (_selectedCourseId != null) ...[
+                    _field(_levelId, 'معرّف المستوى'),
+                    _field(_levelTitleAr, 'اسم المستوى بالعربية'),
+                    _field(_levelTitleEn, 'اسم المستوى بالإنجليزية'),
+                    const Divider(),
+                    _field(_unitId, 'معرّف الوحدة'),
+                    _field(_unitTitleAr, 'اسم الوحدة بالعربية'),
+                    _field(_unitTitleEn, 'اسم الوحدة بالإنجليزية'),
+                    const Divider(),
+                    _field(_lessonId, 'معرّف الدرس'),
+                    _field(_lessonTitleAr, 'عنوان الدرس بالعربية'),
+                    _field(_lessonTitleEn, 'عنوان الدرس بالإنجليزية'),
+                    FilledButton.icon(
+                      onPressed: _busy ? null : _createLevel,
+                      icon: const Icon(Icons.account_tree_outlined),
+                      label: const Text('إنشاء المستوى والوحدة والدرس'),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_levels.isEmpty)
+                      const Text('لا توجد مستويات في هذه الدورة بعد.')
+                    else
+                      ..._levels.map((level) => ListTile(
+                        leading: const Icon(Icons.layers_outlined),
+                        title: Text(level['title'] is Map
+                            ? (level['title']['ar'] ?? level['id']).toString()
+                            : (level['id'] ?? 'مستوى').toString()),
+                        subtitle: Text('الحالة: ${level['status'] ?? 'draft'} • الوحدات: ${(level['units'] as List?)?.length ?? 0}'),
+                      )),
+                  ],
                   if (_notice != null) ...[
                     const SizedBox(height: 16),
                     Text(_notice!, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
