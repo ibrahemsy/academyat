@@ -3525,6 +3525,7 @@ class StudentLearningPage extends StatefulWidget {
 class _StudentLearningPageState extends State<StudentLearningPage> {
   late Future<List<Map<String, dynamic>>> _enrollments;
   Map<String, String> _courseTitles = {};
+  String? _certificateRequestingFor;
 
   @override
   void initState() {
@@ -3566,6 +3567,81 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     final refreshed = _loadEnrollments();
     setState(() => _enrollments = refreshed);
     await refreshed;
+  }
+
+  Future<void> _requestCertificate(Map<String, dynamic> enrollment) async {
+    final enrollmentId = enrollment['enrollmentId']?.toString();
+    final academyId = enrollment['academyId']?.toString();
+    final courseId = enrollment['courseId']?.toString();
+    if (enrollmentId == null || academyId == null || courseId == null) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('انتهت جلسة الدخول. سجّل الدخول مجدداً.')),
+      );
+      return;
+    }
+
+    setState(() => _certificateRequestingFor = enrollmentId);
+    try {
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/certificate',
+      ).replace(queryParameters: {'academyId': academyId, 'courseId': courseId});
+      final response = await http.post(uri, headers: {
+        'Authorization': 'Bearer $token',
+      }).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        final code = decoded is Map
+            ? decoded['code']?.toString() ?? decoded['title']?.toString()
+            : null;
+        final message = switch (code) {
+          'course_not_completed' => 'أكمل جميع الدروس المنشورة في الدورة أولاً.',
+          'course_has_no_published_lessons' => 'لا توجد دروس منشورة مؤهلة لإصدار شهادة.',
+          'course_has_no_published_levels' => 'لا توجد مستويات منشورة في هذه الدورة.',
+          'published_level_unavailable' => 'تعذر التحقق من أحد مستويات الدورة المنشورة.',
+          'certificate_revoked' => 'هذه الشهادة ملغاة. يرجى التواصل مع إدارة الأكاديمية.',
+          _ => 'تعذر إصدار الشهادة (HTTP ${response.statusCode}).',
+        };
+        throw Exception(message);
+      }
+      final certificate = Map<String, dynamic>.from(decoded);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.workspace_premium_outlined, size: 42),
+          title: const Text('شهادة إتمام الدورة'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('تم التحقق من إكمال جميع الدروس المنشورة.'),
+              const SizedBox(height: 12),
+              const Text('رقم الشهادة'),
+              SelectableText(
+                certificate['certificateNumber']?.toString() ?? '-',
+                style: Theme.of(dialogContext).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Text('تاريخ الإصدار: ${_formatLearningActivity(certificate['issuedAt'].toString())}'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('إغلاق'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    } finally {
+      if (mounted) setState(() => _certificateRequestingFor = null);
+    }
   }
 
   String _enrollmentStatusLabel(String? status) => switch (status) {
@@ -3731,6 +3807,20 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                               )),
                               icon: const Icon(Icons.play_arrow),
                               label: const Text('متابعة التعلم'),
+                            ),
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: _certificateRequestingFor == item['enrollmentId']?.toString()
+                                  ? null
+                                  : () => _requestCertificate(item),
+                              icon: _certificateRequestingFor == item['enrollmentId']?.toString()
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    )
+                                  : const Icon(Icons.workspace_premium_outlined),
+                              label: const Text('طلب شهادة الإتمام'),
                             ),
                           ],
                         ),
