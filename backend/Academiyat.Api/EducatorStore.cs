@@ -1,0 +1,501 @@
+using System.Text.Json.Nodes;
+using Npgsql;
+using NpgsqlTypes;
+
+namespace Academiyat.Api;
+
+public sealed record EducatorProfileRecord(
+    Guid UserId,
+    string DisplayName,
+    string Biography,
+    string? CountryCode,
+    string? TimeZone,
+    string[] Languages,
+    string[] TeachingModes,
+    short? ExperienceYears,
+    bool PublicProfile,
+    string Status,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt,
+    IReadOnlyList<string> Categories);
+
+public sealed record EducatorCredentialRecord(
+    Guid Id,
+    Guid UserId,
+    string CredentialType,
+    string Title,
+    string IssuingOrganization,
+    string? IssuingCountry,
+    DateOnly? IssuedOn,
+    DateOnly? ExpiresOn,
+    string VerificationStatus,
+    string? EvidenceStorageKey,
+    Guid? ReviewerUserId,
+    DateTimeOffset? ReviewedAt,
+    string? ReviewerNote,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
+
+public sealed record EducatorAffiliationRecord(
+    Guid Id,
+    Guid UserId,
+    string AcademyId,
+    string Role,
+    string Status,
+    Guid? ApprovedBy,
+    DateTimeOffset? ApprovedAt,
+    DateTimeOffset? StartsAt,
+    DateTimeOffset? EndsAt,
+    DateTimeOffset CreatedAt);
+
+public sealed class EducatorStore : IAsyncDisposable
+{
+    private readonly NpgsqlDataSource? _dataSource;
+    private readonly ILogger<EducatorStore> _logger;
+
+    public EducatorStore(IConfiguration configuration, ILogger<EducatorStore> logger)
+    {
+        _logger = logger;
+        var connectionString = configuration.GetConnectionString("Academiyat")
+            ?? configuration["Database:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            _dataSource = NpgsqlDataSource.Create(connectionString);
+    }
+
+    public bool IsAvailable => _dataSource is not null;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_dataSource is not null)
+            await _dataSource.DisposeAsync();
+    }
+
+    public async Task<(EducatorProfileRecord? Profile, string? Error)> UpsertProfileAsync(
+        Guid userId,
+        string displayName,
+        string biography,
+        string? countryCode,
+        string? timeZone,
+        IReadOnlyList<string> languages,
+        IReadOnlyList<string> teachingModes,
+        short? experienceYears,
+        bool publicProfile,
+        IReadOnlyList<string> categoryCodes,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (string.IsNullOrWhiteSpace(displayName) || displayName.Length > 200)
+            return (null, "invalid_display_name");
+        if (biography.Length > 4000) return (null, "biography_too_long");
+        if (countryCode is not null && (countryCode.Length != 2 || !countryCode.All(char.IsLetter)))
+            return (null, "invalid_country_code");
+        if (experienceYears is < 0 or > 80) return (null, "invalid_experience_years");
+
+        var safeLanguages = languages.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim().ToLowerInvariant()).Distinct().Take(20).ToArray();
+        var safeModes = teachingModes.Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m.Trim().ToLowerInvariant()).Distinct().Take(10).ToArray();
+        var safeCategories = categoryCodes.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c.Trim()).Distinct().ToArray();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            // Ensure user exists
+            await using (var userCheck = new NpgsqlCommand(
+                "SELECT 1 FROM academy_users WHERE id = @id AND is_active = true;", connection, transaction))
+            {
+                userCheck.Parameters.AddWithValue("id", userId);
+                if (await userCheck.ExecuteScalarAsync(cancellationToken) is null)
+                    return (null, "user_not_found");
+            }
+
+            // Validate categories exist
+            if (safeCategories.Length > 0)
+            {
+                await using var catCheck = new NpgsqlCommand("""
+                    SELECT count(*) FROM educator_categories
+                    WHERE code = ANY(@codes) AND is_active = true;
+                    """, connection, transaction);
+                catCheck.Parameters.AddWithValue("codes", safeCategories);
+                var found = Convert.ToInt64(await catCheck.ExecuteScalarAsync(cancellationToken));
+                if (found != safeCategories.Length)
+                    return (null, "invalid_category");
+            }
+
+            await using (var upsert = new NpgsqlCommand("""
+                INSERT INTO educator_profiles (
+                    user_id, display_name, biography, country_code, time_zone,
+                    languages, teaching_modes, experience_years, public_profile, status,
+                    created_at, updated_at)
+                VALUES (
+                    @user_id, @display_name, @biography, @country_code, @time_zone,
+                    @languages, @teaching_modes, @experience_years, @public_profile, 'draft',
+                    now(), now())
+                ON CONFLICT (user_id) DO UPDATE SET
+                    display_name = EXCLUDED.display_name,
+                    biography = EXCLUDED.biography,
+                    country_code = EXCLUDED.country_code,
+                    time_zone = EXCLUDED.time_zone,
+                    languages = EXCLUDED.languages,
+                    teaching_modes = EXCLUDED.teaching_modes,
+                    experience_years = EXCLUDED.experience_years,
+                    public_profile = EXCLUDED.public_profile,
+                    updated_at = now()
+                RETURNING status, created_at, updated_at;
+                """, connection, transaction))
+            {
+                upsert.Parameters.AddWithValue("user_id", userId);
+                upsert.Parameters.AddWithValue("display_name", displayName.Trim());
+                upsert.Parameters.AddWithValue("biography", biography ?? "");
+                upsert.Parameters.AddWithValue("country_code", (object?)countryCode?.ToUpperInvariant() ?? DBNull.Value);
+                upsert.Parameters.AddWithValue("time_zone", (object?)timeZone ?? DBNull.Value);
+                upsert.Parameters.AddWithValue("languages", safeLanguages);
+                upsert.Parameters.AddWithValue("teaching_modes", safeModes);
+                upsert.Parameters.AddWithValue("experience_years", (object?)experienceYears ?? DBNull.Value);
+                upsert.Parameters.AddWithValue("public_profile", publicProfile);
+
+                await using var reader = await upsert.ExecuteReaderAsync(cancellationToken);
+                if (!await reader.ReadAsync(cancellationToken))
+                    return (null, "profile_upsert_failed");
+                var status = reader.GetString(0);
+                var createdAt = reader.GetDateTime(1);
+                var updatedAt = reader.GetDateTime(2);
+                await reader.CloseAsync();
+
+                // Replace categories
+                await using (var clear = new NpgsqlCommand(
+                    "DELETE FROM educator_profile_categories WHERE user_id = @user_id;", connection, transaction))
+                {
+                    clear.Parameters.AddWithValue("user_id", userId);
+                    await clear.ExecuteNonQueryAsync(cancellationToken);
+                }
+
+                foreach (var code in safeCategories)
+                {
+                    await using var insertCat = new NpgsqlCommand("""
+                        INSERT INTO educator_profile_categories (user_id, category_code)
+                        VALUES (@user_id, @code)
+                        ON CONFLICT DO NOTHING;
+                        """, connection, transaction);
+                    insertCat.Parameters.AddWithValue("user_id", userId);
+                    insertCat.Parameters.AddWithValue("code", code);
+                    await insertCat.ExecuteNonQueryAsync(cancellationToken);
+                }
+
+                await transaction.CommitAsync(cancellationToken);
+
+                return (new EducatorProfileRecord(
+                    userId,
+                    displayName.Trim(),
+                    biography ?? "",
+                    countryCode?.ToUpperInvariant(),
+                    timeZone,
+                    safeLanguages,
+                    safeModes,
+                    experienceYears,
+                    publicProfile,
+                    status,
+                    new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
+                    safeCategories), null);
+            }
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            _logger.LogError(ex, "Failed to upsert educator profile for {UserId}", userId);
+            throw;
+        }
+    }
+
+    public async Task<EducatorProfileRecord?> GetProfileAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT display_name, biography, country_code, time_zone, languages, teaching_modes,
+                   experience_years, public_profile, status, created_at, updated_at
+            FROM educator_profiles
+            WHERE user_id = @user_id;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+
+        var displayName = reader.GetString(0);
+        var biography = reader.GetString(1);
+        var countryCode = reader.IsDBNull(2) ? null : reader.GetString(2);
+        var timeZone = reader.IsDBNull(3) ? null : reader.GetString(3);
+        var languages = reader.GetFieldValue<string[]>(4);
+        var modes = reader.GetFieldValue<string[]>(5);
+        short? experience = reader.IsDBNull(6) ? null : reader.GetInt16(6);
+        var publicProfile = reader.GetBoolean(7);
+        var status = reader.GetString(8);
+        var createdAt = reader.GetDateTime(9);
+        var updatedAt = reader.GetDateTime(10);
+        await reader.CloseAsync();
+
+        var categories = new List<string>();
+        await using (var catCmd = new NpgsqlCommand("""
+            SELECT category_code FROM educator_profile_categories
+            WHERE user_id = @user_id ORDER BY category_code;
+            """, connection))
+        {
+            catCmd.Parameters.AddWithValue("user_id", userId);
+            await using var catReader = await catCmd.ExecuteReaderAsync(cancellationToken);
+            while (await catReader.ReadAsync(cancellationToken))
+                categories.Add(catReader.GetString(0));
+        }
+
+        return new EducatorProfileRecord(
+            userId, displayName, biography, countryCode, timeZone,
+            languages, modes, experience, publicProfile, status,
+            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
+            categories);
+    }
+
+    public async Task<(string? Error)> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE educator_profiles
+            SET status = 'submitted', updated_at = now()
+            WHERE user_id = @user_id AND status IN ('draft', 'submitted')
+            RETURNING status;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        return result is null ? "profile_not_found_or_invalid_state" : null;
+    }
+
+    public async Task<(EducatorCredentialRecord? Credential, string? Error)> AddCredentialAsync(
+        Guid userId,
+        string credentialType,
+        string title,
+        string issuingOrganization,
+        string? issuingCountry,
+        DateOnly? issuedOn,
+        DateOnly? expiresOn,
+        string? evidenceStorageKey,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (credentialType is not ("degree" or "teaching_certificate" or "professional_license" or "experience" or "other"))
+            return (null, "invalid_credential_type");
+        if (string.IsNullOrWhiteSpace(title) || title.Length > 300)
+            return (null, "invalid_title");
+        if (string.IsNullOrWhiteSpace(issuingOrganization) || issuingOrganization.Length > 300)
+            return (null, "invalid_issuing_organization");
+        if (expiresOn.HasValue && issuedOn.HasValue && expiresOn < issuedOn)
+            return (null, "invalid_date_range");
+
+        var id = Guid.NewGuid();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        // Ensure profile exists
+        await using (var check = new NpgsqlCommand(
+            "SELECT 1 FROM educator_profiles WHERE user_id = @user_id;", connection))
+        {
+            check.Parameters.AddWithValue("user_id", userId);
+            if (await check.ExecuteScalarAsync(cancellationToken) is null)
+                return (null, "educator_profile_required");
+        }
+
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO educator_credentials (
+                id, user_id, credential_type, title, issuing_organization, issuing_country,
+                issued_on, expires_on, verification_status, evidence_storage_key, created_at, updated_at)
+            VALUES (
+                @id, @user_id, @credential_type, @title, @issuing_organization, @issuing_country,
+                @issued_on, @expires_on, 'unsubmitted', @evidence, now(), now())
+            RETURNING created_at, updated_at;
+            """, connection);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("credential_type", credentialType);
+        command.Parameters.AddWithValue("title", title.Trim());
+        command.Parameters.AddWithValue("issuing_organization", issuingOrganization.Trim());
+        command.Parameters.AddWithValue("issuing_country", (object?)issuingCountry?.ToUpperInvariant() ?? DBNull.Value);
+        command.Parameters.AddWithValue("issued_on", (object?)issuedOn ?? DBNull.Value);
+        command.Parameters.AddWithValue("expires_on", (object?)expiresOn ?? DBNull.Value);
+        command.Parameters.AddWithValue("evidence", (object?)evidenceStorageKey ?? DBNull.Value);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            return (null, "insert_failed");
+
+        var createdAt = reader.GetDateTime(0);
+        var updatedAt = reader.GetDateTime(1);
+
+        return (new EducatorCredentialRecord(
+            id, userId, credentialType, title.Trim(), issuingOrganization.Trim(),
+            issuingCountry?.ToUpperInvariant(), issuedOn, expiresOn, "unsubmitted",
+            evidenceStorageKey, null, null, null,
+            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))), null);
+    }
+
+    public async Task<IReadOnlyList<EducatorCredentialRecord>> ListCredentialsAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<EducatorCredentialRecord>();
+
+        var list = new List<EducatorCredentialRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, credential_type, title, issuing_organization, issuing_country,
+                   issued_on, expires_on, verification_status, evidence_storage_key,
+                   reviewer_user_id, reviewed_at, reviewer_note, created_at, updated_at
+            FROM educator_credentials
+            WHERE user_id = @user_id
+            ORDER BY created_at DESC;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            list.Add(new EducatorCredentialRecord(
+                reader.GetGuid(0),
+                userId,
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.IsDBNull(4) ? null : reader.GetString(4),
+                reader.IsDBNull(5) ? null : DateOnly.FromDateTime(reader.GetDateTime(5)),
+                reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6)),
+                reader.GetString(7),
+                reader.IsDBNull(8) ? null : reader.GetString(8),
+                reader.IsDBNull(9) ? null : reader.GetGuid(9),
+                reader.IsDBNull(10) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)),
+                reader.IsDBNull(11) ? null : reader.GetString(11),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(12), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(13), DateTimeKind.Utc))));
+        }
+
+        return list;
+    }
+
+    public async Task<(EducatorAffiliationRecord? Affiliation, string? Error)> RequestAffiliationAsync(
+        Guid userId,
+        string academyId,
+        string role,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (role is not ("teacher" or "trainer" or "lecturer" or "teaching_assistant" or "academic_reviewer" or "department_head"))
+            return (null, "invalid_affiliation_role");
+        if (string.IsNullOrWhiteSpace(academyId)) return (null, "invalid_academy_id");
+
+        var id = Guid.NewGuid();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        // Profile required
+        await using (var check = new NpgsqlCommand(
+            "SELECT 1 FROM educator_profiles WHERE user_id = @user_id;", connection))
+        {
+            check.Parameters.AddWithValue("user_id", userId);
+            if (await check.ExecuteScalarAsync(cancellationToken) is null)
+                return (null, "educator_profile_required");
+        }
+
+        // Academy must exist and be active
+        await using (var academyCheck = new NpgsqlCommand(
+            "SELECT 1 FROM academies WHERE id = @id AND status = 'active';", connection))
+        {
+            academyCheck.Parameters.AddWithValue("id", academyId);
+            if (await academyCheck.ExecuteScalarAsync(cancellationToken) is null)
+                return (null, "academy_not_found");
+        }
+
+        try
+        {
+            await using var command = new NpgsqlCommand("""
+                INSERT INTO educator_affiliations (
+                    id, user_id, academy_id, role, status, created_at)
+                VALUES (@id, @user_id, @academy_id, @role, 'pending', now())
+                RETURNING created_at;
+                """, connection);
+            command.Parameters.AddWithValue("id", id);
+            command.Parameters.AddWithValue("user_id", userId);
+            command.Parameters.AddWithValue("academy_id", academyId);
+            command.Parameters.AddWithValue("role", role);
+
+            var created = (DateTime)(await command.ExecuteScalarAsync(cancellationToken) ?? DateTime.UtcNow);
+            return (new EducatorAffiliationRecord(
+                id, userId, academyId, role, "pending",
+                null, null, null, null,
+                new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc))), null);
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return (null, "affiliation_already_exists");
+        }
+    }
+
+    public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListAffiliationsAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<EducatorAffiliationRecord>();
+
+        var list = new List<EducatorAffiliationRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, academy_id, role, status, approved_by, approved_at, starts_at, ends_at, created_at
+            FROM educator_affiliations
+            WHERE user_id = @user_id
+            ORDER BY created_at DESC;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            list.Add(new EducatorAffiliationRecord(
+                reader.GetGuid(0),
+                userId,
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.IsDBNull(4) ? null : reader.GetGuid(4),
+                reader.IsDBNull(5) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
+                reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+        }
+
+        return list;
+    }
+
+    public async Task<IReadOnlyList<object>> ListActiveCategoriesAsync(CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<object>();
+
+        var list = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT code, display_name, sort_order
+            FROM educator_categories
+            WHERE is_active = true
+            ORDER BY sort_order, code;
+            """, connection);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var displayName = reader.GetFieldValue<string>(1); // jsonb as text for simplicity
+            list.Add(new
+            {
+                code = reader.GetString(0),
+                displayName = JsonNode.Parse(displayName),
+                sortOrder = reader.GetInt32(2)
+            });
+        }
+
+        return list;
+    }
+}
