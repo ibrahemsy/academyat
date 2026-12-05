@@ -496,6 +496,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   bool _canViewPrivate = false;
   bool _canEditCourse = false;
   String? _courseEditorMessage;
+  late Future<List<Map<String, dynamic>>> _assignedInstructors;
   final _instructorEmail = TextEditingController();
   String? _enrollmentId;
   bool _enrolling = false;
@@ -505,6 +506,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   void initState() {
     super.initState();
     _course = _loadDocument('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}');
+    _assignedInstructors = Future.value(<Map<String, dynamic>>[]);
     _loadEnrollment();
     _checkAdminRole();
   }
@@ -538,6 +540,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             setState(() {
               _canViewPrivate = true;
               _canEditCourse = superAdmin || membership?['role'] == 'academy_admin';
+              if (_canEditCourse) _assignedInstructors = _loadAssignedInstructors();
               _course = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
             });
           }
@@ -827,10 +830,27 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       if (response.statusCode != 200) {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إلغاء إسناد المدرب');
       }
-      if (mounted) setState(() => _courseEditorMessage = 'تم إلغاء إسناد المدرب من الدورة');
+      if (mounted) setState(() {
+        _courseEditorMessage = 'تم إلغاء إسناد المدرب من الدورة';
+        _assignedInstructors = _loadAssignedInstructors();
+      });
     } catch (error) {
       if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
     }
+  }
+
+  Future<List<Map<String, dynamic>>> _loadAssignedInstructors() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('تعذر تحميل قائمة المدربين');
+    return (jsonDecode(utf8.decode(response.bodyBytes)) as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
   }
 
   Future<void> _assignInstructor() async {
@@ -844,7 +864,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       ).timeout(const Duration(seconds: 15));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إسناد المدرب');
-      if (mounted) setState(() => _courseEditorMessage = 'تم إسناد المدرب إلى الدورة');
+      if (mounted) setState(() {
+        _courseEditorMessage = 'تم إسناد المدرب إلى الدورة';
+        _assignedInstructors = _loadAssignedInstructors();
+      });
     } catch (error) {
       if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
     }
@@ -1039,6 +1062,35 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       onPressed: _unassignInstructor,
                       icon: const Icon(Icons.person_remove_alt_1),
                       label: const Text('إلغاء إسناد المدرب من الدورة'),
+                    ),
+                    const SizedBox(height: 12),
+                    Text('المدربون المكلّفون بالدورة', style: Theme.of(context).textTheme.titleMedium),
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: _assignedInstructors,
+                      builder: (context, instructorSnapshot) {
+                        if (instructorSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(8),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        if (instructorSnapshot.hasError) {
+                          return Text(instructorSnapshot.error.toString());
+                        }
+                        final instructors = instructorSnapshot.data ?? const <Map<String, dynamic>>[];
+                        if (instructors.isEmpty) return const Text('لم يتم إسناد مدربين لهذه الدورة بعد.');
+                        return Column(
+                          children: [
+                            for (final instructor in instructors)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.person_outline),
+                                title: Text(instructor['email'].toString()),
+                                subtitle: Text('تاريخ الإسناد: ${instructor['assignedAt']}'),
+                              ),
+                          ],
+                        );
+                      },
                     ),
                     if (_courseEditorMessage != null) Text(_courseEditorMessage!),
                   ],
