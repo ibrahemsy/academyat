@@ -3785,6 +3785,7 @@ class CreatorWorkspacePage extends StatefulWidget {
   State<CreatorWorkspacePage> createState() => _CreatorWorkspacePageState();
 }
 class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
+  final _educatorName=TextEditingController(), _educatorBio=TextEditingController();
   final _slug=TextEditingController(), _channelId=TextEditingController(),
     _channelTitle=TextEditingController(), _channelUrl=TextEditingController(),
     _playlistTitle=TextEditingController(), _playlistDescription=TextEditingController(),
@@ -3796,7 +3797,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   List<Map<String,dynamic>> _channels=[], _playlists=[], _playlistItems=[];
   @override void initState(){super.initState();_reload();}
   @override void dispose(){
-    for(final c in [_slug,_channelId,_channelTitle,_channelUrl,_playlistTitle,
+    for(final c in [_educatorName,_educatorBio,_slug,_channelId,_channelTitle,_channelUrl,_playlistTitle,
       _playlistDescription,_playlistUrl,_videoUrl,_videoTitle,_videoDescription]){c.dispose();}
     super.dispose();
   }
@@ -3842,10 +3843,19 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
     finally{if(mounted)setState(()=>_busy=false);}
   }
+  Future<void> _saveEducatorProfile()=>_perform(() async {
+    await _request('POST','/api/v1/educator/profile',body:{
+      'displayName':_educatorName.text.trim(),
+      'biography':_educatorBio.text.trim(),
+      'countryCode':null,'timeZone':null,'languages':['ar'],
+      'teachingModes':['online'],'experienceYears':null,
+      'publicProfile':true,'categoryCodes':[],
+    },accepted:{200});
+  });
   Future<void> _createWorkspace()=>_perform(() async {
     final r=await _request('POST','/api/v1/creator/workspace',body:{
       'publicSlug':_slug.text.trim(),
-      'creatorTypes':['independent_instructor','youtube_creator']},accepted:{201});
+      'creatorTypes':['independent_teacher','youtube_educator']},accepted:{201});
     if(mounted)setState(()=>_workspace=r);
   });
   Future<void> _linkChannel()=>_perform(() async {
@@ -3909,7 +3919,13 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           child:Padding(padding:const EdgeInsets.all(12),child:Text(_error!))),
         if(_busy)const LinearProgressIndicator(),
         if(_workspace==null)...[
-          const Text('أنشئ مساحة مستقلة لعرض دوراتك وقوائمك التعليمية دون الانتساب إلى مؤسسة.'),
+          const Text('الخطوة الأولى: إنشاء ملفك التعريفي كمدرس أو صانع محتوى.'),
+          _field(_educatorName,'الاسم الذي سيظهر للطلاب'),
+          _field(_educatorBio,'نبذة تعريفية'),
+          FilledButton.icon(onPressed:_busy?null:_saveEducatorProfile,
+            icon:const Icon(Icons.person_add_alt_1),label:const Text('حفظ الملف التعريفي')),
+          const Divider(height:28),
+          const Text('الخطوة الثانية: إنشاء مساحتك المستقلة بعد حفظ الملف التعريفي.'),
           const SizedBox(height:12),_field(_slug,'اسم الرابط العام',hint:'instructor-name'),
           FilledButton.icon(onPressed:_busy?null:_createWorkspace,
             icon:const Icon(Icons.add_business_outlined),label:const Text('إنشاء مساحة المدرس')),
