@@ -159,3 +159,8 @@ Before implementing SQL, map these domains to the current schema and migration r
 ## Creator workspace approval lifecycle
 
 Independent educator onboarding is a two-stage workflow: the user first creates or updates an educator profile, then requests a creator workspace with one or more supported creator types. New workspaces enter `pending_review` and are not eligible to publish courses until approved by a SuperAdmin. The administration API exposes a bounded pending-review queue and an audited review action; approval activates the workspace, while rejection/suspension prevents creator publishing. Workspace ownership is checked server-side, and only the SuperAdmin policy can activate or suspend a creator workspace.
+
+
+## Independent creator course authoring
+
+Once a creator workspace is activated by a SuperAdmin, its owner can create private draft courses, add course levels, add an initial unit, and author draft lessons. Course and level writes use the existing optimistic-version endpoints; submissions remain drafts/private until the platform review workflow publishes them. The Flutter creator workspace hides course-authoring controls while the workspace is pending review or suspended.

@@ -3856,204 +3856,648 @@ class CreatorWorkspacePage extends StatefulWidget {
   @override
   State<CreatorWorkspacePage> createState() => _CreatorWorkspacePageState();
 }
+
 class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
-  final _educatorName=TextEditingController(), _educatorBio=TextEditingController();
-  final _slug=TextEditingController(), _channelId=TextEditingController(),
-    _channelTitle=TextEditingController(), _channelUrl=TextEditingController(),
-    _playlistTitle=TextEditingController(), _playlistDescription=TextEditingController(),
-    _playlistUrl=TextEditingController(), _videoUrl=TextEditingController(),
-    _videoTitle=TextEditingController(), _videoDescription=TextEditingController();
-  bool _busy=false;
-  String? _error, _selectedPlaylistId;
-  Map<String,dynamic>? _workspace;
-  List<Map<String,dynamic>> _channels=[], _playlists=[], _playlistItems=[];
-  @override void initState(){super.initState();_reload();}
-  @override void dispose(){
-    for(final c in [_educatorName,_educatorBio,_slug,_channelId,_channelTitle,_channelUrl,_playlistTitle,
-      _playlistDescription,_playlistUrl,_videoUrl,_videoTitle,_videoDescription]){c.dispose();}
+  final _educatorName = TextEditingController();
+  final _educatorBio = TextEditingController();
+  final _slug = TextEditingController();
+  final _courseTitle = TextEditingController();
+  final _courseDescription = TextEditingController();
+  final _levelTitle = TextEditingController();
+  final _lessonTitle = TextEditingController();
+  final _lessonBody = TextEditingController();
+  final _channelId = TextEditingController();
+  final _channelTitle = TextEditingController();
+  final _channelUrl = TextEditingController();
+  final _playlistTitle = TextEditingController();
+  final _playlistDescription = TextEditingController();
+  final _playlistUrl = TextEditingController();
+  final _videoUrl = TextEditingController();
+  final _videoTitle = TextEditingController();
+  final _videoDescription = TextEditingController();
+
+  bool _busy = false;
+  String? _error;
+  String? _selectedCourseId;
+  String? _selectedLevelId;
+  String? _selectedPlaylistId;
+  Map<String, dynamic>? _workspace;
+  List<Map<String, dynamic>> _courses = [];
+  List<Map<String, dynamic>> _levels = [];
+  List<Map<String, dynamic>> _channels = [];
+  List<Map<String, dynamic>> _playlists = [];
+  List<Map<String, dynamic>> _playlistItems = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  @override
+  void dispose() {
+    for (final controller in [
+      _educatorName, _educatorBio, _slug, _courseTitle, _courseDescription,
+      _levelTitle, _lessonTitle, _lessonBody, _channelId, _channelTitle,
+      _channelUrl, _playlistTitle, _playlistDescription, _playlistUrl,
+      _videoUrl, _videoTitle, _videoDescription,
+    ]) {
+      controller.dispose();
+    }
     super.dispose();
   }
-  Future<Map<String,dynamic>> _request(String method,String path,{
-    Map<String,dynamic>? body,Set<int> accepted=const {200}}) async {
-    final token=await _tokenStorage.read(key:'access_token');
-    if(token==null||token.isEmpty)throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-    final headers=<String,String>{'Authorization':'Bearer $token',
-      if(body!=null)'Content-Type':'application/json'};
-    final uri=Uri.parse('$apiBaseUrl$path');
-    final response=switch(method){
-      'POST'=>await http.post(uri,headers:headers,body:body==null?null:jsonEncode(body)),
-      'PUT'=>await http.put(uri,headers:headers,body:body==null?null:jsonEncode(body)),
-      _=>await http.get(uri,headers:headers),
-    }.timeout(const Duration(seconds:20));
-    final decoded=response.body.isEmpty?null:jsonDecode(utf8.decode(response.bodyBytes));
-    if(!accepted.contains(response.statusCode)){
-      final code=decoded is Map?decoded['code']??decoded['title']:null;
-      throw Exception(code?.toString()??('تعذر تنفيذ الطلب (HTTP '+response.statusCode.toString()+')'));
+
+  Future<Map<String, dynamic>> _request(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    Set<int> accepted = const {200},
+  }) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
     }
-    return decoded is Map?Map<String,dynamic>.from(decoded):<String,dynamic>{'_data':decoded};
+    final headers = <String, String>{
+      'Authorization': 'Bearer $token',
+      if (body != null) 'Content-Type': 'application/json',
+    };
+    final uri = Uri.parse('$apiBaseUrl$path');
+    final response = switch (method) {
+      'POST' => await http.post(uri, headers: headers,
+          body: body == null ? null : jsonEncode(body)),
+      'PUT' => await http.put(uri, headers: headers,
+          body: body == null ? null : jsonEncode(body)),
+      _ => await http.get(uri, headers: headers),
+    }.timeout(const Duration(seconds: 20));
+    final decoded = response.body.isEmpty
+        ? null
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (!accepted.contains(response.statusCode)) {
+      final code = decoded is Map ? decoded['code'] ?? decoded['title'] : null;
+      throw Exception(code?.toString() ??
+          ('تعذر تنفيذ الطلب (HTTP ' + response.statusCode.toString() + ')'));
+    }
+    return decoded is Map
+        ? Map<String, dynamic>.from(decoded)
+        : <String, dynamic>{'_data': decoded};
   }
+
   Future<void> _reload() async {
-    if(_busy)return;
-    setState(()=>_busy=true);
-    try{
-      final w=await _request('GET','/api/v1/creator/workspace',accepted:{200,404});
-      final c=await _request('GET','/api/v1/creator/channels');
-      final p=await _request('GET','/api/v1/creator/playlists');
-      if(!mounted)return;
-      setState((){
-        _workspace=(w.containsKey('_data') || w['code']=='workspace_not_found')?null:w;
-        _channels=(c['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
-        _playlists=(p['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final workspaceResult = await _request(
+        'GET', '/api/v1/creator/workspace', accepted: {200, 404});
+      final channelsResult = await _request('GET', '/api/v1/creator/channels');
+      final playlistsResult = await _request('GET', '/api/v1/creator/playlists');
+      final workspace = workspaceResult.containsKey('_data') ||
+              workspaceResult['code'] == 'workspace_not_found'
+          ? null
+          : workspaceResult;
+      final courseResult = workspace?['status'] == 'active'
+          ? await _request('GET', '/api/v1/creator/courses')
+          : <String, dynamic>{'_data': <dynamic>[]};
+      if (!mounted) return;
+      setState(() {
+        _workspace = workspace;
+        _channels = (channelsResult['_data'] as List? ?? const [])
+            .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        _playlists = (playlistsResult['_data'] as List? ?? const [])
+            .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        _courses = (courseResult['_data'] as List? ?? const [])
+            .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
       });
-      if(_selectedPlaylistId!=null)await _loadItems(_selectedPlaylistId!);
-    }catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
-    finally{if(mounted)setState(()=>_busy=false);}
+      if (_selectedPlaylistId != null) {
+        await _loadPlaylistItems(_selectedPlaylistId!);
+      }
+      if (_selectedCourseId != null && workspace?['status'] == 'active') {
+        await _loadLevels(_selectedCourseId!);
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
+
   Future<void> _perform(Future<void> Function() action) async {
-    if(_busy)return;
-    setState(()=>_busy=true);
-    try{await action();}
-    catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
-    finally{if(mounted)setState(()=>_busy=false);}
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      await action();
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
-  Future<void> _saveEducatorProfile()=>_perform(() async {
-    await _request('POST','/api/v1/educator/profile',body:{
-      'displayName':_educatorName.text.trim(),
-      'biography':_educatorBio.text.trim(),
-      'countryCode':null,'timeZone':null,'languages':['ar'],
-      'teachingModes':['online'],'experienceYears':null,
-      'publicProfile':true,'categoryCodes':[],
-    },accepted:{200});
+
+  Future<void> _saveEducatorProfile() => _perform(() async {
+    await _request('POST', '/api/v1/educator/profile', body: {
+      'displayName': _educatorName.text.trim(),
+      'biography': _educatorBio.text.trim(),
+      'countryCode': null,
+      'timeZone': null,
+      'languages': ['ar'],
+      'teachingModes': ['online'],
+      'experienceYears': null,
+      'publicProfile': true,
+      'categoryCodes': [],
+    }, accepted: {200});
   });
-  Future<void> _createWorkspace()=>_perform(() async {
-    final r=await _request('POST','/api/v1/creator/workspace',body:{
-      'publicSlug':_slug.text.trim(),
-      'creatorTypes':['independent_teacher','youtube_educator']},accepted:{201});
-    if(mounted)setState(()=>_workspace=r);
+
+  Future<void> _createWorkspace() => _perform(() async {
+    final result = await _request('POST', '/api/v1/creator/workspace', body: {
+      'publicSlug': _slug.text.trim(),
+      'creatorTypes': ['independent_teacher', 'youtube_educator'],
+    }, accepted: {201});
+    if (mounted) setState(() => _workspace = result);
   });
-  Future<void> _linkChannel()=>_perform(() async {
-    await _request('POST','/api/v1/creator/channels/youtube',body:{
-      'externalChannelId':_channelId.text.trim(),'channelTitle':_channelTitle.text.trim(),
-      'channelUrl':_channelUrl.text.trim()},accepted:{201});
-    _channelId.clear();_channelTitle.clear();_channelUrl.clear();
-    final r=await _request('GET','/api/v1/creator/channels');
-    if(mounted)setState(()=>_channels=(r['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+
+  Future<void> _createCourse() => _perform(() async {
+    final title = _courseTitle.text.trim();
+    if (title.length < 2) throw Exception('أدخل عنواناً صحيحاً للدورة.');
+    var courseId = title.toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9_-]+'), '_');
+    while (courseId.startsWith('_')) {
+      courseId = courseId.substring(1);
+    }
+    while (courseId.endsWith('_')) {
+      courseId = courseId.substring(0, courseId.length - 1);
+    }
+    if (courseId.isEmpty) {
+      courseId = 'course_' + DateTime.now().microsecondsSinceEpoch.toString();
+    }
+    final document = {
+      'schemaVersion': '1.0.0',
+      'documentType': 'course',
+      'id': courseId,
+      'slug': courseId.replaceAll('_', '-'),
+      'title': {'ar': title, 'en': title},
+      'description': {
+        'ar': _courseDescription.text.trim(),
+        'en': _courseDescription.text.trim(),
+      },
+      'academic': {
+        'stage': 'professional',
+        'gradeOrYear': null,
+        'subjectId': courseId,
+        'specialtyId': null,
+        'qualificationLevel': null,
+        'jurisdiction': null,
+      },
+      'delivery': {'mode': 'self_paced', 'liveProvider': null},
+      'status': 'draft',
+      'visibility': 'private',
+      'language': 'ar',
+      'supportedLanguages': ['ar', 'en'],
+      'levelRefs': [],
+      'assessments': [],
+      'instructorIds': [],
+      'mediaPolicy': {
+        'streamingOnly': true, 'allowDownload': false, 'watermark': true,
+      },
+      'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+      'contentVersion': 1,
+    };
+    await _request('POST', '/api/v1/creator/courses',
+        body: {'courseDocument': document}, accepted: {201});
+    _courseTitle.clear();
+    _courseDescription.clear();
+    final result = await _request('GET', '/api/v1/creator/courses');
+    if (mounted) {
+      setState(() => _courses = (result['_data'] as List? ?? const [])
+          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    }
   });
-  Future<void> _createPlaylist()=>_perform(() async {
-    final created=await _request('POST','/api/v1/creator/playlists',body:{
-      'title':_playlistTitle.text.trim(),'description':_playlistDescription.text.trim(),
-      'sourceUrl':_playlistUrl.text.trim()},accepted:{201});
-    _playlistTitle.clear();_playlistDescription.clear();_playlistUrl.clear();
-    final r=await _request('GET','/api/v1/creator/playlists');
-    if(mounted)setState((){
-      _playlists=(r['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
-      _selectedPlaylistId=created['id']?.toString();_playlistItems=[];
+
+  Future<void> _submitCourse(Map<String, dynamic> course) => _perform(() async {
+    await _request('POST',
+        '/api/v1/creator/courses/' + course['id'].toString() + '/submit',
+        body: {}, accepted: {200});
+    final result = await _request('GET', '/api/v1/creator/courses');
+    if (mounted) {
+      setState(() => _courses = (result['_data'] as List? ?? const [])
+          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    }
+  });
+
+  Future<void> _loadLevels(String courseId) async {
+    final result = await _request(
+        'GET', '/api/v1/creator/courses/$courseId/levels');
+    if (mounted) {
+      setState(() => _levels = (result['_data'] as List? ?? const [])
+          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    }
+  }
+
+  Future<void> _createLevel() => _perform(() async {
+    final courseId = _selectedCourseId;
+    if (courseId == null) throw Exception('اختر دورة أولاً.');
+    final title = _levelTitle.text.trim();
+    if (title.length < 2) throw Exception('أدخل عنواناً صحيحاً للمستوى.');
+    final levelId = 'level_' + DateTime.now().microsecondsSinceEpoch.toString();
+    final document = {
+      'schemaVersion': '1.0.0',
+      'documentType': 'level',
+      'id': levelId,
+      'courseId': courseId,
+      'title': {'ar': title, 'en': title},
+      'description': {'ar': '', 'en': ''},
+      'units': [{
+        'id': 'unit_01',
+        'title': {'ar': 'الوحدة الأولى', 'en': 'Unit 1'},
+        'order': 0,
+        'lessons': [],
+      }],
+      'assessments': [],
+      'liveSessions': [],
+      'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+    };
+    await _request('POST', '/api/v1/creator/courses/$courseId/levels',
+        body: {'levelDocument': document}, accepted: {201});
+    _levelTitle.clear();
+    await _loadLevels(courseId);
+  });
+
+  Future<void> _createLesson() => _perform(() async {
+    final courseId = _selectedCourseId;
+    final levelId = _selectedLevelId;
+    if (courseId == null || levelId == null) {
+      throw Exception('اختر دورة ومستوى أولاً.');
+    }
+    final selected = _levels.firstWhere(
+        (level) => level['id'].toString() == levelId);
+    final expectedVersion = (selected['version'] as num?)?.toInt() ?? 1;
+    final document = Map<String, dynamic>.from(
+        jsonDecode(jsonEncode(selected)) as Map);
+    final units = (document['units'] as List? ?? []);
+    if (units.isEmpty) throw Exception('لا توجد وحدة في هذا المستوى.');
+    final unit = Map<String, dynamic>.from(units.first as Map);
+    final lessons = (unit['lessons'] as List? ?? []).toList();
+    final title = _lessonTitle.text.trim();
+    final body = _lessonBody.text.trim();
+    if (title.length < 2 || body.isEmpty) {
+      throw Exception('أدخل عنوان الدرس ومحتواه.');
+    }
+    lessons.add({
+      'id': 'lesson_' + DateTime.now().microsecondsSinceEpoch.toString(),
+      'title': {'ar': title, 'en': title},
+      'order': lessons.length * 1000,
+      'status': 'draft',
+      'contentVersion': 1,
+      'content': {
+        'blocks': [{'type': 'text', 'text': {'ar': body, 'en': body}}],
+      },
     });
+    unit['lessons'] = lessons;
+    units[0] = unit;
+    document['units'] = units;
+    await _request('PUT',
+        '/api/v1/creator/courses/$courseId/levels/$levelId',
+        body: {
+          'expectedVersion': expectedVersion,
+          'levelDocument': document,
+        }, accepted: {200});
+    _lessonTitle.clear();
+    _lessonBody.clear();
+    await _loadLevels(courseId);
   });
-  Future<void> _loadItems(String id) async {
-    final r=await _request('GET','/api/v1/creator/playlists/$id/items');
-    if(mounted)setState(()=>_playlistItems=(r['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+
+  Future<void> _linkChannel() => _perform(() async {
+    await _request('POST', '/api/v1/creator/channels/youtube', body: {
+      'externalChannelId': _channelId.text.trim(),
+      'channelTitle': _channelTitle.text.trim(),
+      'channelUrl': _channelUrl.text.trim(),
+    }, accepted: {201});
+    _channelId.clear();
+    _channelTitle.clear();
+    _channelUrl.clear();
+    final result = await _request('GET', '/api/v1/creator/channels');
+    if (mounted) {
+      setState(() => _channels = (result['_data'] as List? ?? const [])
+          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    }
+  });
+
+  Future<void> _createPlaylist() => _perform(() async {
+    final created = await _request('POST', '/api/v1/creator/playlists', body: {
+      'title': _playlistTitle.text.trim(),
+      'description': _playlistDescription.text.trim(),
+      'sourceUrl': _playlistUrl.text.trim(),
+    }, accepted: {201});
+    _playlistTitle.clear();
+    _playlistDescription.clear();
+    _playlistUrl.clear();
+    final result = await _request('GET', '/api/v1/creator/playlists');
+    if (mounted) {
+      setState(() {
+        _playlists = (result['_data'] as List? ?? const [])
+            .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        _selectedPlaylistId = created['id']?.toString();
+        _playlistItems = [];
+      });
+    }
+  });
+
+  Future<void> _loadPlaylistItems(String playlistId) async {
+    final result = await _request(
+        'GET', '/api/v1/creator/playlists/$playlistId/items');
+    if (mounted) {
+      setState(() => _playlistItems = (result['_data'] as List? ?? const [])
+          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    }
   }
-  Future<void> _addVideo()=>_perform(() async {
-    final id=_selectedPlaylistId;if(id==null)return;
-    await _request('POST','/api/v1/creator/playlists/$id/items',body:{
-      'videoUrl':_videoUrl.text.trim(),'title':_videoTitle.text.trim(),
-      'description':_videoDescription.text.trim()},accepted:{201});
-    _videoUrl.clear();_videoTitle.clear();_videoDescription.clear();await _loadItems(id);
+
+  Future<void> _addVideo() => _perform(() async {
+    final playlistId = _selectedPlaylistId;
+    if (playlistId == null) return;
+    await _request('POST',
+        '/api/v1/creator/playlists/$playlistId/items', body: {
+      'videoUrl': _videoUrl.text.trim(),
+      'title': _videoTitle.text.trim(),
+      'description': _videoDescription.text.trim(),
+    }, accepted: {201});
+    _videoUrl.clear();
+    _videoTitle.clear();
+    _videoDescription.clear();
+    await _loadPlaylistItems(playlistId);
   });
+
   Future<void> _moveItem(int index, int delta) => _perform(() async {
-    final id=_selectedPlaylistId;
-    if(id==null)return;
-    final target=index+delta;
-    if(target<0||target>=_playlistItems.length)return;
-    final reordered=List<Map<String,dynamic>>.from(_playlistItems);
-    final moved=reordered.removeAt(index);
-    reordered.insert(target,moved);
-    await _request('PUT','/api/v1/creator/playlists/$id/items/order',body:{
-      'itemIds':reordered.map((item)=>item['id'].toString()).toList()
-    },accepted:{204});
-    await _loadItems(id);
+    final playlistId = _selectedPlaylistId;
+    if (playlistId == null) return;
+    final target = index + delta;
+    if (target < 0 || target >= _playlistItems.length) return;
+    final reordered = List<Map<String, dynamic>>.from(_playlistItems);
+    final moved = reordered.removeAt(index);
+    reordered.insert(target, moved);
+    await _request('PUT',
+        '/api/v1/creator/playlists/$playlistId/items/order', body: {
+      'itemIds': reordered.map((item) => item['id'].toString()).toList(),
+    }, accepted: {204});
+    await _loadPlaylistItems(playlistId);
   });
-  Future<void> _submit(Map<String,dynamic> p)=>_perform(() async {
-    await _request('POST','/api/v1/creator/playlists/'+p['id'].toString()+'/submit',body:{},accepted:{200});
-    final r=await _request('GET','/api/v1/creator/playlists');
-    if(mounted)setState(()=>_playlists=(r['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+
+  Future<void> _submitPlaylist(Map<String, dynamic> playlist) =>
+      _perform(() async {
+    final id = playlist['id'].toString();
+    await _request('POST', '/api/v1/creator/playlists/$id/submit',
+        body: {}, accepted: {200});
+    final result = await _request('GET', '/api/v1/creator/playlists');
+    if (mounted) {
+      setState(() => _playlists = (result['_data'] as List? ?? const [])
+          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    }
   });
-  Widget _field(TextEditingController c,String label,{String? hint})=>Padding(
-    padding:const EdgeInsets.only(bottom:10),
-    child:TextField(controller:c,decoration:InputDecoration(labelText:label,hintText:hint,border:const OutlineInputBorder())));
-  @override Widget build(BuildContext context)=>Directionality(
-    textDirection:TextDirection.rtl,
-    child:Scaffold(
-      appBar:AppBar(title:const Text('مساحة المدرس وصانع المحتوى'),
-        actions:[IconButton(onPressed:_busy?null:_reload,icon:const Icon(Icons.refresh))]),
-      body:ListView(padding:const EdgeInsets.all(20),children:[
-        if(_error!=null)Card(color:Theme.of(context).colorScheme.errorContainer,
-          child:Padding(padding:const EdgeInsets.all(12),child:Text(_error!))),
-        if(_busy)const LinearProgressIndicator(),
-        if(_workspace==null)...[
-          const Text('الخطوة الأولى: إنشاء ملفك التعريفي كمدرس أو صانع محتوى.'),
-          _field(_educatorName,'الاسم الذي سيظهر للطلاب'),
-          _field(_educatorBio,'نبذة تعريفية'),
-          FilledButton.icon(onPressed:_busy?null:_saveEducatorProfile,
-            icon:const Icon(Icons.person_add_alt_1),label:const Text('حفظ الملف التعريفي')),
-          const Divider(height:28),
-          const Text('الخطوة الثانية: إنشاء مساحتك المستقلة بعد حفظ الملف التعريفي.'),
-          const SizedBox(height:12),_field(_slug,'اسم الرابط العام',hint:'instructor-name'),
-          FilledButton.icon(onPressed:_busy?null:_createWorkspace,
-            icon:const Icon(Icons.add_business_outlined),label:const Text('إنشاء مساحة المدرس')),
-        ]else...[
-          Card(child:ListTile(leading:const Icon(Icons.storefront_outlined),
-            title:Text(_workspace!['publicSlug']?.toString()??'مساحة صانع المحتوى'),
-            subtitle:Text('الحالة: '+(_workspace!['status']?.toString()??'—')))),
-          const SizedBox(height:16),
-          Text('قنوات YouTube المرتبطة',style:Theme.of(context).textTheme.titleLarge),
-          if(_channels.isEmpty)const Text('لم تربط قناة بعد.'),
-          for(final ch in _channels)Card(child:ListTile(
-            leading:const Icon(Icons.smart_display_outlined),
-            title:Text(ch['channelTitle']?.toString()??'قناة YouTube'),
-            subtitle:Text(ch['channelUrl']?.toString()??''))),
-          _field(_channelTitle,'اسم القناة'),_field(_channelId,'معرّف القناة على YouTube'),
-          _field(_channelUrl,'رابط القناة',hint:'https://www.youtube.com/@yourchannel'),
-          FilledButton.icon(onPressed:_busy?null:_linkChannel,
-            icon:const Icon(Icons.link),label:const Text('ربط قناة YouTube')),
-          const Divider(height:32),
-          Text('قوائم الدروس التعليمية',style:Theme.of(context).textTheme.titleLarge),
-          _field(_playlistTitle,'عنوان قائمة الدروس'),_field(_playlistDescription,'وصف القائمة'),
-          _field(_playlistUrl,'رابط قائمة YouTube',hint:'https://www.youtube.com/playlist?list=...'),
-          FilledButton.icon(onPressed:_busy?null:_createPlaylist,
-            icon:const Icon(Icons.playlist_add),label:const Text('إضافة قائمة دروس')),
-          if(_playlists.isEmpty)const Text('لم تضف أي قائمة بعد.'),
-          for(final p in _playlists)Card(child:ListTile(
-            selected:p['id']?.toString()==_selectedPlaylistId,
-            leading:const Icon(Icons.video_library_outlined),
-            title:Text(p['title']?.toString()??'قائمة تعليمية'),
-            subtitle:Text((p['status']?.toString()??'draft')+' • '+(p['verificationStatus']?.toString()??'unverified')),
-            onTap:_busy?null:()async{setState(()=>_selectedPlaylistId=p['id'].toString());await _loadItems(p['id'].toString());},
-            trailing:p['status']=='draft'?IconButton(tooltip:'إرسال للمراجعة',
-              onPressed:_busy?null:()=>_submit(p),icon:const Icon(Icons.send_outlined)):const Icon(Icons.lock_outline))),
-          if(_selectedPlaylistId!=null)...[
-            const Divider(height:32),
-            Text('محتوى القائمة المختارة',style:Theme.of(context).textTheme.titleLarge),
-            if(_playlistItems.isEmpty)const Text('أضف روابط الفيديوهات التعليمية إلى هذه القائمة.'),
-            for(var index=0;index<_playlistItems.length;index++)
-              ListTile(
-                leading:const Icon(Icons.play_circle_outline),
-                title:Text(_playlistItems[index]['title']?.toString()??'درس فيديو'),
-                subtitle:Text(_playlistItems[index]['canonicalUrl']?.toString()??''),
-                trailing:Wrap(mainAxisSize:MainAxisSize.min,children:[
-                  IconButton(tooltip:'تحريك لأعلى',onPressed:_busy||index==0?null:()=>_moveItem(index,-1),icon:const Icon(Icons.arrow_upward)),
-                  IconButton(tooltip:'تحريك لأسفل',onPressed:_busy||index==_playlistItems.length-1?null:()=>_moveItem(index,1),icon:const Icon(Icons.arrow_downward)),
-                ]),
-                onTap:(){final uri=Uri.tryParse(_playlistItems[index]['canonicalUrl']?.toString()??'');if(uri!=null)launchUrl(uri,mode:LaunchMode.externalApplication);}),
-            _field(_videoTitle,'عنوان الفيديو'),_field(_videoUrl,'رابط فيديو YouTube'),
-            _field(_videoDescription,'وصف الفيديو'),
-            FilledButton.icon(onPressed:_busy?null:_addVideo,
-              icon:const Icon(Icons.add_link),label:const Text('إضافة فيديو إلى القائمة')),
+
+  Widget _field(TextEditingController controller, String label,
+          {String? hint}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: hint,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('مساحة المدرس وصانع المحتوى'),
+        actions: [
+          IconButton(
+            onPressed: _busy ? null : _reload,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          if (_error != null)
+            Card(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(_error!),
+              ),
+            ),
+          if (_busy) const LinearProgressIndicator(),
+          if (_workspace == null) ...[
+            const Text('الخطوة الأولى: إنشاء ملفك التعريفي كمدرس أو صانع محتوى.'),
+            _field(_educatorName, 'الاسم الذي سيظهر للطلاب'),
+            _field(_educatorBio, 'نبذة تعريفية'),
+            FilledButton.icon(
+              onPressed: _busy ? null : _saveEducatorProfile,
+              icon: const Icon(Icons.person_add_alt_1),
+              label: const Text('حفظ الملف التعريفي'),
+            ),
+            const Divider(height: 28),
+            const Text('الخطوة الثانية: إنشاء مساحتك المستقلة بعد حفظ الملف التعريفي.'),
+            const SizedBox(height: 12),
+            _field(_slug, 'اسم الرابط العام', hint: 'instructor-name'),
+            FilledButton.icon(
+              onPressed: _busy ? null : _createWorkspace,
+              icon: const Icon(Icons.add_business_outlined),
+              label: const Text('إنشاء مساحة المدرس'),
+            ),
+          ] else ...[
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.storefront_outlined),
+                title: Text(_workspace!['publicSlug']?.toString() ?? 'مساحة صانع المحتوى'),
+                subtitle: Text('الحالة: ' + (_workspace!['status']?.toString() ?? '—')),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text('دوراتي التعليمية', style: Theme.of(context).textTheme.titleLarge),
+            if (_workspace!['status'] != 'active')
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text('يمكنك إنشاء الدورات بعد موافقة الإدارة وتفعيل مساحة المدرس.'),
+                ),
+              ),
+            if (_workspace!['status'] == 'active') ...[
+              _field(_courseTitle, 'عنوان الدورة'),
+              _field(_courseDescription, 'وصف الدورة'),
+              FilledButton.icon(
+                onPressed: _busy ? null : _createCourse,
+                icon: const Icon(Icons.add_box_outlined),
+                label: const Text('إنشاء دورة تعليمية كمسودة'),
+              ),
+              if (_courses.isEmpty) const Text('لم تنشئ دورات بعد.'),
+              for (final course in _courses)
+                Card(
+                  child: ListTile(
+                    selected: course['id']?.toString() == _selectedCourseId,
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(course['title']?.toString() ?? 'دورة تعليمية'),
+                    subtitle: Text('الحالة: ' + (course['status']?.toString() ?? 'draft') +
+                        ' • الإصدار: ' + (course['version']?.toString() ?? '1')),
+                    onTap: _busy ? null : () async {
+                      setState(() {
+                        _selectedCourseId = course['id'].toString();
+                        _selectedLevelId = null;
+                        _levels = [];
+                      });
+                      await _loadLevels(course['id'].toString());
+                    },
+                    trailing: course['status'] == 'draft'
+                        ? IconButton(
+                            tooltip: 'إرسال الدورة للمراجعة',
+                            onPressed: _busy ? null : () => _submitCourse(course),
+                            icon: const Icon(Icons.send_outlined),
+                          )
+                        : const Icon(Icons.lock_outline),
+                  ),
+                ),
+              if (_selectedCourseId != null) ...[
+                const Divider(height: 24),
+                Text('مستويات الدورة المختارة',
+                    style: Theme.of(context).textTheme.titleMedium),
+                if (_levels.isEmpty) const Text('لم تضف مستويات لهذه الدورة بعد.'),
+                for (final level in _levels)
+                  ListTile(
+                    selected: level['id']?.toString() == _selectedLevelId,
+                    leading: const Icon(Icons.layers_outlined),
+                    title: Text(level['title'] is Map
+                        ? (level['title']['ar']?.toString() ?? 'مستوى')
+                        : (level['title']?.toString() ?? 'مستوى')),
+                    subtitle: Text('الإصدار: ' + (level['version']?.toString() ?? '1')),
+                    onTap: () => setState(() => _selectedLevelId = level['id'].toString()),
+                  ),
+                _field(_levelTitle, 'عنوان المستوى الجديد'),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _createLevel,
+                  icon: const Icon(Icons.add),
+                  label: const Text('إضافة مستوى أولي'),
+                ),
+                if (_selectedLevelId != null) ...[
+                  const Divider(height: 24),
+                  Text('إضافة درس إلى المستوى',
+                      style: Theme.of(context).textTheme.titleSmall),
+                  _field(_lessonTitle, 'عنوان الدرس'),
+                  _field(_lessonBody, 'نص الدرس'),
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _createLesson,
+                    icon: const Icon(Icons.post_add),
+                    label: const Text('حفظ الدرس كمسودة'),
+                  ),
+                ],
+              ],
+            ],
+            const Divider(height: 32),
+            Text('قنوات YouTube المرتبطة',
+                style: Theme.of(context).textTheme.titleLarge),
+            if (_channels.isEmpty) const Text('لم تربط قناة بعد.'),
+            for (final channel in _channels)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.smart_display_outlined),
+                  title: Text(channel['channelTitle']?.toString() ?? 'قناة YouTube'),
+                  subtitle: Text(channel['channelUrl']?.toString() ?? ''),
+                ),
+              ),
+            _field(_channelTitle, 'اسم القناة'),
+            _field(_channelId, 'معرّف القناة على YouTube'),
+            _field(_channelUrl, 'رابط القناة', hint: 'https://www.youtube.com/@yourchannel'),
+            FilledButton.icon(
+              onPressed: _busy ? null : _linkChannel,
+              icon: const Icon(Icons.link),
+              label: const Text('ربط قناة YouTube'),
+            ),
+            const Divider(height: 32),
+            Text('قوائم الدروس التعليمية',
+                style: Theme.of(context).textTheme.titleLarge),
+            _field(_playlistTitle, 'عنوان قائمة الدروس'),
+            _field(_playlistDescription, 'وصف القائمة'),
+            _field(_playlistUrl, 'رابط قائمة YouTube',
+                hint: 'https://www.youtube.com/playlist?list=...'),
+            FilledButton.icon(
+              onPressed: _busy ? null : _createPlaylist,
+              icon: const Icon(Icons.playlist_add),
+              label: const Text('إضافة قائمة دروس'),
+            ),
+            if (_playlists.isEmpty) const Text('لم تضف أي قائمة بعد.'),
+            for (final playlist in _playlists)
+              Card(
+                child: ListTile(
+                  selected: playlist['id']?.toString() == _selectedPlaylistId,
+                  leading: const Icon(Icons.video_library_outlined),
+                  title: Text(playlist['title']?.toString() ?? 'قائمة تعليمية'),
+                  subtitle: Text((playlist['status']?.toString() ?? 'draft') +
+                      ' • ' + (playlist['verificationStatus']?.toString() ?? 'unverified')),
+                  onTap: _busy ? null : () async {
+                    setState(() => _selectedPlaylistId = playlist['id'].toString());
+                    await _loadPlaylistItems(playlist['id'].toString());
+                  },
+                  trailing: playlist['status'] == 'draft'
+                      ? IconButton(
+                          tooltip: 'إرسال للمراجعة',
+                          onPressed: _busy ? null : () => _submitPlaylist(playlist),
+                          icon: const Icon(Icons.send_outlined),
+                        )
+                      : const Icon(Icons.lock_outline),
+                ),
+              ),
+            if (_selectedPlaylistId != null) ...[
+              const Divider(height: 32),
+              Text('محتوى القائمة المختارة',
+                  style: Theme.of(context).textTheme.titleLarge),
+              if (_playlistItems.isEmpty)
+                const Text('أضف روابط الفيديوهات التعليمية إلى هذه القائمة.'),
+              for (var index = 0; index < _playlistItems.length; index++)
+                ListTile(
+                  leading: const Icon(Icons.play_circle_outline),
+                  title: Text(_playlistItems[index]['title']?.toString() ?? 'درس فيديو'),
+                  subtitle: Text(_playlistItems[index]['canonicalUrl']?.toString() ?? ''),
+                  trailing: Wrap(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'تحريك لأعلى',
+                        onPressed: _busy || index == 0 ? null : () => _moveItem(index, -1),
+                        icon: const Icon(Icons.arrow_upward),
+                      ),
+                      IconButton(
+                        tooltip: 'تحريك لأسفل',
+                        onPressed: _busy || index == _playlistItems.length - 1
+                            ? null : () => _moveItem(index, 1),
+                        icon: const Icon(Icons.arrow_downward),
+                      ),
+                    ],
+                  ),
+                  onTap: () {
+                    final uri = Uri.tryParse(_playlistItems[index]['canonicalUrl']?.toString() ?? '');
+                    if (uri != null) launchUrl(uri, mode: LaunchMode.externalApplication);
+                  },
+                ),
+              _field(_videoTitle, 'عنوان الفيديو'),
+              _field(_videoUrl, 'رابط فيديو YouTube'),
+              _field(_videoDescription, 'وصف الفيديو'),
+              FilledButton.icon(
+                onPressed: _busy ? null : _addVideo,
+                icon: const Icon(Icons.add_link),
+                label: const Text('إضافة فيديو إلى القائمة'),
+              ),
+            ],
           ],
         ],
-      ]),
-    ));
+      ),
+    ),
+  );
 }
 
 class AcademyWorkspacePage extends StatelessWidget {
@@ -5448,3 +5892,201 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
         ),
       );
 }
+),'');
+    final courseId=id.isEmpty?'course_'+DateTime.now().microsecondsSinceEpoch.toString():id;
+    final document={
+      'schemaVersion':'1.0.0','documentType':'course','id':courseId,
+      'slug':courseId.replaceAll('_','-'),
+      'title':{'ar':title,'en':title},
+      'description':{'ar':_courseDescription.text.trim(),'en':_courseDescription.text.trim()},
+      'academic':{'stage':'professional','gradeOrYear':null,'subjectId':courseId,
+        'specialtyId':null,'qualificationLevel':null,'jurisdiction':null},
+      'delivery':{'mode':'self_paced','liveProvider':null},
+      'status':'draft','visibility':'private','language':'ar',
+      'supportedLanguages':['ar','en'],'levelRefs':[],'assessments':[],
+      'instructorIds':[],'mediaPolicy':{'streamingOnly':true,'allowDownload':false,'watermark':true},
+      'provenance':{'license':'unknown','reviewStatus':'needs_review'},
+      'contentVersion':1,
+    };
+    await _request('POST','/api/v1/creator/courses',body:{'courseDocument':document},accepted:{201});
+    _courseTitle.clear();_courseDescription.clear();
+    final result=await _request('GET','/api/v1/creator/courses');
+    if(mounted)setState(()=>_courses=(result['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+  });
+  Future<void> _loadLevels(String courseId) async {
+    final result=await _request('GET','/api/v1/creator/courses/$courseId/levels');
+    if(mounted)setState(()=>_levels=(result['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+  }
+  Future<void> _createLevel()=>_perform(() async {
+    final courseId=_selectedCourseId;
+    if(courseId==null)throw Exception('اختر دورة أولاً.');
+    final title=_levelTitle.text.trim();
+    if(title.length<2)throw Exception('أدخل عنواناً صحيحاً للمستوى.');
+    final levelId='level_'+DateTime.now().microsecondsSinceEpoch.toString();
+    final document={
+      'schemaVersion':'1.0.0','documentType':'level','id':levelId,'courseId':courseId,
+      'title':{'ar':title,'en':title},
+      'description':{'ar':'','en':''},
+      'units':[{'id':'unit_01','title':{'ar':'الوحدة الأولى','en':'Unit 1'},'order':0,'lessons':[]}],
+      'assessments':[],'liveSessions':[],
+      'provenance':{'license':'unknown','reviewStatus':'needs_review'},
+    };
+    await _request('POST','/api/v1/creator/courses/$courseId/levels',body:{'levelDocument':document},accepted:{201});
+    _levelTitle.clear();await _loadLevels(courseId);
+  });
+  Future<void> _createLesson()=>_perform(() async {
+    final courseId=_selectedCourseId, levelId=_selectedLevelId;
+    if(courseId==null||levelId==null)throw Exception('اختر دورة ومستوى أولاً.');
+    final selected=_levels.firstWhere((level)=>level['id'].toString()==levelId);
+    final expectedVersion=(selected['version'] as num?)?.toInt()??1;
+    final document=Map<String,dynamic>.from(jsonDecode(jsonEncode(selected)) as Map);
+    final units=(document['units'] as List? ?? []);
+    if(units.isEmpty)throw Exception('أضف وحدة إلى المستوى أولاً.');
+    final unit=Map<String,dynamic>.from(units.first as Map);
+    final lessons=(unit['lessons'] as List? ?? []).toList();
+    final title=_lessonTitle.text.trim(), body=_lessonBody.text.trim();
+    if(title.length<2||body.isEmpty)throw Exception('أدخل عنوان الدرس ومحتواه.');
+    lessons.add({
+      'id':'lesson_'+DateTime.now().microsecondsSinceEpoch.toString(),
+      'title':{'ar':title,'en':title},
+      'order':lessons.length*1000,
+      'status':'draft','contentVersion':1,
+      'content':{'blocks':[{'type':'text','text':{'ar':body,'en':body}}]},
+    });
+    unit['lessons']=lessons;
+    units[0]=unit;
+    document['units']=units;
+    await _request('PUT','/api/v1/creator/courses/$courseId/levels/$levelId',
+      body:{'expectedVersion':expectedVersion,'levelDocument':document},accepted:{200});
+    _lessonTitle.clear();_lessonBody.clear();await _loadLevels(courseId);
+  });
+  Future<void> _submitCourse(Map<String,dynamic> course)=>_perform(() async {
+    await _request('POST','/api/v1/creator/courses/'+course['id'].toString()+'/submit',body:{},accepted:{200});
+    final result=await _request('GET','/api/v1/creator/courses');
+    if(mounted)setState(()=>_courses=(result['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+  });
+  Future<void> _linkChannel()=>_perform(() async {
+    await _request('POST','/api/v1/creator/channels/youtube',body:{
+      'externalChannelId':_channelId.text.trim(),'channelTitle':_channelTitle.text.trim(),
+      'channelUrl':_channelUrl.text.trim()},accepted:{201});
+    _channelId.clear();_channelTitle.clear();_channelUrl.clear();
+    final r=await _request('GET','/api/v1/creator/channels');
+    if(mounted)setState(()=>_channels=(r['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+  });
+  Future<void> _createPlaylist()=>_perform(() async {
+    final created=await _request('POST','/api/v1/creator/playlists',body:{
+      'title':_playlistTitle.text.trim(),'description':_playlistDescription.text.trim(),
+      'sourceUrl':_playlistUrl.text.trim()},accepted:{201});
+    _playlistTitle.clear();_playlistDescription.clear();_playlistUrl.clear();
+    final r=await _request('GET','/api/v1/creator/playlists');
+    if(mounted)setState((){
+      _playlists=(r['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
+      _selectedPlaylistId=created['id']?.toString();_playlistItems=[];
+    });
+  });
+  Future<void> _loadItems(String id) async {
+    final r=await _request('GET','/api/v1/creator/playlists/$id/items');
+    if(mounted)setState(()=>_playlistItems=(r['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+  }
+  Future<void> _addVideo()=>_perform(() async {
+    final id=_selectedPlaylistId;if(id==null)return;
+    await _request('POST','/api/v1/creator/playlists/$id/items',body:{
+      'videoUrl':_videoUrl.text.trim(),'title':_videoTitle.text.trim(),
+      'description':_videoDescription.text.trim()},accepted:{201});
+    _videoUrl.clear();_videoTitle.clear();_videoDescription.clear();await _loadItems(id);
+  });
+  Future<void> _moveItem(int index, int delta) => _perform(() async {
+    final id=_selectedPlaylistId;
+    if(id==null)return;
+    final target=index+delta;
+    if(target<0||target>=_playlistItems.length)return;
+    final reordered=List<Map<String,dynamic>>.from(_playlistItems);
+    final moved=reordered.removeAt(index);
+    reordered.insert(target,moved);
+    await _request('PUT','/api/v1/creator/playlists/$id/items/order',body:{
+      'itemIds':reordered.map((item)=>item['id'].toString()).toList()
+    },accepted:{204});
+    await _loadItems(id);
+  });
+  Future<void> _submit(Map<String,dynamic> p)=>_perform(() async {
+    await _request('POST','/api/v1/creator/playlists/'+p['id'].toString()+'/submit',body:{},accepted:{200});
+    final r=await _request('GET','/api/v1/creator/playlists');
+    if(mounted)setState(()=>_playlists=(r['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+  });
+  Widget _field(TextEditingController c,String label,{String? hint})=>Padding(
+    padding:const EdgeInsets.only(bottom:10),
+    child:TextField(controller:c,decoration:InputDecoration(labelText:label,hintText:hint,border:const OutlineInputBorder())));
+  @override Widget build(BuildContext context)=>Directionality(
+    textDirection:TextDirection.rtl,
+    child:Scaffold(
+      appBar:AppBar(title:const Text('مساحة المدرس وصانع المحتوى'),
+        actions:[IconButton(onPressed:_busy?null:_reload,icon:const Icon(Icons.refresh))]),
+      body:ListView(padding:const EdgeInsets.all(20),children:[
+        if(_error!=null)Card(color:Theme.of(context).colorScheme.errorContainer,
+          child:Padding(padding:const EdgeInsets.all(12),child:Text(_error!))),
+        if(_busy)const LinearProgressIndicator(),
+        if(_workspace==null)...[
+          const Text('الخطوة الأولى: إنشاء ملفك التعريفي كمدرس أو صانع محتوى.'),
+          _field(_educatorName,'الاسم الذي سيظهر للطلاب'),
+          _field(_educatorBio,'نبذة تعريفية'),
+          FilledButton.icon(onPressed:_busy?null:_saveEducatorProfile,
+            icon:const Icon(Icons.person_add_alt_1),label:const Text('حفظ الملف التعريفي')),
+          const Divider(height:28),
+          const Text('الخطوة الثانية: إنشاء مساحتك المستقلة بعد حفظ الملف التعريفي.'),
+          const SizedBox(height:12),_field(_slug,'اسم الرابط العام',hint:'instructor-name'),
+          FilledButton.icon(onPressed:_busy?null:_createWorkspace,
+            icon:const Icon(Icons.add_business_outlined),label:const Text('إنشاء مساحة المدرس')),
+        ]else...[
+          Card(child:ListTile(leading:const Icon(Icons.storefront_outlined),
+            title:Text(_workspace!['publicSlug']?.toString()??'مساحة صانع المحتوى'),
+            subtitle:Text('الحالة: '+(_workspace!['status']?.toString()??'—')))),
+          const SizedBox(height:16),
+          Text('قنوات YouTube المرتبطة',style:Theme.of(context).textTheme.titleLarge),
+          if(_channels.isEmpty)const Text('لم تربط قناة بعد.'),
+          for(final ch in _channels)Card(child:ListTile(
+            leading:const Icon(Icons.smart_display_outlined),
+            title:Text(ch['channelTitle']?.toString()??'قناة YouTube'),
+            subtitle:Text(ch['channelUrl']?.toString()??''))),
+          _field(_channelTitle,'اسم القناة'),_field(_channelId,'معرّف القناة على YouTube'),
+          _field(_channelUrl,'رابط القناة',hint:'https://www.youtube.com/@yourchannel'),
+          FilledButton.icon(onPressed:_busy?null:_linkChannel,
+            icon:const Icon(Icons.link),label:const Text('ربط قناة YouTube')),
+          const Divider(height:32),
+          Text('قوائم الدروس التعليمية',style:Theme.of(context).textTheme.titleLarge),
+          _field(_playlistTitle,'عنوان قائمة الدروس'),_field(_playlistDescription,'وصف القائمة'),
+          _field(_playlistUrl,'رابط قائمة YouTube',hint:'https://www.youtube.com/playlist?list=...'),
+          FilledButton.icon(onPressed:_busy?null:_createPlaylist,
+            icon:const Icon(Icons.playlist_add),label:const Text('إضافة قائمة دروس')),
+          if(_playlists.isEmpty)const Text('لم تضف أي قائمة بعد.'),
+          for(final p in _playlists)Card(child:ListTile(
+            selected:p['id']?.toString()==_selectedPlaylistId,
+            leading:const Icon(Icons.video_library_outlined),
+            title:Text(p['title']?.toString()??'قائمة تعليمية'),
+            subtitle:Text((p['status']?.toString()??'draft')+' • '+(p['verificationStatus']?.toString()??'unverified')),
+            onTap:_busy?null:()async{setState(()=>_selectedPlaylistId=p['id'].toString());await _loadItems(p['id'].toString());},
+            trailing:p['status']=='draft'?IconButton(tooltip:'إرسال للمراجعة',
+              onPressed:_busy?null:()=>_submit(p),icon:const Icon(Icons.send_outlined)):const Icon(Icons.lock_outline))),
+          if(_selectedPlaylistId!=null)...[
+            const Divider(height:32),
+            Text('محتوى القائمة المختارة',style:Theme.of(context).textTheme.titleLarge),
+            if(_playlistItems.isEmpty)const Text('أضف روابط الفيديوهات التعليمية إلى هذه القائمة.'),
+            for(var index=0;index<_playlistItems.length;index++)
+              ListTile(
+                leading:const Icon(Icons.play_circle_outline),
+                title:Text(_playlistItems[index]['title']?.toString()??'درس فيديو'),
+                subtitle:Text(_playlistItems[index]['canonicalUrl']?.toString()??''),
+                trailing:Wrap(mainAxisSize:MainAxisSize.min,children:[
+                  IconButton(tooltip:'تحريك لأعلى',onPressed:_busy||index==0?null:()=>_moveItem(index,-1),icon:const Icon(Icons.arrow_upward)),
+                  IconButton(tooltip:'تحريك لأسفل',onPressed:_busy||index==_playlistItems.length-1?null:()=>_moveItem(index,1),icon:const Icon(Icons.arrow_downward)),
+                ]),
+                onTap:(){final uri=Uri.tryParse(_playlistItems[index]['canonicalUrl']?.toString()??'');if(uri!=null)launchUrl(uri,mode:LaunchMode.externalApplication);}),
+            _field(_videoTitle,'عنوان الفيديو'),_field(_videoUrl,'رابط فيديو YouTube'),
+            _field(_videoDescription,'وصف الفيديو'),
+            FilledButton.icon(onPressed:_busy?null:_addVideo,
+              icon:const Icon(Icons.add_link),label:const Text('إضافة فيديو إلى القائمة')),
+          ],
+        ],
+      ]),
+    ));
+}
+
