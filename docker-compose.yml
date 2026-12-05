@@ -44,5 +44,25 @@ services:
       - ./content:/app/content
       - ./private-media:/app/private-media
 
+  learning-ai:
+    profiles: ["ai"]
+    build:
+      context: ./services/learning-ai
+      dockerfile: Dockerfile
+    container_name: academiyat-learning-ai
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${LEARNING_AI_PORT:-8090}:8090"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health/live', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
 volumes:
   academiyat-postgres:
