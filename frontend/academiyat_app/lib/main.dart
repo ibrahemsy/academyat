@@ -4557,7 +4557,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         }, accepted: {200});
     _lessonTitle.clear();
     _editingLessonId = null;
-    for (final block of _lessonBlocks) {
+    for (final block in _lessonBlocks) {
       block.dispose();
     }
     _lessonBlocks
