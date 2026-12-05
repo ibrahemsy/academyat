@@ -40,6 +40,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _lessonId = TextEditingController(text: 'lesson-1');
   final _lessonTitleAr = TextEditingController();
   final _lessonTitleEn = TextEditingController();
+  final _lessonBodyAr = TextEditingController();
+  final _lessonBodyEn = TextEditingController();
   final _assessmentId = TextEditingController(text: 'quiz-1');
   final _assessmentTitleAr = TextEditingController();
   final _assessmentTitleEn = TextEditingController();
@@ -76,6 +78,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       _courseDescriptionEn, _subjectId, _languages, _creatorTypes,
       _levelId, _levelTitleAr, _levelTitleEn, _unitId, _unitTitleAr,
       _unitTitleEn, _lessonId, _lessonTitleAr, _lessonTitleEn,
+      _lessonBodyAr, _lessonBodyEn,
       _assessmentId, _assessmentTitleAr, _assessmentTitleEn,
       _questionPromptAr, _questionPromptEn, _optionAAr, _optionAEn,
       _optionBAr, _optionBEn,
@@ -300,10 +303,22 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         {
           'id': lessonId,
           'title': {'ar': _lessonTitleAr.text.trim(), 'en': _lessonTitleEn.text.trim()},
-          'type': 'article',
           'order': 1,
-          'content': {'blocks': []},
+          'content': {
+            'blocks': [
+              if (_lessonBodyAr.text.trim().isNotEmpty || _lessonBodyEn.text.trim().isNotEmpty)
+                {
+                  'type': 'text',
+                  'text': {
+                    'ar': _lessonBodyAr.text.trim(),
+                    'en': _lessonBodyEn.text.trim(),
+                  },
+                },
+            ],
+          },
           'status': 'draft',
+          'contentVersion': 1,
+          'reviewStatus': 'needs_review',
         }
       ],
     };
@@ -311,10 +326,13 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       'schemaVersion': '1.0.0',
       'documentType': 'level',
       'id': levelId,
+      'courseId': courseId,
       'title': {'ar': _levelTitleAr.text.trim(), 'en': _levelTitleEn.text.trim()},
       'status': 'draft',
       'version': 1,
       'units': [unit],
+      'assessments': [],
+      'provenance': {'license': 'all-rights-reserved', 'reviewStatus': 'needs_review'},
     };
     final response = await _send('POST', '/api/v1/creator/courses/$courseId/levels',
         body: {'levelDocument': level});
@@ -522,6 +540,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     _field(_lessonId, 'معرّف الدرس'),
                     _field(_lessonTitleAr, 'عنوان الدرس بالعربية'),
                     _field(_lessonTitleEn, 'عنوان الدرس بالإنجليزية'),
+                    _field(_lessonBodyAr, 'محتوى الدرس بالعربية', maxLines: 4),
+                    _field(_lessonBodyEn, 'محتوى الدرس بالإنجليزية', maxLines: 4),
                     FilledButton.icon(
                       onPressed: _busy ? null : _createLevel,
                       icon: const Icon(Icons.account_tree_outlined),
