@@ -1,6 +1,7 @@
 using Academiyat.Api;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -26,6 +27,8 @@ if (Encoding.UTF8.GetByteCount(signingKey) < 32)
     throw new InvalidOperationException("Auth:SigningKey must contain at least 32 bytes.");
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
+builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
+    client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
@@ -494,6 +497,72 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
         });
 }).RequireAuthorization();
 
+
+app.MapPost("/api/v1/learning/recommendations/courses", async (
+    LearningRecommendationInput request, ClaimsPrincipal principal,
+    CourseContentStore content, LearningIntelligenceClient intelligence,
+    CancellationToken ct) =>
+{
+    if (ActorId(principal) is null) return Results.Unauthorized();
+    if (string.IsNullOrWhiteSpace(request.Goal) || request.Goal.Trim().Length > 300
+        || request.Interests is { Length: > 20 }
+        || request.Interests?.Any(item => string.IsNullOrWhiteSpace(item) || item.Length > 100) == true)
+        return Results.BadRequest(new { code = "invalid_recommendation_request" });
+
+    var learnerLevel = (request.LearnerLevel ?? "unknown").Trim().ToLowerInvariant();
+    if (learnerLevel is not ("unknown" or "beginner" or "intermediate" or "advanced"))
+        return Results.BadRequest(new { code = "invalid_learner_level" });
+    var locale = string.Equals(request.Locale, "ar", StringComparison.OrdinalIgnoreCase) ? "ar" : "en";
+
+    var catalogJson = await content.ReadCatalogAsync(ct);
+    if (catalogJson is null)
+        return Results.Problem(title: "Published course catalogue is unavailable", statusCode: 503);
+
+    using var catalog = JsonDocument.Parse(catalogJson);
+    if (!catalog.RootElement.TryGetProperty("courses", out var courseArray)
+        || courseArray.ValueKind != JsonValueKind.Array)
+        return Results.Problem(title: "Published course catalogue is invalid", statusCode: 503);
+
+    var candidates = new List<CourseRecommendationCandidate>();
+    foreach (var course in courseArray.EnumerateArray())
+    {
+        if (course.ValueKind != JsonValueKind.Object
+            || !course.TryGetProperty("id", out var courseId)
+            || courseId.ValueKind != JsonValueKind.String
+            || !course.TryGetProperty("academyId", out var academyId)
+            || academyId.ValueKind != JsonValueKind.String)
+            continue;
+
+        var title = LocalizedCatalogText(course, "title", locale);
+        if (string.IsNullOrWhiteSpace(title)) continue;
+        var summary = LocalizedCatalogText(course, "description", locale);
+        candidates.Add(new CourseRecommendationCandidate(
+            academyId.GetString()!,
+            courseId.GetString()!,
+            title,
+            summary,
+            Array.Empty<string>(),
+            "all_levels"));
+        if (candidates.Count == 100) break;
+    }
+
+    if (candidates.Count == 0)
+        return Results.Ok(new CourseRecommendationResponse(
+            "transparent-rules-v1",
+            Array.Empty<CourseRecommendationItem>()));
+
+    var recommendation = await intelligence.RecommendCoursesAsync(
+        new CourseRecommendationRequest(
+            request.Goal.Trim(),
+            request.Interests?.Select(item => item.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
+                ?? Array.Empty<string>(),
+            learnerLevel,
+            candidates),
+        ct);
+    return recommendation is null
+        ? Results.Problem(title: "Learning recommendations are temporarily unavailable", statusCode: 503)
+        : Results.Ok(recommendation);
+}).RequireAuthorization();
 
 app.MapGet("/api/v1/learning/enrollments", async (
     ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
@@ -1252,6 +1321,23 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
 }).RequireAuthorization();
 
 
+static string LocalizedCatalogText(JsonElement course, string propertyName, string locale)
+{
+    if (!course.TryGetProperty(propertyName, out var value)) return string.Empty;
+    if (value.ValueKind == JsonValueKind.String) return value.GetString() ?? string.Empty;
+    if (value.ValueKind != JsonValueKind.Object) return string.Empty;
+
+    foreach (var language in new[] { locale, "en", "ar" }.Distinct(StringComparer.Ordinal))
+        if (value.TryGetProperty(language, out var localized)
+            && localized.ValueKind == JsonValueKind.String
+            && !string.IsNullOrWhiteSpace(localized.GetString()))
+            return localized.GetString()!.Trim();
+
+    return value.EnumerateObject()
+        .Select(item => item.Value.ValueKind == JsonValueKind.String ? item.Value.GetString() : null)
+        .FirstOrDefault(text => !string.IsNullOrWhiteSpace(text))?.Trim() ?? string.Empty;
+}
+
 static Guid? ActorId(ClaimsPrincipal principal) =>
     Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
@@ -1327,6 +1413,7 @@ public sealed record CreateAcademyUserRequest(string Email, string Password, str
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public sealed record CreateEnrollmentRequest(string AcademyId, string CourseId);
+public sealed record LearningRecommendationInput(string Goal, string[]? Interests, string? LearnerLevel, string? Locale);
 public sealed record SaveProgressRequest(
     string AcademyId, string CourseId, string LevelId, string LessonId,
     string State, decimal ProgressPercent, int LastPositionSeconds);
