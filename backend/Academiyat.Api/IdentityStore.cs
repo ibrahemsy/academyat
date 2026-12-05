@@ -1042,8 +1042,9 @@ public sealed class IdentityStore : IAsyncDisposable
         if (_dataSource is null) return (null, "database_unavailable");
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         var certificateId = Guid.NewGuid();
-        var certificateNumber = $"ACA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..25].ToUpperInvariant();
+        var certificateNumber = $"ACA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".ToUpperInvariant();
 
         await using (var issue = new NpgsqlCommand("""
             INSERT INTO course_certificates
@@ -1061,7 +1062,7 @@ public sealed class IdentityStore : IAsyncDisposable
                   WHERE p.enrollment_id = e.id AND p.state = 'completed'
               ) >= @lesson_count
             ON CONFLICT (enrollment_id) DO NOTHING;
-            """, connection))
+            """, connection, transaction))
         {
             issue.Parameters.AddWithValue("id", certificateId);
             issue.Parameters.AddWithValue("enrollment", enrollmentId);
@@ -1083,7 +1084,7 @@ public sealed class IdentityStore : IAsyncDisposable
                   SELECT COUNT(*) FROM lesson_progress p
                   WHERE p.enrollment_id = e.id AND p.state = 'completed'
               ) >= @lesson_count;
-            """, connection))
+            """, connection, transaction))
         {
             completeEnrollment.Parameters.AddWithValue("enrollment", enrollmentId);
             completeEnrollment.Parameters.AddWithValue("user", userId);
@@ -1099,7 +1100,7 @@ public sealed class IdentityStore : IAsyncDisposable
             FROM course_certificates
             WHERE enrollment_id = @enrollment AND user_id = @user
               AND academy_id = @academy AND course_id = @course;
-            """, connection);
+            """, connection, transaction);
         lookup.Parameters.AddWithValue("enrollment", enrollmentId);
         lookup.Parameters.AddWithValue("user", userId);
         lookup.Parameters.AddWithValue("academy", academyId);
@@ -1107,13 +1108,15 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var reader = await lookup.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken)) return (null, "course_not_completed");
 
-        var issued = reader.GetDateTime(6);
-        var revoked = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7);
-        return (new CourseCertificateRecord(
+        var record = new CourseCertificateRecord(
             reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
             reader.GetInt32(4), reader.GetString(5),
-            new DateTimeOffset(DateTime.SpecifyKind(issued, DateTimeKind.Utc)),
-            revoked is null ? null : new DateTimeOffset(DateTime.SpecifyKind(revoked.Value, DateTimeKind.Utc))), null);
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+            reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(
+                reader.GetDateTime(7), DateTimeKind.Utc)));
+        await reader.CloseAsync();
+        await transaction.CommitAsync(cancellationToken);
+        return (record, null);
     }
 
     public async Task<Guid> RecordAssessmentAttemptAsync(
