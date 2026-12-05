@@ -1102,6 +1102,28 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
     return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "active" });
 }).RequireAuthorization();
 
+app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors", async (
+    string academyId, string courseId, CourseInstructorRequest request,
+    ContentAuthoringStore content, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    if (await content.ReadCourseForEditingAsync(academyId, courseId, ct) is null)
+        return Results.NotFound(new { code = "course_not_found" });
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var error = await identity.UnassignCourseInstructorAsync(academyId, courseId, request.Email, ct);
+    if (error is not null)
+        return error switch
+        {
+            "course_instructor_assignment_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.Problem(title = "Instructor unassignment failed", statusCode: 503)
+        };
+    await identity.RecordAuditEventAsync(actorId, academyId, "course.instructor_unassigned", "course", courseId,
+        new JsonObject { ["email"] = request.Email }, ct);
+    return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "unassigned" });
+}).RequireAuthorization();
+
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
