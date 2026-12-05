@@ -391,6 +391,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         {
           'id': 'question-1',
           'type': 'single_choice',
+          'points': 1,
           'prompt': {'ar': _questionPromptAr.text.trim(), 'en': _questionPromptEn.text.trim()},
           'options': [
             {'id': 'a', 'text': {'ar': _optionAAr.text.trim(), 'en': _optionAEn.text.trim()}},
