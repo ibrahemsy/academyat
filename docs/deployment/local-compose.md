@@ -54,7 +54,7 @@ Before multi-region production, replace local disk with private object storage a
 ## Student certificate page
 
 The Flutter student dashboard opens the verified certificate page in the system browser.
-The page must be hosted as `certificate.html` on a static web host. By default, the app
+The CI Web artifact includes the root `certificate.html` copied to its web root; deploy that artifact as-is to publish the page. For Android and production Web builds, the page must be reachable on a static web host. By default, the app
 looks for `/certificate.html` under `ACADEMIYAT_API_URL`. If the static page is hosted
 separately, set `ACADEMIYAT_CERTIFICATE_PAGE_URL` at Flutter build time:
 
