@@ -818,8 +818,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
 
-  Future<void> _unassignInstructor() async {
-    final email = _instructorEmail.text.trim();
+  Future<void> _unassignInstructor([String? selectedEmail]) async {
+    final email = (selectedEmail ?? _instructorEmail.text).trim();
     if (email.isEmpty) {
       setState(() => _courseEditorMessage = 'أدخل بريد المدرب لإلغاء إسناده');
       return;
@@ -1092,6 +1092,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                 leading: const Icon(Icons.person_outline),
                                 title: Text(instructor['email'].toString()),
                                 subtitle: Text('تاريخ الإسناد: ${instructor['assignedAt']}'),
+                                trailing: IconButton(
+                                  tooltip: 'إلغاء إسناد هذا المدرب',
+                                  icon: const Icon(Icons.person_remove_alt_1),
+                                  onPressed: () => _unassignInstructor(instructor['email'].toString()),
+                                ),
                               ),
                           ],
                         );
