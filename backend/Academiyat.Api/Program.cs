@@ -512,9 +512,11 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
 app.MapPost("/api/v1/learning/recommendations/courses", async (
     LearningRecommendationInput request, ClaimsPrincipal principal,
     CourseContentStore content, LearningIntelligenceClient intelligence,
-    CancellationToken ct) =>
+    IConfiguration configuration, CancellationToken ct) =>
 {
     if (ActorId(principal) is null) return Results.Unauthorized();
+    if (!configuration.GetValue("LearningIntelligence:RecommendationsEnabled", false))
+        return Results.Problem(title: "Learning recommendations are not enabled", statusCode: 503);
     if (string.IsNullOrWhiteSpace(request.Goal) || request.Goal.Trim().Length < 2
         || request.Goal.Trim().Length > 300
         || request.Interests is { Length: > 20 }
