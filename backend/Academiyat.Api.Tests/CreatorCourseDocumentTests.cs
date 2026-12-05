@@ -226,6 +226,75 @@ public sealed class CreatorCourseDocumentTests
         Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
     }
 
+    [Fact]
+    public void IsValidAssessmentDocument_AcceptsShortAnswerWithTextAnswerKey()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-short",
+          "title": { "ar": "إجابة قصيرة", "en": "Short answer" },
+          "questions": [
+            {
+              "id": "q-short",
+              "type": "short_answer",
+              "points": 2,
+              "prompt": { "ar": "ما عاصمة فرنسا؟", "en": "What is the capital of France?" },
+              "correctTextAnswers": ["Paris", "City of Paris"]
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        Assert.True(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("[\"\"]")]
+    [InlineData("[\"Paris\", \" paris \"]")]
+    public void IsValidAssessmentDocument_RejectsInvalidShortAnswerKeys(string answersJson)
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-short",
+          "title": { "ar": "إجابة قصيرة" },
+          "questions": [
+            {
+              "id": "q-short",
+              "type": "short_answer",
+              "points": 1,
+              "prompt": { "ar": "سؤال" },
+              "correctTextAnswers": ["Paris"]
+            }
+          ]
+        }
+        """)!.AsObject();
+        assessment["questions"]![0]!["correctTextAnswers"] = JsonNode.Parse(answersJson);
+
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    [Fact]
+    public void IsValidAssessmentDocument_RejectsShortAnswerWithoutTextAnswerKey()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-short",
+          "title": { "ar": "إجابة قصيرة" },
+          "questions": [
+            {
+              "id": "q-short",
+              "type": "short_answer",
+              "points": 1,
+              "prompt": { "ar": "سؤال" }
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
     private static JsonObject ValidLevelDocument() => JsonNode.Parse("""
     {
       "schemaVersion": "1.0.0",
