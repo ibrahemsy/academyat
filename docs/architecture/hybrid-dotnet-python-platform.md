@@ -27,7 +27,7 @@ Python is reserved for independently deployable capabilities such as:
 - Teacher-authoring assistance and draft feedback, subject to human approval.
 - Future adaptive-learning experiments and model evaluation.
 
-The initial service is deliberately limited to a health endpoint. No model, external AI provider, student-data pipeline, or recommendation behavior is enabled by this foundation commit.
+The service currently provides a liveness endpoint and a token-protected, deterministic catalogue-ranking baseline. It does not use a machine-learning model, external AI provider, student-data pipeline, or production learner data.
 
 ### Flutter clients
 
@@ -80,10 +80,10 @@ The Python service is not a trust boundary for user authorization. Every operati
 
 - [x] Architecture decision documented.
 - [x] Isolated Python service skeleton and liveness endpoint.
-- [ ] Production service-to-service authentication.
-- [ ] Versioned recommendation contract and .NET adapter.
+- [x] Token-protected internal Python endpoint (deployment secret required).\n- [ ] Rotatable production secret management and .NET service-to-service client.
+- [x] Strict, privacy-minimized recommendation request/response contract and deterministic Python ranking endpoint.\n- [ ] .NET adapter, tenant authorization and feature flag.
 - [ ] Model/provider integration and offline evaluation.
 - [ ] Privacy, safety, load and resilience tests.
 - [ ] Production deployment and monitoring.
 
-The unchecked items are not implemented by this foundation change.
+The ranking endpoint is not yet called by .NET and is not available to Flutter clients. The unchecked items are not implemented by this foundation change.
