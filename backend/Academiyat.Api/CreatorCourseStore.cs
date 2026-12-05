@@ -490,14 +490,64 @@ public sealed class CreatorCourseStore : IAsyncDisposable
 
     public static bool IsValidLevelDocument(JsonObject document)
     {
-        var levelId = ReadString(document["id"]) ?? "";
-        var title = document["title"];
-        return System.Text.RegularExpressions.Regex.IsMatch(
-                levelId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
-            && title is JsonObject localizedTitle && localizedTitle.Count > 0
-            && localizedTitle.All(item => item.Value is JsonValue value
-                && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text))
-            && (document["units"] is JsonArray);
+        static bool ValidId(string? value) =>
+            value is not null && System.Text.RegularExpressions.Regex.IsMatch(
+                value, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$");
+        static bool ValidLocalized(JsonNode? node) =>
+            node is JsonObject localized && localized.Count > 0
+            && localized.All(item => item.Value is JsonValue value
+                && value.TryGetValue<string>(out var text)
+                && !string.IsNullOrWhiteSpace(text));
+        static bool ValidOrder(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<int>(out var order) && order >= 0;
+
+        if (!ValidId(ReadString(document["id"]))
+            || !ValidId(ReadString(document["courseId"]))
+            || !ValidLocalized(document["title"])
+            || ReadString(document["documentType"]) != "level"
+            || document["units"] is not JsonArray units
+            || document["assessments"] is not JsonArray)
+            return false;
+
+        var unitIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var unit in units.OfType<JsonObject>())
+        {
+            var unitId = ReadString(unit["id"]);
+            if (!ValidId(unitId) || !unitIds.Add(unitId) || !ValidLocalized(unit["title"])
+                || !ValidOrder(unit["order"]) || unit["lessons"] is not JsonArray lessons)
+                return false;
+
+            var lessonIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var lesson in lessons.OfType<JsonObject>())
+            {
+                var lessonId = ReadString(lesson["id"]);
+                var content = lesson["content"] as JsonObject;
+                var blocks = content?["blocks"] as JsonArray;
+                if (!ValidId(lessonId) || !lessonIds.Add(lessonId)
+                    || !ValidLocalized(lesson["title"]) || !ValidOrder(lesson["order"])
+                    || !ValidOrder(lesson["contentVersion"])
+                    || !ValidLocalized(lesson["status"] is JsonObject ? lesson["status"] : null)
+                    || blocks is null)
+                    return false;
+                foreach (var block in blocks.OfType<JsonObject>())
+                {
+                    var type = ReadString(block["type"]);
+                    if (type is not ("text" or "heading" or "code" or "quote" or "image" or "callout"))
+                        return false;
+                    if (type is "text" or "heading" or "quote" or "callout")
+                    {
+                        if (!ValidLocalized(block["text"])) return false;
+                    }
+                    if (type == "code" && string.IsNullOrWhiteSpace(ReadString(block["code"])))
+                        return false;
+                    if (type == "image" && string.IsNullOrWhiteSpace(ReadString(block["assetId"])))
+                        return false;
+                }
+                if (blocks.Count != blocks.OfType<JsonObject>().Count()) return false;
+            }
+            if (lessons.Count != lessons.OfType<JsonObject>().Count()) return false;
+        }
+        return units.Count == units.OfType<JsonObject>().Count();
     }
 
     private static string? ReadString(JsonNode? node) =>
