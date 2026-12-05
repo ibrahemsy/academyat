@@ -290,9 +290,35 @@ public static class MarketplaceBillingEndpoints
             if (request.CreatorProfileId is null)
                 return Results.BadRequest(new { code = "creator_required" });
 
+            var targetCreator = await creator.GetByIdAsync(request.CreatorProfileId.Value, ct);
+            if (targetCreator is null || targetCreator.Status != "active")
+                return Results.NotFound(new { code = "active_creator_not_found" });
+
+            if (request.AmountMinor <= 0)
+                return Results.BadRequest(new { code = "invalid_amount" });
+
+            var currency = request.CurrencyCode?.Trim().ToUpperInvariant();
+            if (currency is null || currency.Length != 3 || !currency.All(c => c is >= 'A' and <= 'Z'))
+                return Results.BadRequest(new { code = "invalid_currency_code" });
+
+            var successUrl = request.SuccessUrl ?? "https://localhost/success";
+            var cancelUrl = request.CancelUrl ?? "https://localhost/cancel";
+            if (!Uri.TryCreate(successUrl, UriKind.Absolute, out var successUri)
+                || successUri.Scheme != Uri.UriSchemeHttps
+                || !Uri.TryCreate(cancelUrl, UriKind.Absolute, out var cancelUri)
+                || cancelUri.Scheme != Uri.UriSchemeHttps)
+                return Results.BadRequest(new { code = "https_return_urls_required" });
+
+            // This release exposes only the sandbox adapter. Never accept caller-supplied
+            // prices in a live environment until a server-side product/price lookup exists.
             var env = configuration["Payments:Environment"] ?? "sandbox";
+            if (!env.Equals("sandbox", StringComparison.OrdinalIgnoreCase))
+                return Results.Problem(
+                    title: "Live checkout is not enabled for this release",
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+
             var provider = await resolver.ResolveAsync(
-                request.CountryCode, request.CurrencyCode, env, ct);
+                request.CountryCode, currency, env, ct);
 
             if (provider is null)
                 return Results.BadRequest(new { code = "payment_provider_unavailable_for_market" });
@@ -301,13 +327,13 @@ public static class MarketplaceBillingEndpoints
                 userId,
                 request.CreatorProfileId.Value,
                 request.IdempotencyKey ?? Guid.NewGuid().ToString("N"),
-                request.CurrencyCode ?? "USD",
+                currency,
                 request.AmountMinor,
                 request.ProductType ?? "course",
                 request.CountryCode,
                 request.Description,
-                request.SuccessUrl ?? "https://localhost/success",
-                request.CancelUrl ?? "https://localhost/cancel",
+                successUrl,
+                cancelUrl,
                 request.Metadata), ct);
 
             if (!session.Success)
