@@ -6,7 +6,7 @@ from app.contracts import (
 )
 
 
-TOKEN_PATTERN = re.compile(r"[^\\W_]+", re.UNICODE)
+TOKEN_PATTERN = re.compile(r"[^\W_]+", re.UNICODE)
 
 
 def _tokens(value: str) -> set[str]:
