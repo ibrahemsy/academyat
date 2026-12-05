@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "id": "academiyat-global-taxonomy",
+  "title": {
+    "ar": "التصنيف العالمي للتخصصات — أكاديميات",
+    "en": "Global Specializations Taxonomy — Academiyat"
+  },
+  "description": {
+    "ar": "تصنيف موحد للتخصصات والمقررات يدعم المناهج متعددة اللغات والمستويات.",
+    "en": "Unified taxonomy of specializations and courses supporting multilingual multi-level curricula."
+  },
+  "hierarchy": "Specialization → Course → Level → Unit → Lesson → Activity/Assessment",
+  "specializations": [
+    {
+      "id": "spec-computer-science",
+      "title": { "ar": "علوم الحاسوب والبرمجة", "en": "Computer Science & Programming" },
+      "icon": "💻",
+      "order": 1,
+      "subcategories": [
+        {
+          "id": "sub-programming-languages",
+          "title": { "ar": "لغات البرمجة", "en": "Programming Languages" },
+          "courseIds": ["python", "javascript", "typescript", "java", "cpp", "c_lang", "csharp", "go", "rust", "php", "kotlin", "swift", "dart", "ruby", "scala"]
+        },
+        {
+          "id": "sub-web-frameworks",
+          "title": { "ar": "أطر الويب", "en": "Web Frameworks" },
+          "courseIds": ["html_css", "react", "angular", "vue", "nodejs", "django", "dotnet", "flutter"]
+        },
+        {
+          "id": "sub-libraries-tools",
+          "title": { "ar": "المكتبات والأدوات", "en": "Libraries & Tools" },
+          "courseIds": ["python_libs", "js_libs", "java_libs", "cpp_libs", "c_libs", "dart_libs", "go_libs", "kotlin_libs", "php_libs", "swift_libs", "typescript_libs", "github"]
+        },
+        {
+          "id": "sub-systems-infra",
+          "title": { "ar": "الأنظمة والبنية التحتية", "en": "Systems & Infrastructure" },
+          "courseIds": ["linux", "windows", "bash", "networking", "cloud_db", "sql", "cybersecurity"]
+        },
+        {
+          "id": "sub-ai-data",
+          "title": { "ar": "الذكاء الاصطناعي والبيانات", "en": "AI & Data" },
+          "courseIds": ["ai", "ai_tools"]
+        }
+      ]
+    },
+    {
+      "id": "spec-digital-literacy",
+      "title": { "ar": "الثقافة الرقمية والمهارات الأساسية", "en": "Digital Literacy & Foundational Skills" },
+      "icon": "📱",
+      "order": 2,
+      "subcategories": [
+        {
+          "id": "sub-computer-basics",
+          "title": { "ar": "أساسيات الحاسوب", "en": "Computer Basics" },
+          "courseIds": ["computer_basics", "digital_literacy", "internet_skills", "pc_maintenance", "typing_skills", "data_entry"]
+        },
+        {
+          "id": "sub-office",
+          "title": { "ar": "برامج المكتب", "en": "Office Productivity" },
+          "courseIds": ["office_word", "office_excel", "office_powerpoint", "icdl", "email_professional"]
+        }
+      ]
+    },
+    {
+      "id": "spec-business-accounting",
+      "title": { "ar": "المحاسبة والإدارة والأعمال", "en": "Accounting, Management & Business" },
+      "icon": "📊",
+      "order": 3,
+      "subcategories": [
+        {
+          "id": "sub-accounting",
+          "title": { "ar": "المحاسبة", "en": "Accounting" },
+          "courseIds": ["accounting_1", "accounting_2", "cost_accounting", "alameen_software"]
+        }
+      ]
+    },
+    {
+      "id": "spec-languages",
+      "title": { "ar": "اللغات", "en": "Languages" },
+      "icon": "🌍",
+      "order": 4,
+      "subcategories": [
+        {
+          "id": "sub-english",
+          "title": { "ar": "اللغة الإنجليزية", "en": "English Language" },
+          "courseIds": ["english_a1", "grammar_basics", "conversation"]
+        },
+        {
+          "id": "sub-turkish",
+          "title": { "ar": "اللغة التركية", "en": "Turkish Language" },
+          "courseIds": []
+        }
+      ]
+    },
+    {
+      "id": "spec-engineering-sciences",
+      "title": { "ar": "الهندسة والعلوم التطبيقية", "en": "Engineering & Applied Sciences" },
+      "icon": "🔬",
+      "order": 5,
+      "subcategories": [
+        {
+          "id": "sub-electronics",
+          "title": { "ar": "الإلكترونيات", "en": "Electronics" },
+          "courseIds": ["electronics"]
+        },
+        {
+          "id": "sub-meteorology",
+          "title": { "ar": "علوم الأرصاد الجوية", "en": "Meteorology" },
+          "courseIds": []
+        }
+      ]
+    }
+  ],
+  "levelsStandard": [
+    { "id": "foundation", "order": 0, "title": { "ar": "تأسيسي", "en": "Foundation" }, "cefrApprox": "A1", "bloom": ["remember", "understand"] },
+    { "id": "beginner", "order": 1, "title": { "ar": "مبتدئ", "en": "Beginner" }, "cefrApprox": "A2", "bloom": ["understand", "apply"] },
+    { "id": "intermediate", "order": 2, "title": { "ar": "متوسط", "en": "Intermediate" }, "cefrApprox": "B1", "bloom": ["apply", "analyze"] },
+    { "id": "advanced", "order": 3, "title": { "ar": "متقدم", "en": "Advanced" }, "cefrApprox": "B2", "bloom": ["analyze", "evaluate"] },
+    { "id": "professional", "order": 4, "title": { "ar": "احترافي", "en": "Professional" }, "cefrApprox": "C1", "bloom": ["evaluate", "create"] }
+  ],
+  "supportedLanguages": ["ar", "en"],
+  "metadataRequiredPerLesson": [
+    "id", "title", "content", "learningObjectives", "prerequisites",
+    "durationMinutes", "level", "language", "assessment", "source", "review"
+  ]
+}

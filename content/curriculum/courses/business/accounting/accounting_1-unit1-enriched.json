@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "id": "accounting_1",
+  "title": { "en": "Accounting 1", "ar": "محاسبة 1" },
+  "description": {
+    "en": "Financial accounting principles and the accounting cycle.",
+    "ar": "مبادئ المحاسبة المالية والدورة المحاسبية من القيد إلى القوائم."
+  },
+  "category": { "en": "Accounting", "ar": "المحاسبة" },
+  "specializationId": "spec-business-accounting",
+  "subcategoryId": "sub-accounting",
+  "presentation": { "icon": "📘", "colorValue": 4280391411 },
+  "languages": ["ar", "en"],
+  "source": {
+    "origin": "adapted",
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "attribution": "Structure from imported curriculum; Unit 1 lessons enriched with original Academiyat content. Not a substitute for jurisdictional GAAP/IFRS training.",
+    "license": "Original enrichment © Academiyat; imported remainder requires rights and expert review."
+  },
+  "review": {
+    "status": "draft",
+    "issues": [
+      "expert_accounting_review_required",
+      "jurisdiction_standards_not_certified",
+      "rights_review_pending"
+    ]
+  },
+  "levels": [
+    {
+      "id": "acc1_foundation",
+      "title": { "en": "Foundation", "ar": "تأسيسي" },
+      "description": {
+        "en": "Accounting equation, double-entry, and source documents.",
+        "ar": "معادلة المحاسبة، القيد المزدوج، والمستندات المصدرية."
+      },
+      "order": 0,
+      "lessons": [
+        {
+          "id": "acc1_f1",
+          "title": { "en": "What is financial accounting?", "ar": "ما هي المحاسبة المالية؟" },
+          "learningObjectives": [
+            {
+              "ar": "أن يعرّف المحاسبة المالية ويميّزها عن المحاسبة الإدارية",
+              "en": "Define financial accounting and contrast it with managerial accounting",
+              "bloom": "understand"
+            },
+            {
+              "ar": "أن يذكر المستخدمين الرئيسيين للمعلومات المحاسبية",
+              "en": "List primary users of accounting information",
+              "bloom": "remember"
+            }
+          ],
+          "prerequisites": [],
+          "content": {
+            "ar": "المحاسبة المالية نظام لقياس وتسجيل وتوصيل المعلومات الاقتصادية عن المنشأة إلى أطراف خارجية وفق إطار معياري.\n\n**الفرق المختصر:**\n- المحاسبة المالية: تقارير خارجية، قواعد موحدة نسبياً.\n- المحاسبة الإدارية: دعم قرارات داخلية، مرونة أعلى.\n\nهذا المقرر يركز على الأسس المشتركة للدورة المحاسبية دون الادعاء باعتماد مهني رسمي.",
+            "en": "Financial accounting measures, records, and communicates economic information about an entity to external users under a standards framework. This course is not a professional certification."
+          },
+          "durationMinutes": 20,
+          "practicalExercises": [
+            {
+              "id": "ex_acc1_f1",
+              "prompt": {
+                "ar": "صنّف ثلاثة أمثلة لمستخدمين خارجيين وواحد داخلي لمعلومات محاسبية.",
+                "en": "Classify three external users and one internal user of accounting information."
+              },
+              "expectedOutcome": {
+                "ar": "تمييز صحيح بين المستخدمين.",
+                "en": "Correct external vs internal classification."
+              }
+            }
+          ],
+          "assessment": {
+            "id": "q_acc1_f1",
+            "type": "lesson_quiz",
+            "passPercent": 70,
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "ar": "المحاسبة المالية موجّهة أساساً إلى:",
+                  "en": "Financial accounting is primarily oriented toward:"
+                },
+                "options": {
+                  "ar": ["مستخدمين خارجيين", "قرارات تكلفة داخلية فقط", "برمجة النظم"],
+                  "en": ["external users", "internal cost decisions only", "systems programming"]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "ar": "التقارير المالية تخدم أطرافاً خارج المنشأة بشكل أساسي.",
+                  "en": "Financial reports mainly serve external parties."
+                }
+              }
+            ]
+          },
+          "review": { "status": "draft", "issues": [] },
+          "completeness": {
+            "hasObjectives": true,
+            "hasContentAr": true,
+            "hasContentEn": true,
+            "hasAssessment": true,
+            "hasExercises": true,
+            "minContentLengthMet": true,
+            "score": 100
+          }
+        },
+        {
+          "id": "acc1_f2",
+          "title": { "en": "The accounting equation", "ar": "معادلة المحاسبة" },
+          "learningObjectives": [
+            {
+              "ar": "أن يكتب معادلة المحاسبة الأساسية ويوازن طرفيها",
+              "en": "State the basic accounting equation and keep both sides balanced",
+              "bloom": "apply"
+            },
+            {
+              "ar": "أن يصنّف أمثلة إلى أصول والتزامات وحقوق ملكية",
+              "en": "Classify examples into assets, liabilities, and equity",
+              "bloom": "analyze"
+            }
+          ],
+          "prerequisites": ["acc1_f1"],
+          "content": {
+            "ar": "**معادلة المحاسبة:**\n\nالأصول = الالتزامات + حقوق الملكية\n\n- **الأصول:** موارد تسيطر عليها المنشأة ويتوقع أن تحقق منافع اقتصادية.\n- **الالتزامات:** التزامات حالية بنقل موارد.\n- **حقوق الملكية:** residual interest للملاك بعد طرح الالتزامات.\n\nكل عملية يجب أن تحافظ على توازن المعادلة.",
+            "en": "Assets = Liabilities + Equity. Every transaction preserves the equality."
+          },
+          "durationMinutes": 25,
+          "practicalExercises": [
+            {
+              "id": "ex_acc1_f2",
+              "prompt": {
+                "ar": "منشأة لديها نقد 10,000 ومعدات 5,000 وذمم دائنة 3,000. احسب حقوق الملكية.",
+                "en": "Cash 10,000, equipment 5,000, payables 3,000. Compute equity."
+              },
+              "expectedOutcome": {
+                "ar": "حقوق الملكية = 12,000",
+                "en": "Equity = 12,000"
+              }
+            }
+          ],
+          "assessment": {
+            "id": "q_acc1_f2",
+            "type": "lesson_quiz",
+            "passPercent": 70,
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "ar": "إذا زادت الأصول 1,000 بتمويل قرض، فماذا يحدث؟",
+                  "en": "If assets increase by 1,000 financed by a loan, what happens?"
+                },
+                "options": {
+                  "ar": ["تزيد الالتزامات 1,000", "تنقص حقوق الملكية 1,000 حتماً", "لا تتأثر المعادلة"],
+                  "en": ["liabilities increase by 1,000", "equity must decrease by 1,000", "equation is unaffected"]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "ar": "التمويل بالاقتراض يزيد الأصل والالتزام معاً.",
+                  "en": "Borrowing increases both asset and liability."
+                }
+              }
+            ]
+          },
+          "review": { "status": "draft", "issues": [] },
+          "completeness": {
+            "hasObjectives": true,
+            "hasContentAr": true,
+            "hasContentEn": true,
+            "hasAssessment": true,
+            "hasExercises": true,
+            "minContentLengthMet": true,
+            "score": 100
+          }
+        },
+        {
+          "id": "acc1_f3",
+          "title": { "en": "Double-entry bookkeeping idea", "ar": "فكرة القيد المزدوج" },
+          "learningObjectives": [
+            {
+              "ar": "أن يشرح أن لكل عملية طرفين مدين ودائن على الأقل",
+              "en": "Explain that each transaction has at least one debit and one credit",
+              "bloom": "understand"
+            },
+            {
+              "ar": "أن يطبّق قاعدة المدين والدائن على عملية بسيطة",
+              "en": "Apply debit/credit rules to a simple transaction",
+              "bloom": "apply"
+            }
+          ],
+          "prerequisites": ["acc1_f2"],
+          "content": {
+            "ar": "القيد المزدوج يعني تسجيل كل عملية بحيث يكون مجموع الجانب المدين = مجموع الجانب الدائن.\n\nقواعد مبسطة (للتأسيس):\n- زيادة الأصل → مدين؛ نقصه → دائن\n- زيادة الالتزام أو حقوق الملكية → دائن؛ نقصهما → مدين\n- المصروف يزيد بالمدين؛ الإيراد يزيد بالدائن\n\nالتفصيل الكامل يُستكمل مع مراجعة خبير للمعايير المحلية.",
+            "en": "Double-entry keeps total debits equal to total credits. Asset increases are debited; liability and equity increases are credited."
+          },
+          "durationMinutes": 25,
+          "practicalExercises": [
+            {
+              "id": "ex_acc1_f3",
+              "prompt": {
+                "ar": "سجّل قيد استلام نقد من عميل على حسابه (تحصيل ذمم).",
+                "en": "Record collection of cash from a customer on account."
+              },
+              "expectedOutcome": {
+                "ar": "مدين نقد، دائن ذمم مدينة.",
+                "en": "Debit cash, credit accounts receivable."
+              }
+            }
+          ],
+          "assessment": {
+            "id": "q_acc1_f3",
+            "type": "lesson_quiz",
+            "passPercent": 70,
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "ar": "زيادة الأصل تُسجَّل عادة في جانب:",
+                  "en": "An increase in an asset is normally recorded as a:"
+                },
+                "options": {
+                  "ar": ["مدين", "دائن", "خارج الدفاتر"],
+                  "en": ["debit", "credit", "off-books"]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "ar": "زيادة الأصول مدينة في النظام المزدوج الشائع.",
+                  "en": "Asset increases are debited in common double-entry rules."
+                }
+              }
+            ]
+          },
+          "review": { "status": "draft", "issues": [] },
+          "completeness": {
+            "hasObjectives": true,
+            "hasContentAr": true,
+            "hasContentEn": true,
+            "hasAssessment": true,
+            "hasExercises": true,
+            "minContentLengthMet": true,
+            "score": 100
+          }
+        }
+      ]
+    }
+  ]
+}
