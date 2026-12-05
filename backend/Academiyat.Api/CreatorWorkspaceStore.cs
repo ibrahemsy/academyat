@@ -314,6 +314,30 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         return null;
     }
 
+    public static bool TryNormalizeYouTubeChannelUrl(string? value, out string canonicalUrl)
+    {
+        canonicalUrl = "";
+        if (!Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps
+            || !(uri.Host.Equals("youtube.com", StringComparison.OrdinalIgnoreCase)
+                || uri.Host.Equals("www.youtube.com", StringComparison.OrdinalIgnoreCase)
+                || uri.Host.Equals("m.youtube.com", StringComparison.OrdinalIgnoreCase)))
+            return false;
+
+        var path = uri.AbsolutePath.Trim('/');
+        if (string.IsNullOrWhiteSpace(path)
+            || path.Equals("watch", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("playlist", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("results", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("feed", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("shorts/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("embed/", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        canonicalUrl = "https://www.youtube.com/" + path;
+        return true;
+    }
+
     public async Task<(CreatorExternalChannelRecord? Channel, string? Error)> LinkYouTubeChannelAsync(
         Guid userId,
         string externalChannelId,
@@ -326,8 +350,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             return (null, "invalid_channel_id");
         if (string.IsNullOrWhiteSpace(channelTitle) || channelTitle.Length > 300)
             return (null, "invalid_channel_title");
-        if (string.IsNullOrWhiteSpace(channelUrl) || !Uri.TryCreate(channelUrl, UriKind.Absolute, out var uri)
-            || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+        if (!TryNormalizeYouTubeChannelUrl(channelUrl, out var canonicalChannelUrl))
             return (null, "invalid_channel_url");
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -358,12 +381,12 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             insert.Parameters.AddWithValue("workspace_id", workspaceId);
             insert.Parameters.AddWithValue("external_id", externalChannelId.Trim());
             insert.Parameters.AddWithValue("title", channelTitle.Trim());
-            insert.Parameters.AddWithValue("url", channelUrl.Trim());
+            insert.Parameters.AddWithValue("url", canonicalChannelUrl);
 
             var created = (DateTime)(await insert.ExecuteScalarAsync(cancellationToken) ?? DateTime.UtcNow);
             return (new CreatorExternalChannelRecord(
                 id, workspaceId, "youtube", externalChannelId.Trim(),
-                channelTitle.Trim(), channelUrl.Trim(), "pending", null,
+                channelTitle.Trim(), canonicalChannelUrl, "pending", null,
                 new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc))), null);
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
