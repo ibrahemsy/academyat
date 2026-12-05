@@ -186,6 +186,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         await _load();
         if (_selectedCourseId != null) {
           await _loadLevels(_selectedCourseId!);
+          await _loadAssessments(_selectedCourseId!);
         }
       }
     } catch (error) {
@@ -503,7 +504,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     )).toList(),
                     onChanged: _busy ? null : (value) {
                       if (value == null) return;
-                      _loadLevels(value).catchError((error) {
+                      _loadLevels(value).then((_) => _loadAssessments(value)).catchError((error) {
                         if (mounted) setState(() => _error = error.toString());
                       });
                     },
