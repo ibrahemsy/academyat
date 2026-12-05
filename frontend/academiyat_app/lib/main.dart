@@ -1792,10 +1792,9 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     final images = (media['images'] as List? ?? const []).whereType<Map>();
     return [
       for (final image in images)
-        ListTile(
-          leading: const Icon(Icons.image_outlined),
-          title: const Text('صورة تعليمية'),
-          onTap: () => _openMedia(image['assetId'].toString(), 'image', 'صورة تعليمية', lessonId: lessonId),
+        _PrivateLessonImage(
+          assetId: image['assetId'].toString(),
+          title: 'صورة تعليمية',
         ),
       for (final video in videos)
         ListTile(
