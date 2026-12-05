@@ -593,7 +593,7 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", asyn
     if (courseJson is null)
         return Results.NotFound(new { code = "published_course_not_found" });
 
-    var requiredLessonCount = 0;
+    var requiredLessons = new List<(string LevelId, string LessonId)>();
     try
     {
         using var course = System.Text.Json.JsonDocument.Parse(courseJson);
@@ -613,7 +613,8 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", asyn
                 academyId, courseId, levelId.GetString()!, ct);
             if (levelJson is null)
                 return Results.Conflict(new { code = "published_level_unavailable" });
-            requiredLessonCount += LearningContentLookup.CountLessons(levelJson);
+            foreach (var lessonId in LearningContentLookup.GetLessonIds(levelJson))
+                requiredLessons.Add((levelId.GetString()!, lessonId));
         }
     }
     catch (System.Text.Json.JsonException)
@@ -622,7 +623,7 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", asyn
     }
 
     var (certificate, error) = await identity.IssueCertificateAsync(
-        userId.Value, enrollmentId, academyId, courseId, requiredLessonCount, ct);
+        userId.Value, enrollmentId, academyId, courseId, requiredLessons, ct);
     if (error is not null)
         return error switch
         {
