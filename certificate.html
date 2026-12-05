@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46"><title>شهادة إتمام | أكاديميات</title>
+<style>
+:root{color-scheme:light;--ink:#17324d;--muted:#60758a;--line:#d9e3ec;--paper:#fff;--accent:#176b87;--gold:#c69b42}
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:var(--ink);font:16px/1.8 Tahoma,Arial,sans-serif}.shell{max-width:980px;margin:30px auto;padding:0 18px}.toolbar,.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}.toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}.fields{display:grid;grid-template-columns:1fr 2fr;gap:12px}label{display:block;font-weight:700}input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit;color:inherit}button{border:0;border-radius:8px;background:var(--accent);color:white;padding:11px 18px;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#e7eef4;color:var(--ink);border:1px solid var(--line)}.status{padding:10px 12px;border-radius:8px;background:#f2f6f9;color:var(--muted);margin-top:12px}.status.good{background:#e9f7f0;color:#17623d}.status.bad{background:#fff0f0;color:#9d3030}.certificate{position:relative;overflow:hidden;background:var(--paper);border:10px double #c6a45e;padding:clamp(24px,6vw,64px);text-align:center;box-shadow:0 12px 35px #17324d12}.certificate:before{content:"";position:absolute;inset:9px;border:1px solid #e8d8b3;pointer-events:none}.brand{font-size:15px;letter-spacing:2px;color:var(--accent);font-weight:700}.seal{width:76px;height:76px;margin:18px auto;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:36px}.certificate h1{font-family:Georgia,serif;font-size:clamp(30px,5vw,48px);margin:12px 0;color:#183b59}.lead{color:var(--muted)}.course{font-size:clamp(22px,3vw,32px);font-weight:700;margin:12px 0 28px}.facts{display:flex;justify-content:center;gap:clamp(16px,5vw,56px);flex-wrap:wrap;margin:30px 0}.fact b{display:block;font-size:18px}.number{font-family:ui-monospace,monospace;direction:ltr;display:inline-block;letter-spacing:1px}.foot{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px}.hidden{display:none!important}.note{color:var(--muted);font-size:13px}@media(max-width:650px){.toolbar,.fields{grid-template-columns:1fr}.shell{margin:14px auto}}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}.shell{max-width:none;margin:0;padding:0}.toolbar,.no-print{display:none!important}.certificate{box-shadow:none;min-height:180mm;display:flex;flex-direction:column;justify-content:center;break-inside:avoid}.certificate:after{content:"تم التحقق إلكترونياً من سجل أكاديميات";display:block;margin-top:12px;color:#60758a;font-size:11px}}
+</style>
+</head>
+<body><main class="shell">
+<section class="toolbar no-print">
+ <div class="fields">
+  <div><label for="api">عنوان واجهة API</label><input id="api" type="url" placeholder="https://api.example.com"></div>
+  <div><label for="code">رقم الشهادة</label><input id="code" autocomplete="off" placeholder="ACA-YYYYMMDD-..."></div>
+ </div>
+ <button id="verify">تحقق واعرض</button>
+ <div id="status" class="status" role="status" style="grid-column:1/-1">أدخل عنوان API ورقم الشهادة، ثم نفّذ التحقق قبل الطباعة.</div>
+</section>
+<article id="certificate" class="certificate hidden">
+ <div class="brand">ACADEMIYAT · أكاديميات</div>
+ <div class="seal">✓</div>
+ <p class="lead">تشهد منصة أكاديميات بأن المتعلم قد أتم المتطلبات التعليمية المسجلة للدورة التالية</p>
+ <h1>شهادة إتمام دورة</h1>
+ <div class="course" id="course">—</div>
+ <div class="facts">
+  <div class="fact"><span class="lead">الأكاديمية</span><b id="academy">—</b></div>
+  <div class="fact"><span class="lead">عدد الدروس المكتملة</span><b id="lessons">—</b></div>
+  <div class="fact"><span class="lead">تاريخ الإصدار</span><b id="issued">—</b></div>
+ </div>
+ <p>رقم الشهادة: <b class="number" id="serial">—</b></p>
+ <div class="foot">يمكن التحقق من صلاحية هذه الشهادة عبر بوابة التحقق الرسمية لمنصة أكاديميات. إصدار هذه الشهادة يثبت إتمام محتوى الدورة داخل المنصة ولا يمثل اعتماداً أكاديمياً حكومياً ما لم تنص جهة الاعتماد المختصة على ذلك.</div>
+</article>
+<div class="no-print" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0">
+ <button id="print" class="hidden">طباعة / حفظ PDF</button>
+ <a id="verifyLink" class="hidden" href="#" target="_blank" rel="noopener">فتح نتيجة التحقق العامة</a>
+</div>
+<p class="note no-print">لا تعرض الصفحة اسماً أو بريداً أو أي بيانات شخصية للطالب. لا يمكن طباعة الشهادة قبل نجاح التحقق من الخادم.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+$("api").value=(params.get("api")||localStorage.getItem("academiyat-api-base-url")||location.origin).replace(/\/$/,"");
+$("code").value=params.get("code")||"";
+function showStatus(message,kind=""){const el=$("status");el.textContent=message;el.className="status "+kind}
+$("verify").addEventListener("click",async()=>{
+ const base=$("api").value.trim().replace(/\/$/,""),code=$("code").value.trim().toUpperCase();
+ $("certificate").classList.add("hidden");$("print").classList.add("hidden");$("verifyLink").classList.add("hidden");
+ if(!/^https?:\/\//i.test(base)){showStatus("أدخل عنوان API صحيحاً يبدأ بـ https:// أو http://","bad");return}
+ if(!/^ACA-\d{8}-[A-F0-9]{32}$/.test(code)){showStatus("صيغة رقم الشهادة غير صحيحة.","bad");return}
+ $("verify").disabled=true;showStatus("جارٍ التحقق من الشهادة لدى الخادم…");
+ try{
+  const response=await fetch(base+"/api/v1/certificates/"+encodeURIComponent(code)+"/verify",{headers:{Accept:"application/json"}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.valid||data.status!=="issued")throw new Error(data.code==="certificate_not_found"?"لم يتم العثور على الشهادة.":data.status==="revoked"?"هذه الشهادة ملغاة.":"تعذر إثبات صلاحية الشهادة.");
+  $("course").textContent=data.courseId||"دورة تعليمية";
+  $("academy").textContent=data.academyId||"—";
+  $("lessons").textContent=String(data.lessonCount??"—");
+  $("issued").textContent=data.issuedAt?new Date(data.issuedAt).toLocaleDateString("ar",{year:"numeric",month:"long",day:"numeric"}):"—";
+  $("serial").textContent=data.certificateNumber||code;
+  $("certificate").classList.remove("hidden");$("print").classList.remove("hidden");
+  const verifyUrl=base+"/api/v1/certificates/"+encodeURIComponent(code)+"/verify";
+  $("verifyLink").href=verifyUrl;$("verifyLink").classList.remove("hidden");
+  localStorage.setItem("academiyat-api-base-url",base);
+  showStatus("تم التحقق بنجاح. أصبحت الشهادة جاهزة للطباعة أو الحفظ بصيغة PDF.","good");
+ }catch(error){showStatus(error.message||"تعذر الاتصال بخادم التحقق. راجع عنوان API وإعدادات CORS.","bad")}
+ finally{$("verify").disabled=false}
+});
+$("print").addEventListener("click",()=>window.print());
+if($("code").value&&params.get("api"))$("verify").click();
+</script></body></html>
