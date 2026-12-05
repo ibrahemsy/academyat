@@ -4664,6 +4664,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                       setState(() {
                         _selectedCourseId = course['id'].toString();
                         _selectedLevelId = null;
+                        _selectedUnitId = null;
                         _levels = [];
                       });
                       await _loadLevels(course['id'].toString());
