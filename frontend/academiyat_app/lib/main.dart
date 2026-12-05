@@ -820,7 +820,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     if (token == null) return;
     try {
       final response = await http.delete(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/\${widget.academyId}/courses/\${widget.courseId}/instructors'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode({'email': email}),
       ).timeout(const Duration(seconds: 15));
