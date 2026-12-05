@@ -2104,6 +2104,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       decoration: const InputDecoration(labelText: 'نوع السؤال الأول'),
                       items: const [
                         DropdownMenuItem(value: 'single_choice', child: Text('اختيار من متعدد (إجابة واحدة)')),
+                        DropdownMenuItem(value: 'multiple_choice', child: Text('اختيار متعدد (عدة إجابات صحيحة)')),
                         DropdownMenuItem(value: 'short_answer', child: Text('إجابة قصيرة')),
                       ],
                       onChanged: (value) => refresh(() => type = value ?? 'single_choice'),
@@ -2114,7 +2115,14 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                     if (type == 'single_choice') ...[
                       TextField(controller: optionA, decoration: const InputDecoration(labelText: 'الخيار الأول')),
                       TextField(controller: optionB, decoration: const InputDecoration(labelText: 'الخيار الثاني')),
-                      TextField(controller: answer, decoration: const InputDecoration(labelText: 'معرّف الإجابة الصحيحة (option-1 أو option-2)')),
+                      TextField(
+                        controller: answer,
+                        decoration: InputDecoration(
+                          labelText: type == 'multiple_choice'
+                              ? 'معرّفات الإجابات الصحيحة مفصولة بفواصل'
+                              : 'معرّف الإجابة الصحيحة (option-1 أو option-2)',
+                        ),
+                      ),
                     ] else
                       TextField(
                         controller: answer,
@@ -2143,7 +2151,9 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         && questionId.text.trim().isNotEmpty && promptAr.text.trim().isNotEmpty
         && answer.text.trim().isNotEmpty
         && (type == 'short_answer' || (optionA.text.trim().isNotEmpty && optionB.text.trim().isNotEmpty
-            && ['option-1', 'option-2'].contains(answer.text.trim())));
+            && answer.text.split(',').map((value) => value.trim()).where((value) => value.isNotEmpty).toSet().isNotEmpty
+            && answer.text.split(',').map((value) => value.trim()).where((value) => value.isNotEmpty).every((value) => ['option-1', 'option-2'].contains(value))
+            && (type != 'single_choice' || answer.text.split(',').map((value) => value.trim()).where((value) => value.isNotEmpty).length == 1)));
     if (!valid) {
       setState(() => _authoringMessage = 'أكمل الحقول المطلوبة وتأكد من معرّف الإجابة الصحيحة.');
       for (final controller in [id, titleAr, titleEn, questionId, promptAr, promptEn, answer, optionA, optionB]) {
@@ -2172,7 +2182,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
             {'id': 'option-1', 'text': {'ar': optionA.text.trim()}},
             {'id': 'option-2', 'text': {'ar': optionB.text.trim()}},
           ],
-          'correctOptionIds': [answer.text.trim()],
+          'correctOptionIds': answer.text.split(',').map((value) => value.trim()).where((value) => value.isNotEmpty).toSet().toList(),
         },
       };
       assessments.add({
