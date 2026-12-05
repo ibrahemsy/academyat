@@ -4052,6 +4052,202 @@ class _CreatorLessonBlockDraft {
   }
 }
 
+class CreatorEarningsPage extends StatefulWidget {
+  const CreatorEarningsPage({super.key});
+
+  @override
+  State<CreatorEarningsPage> createState() => _CreatorEarningsPageState();
+}
+
+class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
+  final _currency = TextEditingController(text: 'USD');
+  final _amountMinor = TextEditingController();
+  final _provider = TextEditingController(text: 'sandbox');
+  final _destinationReference = TextEditingController();
+  bool _busy = false;
+  int? _availableMinor;
+  String? _message;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBalance();
+  }
+
+  @override
+  void dispose() {
+    _currency.dispose();
+    _amountMinor.dispose();
+    _provider.dispose();
+    _destinationReference.dispose();
+    super.dispose();
+  }
+
+  Future<String> _accessToken() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    return token;
+  }
+
+  Future<void> _loadBalance() async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _accessToken();
+      final currency = _currency.text.trim().toUpperCase();
+      final uri = Uri.parse('$apiBaseUrl/api/v1/creator/earnings/balance')
+          .replace(queryParameters: {'currencyCode': currency});
+      final response = await http.get(uri, headers: {
+        'Authorization': 'Bearer $token',
+      }).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(decoded is Map
+            ? decoded['code'] ?? 'HTTP ${response.statusCode}'
+            : 'HTTP ${response.statusCode}');
+      }
+      if (mounted) setState(() =>
+          _availableMinor = (decoded['availableMinor'] as num?)?.toInt() ?? 0);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _requestPayout() async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; _message = null; });
+    try {
+      final amount = int.tryParse(_amountMinor.text.trim());
+      final currency = _currency.text.trim().toUpperCase();
+      final destination = _destinationReference.text.trim();
+      if (!RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
+        throw Exception('أدخل رمز عملة صحيحاً من ثلاثة أحرف.');
+      }
+      if (amount == null || amount <= 0) {
+        throw Exception('أدخل مبلغاً موجباً بأصغر وحدة للعملة.');
+      }
+      if (destination.isEmpty || destination.length > 200) {
+        throw Exception('أدخل مرجع وجهة الدفع لدى مزود الخدمة، وليس رقم حسابك المصرفي.');
+      }
+      final token = await _accessToken();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/creator/payouts'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'currencyCode': currency,
+          'amountMinor': amount,
+          'payoutProvider': _provider.text.trim(),
+          'destinationReference': destination,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception(decoded is Map
+            ? decoded['code'] ?? 'HTTP ${response.statusCode}'
+            : 'HTTP ${response.statusCode}');
+      }
+      if (mounted) setState(() => _message =
+          'تم إرسال طلب السحب للمراجعة. الحالة: ${decoded['status'] ?? 'pending'}');
+      await _loadBalance();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _field(TextEditingController controller, String label,
+          {TextInputType keyboard = TextInputType.text}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextField(
+          controller: controller,
+          keyboardType: keyboard,
+          decoration: InputDecoration(
+            labelText: label,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('الأرباح وطلبات السحب'),
+        actions: [
+          IconButton(
+            tooltip: 'تحديث الرصيد',
+            onPressed: _busy ? null : _loadBalance,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          if (_error != null)
+            Card(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(_error!),
+              ),
+            ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('الرصيد المتاح', style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  Text(
+                    _availableMinor == null
+                        ? '—'
+                        : '${_availableMinor} ${_currency.text.trim().toUpperCase()} (بوحدات العملة الصغرى)',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  if (_busy) const LinearProgressIndicator(),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text('طلب سحب', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
+          _field(_currency, 'رمز العملة (مثل USD أو TRY)'),
+          _field(_amountMinor, 'المبلغ بأصغر وحدة للعملة', keyboard: TextInputType.number),
+          _field(_provider, 'مزود الدفع'),
+          _field(_destinationReference, 'مرجع وجهة الدفع لدى المزود'),
+          const Text(
+            'أدخل مرجعاً صادراً عن مزود الدفع فقط. لا تدخل رقم بطاقة أو كلمة مرور أو بيانات مصرفية هنا. إرسال الطلب لا يعني تنفيذ تحويل مالي؛ يخضع الطلب لمراجعة الإدارة وتوفر مزود دفع فعلي.',
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _busy ? null : _requestPayout,
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            label: const Text('إرسال طلب السحب'),
+          ),
+          if (_message != null)
+            Card(child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(_message!),
+            )),
+        ],
+      ),
+    ),
+  );
+}
+
 class CreatorWorkspacePage extends StatefulWidget {
   const CreatorWorkspacePage({super.key});
   @override
@@ -4871,6 +5067,13 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       appBar: AppBar(
         title: const Text('مساحة المدرس وصانع المحتوى'),
         actions: [
+          IconButton(
+            tooltip: 'الأرباح وطلبات السحب',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const CreatorEarningsPage(),
+            )),
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+          ),
           IconButton(
             onPressed: _busy ? null : _reload,
             icon: const Icon(Icons.refresh),
