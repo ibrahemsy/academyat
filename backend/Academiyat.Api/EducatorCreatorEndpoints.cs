@@ -244,6 +244,39 @@ public static class EducatorCreatorEndpoints
             var list = await creator.ListChannelsAsync(userId.Value, ct);
             return Results.Ok(list);
         }).RequireAuthorization();
+
+        // ---------- Super-admin creator workspace review ----------
+        app.MapGet("/api/v1/admin/creator-workspaces/submissions", async (
+            CreatorWorkspaceStore creator,
+            CancellationToken ct) =>
+        {
+            return Results.Ok(await creator.ListPendingReviewAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapPost("/api/v1/admin/creator-workspaces/{workspaceId:guid}/review", async (
+            Guid workspaceId,
+            ReviewCreatorWorkspaceRequest request,
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var reviewerId = ActorId(principal);
+            if (reviewerId is null) return Results.Unauthorized();
+            var status = request.Status ?? "";
+            if (status is not ("active" or "suspended"))
+                return Results.BadRequest(new { code = "invalid_review_status" });
+            var error = await creator.UpdateStatusAsync(
+                workspaceId, reviewerId.Value, status, true, ct);
+            if (error is not null)
+                return error == "workspace_not_found"
+                    ? Results.NotFound(new { code = error })
+                    : Results.BadRequest(new { code = error });
+            await identity.RecordAuditEventAsync(
+                reviewerId, null, "creator.workspace_reviewed", "creator_workspace",
+                workspaceId.ToString(), new JsonObject { ["status"] = status }, ct);
+            return Results.Ok(new { workspaceId, status });
+        }).RequireAuthorization("SuperAdmin");
     }
 
     private static Guid? ActorId(ClaimsPrincipal principal)
@@ -309,3 +342,5 @@ public sealed record LinkYouTubeChannelRequest(
     string? ExternalChannelId,
     string? ChannelTitle,
     string? ChannelUrl);
+
+public sealed record ReviewCreatorWorkspaceRequest(string? Status);
