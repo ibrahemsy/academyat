@@ -154,3 +154,8 @@ Before implementing SQL, map these domains to the current schema and migration r
 - A proprietary global video CDN/transcoding pipeline.
 - Automatic transfer of ownership or monetization rights for YouTube content.
 - Fully automated Play Store price publishing until credentials, API permissions and provider behavior are tested.
+
+
+## Creator workspace approval lifecycle
+
+Independent educator onboarding is a two-stage workflow: the user first creates or updates an educator profile, then requests a creator workspace with one or more supported creator types. New workspaces enter `pending_review` and are not eligible to publish courses until approved by a SuperAdmin. The administration API exposes a bounded pending-review queue and an audited review action; approval activates the workspace, while rejection/suspension prevents creator publishing. Workspace ownership is checked server-side, and only the SuperAdmin policy can activate or suspend a creator workspace.
