@@ -1,514 +1,114 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://academiyat.example/schemas/course.schema.json",
-  "title": "Academiyat Course",
+  "title": "Academiyat Course Document",
   "type": "object",
+  "additionalProperties": false,
   "required": [
-    "schemaVersion",
-    "id",
-    "title",
-    "stageId",
-    "specializationId",
-    "status",
-    "levels",
-    "source"
+    "schemaVersion", "documentType", "id", "slug", "title", "academic",
+    "delivery", "status", "visibility", "language", "levelRefs",
+    "contentVersion", "provenance"
   ],
   "properties": {
-    "schemaVersion": {
-      "const": 1
-    },
-    "id": {
-      "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9._-]*$"
-    },
-    "title": {
-      "$ref": "#/$defs/i18n"
-    },
-    "description": {
-      "$ref": "#/$defs/i18n"
-    },
-    "stageId": {
-      "type": "string"
-    },
-    "specializationId": {
-      "type": "string"
-    },
-    "academicYear": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "prerequisites": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "status": {
-      "enum": [
-        "draft",
-        "in_review",
-        "published",
-        "archived"
-      ]
-    },
-    "visibility": {
-      "enum": [
-        "public",
-        "institution",
-        "private"
-      ]
-    },
-    "order": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "levels": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/level"
-      }
-    },
-    "courseAssessments": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/assessment"
-      }
-    },
-    "source": {
+    "schemaVersion": {"const": "1.0.0"},
+    "documentType": {"const": "course"},
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"},
+    "slug": {"type": "string", "minLength": 1},
+    "title": {"$ref": "#/$defs/localized"},
+    "description": {"$ref": "#/$defs/localized"},
+    "academic": {
       "type": "object",
-      "required": [
-        "kind"
-      ],
+      "required": ["stage", "subjectId"],
       "properties": {
-        "kind": {
-          "enum": [
-            "original",
-            "imported",
-            "licensed",
-            "public_domain"
-          ]
-        },
-        "repository": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "branch": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "commit": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "license": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
+        "stage": {"enum": ["basic", "secondary", "university", "professional"]},
+        "gradeOrYear": {"type": ["string", "integer", "null"]},
+        "subjectId": {"type": "string"},
+        "specialtyId": {"type": ["string", "null"]},
+        "qualificationLevel": {"type": ["string", "null"]},
+        "jurisdiction": {"type": ["string", "null"]}
       },
       "additionalProperties": false
     },
-    "revision": {
-      "type": "integer",
-      "minimum": 1
+    "delivery": {
+      "type": "object",
+      "required": ["mode"],
+      "properties": {
+        "mode": {"enum": ["self_paced", "instructor_led", "blended", "live_online"]},
+        "liveProvider": {"enum": ["google_meet", null]}
+      },
+      "additionalProperties": false
     },
-    "createdAt": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "format": "date-time"
+    "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
+    "visibility": {"enum": ["private", "unlisted", "public"]},
+    "language": {"type": "string", "minLength": 2},
+    "supportedLanguages": {"type": "array", "items": {"type": "string"}},
+    "levelRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "title", "order", "status", "version"],
+        "properties": {
+          "id": {"type": "string"},
+          "path": {"type": "string", "pattern": "^levels/[a-zA-Z0-9_-]+[.]json$"},
+          "title": {"$ref": "#/$defs/localized"},
+          "order": {"type": "integer"},
+          "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
+          "reviewStatus": {"enum": ["needs_review", "in_review", "approved", "rejected"]},
+          "version": {"type": "integer", "minimum": 1}
+        },
+        "additionalProperties": false
+      }
     },
-    "updatedAt": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "format": "date-time"
+    "assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "scope", "status", "version", "questions"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"$ref": "#/$defs/localized"},
+          "scope": {"const": "course"},
+          "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
+          "version": {"type": "integer", "minimum": 1},
+          "passThresholdPercent": {"type": "number", "minimum": 0, "maximum": 100},
+          "questions": {"type": "array", "items": {"type": "object"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "instructorIds": {"type": "array", "items": {"type": "string"}},
+    "media": {"$ref": "media-reference.schema.json"},
+    "mediaPolicy": {
+      "type": "object",
+      "properties": {
+        "streamingOnly": {"type": "boolean"},
+        "allowDownload": {"type": "boolean"},
+        "watermark": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "contentVersion": {"type": "integer", "minimum": 1},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "updatedAt": {"type": "string", "format": "date-time"},
+    "provenance": {
+      "type": "object",
+      "required": ["license", "reviewStatus"],
+      "properties": {
+        "sourceRepository": {"type": ["string", "null"]},
+        "sourceBranch": {"type": ["string", "null"]},
+        "sourceCommit": {"type": ["string", "null"]},
+        "sourceFile": {"type": ["string", "null"]},
+        "license": {"type": "string"},
+        "reviewStatus": {"enum": ["needs_review", "in_review", "approved", "rejected"]}
+      },
+      "additionalProperties": true
     }
   },
   "$defs": {
-    "i18n": {
+    "localized": {
       "type": "object",
-      "additionalProperties": {
-        "type": "string"
-      },
-      "minProperties": 1
-    },
-    "media": {
-      "type": "object",
-      "required": [
-        "id",
-        "kind",
-        "placement"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "kind": {
-          "enum": [
-            "video",
-            "pdf",
-            "audio",
-            "image",
-            "external_link"
-          ]
-        },
-        "title": {
-          "$ref": "#/$defs/i18n"
-        },
-        "storageKey": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "provider": {
-          "enum": [
-            "private_cdn",
-            "youtube",
-            "vimeo",
-            "google_meet",
-            "external"
-          ]
-        },
-        "uri": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "format": "uri"
-        },
-        "placement": {
-          "enum": [
-            "level_intro",
-            "lesson_intro",
-            "lesson_body",
-            "lesson_attachment",
-            "after_lesson",
-            "reference"
-          ]
-        },
-        "order": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "access": {
-          "enum": [
-            "public",
-            "enrolled",
-            "paid",
-            "instructor_only"
-          ]
-        },
-        "downloadAllowed": {
-          "type": "boolean"
-        },
-        "streamingOnly": {
-          "type": "boolean"
-        },
-        "durationSeconds": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 0
-        },
-        "schedule": {
-          "type": [
-            "object",
-            "null"
-          ],
-          "properties": {
-            "startsAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "endsAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "timezone": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "additionalProperties": false
-    },
-    "question": {
-      "type": "object",
-      "required": [
-        "id",
-        "type",
-        "prompt"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "type": {
-          "enum": [
-            "single_choice",
-            "multiple_choice",
-            "true_false",
-            "short_answer",
-            "essay",
-            "matching",
-            "ordering",
-            "code",
-            "oral"
-          ]
-        },
-        "prompt": {
-          "$ref": "#/$defs/i18n"
-        },
-        "options": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": [
-              "id",
-              "text"
-            ],
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "text": {
-                "$ref": "#/$defs/i18n"
-              }
-            }
-          }
-        },
-        "correctOptionIds": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "acceptedAnswers": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "explanation": {
-          "$ref": "#/$defs/i18n"
-        },
-        "points": {
-          "type": "number",
-          "minimum": 0
-        },
-        "media": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/media"
-          }
-        }
-      },
-      "additionalProperties": false
-    },
-    "assessment": {
-      "type": "object",
-      "required": [
-        "id",
-        "title",
-        "questions",
-        "editable"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "title": {
-          "$ref": "#/$defs/i18n"
-        },
-        "instructions": {
-          "$ref": "#/$defs/i18n"
-        },
-        "type": {
-          "enum": [
-            "lesson_quiz",
-            "level_exam",
-            "course_exam",
-            "placement",
-            "practice"
-          ]
-        },
-        "passPercent": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 100
-        },
-        "attemptLimit": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 1
-        },
-        "shuffleQuestions": {
-          "type": "boolean"
-        },
-        "shuffleOptions": {
-          "type": "boolean"
-        },
-        "editable": {
-          "const": true
-        },
-        "questions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/question"
-          }
-        }
-      },
-      "additionalProperties": false
-    },
-    "lesson": {
-      "type": "object",
-      "required": [
-        "id",
-        "title",
-        "order",
-        "content",
-        "media",
-        "assessments"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "title": {
-          "$ref": "#/$defs/i18n"
-        },
-        "order": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "content": {
-          "$ref": "#/$defs/i18n"
-        },
-        "objectives": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/i18n"
-          }
-        },
-        "media": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/media"
-          }
-        },
-        "activities": {
-          "type": "array",
-          "items": {
-            "type": "object"
-          }
-        },
-        "assessments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/assessment"
-          }
-        },
-        "editable": {
-          "const": true
-        },
-        "revision": {
-          "type": "integer",
-          "minimum": 1
-        }
-      },
-      "additionalProperties": false
-    },
-    "unit": {
-      "type": "object",
-      "required": [
-        "id",
-        "title",
-        "order",
-        "lessons"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "title": {
-          "$ref": "#/$defs/i18n"
-        },
-        "order": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "lessons": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/lesson"
-          }
-        }
-      },
-      "additionalProperties": false
-    },
-    "level": {
-      "type": "object",
-      "required": [
-        "id",
-        "title",
-        "order",
-        "units",
-        "media"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "title": {
-          "$ref": "#/$defs/i18n"
-        },
-        "order": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "description": {
-          "$ref": "#/$defs/i18n"
-        },
-        "media": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/media"
-          }
-        },
-        "units": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/unit"
-          }
-        },
-        "assessments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/assessment"
-          }
-        }
-      },
-      "additionalProperties": false
+      "minProperties": 1,
+      "additionalProperties": {"type": "string"}
     }
-  },
-  "additionalProperties": false
+  }
 }
