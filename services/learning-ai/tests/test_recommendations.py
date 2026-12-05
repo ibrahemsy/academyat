@@ -22,6 +22,7 @@ def test_recommendations_rank_matching_course_first(monkeypatch) -> None:
             "learner_level": "beginner",
             "candidates": [
                 {
+                    "academy_id": "programming",
                     "course_id": "design",
                     "title": "Graphic design foundations",
                     "summary": "Visual communication and layout",
@@ -29,6 +30,7 @@ def test_recommendations_rank_matching_course_first(monkeypatch) -> None:
                     "level": "beginner",
                 },
                 {
+                    "academy_id": "programming",
                     "course_id": "python",
                     "title": "Python programming for beginners",
                     "summary": "Learn coding and automation",
@@ -41,8 +43,8 @@ def test_recommendations_rank_matching_course_first(monkeypatch) -> None:
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["ranking_method"] == "transparent-rules-v1"
-    assert payload["recommendations"][0]["course_id"] == "python"
+    assert payload["rankingMethod"] == "transparent-rules-v1"
+    assert payload["recommendations"][0]["courseId"] == "python"
     assert payload["recommendations"][0]["score"] > payload["recommendations"][1]["score"]
 
 
