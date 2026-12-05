@@ -425,7 +425,7 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
         CreatorPlaylistRecord? playlist;
         await using (var command = new NpgsqlCommand("""
             SELECT p.id, p.creator_workspace_id, p.title, p.description,
-                   p.source_playlist_id, p.source_url, p.status, p.created_at, p.updated_at
+                   p.source_playlist_id, p.source_url, p.status, p.verification_status, p.created_at, p.updated_at
             FROM creator_playlists p
             JOIN creator_workspaces w ON w.id = p.creator_workspace_id
             WHERE w.public_slug = @slug AND w.status = 'active'
