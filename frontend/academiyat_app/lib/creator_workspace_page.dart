@@ -170,6 +170,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       if (mounted) {
         setState(() => _notice = success);
         await _load();
+        if (_selectedCourseId != null) {
+          await _loadLevels(_selectedCourseId!);
+        }
       }
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
