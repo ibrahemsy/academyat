@@ -1100,7 +1100,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   Future<void> _uploadCourseMedia(Map<String, dynamic> course, String kind) async {
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: kind == 'video' ? ['mp4', 'webm'] : ['pdf'],
+      allowedExtensions: kind == 'video'
+          ? ['mp4', 'webm']
+          : kind == 'image'
+              ? ['jpg', 'jpeg', 'png', 'webp']
+              : ['pdf'],
       withReadStream: true,
       withData: false,
     );
@@ -1113,7 +1117,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             ? 'video/webm'
             : extension == 'pdf'
                 ? 'application/pdf'
-                : null;
+                : extension == 'jpg' || extension == 'jpeg'
+                    ? 'image/jpeg'
+                    : extension == 'png'
+                        ? 'image/png'
+                        : extension == 'webp'
+                            ? 'image/webp'
+                            : null;
     if (contentType == null || (kind == 'pdf' && extension != 'pdf')
         || (kind == 'video' && !['mp4', 'webm'].contains(extension))
         || (kind == 'image' && !['jpg', 'jpeg', 'png', 'webp'].contains(extension))) {
@@ -1811,7 +1821,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   }) async {
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: kind == 'video' ? ['mp4', 'webm'] : ['pdf'],
+      allowedExtensions: kind == 'video'
+          ? ['mp4', 'webm']
+          : kind == 'image'
+              ? ['jpg', 'jpeg', 'png', 'webp']
+              : ['pdf'],
       withReadStream: true,
       withData: false,
     );
@@ -1824,7 +1838,13 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
             ? 'video/webm'
             : extension == 'pdf'
                 ? 'application/pdf'
-                : null;
+                : extension == 'jpg' || extension == 'jpeg'
+                    ? 'image/jpeg'
+                    : extension == 'png'
+                        ? 'image/png'
+                        : extension == 'webp'
+                            ? 'image/webp'
+                            : null;
     if (contentType == null || (kind == 'pdf' && extension != 'pdf')
         || (kind == 'video' && !['mp4', 'webm'].contains(extension))) {
       setState(() => _authoringMessage = 'نوع الملف غير مدعوم.');
