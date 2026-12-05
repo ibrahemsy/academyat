@@ -1087,6 +1087,36 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
 }).RequireAuthorization();
 
 
+app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners", async (
+    string academyId, string courseId, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    var instructorId = ActorId(principal);
+    if (instructorId is null) return Results.Unauthorized();
+    if (!await identity.IsInstructorAssignedAsync(instructorId.Value, academyId, courseId, ct))
+        return Results.Forbid();
+
+    var learners = await identity.ListCourseLearnerProgressAsync(
+        instructorId.Value, academyId, courseId, ct);
+    return Results.Ok(learners.Select(learner => new
+    {
+        enrollmentId = learner.EnrollmentId,
+        studentId = learner.UserId,
+        email = learner.Email,
+        enrollmentStatus = learner.EnrollmentStatus,
+        enrolledAt = learner.EnrolledAt,
+        trackedLessons = learner.TrackedLessons,
+        completedLessons = learner.CompletedLessons,
+        averageProgressPercent = learner.AverageProgressPercent,
+        lastActivityAt = learner.LastActivityAt,
+        assessmentAttempts = learner.AssessmentAttempts,
+        averageAssessmentScore = learner.AverageAssessmentScore,
+        hasIssuedCertificate = learner.HasIssuedCertificate
+    }));
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors", async (
     string academyId, string courseId, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
