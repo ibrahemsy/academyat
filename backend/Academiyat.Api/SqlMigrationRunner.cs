@@ -35,7 +35,9 @@ public static partial class SqlMigrationCatalog
                 throw new InvalidOperationException(
                     $"SQL file '{Path.GetFileName(filePath)}' does not follow the migration naming convention yyyyMMdd_description.sql.");
 
-            var sql = File.ReadAllText(filePath, Encoding.UTF8);
+            var sql = File.ReadAllText(filePath, Encoding.UTF8)
+                .Replace("\r\n", "\n", StringComparison.Ordinal)
+                .Replace("\r", "\n", StringComparison.Ordinal);
             if (string.IsNullOrWhiteSpace(sql))
                 throw new InvalidOperationException(
                     $"SQL migration '{Path.GetFileName(filePath)}' is empty.");
