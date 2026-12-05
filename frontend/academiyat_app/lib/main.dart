@@ -4026,6 +4026,21 @@ class _CreatorWorkspaceReviewPageState extends State<CreatorWorkspaceReviewPage>
     ));
 }
 
+class _CreatorQuestionDraft {
+  final prompt = TextEditingController();
+  final options = TextEditingController();
+  final correctAnswers = TextEditingController();
+  final points = TextEditingController(text: '1');
+  String type = 'single_choice';
+
+  void dispose() {
+    prompt.dispose();
+    options.dispose();
+    correctAnswers.dispose();
+    points.dispose();
+  }
+}
+
 class CreatorWorkspacePage extends StatefulWidget {
   const CreatorWorkspacePage({super.key});
   @override
@@ -4041,6 +4056,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _levelTitle = TextEditingController();
   final _lessonTitle = TextEditingController();
   final _lessonBody = TextEditingController();
+  final _assessmentTitle = TextEditingController();
+  final List<_CreatorQuestionDraft> _questionDrafts = [_CreatorQuestionDraft()];
   final _channelId = TextEditingController();
   final _channelTitle = TextEditingController();
   final _channelUrl = TextEditingController();
@@ -4059,6 +4076,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   Map<String, dynamic>? _workspace;
   List<Map<String, dynamic>> _courses = [];
   List<Map<String, dynamic>> _levels = [];
+  List<Map<String, dynamic>> _assessments = [];
   List<Map<String, dynamic>> _channels = [];
   List<Map<String, dynamic>> _playlists = [];
   List<Map<String, dynamic>> _playlistItems = [];
@@ -4073,11 +4091,14 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   void dispose() {
     for (final controller in [
       _educatorName, _educatorBio, _slug, _courseTitle, _courseDescription,
-      _levelTitle, _lessonTitle, _lessonBody, _channelId, _channelTitle,
+      _levelTitle, _lessonTitle, _lessonBody, _assessmentTitle, _channelId, _channelTitle,
       _channelUrl, _playlistTitle, _playlistDescription, _playlistUrl,
       _videoUrl, _videoTitle, _videoDescription,
     ]) {
       controller.dispose();
+    }
+    for (final question in _questionDrafts) {
+      question.dispose();
     }
     super.dispose();
   }
@@ -4147,6 +4168,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       }
       if (_selectedCourseId != null && workspace?['status'] == 'active') {
         await _loadLevels(_selectedCourseId!);
+        await _loadAssessments(_selectedCourseId!);
       }
     } catch (error) {
       if (mounted) {
@@ -4297,6 +4319,83 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         body: {'levelDocument': document}, accepted: {201});
     _levelTitle.clear();
     await _loadLevels(courseId);
+  });
+
+  Future<void> _loadAssessments(String courseId) async {
+    final result=await _request('GET','/api/v1/creator/courses/$courseId/assessments');
+    if(mounted)setState(()=>_assessments=(result['_data'] as List? ?? const [])
+      .whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+  }
+
+  void _addQuestionDraft()=>setState(()=>_questionDrafts.add(_CreatorQuestionDraft()));
+
+  void _removeQuestionDraft(int index){
+    if(_questionDrafts.length<=1)return;
+    final removed=_questionDrafts.removeAt(index);
+    removed.dispose();
+    setState((){});
+  }
+
+  Future<void> _createAssessment()=>_perform(() async {
+    final courseId=_selectedCourseId;
+    if(courseId==null)throw Exception('اختر دورة أولاً.');
+    final title=_assessmentTitle.text.trim();
+    if(title.length<2)throw Exception('أدخل عنوان الاختبار.');
+    if(_questionDrafts.isEmpty||_questionDrafts.length>200)throw Exception('أضف سؤالاً واحداً على الأقل.');
+    final questions=<Map<String,dynamic>>[];
+    for(var index=0;index<_questionDrafts.length;index++){
+      final draft=_questionDrafts[index];
+      final prompt=draft.prompt.text.trim();
+      final points=double.tryParse(draft.points.text.trim())??0;
+      if(prompt.isEmpty||points<0)throw Exception('تحقق من نص السؤال ودرجته.');
+      final question=<String,dynamic>{
+        'id':'question_'+(index+1).toString().padLeft(2,'0'),
+        'prompt':{'ar':prompt,'en':prompt},
+        'type':draft.type,
+        'points':points,
+      };
+      if(draft.type=='short_answer'){
+        final answers=draft.correctAnswers.text.split('\n')
+          .map((value)=>value.trim()).where((value)=>value.isNotEmpty).toList();
+        if(answers.isEmpty)throw Exception('أدخل إجابة صحيحة واحدة على الأقل للسؤال القصير رقم '+(index+1).toString());
+        question['correctTextAnswers']=answers;
+      }else{
+        final labels=draft.options.text.split('\n')
+          .map((value)=>value.trim()).where((value)=>value.isNotEmpty).toList();
+        if(labels.length<2||labels.length>10)throw Exception('يجب أن يحتوي سؤال الاختيار على 2 إلى 10 خيارات.');
+        final indexes=draft.correctAnswers.text.split(',')
+          .map((value)=>int.tryParse(value.trim())).whereType<int>().toList();
+        if(indexes.isEmpty||indexes.any((value)=>value<1||value>labels.length)
+          ||indexes.toSet().length!=indexes.length
+          ||(draft.type=='single_choice'&&indexes.length!=1)){
+          throw Exception('حدد أرقام الإجابات الصحيحة بصورة صحيحة للسؤال رقم '+(index+1).toString());
+        }
+        question['options']=[
+          for(var optionIndex=0;optionIndex<labels.length;optionIndex++)
+            {'id':'option_'+(optionIndex+1).toString().padLeft(2,'0'),
+             'text':{'ar':labels[optionIndex],'en':labels[optionIndex]}}
+        ];
+        question['correctOptionIds']=[
+          for(final answerIndex in indexes)
+            'option_'+answerIndex.toString().padLeft(2,'0')
+        ];
+      }
+      questions.add(question);
+    }
+    final assessment={
+      'id':'assessment_'+DateTime.now().microsecondsSinceEpoch.toString(),
+      'title':{'ar':title,'en':title},
+      'scope':'course','status':'draft','version':1,
+      'passThresholdPercent':60,'questions':questions,
+    };
+    await _request('POST','/api/v1/creator/courses/$courseId/assessments',
+      body:{'assessment':assessment},accepted:{201});
+    _assessmentTitle.clear();
+    for(final draft in _questionDrafts){draft.dispose();}
+    _questionDrafts
+      ..clear()
+      ..add(_CreatorQuestionDraft());
+    await _loadAssessments(courseId);
   });
 
   Future<void> _createLesson() => _perform(() async {
@@ -4528,6 +4627,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         _levels = [];
                       });
                       await _loadLevels(course['id'].toString());
+                      await _loadAssessments(course['id'].toString());
                     },
                     trailing: course['status'] == 'draft'
                         ? IconButton(
@@ -4559,6 +4659,59 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                   icon: const Icon(Icons.add),
                   label: const Text('إضافة مستوى أولي'),
                 ),
+                const Divider(height: 28),
+                Text('اختبارات الدورة',style:Theme.of(context).textTheme.titleMedium),
+                if(_assessments.isEmpty)const Text('لا توجد اختبارات لهذه الدورة بعد.'),
+                for(final assessment in _assessments)
+                  ListTile(
+                    leading:const Icon(Icons.quiz_outlined),
+                    title:Text(assessment['title'] is Map
+                      ? (assessment['title']['ar']?.toString()??'اختبار')
+                      : (assessment['title']?.toString()??'اختبار')),
+                    subtitle:Text('الأسئلة: '+((assessment['questions'] as List? ?? const []).length).toString()+
+                      ' • الحالة: '+(assessment['status']?.toString()??'draft')),
+                  ),
+                _field(_assessmentTitle,'عنوان الاختبار'),
+                for(var questionIndex=0;questionIndex<_questionDrafts.length;questionIndex++)
+                  Card(child:Padding(
+                    padding:const EdgeInsets.all(12),
+                    child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                      Row(children:[
+                        Expanded(child:Text('السؤال '+(questionIndex+1).toString(),
+                          style:Theme.of(context).textTheme.titleSmall)),
+                        if(_questionDrafts.length>1)IconButton(
+                          tooltip:'حذف السؤال',
+                          onPressed:_busy?null:()=>_removeQuestionDraft(questionIndex),
+                          icon:const Icon(Icons.delete_outline)),
+                      ]),
+                      _field(_questionDrafts[questionIndex].prompt,'نص السؤال'),
+                      DropdownButtonFormField<String>(
+                        value:_questionDrafts[questionIndex].type,
+                        decoration:const InputDecoration(labelText:'نوع السؤال'),
+                        items:const [
+                          DropdownMenuItem(value:'single_choice',child:Text('اختيار واحد')),
+                          DropdownMenuItem(value:'multiple_choice',child:Text('اختيارات متعددة')),
+                          DropdownMenuItem(value:'short_answer',child:Text('إجابة قصيرة')),
+                        ],
+                        onChanged:_busy?null:(value)=>setState(()=>
+                          _questionDrafts[questionIndex].type=value??'single_choice'),
+                      ),
+                      const SizedBox(height:8),
+                      _field(_questionDrafts[questionIndex].points,'الدرجة'),
+                      if(_questionDrafts[questionIndex].type=='short_answer')...[
+                        _field(_questionDrafts[questionIndex].correctAnswers,'الإجابات الصحيحة المقبولة (كل إجابة بسطر)'),
+                      ]else...[
+                        _field(_questionDrafts[questionIndex].options,'الخيارات (كل خيار بسطر)'),
+                        _field(_questionDrafts[questionIndex].correctAnswers,
+                          _questionDrafts[questionIndex].type=='single_choice'
+                            ? 'رقم الخيار الصحيح' : 'أرقام الخيارات الصحيحة مفصولة بفواصل'),
+                      ],
+                    ]),
+                  )),
+                OutlinedButton.icon(onPressed:_busy?null:_addQuestionDraft,
+                  icon:const Icon(Icons.add),label:const Text('إضافة سؤال')),
+                FilledButton.icon(onPressed:_busy?null:_createAssessment,
+                  icon:const Icon(Icons.save_outlined),label:const Text('حفظ الاختبار كمسودة')),
                 if (_selectedLevelId != null) ...[
                   const Divider(height: 24),
                   Text('إضافة درس إلى المستوى',
