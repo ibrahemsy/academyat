@@ -3859,6 +3859,9 @@ class CreatorWorkspacePage extends StatefulWidget {
 class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _educatorName=TextEditingController(), _educatorBio=TextEditingController();
   final _courseTitle=TextEditingController(), _courseDescription=TextEditingController();
+  final _levelTitle=TextEditingController();
+  String? _selectedCourseId;
+  List<Map<String,dynamic>> _levels=[];
   final _slug=TextEditingController(), _channelId=TextEditingController(),
     _channelTitle=TextEditingController(), _channelUrl=TextEditingController(),
     _playlistTitle=TextEditingController(), _playlistDescription=TextEditingController(),
@@ -3870,7 +3873,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   List<Map<String,dynamic>> _channels=[], _playlists=[], _playlistItems=[], _courses=[];
   @override void initState(){super.initState();_reload();}
   @override void dispose(){
-    for(final c in [_educatorName,_educatorBio,_courseTitle,_courseDescription,_slug,_channelId,_channelTitle,_channelUrl,_playlistTitle,
+    for(final c in [_educatorName,_educatorBio,_courseTitle,_courseDescription,_levelTitle,_slug,_channelId,_channelTitle,_channelUrl,_playlistTitle,
       _playlistDescription,_playlistUrl,_videoUrl,_videoTitle,_videoDescription]){c.dispose();}
     super.dispose();
   }
@@ -4026,13 +4029,30 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
               icon:const Icon(Icons.add_box_outlined),label:const Text('إنشاء دورة تعليمية كمسودة')),
             if(_courses.isEmpty)const Text('لم تنشئ دورات بعد.'),
             for(final course in _courses)Card(child:ListTile(
+              selected:course['id']?.toString()==_selectedCourseId,
               leading:const Icon(Icons.menu_book_outlined),
               title:Text(course['title']?.toString()??'دورة تعليمية'),
               subtitle:Text('الحالة: '+(course['status']?.toString()??'draft')+
                 ' • الإصدار: '+(course['version']?.toString()??'1')),
+              onTap:_busy?null:()async{
+                setState(()=>_selectedCourseId=course['id'].toString());
+                await _loadLevels(course['id'].toString());
+              },
               trailing:course['status']=='draft'?IconButton(tooltip:'إرسال الدورة للمراجعة',
                 onPressed:_busy?null:()=>_submitCourse(course),icon:const Icon(Icons.send_outlined))
                 :const Icon(Icons.lock_outline))),
+            if(_selectedCourseId!=null)...[
+              const Divider(height:24),
+              Text('مستويات الدورة المختارة',style:Theme.of(context).textTheme.titleMedium),
+              if(_levels.isEmpty)const Text('لم تضف مستويات لهذه الدورة بعد.'),
+              for(final level in _levels)ListTile(
+                leading:const Icon(Icons.layers_outlined),
+                title:Text((level['title'] is Map?level['title']['ar']:level['title']?.toString())??'مستوى'),
+                subtitle:Text('المعرّف: '+(level['id']?.toString()??''))),
+              _field(_levelTitle,'عنوان المستوى الجديد'),
+              FilledButton.icon(onPressed:_busy?null:_createLevel,
+                icon:const Icon(Icons.add),label:const Text('إضافة مستوى أولي')),
+            ],
           ],
           const Divider(height:32),
           const SizedBox(height:16),
@@ -5478,13 +5498,13 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
       );
 }
 ),'');
-    if(id.isEmpty)throw Exception('اكتب عنواناً يحتوي على أحرف لاتينية أو أرقام لتوليد معرّف الدورة.');
+    final courseId=id.isEmpty?'course_'+DateTime.now().microsecondsSinceEpoch.toString():id;
     final document={
-      'schemaVersion':'1.0.0','documentType':'course','id':id,
-      'slug':id.replaceAll('_','-'),
+      'schemaVersion':'1.0.0','documentType':'course','id':courseId,
+      'slug':courseId.replaceAll('_','-'),
       'title':{'ar':title,'en':title},
       'description':{'ar':_courseDescription.text.trim(),'en':_courseDescription.text.trim()},
-      'academic':{'stage':'professional','gradeOrYear':null,'subjectId':id,
+      'academic':{'stage':'professional','gradeOrYear':null,'subjectId':courseId,
         'specialtyId':null,'qualificationLevel':null,'jurisdiction':null},
       'delivery':{'mode':'self_paced','liveProvider':null},
       'status':'draft','visibility':'private','language':'ar',
@@ -5497,6 +5517,27 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     _courseTitle.clear();_courseDescription.clear();
     final result=await _request('GET','/api/v1/creator/courses');
     if(mounted)setState(()=>_courses=(result['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+  });
+  Future<void> _loadLevels(String courseId) async {
+    final result=await _request('GET','/api/v1/creator/courses/$courseId/levels');
+    if(mounted)setState(()=>_levels=(result['_data'] as List? ?? const []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList());
+  }
+  Future<void> _createLevel()=>_perform(() async {
+    final courseId=_selectedCourseId;
+    if(courseId==null)throw Exception('اختر دورة أولاً.');
+    final title=_levelTitle.text.trim();
+    if(title.length<2)throw Exception('أدخل عنواناً صحيحاً للمستوى.');
+    final levelId='level_'+DateTime.now().microsecondsSinceEpoch.toString();
+    final document={
+      'schemaVersion':'1.0.0','documentType':'level','id':levelId,'courseId':courseId,
+      'title':{'ar':title,'en':title},
+      'description':{'ar':'','en':''},
+      'units':[{'id':'unit_01','title':{'ar':'الوحدة الأولى','en':'Unit 1'},'order':0,'lessons':[]}],
+      'assessments':[],'liveSessions':[],
+      'provenance':{'license':'unknown','reviewStatus':'needs_review'},
+    };
+    await _request('POST','/api/v1/creator/courses/$courseId/levels',body:{'levelDocument':document},accepted:{201});
+    _levelTitle.clear();await _loadLevels(courseId);
   });
   Future<void> _submitCourse(Map<String,dynamic> course)=>_perform(() async {
     await _request('POST','/api/v1/creator/courses/'+course['id'].toString()+'/submit',body:{},accepted:{200});
