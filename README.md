@@ -60,6 +60,12 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 
 التفاصيل في [دليل التشغيل المحلي](docs/deployment/local-compose.md) و[قرار البنية الهجينة .NET وPython](docs/architecture/hybrid-dotnet-python-platform.md).
 
+## سوق المدرسين المستقلين وصنّاع المحتوى
+
+- [متطلبات المدرسين المستقلين وصنّاع YouTube وGoogle Drive والمدفوعات العالمية](docs/product/independent-educators-youtube-creators-and-global-payments.md).
+- [خطة إنجاز النسخة الأولية خلال 30 يوماً](docs/roadmap/30-day-marketplace-mvp-plan.md).
+
+
 ## الوظائف الموجودة في فرع التطوير
 
 - تسجيل دخول وتسجيل طالب مرتبط بأكاديمية؛ سياسة الأكاديمية تحدد التسجيل المباشر أو انتظار موافقة الإدارة أو الدعوة فقط.
