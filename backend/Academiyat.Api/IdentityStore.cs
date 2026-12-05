@@ -115,7 +115,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 level_id text NULL,
                 unit_id text NULL,
                 lesson_id text NULL,
-                kind text NOT NULL CHECK (kind IN ('video','pdf')),
+                kind text NOT NULL CHECK (kind IN ('video','pdf','image')),
                 original_file_name text NOT NULL,
                 content_type text NOT NULL,
                 storage_key text NOT NULL UNIQUE,
