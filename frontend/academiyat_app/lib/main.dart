@@ -3790,6 +3790,7 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
   String? _error;
   List<Map<String,dynamic>> _courses=[];
   List<Map<String,dynamic>> _playlists=[];
+  List<Map<String,dynamic>> _channels=[];
 
   @override
   void initState(){super.initState();_load();}
@@ -3809,16 +3810,20 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
       final responses=await Future.wait([
         http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-courses/submissions'),headers:headers),
         http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-playlists/submissions'),headers:headers),
+        http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-youtube-channels/submissions'),headers:headers),
       ]);
       final courseData=jsonDecode(utf8.decode(responses[0].bodyBytes));
       final playlistData=jsonDecode(utf8.decode(responses[1].bodyBytes));
-      if(responses[0].statusCode!=200||responses[1].statusCode!=200){
-        final failed=responses[0].statusCode!=200?courseData:playlistData;
+      final channelData=jsonDecode(utf8.decode(responses[2].bodyBytes));
+      if(responses.any((response)=>response.statusCode!=200)){
+        final failedIndex=responses.indexWhere((response)=>response.statusCode!=200);
+        final failed=failedIndex==0?courseData:failedIndex==1?playlistData:channelData;
         throw Exception(failed is Map?failed['code']??failed['title']:'تعذر تحميل طلبات المراجعة');
       }
       if(mounted)setState((){
         _courses=(courseData as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
         _playlists=(playlistData as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
+        _channels=(channelData as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
       });
     }catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
     finally{if(mounted)setState(()=>_busy=false);}
@@ -3832,7 +3837,9 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
       final id=item['id'].toString();
       final path=kind=='course'
           ? '/api/v1/admin/creator-courses/$id/review'
-          : '/api/v1/admin/creator-playlists/$id/review';
+          : kind=='playlist'
+              ? '/api/v1/admin/creator-playlists/$id/review'
+              : '/api/v1/admin/creator-youtube-channels/$id/review';
       final response=await http.post(Uri.parse('$apiBaseUrl$path'),
         headers:{'Authorization':'Bearer $token','Content-Type':'application/json'},
         body:jsonEncode({'status':status})).timeout(const Duration(seconds:20));
@@ -3843,8 +3850,10 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
       if(mounted)setState((){
         if(kind=='course'){
           _courses.removeWhere((entry)=>entry['id'].toString()==id);
-        }else{
+        }else if(kind=='playlist'){
           _playlists.removeWhere((entry)=>entry['id'].toString()==id);
+        }else{
+          _channels.removeWhere((entry)=>entry['id'].toString()==id);
         }
       });
     }catch(e){if(mounted)setState(()=>_error=e.toString().replaceFirst('Exception: ',''));}
@@ -3867,6 +3876,22 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
     ],
   );
 
+  Widget _channelActions(Map<String,dynamic> channel)=>Wrap(
+    spacing:8,
+    children:[
+      FilledButton.icon(
+        onPressed:_busy?null:()=>_review('channel',channel,'verified'),
+        icon:const Icon(Icons.verified_outlined),
+        label:const Text('تأكيد ملكية القناة'),
+      ),
+      OutlinedButton.icon(
+        onPressed:_busy?null:()=>_review('channel',channel,'rejected'),
+        icon:const Icon(Icons.block_outlined),
+        label:const Text('رفض التحقق'),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context)=>Directionality(
     textDirection:TextDirection.rtl,
@@ -3877,6 +3902,22 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
         if(_error!=null)Card(color:Theme.of(context).colorScheme.errorContainer,
           child:Padding(padding:const EdgeInsets.all(12),child:Text(_error!))),
         if(_busy)const LinearProgressIndicator(),
+        Text('قنوات YouTube بانتظار التحقق',style:Theme.of(context).textTheme.titleLarge),
+        if(!_busy&&_channels.isEmpty)const Padding(
+          padding:EdgeInsets.symmetric(vertical:12),child:Text('لا توجد قنوات بانتظار التحقق.')),
+        for(final channel in _channels)Card(child:Padding(
+          padding:const EdgeInsets.all(12),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(channel['channelTitle']?.toString()??'قناة YouTube',
+              style:Theme.of(context).textTheme.titleMedium),
+            Text('معرّف القناة: '+(channel['externalChannelId']?.toString()??'—')),
+            SelectableText(channel['channelUrl']?.toString()??''),
+            Text('مساحة المدرس: '+(channel['creatorProfileId']?.toString()??'—')),
+            const SizedBox(height:8),
+            _channelActions(channel),
+          ]),
+        )),
+        const Divider(height:32),
         Text('الدورات المرسلة للمراجعة',style:Theme.of(context).textTheme.titleLarge),
         if(!_busy&&_courses.isEmpty)const Padding(
           padding:EdgeInsets.symmetric(vertical:12),child:Text('لا توجد دورات معلقة.')),
@@ -4541,7 +4582,11 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                 child: ListTile(
                   leading: const Icon(Icons.smart_display_outlined),
                   title: Text(channel['channelTitle']?.toString() ?? 'قناة YouTube'),
-                  subtitle: Text(channel['channelUrl']?.toString() ?? ''),
+                  subtitle: Text(
+                    (channel['channelUrl']?.toString() ?? '') +
+                    ' • حالة التحقق: ' +
+                    (channel['verificationStatus']?.toString() ?? 'pending'),
+                  ),
                 ),
               ),
             _field(_channelTitle, 'اسم القناة'),

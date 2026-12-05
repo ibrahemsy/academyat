@@ -169,3 +169,8 @@ Once a creator workspace is activated by a SuperAdmin, its owner can create priv
 ## Creator content moderation
 
 The SuperAdmin console has separate queues for pending creator workspaces and submitted creator courses/YouTube collections. Course and playlist submissions remain private until a reviewer explicitly publishes them. Rejection/suspension is recorded through the existing review APIs and the pending item is removed from the moderation queue. Public creator catalogues expose only published content.
+
+
+## YouTube channel ownership verification
+
+Newly linked YouTube channels remain in `pending` verification state. A SuperAdmin reviews the channel URL and external channel ID in a dedicated bounded moderation queue, then marks the channel `verified` or `rejected`. The decision is audited. The creator cannot self-assert verification, and the API does not expose a channel as verified merely because a URL was supplied.
