@@ -83,9 +83,10 @@ The Python service is not a trust boundary for user authorization. Every operati
 - [x] Token-protected internal Python endpoint (deployment secret required).
 - [ ] Rotatable production secret management and .NET service-to-service client.
 - [x] Strict, privacy-minimized recommendation request/response contract and deterministic Python ranking endpoint.
-- [ ] .NET adapter, tenant authorization and feature flag.
+- [x] .NET adapter, authenticated public-catalogue endpoint and per-user request limit.
+- [ ] Tenant-private catalogue authorization and feature flag.
 - [ ] Model/provider integration and offline evaluation.
 - [ ] Privacy, safety, load and resilience tests.
 - [ ] Production deployment and monitoring.
 
-The ranking endpoint is not yet called by .NET and is not available to Flutter clients. The unchecked items are not implemented by this foundation change.
+The .NET API now calls the protected Python endpoint for published, public and approved catalogue entries only. No learner identifiers are sent. The Flutter client does not call Python directly. Tenant-private course recommendations, a feature flag and Flutter presentation remain pending. If the public catalogue contains no approved published courses, the API returns an empty recommendation list. The unchecked items are not implemented by this foundation change.
