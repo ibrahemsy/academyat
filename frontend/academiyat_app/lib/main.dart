@@ -529,7 +529,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             item['academyId'] == widget.academyId
             && item['status'] == 'active'
             && (item['role'] == 'academy_admin' || item['role'] == 'instructor')).toList();
-        final membership = matchingMemberships.isEmpty ? null : matchingMemberships.first;
+        final membership = matchingMemberships.isEmpty
+            ? null
+            : matchingMemberships.firstWhere(
+                (item) => item['role'] == 'academy_admin',
+                orElse: () => matchingMemberships.first,
+              );
         final superAdmin = profile['role'] == 'super_admin';
         if (superAdmin || membership != null) {
           final adminResponse = await http.get(
