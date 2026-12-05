@@ -18,7 +18,7 @@ public sealed class LearningIntelligenceClient(
         var serviceToken = configuration["LearningIntelligence:ServiceToken"];
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var serviceUri)
             || serviceUri.Scheme != Uri.UriSchemeHttp && serviceUri.Scheme != Uri.UriSchemeHttps
-            || string.IsNullOrWhiteSpace(serviceToken))
+            || string.IsNullOrWhiteSpace(serviceToken) || serviceToken.Length < 32)
             return null;
 
         using var message = new HttpRequestMessage(
