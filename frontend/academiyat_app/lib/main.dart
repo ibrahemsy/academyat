@@ -4107,7 +4107,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
       if (response.statusCode != 200) {
         final message = switch (response.statusCode) {
           429 => 'وصلت إلى حد طلبات الاقتراح. حاول بعد دقيقة.',
-          503 => 'خدمة الاقتراحات غير مفعّلة حالياً أو لا تتوفر دورات منشورة ومعتمدة.',
+          503 => 'خدمة الاقتراحات غير مفعّلة حالياً.',
           _ => 'تعذر الحصول على الاقتراحات (HTTP ${response.statusCode}).',
         };
         throw Exception(message);
