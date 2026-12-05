@@ -735,6 +735,7 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var command = new NpgsqlCommand("""
             SELECT EXISTS (
                 SELECT 1 FROM academy_course_instructors i
+                JOIN academy_users u ON u.id = i.user_id AND u.is_active = true
                 JOIN academy_memberships m
                   ON m.academy_id = i.academy_id AND m.user_id = i.user_id
                 WHERE i.user_id = @user AND i.academy_id = @academy
@@ -826,6 +827,7 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var command = new NpgsqlCommand("""
             SELECT i.course_id
             FROM academy_course_instructors i
+            JOIN academy_users u ON u.id = i.user_id AND u.is_active = true
             JOIN academy_memberships m
               ON m.academy_id = i.academy_id AND m.user_id = i.user_id
             WHERE i.user_id = @user AND i.academy_id = @academy
@@ -847,9 +849,10 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             SELECT EXISTS (
-                SELECT 1 FROM academy_memberships
-                WHERE user_id = @user AND academy_id = @academy
-                  AND status = 'active' AND role = ANY(@roles)
+                SELECT 1 FROM academy_memberships m
+                JOIN academy_users u ON u.id = m.user_id AND u.is_active = true
+                WHERE m.user_id = @user AND m.academy_id = @academy
+                  AND m.status = 'active' AND m.role = ANY(@roles)
             );
             """, connection);
         command.Parameters.AddWithValue("user", userId);
