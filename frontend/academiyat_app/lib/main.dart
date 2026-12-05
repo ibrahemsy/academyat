@@ -3882,6 +3882,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     final uri=Uri.parse('$apiBaseUrl$path');
     final response=switch(method){
       'POST'=>await http.post(uri,headers:headers,body:body==null?null:jsonEncode(body)),
+      'PUT'=>await http.put(uri,headers:headers,body:body==null?null:jsonEncode(body)),
       _=>await http.get(uri,headers:headers),
     }.timeout(const Duration(seconds:20));
     final decoded=response.body.isEmpty?null:jsonDecode(utf8.decode(response.bodyBytes));
