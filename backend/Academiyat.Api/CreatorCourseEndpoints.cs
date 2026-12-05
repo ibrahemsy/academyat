@@ -154,6 +154,15 @@ public static class CreatorCourseEndpoints
             return Results.Ok(new { courseId, status });
         }).RequireAuthorization("SuperAdmin");
 
+        app.MapGet("/api/v1/creator/{slug}/courses/{courseId:guid}/levels/{levelId}", async (
+            string slug, Guid courseId, string levelId,
+            CreatorCourseStore courses, CancellationToken ct) =>
+        {
+            var level = await courses.GetPublishedLevelAsync(slug, courseId, levelId, ct);
+            return level is null ? Results.NotFound()
+                : Results.Ok(CreatorCourseStore.ToStudentLevelDocument(level));
+        });
+
         app.MapGet("/api/v1/creator/{slug}/courses/{courseId:guid}", async (
             string slug, Guid courseId, CreatorCourseStore courses, CancellationToken ct) =>
         {
@@ -169,6 +178,11 @@ public static class CreatorCourseEndpoints
                 course.Status,
                 course.Version,
                 levelRefs = course.CourseDocument["levelRefs"]?.DeepClone(),
+                assessments = course.CourseDocument["assessments"] is JsonArray assessments
+                    ? assessments.OfType<JsonObject>()
+                        .Where(item => item["status"]?.GetValue<string>() == "published")
+                        .Select(CreatorCourseStore.ToStudentAssessment).ToArray()
+                    : Array.Empty<JsonObject>(),
                 course.CreatedAt,
                 course.UpdatedAt
             });
