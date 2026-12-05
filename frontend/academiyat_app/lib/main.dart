@@ -2071,6 +2071,141 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
   }
 
+  Future<void> _addAssessment(Map<String, dynamic> level) async {
+    final id = TextEditingController();
+    final titleAr = TextEditingController();
+    final titleEn = TextEditingController();
+    final questionId = TextEditingController(text: 'question-1');
+    final promptAr = TextEditingController();
+    final promptEn = TextEditingController();
+    final answer = TextEditingController();
+    final optionA = TextEditingController();
+    final optionB = TextEditingController();
+    String type = 'single_choice';
+    final request = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('إنشاء اختبار جديد'),
+            content: SizedBox(
+              width: 560,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(controller: id, decoration: const InputDecoration(labelText: 'معرّف الاختبار')),
+                    TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'عنوان الاختبار بالعربية')),
+                    TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'عنوان الاختبار بالإنجليزية')),
+                    const Divider(height: 28),
+                    DropdownButtonFormField<String>(
+                      value: type,
+                      decoration: const InputDecoration(labelText: 'نوع السؤال الأول'),
+                      items: const [
+                        DropdownMenuItem(value: 'single_choice', child: Text('اختيار من متعدد (إجابة واحدة)')),
+                        DropdownMenuItem(value: 'short_answer', child: Text('إجابة قصيرة')),
+                      ],
+                      onChanged: (value) => refresh(() => type = value ?? 'single_choice'),
+                    ),
+                    TextField(controller: questionId, decoration: const InputDecoration(labelText: 'معرّف السؤال')),
+                    TextField(controller: promptAr, decoration: const InputDecoration(labelText: 'نص السؤال بالعربية')),
+                    TextField(controller: promptEn, decoration: const InputDecoration(labelText: 'نص السؤال بالإنجليزية')),
+                    if (type == 'single_choice') ...[
+                      TextField(controller: optionA, decoration: const InputDecoration(labelText: 'الخيار الأول')),
+                      TextField(controller: optionB, decoration: const InputDecoration(labelText: 'الخيار الثاني')),
+                      TextField(controller: answer, decoration: const InputDecoration(labelText: 'معرّف الإجابة الصحيحة (option-1 أو option-2)')),
+                    ] else
+                      TextField(
+                        controller: answer,
+                        decoration: const InputDecoration(labelText: 'الإجابة النصية الصحيحة'),
+                        helperText: 'تُحفظ الإجابة الصحيحة في الخادم ولا تُعرض للطالب.',
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('إنشاء الاختبار')),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (request != true) {
+      for (final controller in [id, titleAr, titleEn, questionId, promptAr, promptEn, answer, optionA, optionB]) {
+        controller.dispose();
+      }
+      return;
+    }
+    final valid = id.text.trim().isNotEmpty && titleAr.text.trim().isNotEmpty
+        && questionId.text.trim().isNotEmpty && promptAr.text.trim().isNotEmpty
+        && answer.text.trim().isNotEmpty
+        && (type == 'short_answer' || (optionA.text.trim().isNotEmpty && optionB.text.trim().isNotEmpty
+            && ['option-1', 'option-2'].contains(answer.text.trim())));
+    if (!valid) {
+      setState(() => _authoringMessage = 'أكمل الحقول المطلوبة وتأكد من معرّف الإجابة الصحيحة.');
+      for (final controller in [id, titleAr, titleEn, questionId, promptAr, promptEn, answer, optionA, optionB]) {
+        controller.dispose();
+      }
+      return;
+    }
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة الدخول.');
+      final replacement = Map<String, dynamic>.from(level);
+      final assessments = (replacement['assessments'] as List? ?? const [])
+          .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+      if (assessments.any((item) => item['id'] == id.text.trim())) {
+        throw Exception('معرّف الاختبار مستخدم مسبقاً.');
+      }
+      final question = <String, dynamic>{
+        'id': questionId.text.trim(),
+        'type': type,
+        'points': 1,
+        'prompt': {'ar': promptAr.text.trim(), if (promptEn.text.trim().isNotEmpty) 'en': promptEn.text.trim()},
+        if (type == 'short_answer')
+          'correctTextAnswers': [answer.text.trim()]
+        else ...{
+          'options': [
+            {'id': 'option-1', 'text': {'ar': optionA.text.trim()}},
+            {'id': 'option-2', 'text': {'ar': optionB.text.trim()}},
+          ],
+          'correctOptionIds': [answer.text.trim()],
+        },
+      };
+      assessments.add({
+        'id': id.text.trim(),
+        'title': {'ar': titleAr.text.trim(), if (titleEn.text.trim().isNotEmpty) 'en': titleEn.text.trim()},
+        'scope': 'level',
+        'questions': [question],
+        'status': 'draft',
+        'version': 1,
+      });
+      replacement['assessments'] = assessments;
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'expectedVersion': level['version'], 'document': replacement}),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر إنشاء الاختبار');
+      }
+      if (mounted) setState(() {
+        _level = Future.value(Map<String, dynamic>.from(body as Map));
+        _authoringMessage = 'تم إنشاء الاختبار كمسودة. سيخضع للمراجعة قبل نشره للطلاب.';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      for (final controller in [id, titleAr, titleEn, questionId, promptAr, promptEn, answer, optionA, optionB]) {
+        controller.dispose();
+      }
+    }
+  }
+
   Future<void> _markLessonCompleted(String lessonId) async {
     final token = await _tokenStorage.read(key: 'access_token');
     final enrollmentId = await _tokenStorage.read(
@@ -2312,6 +2447,15 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                         ),
                     const SizedBox(height: 16),
                   ],
+                  if (_canEditContent)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _addAssessment(level),
+                        icon: const Icon(Icons.add_task_outlined),
+                        label: const Text('إنشاء اختبار جديد'),
+                      ),
+                    ),
                   if (assessments.isNotEmpty) ...[
                     Text('اختبارات المستوى', style: Theme.of(context).textTheme.titleLarge),
                     for (final assessment in assessments)
