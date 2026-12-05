@@ -4347,7 +4347,11 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     subtitle: Text('الحالة: ' + (course['status']?.toString() ?? 'draft') +
                         ' • الإصدار: ' + (course['version']?.toString() ?? '1')),
                     onTap: _busy ? null : () async {
-                      setState(() => _selectedCourseId = course['id'].toString());
+                      setState(() {
+                        _selectedCourseId = course['id'].toString();
+                        _selectedLevelId = null;
+                        _levels = [];
+                      });
                       await _loadLevels(course['id'].toString());
                     },
                     trailing: course['status'] == 'draft'
