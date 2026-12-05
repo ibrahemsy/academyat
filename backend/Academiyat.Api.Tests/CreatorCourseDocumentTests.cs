@@ -90,6 +90,31 @@ public sealed class CreatorCourseDocumentTests
     }
 
     [Fact]
+    public void IsValidAssessmentDocument_RejectsOptionsWithoutLocalizedLabels()
+    {
+        var assessment = JsonNode.Parse("""
+        {
+          "id": "quiz-1",
+          "title": { "ar": "اختبار" },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single_choice",
+              "prompt": { "ar": "سؤال" },
+              "options": [
+                { "id": "a", "text": { "ar": "الخيار أ" } },
+                { "id": "b", "text": {} }
+              ],
+              "correctOptionIds": ["a"]
+            }
+          ]
+        }
+        """)!.AsObject();
+
+        Assert.False(CreatorCourseStore.IsValidAssessmentDocument(assessment));
+    }
+
+    [Fact]
     public void IsValidAssessmentDocument_RejectsUnknownCorrectOptionAndDuplicateQuestionIds()
     {
         var assessment = JsonNode.Parse("""
