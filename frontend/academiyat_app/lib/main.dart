@@ -499,6 +499,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   late Future<List<Map<String, dynamic>>> _assignedInstructors;
   late Future<List<Map<String, dynamic>>> _instructorLearners;
   bool _isAssignedInstructor = false;
+  final _learnerSearchController = TextEditingController();
   final _instructorEmail = TextEditingController();
   String? _enrollmentId;
   bool _enrolling = false;
@@ -772,6 +773,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   @override
   void dispose() {
+    _learnerSearchController.dispose();
     _instructorEmail.dispose();
     super.dispose();
   }
@@ -1098,6 +1100,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                           );
                         }
                         final learners = learnerSnapshot.data ?? const <Map<String, dynamic>>[];
+                        final search = _learnerSearchController.text.trim().toLowerCase();
+                        final visibleLearners = search.isEmpty
+                            ? learners
+                            : learners.where((learner) =>
+                                (learner['email']?.toString().toLowerCase() ?? '').contains(search)).toList();
                         if (learners.isEmpty) {
                           return const _StatusCard(
                             icon: Icons.people_outline,
@@ -1112,6 +1119,26 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            TextField(
+                              controller: _learnerSearchController,
+                              decoration: InputDecoration(
+                                labelText: 'البحث عن طالب بالبريد الإلكتروني',
+                                prefixIcon: const Icon(Icons.search),
+                                suffixIcon: _learnerSearchController.text.isEmpty
+                                    ? null
+                                    : IconButton(
+                                        tooltip: 'مسح البحث',
+                                        onPressed: () {
+                                          _learnerSearchController.clear();
+                                          setState(() {});
+                                        },
+                                        icon: const Icon(Icons.close),
+                                      ),
+                                border: const OutlineInputBorder(),
+                              ),
+                              onChanged: (_) => setState(() {}),
+                            ),
+                            const SizedBox(height: 8),
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
@@ -1121,7 +1148,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                 Chip(label: Text('شهادات صادرة: $certificates')),
                               ],
                             ),
-                            for (final learner in learners)
+                            if (visibleLearners.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: Text('لا توجد نتائج مطابقة للبحث.'),
+                              ),
+                            for (final learner in visibleLearners)
                               Card(
                                 child: Padding(
                                   padding: const EdgeInsets.all(12),
