@@ -9,9 +9,9 @@ public sealed class SqlMigrationCatalogTests
     public void Discover_ReturnsMigrationsInOrdinalOrder_AndSkipsVerificationScripts()
     {
         using var directory = new TemporaryDirectory();
-        File.WriteAllText(Path.Combine(directory.Path, "20261207_second.sql"), "SELECT 2;");
+        File.WriteAllText(Path.Combine(directory.Path, "20261207_second.sql"), "BEGIN; SELECT 2; COMMIT;");
         File.WriteAllText(Path.Combine(directory.Path, "verify_educator_lifecycle.sql"), "SELECT 3;");
-        File.WriteAllText(Path.Combine(directory.Path, "20261206_first.sql"), "SELECT 1;");
+        File.WriteAllText(Path.Combine(directory.Path, "20261206_first.sql"), "BEGIN; SELECT 1; COMMIT;");
 
         var migrations = SqlMigrationCatalog.Discover(directory.Path);
 
@@ -40,6 +40,16 @@ public sealed class SqlMigrationCatalogTests
     {
         using var directory = new TemporaryDirectory();
         File.WriteAllText(Path.Combine(directory.Path, "one-off.sql"), "SELECT 1;");
+
+        Assert.Throws<InvalidOperationException>(
+            () => SqlMigrationCatalog.Discover(directory.Path));
+    }
+
+    [Fact]
+    public void Discover_RejectsMigrationsWithoutExplicitTransactionBoundaries()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(directory.Path, "20261206_nontransactional.sql"), "CREATE TABLE unsafe_table(id int);");
 
         Assert.Throws<InvalidOperationException>(
             () => SqlMigrationCatalog.Discover(directory.Path));
