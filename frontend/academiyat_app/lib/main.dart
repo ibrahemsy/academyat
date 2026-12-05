@@ -21,6 +21,22 @@ double lessonPlaybackPercent(Duration position, Duration duration, {bool complet
       .clamp(0.0, 99.9).toDouble();
 }
 
+double calculateWeightedLearningProgress(
+  Iterable<Map<String, dynamic>> enrollments,
+) {
+  var totalLessons = 0;
+  var weightedProgress = 0.0;
+  for (final enrollment in enrollments) {
+    final tracked = (enrollment['trackedLessons'] as num?)?.toInt() ?? 0;
+    if (tracked <= 0) continue;
+    final progress = ((enrollment['averageProgressPercent'] as num?)?.toDouble() ?? 0)
+        .clamp(0.0, 100.0).toDouble();
+    totalLessons += tracked;
+    weightedProgress += tracked * progress;
+  }
+  return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
+}
+
 void main() {
   runApp(const AcademiyatApp());
 }
@@ -3630,12 +3646,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                   sum + ((item['trackedLessons'] as num?)?.toInt() ?? 0));
               final totalCompleted = items.fold<int>(0, (sum, item) =>
                   sum + ((item['completedLessons'] as num?)?.toInt() ?? 0));
-              final weightedProgress = items.fold<double>(0, (sum, item) {
-                final tracked = (item['trackedLessons'] as num?)?.toDouble() ?? 0;
-                final progress = (item['averageProgressPercent'] as num?)?.toDouble() ?? 0;
-                return sum + (tracked * progress);
-              });
-              final overallProgress = totalTracked == 0 ? 0.0 : weightedProgress / totalTracked;
+              final overallProgress = calculateWeightedLearningProgress(items);
               return RefreshIndicator(
                 onRefresh: () async => _refresh(),
                 child: ListView.separated(
