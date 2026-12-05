@@ -898,6 +898,41 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc))), null);
     }
 
+    public async Task<IReadOnlyList<PayoutRequestRecord>> ListOpenPayoutRequestsAsync(
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<PayoutRequestRecord>();
+
+        var requests = new List<PayoutRequestRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var cmd = new NpgsqlCommand("""
+            SELECT id, creator_profile_id, currency_code, amount_minor, payout_provider,
+                   destination_reference, status, reviewed_by, provider_payout_reference,
+                   created_at, updated_at
+            FROM creator_payout_requests
+            WHERE status IN ('requested', 'under_review', 'approved', 'processing')
+            ORDER BY created_at ASC
+            LIMIT 200;
+            """, connection);
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            requests.Add(new PayoutRequestRecord(
+                reader.GetGuid(0),
+                reader.GetGuid(1),
+                reader.GetString(2),
+                reader.GetInt64(3),
+                reader.GetString(4),
+                reader.GetString(5),
+                reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetGuid(7),
+                reader.IsDBNull(8) ? null : reader.GetString(8),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+        }
+        return requests;
+    }
+
     public async Task<(PayoutRequestRecord? Request, string? Error)> ReviewPayoutRequestAsync(
         Guid requestId,
         Guid reviewerUserId,
@@ -920,7 +955,15 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                     provider_payout_reference = COALESCE(@ref, provider_payout_reference),
                     updated_at = now()
                 WHERE id = @id
-                  AND status IN ('requested', 'under_review', 'approved', 'processing')
+                  AND (
+                    (@status = 'under_review' AND status IN ('requested', 'under_review'))
+                    OR (@status = 'approved' AND status IN ('requested', 'under_review'))
+                    OR (@status = 'rejected' AND status IN ('requested', 'under_review', 'approved'))
+                    OR (@status = 'processing' AND status = 'approved')
+                    OR (@status = 'paid' AND status = 'processing')
+                    OR (@status = 'failed' AND status = 'processing')
+                    OR (@status = 'cancelled' AND status IN ('requested', 'under_review', 'approved'))
+                  )
                 RETURNING id, creator_profile_id, currency_code, amount_minor, payout_provider,
                           destination_reference, status, reviewed_by, provider_payout_reference,
                           created_at, updated_at;

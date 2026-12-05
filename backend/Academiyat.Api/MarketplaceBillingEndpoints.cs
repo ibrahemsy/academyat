@@ -249,6 +249,16 @@ public static class MarketplaceBillingEndpoints
             return Results.Created($"/api/v1/creator/payouts/{payout.Id}", payout);
         }).RequireAuthorization();
 
+        app.MapGet("/api/v1/admin/billing/payouts", async (
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var requests = await billing.ListOpenPayoutRequestsAsync(ct);
+            return Results.Ok(requests);
+        }).RequireAuthorization("SuperAdmin");
+
         app.MapPost("/api/v1/admin/billing/payouts/{requestId:guid}/review", async (
             Guid requestId,
             ReviewPayoutRequest request,

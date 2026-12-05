@@ -5965,6 +5965,216 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       );
 }
 
+class AdminPayoutReviewPage extends StatefulWidget {
+  const AdminPayoutReviewPage({super.key});
+
+  @override
+  State<AdminPayoutReviewPage> createState() => _AdminPayoutReviewPageState();
+}
+
+class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
+  final _providerReference = TextEditingController();
+  List<Map<String, dynamic>> _items = [];
+  bool _busy = false;
+  String? _error;
+  String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _providerReference.dispose();
+    super.dispose();
+  }
+
+  Future<String> _token() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+    return token;
+  }
+
+  Future<void> _load() async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _token();
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/billing/payouts'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(decoded is Map
+            ? decoded['code'] ?? 'HTTP ${response.statusCode}'
+            : 'HTTP ${response.statusCode}');
+      }
+      if (mounted) setState(() => _items = (decoded as List)
+          .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList());
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _review(String id, String status) async {
+    if (_busy) return;
+    final reference = _providerReference.text.trim();
+    if (status == 'paid' && reference.isEmpty) {
+      setState(() => _error = 'أدخل مرجع التحويل الصادر عن مزود الدفع قبل تأكيد الدفع.');
+      return;
+    }
+    setState(() { _busy = true; _error = null; _message = null; });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/billing/payouts/$id/review'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'status': status,
+          'providerPayoutReference': reference.isEmpty ? null : reference,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception(decoded is Map
+            ? decoded['code'] ?? 'HTTP ${response.statusCode}'
+            : 'HTTP ${response.statusCode}');
+      }
+      if (mounted) setState(() => _message =
+          'تم تحديث طلب السحب إلى الحالة: ${decoded['status'] ?? status}');
+      await _loadAfterReview();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _loadAfterReview() async {
+    try {
+      final token = await _token();
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/billing/payouts'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 200 && mounted) {
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes)) as List;
+        setState(() => _items = decoded.whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList());
+      }
+    } catch (_) {
+      // The mutation result is already confirmed; retain the current queue if refresh fails.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('مراجعة طلبات سحب المدرسين'),
+        actions: [
+          IconButton(
+            onPressed: _busy ? null : _load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text(
+            'هذه الطلبات لا تعني أن الأموال حُوّلت. لا تؤكد حالة «مدفوع» إلا بعد تنفيذ التحويل فعلياً خارج المنصة والتحقق من مرجع المزود.',
+          ),
+          const SizedBox(height: 12),
+          _field(_providerReference, 'مرجع التحويل لدى المزود (مطلوب عند تأكيد الدفع)'),
+          if (_busy) const LinearProgressIndicator(),
+          if (_error != null)
+            Card(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: Padding(padding: const EdgeInsets.all(12), child: Text(_error!)),
+            ),
+          if (_message != null)
+            Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(_message!))),
+          if (!_busy && _items.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: Text('لا توجد طلبات سحب مفتوحة حالياً.')),
+            ),
+          for (final item in _items)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      '${item['amountMinor']} ${item['currencyCode']} • ${item['status']}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    SelectableText('المدرس: ${item['creatorProfileId']}'),
+                    SelectableText('المزود: ${item['payoutProvider']}'),
+                    SelectableText('مرجع الوجهة: ${item['destinationReference']}'),
+                    Text('تاريخ الطلب: ${item['createdAt']}'),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton(
+                          onPressed: _busy ? null : () => _review(item['id'].toString(), 'under_review'),
+                          child: const Text('قيد المراجعة'),
+                        ),
+                        OutlinedButton(
+                          onPressed: _busy ? null : () => _review(item['id'].toString(), 'approved'),
+                          child: const Text('موافقة'),
+                        ),
+                        OutlinedButton(
+                          onPressed: _busy ? null : () => _review(item['id'].toString(), 'rejected'),
+                          child: const Text('رفض'),
+                        ),
+                        if (item['status'] == 'approved')
+                          OutlinedButton(
+                            onPressed: _busy
+                                ? null : () => _review(item['id'].toString(), 'processing'),
+                            child: const Text('بدء تنفيذ التحويل'),
+                          ),
+                        if (item['status'] == 'processing')
+                          FilledButton.tonal(
+                            onPressed: _busy
+                                ? null : () => _review(item['id'].toString(), 'paid'),
+                            child: const Text('تأكيد التحويل كمدفوع'),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _field(TextEditingController controller, String label) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(
+      controller: controller,
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+    ),
+  );
+}
+
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
 
@@ -6242,6 +6452,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              _section('طلبات سحب المدرسين', [
+                const Text('راجع طلبات السحب وحدث حالتها. لا تؤكد الدفع إلا بعد تنفيذ التحويل خارج المنصة.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const AdminPayoutReviewPage(),
+                  )),
+                  icon: const Icon(Icons.payments_outlined),
+                  label: const Text('مراجعة طلبات السحب'),
+                ),
+              ]),
               _section('السوق التعليمي: العمولات ومزود الدفع التجريبي', [
                 const Text(
                   'اضبط عمولة المنصة حسب نوع المنتج والبلد أو المدرس. اترك البلد ومعرّف المدرس فارغين لتكوين قاعدة عامة. النسبة بالنقاط الأساسية: 1500 = 15%.',
