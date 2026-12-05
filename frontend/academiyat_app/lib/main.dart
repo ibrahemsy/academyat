@@ -3840,6 +3840,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   String? _certificateRequestingFor;
   late Future<List<Map<String, dynamic>>> _certificates;
   bool _recommendationsLoading = false;
+  bool _recommendationsLoaded = false;
   List<Map<String, dynamic>> _recommendations = [];
   String? _recommendationError;
 
@@ -4070,6 +4071,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     if (request == null || !mounted) return;
 
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null || token.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('انتهت جلسة الدخول. سجّل الدخول مجدداً.')),
@@ -4121,6 +4123,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
       if (mounted) {
         setState(() {
           _recommendations = recommendations;
+          _recommendationsLoaded = true;
           _recommendationError = null;
         });
       }
@@ -4128,6 +4131,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
       if (mounted) {
         setState(() {
           _recommendations = [];
+          _recommendationsLoaded = false;
           _recommendationError = error.toString().replaceFirst('Exception: ', '');
         });
       }
@@ -4366,7 +4370,9 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                                 }),
                               ] else if (!_recommendationsLoading && _recommendationError == null) ...[
                                 const SizedBox(height: 8),
-                                const Text('ستظهر الاقتراحات هنا بعد طلبها.'),
+                                Text(_recommendationsLoaded
+                                    ? 'لا توجد دورات عامة منشورة ومعتمدة مناسبة في الفهرس حالياً.'
+                                    : 'ستظهر الاقتراحات هنا بعد طلبها.'),
                               ],
                             ],
                           ),
