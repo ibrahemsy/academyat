@@ -63,6 +63,7 @@ def rank_courses(
 
         results.append(
             CourseRecommendation(
+                academy_id=course.academy_id,
                 course_id=course.course_id,
                 score=score,
                 matched_terms=matched[:10],
