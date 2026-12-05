@@ -80,8 +80,10 @@ The Python service is not a trust boundary for user authorization. Every operati
 
 - [x] Architecture decision documented.
 - [x] Isolated Python service skeleton and liveness endpoint.
-- [x] Token-protected internal Python endpoint (deployment secret required).\n- [ ] Rotatable production secret management and .NET service-to-service client.
-- [x] Strict, privacy-minimized recommendation request/response contract and deterministic Python ranking endpoint.\n- [ ] .NET adapter, tenant authorization and feature flag.
+- [x] Token-protected internal Python endpoint (deployment secret required).
+- [ ] Rotatable production secret management and .NET service-to-service client.
+- [x] Strict, privacy-minimized recommendation request/response contract and deterministic Python ranking endpoint.
+- [ ] .NET adapter, tenant authorization and feature flag.
 - [ ] Model/provider integration and offline evaluation.
 - [ ] Privacy, safety, load and resilience tests.
 - [ ] Production deployment and monitoring.
