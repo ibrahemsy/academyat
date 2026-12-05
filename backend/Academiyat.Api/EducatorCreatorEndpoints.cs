@@ -245,6 +245,37 @@ public static class EducatorCreatorEndpoints
             return Results.Ok(list);
         }).RequireAuthorization();
 
+        // ---------- Super-admin YouTube channel verification ----------
+        app.MapGet("/api/v1/admin/creator-youtube-channels/submissions", async (
+            CreatorWorkspaceStore creator,
+            CancellationToken ct) =>
+        {
+            return Results.Ok(await creator.ListPendingChannelsAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapPost("/api/v1/admin/creator-youtube-channels/{channelId:guid}/review", async (
+            Guid channelId,
+            ReviewCreatorChannelRequest request,
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var reviewerId = ActorId(principal);
+            if (reviewerId is null) return Results.Unauthorized();
+            var status = request.Status ?? "";
+            var error = await creator.ReviewChannelAsync(channelId, status, ct);
+            if (error is not null)
+                return error == "pending_channel_not_found"
+                    ? Results.NotFound(new { code = error })
+                    : Results.BadRequest(new { code = error });
+            await identity.RecordAuditEventAsync(
+                reviewerId, null, "creator.youtube_channel_reviewed",
+                "creator_external_channel", channelId.ToString(),
+                new JsonObject { ["verificationStatus"] = status }, ct);
+            return Results.Ok(new { channelId, verificationStatus = status });
+        }).RequireAuthorization("SuperAdmin");
+
         // ---------- Super-admin creator workspace review ----------
         app.MapGet("/api/v1/admin/creator-workspaces/submissions", async (
             CreatorWorkspaceStore creator,
@@ -344,3 +375,4 @@ public sealed record LinkYouTubeChannelRequest(
     string? ChannelUrl);
 
 public sealed record ReviewCreatorWorkspaceRequest(string? Status);
+public sealed record ReviewCreatorChannelRequest(string? Status);
