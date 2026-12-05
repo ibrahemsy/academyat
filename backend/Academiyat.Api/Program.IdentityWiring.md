@@ -1,37 +1,56 @@
-# Program.cs identity wiring (phase 1)
+# Program.cs identity wiring — merge checklist
 
-## Required DI registrations (already intended)
+## Status on `feature/phase1-backend-identity`
+
+This branch **intentionally carries a reduced `Program.cs`** that registers identity services and maps educator/creator endpoints. It does **not** contain the full media/learning/admin endpoint maps.
+
+Those maps remain the responsibility of `feature/platform-multitenant-foundation`.
+
+## Required lines (must exist after merge)
+
+In DI registration (with the other `AddSingleton` calls):
 
 ```csharp
 builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
 ```
 
-## Required endpoint map (after health checks)
+After `app.MapHealthChecks("/health/live");` and **before** existing `MapPost`/`MapGet` routes:
 
 ```csharp
 app.MapEducatorCreatorEndpoints();
 ```
 
-## API surface added by this phase
+## Merge procedure (do not squash-overwrite Program.cs blindly)
 
-| Method | Path | Auth | Purpose |
-|--------|------|------|--------|
-| POST | /api/v1/educator/profile | JWT | Upsert educator profile |
-| GET | /api/v1/educator/profile | JWT | Get own profile |
-| POST | /api/v1/educator/profile/submit | JWT | Submit for review |
-| GET | /api/v1/educator/categories | Public | List active categories |
-| POST | /api/v1/educator/credentials | JWT | Add credential |
-| GET | /api/v1/educator/credentials | JWT | List own credentials |
-| POST | /api/v1/educator/affiliations | JWT | Request institution affiliation |
-| GET | /api/v1/educator/affiliations | JWT | List own affiliations |
-| POST | /api/v1/creator/workspace | JWT | Create creator workspace |
-| GET | /api/v1/creator/workspace | JWT | Get own workspace |
-| GET | /api/v1/creator/{slug} | Public | Public workspace by slug |
-| POST | /api/v1/creator/channels/youtube | JWT | Link YouTube channel |
-| GET | /api/v1/creator/channels | JWT | List own channels |
+1. Prefer **base branch** (`feature/platform-multitenant-foundation`) version of `Program.cs` as the authority for all existing routes.
+2. Apply only the two DI registrations and the single `MapEducatorCreatorEndpoints()` call from this head.
+3. Keep all files from this branch:
+   - `EducatorStore.cs`
+   - `CreatorWorkspaceStore.cs`
+   - `EducatorCreatorEndpoints.cs`
+   - `Migrations/*`
+   - `SqlMigrationRunner.cs`
+   - tests under `Academiyat.Api.Tests`
 
-## Merge note
+## Verification after merge
 
-`feature/phase1-backend-identity` contains EducatorStore, CreatorWorkspaceStore, EducatorCreatorEndpoints, and tests.
-When merging into `feature/platform-multitenant-foundation`, apply the two wiring lines above to the full Program.cs on the integration branch so existing media/learning/admin endpoints are preserved.
+```text
+rg "AddSingleton<EducatorStore>" backend/Academiyat.Api/Program.cs
+rg "MapEducatorCreatorEndpoints" backend/Academiyat.Api/Program.cs
+rg "MapPost.*media" backend/Academiyat.Api/Program.cs   # must still exist
+```
+
+## API surface (JWT unless noted)
+
+| Method | Path |
+|--------|------|
+| POST | /api/v1/educator/profile |
+| GET | /api/v1/educator/profile |
+| POST | /api/v1/educator/profile/submit |
+| GET | /api/v1/educator/categories (public) |
+| POST/GET | /api/v1/educator/credentials |
+| POST/GET | /api/v1/educator/affiliations |
+| POST/GET | /api/v1/creator/workspace |
+| GET | /api/v1/creator/{slug} (public, active only) |
+| POST/GET | /api/v1/creator/channels |
