@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-course-001",
+  "title": {
+    "ar": "مقدمة في العلوم",
+    "en": "Introduction to Science"
+  },
+  "description": {
+    "ar": "قالب توضيحي قابل للتحرير",
+    "en": "Editable sample course template"
+  },
+  "stageId": "basic-education",
+  "specializationId": "science-foundations",
+  "status": "draft",
+  "visibility": "public",
+  "order": 1,
+  "prerequisites": [],
+  "levels": [
+    {
+      "id": "level-01",
+      "title": {
+        "ar": "المستوى الأول",
+        "en": "Level 1"
+      },
+      "description": {
+        "ar": "مقدمة المستوى",
+        "en": "Level introduction"
+      },
+      "order": 1,
+      "media": [
+        {
+          "id": "level-video-01",
+          "kind": "video",
+          "title": {
+            "ar": "فيديو تمهيدي للمستوى",
+            "en": "Level introduction video"
+          },
+          "provider": "private_cdn",
+          "storageKey": "media/courses/sample-course-001/levels/level-01/intro.m3u8",
+          "uri": null,
+          "placement": "level_intro",
+          "order": 1,
+          "access": "enrolled",
+          "downloadAllowed": false,
+          "streamingOnly": true
+        }
+      ],
+      "units": [
+        {
+          "id": "unit-01",
+          "title": {
+            "ar": "الوحدة الأولى",
+            "en": "Unit 1"
+          },
+          "order": 1,
+          "lessons": [
+            {
+              "id": "lesson-01",
+              "title": {
+                "ar": "الدرس الأول",
+                "en": "Lesson 1"
+              },
+              "order": 1,
+              "content": {
+                "ar": "محتوى الدرس قابل للتحرير من المدرب أو المدير المخول.",
+                "en": "Lesson content can be edited by an authorized instructor or administrator."
+              },
+              "objectives": [],
+              "media": [
+                {
+                  "id": "lesson-video-01",
+                  "kind": "video",
+                  "title": {
+                    "ar": "شرح الدرس",
+                    "en": "Lesson explanation"
+                  },
+                  "provider": "private_cdn",
+                  "storageKey": "media/courses/sample-course-001/lessons/lesson-01/main.m3u8",
+                  "uri": null,
+                  "placement": "lesson_body",
+                  "order": 1,
+                  "access": "enrolled",
+                  "downloadAllowed": false,
+                  "streamingOnly": true
+                },
+                {
+                  "id": "lesson-meet-01",
+                  "kind": "external_link",
+                  "title": {
+                    "ar": "جلسة مباشرة عبر Google Meet",
+                    "en": "Live Google Meet session"
+                  },
+                  "provider": "google_meet",
+                  "storageKey": null,
+                  "uri": "https://meet.google.com/xxx-yyyy-zzz",
+                  "placement": "lesson_intro",
+                  "order": 2,
+                  "access": "enrolled",
+                  "downloadAllowed": false,
+                  "streamingOnly": false,
+                  "schedule": {
+                    "startsAt": "2027-01-15T10:00:00Z",
+                    "endsAt": "2027-01-15T11:00:00Z",
+                    "timezone": "Europe/London"
+                  }
+                },
+                {
+                  "id": "lesson-pdf-01",
+                  "kind": "pdf",
+                  "title": {
+                    "ar": "ملف مرفق للدرس",
+                    "en": "Lesson PDF attachment"
+                  },
+                  "provider": "private_cdn",
+                  "storageKey": "documents/courses/sample-course-001/lessons/lesson-01/worksheet.pdf",
+                  "uri": null,
+                  "placement": "lesson_attachment",
+                  "order": 1,
+                  "access": "enrolled",
+                  "downloadAllowed": false,
+                  "streamingOnly": true
+                }
+              ],
+              "activities": [],
+              "assessments": [
+                {
+                  "id": "quiz-lesson-01",
+                  "title": {
+                    "ar": "اختبار الدرس الأول",
+                    "en": "Lesson 1 quiz"
+                  },
+                  "instructions": {
+                    "ar": "أجب عن الأسئلة",
+                    "en": "Answer the questions"
+                  },
+                  "type": "lesson_quiz",
+                  "passPercent": 70,
+                  "attemptLimit": 3,
+                  "shuffleQuestions": true,
+                  "shuffleOptions": true,
+                  "editable": true,
+                  "questions": [
+                    {
+                      "id": "q1",
+                      "type": "single_choice",
+                      "prompt": {
+                        "ar": "ما الهدف من الاختبار؟",
+                        "en": "What is the purpose of this quiz?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "ar": "قياس الفهم",
+                            "en": "Check understanding"
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "ar": "لا شيء",
+                            "en": "Nothing"
+                          }
+                        }
+                      ],
+                      "correctOptionIds": [
+                        "a"
+                      ],
+                      "explanation": {
+                        "ar": "تقييم تحقق أهداف الدرس",
+                        "en": "Assess lesson objectives"
+                      },
+                      "points": 1,
+                      "media": []
+                    }
+                  ]
+                }
+              ],
+              "editable": true,
+              "revision": 1
+            }
+          ]
+        }
+      ],
+      "assessments": []
+    }
+  ],
+  "courseAssessments": [],
+  "source": {
+    "kind": "original",
+    "repository": null,
+    "branch": null,
+    "commit": null,
+    "license": null
+  },
+  "revision": 1,
+  "createdAt": null,
+  "updatedAt": null
+}
