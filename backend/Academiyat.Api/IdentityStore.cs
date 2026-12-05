@@ -201,8 +201,14 @@ public sealed class IdentityStore : IAsyncDisposable
             """;
 
         await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
-        await using (var command = new NpgsqlCommand(schema, connection))
-            await command.ExecuteNonQueryAsync(cancellationToken);
+        {
+            await using (var command = new NpgsqlCommand(schema, connection))
+                await command.ExecuteNonQueryAsync(cancellationToken);
+
+            var migrationsDirectory = Path.Combine(AppContext.BaseDirectory, "Migrations");
+            await SqlMigrationRunner.ApplyAsync(
+                connection, migrationsDirectory, _logger, cancellationToken);
+        }
 
         await EnsureBootstrapAdminAsync(
             configuration["BootstrapAdmin:Email"],
