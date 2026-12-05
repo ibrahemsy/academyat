@@ -161,6 +161,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is null) return "database_unavailable";
         if (status is not ("published" or "suspended")) return "invalid_review_status";
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
             UPDATE creator_courses SET status = @status, reviewed_at = now(),
                 reviewed_by = @reviewer_id, updated_at = now(),
@@ -178,7 +179,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                             COALESCE(course_document->'assessments', '[]'::jsonb)) item
                     ), '[]'::jsonb), true)
             WHERE id = @course_id AND status = 'submitted';
-            """, connection);
+            """, connection, transaction);
         command.Parameters.AddWithValue("status", status);
         command.Parameters.AddWithValue("document_status", status == "published" ? "published" : "archived");
         command.Parameters.AddWithValue("visibility", status == "published" ? "public" : "private");
@@ -186,7 +187,32 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         command.Parameters.AddWithValue("assessment_status", status == "published" ? "published" : "archived");
         command.Parameters.AddWithValue("reviewer_id", reviewerId);
         command.Parameters.AddWithValue("course_id", courseId);
-        return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "submitted_course_not_found";
+        if (await command.ExecuteNonQueryAsync(ct) != 1) return "submitted_course_not_found";
+
+        await using var levels = new NpgsqlCommand("""
+            UPDATE creator_course_levels
+            SET status = @level_status, updated_at = now(),
+                level_document = jsonb_set(
+                    jsonb_set(
+                        jsonb_set(level_document, '{status}', to_jsonb(@document_status::text), true),
+                        '{provenance,reviewStatus}', to_jsonb(@review_status::text), true),
+                    '{assessments}',
+                    COALESCE((
+                        SELECT jsonb_agg(jsonb_set(item, '{status}',
+                            to_jsonb(@assessment_status::text), true))
+                        FROM jsonb_array_elements(
+                            COALESCE(level_document->'assessments', '[]'::jsonb)) item
+                    ), '[]'::jsonb), true)
+            WHERE creator_course_id = @course_id;
+            """, connection, transaction);
+        levels.Parameters.AddWithValue("level_status", status == "published" ? "published" : "archived");
+        levels.Parameters.AddWithValue("document_status", status == "published" ? "published" : "archived");
+        levels.Parameters.AddWithValue("review_status", status == "published" ? "approved" : "rejected");
+        levels.Parameters.AddWithValue("assessment_status", status == "published" ? "published" : "archived");
+        levels.Parameters.AddWithValue("course_id", courseId);
+        await levels.ExecuteNonQueryAsync(ct);
+        await transaction.CommitAsync(ct);
+        return null;
     }
 
     public async Task<JsonObject?> GetPublishedLevelAsync(
