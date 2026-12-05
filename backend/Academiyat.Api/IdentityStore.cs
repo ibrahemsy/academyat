@@ -968,6 +968,31 @@ public sealed class IdentityStore : IAsyncDisposable
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
+    public async Task<bool> HasCertificateEnrollmentAsync(
+        Guid userId, Guid enrollmentId, string academyId, string courseId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM course_enrollments e
+                JOIN academy_memberships m
+                  ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+                WHERE e.id = @enrollment AND e.user_id = @user
+                  AND e.academy_id = @academy AND e.course_id = @course
+                  AND e.status IN ('active','completed')
+                  AND m.status = 'active' AND m.role = 'student'
+            );
+            """, connection);
+        command.Parameters.AddWithValue("enrollment", enrollmentId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
     public async Task<IReadOnlyList<object>> ListEnrollmentsAsync(
         Guid userId, CancellationToken cancellationToken)
     {
@@ -1030,7 +1055,7 @@ public sealed class IdentityStore : IAsyncDisposable
              AND m.status = 'active' AND m.role = 'student'
             WHERE e.id = @enrollment AND e.user_id = @user
               AND e.academy_id = @academy AND e.course_id = @course
-              AND e.status = 'active'
+              AND e.status IN ('active','completed')
               AND (
                   SELECT COUNT(*) FROM lesson_progress p
                   WHERE p.enrollment_id = e.id AND p.state = 'completed'
@@ -1046,6 +1071,26 @@ public sealed class IdentityStore : IAsyncDisposable
             issue.Parameters.AddWithValue("number", certificateNumber);
             issue.Parameters.AddWithValue("lesson_count", requiredLessonCount);
             await issue.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var completeEnrollment = new NpgsqlCommand("""
+            UPDATE course_enrollments e
+            SET status = 'completed', completed_at = COALESCE(completed_at, now())
+            WHERE e.id = @enrollment AND e.user_id = @user
+              AND e.academy_id = @academy AND e.course_id = @course
+              AND e.status IN ('active','completed')
+              AND (
+                  SELECT COUNT(*) FROM lesson_progress p
+                  WHERE p.enrollment_id = e.id AND p.state = 'completed'
+              ) >= @lesson_count;
+            """, connection))
+        {
+            completeEnrollment.Parameters.AddWithValue("enrollment", enrollmentId);
+            completeEnrollment.Parameters.AddWithValue("user", userId);
+            completeEnrollment.Parameters.AddWithValue("academy", academyId);
+            completeEnrollment.Parameters.AddWithValue("course", courseId);
+            completeEnrollment.Parameters.AddWithValue("lesson_count", requiredLessonCount);
+            await completeEnrollment.ExecuteNonQueryAsync(cancellationToken);
         }
 
         await using var lookup = new NpgsqlCommand("""
