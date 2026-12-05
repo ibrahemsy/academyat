@@ -4520,7 +4520,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     final title = unit['title'] is Map ? unit['title'] as Map : const {};
     _editUnitTitleAr.text = title['ar']?.toString() ?? '';
     _editUnitTitleEn.text = title['en']?.toString() ?? _editUnitTitleAr.text;
-    setState(() => _editingUnitId = unit['id']?.toString());
+    _editingUnitId = unit['id']?.toString();
   }
 
   Future<void> _updateUnitTitle() => _perform(() async {
