@@ -1757,6 +1757,63 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
   }
 
+  Widget _buildLessonContentBlock(Map block) {
+    final type = block['type']?.toString() ?? 'text';
+    final text = _localizedText(block['text']) ?? '';
+    switch (type) {
+      case 'heading':
+        return Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 10),
+          child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+        );
+      case 'code':
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: SelectableText(
+            block['code']?.toString() ?? '',
+            style: const TextStyle(fontFamily: 'monospace'),
+          ),
+        );
+      case 'quote':
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsetsDirectional.only(start: 14, top: 8, bottom: 8),
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              start: BorderSide(width: 3, color: Theme.of(context).colorScheme.primary),
+            ),
+          ),
+          child: Text(text, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic)),
+        );
+      case 'callout':
+        return Card(
+          color: Theme.of(context).colorScheme.secondaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Text(text.isEmpty ? (block['code']?.toString() ?? '') : text),
+          ),
+        );
+      case 'image':
+        return ListTile(
+          leading: const Icon(Icons.image_outlined),
+          title: Text(text.isEmpty ? 'صورة تعليمية' : text),
+          subtitle: Text(block['assetId']?.toString() ?? 'لم يتم ربط ملف الصورة بعد'),
+        );
+      default:
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: SelectableText(text.isNotEmpty ? text : block['code']?.toString() ?? ''),
+        );
+    }
+  }
+
   Future<void> _editLevel(Map<String, dynamic> level) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(level),
@@ -2533,14 +2590,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                   children: [
                                     for (final block in ((rawLesson['content'] as Map?)?['blocks'] as List? ?? const []))
                                       if (block is Map)
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 12),
-                                          child: SelectableText(
-                                            _localizedText(block['text']) ??
-                                            block['code']?.toString() ??
-                                            block['type']?.toString() ?? '',
-                                          ),
-                                        ),
+                                        _buildLessonContentBlock(block),
                                     ..._mediaActions(rawLesson['media'], lessonId: rawLesson['id'].toString()),
                                     if (_canEditContent)
                                       Wrap(
