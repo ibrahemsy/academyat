@@ -25,7 +25,7 @@ public sealed class SqlMigrationCatalogTests
     public void Discover_CalculatesStableSha256Checksum()
     {
         using var directory = new TemporaryDirectory();
-        const string sql = "SELECT 1;";
+        const string sql = "BEGIN;\\nSELECT 1;\\nCOMMIT;";
         File.WriteAllText(Path.Combine(directory.Path, "20261206_initial.sql"), sql);
 
         var first = Assert.Single(SqlMigrationCatalog.Discover(directory.Path));
