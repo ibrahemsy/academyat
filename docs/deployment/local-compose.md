@@ -50,3 +50,20 @@ This Compose stack is a single-host starter deployment, not a globally scaled pr
 Private video/PDF upload and authenticated streaming are implemented for this single-host Compose deployment. Files are stored under the mounted `private-media` directory outside the web root, and must be backed up separately from PostgreSQL. Uploads currently accept MP4/WebM video (up to 2 GiB) and PDF (up to 50 MiB), verify file signatures and SHA-256, and use short-lived access tokens plus HTTP Range streaming.
 
 Before multi-region production, replace local disk with private object storage and CDN origin protection, add malware scanning/transcoding/watermarking, and test expiry, revocation, backup and restore. Google Meet provisioning, email verification delivery, refresh-token rotation, payment processing, monitoring and load testing still require implementation and operational setup. No web platform can prevent screen capture or external recording completely.
+
+## Student certificate page
+
+The Flutter student dashboard opens the verified certificate page in the system browser.
+The page must be hosted as `certificate.html` on a static web host. By default, the app
+looks for `/certificate.html` under `ACADEMIYAT_API_URL`. If the static page is hosted
+separately, set `ACADEMIYAT_CERTIFICATE_PAGE_URL` at Flutter build time:
+
+```sh
+flutter build web \
+  --dart-define=ACADEMIYAT_API_URL=https://api.example.com \
+  --dart-define=ACADEMIYAT_CERTIFICATE_PAGE_URL=https://learn.example.com/certificate.html
+```
+
+The app passes the API base URL and certificate number as URL query parameters.
+The page still verifies the certificate against the public API endpoint before showing
+the print action. Configure API CORS to allow the static page's origin when they differ.
