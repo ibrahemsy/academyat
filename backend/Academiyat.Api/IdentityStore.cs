@@ -153,6 +153,8 @@ public sealed class IdentityStore : IAsyncDisposable
                 updated_at timestamptz NOT NULL DEFAULT now(),
                 UNIQUE (enrollment_id, level_id, lesson_id)
             );
+            CREATE INDEX IF NOT EXISTS ix_lesson_progress_enrollment_updated
+                ON lesson_progress(enrollment_id, updated_at DESC);
             CREATE TABLE IF NOT EXISTS course_certificates (
                 id uuid PRIMARY KEY,
                 enrollment_id uuid NOT NULL UNIQUE REFERENCES course_enrollments(id) ON DELETE CASCADE,
@@ -181,6 +183,9 @@ public sealed class IdentityStore : IAsyncDisposable
             );
             CREATE INDEX IF NOT EXISTS ix_assessment_attempts_enrollment
                 ON assessment_attempts(enrollment_id, assessment_id, started_at DESC);
+            CREATE INDEX IF NOT EXISTS ix_assessment_attempts_enrollment_submitted
+                ON assessment_attempts(enrollment_id, submitted_at)
+                WHERE submitted_at IS NOT NULL;
             CREATE TABLE IF NOT EXISTS academy_audit_events (
                 id uuid PRIMARY KEY,
                 actor_user_id uuid NULL REFERENCES academy_users(id) ON DELETE SET NULL,
@@ -1120,22 +1125,31 @@ public sealed class IdentityStore : IAsyncDisposable
         var results = new List<CourseLearnerProgressRecord>();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            WITH learner_progress AS (
-                SELECT enrollment_id,
+            WITH course_enrollments_scope AS (
+                SELECT id
+                FROM course_enrollments
+                WHERE academy_id = @academy
+                  AND course_id = @course
+                  AND status IN ('active', 'completed')
+            ),
+            learner_progress AS (
+                SELECT p.enrollment_id,
                        COUNT(*) AS tracked_lessons,
-                       COUNT(*) FILTER (WHERE state = 'completed') AS completed_lessons,
-                       COALESCE(ROUND(AVG(progress_percent), 2), 0) AS average_progress,
-                       MAX(updated_at) AS last_activity_at
-                FROM lesson_progress
-                GROUP BY enrollment_id
+                       COUNT(*) FILTER (WHERE p.state = 'completed') AS completed_lessons,
+                       COALESCE(ROUND(AVG(p.progress_percent), 2), 0) AS average_progress,
+                       MAX(p.updated_at) AS last_activity_at
+                FROM lesson_progress p
+                JOIN course_enrollments_scope scoped ON scoped.id = p.enrollment_id
+                GROUP BY p.enrollment_id
             ),
             learner_assessments AS (
-                SELECT enrollment_id,
+                SELECT a.enrollment_id,
                        COUNT(*) AS attempts,
-                       ROUND(AVG(score), 2) AS average_score
-                FROM assessment_attempts
-                WHERE submitted_at IS NOT NULL AND score IS NOT NULL
-                GROUP BY enrollment_id
+                       ROUND(AVG(a.score), 2) AS average_score
+                FROM assessment_attempts a
+                JOIN course_enrollments_scope scoped ON scoped.id = a.enrollment_id
+                WHERE a.submitted_at IS NOT NULL AND a.score IS NOT NULL
+                GROUP BY a.enrollment_id
             )
             SELECT e.id, u.id, u.email, e.status, e.enrolled_at,
                    COALESCE(p.tracked_lessons, 0),
