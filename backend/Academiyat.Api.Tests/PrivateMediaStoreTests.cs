@@ -101,7 +101,8 @@ public sealed class PrivateMediaStoreTests : IDisposable
 
         Assert.True(await store.HasValidSignatureAsync(
             saved.StorageKey, extension, CancellationToken.None));
-        Assert.NotNull(store.OpenRead(saved.StorageKey));
+        using (var opened = store.OpenRead(saved.StorageKey))
+            Assert.NotNull(opened);
         await store.DeleteAsync(saved.StorageKey);
     }
 
