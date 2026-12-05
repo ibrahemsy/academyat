@@ -276,6 +276,7 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
                 max.Parameters.AddWithValue("playlist_id", playlistId);
                 position = Convert.ToInt32(await max.ExecuteScalarAsync(ct));
             }
+            if (position >= 500) return (null, "playlist_item_limit_reached");
 
             var id = Guid.NewGuid();
             await using var insert = new NpgsqlCommand("""
