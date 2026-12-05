@@ -1,3 +1,4 @@
+using Xunit;
 using Academiyat.Api;
 
 namespace Academiyat.Api.Tests;
