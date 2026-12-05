@@ -38,6 +38,8 @@ services:
       BootstrapAdmin__Email: ${BOOTSTRAP_ADMIN_EMAIL:?Set BOOTSTRAP_ADMIN_EMAIL in .env}
       BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:?Set BOOTSTRAP_ADMIN_PASSWORD in .env}
       Cors__AllowedOrigins__0: ${ACADEMIYAT_WEB_ORIGIN:-http://localhost:8081}
+      LearningIntelligence__BaseUrl: ${ACADEMIYAT_AI_SERVICE_BASE_URL:-}
+      LearningIntelligence__ServiceToken: ${ACADEMIYAT_AI_SERVICE_TOKEN:-}
     ports:
       - "8080:8080"
     volumes:
