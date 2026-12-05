@@ -53,6 +53,18 @@ public sealed class CreatorCourseDocumentTests
     }
 
     [Fact]
+    public void IsValidCourseDocument_RejectsWrongJsonValueTypesWithoutThrowing()
+    {
+        var document = ValidDocument();
+        document["language"] = 42;
+        Assert.False(CreatorCourseStore.IsValidCourseDocument(document));
+
+        document = ValidDocument();
+        document["academic"] = "not-an-object";
+        Assert.False(CreatorCourseStore.IsValidCourseDocument(document));
+    }
+
+    [Fact]
     public void IsValidCourseDocument_RejectsMissingRightsProvenance()
     {
         var document = ValidDocument();
