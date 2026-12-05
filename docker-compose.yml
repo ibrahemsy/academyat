@@ -51,6 +51,8 @@ services:
       dockerfile: Dockerfile
     container_name: academiyat-learning-ai
     restart: unless-stopped
+    environment:
+      ACADEMIYAT_AI_SERVICE_TOKEN: ${ACADEMIYAT_AI_SERVICE_TOKEN:-}
     ports:
       - "127.0.0.1:${LEARNING_AI_PORT:-8090}:8090"
     healthcheck:
