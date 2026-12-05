@@ -3635,7 +3635,13 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
           ],
         ),
       );
-      if (mounted) await _refresh();
+      if (mounted) {
+        try {
+          await _refresh();
+        } catch (_) {
+          // Certificate issuance succeeded; a dashboard refresh can be retried separately.
+        }
+      }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
