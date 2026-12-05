@@ -81,10 +81,13 @@ The Python service is not a trust boundary for user authorization. Every operati
 - [x] Architecture decision documented.
 - [x] Isolated Python service skeleton and liveness endpoint.
 - [x] Token-protected internal Python endpoint (deployment secret required).
-- [ ] Rotatable production secret management and .NET service-to-service client.
+- [x] .NET service client using a strong internal token.
+- [ ] Automated production secret rotation and secret-manager integration.
 - [x] Strict, privacy-minimized recommendation request/response contract and deterministic Python ranking endpoint.
 - [x] .NET adapter, authenticated public-catalogue endpoint and per-user request limit.
-- [ ] Tenant-private catalogue authorization and feature flag.
+- [x] Disabled-by-default recommendation feature flag.
+- [x] Flutter student dashboard for goal-based recommendation requests and results.
+- [ ] Tenant-private catalogue authorization.
 - [ ] Model/provider integration and offline evaluation.
 - [ ] Privacy, safety, load and resilience tests.
 - [ ] Production deployment and monitoring.
