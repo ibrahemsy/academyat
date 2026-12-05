@@ -193,15 +193,36 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     private static DateTimeOffset Utc(DateTime value) =>
         new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
 
+    public static bool IsValidCourseDocument(JsonObject document) =>
+        TryReadMetadata(document, out _, out _, out _);
+
     private static bool TryReadMetadata(JsonObject document, out string title, out string description, out string language)
     {
-        title = document["title"]?.GetValue<string>()?.Trim() ?? "";
-        description = document["description"]?.GetValue<string>()?.Trim() ?? "";
+        title = ReadLocalized(document["title"]);
+        description = ReadLocalized(document["description"]);
         language = document["language"]?.GetValue<string>()?.Trim() ?? "";
+        var hasLevelReferences = document["levelRefs"] is JsonArray || document["levels"] is JsonArray;
         return document["documentType"]?.GetValue<string>() == "course"
+            && !string.IsNullOrWhiteSpace(document["id"]?.GetValue<string>())
+            && !string.IsNullOrWhiteSpace(document["slug"]?.GetValue<string>())
             && title.Length is >= 2 and <= 200
             && description.Length <= 10000
             && System.Text.RegularExpressions.Regex.IsMatch(language, "^[a-z]{2,3}(-[A-Z]{2})?$")
-            && document["levels"] is JsonArray;
+            && hasLevelReferences;
+    }
+
+    private static string ReadLocalized(JsonNode? node)
+    {
+        if (node is JsonValue value && value.TryGetValue<string>(out var text))
+            return text.Trim();
+        if (node is not JsonObject localized) return "";
+        foreach (var key in new[] { "ar", "en" })
+            if (localized[key] is JsonValue candidate
+                && candidate.TryGetValue<string>(out var localizedText)
+                && !string.IsNullOrWhiteSpace(localizedText))
+                return localizedText.Trim();
+        return localized.Select(pair => pair.Value is JsonValue candidate
+                && candidate.TryGetValue<string>(out var localizedText) ? localizedText : null)
+            .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim() ?? "";
     }
 }
