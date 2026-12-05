@@ -546,10 +546,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             var type = ReadString(question["type"]);
             var pointsValid = question["points"] is JsonValue pointsValue
                 && pointsValue.TryGetValue<double>(out var points) && points >= 0;
-            var questionOptions = question["options"] as JsonArray;
             if (!System.Text.RegularExpressions.Regex.IsMatch(
                     questionId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
-                || !seen.Add(questionId) || !pointsValid || questionOptions is null
+                || !seen.Add(questionId) || !pointsValid
                 || prompt is null || prompt.Count == 0
                 || prompt.Any(item => item.Value is not JsonValue promptValue
                     || !promptValue.TryGetValue<string>(out var promptText)
@@ -575,7 +574,22 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                     || optionObjects.Length != options.Count || !optionsValid || optionIds.Count != options.Count
                     || correctIds.Length == 0 || correctIds.Any(answer => answer is null || !optionIds.Contains(answer))
                     || correctIds.Distinct(StringComparer.Ordinal).Count() != correctIds.Length
-                    || (type == "single_choice" && correctIds.Length != 1))
+                    || (type == "single_choice" && correctIds.Length != 1)
+                    || question["correctTextAnswers"] is not null)
+                    return false;
+            }
+            else
+            {
+                var textAnswers = question["correctTextAnswers"] as JsonArray;
+                if (textAnswers is null || textAnswers.Count == 0 || textAnswers.Count > 50
+                    || textAnswers.Any(answer => answer is not JsonValue value
+                        || !value.TryGetValue<string>(out var textAnswer)
+                        || string.IsNullOrWhiteSpace(textAnswer) || textAnswer.Length > 500)
+                    || textAnswers.Select(answer => answer!.GetValue<string>().Trim())
+                        .Distinct(StringComparer.OrdinalIgnoreCase).Count() != textAnswers.Count
+                    || (question["options"] is JsonArray suppliedOptions && suppliedOptions.Count != 0)
+                    || question["correctOptionIds"] is not null
+                    || question["correctOptionId"] is not null)
                     return false;
             }
         }
