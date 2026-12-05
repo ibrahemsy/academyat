@@ -234,13 +234,16 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await using var update = new NpgsqlCommand("""
             UPDATE creator_courses
             SET course_document = jsonb_set(
-                course_document, '{levelRefs}',
-                COALESCE(course_document->'levelRefs', '[]'::jsonb) ||
-                jsonb_build_array(jsonb_build_object(
-                    'id', @level_id, 'path', 'levels/' || @level_id || '.json',
-                    'title', @title::jsonb, 'order', @sort_order,
-                    'status', 'draft', 'reviewStatus', 'needs_review', 'version', 1)),
-                true),
+                jsonb_set(
+                    course_document, '{levelRefs}',
+                    COALESCE(course_document->'levelRefs', '[]'::jsonb) ||
+                    jsonb_build_array(jsonb_build_object(
+                        'id', @level_id, 'path', 'levels/' || @level_id || '.json',
+                        'title', @title::jsonb, 'order', @sort_order,
+                        'status', 'draft', 'reviewStatus', 'needs_review', 'version', 1)),
+                    true),
+                '{contentVersion}',
+                to_jsonb(COALESCE((course_document->>'contentVersion')::int, 1) + 1), true),
                 version = version + 1, updated_at = now()
             WHERE id = @course_id;
             """, connection, transaction);
@@ -310,13 +313,16 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (await command.ExecuteNonQueryAsync(ct) != 1) return "level_not_found_locked_or_version_conflict";
         await using var sync = new NpgsqlCommand("""
             UPDATE creator_courses
-            SET course_document = jsonb_set(course_document, '{levelRefs}',
-                (SELECT jsonb_agg(
-                    CASE WHEN item->>'id' = @level_id
-                         THEN jsonb_set(jsonb_set(item, '{version}', to_jsonb(@version), true),
-                                        '{title}', @title::jsonb, true)
-                         ELSE item END ORDER BY (item->>'order')::int)
-                 FROM jsonb_array_elements(course_document->'levelRefs') item), true),
+            SET course_document = jsonb_set(
+                jsonb_set(course_document, '{levelRefs}',
+                    (SELECT jsonb_agg(
+                        CASE WHEN item->>'id' = @level_id
+                             THEN jsonb_set(jsonb_set(item, '{version}', to_jsonb(@version), true),
+                                            '{title}', @title::jsonb, true)
+                             ELSE item END ORDER BY (item->>'order')::int)
+                     FROM jsonb_array_elements(course_document->'levelRefs') item), true),
+                '{contentVersion}',
+                to_jsonb(COALESCE((course_document->>'contentVersion')::int, 1) + 1), true),
                 version = version + 1, updated_at = now()
             WHERE id = @course_id;
             """, connection, transaction);
