@@ -1,0 +1,311 @@
+using System.Security.Claims;
+using System.Text.Json.Nodes;
+
+namespace Academiyat.Api;
+
+public static class EducatorCreatorEndpoints
+{
+    public static void MapEducatorCreatorEndpoints(this WebApplication app)
+    {
+        // ---------- Educator profile ----------
+        app.MapPost("/api/v1/educator/profile", async (
+            UpsertEducatorProfileRequest request,
+            ClaimsPrincipal principal,
+            EducatorStore educator,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (profile, error) = await educator.UpsertProfileAsync(
+                userId.Value,
+                request.DisplayName ?? "",
+                request.Biography ?? "",
+                request.CountryCode,
+                request.TimeZone,
+                request.Languages ?? Array.Empty<string>(),
+                request.TeachingModes ?? Array.Empty<string>(),
+                request.ExperienceYears,
+                request.PublicProfile,
+                request.CategoryCodes ?? Array.Empty<string>(),
+                ct);
+
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "educator.profile_upserted", "educator_profile",
+                userId.Value.ToString(), new JsonObject { ["status"] = profile!.Status }, ct);
+
+            return Results.Ok(ToEducatorDto(profile));
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/educator/profile", async (
+            ClaimsPrincipal principal,
+            EducatorStore educator,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var profile = await educator.GetProfileAsync(userId.Value, ct);
+            if (profile is null) return Results.NotFound(new { code = "profile_not_found" });
+            return Results.Ok(ToEducatorDto(profile));
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/educator/categories", async (
+            EducatorStore educator, CancellationToken ct) =>
+        {
+            var categories = await educator.ListActiveCategoriesAsync(ct);
+            return Results.Ok(categories);
+        });
+
+        app.MapPost("/api/v1/educator/profile/submit", async (
+            ClaimsPrincipal principal,
+            EducatorStore educator,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var error = await educator.SubmitForReviewAsync(userId.Value, ct);
+            if (error is not null) return Results.BadRequest(new { code = error });
+            await identity.RecordAuditEventAsync(
+                userId, null, "educator.profile_submitted", "educator_profile",
+                userId.Value.ToString(), new JsonObject(), ct);
+            return Results.Ok(new { status = "submitted" });
+        }).RequireAuthorization();
+
+        app.MapPost("/api/v1/educator/credentials", async (
+            AddEducatorCredentialRequest request,
+            ClaimsPrincipal principal,
+            EducatorStore educator,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (credential, error) = await educator.AddCredentialAsync(
+                userId.Value,
+                request.CredentialType ?? "",
+                request.Title ?? "",
+                request.IssuingOrganization ?? "",
+                request.IssuingCountry,
+                request.IssuedOn,
+                request.ExpiresOn,
+                request.EvidenceStorageKey,
+                ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "educator.credential_added", "educator_credential",
+                credential!.Id.ToString(), new JsonObject { ["type"] = credential.CredentialType }, ct);
+
+            return Results.Created($"/api/v1/educator/credentials/{credential.Id}", credential);
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/educator/credentials", async (
+            ClaimsPrincipal principal,
+            EducatorStore educator,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var list = await educator.ListCredentialsAsync(userId.Value, ct);
+            return Results.Ok(list);
+        }).RequireAuthorization();
+
+        app.MapPost("/api/v1/educator/affiliations", async (
+            RequestAffiliationRequest request,
+            ClaimsPrincipal principal,
+            EducatorStore educator,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (affiliation, error) = await educator.RequestAffiliationAsync(
+                userId.Value, request.AcademyId ?? "", request.Role ?? "", ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, request.AcademyId, "educator.affiliation_requested", "educator_affiliation",
+                affiliation!.Id.ToString(),
+                new JsonObject { ["role"] = affiliation.Role, ["academyId"] = affiliation.AcademyId }, ct);
+
+            return Results.Created($"/api/v1/educator/affiliations/{affiliation.Id}", affiliation);
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/educator/affiliations", async (
+            ClaimsPrincipal principal,
+            EducatorStore educator,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var list = await educator.ListAffiliationsAsync(userId.Value, ct);
+            return Results.Ok(list);
+        }).RequireAuthorization();
+
+        // ---------- Creator workspace ----------
+        app.MapPost("/api/v1/creator/workspace", async (
+            CreateCreatorWorkspaceRequest request,
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (workspace, error) = await creator.CreateWorkspaceAsync(
+                userId.Value,
+                request.PublicSlug ?? "",
+                request.CreatorTypes ?? Array.Empty<string>(),
+                ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "creator.workspace_created", "creator_workspace",
+                workspace!.Id.ToString(),
+                new JsonObject { ["slug"] = workspace.PublicSlug }, ct);
+
+            return Results.Created($"/api/v1/creator/workspace", ToWorkspaceDto(workspace));
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/creator/workspace", async (
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
+            if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
+            return Results.Ok(ToWorkspaceDto(workspace));
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/creator/{slug}", async (
+            string slug,
+            CreatorWorkspaceStore creator,
+            CancellationToken ct) =>
+        {
+            var workspace = await creator.GetBySlugAsync(slug, ct);
+            if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
+            // Public view: only active workspaces are returned by the store
+            return Results.Ok(new
+            {
+                workspace.PublicSlug,
+                workspace.Status,
+                workspace.CreatorTypes,
+                workspace.CreatedAt
+            });
+        });
+
+        app.MapPost("/api/v1/creator/channels/youtube", async (
+            LinkYouTubeChannelRequest request,
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var (channel, error) = await creator.LinkYouTubeChannelAsync(
+                userId.Value,
+                request.ExternalChannelId ?? "",
+                request.ChannelTitle ?? "",
+                request.ChannelUrl ?? "",
+                ct);
+
+            if (error is not null) return Results.BadRequest(new { code = error });
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "creator.youtube_channel_linked", "creator_external_channel",
+                channel!.Id.ToString(),
+                new JsonObject { ["externalChannelId"] = channel.ExternalChannelId }, ct);
+
+            return Results.Created($"/api/v1/creator/channels/{channel.Id}", channel);
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/creator/channels", async (
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var list = await creator.ListChannelsAsync(userId.Value, ct);
+            return Results.Ok(list);
+        }).RequireAuthorization();
+    }
+
+    private static Guid? ActorId(ClaimsPrincipal principal)
+    {
+        var value = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(value, out var id) ? id : null;
+    }
+
+    private static object ToEducatorDto(EducatorProfileRecord p) => new
+    {
+        p.UserId,
+        p.DisplayName,
+        p.Biography,
+        p.CountryCode,
+        p.TimeZone,
+        p.Languages,
+        p.TeachingModes,
+        p.ExperienceYears,
+        p.PublicProfile,
+        p.Status,
+        p.Categories,
+        p.CreatedAt,
+        p.UpdatedAt
+    };
+
+    private static object ToWorkspaceDto(CreatorWorkspaceRecord w) => new
+    {
+        w.Id,
+        w.UserId,
+        w.PublicSlug,
+        w.Status,
+        w.CreatorTypes,
+        w.CreatedAt,
+        w.UpdatedAt
+    };
+}
+
+public sealed record UpsertEducatorProfileRequest(
+    string? DisplayName,
+    string? Biography,
+    string? CountryCode,
+    string? TimeZone,
+    string[]? Languages,
+    string[]? TeachingModes,
+    short? ExperienceYears,
+    bool PublicProfile,
+    string[]? CategoryCodes);
+
+public sealed record AddEducatorCredentialRequest(
+    string? CredentialType,
+    string? Title,
+    string? IssuingOrganization,
+    string? IssuingCountry,
+    DateOnly? IssuedOn,
+    DateOnly? ExpiresOn,
+    string? EvidenceStorageKey);
+
+public sealed record RequestAffiliationRequest(string? AcademyId, string? Role);
+
+public sealed record CreateCreatorWorkspaceRequest(string? PublicSlug, string[]? CreatorTypes);
+
+public sealed record LinkYouTubeChannelRequest(
+    string? ExternalChannelId,
+    string? ChannelTitle,
+    string? ChannelUrl);
