@@ -2178,6 +2178,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       assessments.add({
         'id': id.text.trim(),
         'title': {'ar': titleAr.text.trim(), if (titleEn.text.trim().isNotEmpty) 'en': titleEn.text.trim()},
+        'scope': 'level',
         'questions': [question],
         'status': 'draft',
         'version': 1,
