@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "english_a1",
+  "title": { "en": "English A1", "ar": "اللغة الإنجليزية A1" },
+  "description": {
+    "en": "CEFR A1 starter: greetings, identity, numbers, and simple present.",
+    "ar": "المستوى A1 وفق CEFR: التحيات، الهوية، الأرقام، والمضارع البسيط."
+  },
+  "specializationId": "spec-languages",
+  "subcategoryId": "sub-english",
+  "languages": ["ar", "en"],
+  "source": {
+    "origin": "adapted",
+    "repository": "meteo2026net-oss/spa-academy",
+    "attribution": "Aligned with imported spa-academy track; sample unit authored for Academiyat metadata completeness.",
+    "license": "Original sample unit © Academiyat; full imported lessons remain draft pending rights review."
+  },
+  "review": { "status": "draft", "issues": ["rights_review_pending"] },
+  "levels": [
+    {
+      "id": "en_a1_unit1",
+      "title": { "en": "Unit 1 — Hello", "ar": "الوحدة 1 — مرحباً" },
+      "order": 0,
+      "lessons": [
+        {
+          "id": "en_a1_u1_l1",
+          "title": { "en": "Greetings", "ar": "التحيات" },
+          "learningObjectives": [
+            {
+              "ar": "أن يستخدم المتعلم تحيات شائعة في مواقف بسيطة",
+              "en": "Use common greetings in simple situations",
+              "bloom": "apply"
+            }
+          ],
+          "prerequisites": [],
+          "content": {
+            "ar": "تحيات أساسية:\n- Hello / Hi\n- Good morning\n- Good afternoon\n- Good evening\n- Goodbye / Bye\n\nمثال:\nA: Hello! My name is Sara.\nB: Hi, Sara. I'm Omar.\n\nركّز على النطق الواضح والجمل القصيرة.",
+            "en": "Core greetings: Hello, Hi, Good morning/afternoon/evening, Goodbye.\n\nA: Hello! My name is Sara.\nB: Hi, Sara. I'm Omar."
+          },
+          "durationMinutes": 15,
+          "practicalExercises": [
+            {
+              "id": "ex_en_a1_1",
+              "prompt": {
+                "ar": "سجّل صوتياً تحية صباحية وتقديم اسمك.",
+                "en": "Record a morning greeting and introduce your name."
+              },
+              "expectedOutcome": {
+                "ar": "جملة تحية + اسم بوضوح.",
+                "en": "Clear greeting + name."
+              }
+            }
+          ],
+          "assessment": {
+            "id": "q_en_a1_u1_l1",
+            "type": "lesson_quiz",
+            "passPercent": 70,
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "ar": "أي عبارة مناسبة في الصباح؟",
+                  "en": "Which phrase fits the morning?"
+                },
+                "options": {
+                  "ar": ["Good morning", "Good night", "See you yesterday"],
+                  "en": ["Good morning", "Good night", "See you yesterday"]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "ar": "Good morning تُستخدم صباحاً.",
+                  "en": "Good morning is used in the morning."
+                }
+              }
+            ]
+          },
+          "review": { "status": "draft", "issues": [] },
+          "completeness": {
+            "hasObjectives": true,
+            "hasContentAr": true,
+            "hasContentEn": true,
+            "hasAssessment": true,
+            "hasExercises": true,
+            "minContentLengthMet": true,
+            "score": 100
+          }
+        }
+      ]
+    }
+  ]
+}
