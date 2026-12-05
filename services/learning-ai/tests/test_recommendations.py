@@ -93,3 +93,29 @@ def test_weak_service_token_configuration_disables_recommendations(monkeypatch) 
     )
 
     assert response.status_code == 503
+
+def test_arabic_learning_goals_match_arabic_course_metadata(monkeypatch) -> None:
+    token = "arabic-test-service-token-with-at-least-thirty-two-characters"
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", token)
+    response = client.post(
+        "/internal/v1/recommendations/courses",
+        headers={"X-Academiyat-Service-Token": token},
+        json={
+            "goal": "تعلم البرمجة",
+            "learnerLevel": "beginner",
+            "candidates": [
+                {
+                    "academyId": "programming",
+                    "courseId": "programming-basics",
+                    "title": "أساسيات البرمجة",
+                    "summary": "تعلم مبادئ البرمجة",
+                    "level": "beginner",
+                }
+            ],
+        },
+    )
+
+    assert response.status_code == 200
+    recommendation = response.json()["recommendations"][0]
+    assert recommendation["courseId"] == "programming-basics"
+    assert "البرمجة" in recommendation["matchedTerms"]
