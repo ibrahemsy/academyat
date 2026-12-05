@@ -568,25 +568,78 @@ public sealed class IdentityStore : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
+        if (string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(email))
+            return "invalid_membership_identity";
         if (role is not ("student" or "instructor" or "academy_admin")) return "invalid_membership_role";
         if (status is not ("pending" or "active" or "suspended")) return "invalid_membership_status";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        // Serialize membership changes per academy. This prevents two concurrent
+        // administrators from both removing what appears to be the last active admin.
+        await using (var academyLock = new NpgsqlCommand("""
+            SELECT status FROM academies WHERE id = @academy_id FOR UPDATE;
+            """, connection, transaction))
+        {
+            academyLock.Parameters.AddWithValue("academy_id", academyId);
+            var academyStatus = await academyLock.ExecuteScalarAsync(cancellationToken) as string;
+            if (academyStatus != "active") return "academy_or_user_not_found";
+        }
+
+        string? currentRole = null;
+        string? currentStatus = null;
+        await using (var current = new NpgsqlCommand("""
+            SELECT m.role, m.status
+            FROM academy_memberships m
+            JOIN academy_users u ON u.id = m.user_id
+            WHERE m.academy_id = @academy_id
+              AND u.normalized_email = @email
+              AND u.is_active = true
+            FOR UPDATE OF m;
+            """, connection, transaction))
+        {
+            current.Parameters.AddWithValue("academy_id", academyId);
+            current.Parameters.AddWithValue("email", NormalizeEmail(email));
+            await using var reader = await current.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                currentRole = reader.GetString(0);
+                currentStatus = reader.GetString(1);
+            }
+        }
+
+        if (currentRole is not null)
+        {
+            await using var count = new NpgsqlCommand("""
+                SELECT count(*) FROM academy_memberships
+                WHERE academy_id = @academy_id
+                  AND role = 'academy_admin' AND status = 'active';
+                """, connection, transaction);
+            count.Parameters.AddWithValue("academy_id", academyId);
+            var activeAdmins = Convert.ToInt32(await count.ExecuteScalarAsync(cancellationToken));
+            var policyError = MembershipChangePolicy.Validate(
+                currentRole, currentStatus!, role, status, activeAdmins);
+            if (policyError is not null) return policyError;
+        }
+
         await using var command = new NpgsqlCommand("""
             INSERT INTO academy_memberships (academy_id, user_id, role, status)
             SELECT @academy_id, u.id, @role, @status
             FROM academy_users u
-            JOIN academies a ON a.id = @academy_id AND a.status = 'active'
             WHERE u.normalized_email = @email AND u.is_active = true
             ON CONFLICT (academy_id, user_id)
             DO UPDATE SET role = EXCLUDED.role, status = EXCLUDED.status;
-            """, connection);
+            """, connection, transaction);
         command.Parameters.AddWithValue("academy_id", academyId);
         command.Parameters.AddWithValue("role", role);
         command.Parameters.AddWithValue("status", status);
         command.Parameters.AddWithValue("email", NormalizeEmail(email));
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
-        return changed == 1 ? null : "academy_or_user_not_found";
+        if (changed != 1) return "academy_or_user_not_found";
+
+        await transaction.CommitAsync(cancellationToken);
+        return null;
     }
 
     public async Task<IReadOnlyList<object>> ListMembershipsAsync(
