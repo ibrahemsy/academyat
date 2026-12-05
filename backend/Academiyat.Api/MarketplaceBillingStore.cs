@@ -955,7 +955,15 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                     provider_payout_reference = COALESCE(@ref, provider_payout_reference),
                     updated_at = now()
                 WHERE id = @id
-                  AND status IN ('requested', 'under_review', 'approved', 'processing')
+                  AND (
+                    (@status = 'under_review' AND status IN ('requested', 'under_review'))
+                    OR (@status = 'approved' AND status IN ('requested', 'under_review'))
+                    OR (@status = 'rejected' AND status IN ('requested', 'under_review', 'approved'))
+                    OR (@status = 'processing' AND status = 'approved')
+                    OR (@status = 'paid' AND status = 'processing')
+                    OR (@status = 'failed' AND status = 'processing')
+                    OR (@status = 'cancelled' AND status IN ('requested', 'under_review', 'approved'))
+                  )
                 RETURNING id, creator_profile_id, currency_code, amount_minor, payout_provider,
                           destination_reference, status, reviewed_by, provider_payout_reference,
                           created_at, updated_at;
