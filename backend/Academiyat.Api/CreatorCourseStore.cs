@@ -144,7 +144,10 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
-            UPDATE creator_courses c SET status = 'submitted', submitted_at = now(), updated_at = now()
+            UPDATE creator_courses c SET status = 'submitted', submitted_at = now(), updated_at = now(),
+                course_document = jsonb_set(
+                    jsonb_set(course_document, '{status}', to_jsonb('review'::text), true),
+                    '{provenance,reviewStatus}', to_jsonb('in_review'::text), true)
             FROM creator_workspaces w
             WHERE c.creator_workspace_id = w.id AND w.user_id = @user_id
               AND w.status = 'active' AND c.id = @course_id AND c.status = 'draft';
@@ -163,13 +166,16 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             UPDATE creator_courses SET status = @status, reviewed_at = now(),
                 reviewed_by = @reviewer_id, updated_at = now(),
                 course_document = jsonb_set(
-                    jsonb_set(course_document, '{status}', to_jsonb(@document_status::text), true),
-                    '{visibility}', to_jsonb(@visibility::text), true)
+                    jsonb_set(
+                        jsonb_set(course_document, '{status}', to_jsonb(@document_status::text), true),
+                        '{visibility}', to_jsonb(@visibility::text), true),
+                    '{provenance,reviewStatus}', to_jsonb(@review_status::text), true)
             WHERE id = @course_id AND status = 'submitted';
             """, connection);
         command.Parameters.AddWithValue("status", status);
         command.Parameters.AddWithValue("document_status", status == "published" ? "published" : "archived");
         command.Parameters.AddWithValue("visibility", status == "published" ? "public" : "private");
+        command.Parameters.AddWithValue("review_status", status == "published" ? "approved" : "rejected");
         command.Parameters.AddWithValue("reviewer_id", reviewerId);
         command.Parameters.AddWithValue("course_id", courseId);
         return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "submitted_course_not_found";
