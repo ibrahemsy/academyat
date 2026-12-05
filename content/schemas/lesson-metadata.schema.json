@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academiyat.org/schemas/lesson-metadata.schema.json",
+  "title": "Academiyat Lesson Metadata",
+  "description": "Unified metadata for every lesson in the global curriculum. Coordinates with the adopted Course model without creating duplicate tables.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "title", "learningObjectives", "durationMinutes", "levelId", "languages", "review"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9_\\-]+$" },
+    "title": {
+      "type": "object",
+      "required": ["ar"],
+      "properties": {
+        "ar": { "type": "string", "minLength": 1 },
+        "en": { "type": "string" }
+      },
+      "additionalProperties": { "type": "string" }
+    },
+    "content": {
+      "type": "object",
+      "description": "Lesson body per language. Prefer original or licensed content.",
+      "properties": {
+        "ar": { "type": "string" },
+        "en": { "type": "string" }
+      }
+    },
+    "learningObjectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["ar"],
+        "properties": {
+          "ar": { "type": "string" },
+          "en": { "type": "string" },
+          "bloom": { "type": "string", "enum": ["remember", "understand", "apply", "analyze", "evaluate", "create"] }
+        }
+      }
+    },
+    "prerequisites": {
+      "type": "array",
+      "items": { "type": "string", "description": "Lesson or level id" }
+    },
+    "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 180 },
+    "levelId": { "type": "string" },
+    "unitId": { "type": "string" },
+    "languages": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["ar", "en", "tr", "fr", "de"] },
+      "minItems": 1
+    },
+    "codeExamples": { "type": "array", "items": { "type": "string" } },
+    "practicalExercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "prompt"],
+        "properties": {
+          "id": { "type": "string" },
+          "prompt": {
+            "type": "object",
+            "properties": { "ar": { "type": "string" }, "en": { "type": "string" } }
+          },
+          "expectedOutcome": {
+            "type": "object",
+            "properties": { "ar": { "type": "string" }, "en": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["lesson_quiz", "unit_exam", "course_exam", "practical"] },
+        "passPercent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "prompt", "options", "correctIndex"],
+            "properties": {
+              "id": { "type": "string" },
+              "prompt": { "type": "object" },
+              "options": { "type": "object" },
+              "correctIndex": { "type": "integer", "minimum": 0 },
+              "explanation": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "repository": { "type": "string" },
+        "branch": { "type": "string" },
+        "commit": { "type": "string" },
+        "path": { "type": "string" },
+        "license": { "type": "string" },
+        "origin": { "type": "string", "enum": ["imported", "original", "adapted"] },
+        "attribution": { "type": "string" }
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["draft", "needs_rights_review", "needs_content_review", "approved", "published"] },
+        "issues": { "type": "array", "items": { "type": "string" } },
+        "reviewedBy": { "type": "string" },
+        "reviewedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "completeness": {
+      "type": "object",
+      "properties": {
+        "hasObjectives": { "type": "boolean" },
+        "hasContentAr": { "type": "boolean" },
+        "hasContentEn": { "type": "boolean" },
+        "hasAssessment": { "type": "boolean" },
+        "hasExercises": { "type": "boolean" },
+        "minContentLengthMet": { "type": "boolean" },
+        "score": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    }
+  },
+  "additionalProperties": true
+}
