@@ -2071,7 +2071,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         learner['hasIssuedCertificate'] == true ? 'true' : 'false',
       ].map(cell).join(','));
     }
-    final csv = '\\uFEFF${rows.join('\\r\\n')}';
+    final csv = '\uFEFF${rows.join('\r\n')}';
     await Clipboard.setData(ClipboardData(text: csv));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -8608,6 +8608,45 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     return data;
   }
 
+  Future<void> _exportInstructorAssignmentsCsv() async {
+    try {
+      final instructors = await _instructorAssignments;
+      String cell(Object? value) {
+        var text = value?.toString() ?? '';
+        if (RegExp(r'^[\s]*[=+@\-\t\r]').hasMatch(text)) {
+          text = "'$text";
+        }
+        return '"${text.replaceAll('"', '""')}"';
+      }
+
+      const headers = [
+        'user_id', 'email', 'membership_status', 'joined_at',
+        'assigned_course_count', 'assigned_course_ids',
+      ];
+      final rows = <String>[headers.map(cell).join(',')];
+      for (final instructor in instructors) {
+        final courseIds = ((instructor['assignedCourseIds'] as List?) ?? const [])
+            .map((id) => id.toString())
+            .join(';');
+        rows.add([
+          instructor['userId'],
+          instructor['email'],
+          instructor['membershipStatus'],
+          instructor['joinedAt'],
+          ((instructor['assignedCourseIds'] as List?) ?? const []).length,
+          courseIds,
+        ].map(cell).join(','));
+      }
+      final csv = '\\uFEFF${rows.join('\\r\\n')}';
+      await Clipboard.setData(ClipboardData(text: csv));
+      if (mounted) setState(() {
+        _message = 'تم نسخ كشف توزيع المدربين (${instructors.length} مدرب) بصيغة CSV إلى الحافظة.';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<List<Map<String, dynamic>>> _loadInstructorAssignments() async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) throw Exception('سجّل الدخول مجدداً.');
@@ -9082,13 +9121,21 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                   trailing: const Icon(Icons.assignment_outlined),
                                 ),
                               ),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                onPressed: () => setState(() => _instructorAssignments = _loadInstructorAssignments()),
-                                icon: const Icon(Icons.refresh),
-                                label: const Text('تحديث توزيع المدربين'),
-                              ),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                TextButton.icon(
+                                  onPressed: () => setState(() => _instructorAssignments = _loadInstructorAssignments()),
+                                  icon: const Icon(Icons.refresh),
+                                  label: const Text('تحديث توزيع المدربين'),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: _exportInstructorAssignmentsCsv,
+                                  icon: const Icon(Icons.file_download_outlined),
+                                  label: const Text('تصدير كشف المدربين CSV'),
+                                ),
+                              ],
                             ),
                           ],
                         );
