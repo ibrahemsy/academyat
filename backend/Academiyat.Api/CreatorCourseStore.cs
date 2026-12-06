@@ -582,6 +582,21 @@ public sealed class CreatorCourseStore : IAsyncDisposable
               AND e.status = 'active'
               AND c.id = @course_id
               AND c.status = 'published'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
+              AND EXISTS (
+                  SELECT 1
+                  FROM jsonb_array_elements(
+                      CASE WHEN jsonb_typeof(c.course_document->'assessments') = 'array'
+                           THEN c.course_document->'assessments' ELSE '[]'::jsonb END
+                  ) AS assessment_rows(assessment)
+                  WHERE assessment->>'id' = @assessment_id
+                    AND assessment->>'status' = 'published'
+                    AND CASE
+                        WHEN jsonb_typeof(assessment->'version') = 'number'
+                        THEN (assessment->>'version')::integer ELSE 1
+                    END = @assessment_version
+              )
             RETURNING id;
             """, connection);
         command.Parameters.AddWithValue("id", Guid.NewGuid());
