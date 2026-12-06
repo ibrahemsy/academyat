@@ -4901,18 +4901,56 @@ class _AuthPageState extends State<AuthPage> {
     super.dispose();
   }
 
+  Future<String?> _refreshAccessToken() async {
+    final refreshToken = await _tokenStorage.read(key: 'refresh_token');
+    if (refreshToken == null || refreshToken.isEmpty) return null;
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/refresh'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'refreshToken': refreshToken}),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        await _tokenStorage.delete(key: 'access_token');
+        await _tokenStorage.delete(key: 'refresh_token');
+        return null;
+      }
+      final data = Map<String, dynamic>.from(
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map,
+      );
+      final accessToken = data['accessToken'] as String?;
+      final replacement = data['refreshToken'] as String?;
+      if (accessToken == null || replacement == null) return null;
+      await _tokenStorage.write(key: 'access_token', value: accessToken);
+      await _tokenStorage.write(key: 'refresh_token', value: replacement);
+      return accessToken;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _loadProfile() async {
-    final token = await _tokenStorage.read(key: 'access_token');
+    var token = await _tokenStorage.read(key: 'access_token');
     if (token == null || token.isEmpty) return;
     try {
-      final response = await http.get(
+      var response = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 12));
+      if (response.statusCode == 401) {
+        token = await _refreshAccessToken();
+        if (token != null) {
+          response = await http.get(
+            Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 12));
+        }
+      }
       if (response.statusCode == 200 && mounted) {
         setState(() => _profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map));
       } else if (response.statusCode == 401) {
         await _tokenStorage.delete(key: 'access_token');
+        await _tokenStorage.delete(key: 'refresh_token');
       }
     } catch (_) {
       // Keep the screen usable when the API is temporarily offline.
@@ -4940,6 +4978,10 @@ class _AuthPageState extends State<AuthPage> {
       final data = Map<String, dynamic>.from(decoded as Map);
       final accessToken = data['accessToken'] as String;
       await _tokenStorage.write(key: 'access_token', value: accessToken);
+      final refreshToken = data['refreshToken'] as String?;
+      if (refreshToken != null) {
+        await _tokenStorage.write(key: 'refresh_token', value: refreshToken);
+      }
       final profileResponse = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $accessToken'},
@@ -4981,6 +5023,10 @@ class _AuthPageState extends State<AuthPage> {
       final data = Map<String, dynamic>.from(decoded as Map);
       final accessToken = data['accessToken'] as String;
       await _tokenStorage.write(key: 'access_token', value: accessToken);
+      final refreshToken = data['refreshToken'] as String?;
+      if (refreshToken != null) {
+        await _tokenStorage.write(key: 'refresh_token', value: refreshToken);
+      }
       final profileResponse = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $accessToken'},
@@ -5082,9 +5128,16 @@ class _AuthPageState extends State<AuthPage> {
           'newPassword': replacement.text,
         }),
       ).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 204) {
+      if (response.statusCode != 200) {
         final body = jsonDecode(utf8.decode(response.bodyBytes));
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر تغيير كلمة المرور');
+      }
+      final changeResult = Map<String, dynamic>.from(
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map,
+      );
+      final replacementRefreshToken = changeResult['refreshToken'] as String?;
+      if (replacementRefreshToken != null) {
+        await _tokenStorage.write(key: 'refresh_token', value: replacementRefreshToken);
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -5101,7 +5154,24 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   Future<void> _logout() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    final refreshToken = await _tokenStorage.read(key: 'refresh_token');
+    if (token != null && refreshToken != null) {
+      try {
+        await http.post(
+          Uri.parse('$apiBaseUrl/api/v1/auth/logout'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({'refreshToken': refreshToken}),
+        ).timeout(const Duration(seconds: 10));
+      } catch (_) {
+        // Clear local credentials even when the API cannot be reached.
+      }
+    }
     await _tokenStorage.delete(key: 'access_token');
+    await _tokenStorage.delete(key: 'refresh_token');
     if (mounted) setState(() => _profile = null);
   }
 
