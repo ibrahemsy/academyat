@@ -836,7 +836,7 @@ public sealed class IdentityStore : IAsyncDisposable
         if (string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(email))
             return "invalid_membership_identity";
         if (role is not ("student" or "instructor" or "academy_admin")) return "invalid_membership_role";
-        if (status is not ("pending" or "active" or "suspended")) return "invalid_membership_status";
+        if (status is not ("pending" or "active" or "suspended" or "revoked")) return "invalid_membership_status";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
