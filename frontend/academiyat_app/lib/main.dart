@@ -12,6 +12,7 @@ import 'package:http_parser/http_parser.dart';
 import 'educator_profile_review_page.dart';
 import 'educator_affiliation_review_page.dart';
 import 'educator_self_affiliations_page.dart';
+import 'educator_affiliation_management_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -10861,6 +10862,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   )),
                   icon: const Icon(Icons.assignment_ind_outlined),
                   label: const Text('مراجعة طلبات الانتساب'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const EducatorAffiliationManagementPage(),
+                  )),
+                  icon: const Icon(Icons.manage_accounts_outlined),
+                  label: const Text('إدارة الانتسابات الفعّالة والموقوفة'),
                 ),
               ]),
               _section('طلبات المدرسين وصناع المحتوى', [
