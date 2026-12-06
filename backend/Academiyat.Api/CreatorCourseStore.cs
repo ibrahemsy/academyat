@@ -360,8 +360,115 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return null;
     }
 
+    public async Task EnrollFromCapturedPaymentAsync(
+        Guid learnerUserId, Guid courseId, Guid paymentTransactionId,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("database_unavailable");
+        if (learnerUserId == Guid.Empty || courseId == Guid.Empty || paymentTransactionId == Guid.Empty)
+            throw new ArgumentException("invalid_creator_course_enrollment_identity");
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO creator_course_enrollments (
+                id, learner_user_id, course_id, payment_transaction_id,
+                status, enrolled_at, updated_at)
+            SELECT @id, @learner, c.id, @payment, 'active', now(), now()
+            FROM creator_courses c
+            WHERE c.id = @course_id AND c.status = 'published'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
+            ON CONFLICT (learner_user_id, course_id)
+            DO UPDATE SET payment_transaction_id = EXCLUDED.payment_transaction_id,
+                          status = 'active',
+                          enrolled_at = CASE
+                              WHEN creator_course_enrollments.status = 'revoked'
+                              THEN now()
+                              ELSE creator_course_enrollments.enrolled_at
+                          END,
+                          updated_at = now()
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("payment", paymentTransactionId);
+        var result = await command.ExecuteScalarAsync(ct);
+        if (result is not Guid)
+            throw new InvalidOperationException("published_creator_course_not_found_for_enrollment");
+    }
+
+    public async Task RevokeEnrollmentForRefundAsync(
+        Guid paymentTransactionId, CancellationToken ct)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("database_unavailable");
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_course_enrollments
+            SET status = 'revoked', updated_at = now()
+            WHERE payment_transaction_id = @payment
+              AND status = 'active';
+            """, connection);
+        command.Parameters.AddWithValue("payment", paymentTransactionId);
+        await command.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task<bool> HasActiveEnrollmentAsync(
+        Guid learnerUserId, Guid courseId, CancellationToken ct)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM creator_course_enrollments
+                WHERE learner_user_id = @learner
+                  AND course_id = @course
+                  AND status = 'active'
+            );
+            """, connection);
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        command.Parameters.AddWithValue("course", courseId);
+        return (bool)(await command.ExecuteScalarAsync(ct) ?? false);
+    }
+
+    public async Task<IReadOnlyList<JsonObject>> ListLearnerEnrollmentsAsync(
+        Guid learnerUserId, CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<JsonObject>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT e.id, e.course_id, c.title, c.description, c.language_code,
+                   ep.display_name, e.status, e.enrolled_at
+            FROM creator_course_enrollments e
+            JOIN creator_courses c ON c.id = e.course_id
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
+            WHERE e.learner_user_id = @learner
+            ORDER BY e.enrolled_at DESC, e.id;
+            """, connection);
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var rows = new List<JsonObject>();
+        while (await reader.ReadAsync(ct))
+        {
+            var enrolledAt = reader.GetDateTime(7);
+            rows.Add(new JsonObject
+            {
+                ["enrollmentId"] = reader.GetGuid(0).ToString(),
+                ["courseId"] = reader.GetGuid(1).ToString(),
+                ["title"] = reader.GetString(2),
+                ["description"] = reader.GetString(3),
+                ["languageCode"] = reader.GetString(4),
+                ["creatorDisplayName"] = reader.GetString(5),
+                ["status"] = reader.GetString(6),
+                ["enrolledAt"] = new DateTimeOffset(DateTime.SpecifyKind(
+                    enrolledAt, DateTimeKind.Utc)).ToString("O")
+            });
+        }
+        return rows;
+    }
+
     public async Task<JsonObject?> GetPublishedLevelAsync(
-        string slug, Guid courseId, string levelId, CancellationToken ct)
+        string slug, Guid courseId, string levelId, Guid? learnerUserId, CancellationToken ct)
     {
         if (_dataSource is null) return null;
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
@@ -377,11 +484,24 @@ public sealed class CreatorCourseStore : IAsyncDisposable
               AND c.id = @course_id AND c.status = 'published'
               AND c.course_document->>'visibility' = 'public'
               AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
+              AND (
+                  NOT EXISTS (
+                      SELECT 1 FROM creator_course_prices p
+                      WHERE p.course_id = c.id AND p.is_active = true
+                  )
+                  OR EXISTS (
+                      SELECT 1 FROM creator_course_enrollments e
+                      WHERE e.course_id = c.id
+                        AND e.learner_user_id = @learner_user_id
+                        AND e.status = 'active'
+                  )
+              )
               AND l.id = @level_id AND l.status = 'published';
             """, connection);
         command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
         command.Parameters.AddWithValue("course_id", courseId);
         command.Parameters.AddWithValue("level_id", levelId);
+        command.Parameters.AddWithValue("learner_user_id", (object?)learnerUserId ?? DBNull.Value);
         var json = await command.ExecuteScalarAsync(ct) as string;
         return json is null ? null : JsonNode.Parse(json)!.AsObject();
     }
