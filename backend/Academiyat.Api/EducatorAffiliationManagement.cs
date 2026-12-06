@@ -10,7 +10,7 @@ public sealed record ManagedEducatorAffiliation(
     string AcademyName, string Role, string Status, DateTimeOffset CreatedAt,
     DateTimeOffset? ApprovedAt);
 
-public sealed class EducatorAffiliationManagementStore
+public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource;
     private readonly ILogger<EducatorAffiliationManagementStore> _logger;
@@ -23,6 +23,12 @@ public sealed class EducatorAffiliationManagementStore
             ?? configuration["Database:ConnectionString"];
         if (!string.IsNullOrWhiteSpace(connectionString))
             _dataSource = NpgsqlDataSource.Create(connectionString);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_dataSource is not null)
+            await _dataSource.DisposeAsync();
     }
 
     public async Task<(IReadOnlyList<ManagedEducatorAffiliation> Items, string? Error)> ListAsync(
@@ -106,9 +112,9 @@ public sealed class EducatorAffiliationManagementStore
                         ends_at = CASE WHEN @status = 'ended' THEN now()
                                        WHEN @status = 'active' THEN NULL
                                        ELSE ea.ends_at END
-                    FROM current_affiliation current
-                    WHERE ea.id = current.id
-                    RETURNING ea.academy_id, ea.user_id, ea.role, current.status AS previous_status
+                    FROM current_affiliation prior_affiliation
+                    WHERE ea.id = prior_affiliation.id
+                    RETURNING ea.academy_id, ea.user_id, ea.role, prior_affiliation.status AS previous_status
                 )
                 SELECT academy_id, user_id, role, previous_status FROM changed;
                 """, connection, transaction))
