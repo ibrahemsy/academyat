@@ -114,3 +114,6 @@ The pending affiliation moderation queue distinguishes an actually empty queue f
 ### Educator self-service affiliations
 
 Authenticated educators can review their own academy affiliation history through `GET /api/v1/educator/affiliations` and submit a new request through `POST /api/v1/educator/affiliations`. The Flutter self-service page reads the public academy catalogue, lets the educator choose an academy and teaching role, and shows pending, active, rejected, suspended, or ended states. The API derives the educator identity from the authenticated principal; clients cannot submit an affiliation for another user. Database failures are surfaced as service-unavailable responses rather than empty histories.
+
+
+Educators may withdraw only their own pending affiliation request using `DELETE /api/v1/educator/affiliations/{id}`. The transition to `withdrawn` and the corresponding audit event are committed in one transaction. Active, rejected, suspended, ended, or another educator's requests cannot be withdrawn through this endpoint.
