@@ -570,8 +570,9 @@ app.MapPost("/api/v1/auth/change-password", async (
             _ => Results.NotFound(new { code = error })
         };
     await store.RevokeAllRefreshTokensAsync(userId.Value, ct);
+    var replacementRefreshToken = await store.CreateRefreshTokenAsync(userId.Value, ct);
     await store.RecordAuditEventAsync(userId, null, "account.password_changed", "user", userId.Value.ToString(), null, ct);
-    return Results.NoContent();
+    return Results.Ok(new { refreshToken = replacementRefreshToken });
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/auth/logout", async (
