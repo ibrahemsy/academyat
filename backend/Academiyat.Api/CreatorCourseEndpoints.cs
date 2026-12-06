@@ -282,6 +282,7 @@ public static class CreatorCourseEndpoints
             return Results.Ok(new
             {
                 course.Id,
+                creatorProfileId = course.CreatorWorkspaceId,
                 course.Title,
                 course.Description,
                 course.LanguageCode,
