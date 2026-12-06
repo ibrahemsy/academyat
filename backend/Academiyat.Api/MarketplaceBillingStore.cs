@@ -73,6 +73,23 @@ public sealed record AdminPaymentTransactionPage(
     int Page,
     int PageSize);
 
+public sealed record BillingReconciliationIssue(
+    string Type,
+    Guid? TransactionId,
+    string? ProviderKey,
+    string? ProviderTransactionId,
+    string? CurrencyCode,
+    long? AmountMinor,
+    long? RelatedCount);
+
+public sealed record BillingReconciliationReport(
+    long CapturedWithoutCommissionCount,
+    long CommissionWithoutPaymentCount,
+    long DuplicateProviderTransactionCount,
+    long RefundOverGrossCount,
+    IReadOnlyList<BillingReconciliationIssue> Issues,
+    bool Truncated);
+
 public sealed record CommissionEntryRecord(
     Guid Id,
     Guid TransactionId,
@@ -1178,6 +1195,98 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
         }
         return entries;
+    }
+
+    public async Task<(BillingReconciliationReport? Report, string? Error)> GetBillingReconciliationReportAsync(
+        int issueLimit, CancellationToken ct)
+    {
+        if (issueLimit is < 1 or > 500) return (null, "invalid_issue_limit");
+        if (_dataSource is null) return (null, "database_unavailable");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        const string countsSql = """
+            SELECT
+              (SELECT COUNT(*) FROM marketplace_payment_transactions t
+               WHERE t.status IN ('captured', 'partially_refunded', 'refunded')
+                 AND NOT EXISTS (SELECT 1 FROM marketplace_commission_entries c WHERE c.transaction_id = t.id)),
+              (SELECT COUNT(*) FROM marketplace_commission_entries c
+               WHERE NOT EXISTS (SELECT 1 FROM marketplace_payment_transactions t WHERE t.id = c.transaction_id)),
+              (SELECT COUNT(*) FROM (
+                 SELECT lower(provider_key), provider_transaction_id
+                 FROM marketplace_payment_transactions
+                 WHERE provider_transaction_id IS NOT NULL AND btrim(provider_transaction_id) <> ''
+                 GROUP BY lower(provider_key), provider_transaction_id HAVING COUNT(*) > 1
+               ) duplicates),
+              (SELECT COUNT(*) FROM marketplace_payment_transactions
+               WHERE refunded_amount_minor > gross_amount_minor);
+            """;
+        long capturedWithoutCommission;
+        long commissionWithoutPayment;
+        long duplicateProviderTransactions;
+        long refundOverGross;
+        await using (var counts = new NpgsqlCommand(countsSql, connection))
+        await using (var reader = await counts.ExecuteReaderAsync(ct))
+        {
+            if (!await reader.ReadAsync(ct)) throw new InvalidOperationException("billing_reconciliation_counts_missing");
+            capturedWithoutCommission = reader.GetInt64(0);
+            commissionWithoutPayment = reader.GetInt64(1);
+            duplicateProviderTransactions = reader.GetInt64(2);
+            refundOverGross = reader.GetInt64(3);
+        }
+
+        var issues = new List<BillingReconciliationIssue>();
+        await using (var command = new NpgsqlCommand("""
+            SELECT issue_type, transaction_id, provider_key, provider_transaction_id,
+                   currency_code, amount_minor, related_count
+            FROM (
+              SELECT 'captured_without_commission'::text AS issue_type, t.id AS transaction_id,
+                     t.provider_key, t.provider_transaction_id, t.currency_code,
+                     t.gross_amount_minor AS amount_minor, NULL::bigint AS related_count, t.created_at
+              FROM marketplace_payment_transactions t
+              WHERE t.status IN ('captured', 'partially_refunded', 'refunded')
+                AND NOT EXISTS (SELECT 1 FROM marketplace_commission_entries c WHERE c.transaction_id = t.id)
+              UNION ALL
+              SELECT 'commission_without_payment', c.transaction_id, NULL::text, NULL::text,
+                     c.currency_code, c.creator_amount_minor, NULL::bigint, c.created_at
+              FROM marketplace_commission_entries c
+              WHERE NOT EXISTS (SELECT 1 FROM marketplace_payment_transactions t WHERE t.id = c.transaction_id)
+              UNION ALL
+              SELECT 'duplicate_provider_transaction', MIN(t.id), MIN(t.provider_key),
+                     t.provider_transaction_id, MIN(t.currency_code), NULL::bigint,
+                     COUNT(*)::bigint, MAX(t.created_at)
+              FROM marketplace_payment_transactions t
+              WHERE t.provider_transaction_id IS NOT NULL AND btrim(t.provider_transaction_id) <> ''
+              GROUP BY lower(t.provider_key), t.provider_transaction_id
+              HAVING COUNT(*) > 1
+              UNION ALL
+              SELECT 'refund_over_gross', t.id, t.provider_key, t.provider_transaction_id,
+                     t.currency_code, t.refunded_amount_minor - t.gross_amount_minor, NULL::bigint, t.updated_at
+              FROM marketplace_payment_transactions t
+              WHERE t.refunded_amount_minor > t.gross_amount_minor
+            ) findings
+            ORDER BY created_at DESC, transaction_id
+            LIMIT @limit;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("limit", issueLimit + 1);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                issues.Add(new BillingReconciliationIssue(
+                    reader.GetString(0),
+                    reader.IsDBNull(1) ? null : reader.GetGuid(1),
+                    reader.IsDBNull(2) ? null : reader.GetString(2),
+                    reader.IsDBNull(3) ? null : reader.GetString(3),
+                    reader.IsDBNull(4) ? null : reader.GetString(4),
+                    reader.IsDBNull(5) ? null : reader.GetInt64(5),
+                    reader.IsDBNull(6) ? null : reader.GetInt64(6)));
+            }
+        }
+        var truncated = issues.Count > issueLimit;
+        if (truncated) issues.RemoveAt(issues.Count - 1);
+        return (new BillingReconciliationReport(
+            capturedWithoutCommission, commissionWithoutPayment, duplicateProviderTransactions,
+            refundOverGross, issues, truncated), null);
     }
 
     public async Task<(AdminPaymentTransactionPage? Page, string? Error)> ListAdminPaymentTransactionsAsync(
