@@ -9,7 +9,7 @@ public static class CreatorCourseEndpoints
     {
         app.MapPost("/api/v1/creator/courses", async (
             CreateCreatorCourseRequest request, ClaimsPrincipal principal,
-            CreatorCourseStore courses, IdentityStore identity, CancellationToken ct) =>
+            CreatorCourseStore courses, CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -23,8 +23,6 @@ public static class CreatorCourseEndpoints
                     "active_creator_workspace_required" => Results.Conflict(new { code = error }),
                     _ => Results.BadRequest(new { code = error })
                 };
-            await identity.RecordAuditEventAsync(userId, null, "creator.course_created",
-                "creator_course", course!.Id.ToString(), new JsonObject { ["version"] = course.Version }, ct);
             return Results.Created($"/api/v1/creator/courses/{course.Id}", course);
         }).RequireAuthorization();
 
@@ -47,7 +45,7 @@ public static class CreatorCourseEndpoints
 
         app.MapPut("/api/v1/creator/courses/{courseId:guid}", async (
             Guid courseId, UpdateCreatorCourseRequest request, ClaimsPrincipal principal,
-            CreatorCourseStore courses, IdentityStore identity, CancellationToken ct) =>
+            CreatorCourseStore courses, CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -57,8 +55,6 @@ public static class CreatorCourseEndpoints
             if (error is not null)
                 return error == "database_unavailable" ? Results.Problem(statusCode: 503, title: error)
                     : Results.Conflict(new { code = error });
-            await identity.RecordAuditEventAsync(userId, null, "creator.course_updated",
-                "creator_course", course!.Id.ToString(), new JsonObject { ["version"] = course.Version }, ct);
             return Results.Ok(course);
         }).RequireAuthorization();
 
@@ -73,7 +69,7 @@ public static class CreatorCourseEndpoints
 
         app.MapPost("/api/v1/creator/courses/{courseId:guid}/levels", async (
             Guid courseId, CreateCreatorLevelRequest request, ClaimsPrincipal principal,
-            CreatorCourseStore courses, IdentityStore identity, CancellationToken ct) =>
+            CreatorCourseStore courses, CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -83,16 +79,13 @@ public static class CreatorCourseEndpoints
             if (error is not null)
                 return error == "database_unavailable" ? Results.Problem(statusCode: 503, title: error)
                     : Results.Conflict(new { code = error });
-            await identity.RecordAuditEventAsync(userId, null, "creator.course_level_created",
-                "creator_course", courseId.ToString(),
-                new JsonObject { ["levelId"] = request.LevelDocument["id"]?.DeepClone() }, ct);
             return Results.Created($"/api/v1/creator/courses/{courseId}/levels",
                 new { courseId, levelId = request.LevelDocument["id"]?.ToString(), status = "draft" });
         }).RequireAuthorization();
 
         app.MapPut("/api/v1/creator/courses/{courseId:guid}/levels/{levelId}", async (
             Guid courseId, string levelId, UpdateCreatorLevelRequest request,
-            ClaimsPrincipal principal, CreatorCourseStore courses, IdentityStore identity, CancellationToken ct) =>
+            ClaimsPrincipal principal, CreatorCourseStore courses, CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -103,9 +96,6 @@ public static class CreatorCourseEndpoints
             if (error is not null)
                 return error == "database_unavailable" ? Results.Problem(statusCode: 503, title: error)
                     : Results.Conflict(new { code = error });
-            await identity.RecordAuditEventAsync(userId, null, "creator.course_level_updated",
-                "creator_course", courseId.ToString(),
-                new JsonObject { ["levelId"] = levelId, ["expectedVersion"] = request.ExpectedVersion }, ct);
             return Results.Ok(new { courseId, levelId, version = request.ExpectedVersion + 1 });
         }).RequireAuthorization();
 
@@ -120,7 +110,7 @@ public static class CreatorCourseEndpoints
 
         app.MapPost("/api/v1/creator/courses/{courseId:guid}/assessments", async (
             Guid courseId, CreateCreatorAssessmentRequest request, ClaimsPrincipal principal,
-            CreatorCourseStore courses, IdentityStore identity, CancellationToken ct) =>
+            CreatorCourseStore courses, CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -130,16 +120,13 @@ public static class CreatorCourseEndpoints
             if (error is not null)
                 return error == "database_unavailable" ? Results.Problem(statusCode: 503, title: error)
                     : Results.Conflict(new { code = error });
-            await identity.RecordAuditEventAsync(userId, null, "creator.course_assessment_created",
-                "creator_course", courseId.ToString(),
-                new JsonObject { ["assessmentId"] = request.Assessment["id"]?.DeepClone() }, ct);
             return Results.Created($"/api/v1/creator/courses/{courseId}/assessments",
                 new { courseId, assessmentId = request.Assessment["id"]?.ToString(), status = "draft" });
         }).RequireAuthorization();
 
         app.MapPost("/api/v1/creator/courses/{courseId:guid}/submit", async (
             Guid courseId, ClaimsPrincipal principal, CreatorCourseStore courses,
-            IdentityStore identity, CancellationToken ct) =>
+            CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -155,8 +142,6 @@ public static class CreatorCourseEndpoints
                     _ => Results.Conflict(new { code = error })
                 };
             }
-            await identity.RecordAuditEventAsync(userId, null, "creator.course_submitted",
-                "creator_course", courseId.ToString(), new JsonObject(), ct);
             return Results.Ok(new { status = "submitted" });
         }).RequireAuthorization();
 
@@ -199,7 +184,7 @@ public static class CreatorCourseEndpoints
         app.MapPut("/api/v1/creator/courses/{courseId:guid}/prices", async (
             Guid courseId, SetCreatorCoursePriceRequest request,
             ClaimsPrincipal principal, CreatorCourseStore courses,
-            IdentityStore identity, CancellationToken ct) =>
+            CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -215,13 +200,6 @@ public static class CreatorCourseEndpoints
                     "owned_course_not_found" => Results.NotFound(new { code = error }),
                     _ => Results.BadRequest(new { code = error })
                 };
-            await identity.RecordAuditEventAsync(userId, null, "creator.course_price_updated",
-                "creator_course", courseId.ToString(),
-                new JsonObject {
-                    ["countryCode"] = request.CountryCode?.Trim().ToUpperInvariant(),
-                    ["currencyCode"] = request.CurrencyCode?.Trim().ToUpperInvariant(),
-                    ["amountMinor"] = request.AmountMinor
-                }, ct);
             return Results.Ok(new {
                 courseId,
                 countryCode = request.CountryCode?.Trim().ToUpperInvariant(),
