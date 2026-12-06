@@ -38,15 +38,15 @@ public sealed class CreatorReferralStore : IAsyncDisposable
         if (string.IsNullOrWhiteSpace(value)) return true;
 
         var candidate = value.Trim();
+        var decodedCandidate = Uri.UnescapeDataString(candidate);
         if (candidate.Length > 256
             || !candidate.StartsWith("/creator/", StringComparison.Ordinal)
             || candidate.StartsWith("//", StringComparison.Ordinal)
-            || candidate.Contains('\\')
-            || candidate.Contains('?')
-            || candidate.Contains('#')
-            || candidate.Contains("..", StringComparison.Ordinal)
-            || candidate.Any(char.IsControl)
-            || Uri.TryCreate(candidate, UriKind.Absolute, out _))
+            || decodedCandidate.Contains('\\')
+            || decodedCandidate.Contains('?')
+            || decodedCandidate.Contains('#')
+            || decodedCandidate.Contains("..", StringComparison.Ordinal)
+            || decodedCandidate.Any(char.IsControl))
             return false;
 
         landingPath = candidate;
