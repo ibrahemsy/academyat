@@ -51,6 +51,28 @@ public sealed record PaymentTransactionRecord(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
 
+public sealed record AdminPaymentTransactionRecord(
+    Guid Id,
+    Guid? LearnerUserId,
+    string? LearnerEmail,
+    Guid? CreatorProfileId,
+    string ProviderKey,
+    string? ProviderTransactionId,
+    string IdempotencyKey,
+    string CurrencyCode,
+    long GrossAmountMinor,
+    long RefundedAmountMinor,
+    string Status,
+    JsonObject Metadata,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
+
+public sealed record AdminPaymentTransactionPage(
+    IReadOnlyList<AdminPaymentTransactionRecord> Items,
+    int TotalCount,
+    int Page,
+    int PageSize);
+
 public sealed record CommissionEntryRecord(
     Guid Id,
     Guid TransactionId,
@@ -1097,6 +1119,91 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
         }
         return entries;
+    }
+
+    public async Task<(AdminPaymentTransactionPage? Page, string? Error)> ListAdminPaymentTransactionsAsync(
+        string? status, string? currencyCode, DateTimeOffset? createdFrom,
+        DateTimeOffset? createdTo, int page, int pageSize, CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        var normalizedStatus = string.IsNullOrWhiteSpace(status) ? null : status.Trim().ToLowerInvariant();
+        if (normalizedStatus is not null
+            && normalizedStatus is not ("created" or "pending" or "authorized" or "captured"
+                or "failed" or "cancelled" or "partially_refunded" or "refunded"))
+            return (null, "invalid_status");
+        var normalizedCurrency = string.IsNullOrWhiteSpace(currencyCode)
+            ? null : currencyCode.Trim().ToUpperInvariant();
+        if (normalizedCurrency is not null
+            && (normalizedCurrency.Length != 3 || !normalizedCurrency.All(char.IsAsciiLetter)))
+            return (null, "invalid_currency");
+        if (createdFrom is not null && createdTo is not null
+            && (createdFrom.Value >= createdTo.Value
+                || createdTo.Value - createdFrom.Value > TimeSpan.FromDays(366)))
+            return (null, "invalid_date_range");
+        if (page < 1 || pageSize is < 1 or > 100)
+            return (null, "invalid_pagination");
+
+        var offset = checked((page - 1) * pageSize);
+        var fromUtc = createdFrom?.ToUniversalTime();
+        var toUtc = createdTo?.ToUniversalTime();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        const string predicate = """
+            WHERE (@status IS NULL OR t.status = @status)
+              AND (@currency IS NULL OR t.currency_code = @currency)
+              AND (@created_from IS NULL OR t.created_at >= @created_from)
+              AND (@created_to IS NULL OR t.created_at < @created_to)
+            """;
+        int totalCount;
+        await using (var count = new NpgsqlCommand(
+            $"SELECT COUNT(*) FROM marketplace_payment_transactions t {predicate};", connection))
+        {
+            count.Parameters.AddWithValue("status", (object?)normalizedStatus ?? DBNull.Value);
+            count.Parameters.AddWithValue("currency", (object?)normalizedCurrency ?? DBNull.Value);
+            count.Parameters.AddWithValue("created_from", (object?)fromUtc ?? DBNull.Value);
+            count.Parameters.AddWithValue("created_to", (object?)toUtc ?? DBNull.Value);
+            totalCount = Convert.ToInt32(await count.ExecuteScalarAsync(ct));
+        }
+
+        var items = new List<AdminPaymentTransactionRecord>();
+        await using (var command = new NpgsqlCommand($"""
+            SELECT t.id, t.learner_user_id, u.email, t.creator_profile_id,
+                   t.provider_key, t.provider_transaction_id, t.idempotency_key,
+                   t.currency_code, t.gross_amount_minor, t.refunded_amount_minor,
+                   t.status, t.metadata::text, t.created_at, t.updated_at
+            FROM marketplace_payment_transactions t
+            LEFT JOIN academy_users u ON u.id = t.learner_user_id
+            {predicate}
+            ORDER BY t.created_at DESC, t.id DESC
+            LIMIT @limit OFFSET @offset;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("status", (object?)normalizedStatus ?? DBNull.Value);
+            command.Parameters.AddWithValue("currency", (object?)normalizedCurrency ?? DBNull.Value);
+            command.Parameters.AddWithValue("created_from", (object?)fromUtc ?? DBNull.Value);
+            command.Parameters.AddWithValue("created_to", (object?)toUtc ?? DBNull.Value);
+            command.Parameters.AddWithValue("limit", pageSize);
+            command.Parameters.AddWithValue("offset", offset);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                items.Add(new AdminPaymentTransactionRecord(
+                    reader.GetGuid(0),
+                    reader.IsDBNull(1) ? null : reader.GetGuid(1),
+                    reader.IsDBNull(2) ? null : reader.GetString(2),
+                    reader.IsDBNull(3) ? null : reader.GetGuid(3),
+                    reader.GetString(4),
+                    reader.IsDBNull(5) ? null : reader.GetString(5),
+                    reader.GetString(6),
+                    reader.GetString(7),
+                    reader.GetInt64(8),
+                    reader.GetInt64(9),
+                    reader.GetString(10),
+                    JsonNode.Parse(reader.GetString(11)) as JsonObject ?? new JsonObject(),
+                    Utc(reader.GetDateTime(12)),
+                    Utc(reader.GetDateTime(13))));
+            }
+        }
+        return (new AdminPaymentTransactionPage(items, totalCount, page, pageSize), null);
     }
 
     // ---------- Payout requests ----------
