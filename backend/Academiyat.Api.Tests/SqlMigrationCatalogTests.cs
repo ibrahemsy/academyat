@@ -68,6 +68,8 @@ public sealed class SqlMigrationCatalogTests
             migration.Version == "20261206_zz_creator_drive_connections");
         Assert.Contains(migrations, migration =>
             migration.Version == "20261206_zzzz_creator_payout_reservation_indexes");
+        Assert.Contains(migrations, migration =>
+            migration.Version == "20261207_educator_profile_review_queue");
         var driveIndex = migrations.ToList().FindIndex(migration =>
             migration.Version == "20261206_zz_creator_drive_connections");
         var payoutIndex = migrations.ToList().FindIndex(migration =>
