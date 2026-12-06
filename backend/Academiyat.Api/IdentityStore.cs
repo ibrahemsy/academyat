@@ -29,7 +29,7 @@ public sealed record AuditEventRecord(
 
 public sealed record AuditEventPage(IReadOnlyList<AuditEventRecord> Items, long TotalCount);
 
-public sealed record RefreshSessionRecord(Guid Id, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
+public sealed record RefreshSessionRecord(Guid Id, Guid? AccessTokenId, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
 
 public sealed record CourseLearnerProgressRecord(
     Guid EnrollmentId,
@@ -1834,7 +1834,7 @@ public sealed class IdentityStore : IAsyncDisposable
     {
         if (_dataSource is null) return [];
         const string sql = """
-            SELECT id, created_at, expires_at
+            SELECT id, access_token_id, created_at, expires_at
             FROM academy_refresh_tokens
             WHERE user_id = @user_id AND revoked_at IS NULL AND expires_at > now()
             ORDER BY created_at DESC;
@@ -1846,10 +1846,11 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            var created = reader.GetDateTime(1);
-            var expires = reader.GetDateTime(2);
+            var created = reader.GetDateTime(2);
+            var expires = reader.GetDateTime(3);
             sessions.Add(new RefreshSessionRecord(
                 reader.GetGuid(0),
+                reader.IsDBNull(1) ? null : reader.GetGuid(1),
                 new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)),
                 new DateTimeOffset(DateTime.SpecifyKind(expires, DateTimeKind.Utc))));
         }
