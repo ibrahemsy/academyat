@@ -191,6 +191,40 @@ public static class MarketplaceBillingEndpoints
             });
         }).RequireAuthorization("SuperAdmin");
 
+
+        app.MapGet("/api/v1/admin/billing/providers", async (
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            string? providerKey, string? countryCode, string? currencyCode,
+            string? environment, string? status, int? page, int? pageSize,
+            CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var (items, total, error) = await billing.ListProviderConfigsAsync(
+                providerKey, countryCode, currencyCode, environment, status,
+                page ?? 1, pageSize ?? 25, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(
+                        title: "Billing database is unavailable", statusCode: 503),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            return Results.Ok(new
+            {
+                items = items!.Select(config => new
+                {
+                    config.Id, config.ProviderKey, config.CountryCode, config.CurrencyCode,
+                    config.Environment, config.Status,
+                    hasCredentialsReference = !string.IsNullOrEmpty(config.CredentialsSecretReference),
+                    config.Capabilities, config.CreatedAt
+                }),
+                totalCount = total,
+                page = page ?? 1,
+                pageSize = pageSize ?? 25
+            });
+        }).RequireAuthorization("SuperAdmin");
+
         // ---------- Creator: earnings & payouts ----------
         app.MapGet("/api/v1/creator/earnings/balance", async (
             ClaimsPrincipal principal,
