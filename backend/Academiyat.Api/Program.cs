@@ -1471,6 +1471,58 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
 }).RequireAuthorization();
 
 
+app.MapGet("/api/v1/admin/academies/{academyId}/members/export", async (
+    string academyId, IdentityStore store, ClaimsPrincipal principal,
+    string? search, string? role, string? status, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var validationError = IdentityStore.ValidateMembershipDirectoryQuery(
+        search, role, status, 1, 25);
+    if (validationError is not null)
+        return Results.BadRequest(new { code = validationError });
+    try
+    {
+        var (result, error) = await store.ExportMembershipsAsync(
+            academyId, search, role, status, ct);
+        if (error is not null)
+            return error == "database_unavailable"
+                ? Results.Problem(title: "Identity database is unavailable", statusCode: 503)
+                : Results.BadRequest(new { code = error });
+        if (result is null)
+            return Results.Problem(title: "Academy member export is unavailable", statusCode: 503);
+
+        static string CsvCell(string value)
+        {
+            if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+                value = "'" + value;
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        }
+
+        var csv = new StringBuilder();
+        csv.AppendLine("user_id,email,role,status,joined_at_utc");
+        foreach (var item in result.Items)
+        {
+            csv.Append(CsvCell(item.UserId.ToString())).Append(',')
+                .Append(CsvCell(item.Email)).Append(',')
+                .Append(CsvCell(item.Role)).Append(',')
+                .Append(CsvCell(item.Status)).Append(',')
+                .Append(CsvCell(item.JoinedAt.ToUniversalTime().ToString("O")))
+                .Append("\r\n");
+        }
+        if (result.Truncated)
+            csv.AppendLine("# Export limited to the first 10000 matching memberships.");
+
+        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
+        return Results.File(bytes, "text/csv; charset=utf-8", "academy-members.csv");
+    }
+    catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
+    {
+        return Results.Problem(
+            title: "Academy member export is temporarily unavailable", statusCode: 503);
+    }
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
     string academyId, JsonObject course, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
