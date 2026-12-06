@@ -40,6 +40,8 @@ public sealed class CreatorReferralStoreTests
     [InlineData("https://evil.example/")]
     [InlineData("//evil.example/path")]
     [InlineData("/creator/../admin")]
+    [InlineData("/creator/%2e%2e/admin")]
+    [InlineData("/creator/teacher%5cone")]
     [InlineData("/creator/teacher-one?next=https://evil.example")]
     [InlineData("/creator/teacher-one#fragment")]
     [InlineData("/creator\\teacher-one")]
