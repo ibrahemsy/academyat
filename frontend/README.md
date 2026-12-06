@@ -126,3 +126,5 @@ The Flutter application and API have not yet completed a successful automated bu
 - The course editor lets academy administrators assign each instructor as lead instructor, co-instructor, or teaching assistant. The backend validates the responsibility against an educator's active affiliation role and updates an existing assignment in place when the responsibility changes.
 
 - Instructor assignment changes and their audit records are persisted in one database transaction; repeating an unchanged responsibility does not create a duplicate audit event.
+
+- Role compatibility is enforced again on backend instructor access paths; changing an educator's affiliation role cannot leave an incompatible course responsibility active.
