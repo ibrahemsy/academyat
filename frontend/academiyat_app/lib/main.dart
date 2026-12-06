@@ -127,11 +127,15 @@ List<Map<String, dynamic>> filterLearningEnrollments(
     if (normalizedQuery.isEmpty) return true;
     final academyId = enrollment['academyId']?.toString() ?? '';
     final courseId = enrollment['courseId']?.toString() ?? '';
-    final title = courseTitles['$academyId:$courseId'] ?? courseId;
-    final searchable = '$title $courseId $academyId'.toLowerCase();
+    final localizedTitle = _allLocalizedText(enrollment['title']);
+    final title = courseTitles['$academyId:$courseId'] ??
+        (localizedTitle.isEmpty ? courseId : localizedTitle);
+    final creator = enrollment['creatorDisplayName']?.toString() ?? '';
+    final searchable = '$title $creator $courseId $academyId'.toLowerCase();
     return searchable.contains(normalizedQuery);
   }).toList();
 }
+
 
 void main() {
   runApp(const AcademiyatApp());
@@ -1823,6 +1827,17 @@ class CreatorMarketplaceEnrollmentsPage extends StatefulWidget {
 class _CreatorMarketplaceEnrollmentsPageState
     extends State<CreatorMarketplaceEnrollmentsPage> {
   late Future<List<Map<String, dynamic>>> _enrollmentsFuture;
+  String _searchQuery = '';
+  String _selectedStatus = 'all';
+
+  static const _statusOptions = <({String value, String label})>[
+    (value: 'all', label: 'كل الحالات'),
+    (value: 'active', label: 'نشطة'),
+    (value: 'completed', label: 'مكتملة'),
+    (value: 'pending', label: 'قيد الانتظار'),
+    (value: 'cancelled', label: 'ملغاة'),
+    (value: 'expired', label: 'منتهية'),
+  ];
 
   @override
   void initState() {
@@ -1893,75 +1908,148 @@ class _CreatorMarketplaceEnrollmentsPageState
           if (enrollments.isEmpty) {
             return const Center(child: Text('لم تلتحق بأي دورة من دورات المدرّسين المستقلين بعد.'));
           }
+          final visibleEnrollments = filterLearningEnrollments(
+            enrollments,
+            query: _searchQuery,
+            status: _selectedStatus,
+          );
+          final activeCount = enrollments.where((item) => item['status'] == 'active').length;
+          final completedCount = enrollments.where((item) => item['status'] == 'completed').length;
+
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              for (final item in enrollments)
-                Builder(builder: (context) {
-                  final tracked = (item['trackedLessons'] as num?)?.toInt() ?? 0;
-                  final completed = (item['completedLessons'] as num?)?.toInt() ?? 0;
-                  final progress = enrollmentProgressPercent(item);
-                  final isActive = item['status'] == 'active';
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Column(
-                        children: [
-                          ListTile(
-                            leading: Icon(isActive
-                                ? Icons.menu_book_outlined
-                                : Icons.lock_outline),
-                            title: Text(item['title']?.toString() ?? 'دورة تعليمية'),
-                            subtitle: Text(
-                              'المدرّس: ${item['creatorDisplayName'] ?? '—'} • الحالة: ${item['status'] ?? '—'}',
-                            ),
-                            trailing: Icon(isActive
-                                ? Icons.chevron_left
-                                : Icons.lock_outline),
-                            enabled: isActive,
-                            onTap: !isActive
-                                ? null
-                                : () {
-                                    final courseId = item['courseId']?.toString() ?? '';
-                                    final slug = item['publicSlug']?.toString() ?? '';
-                                    if (courseId.isEmpty || slug.isEmpty) return;
-                                    Navigator.of(context).push(MaterialPageRoute<void>(
-                                      builder: (_) => CreatorMarketplaceCoursePage(
-                                        courseId: courseId,
-                                        publicSlug: slug,
-                                      ),
-                                    ));
-                                  },
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                            child: tracked == 0
-                                ? const Align(
-                                    alignment: Alignment.centerRight,
-                                    child: Text('لا توجد دروس منشورة لاحتساب التقدم بعد.'),
-                                  )
-                                : Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          const Text('تقدمك في الدورة'),
-                                          Text(
-                                            '${progress.toStringAsFixed(0)}% • ${completed.clamp(0, tracked)} من $tracked درس',
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      LinearProgressIndicator(value: progress / 100),
-                                    ],
-                                  ),
-                          ),
-                        ],
-                      ),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Wrap(
+                    spacing: 20,
+                    runSpacing: 8,
+                    children: [
+                      _LearningSummaryValue(label: 'إجمالي الدورات', value: enrollments.length),
+                      _LearningSummaryValue(label: 'الدورات النشطة', value: activeCount),
+                      _LearningSummaryValue(label: 'الدورات المكتملة', value: completedCount),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const ValueKey('learning-enrollment-search'),
+                decoration: const InputDecoration(
+                  labelText: 'ابحث في دوراتك',
+                  hintText: 'اسم الدورة أو المدرّس أو معرّف الدورة',
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) => setState(() => _searchQuery = value),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: _selectedStatus,
+                decoration: const InputDecoration(
+                  labelText: 'تصفية حسب الحالة',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final option in _statusOptions)
+                    DropdownMenuItem(
+                      value: option.value,
+                      child: Text(option.label),
                     ),
-                  );
-                }),
+                ],
+                onChanged: (value) => setState(() => _selectedStatus = value ?? 'all'),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'عرض ${visibleEnrollments.length} من ${enrollments.length} دورة',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              if (visibleEnrollments.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 40),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.search_off_outlined, size: 44),
+                      const SizedBox(height: 12),
+                      const Text('لا توجد دورات تطابق البحث أو الحالة المحددة.'),
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _searchQuery = '';
+                          _selectedStatus = 'all';
+                        }),
+                        child: const Text('مسح عوامل التصفية'),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                for (final item in visibleEnrollments)
+                  Builder(builder: (context) {
+                    final tracked = (item['trackedLessons'] as num?)?.toInt() ?? 0;
+                    final completed = (item['completedLessons'] as num?)?.toInt() ?? 0;
+                    final progress = enrollmentProgressPercent(item);
+                    final isActive = item['status'] == 'active';
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Column(
+                          children: [
+                            ListTile(
+                              leading: Icon(isActive
+                                  ? Icons.menu_book_outlined
+                                  : Icons.lock_outline),
+                              title: Text(_localizedText(item['title']) ?? 'دورة تعليمية'),
+                              subtitle: Text(
+                                'المدرّس: ${item['creatorDisplayName'] ?? '—'} • الحالة: ${_learningEnrollmentStatusLabel(item['status']?.toString())}',
+                              ),
+                              trailing: Icon(isActive
+                                  ? Icons.chevron_left
+                                  : Icons.lock_outline),
+                              enabled: isActive,
+                              onTap: !isActive
+                                  ? null
+                                  : () {
+                                      final courseId = item['courseId']?.toString() ?? '';
+                                      final slug = item['publicSlug']?.toString() ?? '';
+                                      if (courseId.isEmpty || slug.isEmpty) return;
+                                      Navigator.of(context).push(MaterialPageRoute<void>(
+                                        builder: (_) => CreatorMarketplaceCoursePage(
+                                          courseId: courseId,
+                                          publicSlug: slug,
+                                        ),
+                                      ));
+                                    },
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              child: tracked == 0
+                                  ? const Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Text('لا توجد دروس منشورة لاحتساب التقدم بعد.'),
+                                    )
+                                  : Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            const Text('تقدمك في الدورة'),
+                                            Text(
+                                              '${progress.toStringAsFixed(0)}% • ${completed.clamp(0, tracked)} من $tracked درس',
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        LinearProgressIndicator(value: progress / 100),
+                                      ],
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
             ],
           );
         },
@@ -1969,6 +2057,33 @@ class _CreatorMarketplaceEnrollmentsPageState
     ),
   );
 }
+
+class _LearningSummaryValue extends StatelessWidget {
+  const _LearningSummaryValue({required this.label, required this.value});
+
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text('$value', style: Theme.of(context).textTheme.titleLarge),
+      Text(label, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
+}
+
+String _learningEnrollmentStatusLabel(String? status) => switch (status) {
+  'active' => 'نشطة',
+  'completed' => 'مكتملة',
+  'pending' => 'قيد الانتظار',
+  'cancelled' => 'ملغاة',
+  'expired' => 'منتهية',
+  null || '' => 'غير محددة',
+  _ => status,
+};
 
 List<Map<String, dynamic>> filterCourseCatalogue(
   Iterable<Map<String, dynamic>> courses, {

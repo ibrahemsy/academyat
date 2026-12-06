@@ -65,6 +65,39 @@ void main() {
     expect(result.single['courseId'], 'api-development');
   });
 
+  test('searches the enrollment title when no catalogue title map is supplied', () {
+    final result = filterLearningEnrollments(
+      [
+        {
+          'academyId': 'design',
+          'courseId': 'ui-foundations',
+          'title': {'ar': 'مبادئ تصميم الواجهات', 'en': 'UI foundations'},
+          'status': 'active',
+        },
+      ],
+      query: 'foundations',
+    );
+
+    expect(result, hasLength(1));
+  });
+
+  test('searches the instructor display name', () {
+    final result = filterLearningEnrollments(
+      [
+        {
+          'academyId': 'design',
+          'courseId': 'ui-foundations',
+          'title': 'UI foundations',
+          'creatorDisplayName': 'Mona Ibrahim',
+          'status': 'active',
+        },
+      ],
+      query: 'mona',
+    );
+
+    expect(result, hasLength(1));
+  });
+
   test('returns no matches for unknown search terms', () {
     expect(
       filterLearningEnrollments(
