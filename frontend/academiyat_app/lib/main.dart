@@ -1191,6 +1191,13 @@ class _CreatorMarketplaceLessonPageState
             Text('الدرس ${_index + 1} من ${widget.lessons.length}',
                 style: Theme.of(context).textTheme.labelMedium),
             if (_progressLoading) const LinearProgressIndicator(),
+            if (widget.enrollmentId == null)
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text('أنت تشاهد معاينة الدرس. يتاح حفظ تقدم التعلم بعد التسجيل في الدورة.'),
+                ),
+              ),
             if (widget.enrollmentId != null) ...[
               const SizedBox(height: 10),
               Row(
