@@ -225,4 +225,36 @@ public sealed class CreatorMarketplaceAssessmentGradingTests
     }
 
 
+    [Fact]
+    public void StudentAssessmentProjectionRemovesPrivateAnswerKeysWithoutMutatingSource()
+    {
+        var source = JsonNode.Parse("""
+            {
+              "id": "assessment_1",
+              "questions": [
+                {
+                  "id": "choice_1",
+                  "correctOptionId": "option_2",
+                  "correctOptionIds": ["option_2"],
+                  "options": [{"id":"option_1"},{"id":"option_2"}]
+                },
+                {
+                  "id": "text_1",
+                  "correctTextAnswers": ["private answer"]
+                }
+              ]
+            }
+            """)!.AsObject();
+
+        var projected = CreatorCourseStore.ToStudentAssessment(source);
+
+        Assert.Null(projected["questions"]![0]!["correctOptionId"]);
+        Assert.Null(projected["questions"]![0]!["correctOptionIds"]);
+        Assert.Null(projected["questions"]![1]!["correctTextAnswers"]);
+        Assert.Equal("option_2", source["questions"]![0]!["correctOptionId"]!.GetValue<string>());
+        Assert.Equal("private answer",
+            source["questions"]![1]!["correctTextAnswers"]![0]!.GetValue<string>());
+    }
+
+
 }
