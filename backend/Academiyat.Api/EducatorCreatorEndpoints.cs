@@ -220,6 +220,25 @@ public static class EducatorCreatorEndpoints
             return Results.Ok(items);
         }).RequireAuthorization();
 
+        app.MapDelete("/api/v1/educator/affiliations/{affiliationId:guid}", async (
+            Guid affiliationId,
+            ClaimsPrincipal principal,
+            EducatorStore educator,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var error = await educator.WithdrawAffiliationAsync(userId.Value, affiliationId, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "pending_affiliation_not_found" => Results.NotFound(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            return Results.NoContent();
+        }).RequireAuthorization();
+
         // ---------- Creator workspace ----------
         app.MapPost("/api/v1/creator/workspace", async (
             CreateCreatorWorkspaceRequest request,

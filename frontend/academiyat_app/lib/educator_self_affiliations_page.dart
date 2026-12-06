@@ -172,12 +172,68 @@ class _EducatorSelfAffiliationsPageState
     }
   }
 
+  Future<void> _withdraw(Map<String, dynamic> item) async {
+    final id = item['id']?.toString() ?? '';
+    if (id.isEmpty || _submitting) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('سحب طلب الانتساب'),
+          content: const Text('هل تريد سحب طلب الانتساب المعلّق؟ لن يعود الطلب قابلاً للمراجعة بعد السحب.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('إبقاء الطلب'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('سحب الطلب'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    setState(() {
+      _submitting = true;
+      _error = null;
+      _message = null;
+    });
+    try {
+      final token = await _token();
+      final response = await http.delete(
+        Uri.parse('$_selfAffiliationApiBaseUrl/api/v1/educator/affiliations/$id'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 204) {
+        final body = response.bodyBytes.isEmpty
+            ? null
+            : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code'] ?? body['title'] : null;
+        throw Exception(code?.toString() ?? 'تعذر سحب طلب الانتساب.');
+      }
+      if (!mounted) return;
+      setState(() => _message = 'تم سحب طلب الانتساب.');
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error =
+            error.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
   String _statusLabel(String? status) => switch (status) {
         'pending' => 'قيد المراجعة',
         'active' => 'انتساب فعّال',
         'suspended' => 'موقوف',
         'ended' => 'منتهٍ',
         'rejected' => 'مرفوض',
+        'withdrawn' => 'تم سحبه',
         _ => status ?? 'غير محدد',
       };
 
@@ -319,15 +375,20 @@ class _EducatorSelfAffiliationsPageState
                       'تاريخ الطلب: ${item['createdAt'] ?? '—'}',
                     ),
                     isThreeLine: true,
-                    trailing: Text(
-                      _statusLabel(item['status']?.toString()),
-                      style: TextStyle(
-                        color: _statusColor(
-                            item['status']?.toString(),
-                            Theme.of(context).colorScheme),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    trailing: item['status'] == 'pending'
+                        ? TextButton(
+                            onPressed: _submitting ? null : () => _withdraw(item),
+                            child: const Text('سحب الطلب'),
+                          )
+                        : Text(
+                            _statusLabel(item['status']?.toString()),
+                            style: TextStyle(
+                              color: _statusColor(
+                                  item['status']?.toString(),
+                                  Theme.of(context).colorScheme),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
                 ),
             ],

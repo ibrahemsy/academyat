@@ -110,6 +110,20 @@ public sealed class EducatorLifecycleTests
 
 
     [Fact]
+    public async Task EducatorAffiliationWithdrawal_RejectsInvalidIdentifiersBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new EducatorStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorStore>());
+
+        Assert.Equal("invalid_user",
+            await store.WithdrawAffiliationAsync(Guid.Empty, Guid.NewGuid(), CancellationToken.None));
+        Assert.Equal("invalid_affiliation",
+            await store.WithdrawAffiliationAsync(Guid.NewGuid(), Guid.Empty, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task EducatorOwnAffiliations_ReportsUnavailableDatabaseInsteadOfEmptyList()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
