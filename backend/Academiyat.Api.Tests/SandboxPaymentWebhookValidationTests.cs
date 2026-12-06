@@ -137,6 +137,25 @@ public sealed class SandboxPaymentWebhookValidationTests
         Assert.Equal("webhook_secret_not_configured", result.ErrorCode);
     }
 
+    [Theory]
+    [InlineData("payment.failed", "failed")]
+    [InlineData("payment.cancelled", "cancelled")]
+    public async Task TerminalWebhookEvents_AreAcceptedOnlyWithMatchingStatuses(
+        string eventType, string status)
+    {
+        var body = $"""
+        {"event_type":"{{eventType}}","status":"{{status}}"}
+        """;
+
+        var result = await CreateProvider().ProcessWebhookAsync(
+            body, SignedHeaders(body), CancellationToken.None);
+
+        Assert.True(result.Accepted);
+        Assert.Equal(eventType, result.EventType);
+        Assert.Equal(status, result.Status);
+        Assert.Null(result.AmountMinor);
+    }
+
     [Fact]
     public async Task OversizedWebhook_IsRejectedBeforeParsing()
     {
