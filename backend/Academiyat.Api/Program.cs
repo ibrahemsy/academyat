@@ -443,13 +443,21 @@ app.MapGet("/api/v1/media/{assetId:guid}", async (
     return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
 }).RequireAuthorization();
 
-app.MapGet("/api/v1/health/ready", (IdentityStore store) => Results.Ok(new
+app.MapGet("/api/v1/health/ready", async (
+    IdentityStore store, CancellationToken ct) =>
 {
-    status = store.IsAvailable ? "ready" : "degraded",
-    service = "academiyat-api",
-    database = store.IsAvailable ? "configured" : "not_configured",
-    version = "v1"
-}));
+    var databaseReady = await store.CheckDatabaseReadyAsync(ct);
+    var response = new
+    {
+        status = databaseReady ? "ready" : "not_ready",
+        service = "academiyat-api",
+        database = databaseReady ? "reachable" : "unavailable",
+        version = "v1"
+    };
+    return databaseReady
+        ? Results.Ok(response)
+        : Results.Json(response, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
 
 
 app.MapPost("/api/v1/auth/register", async (
