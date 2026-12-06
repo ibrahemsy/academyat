@@ -373,6 +373,18 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         return null;
     }
 
+    public static bool TryNormalizeYouTubeChannelId(string? value, out string normalizedId)
+    {
+        normalizedId = "";
+        var candidate = value?.Trim();
+        if (candidate is null
+            || !Regex.IsMatch(candidate, @"^UC[A-Za-z0-9_-]{22}$", RegexOptions.CultureInvariant))
+            return false;
+
+        normalizedId = candidate;
+        return true;
+    }
+
     public static bool TryNormalizeYouTubeChannelUrl(string? value, out string canonicalUrl)
     {
         canonicalUrl = "";
@@ -408,9 +420,10 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) return (null, "database_unavailable");
-        if (string.IsNullOrWhiteSpace(externalChannelId) || externalChannelId.Length > 128)
+        if (!TryNormalizeYouTubeChannelId(externalChannelId, out var normalizedChannelId))
             return (null, "invalid_channel_id");
-        if (string.IsNullOrWhiteSpace(channelTitle) || channelTitle.Length > 300)
+        var normalizedTitle = channelTitle?.Trim();
+        if (string.IsNullOrWhiteSpace(normalizedTitle) || normalizedTitle.Length > 300)
             return (null, "invalid_channel_title");
         if (!TryNormalizeYouTubeChannelUrl(channelUrl, out var canonicalChannelUrl))
             return (null, "invalid_channel_url");
@@ -441,14 +454,14 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
                 """, connection);
             insert.Parameters.AddWithValue("id", id);
             insert.Parameters.AddWithValue("workspace_id", workspaceId);
-            insert.Parameters.AddWithValue("external_id", externalChannelId.Trim());
-            insert.Parameters.AddWithValue("title", channelTitle.Trim());
+            insert.Parameters.AddWithValue("external_id", normalizedChannelId);
+            insert.Parameters.AddWithValue("title", normalizedTitle);
             insert.Parameters.AddWithValue("url", canonicalChannelUrl);
 
             var created = (DateTime)(await insert.ExecuteScalarAsync(cancellationToken) ?? DateTime.UtcNow);
             return (new CreatorExternalChannelRecord(
-                id, workspaceId, "youtube", externalChannelId.Trim(),
-                channelTitle.Trim(), canonicalChannelUrl, "pending", null,
+                id, workspaceId, "youtube", normalizedChannelId,
+                normalizedTitle, canonicalChannelUrl, "pending", null,
                 new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc))), null);
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
