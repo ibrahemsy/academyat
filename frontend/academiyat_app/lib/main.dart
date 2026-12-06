@@ -866,6 +866,10 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
           final data=snapshot.data!;
           final course=data['course'] as Map<String,dynamic>;
           final levels=data['levels'] as List<Map<String,dynamic>>;
+          final courseAssessments = course['assessments'] is List
+              ? (course['assessments'] as List).whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item)).toList()
+              : <Map<String, dynamic>>[];
           return ListView(
             padding:const EdgeInsets.all(20),
             children:[
@@ -969,10 +973,6 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
                     child: Text('هذه الدورة تتطلب اشتراكاً للوصول إلى مستوياتها. سجّل الدخول، تحقق من سعرها في سوقك، ثم أكمل الدفع التجريبي.'),
                   ),
                 ),
-              final courseAssessments = course['assessments'] is List
-                  ? (course['assessments'] as List).whereType<Map>()
-                      .map((item) => Map<String, dynamic>.from(item)).toList()
-                  : <Map<String, dynamic>>[];
               if (courseAssessments.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 Text('اختبارات الدورة', style: Theme.of(context).textTheme.titleLarge),
@@ -1450,6 +1450,7 @@ class _CreatorMarketplaceAssessmentCardState
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null || token.isEmpty) {
       setState(() => _error = 'انتهت جلسة الدخول. سجّل الدخول مجدداً.');
       return;
@@ -1480,10 +1481,10 @@ class _CreatorMarketplaceAssessmentCardState
             : null;
         final message = switch (code) {
           'active_enrollment_not_found' => 'تسجيلك في هذه الدورة غير نشط.',
-          'published_course_not_found' || 'course_not_published' =>
-            'الدورة لم تعد منشورة أو متاحة.',
-          'assessment_not_found' || 'assessment_not_published' =>
-            'الاختبار لم يعد منشوراً.',
+          'published_course_not_found' => 'الدورة لم تعد منشورة أو متاحة.',
+          'course_not_published' => 'الدورة لم تعد منشورة أو متاحة.',
+          'assessment_not_found' => 'الاختبار لم يعد منشوراً.',
+          'assessment_not_published' => 'الاختبار لم يعد منشوراً.',
           'invalid_answers' => 'الإجابات المرسلة غير صالحة.',
           _ => 'تعذر تصحيح الاختبار (HTTP ${response.statusCode}).',
         };
