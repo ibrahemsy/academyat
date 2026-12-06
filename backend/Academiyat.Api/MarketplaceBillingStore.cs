@@ -230,30 +230,40 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         }
     }
 
-    public async Task<IReadOnlyList<PlatformPlanRecord>> ListPlansAsync(bool activeOnly, CancellationToken ct)
+    public async Task<(IReadOnlyList<PlatformPlanRecord> Plans, string? Error)> ListPlansWithStatusAsync(
+        bool activeOnly, CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<PlatformPlanRecord>();
+        if (_dataSource is null)
+            return (Array.Empty<PlatformPlanRecord>(), "database_unavailable");
 
-        var list = new List<PlatformPlanRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        var sql = activeOnly
-            ? "SELECT id, plan_key, display_name, billing_interval, is_active, created_at FROM platform_subscription_plans WHERE is_active = true ORDER BY plan_key;"
-            : "SELECT id, plan_key, display_name, billing_interval, is_active, created_at FROM platform_subscription_plans ORDER BY plan_key;";
-
-        await using var cmd = new NpgsqlCommand(sql, connection);
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
+        try
         {
-            var display = JsonNode.Parse(reader.GetString(2)) as JsonObject ?? new JsonObject();
-            list.Add(new PlatformPlanRecord(
-                reader.GetGuid(0),
-                reader.GetString(1),
-                display,
-                reader.GetString(3),
-                reader.GetBoolean(4),
-                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc))));
+            var list = new List<PlatformPlanRecord>();
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            var sql = activeOnly
+                ? "SELECT id, plan_key, display_name, billing_interval, is_active, created_at FROM platform_subscription_plans WHERE is_active = true ORDER BY plan_key;"
+                : "SELECT id, plan_key, display_name, billing_interval, is_active, created_at FROM platform_subscription_plans ORDER BY plan_key;";
+
+            await using var cmd = new NpgsqlCommand(sql, connection);
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                var display = JsonNode.Parse(reader.GetString(2)) as JsonObject ?? new JsonObject();
+                list.Add(new PlatformPlanRecord(
+                    reader.GetGuid(0),
+                    reader.GetString(1),
+                    display,
+                    reader.GetString(3),
+                    reader.GetBoolean(4),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc))));
+            }
+            return (list, null);
         }
-        return list;
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            _logger.LogError(exception, "Unable to load platform subscription plans");
+            return (Array.Empty<PlatformPlanRecord>(), "database_unavailable");
+        }
     }
 
     // ---------- Platform prices (super-admin only at API layer) ----------

@@ -270,6 +270,22 @@ public sealed class MarketplaceBillingMathTests
     }
 
     [Fact]
+    public async Task AdminBillingPlanList_ReportsDatabaseUnavailableInsteadOfEmptyList()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new MarketplaceBillingStore(
+            configuration,
+            NullLogger<MarketplaceBillingStore>.Instance);
+
+        var (plans, error) = await store.ListPlansWithStatusAsync(
+            activeOnly: true,
+            CancellationToken.None);
+
+        Assert.Empty(plans);
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
     public async Task AdminPayoutQueue_ReportsDatabaseUnavailableInsteadOfEmptyQueue()
     {
         var configuration = new ConfigurationBuilder().Build();
