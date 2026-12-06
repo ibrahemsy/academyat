@@ -1612,26 +1612,34 @@ app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners
         return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
     var instructorId = ActorId(principal);
     if (instructorId is null) return Results.Unauthorized();
-    if (!await identity.IsInstructorAssignedAsync(instructorId.Value, academyId, courseId, ct))
-        return Results.Forbid();
-
-    var learners = await identity.ListCourseLearnerProgressAsync(
-        instructorId.Value, academyId, courseId, ct);
-    return Results.Ok(learners.Select(learner => new
+    try
     {
-        enrollmentId = learner.EnrollmentId,
-        studentId = learner.UserId,
-        email = learner.Email,
-        enrollmentStatus = learner.EnrollmentStatus,
-        enrolledAt = learner.EnrolledAt,
-        trackedLessons = learner.TrackedLessons,
-        completedLessons = learner.CompletedLessons,
-        averageProgressPercent = learner.AverageProgressPercent,
-        lastActivityAt = learner.LastActivityAt,
-        assessmentAttempts = learner.AssessmentAttempts,
-        averageAssessmentScore = learner.AverageAssessmentScore,
-        hasIssuedCertificate = learner.HasIssuedCertificate
-    }));
+        if (!await identity.IsInstructorAssignedAsync(instructorId.Value, academyId, courseId, ct))
+            return Results.Forbid();
+
+        var learners = await identity.ListCourseLearnerProgressAsync(
+            instructorId.Value, academyId, courseId, ct);
+        return Results.Ok(learners.Select(learner => new
+        {
+            enrollmentId = learner.EnrollmentId,
+            studentId = learner.UserId,
+            email = learner.Email,
+            enrollmentStatus = learner.EnrollmentStatus,
+            enrolledAt = learner.EnrolledAt,
+            trackedLessons = learner.TrackedLessons,
+            completedLessons = learner.CompletedLessons,
+            averageProgressPercent = learner.AverageProgressPercent,
+            lastActivityAt = learner.LastActivityAt,
+            assessmentAttempts = learner.AssessmentAttempts,
+            averageAssessmentScore = learner.AverageAssessmentScore,
+            hasIssuedCertificate = learner.HasIssuedCertificate
+        }));
+    }
+    catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
+    {
+        return Results.Problem(
+            title: "Instructor learner progress is temporarily unavailable", statusCode: 503);
+    }
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners/{enrollmentId:guid}/assessment-attempts", async (
