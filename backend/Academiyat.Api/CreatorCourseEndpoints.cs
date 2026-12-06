@@ -70,8 +70,12 @@ public static class CreatorCourseEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
-            if (!courses.IsAvailable) return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await courses.ListLevelsAsync(userId.Value, courseId, ct));
+            var (levels, error) = await courses.ListLevelsWithStatusAsync(userId.Value, courseId, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+            return Results.Ok(levels);
         }).RequireAuthorization();
 
         app.MapPost("/api/v1/creator/courses/{courseId:guid}/levels", async (
@@ -111,8 +115,12 @@ public static class CreatorCourseEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
-            if (!courses.IsAvailable) return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await courses.ListAssessmentsAsync(userId.Value, courseId, ct));
+            var (assessments, error) = await courses.ListAssessmentsWithStatusAsync(userId.Value, courseId, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+            return Results.Ok(assessments);
         }).RequireAuthorization();
 
         app.MapPost("/api/v1/creator/courses/{courseId:guid}/assessments", async (

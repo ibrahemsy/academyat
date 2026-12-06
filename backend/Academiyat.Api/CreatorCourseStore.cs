@@ -1167,10 +1167,14 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return null;
     }
 
-    public async Task<IReadOnlyList<JsonObject>> ListAssessmentsAsync(
+    public async Task<(IReadOnlyList<JsonObject> Items, string? Error)> ListAssessmentsWithStatusAsync(
         Guid userId, Guid courseId, CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<JsonObject>();
+        if (_dataSource is null) return (Array.Empty<JsonObject>(), "database_unavailable");
+        if (userId == Guid.Empty || courseId == Guid.Empty)
+            return (Array.Empty<JsonObject>(), "invalid_identifier");
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT COALESCE(course_document->'assessments', '[]'::jsonb)::text
@@ -1181,9 +1185,10 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         command.Parameters.AddWithValue("course_id", courseId);
         command.Parameters.AddWithValue("user_id", userId);
         var json = await command.ExecuteScalarAsync(ct) as string;
-        if (json is null) return Array.Empty<JsonObject>();
-        return JsonNode.Parse(json)!.AsArray().OfType<JsonObject>()
+        if (json is null) return (Array.Empty<JsonObject>(), null);
+        var items = JsonNode.Parse(json)!.AsArray().OfType<JsonObject>()
             .Select(item => (JsonObject)item.DeepClone()).ToArray();
+        return (items, null);
     }
 
     public async Task<string?> CreateLevelAsync(
@@ -1263,10 +1268,14 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return null;
     }
 
-    public async Task<IReadOnlyList<JsonObject>> ListLevelsAsync(
+    public async Task<(IReadOnlyList<JsonObject> Items, string? Error)> ListLevelsWithStatusAsync(
         Guid userId, Guid courseId, CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<JsonObject>();
+        if (_dataSource is null) return (Array.Empty<JsonObject>(), "database_unavailable");
+        if (userId == Guid.Empty || courseId == Guid.Empty)
+            return (Array.Empty<JsonObject>(), "invalid_identifier");
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT l.level_document::text
@@ -1282,7 +1291,12 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
             result.Add(JsonNode.Parse(reader.GetString(0))!.AsObject());
-        return result;
+        return (result, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<JsonObject>(), "database_unavailable");
+        }
     }
 
     public async Task<IReadOnlyList<JsonObject>?> ListSubmittedLevelsAsync(
