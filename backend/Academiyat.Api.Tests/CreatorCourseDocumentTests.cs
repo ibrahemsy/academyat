@@ -335,6 +335,20 @@ public sealed class CreatorCourseDocumentTests
     }
 
     [Fact]
+    public void HasAtLeastOneAuthoredLesson_RequiresNonEmptyLessonBlocks()
+    {
+        Assert.True(CreatorCourseStore.HasAtLeastOneAuthoredLesson(ValidLevelDocument()));
+
+        var emptyUnits = ValidLevelDocument();
+        emptyUnits["units"] = new JsonArray();
+        Assert.False(CreatorCourseStore.HasAtLeastOneAuthoredLesson(emptyUnits));
+
+        var emptyLesson = ValidLevelDocument();
+        emptyLesson["units"]![0]!["lessons"]![0]!["content"]!["blocks"] = new JsonArray();
+        Assert.False(CreatorCourseStore.HasAtLeastOneAuthoredLesson(emptyLesson));
+    }
+
+    [Fact]
     public void IsValidLevelDocument_RejectsDuplicateNestedIdsAndInvalidLessonBlocks()
     {
         var document = ValidLevelDocument();
