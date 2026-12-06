@@ -6287,6 +6287,11 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
   final _destinationReference = TextEditingController();
   bool _busy = false;
   int? _availableMinor;
+  int _pendingMinor = 0;
+  int _heldMinor = 0;
+  int _reservedMinor = 0;
+  int _reversedMinor = 0;
+  int _paidOutMinor = 0;
   List<Map<String, dynamic>> _ledger = [];
   List<Map<String, dynamic>> _payoutRequests = [];
   String? _message;
@@ -6313,6 +6318,17 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     return token;
   }
 
+  Widget _summaryLine(String label, int amount) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label),
+        Text('$amount ${_currency.text.trim().toUpperCase()}'),
+      ],
+    ),
+  );
+
   Future<void> _loadBalance() async {
     setState(() { _busy = true; _error = null; });
     try {
@@ -6329,8 +6345,14 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
             ? decoded['code'] ?? 'HTTP ${response.statusCode}'
             : 'HTTP ${response.statusCode}');
       }
-      if (mounted) setState(() =>
-          _availableMinor = (decoded['availableMinor'] as num?)?.toInt() ?? 0);
+      if (mounted) setState(() {
+        _availableMinor = (decoded['spendableMinor'] as num?)?.toInt() ?? 0;
+        _pendingMinor = (decoded['pendingMinor'] as num?)?.toInt() ?? 0;
+        _heldMinor = (decoded['heldMinor'] as num?)?.toInt() ?? 0;
+        _reservedMinor = (decoded['reservedMinor'] as num?)?.toInt() ?? 0;
+        _reversedMinor = (decoded['reversedMinor'] as num?)?.toInt() ?? 0;
+        _paidOutMinor = (decoded['paidOutMinor'] as num?)?.toInt() ?? 0;
+      });
       await _loadLedger(token, currency);
       await _loadPayoutRequests(token);
     } catch (error) {
@@ -6508,6 +6530,12 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                   const Text(
                     'يعرض هذا الرصيد الأرباح المتاحة بعد خصم طلبات السحب النشطة قيد المراجعة أو الموافقة أو المعالجة. لا تُعد هذه القيمة تأكيداً على تحويل الأموال.',
                   ),
+                  const Divider(height: 24),
+                  _summaryLine('أرباح قيد التسوية', _pendingMinor),
+                  _summaryLine('أرباح محجوزة', _heldMinor),
+                  _summaryLine('طلبات سحب نشطة', _reservedMinor),
+                  _summaryLine('أرباح معكوسة', _reversedMinor),
+                  _summaryLine('تحويلات مؤكدة مسجلة', _paidOutMinor),
                   if (_busy) const LinearProgressIndicator(),
                 ],
               ),
