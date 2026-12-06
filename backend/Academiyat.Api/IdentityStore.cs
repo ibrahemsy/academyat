@@ -209,6 +209,8 @@ public sealed class IdentityStore : IAsyncDisposable
             );
             CREATE INDEX IF NOT EXISTS ix_academy_audit_events_scope
                 ON academy_audit_events(academy_id, created_at DESC);
+            CREATE INDEX IF NOT EXISTS ix_academy_audit_events_created
+                ON academy_audit_events(created_at DESC, id DESC);
             """;
 
         await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
