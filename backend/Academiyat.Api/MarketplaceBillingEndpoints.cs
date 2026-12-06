@@ -12,7 +12,6 @@ public static class MarketplaceBillingEndpoints
             CreatePlanRequest request,
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
-            CreatorCourseStore courses,
             IdentityStore identity,
             CancellationToken ct) =>
         {
@@ -53,7 +52,6 @@ public static class MarketplaceBillingEndpoints
             SetPriceRequest request,
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
-            CreatorCourseStore courses,
             IdentityStore identity,
             CancellationToken ct) =>
         {
@@ -577,6 +575,7 @@ public static class MarketplaceBillingEndpoints
             RefundRequest request,
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
+            CreatorCourseStore courses,
             IdentityStore identity,
             CancellationToken ct) =>
         {
