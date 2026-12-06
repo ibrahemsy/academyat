@@ -53,6 +53,7 @@ public static class MarketplaceBillingEndpoints
             SetPriceRequest request,
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
+            CreatorCourseStore courses,
             IdentityStore identity,
             CancellationToken ct) =>
         {
@@ -475,6 +476,7 @@ public static class MarketplaceBillingEndpoints
             HttpRequest httpRequest,
             SandboxPaymentProvider sandbox,
             MarketplaceBillingStore billing,
+            CreatorCourseStore courses,
             CancellationToken ct) =>
         {
             using var reader = new StreamReader(httpRequest.Body);
