@@ -128,7 +128,7 @@ public static class CreatorLearningCollectionsEndpoints
                     ["skippedCount"] = skipped
                 }, ct);
             return Results.Ok(new { playlistId, importedCount = imported, skippedCount = skipped });
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("external-api");
 
         app.MapPost("/api/v1/creator/playlists/{playlistId:guid}/items", async (
             Guid playlistId,
