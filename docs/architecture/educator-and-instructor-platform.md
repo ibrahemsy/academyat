@@ -96,3 +96,5 @@ The current API already has academy-scoped course educator assignments and membe
 
 The super-admin educator profile review operation updates the submitted profile and inserts its `academy_audit_events` record in the same PostgreSQL transaction. If the audit insert fails, the profile status change is rolled back rather than being committed without its audit trail. The operation validates reviewer/educator identifiers and review status before opening the database connection. This protects the review transition itself; it does not replace a broader credential-verification workflow or prove that uploaded evidence has been independently authenticated.
 
+
+Creator workspace activation/suspension and YouTube channel verification/rejection now follow the same transactional audit rule: each state transition and its super-admin audit event are committed together, and a failed audit insert rolls back the review. These review operations accept only their explicit pending-state transitions and validate actor/resource identifiers before database access.

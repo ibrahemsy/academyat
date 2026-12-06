@@ -326,15 +326,15 @@ public static class EducatorCreatorEndpoints
             var reviewerId = ActorId(principal);
             if (reviewerId is null) return Results.Unauthorized();
             var status = request.Status ?? "";
-            var error = await creator.ReviewChannelAsync(channelId, status, ct);
+            var error = await creator.ReviewChannelAsync(
+                reviewerId.Value, channelId, status, ct);
             if (error is not null)
-                return error == "pending_channel_not_found"
-                    ? Results.NotFound(new { code = error })
-                    : Results.BadRequest(new { code = error });
-            await identity.RecordAuditEventAsync(
-                reviewerId, null, "creator.youtube_channel_reviewed",
-                "creator_external_channel", channelId.ToString(),
-                new JsonObject { ["verificationStatus"] = status }, ct);
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "pending_channel_not_found" => Results.NotFound(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
             return Results.Ok(new { channelId, verificationStatus = status });
         }).RequireAuthorization("SuperAdmin");
 
@@ -359,15 +359,15 @@ public static class EducatorCreatorEndpoints
             var status = request.Status ?? "";
             if (status is not ("active" or "suspended"))
                 return Results.BadRequest(new { code = "invalid_review_status" });
-            var error = await creator.UpdateStatusAsync(
-                workspaceId, reviewerId.Value, status, true, ct);
+            var error = await creator.ReviewWorkspaceAsync(
+                reviewerId.Value, workspaceId, status, ct);
             if (error is not null)
-                return error == "workspace_not_found"
-                    ? Results.NotFound(new { code = error })
-                    : Results.BadRequest(new { code = error });
-            await identity.RecordAuditEventAsync(
-                reviewerId, null, "creator.workspace_reviewed", "creator_workspace",
-                workspaceId.ToString(), new JsonObject { ["status"] = status }, ct);
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "pending_workspace_not_found" => Results.NotFound(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
             return Results.Ok(new { workspaceId, status });
         }).RequireAuthorization("SuperAdmin");
     }
