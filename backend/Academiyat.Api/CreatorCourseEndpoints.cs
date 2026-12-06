@@ -13,12 +13,16 @@ public static class CreatorCourseEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable) return Results.Problem(statusCode: 503, title: "database_unavailable");
             if (request.CourseDocument is null) return Results.BadRequest(new { code = "course_document_required" });
             var (course, error) = await courses.CreateAsync(userId.Value, request.CourseDocument, ct);
             if (error is not null)
-                return error == "active_creator_workspace_required"
-                    ? Results.Conflict(new { code = error })
-                    : Results.BadRequest(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "active_creator_workspace_required" => Results.Conflict(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
             await identity.RecordAuditEventAsync(userId, null, "creator.course_created",
                 "creator_course", course!.Id.ToString(), new JsonObject { ["version"] = course.Version }, ct);
             return Results.Created($"/api/v1/creator/courses/{course.Id}", course);
@@ -28,7 +32,9 @@ public static class CreatorCourseEndpoints
             ClaimsPrincipal principal, CreatorCourseStore courses, CancellationToken ct) =>
         {
             var userId = ActorId(principal);
-            return userId is null ? Results.Unauthorized() : Results.Ok(await courses.ListOwnedAsync(userId.Value, ct));
+            if (userId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable) return Results.Problem(statusCode: 503, title: "database_unavailable");
+            return Results.Ok(await courses.ListOwnedAsync(userId.Value, ct));
         }).RequireAuthorization();
 
         app.MapPut("/api/v1/creator/courses/{courseId:guid}", async (
@@ -52,8 +58,9 @@ public static class CreatorCourseEndpoints
             Guid courseId, ClaimsPrincipal principal, CreatorCourseStore courses, CancellationToken ct) =>
         {
             var userId = ActorId(principal);
-            return userId is null ? Results.Unauthorized()
-                : Results.Ok(await courses.ListLevelsAsync(userId.Value, courseId, ct));
+            if (userId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable) return Results.Problem(statusCode: 503, title: "database_unavailable");
+            return Results.Ok(await courses.ListLevelsAsync(userId.Value, courseId, ct));
         }).RequireAuthorization();
 
         app.MapPost("/api/v1/creator/courses/{courseId:guid}/levels", async (
@@ -98,8 +105,9 @@ public static class CreatorCourseEndpoints
             Guid courseId, ClaimsPrincipal principal, CreatorCourseStore courses, CancellationToken ct) =>
         {
             var userId = ActorId(principal);
-            return userId is null ? Results.Unauthorized()
-                : Results.Ok(await courses.ListAssessmentsAsync(userId.Value, courseId, ct));
+            if (userId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable) return Results.Problem(statusCode: 503, title: "database_unavailable");
+            return Results.Ok(await courses.ListAssessmentsAsync(userId.Value, courseId, ct));
         }).RequireAuthorization();
 
         app.MapPost("/api/v1/creator/courses/{courseId:guid}/assessments", async (
@@ -146,7 +154,11 @@ public static class CreatorCourseEndpoints
 
         app.MapGet("/api/v1/admin/creator-courses/submissions", async (
             CreatorCourseStore courses, CancellationToken ct) =>
-            Results.Ok(await courses.ListSubmittedAsync(ct))).RequireAuthorization("SuperAdmin");
+        {
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            return Results.Ok(await courses.ListSubmittedAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
 
         app.MapPost("/api/v1/admin/creator-courses/{courseId:guid}/review", async (
             Guid courseId, ReviewCreatorCourseRequest request, ClaimsPrincipal principal,
@@ -157,8 +169,12 @@ public static class CreatorCourseEndpoints
             var status = request.Status ?? "";
             var error = await courses.ReviewAsync(reviewerId.Value, courseId, status, ct);
             if (error is not null)
-                return error == "submitted_course_not_found" ? Results.NotFound(new { code = error })
-                    : Results.BadRequest(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "submitted_course_not_found" => Results.NotFound(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
             await identity.RecordAuditEventAsync(reviewerId, null, "creator.course_reviewed",
                 "creator_course", courseId.ToString(), new JsonObject { ["status"] = status }, ct);
             return Results.Ok(new { courseId, status });
@@ -168,6 +184,8 @@ public static class CreatorCourseEndpoints
             string slug, Guid courseId, string levelId,
             CreatorCourseStore courses, CancellationToken ct) =>
         {
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             var level = await courses.GetPublishedLevelAsync(slug, courseId, levelId, ct);
             return level is null ? Results.NotFound()
                 : Results.Ok(CreatorCourseStore.ToStudentLevelDocument(level));
@@ -176,6 +194,8 @@ public static class CreatorCourseEndpoints
         app.MapGet("/api/v1/creator/{slug}/courses/{courseId:guid}", async (
             string slug, Guid courseId, CreatorCourseStore courses, CancellationToken ct) =>
         {
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             var course = await courses.GetPublishedAsync(slug, courseId, ct);
             if (course is null) return Results.NotFound();
             // Public responses expose metadata only, never private assessment or media fields.

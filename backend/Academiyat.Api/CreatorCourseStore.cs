@@ -13,6 +13,8 @@ public sealed class CreatorCourseStore : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource;
 
+    public bool IsAvailable => _dataSource is not null;
+
     public CreatorCourseStore(IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("Academiyat")
