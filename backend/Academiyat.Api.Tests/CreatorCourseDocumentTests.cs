@@ -26,6 +26,22 @@ public sealed class CreatorCourseDocumentTests
     """)!.AsObject();
 
     [Fact]
+    public void PublicCreatorCourseCatalogItem_ContainsOnlyStudentFacingSummary()
+    {
+        var item = new CreatorCourseCatalogItem(
+            Guid.NewGuid(), "public-teacher", "مدرّس", "مقدمة البرمجة",
+            "دورة للمبتدئين", "ar", 3, DateTimeOffset.UtcNow);
+
+        Assert.Equal("public-teacher", item.PublicSlug);
+        Assert.Equal(3, item.LevelCount);
+        var fields = typeof(CreatorCourseCatalogItem).GetProperties()
+            .Select(property => property.Name).ToArray();
+        Assert.DoesNotContain("CourseDocument", fields);
+        Assert.DoesNotContain("AnswerKey", fields);
+        Assert.DoesNotContain("CreatorUserId", fields);
+    }
+
+    [Fact]
     public void ToStudentAssessment_RemovesAllAnswerKeysButKeepsQuestionOptions()
     {
         var assessment = JsonNode.Parse("""
