@@ -371,3 +371,9 @@ dotnet run --project backend/Academiyat.Api
 ### Creator workspace input validation
 - Creator workspace reads reject empty user/workspace identifiers before opening PostgreSQL connections. Public slug lookups accept only the same normalized slug format used during workspace creation.
 - Creator workspace status changes reject empty workspace/actor identifiers and unsupported statuses before database access. Channel listing and workspace ownership checks also fail closed for empty identifiers.
+
+
+### Creator workspace status audit integrity
+- Creator workspace status changes lock the target row, verify ownership/administrator authority, update the status, and write the audit event in one PostgreSQL transaction.
+- Audit metadata records the previous and requested status plus whether the actor used super-administrator authority; it excludes private profile content.
+- Repeating the current status is an idempotent no-op and does not create duplicate audit events. An audit failure rolls back the status change.
