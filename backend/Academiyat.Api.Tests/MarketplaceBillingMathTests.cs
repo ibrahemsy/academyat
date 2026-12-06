@@ -40,6 +40,26 @@ public sealed class MarketplaceBillingMathTests
     }
 
     [Fact]
+    public void IsSameCapturedPaymentIntent_RequiresAllPaymentIdentityAndAmountFieldsToMatch()
+    {
+        var learner = Guid.NewGuid();
+        var creator = Guid.NewGuid();
+        var transaction = new PaymentTransactionRecord(
+            Guid.NewGuid(), learner, creator, "sandbox", "provider-tx-1",
+            "checkout-1", "USD", 2500, 0, "captured", new JsonObject(),
+            DateTimeOffset.UtcNow, DateTimeOffset.UtcNow);
+
+        Assert.True(MarketplaceBillingStore.IsSameCapturedPaymentIntent(
+            transaction, learner, creator, "SANDBOX", "provider-tx-1", "usd", 2500));
+        Assert.False(MarketplaceBillingStore.IsSameCapturedPaymentIntent(
+            transaction, Guid.NewGuid(), creator, "sandbox", "provider-tx-1", "USD", 2500));
+        Assert.False(MarketplaceBillingStore.IsSameCapturedPaymentIntent(
+            transaction, learner, creator, "sandbox", "provider-tx-2", "USD", 2500));
+        Assert.False(MarketplaceBillingStore.IsSameCapturedPaymentIntent(
+            transaction, learner, creator, "sandbox", "provider-tx-1", "USD", 2501));
+    }
+
+    [Fact]
     public void TryReadCapturedWebhookAttribution_RequiresBothLearnerAndCreator()
     {
         var learnerId = Guid.NewGuid();
