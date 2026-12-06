@@ -342,4 +342,51 @@ public sealed class AdminPaymentTransactionLedgerTests
         Assert.Equal("invalid_status", result.Error);
     }
 
+
+    [Theory]
+    [InlineData(0, 25, "invalid_pagination")]
+    [InlineData(1, 0, "invalid_pagination")]
+    [InlineData(1, 101, "invalid_pagination")]
+    public async Task Provider_directory_validates_pagination_before_database_access(
+        int page, int pageSize, string expectedError)
+    {
+        await using var store = CreateStore();
+        var result = await store.ListProviderConfigsAsync(
+            null, null, null, null, null, page, pageSize, CancellationToken.None);
+        Assert.Null(result.Items);
+        Assert.Equal(expectedError, result.Error);
+    }
+
+    [Theory]
+    [InlineData("USA", null, null, "invalid_country_code")]
+    [InlineData(null, "USDD", null, "invalid_currency")]
+    [InlineData(null, null, "live", "invalid_environment")]
+    public async Task Provider_directory_validates_market_and_environment_filters(
+        string? country, string? currency, string? environment, string expectedError)
+    {
+        await using var store = CreateStore();
+        var result = await store.ListProviderConfigsAsync(
+            null, country, currency, environment, null, 1, 25, CancellationToken.None);
+        Assert.Equal(expectedError, result.Error);
+    }
+
+    [Fact]
+    public async Task Provider_directory_validates_status_before_database_access()
+    {
+        await using var store = CreateStore();
+        var result = await store.ListProviderConfigsAsync(
+            null, null, null, null, "ready", 1, 25, CancellationToken.None);
+        Assert.Equal("invalid_status", result.Error);
+    }
+
+    [Fact]
+    public async Task Provider_directory_reports_database_unavailable_for_valid_query()
+    {
+        await using var store = CreateStore();
+        var result = await store.ListProviderConfigsAsync(
+            "stripe", "US", "USD", "sandbox", "active", 1, 25, CancellationToken.None);
+        Assert.Null(result.Items);
+        Assert.Equal("database_unavailable", result.Error);
+    }
+
 }
