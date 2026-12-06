@@ -130,3 +130,8 @@ The super-admin affiliation management screen lists approved active and suspende
 - `PATCH /api/v1/admin/educator-affiliations/{affiliationId}/status` with `active`, `suspended`, or `ended`
 
 These endpoints require the `SuperAdmin` policy. The existing educator self-service withdrawal and pending-review workflow remains separate.
+
+
+### Affiliation management search and pagination
+
+The super-admin managed-affiliations endpoint accepts `search`, `status`, `page`, and `pageSize` query parameters. Search covers educator display name, academy identifier and localized academy names, and educator user ID. Status can be `all`, `active`, or `suspended`; page size is bounded to 100 and search input to 120 characters. The response is an envelope containing `items`, `totalCount`, `page`, `pageSize`, `status`, and `search`. The Flutter screen exposes these filters and page navigation so administrators do not have to load an unbounded affiliation list.
