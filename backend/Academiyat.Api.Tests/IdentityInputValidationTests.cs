@@ -52,6 +52,16 @@ public sealed class IdentityInputValidationTests
     }
 
     [Fact]
+    public async Task Course_instructor_assignment_reports_database_unavailable_without_configuration()
+    {
+        await using var store = CreateStore();
+        var result = await store.AssignCourseInstructorAsync(
+            "academy", "course", "instructor@example.org", Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal("database_unavailable", result);
+    }
+
+    [Fact]
     public async Task Academy_registration_validates_academy_identifier_before_database_access()
     {
         await using var store = CreateStore();
