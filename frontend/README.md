@@ -108,3 +108,6 @@ The Flutter application and API have not yet completed a successful automated bu
 
 
 - Instructor learner-progress aggregation is scoped to the authenticated instructor's active course assignment and eligible active student enrollments before lesson and assessment summaries are calculated, avoiding course-wide aggregation for unrelated rosters.
+
+
+- Academy administrators have an instructor assignment overview in the academy workspace. It summarizes instructor membership states and displays the number of assigned courses per instructor, with a refresh action. The data comes from an academy-scoped, administrator-authorized API and includes suspended/revoked membership records for operational visibility; inactive memberships do not grant course access.
