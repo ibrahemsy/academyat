@@ -2071,7 +2071,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         learner['hasIssuedCertificate'] == true ? 'true' : 'false',
       ].map(cell).join(','));
     }
-    final csv = '\\uFEFF${rows.join('\\r\\n')}';
+    final csv = '\uFEFF${rows.join('\r\n')}';
     await Clipboard.setData(ClipboardData(text: csv));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -8613,7 +8613,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       final instructors = await _instructorAssignments;
       String cell(Object? value) {
         var text = value?.toString() ?? '';
-        if (RegExp(r'^[\\s]*[=+@\\-\\t\\r]').hasMatch(text)) {
+        if (RegExp(r'^[\s]*[=+@\-\t\r]').hasMatch(text)) {
           text = "'$text";
         }
         return '"${text.replaceAll('"', '""')}"';
