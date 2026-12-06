@@ -8195,6 +8195,7 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
   final _academyId = TextEditingController();
   final _action = TextEditingController();
   final _resourceType = TextEditingController();
+  final _actorEmail = TextEditingController();
   final _createdFrom = TextEditingController();
   final _createdTo = TextEditingController();
   List<Map<String, dynamic>> _items = [];
@@ -8215,6 +8216,7 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
     _academyId.dispose();
     _action.dispose();
     _resourceType.dispose();
+    _actorEmail.dispose();
     _createdFrom.dispose();
     _createdTo.dispose();
     super.dispose();
@@ -8237,6 +8239,8 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
       if (action.isNotEmpty) query['action'] = action;
       final resourceType = _resourceType.text.trim();
       if (resourceType.isNotEmpty) query['resourceType'] = resourceType;
+      final actorEmail = _actorEmail.text.trim();
+      if (actorEmail.isNotEmpty) query['actorEmail'] = actorEmail;
       final createdFrom = _createdFrom.text.trim();
       final createdTo = _createdTo.text.trim();
       if (createdFrom.isNotEmpty) query['createdFrom'] = createdFrom;
@@ -8323,6 +8327,17 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
             decoration: const InputDecoration(
               labelText: 'نوع المورد (اختياري)',
               hintText: 'مثال: course أو lesson أو membership',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _load(resetPage: true),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _actorEmail,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'البريد الإلكتروني لمنفذ العملية (اختياري)',
+              hintText: 'admin@example.com',
               border: OutlineInputBorder(),
             ),
             onSubmitted: (_) => _load(resetPage: true),
