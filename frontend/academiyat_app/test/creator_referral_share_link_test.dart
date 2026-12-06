@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:academiyat/main.dart';
+import 'package:academiyat_app/main.dart';
 
 void main() {
   group('buildCreatorReferralShareUri', () {
