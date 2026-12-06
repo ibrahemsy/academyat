@@ -211,13 +211,19 @@ public static class MarketplaceBillingEndpoints
 
             try
             {
-                var balance = await billing.GetAvailableBalanceAsync(
+                var summary = await billing.GetCreatorEarningsSummaryAsync(
                     workspace.Id, currency, ct);
                 return Results.Ok(new
                 {
                     creatorProfileId = workspace.Id,
-                    currencyCode = currency,
-                    availableMinor = balance
+                    summary.CurrencyCode,
+                    summary.PendingMinor,
+                    summary.HeldMinor,
+                    summary.AvailableMinor,
+                    summary.ReversedMinor,
+                    summary.ReservedMinor,
+                    summary.SpendableMinor,
+                    summary.PaidOutMinor
                 });
             }
             catch (InvalidOperationException ex) when (ex.Message == "database_unavailable")
