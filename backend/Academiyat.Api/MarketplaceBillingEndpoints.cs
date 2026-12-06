@@ -142,25 +142,19 @@ public static class MarketplaceBillingEndpoints
             UpsertProviderConfigRequest request,
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
-            PaymentProviderResolver resolver,
             IdentityStore identity,
             CancellationToken ct) =>
         {
             if (!IsSuperAdmin(principal)) return Results.Forbid();
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
-            var environment = request.Environment ?? "sandbox";
-            var status = request.Status ?? "disabled";
-            if (status == "active"
-                && !resolver.IsAdapterRegistered(request.ProviderKey, environment))
-                return Results.Conflict(new { code = "provider_adapter_not_registered" });
 
             var (config, error) = await billing.UpsertProviderConfigAsync(
                 request.ProviderKey ?? "",
                 request.CountryCode,
                 request.CurrencyCode,
-                environment,
-                status,
+                request.Environment ?? "sandbox",
+                request.Status ?? "disabled",
                 request.CredentialsSecretReference,
                 request.Capabilities,
                 ct);
@@ -203,19 +197,16 @@ public static class MarketplaceBillingEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
-            var currency = currencyCode?.Trim().ToUpperInvariant();
-            if (!IsValidCurrencyCode(currency))
-                return Results.BadRequest(new { code = "invalid_currency" });
 
             var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
             if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
 
             var balance = await billing.GetAvailableBalanceAsync(
-                workspace.Id, currency, ct);
+                workspace.Id, currencyCode, ct);
             return Results.Ok(new
             {
                 creatorProfileId = workspace.Id,
-                currencyCode = currency,
+                currencyCode = currencyCode.Trim().ToUpperInvariant(),
                 availableMinor = balance
             });
         }).RequireAuthorization();
@@ -231,7 +222,7 @@ public static class MarketplaceBillingEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
             var currency = currencyCode.Trim().ToUpperInvariant();
-            if (!IsValidCurrencyCode(currency))
+            if (currency.Length != 3 || !currency.All(char.IsAsciiLetter))
                 return Results.BadRequest(new { code = "invalid_currency" });
 
             var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
@@ -610,12 +601,6 @@ public static class MarketplaceBillingEndpoints
 
             return Results.Ok(tx);
         }).RequireAuthorization("SuperAdmin");
-    }
-
-    public static bool IsValidCurrencyCode(string? currencyCode)
-    {
-        var value = currencyCode?.Trim();
-        return value is { Length: 3 } && value.All(char.IsAsciiLetter);
     }
 
     public static bool IsSupportedProductType(string? productType)
