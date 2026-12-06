@@ -431,6 +431,50 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task CreatorCourseSubmission_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.SubmitAsync(
+            Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task CreatorCourseSubmission_RejectsEmptyIdentifiers()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.SubmitAsync(
+            Guid.Empty, Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal("invalid_identifier", error);
+    }
+
+    [Fact]
+    public async Task CreatorCourseReview_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.ReviewAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "published", CancellationToken.None);
+
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task CreatorCourseReview_RejectsInvalidStatus()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.ReviewAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "approved", CancellationToken.None);
+
+        Assert.Equal("invalid_review_status", error);
+    }
+
+    [Fact]
     public async Task PublishedCreatorLevelRead_FailsClosedWhenDatabaseIsUnavailable()
     {
         await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());

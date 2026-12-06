@@ -154,6 +154,7 @@ public static class CreatorCourseEndpoints
                     "course_requires_at_least_one_lesson" =>
                         Results.UnprocessableEntity(new { code = error }),
                     "draft_course_not_found" => Results.NotFound(new { code = error }),
+                    "invalid_identifier" => Results.BadRequest(new { code = error }),
                     _ => Results.Conflict(new { code = error })
                 };
             }
