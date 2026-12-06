@@ -10,6 +10,10 @@ public sealed record ManagedEducatorAffiliation(
     string AcademyName, string Role, string Status, DateTimeOffset CreatedAt,
     DateTimeOffset? ApprovedAt);
 
+public sealed record ManagedEducatorAffiliationPage(
+    IReadOnlyList<ManagedEducatorAffiliation> Items, int TotalCount, int Page,
+    int PageSize, string Status, string Search);
+
 public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource;
@@ -31,16 +35,47 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
             await _dataSource.DisposeAsync();
     }
 
-    public async Task<(IReadOnlyList<ManagedEducatorAffiliation> Items, string? Error)> ListAsync(
+    public async Task<(ManagedEducatorAffiliationPage? Page, string? Error)> ListAsync(
+        string? search, string? status, int page, int pageSize,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null)
-            return (Array.Empty<ManagedEducatorAffiliation>(), "database_unavailable");
+        if (_dataSource is null) return (null, "database_unavailable");
+        var normalizedStatus = string.IsNullOrWhiteSpace(status) ? "all" : status.Trim().ToLowerInvariant();
+        if (normalizedStatus is not ("all" or "active" or "suspended"))
+            return (null, "invalid_affiliation_status_filter");
+        var normalizedSearch = (search ?? "").Trim();
+        if (normalizedSearch.Length > 120) return (null, "search_too_long");
+        page = Math.Clamp(page, 1, 100000);
+        pageSize = Math.Clamp(pageSize, 1, 100);
         try
         {
-            var items = new List<ManagedEducatorAffiliation>();
             await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-            await using var command = new NpgsqlCommand("""
+            const string where = """
+                WHERE ea.status IN ('active', 'suspended')
+                  AND (@status = 'all' OR ea.status = @status)
+                  AND (@search = '' OR
+                       ep.display_name ILIKE '%' || @search || '%' OR
+                       a.id ILIKE '%' || @search || '%' OR
+                       COALESCE(a.display_name->>'ar', '') ILIKE '%' || @search || '%' OR
+                       COALESCE(a.display_name->>'en', '') ILIKE '%' || @search || '%' OR
+                       ea.user_id::text ILIKE '%' || @search || '%')
+                """;
+            int totalCount;
+            await using (var count = new NpgsqlCommand($"""
+                SELECT COUNT(*)
+                FROM educator_affiliations ea
+                INNER JOIN educator_profiles ep ON ep.user_id = ea.user_id
+                INNER JOIN academies a ON a.id = ea.academy_id
+                {where};
+                """, connection))
+            {
+                count.Parameters.AddWithValue("status", normalizedStatus);
+                count.Parameters.AddWithValue("search", normalizedSearch);
+                totalCount = Convert.ToInt32(await count.ExecuteScalarAsync(cancellationToken));
+            }
+
+            var items = new List<ManagedEducatorAffiliation>();
+            await using (var command = new NpgsqlCommand($"""
                 SELECT ea.id, ea.user_id,
                        COALESCE(NULLIF(ep.display_name, ''), 'مدرّس بدون اسم'),
                        ea.academy_id,
@@ -49,32 +84,39 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
                 FROM educator_affiliations ea
                 INNER JOIN educator_profiles ep ON ep.user_id = ea.user_id
                 INNER JOIN academies a ON a.id = ea.academy_id
-                WHERE ea.status IN ('active', 'suspended')
-                ORDER BY ea.academy_id, ep.display_name, ea.created_at DESC
-                LIMIT 1000;
-                """, connection);
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken))
+                {where}
+                ORDER BY ea.created_at DESC, ea.id
+                LIMIT @limit OFFSET @offset;
+                """, connection))
             {
-                items.Add(new ManagedEducatorAffiliation(
-                    reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
-                    reader.GetString(3), reader.GetString(4), reader.GetString(5),
-                    reader.GetString(6),
-                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
-                    reader.IsDBNull(8) ? null :
-                        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+                command.Parameters.AddWithValue("status", normalizedStatus);
+                command.Parameters.AddWithValue("search", normalizedSearch);
+                command.Parameters.AddWithValue("limit", pageSize);
+                command.Parameters.AddWithValue("offset", (page - 1) * pageSize);
+                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    items.Add(new ManagedEducatorAffiliation(
+                        reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+                        reader.GetString(3), reader.GetString(4), reader.GetString(5),
+                        reader.GetString(6),
+                        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                        reader.IsDBNull(8) ? null :
+                            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+                }
             }
-            return (items, null);
+            return (new ManagedEducatorAffiliationPage(items, totalCount, page, pageSize,
+                normalizedStatus, normalizedSearch), null);
         }
         catch (NpgsqlException exception)
         {
             _logger.LogError(exception, "Managed educator affiliations could not be loaded");
-            return (Array.Empty<ManagedEducatorAffiliation>(), "database_unavailable");
+            return (null, "database_unavailable");
         }
         catch (TimeoutException exception)
         {
             _logger.LogError(exception, "Managed educator affiliation query timed out");
-            return (Array.Empty<ManagedEducatorAffiliation>(), "database_unavailable");
+            return (null, "database_unavailable");
         }
     }
 
@@ -174,12 +216,17 @@ public static class EducatorAffiliationManagementEndpoints
     public static void MapEducatorAffiliationManagementEndpoints(this WebApplication app)
     {
         app.MapGet("/api/v1/admin/educator-affiliations/managed", async (
+            string? search, string? status, int? page, int? pageSize,
             EducatorAffiliationManagementStore store, CancellationToken ct) =>
         {
-            var (items, error) = await store.ListAsync(ct);
-            return error is not null
-                ? Results.Problem(statusCode: 503, title: error)
-                : Results.Ok(items);
+            var (result, error) = await store.ListAsync(
+                search, status, page ?? 1, pageSize ?? 25, ct);
+            return error switch
+            {
+                "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                null => Results.Ok(result),
+                _ => Results.BadRequest(new { code = error })
+            };
         }).RequireAuthorization("SuperAdmin");
 
         app.MapPatch("/api/v1/admin/educator-affiliations/{affiliationId:guid}/status", async (
