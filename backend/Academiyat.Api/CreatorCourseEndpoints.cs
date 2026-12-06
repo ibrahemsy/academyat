@@ -190,6 +190,14 @@ public static class CreatorCourseEndpoints
             return Results.Ok(new { courseId, status });
         }).RequireAuthorization("SuperAdmin");
 
+        app.MapGet("/api/v1/creator/courses", async (
+            CreatorCourseStore courses, CancellationToken ct) =>
+        {
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            return Results.Ok(await courses.ListPublishedCatalogAsync(ct));
+        });
+
         app.MapGet("/api/v1/creator/{slug}/courses/{courseId:guid}/levels/{levelId}", async (
             string slug, Guid courseId, string levelId,
             CreatorCourseStore courses, CancellationToken ct) =>

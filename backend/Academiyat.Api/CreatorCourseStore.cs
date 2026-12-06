@@ -9,6 +9,10 @@ public sealed record CreatorCourseRecord(
     string LanguageCode, JsonObject CourseDocument, string Status, int Version,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
+public sealed record CreatorCourseCatalogItem(
+    Guid Id, string PublicSlug, string CreatorDisplayName, string Title, string Description,
+    string LanguageCode, int LevelCount, DateTimeOffset UpdatedAt);
+
 public sealed class CreatorCourseStore : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource;
@@ -329,6 +333,43 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 .Select(ToStudentAssessment).Cast<JsonNode?>().ToArray());
         }
         return level;
+    }
+
+    public async Task<IReadOnlyList<CreatorCourseCatalogItem>> ListPublishedCatalogAsync(
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorCourseCatalogItem>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT c.id, w.public_slug, ep.display_name, c.title, c.description, c.language_code,
+                   CASE
+                       WHEN jsonb_typeof(c.course_document->'levelRefs') = 'array'
+                       THEN jsonb_array_length(c.course_document->'levelRefs')
+                       ELSE 0
+                   END AS level_count,
+                   c.updated_at
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
+            WHERE c.status = 'published' AND w.status = 'active'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
+              AND ep.status = 'published' AND ep.public_profile = true
+            ORDER BY c.updated_at DESC, c.id
+            LIMIT 200;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var courses = new List<CreatorCourseCatalogItem>();
+        while (await reader.ReadAsync(ct))
+        {
+            var updatedAt = reader.GetDateTime(7);
+            courses.Add(new CreatorCourseCatalogItem(
+                reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+                reader.GetString(3), reader.GetString(4), reader.GetString(5),
+                reader.GetInt32(6),
+                new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))));
+        }
+        return courses;
     }
 
     public async Task<CreatorCourseRecord?> GetPublishedAsync(string slug, Guid courseId, CancellationToken ct)

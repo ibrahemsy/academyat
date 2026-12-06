@@ -132,6 +132,20 @@ class Catalogue {
       );
 }
 
+class CreatorMarketplaceCatalogService {
+  Future<List<Map<String,dynamic>>> load() async {
+    final response=await http.get(Uri.parse('$apiBaseUrl/api/v1/creator/courses'))
+        .timeout(const Duration(seconds:15));
+    if(response.statusCode!=200){
+      throw Exception('تعذر تحميل دورات المدرّسين المستقلين (HTTP ${response.statusCode})');
+    }
+    final decoded=jsonDecode(utf8.decode(response.bodyBytes));
+    if(decoded is! List)throw const FormatException('صيغة فهرس الدورات المستقلة غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((item)=>Map<String,dynamic>.from(item)).toList();
+  }
+}
+
 class CatalogueService {
   Future<Catalogue> load() async {
     final response = await http
@@ -160,6 +174,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   String _searchQuery = '';
   String? _selectedAcademyId;
   late Future<Catalogue> _catalogueFuture;
+  late Future<List<Map<String,dynamic>>> _creatorCoursesFuture;
 
   static const _sections = <({String title, IconData icon, String subtitle})>[
     (title: 'الرئيسية', icon: Icons.home_outlined, subtitle: 'منصة تعليمية موحدة لجميع المراحل والتخصصات'),
@@ -173,10 +188,27 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   void initState() {
     super.initState();
     _catalogueFuture = CatalogueService().load();
+    _creatorCoursesFuture = CreatorMarketplaceCatalogService().load();
   }
 
   void _reloadCatalogue() {
-    setState(() => _catalogueFuture = CatalogueService().load());
+    setState(() {
+      _catalogueFuture = CatalogueService().load();
+      _creatorCoursesFuture = CreatorMarketplaceCatalogService().load();
+    });
+  }
+
+  void _reloadCreatorCourses() {
+    setState(()=>_creatorCoursesFuture=CreatorMarketplaceCatalogService().load());
+  }
+
+  void _openCreatorCourse(Map<String,dynamic> course) {
+    final id=course['id']?.toString()??'';
+    final slug=course['publicSlug']?.toString()??'';
+    if(id.isEmpty||slug.isEmpty)return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder:(_)=>CreatorMarketplaceCoursePage(courseId:id,publicSlug:slug),
+    ));
   }
 
   @override
@@ -251,7 +283,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       if (snapshot.hasError) {
                         return _StatusCard(
                           icon: Icons.cloud_off_outlined,
-                          title: 'تعذر الاتصال بالخادم',
+                          title: 'تعذر الاتصال بفهرس الأكاديميات',
                           message: '${snapshot.error}\nعنوان API: $apiBaseUrl',
                           action: FilledButton.icon(
                             onPressed: _reloadCatalogue,
@@ -393,6 +425,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       );
                     },
                   ),
+                  const SizedBox(height:28),
+                  _CreatorMarketplaceSection(
+                    future:_creatorCoursesFuture,
+                    searchQuery:_searchQuery,
+                    onRetry:_reloadCreatorCourses,
+                    onCourseTap:_openCreatorCourse,
+                  ),
                 ],
               ),
             ),
@@ -401,6 +440,190 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       ),
     );
   }
+}
+
+class _CreatorMarketplaceSection extends StatelessWidget {
+  const _CreatorMarketplaceSection({
+    required this.future,
+    required this.searchQuery,
+    required this.onRetry,
+    required this.onCourseTap,
+  });
+  final Future<List<Map<String,dynamic>>> future;
+  final String searchQuery;
+  final VoidCallback onRetry;
+  final ValueChanged<Map<String,dynamic>> onCourseTap;
+
+  @override
+  Widget build(BuildContext context)=>Column(
+    crossAxisAlignment:CrossAxisAlignment.start,
+    children:[
+      Text('دورات المدرّسين والمدرّبين المستقلين',
+          style:Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height:8),
+      const Text('تعرّف على الدورات المنشورة من المدرّسين الخصوصيين والمدرّبين والمحاضرين وصنّاع المحتوى.'),
+      const SizedBox(height:12),
+      FutureBuilder<List<Map<String,dynamic>>>(
+        future:future,
+        builder:(context,snapshot){
+          if(snapshot.connectionState==ConnectionState.waiting){
+            return const Center(child:CircularProgressIndicator());
+          }
+          if(snapshot.hasError){
+            return _StatusCard(
+              icon:Icons.cloud_off_outlined,
+              title:'تعذر تحميل الدورات المستقلة',
+              message:snapshot.error.toString(),
+              action:TextButton.icon(
+                onPressed:onRetry,
+                icon:const Icon(Icons.refresh),
+                label:const Text('إعادة المحاولة'),
+              ),
+            );
+          }
+          final query=searchQuery.trim().toLowerCase();
+          final filtered=(snapshot.data??[]).where((course){
+            if(query.isEmpty)return true;
+            final text=[
+              course['title']?.toString()??'',
+              course['description']?.toString()??'',
+              course['creatorDisplayName']?.toString()??'',
+              course['languageCode']?.toString()??'',
+            ].join(' ').toLowerCase();
+            return text.contains(query);
+          }).toList();
+          if(filtered.isEmpty){
+            return const Padding(
+              padding:EdgeInsets.symmetric(vertical:12),
+              child:Text('لا توجد دورات مستقلة منشورة تطابق البحث حالياً.'),
+            );
+          }
+          return Column(
+            children:filtered.map((course)=>Card(
+              child:ListTile(
+                leading:const CircleAvatar(child:Icon(Icons.person_outline)),
+                title:Text(course['title']?.toString()??'دورة تعليمية'),
+                subtitle:Text(
+                  'بواسطة ${course['creatorDisplayName']??'مدرّس مستقل'} • ${course['levelCount']??0} مستويات • ${course['languageCode']??'—'}\n'
+                  '${course['description']??''}',
+                  maxLines:3,overflow:TextOverflow.ellipsis,
+                ),
+                isThreeLine:true,
+                trailing:const Icon(Icons.chevron_left),
+                onTap:()=>onCourseTap(course),
+              ),
+            )).toList(),
+          );
+        },
+      ),
+    ],
+  );
+}
+
+class CreatorMarketplaceCoursePage extends StatefulWidget {
+  const CreatorMarketplaceCoursePage({super.key,required this.courseId,required this.publicSlug});
+  final String courseId;
+  final String publicSlug;
+  @override
+  State<CreatorMarketplaceCoursePage> createState()=>_CreatorMarketplaceCoursePageState();
+}
+
+class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCoursePage>{
+  late Future<Map<String,dynamic>> _contentFuture;
+  @override
+  void initState(){super.initState();_contentFuture=_load();}
+  Future<Map<String,dynamic>> _load() async{
+    final base='$apiBaseUrl/api/v1/creator/${Uri.encodeComponent(widget.publicSlug)}/courses/${widget.courseId}';
+    final courseResponse=await http.get(Uri.parse(base)).timeout(const Duration(seconds:15));
+    if(courseResponse.statusCode!=200)throw Exception('تعذر تحميل الدورة (HTTP ${courseResponse.statusCode})');
+    final courseJson=jsonDecode(utf8.decode(courseResponse.bodyBytes));
+    if(courseJson is! Map)throw const FormatException('بيانات الدورة غير صحيحة');
+    final course=Map<String,dynamic>.from(courseJson);
+    final refs=course['levelRefs'] is List?course['levelRefs'] as List:[];
+    final levels=await Future.wait(refs.whereType<Map>().map((ref) async{
+      final id=ref['id']?.toString()??'';
+      if(id.isEmpty)return <String,dynamic>{};
+      final response=await http.get(Uri.parse('$base/levels/${Uri.encodeComponent(id)}'))
+          .timeout(const Duration(seconds:15));
+      if(response.statusCode!=200)throw Exception('تعذر تحميل أحد مستويات الدورة (HTTP ${response.statusCode})');
+      final json=jsonDecode(utf8.decode(response.bodyBytes));
+      if(json is! Map)throw const FormatException('بيانات المستوى غير صحيحة');
+      return Map<String,dynamic>.from(json);
+    }));
+    return {'course':course,'levels':levels.where((level)=>level.isNotEmpty).toList()};
+  }
+
+  String _localized(dynamic value){
+    if(value is Map){
+      final preferred=value['ar']??value['en'];
+      if(preferred!=null)return preferred.toString();
+      for(final entry in value.values){
+        if(entry!=null&&entry.toString().trim().isNotEmpty)return entry.toString();
+      }
+      return '';
+    }
+    return value?.toString()??'';
+  }
+
+  @override
+  Widget build(BuildContext context)=>Directionality(
+    textDirection:TextDirection.rtl,
+    child:Scaffold(
+      appBar:AppBar(title:const Text('معاينة الدورة')),
+      body:FutureBuilder<Map<String,dynamic>>(
+        future:_contentFuture,
+        builder:(context,snapshot){
+          if(snapshot.connectionState==ConnectionState.waiting)
+            return const Center(child:CircularProgressIndicator());
+          if(snapshot.hasError)
+            return Center(child:Padding(
+              padding:const EdgeInsets.all(24),
+              child:Column(mainAxisSize:MainAxisSize.min,children:[
+                const Icon(Icons.cloud_off_outlined,size:40),
+                const SizedBox(height:12),
+                Text(snapshot.error.toString(),textAlign:TextAlign.center),
+                TextButton(onPressed:()=>setState(()=>_contentFuture=_load()),child:const Text('إعادة المحاولة')),
+              ]),
+            ));
+          final data=snapshot.data!;
+          final course=data['course'] as Map<String,dynamic>;
+          final levels=data['levels'] as List<Map<String,dynamic>>;
+          return ListView(
+            padding:const EdgeInsets.all(20),
+            children:[
+              Text(course['title']?.toString()??'دورة تعليمية',style:Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height:8),
+              Text(course['description']?.toString()??''),
+              const SizedBox(height:8),
+              Text('اللغة: ${course['languageCode']??'—'} • المستويات: ${levels.length}'),
+              const Divider(height:28),
+              Text('محتوى الدورة',style:Theme.of(context).textTheme.titleLarge),
+              if(levels.isEmpty)const Text('لا توجد مستويات منشورة حالياً.'),
+              ...levels.map((level){
+                final units=level['units'] is List?level['units'] as List:[];
+                return Card(child:ExpansionTile(
+                  title:Text(_localized(level['title']).isEmpty?'مستوى تعليمي':_localized(level['title'])),
+                  subtitle:Text('الوحدات: ${units.length}'),
+                  children:units.whereType<Map>().map((unit){
+                    final lessons=unit['lessons'] is List?unit['lessons'] as List:[];
+                    return ExpansionTile(
+                      title:Text(_localized(unit['title']).isEmpty?'وحدة تعليمية':_localized(unit['title'])),
+                      subtitle:Text('الدروس: ${lessons.length}'),
+                      children:lessons.whereType<Map>().map((lesson)=>ListTile(
+                        leading:const Icon(Icons.play_lesson_outlined),
+                        title:Text(_localized(lesson['title']).isEmpty?'درس':_localized(lesson['title'])),
+                        subtitle:Text(_localized(lesson['description'])),
+                      )).toList(),
+                    );
+                  }).toList(),
+                ));
+              }),
+            ],
+          );
+        },
+      ),
+    ),
+  );
 }
 
 class _StatusCard extends StatelessWidget {
