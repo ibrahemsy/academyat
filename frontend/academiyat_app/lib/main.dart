@@ -1837,6 +1837,7 @@ class _CreatorMarketplaceEnrollmentsPageState
     (value: 'pending', label: 'قيد الانتظار'),
     (value: 'cancelled', label: 'ملغاة'),
     (value: 'expired', label: 'منتهية'),
+    (value: 'revoked', label: 'مستردة / ملغاة'),
   ];
 
   @override
@@ -2082,6 +2083,7 @@ String _learningEnrollmentStatusLabel(String? status) => switch (status) {
   'pending' => 'قيد الانتظار',
   'cancelled' => 'ملغاة',
   'expired' => 'منتهية',
+  'revoked' => 'مستردة / ملغاة',
   null || '' => 'غير محددة',
   _ => status,
 };
@@ -11521,6 +11523,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     'pending' => 'بانتظار الموافقة',
     'cancelled' => 'ملغاة',
     'expired' => 'منتهية',
+    'revoked' => 'مستردة / ملغاة',
     _ => status ?? 'غير محددة',
   };
 
@@ -11798,6 +11801,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                                   DropdownMenuItem(value: 'pending', child: Text('بانتظار الموافقة')),
                                   DropdownMenuItem(value: 'cancelled', child: Text('ملغاة')),
                                   DropdownMenuItem(value: 'expired', child: Text('منتهية')),
+                                  DropdownMenuItem(value: 'revoked', child: Text('مستردة / ملغاة')),
                                 ],
                                 onChanged: (value) => setState(
                                   () => _courseStatusFilter = value ?? 'all',

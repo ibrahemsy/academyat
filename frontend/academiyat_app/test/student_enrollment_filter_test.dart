@@ -24,6 +24,7 @@ void main() {
     expect(canContinueEnrollment({'status': 'pending'}), isFalse);
     expect(canContinueEnrollment({'status': 'cancelled'}), isFalse);
     expect(canContinueEnrollment({'status': 'expired'}), isFalse);
+    expect(canContinueEnrollment({'status': 'revoked'}), isFalse);
   });
 
   test('shows every enrollment when no filters are selected', () {
@@ -107,6 +108,19 @@ void main() {
     );
 
     expect(result, hasLength(1));
+  });
+
+  test('filters refunded enrollments by their persisted revoked status', () {
+    final result = filterLearningEnrollments(
+      [
+        {'academyId': 'design', 'courseId': 'ui-foundations', 'status': 'revoked'},
+        {'academyId': 'design', 'courseId': 'ux-basics', 'status': 'active'},
+      ],
+      status: 'revoked',
+    );
+
+    expect(result, hasLength(1));
+    expect(result.single['courseId'], 'ui-foundations');
   });
 
   test('returns no matches for unknown search terms', () {
