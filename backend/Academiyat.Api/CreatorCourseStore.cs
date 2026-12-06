@@ -356,7 +356,8 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             FROM creator_courses c
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
             JOIN educator_profiles ep ON ep.user_id = w.user_id
-            WHERE c.status = 'published' AND w.status = 'active'
+            JOIN academy_users u ON u.id = w.user_id
+            WHERE c.status = 'published' AND w.status = 'active' AND u.is_active = true
               AND c.course_document->>'visibility' = 'public'
               AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
               AND ep.status = 'published' AND ep.public_profile = true
