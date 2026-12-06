@@ -54,6 +54,36 @@ public sealed class CreatorYouTubeApiClientTests
     }
 
     [Fact]
+    public async Task GetPublicPlaylistOwnerChannelId_ReturnsYouTubeOwnerId()
+    {
+        var handler = new StubHandler((request, _) =>
+        {
+            Assert.EndsWith("/youtube/v3/playlists", request.RequestUri!.AbsolutePath);
+            Assert.Equal("test-api-key", request.Headers.GetValues("X-Goog-Api-Key").Single());
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""
+                    {
+                      "items": [
+                        { "snippet": { "channelId": "UC1234567890123456789012" } }
+                      ]
+                    }
+                    """)
+            });
+        });
+        var client = new CreatorYouTubeApiClient(
+            new HttpClient(handler),
+            new ConfigurationBuilder().AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Google:YouTube:ApiKey"] = "test-api-key" }).Build());
+
+        var (channelId, error) = await client.GetPublicPlaylistOwnerChannelIdAsync(
+            "PL1234567890", CancellationToken.None);
+
+        Assert.Null(error);
+        Assert.Equal("UC1234567890123456789012", channelId);
+    }
+
+    [Fact]
     public async Task GetPublicPlaylistVideos_RequiresConfiguredApiKey()
     {
         var client = new CreatorYouTubeApiClient(
