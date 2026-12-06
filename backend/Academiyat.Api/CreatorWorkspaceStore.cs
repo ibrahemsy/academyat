@@ -261,6 +261,50 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         return workspaces;
     }
 
+
+    public async Task<(IReadOnlyList<CreatorWorkspaceRecord> Workspaces, string? Error)> ListPendingReviewWithStatusAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            return (Array.Empty<CreatorWorkspaceRecord>(), "database_unavailable");
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var command = new NpgsqlCommand("""
+                SELECT w.id, w.user_id, w.public_slug, w.status, w.created_at, w.updated_at,
+                       COALESCE(array_agg(t.creator_type) FILTER (WHERE t.creator_type IS NOT NULL), ARRAY[]::text[])
+                FROM creator_workspaces w
+                LEFT JOIN creator_profile_types t ON t.creator_profile_id = w.id
+                WHERE w.status = 'pending_review'
+                GROUP BY w.id
+                ORDER BY w.created_at, w.id
+                LIMIT 200;
+                """, connection);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            var workspaces = new List<CreatorWorkspaceRecord>();
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                workspaces.Add(new CreatorWorkspaceRecord(
+                    reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
+                    reader.GetFieldValue<string[]>(6)));
+            }
+            return (workspaces, null);
+        }
+        catch (NpgsqlException exception)
+        {
+            _logger.LogError(exception, "Pending creator workspace review queue could not be loaded");
+            return (Array.Empty<CreatorWorkspaceRecord>(), "database_unavailable");
+        }
+        catch (TimeoutException exception)
+        {
+            _logger.LogError(exception, "Pending creator workspace review queue timed out");
+            return (Array.Empty<CreatorWorkspaceRecord>(), "database_unavailable");
+        }
+    }
+
     public async Task<CreatorWorkspaceRecord?> GetByIdAsync(Guid workspaceId, CancellationToken cancellationToken)
     {
         if (workspaceId == Guid.Empty) return null;
