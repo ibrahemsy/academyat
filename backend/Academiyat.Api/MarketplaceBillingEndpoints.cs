@@ -246,21 +246,31 @@ public static class MarketplaceBillingEndpoints
             CreatorWorkspaceStore creator,
             MarketplaceBillingStore billing,
             string currencyCode,
-            int? limit,
+            DateTimeOffset? createdFrom,
+            DateTimeOffset? createdTo,
+            int? page,
+            int? pageSize,
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
-            var currency = currencyCode.Trim().ToUpperInvariant();
-            if (currency.Length != 3 || !currency.All(char.IsAsciiLetter))
-                return Results.BadRequest(new { code = "invalid_currency" });
-
             var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
             if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
 
-            var entries = await billing.ListCreatorEarningsAsync(
-                workspace.Id, currency, Math.Clamp(limit ?? 50, 1, 100), ct);
-            return Results.Ok(entries);
+            var (result, error) = await billing.ListCreatorEarningsAsync(
+                workspace.Id, currencyCode, createdFrom, createdTo,
+                page ?? 1, pageSize ?? 25, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(
+                        statusCode: StatusCodes.Status503ServiceUnavailable,
+                        title: "database_unavailable"),
+                    "invalid_currency" or "invalid_date_range" or "invalid_pagination"
+                        => Results.BadRequest(new { code = error }),
+                    _ => Results.Problem(statusCode: 500, title: "earnings_ledger_unavailable")
+                };
+            return Results.Ok(result);
         }).RequireAuthorization();
 
         app.MapGet("/api/v1/creator/payouts", async (

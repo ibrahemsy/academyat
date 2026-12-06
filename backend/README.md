@@ -258,3 +258,11 @@ dotnet run --project backend/Academiyat.Api
 - The export uses separate `earning` and `payout` record types, preserves original currency codes and minor-unit amounts, and includes status and creation time.
 - The UI explicitly labels the export as the loaded data; it does not imply that the first 50 records represent the creator's complete historical statement.
 - CSV fields are quoted and embedded quotes are escaped; a UTF-8 BOM is included for spreadsheet compatibility.
+
+
+### Creator earnings ledger pagination and date filters
+- `GET /api/v1/creator/earnings/ledger` returns a paginated object containing `items`, `totalCount`, `page`, and `pageSize`, rather than an unbounded list.
+- The query is always scoped to the authenticated creator workspace and a single normalized currency; it supports stable newest-first ordering by creation timestamp and ID.
+- Optional `createdFrom` is inclusive and `createdTo` is exclusive. When both are supplied, the range must be ordered and no longer than 366 days.
+- Page size is restricted to 1..100 and the default is 25. Offset calculation uses a 64-bit integer.
+- The Flutter creator statement screen provides date filtering and previous/older page navigation. Its CSV action exports only the currently loaded ledger page plus the currently loaded payout request list, and labels that scope explicitly.

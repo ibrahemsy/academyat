@@ -46,6 +46,56 @@ public sealed class AdminPaymentTransactionLedgerTests
     }
 
     [Theory]
+    [InlineData("US", 1, 25, "invalid_currency")]
+    [InlineData("USDD", 1, 25, "invalid_currency")]
+    [InlineData("USD", 0, 25, "invalid_pagination")]
+    [InlineData("USD", 1, 0, "invalid_pagination")]
+    [InlineData("USD", 1, 101, "invalid_pagination")]
+    public async Task Creator_earnings_ledger_validates_currency_and_pagination_before_database_access(
+        string currency, int page, int pageSize, string expectedError)
+    {
+        await using var store = CreateStore();
+        var result = await store.ListCreatorEarningsAsync(
+            Guid.NewGuid(), currency, null, null, page, pageSize, CancellationToken.None);
+        Assert.Null(result.Page);
+        Assert.Equal(expectedError, result.Error);
+    }
+
+    [Fact]
+    public async Task Creator_earnings_ledger_rejects_reversed_date_range()
+    {
+        await using var store = CreateStore();
+        var result = await store.ListCreatorEarningsAsync(
+            Guid.NewGuid(), "USD",
+            DateTimeOffset.Parse("2026-12-02T00:00:00Z"),
+            DateTimeOffset.Parse("2026-12-01T00:00:00Z"),
+            1, 25, CancellationToken.None);
+        Assert.Equal("invalid_date_range", result.Error);
+    }
+
+    [Fact]
+    public async Task Creator_earnings_ledger_rejects_date_ranges_over_366_days()
+    {
+        await using var store = CreateStore();
+        var result = await store.ListCreatorEarningsAsync(
+            Guid.NewGuid(), "USD",
+            DateTimeOffset.Parse("2025-01-01T00:00:00Z"),
+            DateTimeOffset.Parse("2026-01-03T00:00:00Z"),
+            1, 25, CancellationToken.None);
+        Assert.Equal("invalid_date_range", result.Error);
+    }
+
+    [Fact]
+    public async Task Creator_earnings_ledger_reports_database_unavailable_after_validating_request()
+    {
+        await using var store = CreateStore();
+        var result = await store.ListCreatorEarningsAsync(
+            Guid.NewGuid(), "USD", null, null, 1, 25, CancellationToken.None);
+        Assert.Null(result.Page);
+        Assert.Equal("database_unavailable", result.Error);
+    }
+
+    [Theory]
     [InlineData("unknown", null, "invalid_status")]
     [InlineData(null, "US", "invalid_currency")]
     [InlineData(null, "USDD", "invalid_currency")]
