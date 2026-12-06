@@ -72,6 +72,52 @@ public sealed class IdentityInputValidationTests
         Assert.Equal("invalid_academy", result.Error);
     }
 
+    [Theory]
+    [InlineData("student")]
+    [InlineData("instructor")]
+    [InlineData("academy_admin")]
+    public void Membership_directory_accepts_only_supported_roles(string role)
+    {
+        var error = IdentityStore.ValidateMembershipDirectoryQuery(
+            search: null, role, status: null, page: 1, pageSize: 25);
+
+        Assert.Null(error);
+    }
+
+    [Theory]
+    [InlineData("super_admin")]
+    [InlineData("owner")]
+    [InlineData(" ")]
+    public void Membership_directory_rejects_unsupported_roles(string role)
+    {
+        var error = IdentityStore.ValidateMembershipDirectoryQuery(
+            search: null, role, status: null, page: 1, pageSize: 25);
+
+        Assert.Equal("invalid_role", error);
+    }
+
+    [Theory]
+    [InlineData("pending")]
+    [InlineData("active")]
+    [InlineData("suspended")]
+    [InlineData("revoked")]
+    public void Membership_directory_accepts_supported_statuses(string status)
+    {
+        var error = IdentityStore.ValidateMembershipDirectoryQuery(
+            search: null, role: null, status, page: 1, pageSize: 25);
+
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void Membership_directory_rejects_invalid_role_before_database_access()
+    {
+        var error = IdentityStore.ValidateMembershipDirectoryQuery(
+            search: "person@example.org", role: "super_admin", status: "active", page: 1, pageSize: 25);
+
+        Assert.Equal("invalid_role", error);
+    }
+
     [Fact]
     public async Task Administrative_user_creation_validates_role_and_identity_input_safely()
     {
