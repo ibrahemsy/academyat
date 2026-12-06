@@ -355,3 +355,8 @@ dotnet run --project backend/Academiyat.Api
 - Educator profile upsert, profile submission, credential creation, creator workspace creation, and YouTube channel linking now commit their audit events in the same PostgreSQL transaction as the corresponding write.
 - Audit metadata excludes educator biography, credential evidence keys, and other private content.
 - Endpoint-level duplicate audit writes were removed so the API acknowledges only fully audited changes.
+
+
+### Idempotent educator profile submission
+- Repeating or concurrently retrying submission for a profile already in the `submitted` state returns the same successful outcome without adding a second audit event.
+- Missing profiles and profiles in any other non-draft state retain the existing invalid-state response.

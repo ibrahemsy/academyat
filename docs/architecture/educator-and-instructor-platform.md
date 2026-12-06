@@ -176,3 +176,8 @@ Referral-code creation, activation/pause/revocation, and learner first-touch att
 ### Atomic educator and creator onboarding
 
 Educator profile upsert and submission, credential creation, creator workspace creation, and YouTube channel linking now persist their audit events within the same PostgreSQL transaction as the underlying mutation. Audit metadata is deliberately minimized: profile updates record status and category count, credential events record only the credential type, and channel events record the external channel identifier—not private evidence or biography content. The endpoint layer no longer performs separate audit writes after these mutations.
+
+
+### Idempotent educator profile submission
+
+Profile submission is retry-safe: once a profile reaches `submitted`, repeated or concurrent submission requests return success without creating duplicate audit events. Missing profiles and other invalid lifecycle states remain rejected.
