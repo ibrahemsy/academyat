@@ -8549,6 +8549,77 @@ class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsP
     }
   }
 
+  Future<void> _exportCsv() async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+      final fromText = _createdFrom.text.trim();
+      final toText = _createdTo.text.trim();
+      final fromDate = fromText.isEmpty ? null : DateTime.tryParse(fromText);
+      final toDate = toText.isEmpty ? null : DateTime.tryParse(toText);
+      if ((fromText.isNotEmpty && fromDate == null) || (toText.isNotEmpty && toDate == null)) {
+        throw Exception('أدخل التاريخ بصيغة ISO-8601 صحيحة قبل التصدير.');
+      }
+      if (fromDate != null && toDate != null &&
+          (fromDate.toUtc().isAfter(toDate.toUtc()) ||
+           toDate.toUtc().difference(fromDate.toUtc()) > const Duration(days: 366))) {
+        throw Exception('نطاق التاريخ غير صحيح أو يتجاوز 366 يوماً.');
+      }
+      final baseQuery = <String, String>{
+        'pageSize': '100',
+        if (_status != null) 'status': _status!,
+        if (_currency.text.trim().isNotEmpty) 'currencyCode': _currency.text.trim().toUpperCase(),
+        if (fromDate != null) 'createdFrom': fromDate.toUtc().toIso8601String(),
+        if (toDate != null) 'createdTo': toDate.toUtc().toIso8601String(),
+      };
+      final all = <Map<String, dynamic>>[];
+      int total = 0;
+      for (var page = 1; page <= 50; page++) {
+        final response = await http.get(
+          Uri.parse('$apiBaseUrl/api/v1/admin/billing/transactions')
+              .replace(queryParameters: {...baseQuery, 'page': '$page'}),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 20));
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (response.statusCode != 200) {
+          throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}' : 'HTTP ${response.statusCode}');
+        }
+        final data = Map<String, dynamic>.from(decoded as Map);
+        total = (data['totalCount'] as num?)?.toInt() ?? 0;
+        if (total > 5000) throw Exception('عدد النتائج يتجاوز 5000؛ ضيّق نطاق التصفية ثم أعد التصدير.');
+        all.addAll((data['items'] as List? ?? const [])
+            .whereType<Map>().map((item) => Map<String, dynamic>.from(item)));
+        if (all.length >= total || (data['items'] as List? ?? const []).isEmpty) break;
+      }
+      String csv(dynamic value) {
+        final text = value?.toString() ?? '';
+        return '"${text.replaceAll('"', '""')}"';
+      }
+      final rows = <String>[
+        ['id', 'status', 'provider', 'learner_email', 'creator_profile_id',
+          'currency', 'gross_amount_minor', 'refunded_amount_minor',
+          'provider_transaction_id', 'created_at', 'updated_at'].map(csv).join(','),
+        ...all.map((item) => [
+          item['id'], item['status'], item['providerKey'], item['learnerEmail'],
+          item['creatorProfileId'], item['currencyCode'], item['grossAmountMinor'],
+          item['refundedAmountMinor'], item['providerTransactionId'],
+          item['createdAt'], item['updatedAt'],
+        ].map(csv).join(',')),
+      ];
+      await Clipboard.setData(ClipboardData(text: rows.join('\r\n')));
+      if (mounted) setState(() => _error = null);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم نسخ ${all.length} معاملة بصيغة CSV إلى الحافظة.')),
+      );
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   String _money(dynamic amount, dynamic currency) =>
       '${(amount as num?)?.toInt() ?? 0} ${currency ?? ''}';
 
@@ -8593,6 +8664,8 @@ class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsP
           const SizedBox(height: 10),
           FilledButton.icon(onPressed: _busy ? null : () => _load(page: 1),
             icon: const Icon(Icons.filter_alt), label: const Text('تطبيق التصفية')),
+          OutlinedButton.icon(onPressed: _busy ? null : _exportCsv,
+            icon: const Icon(Icons.file_download_outlined), label: const Text('تصدير النتائج CSV')),
           if (_busy) const LinearProgressIndicator(),
           if (_error != null) Card(
             color: Theme.of(context).colorScheme.errorContainer,
