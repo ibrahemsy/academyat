@@ -5827,6 +5827,22 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     }
   }
 
+  Widget _analyticsMetric(String label, Object? value) => Card(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.labelMedium),
+          const SizedBox(height: 4),
+          Text(value?.toString() ?? '0',
+              style: Theme.of(context).textTheme.titleLarge),
+        ],
+      ),
+    ),
+  );
+
   Widget _field(TextEditingController controller, String label,
           {TextInputType keyboard = TextInputType.text}) =>
       Padding(
@@ -6026,6 +6042,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   List<Map<String, dynamic>> _channels = [];
   List<Map<String, dynamic>> _playlists = [];
   List<Map<String, dynamic>> _playlistItems = [];
+  Map<String, dynamic>? _courseAnalytics;
+  bool _analyticsLoading = false;
 
   @override
   void initState() {
@@ -6122,6 +6140,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       if (_selectedCourseId != null && workspace?['status'] == 'active') {
         await _loadLevels(_selectedCourseId!);
         await _loadAssessments(_selectedCourseId!);
+        await _loadCourseAnalytics(_selectedCourseId!);
       }
     } catch (error) {
       if (mounted) {
@@ -6396,6 +6415,18 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     await _loadLevels(courseId);
     if (mounted) setState(() => _selectedUnitId = unitId);
   });
+
+  Future<void> _loadCourseAnalytics(String courseId) async {
+    if (mounted) setState(() => _analyticsLoading = true);
+    try {
+      final result = await _request('GET', '/api/v1/creator/courses/$courseId/analytics');
+      if (mounted && _selectedCourseId == courseId) {
+        setState(() => _courseAnalytics = result);
+      }
+    } finally {
+      if (mounted) setState(() => _analyticsLoading = false);
+    }
+  }
 
   Future<void> _loadAssessments(String courseId) async {
     final result=await _request('GET','/api/v1/creator/courses/$courseId/assessments');
@@ -6954,9 +6985,11 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         _editingUnitId = null;
                         _editingLessonId = null;
                         _levels = [];
+                        _courseAnalytics = null;
                       });
                       await _loadLevels(course['id'].toString());
                       await _loadAssessments(course['id'].toString());
+                      await _loadCourseAnalytics(course['id'].toString());
                     },
                     trailing: course['status'] == 'draft'
                         ? IconButton(
@@ -6968,6 +7001,51 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                   ),
                 ),
               if (_selectedCourseId != null) ...[
+                const Divider(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text('أداء الدورة وإحصاءات الطلاب',
+                          style: Theme.of(context).textTheme.titleMedium),
+                    ),
+                    IconButton(
+                      tooltip: 'تحديث الإحصاءات',
+                      onPressed: _busy || _analyticsLoading
+                          ? null
+                          : () => _loadCourseAnalytics(_selectedCourseId!),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                if (_analyticsLoading) const LinearProgressIndicator(),
+                if (_courseAnalytics != null) ...[
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _analyticsMetric('المسجلون', _courseAnalytics!['totalEnrollments']),
+                      _analyticsMetric('اشتراكات نشطة', _courseAnalytics!['activeEnrollments']),
+                      _analyticsMetric('سجلات إكمال الدروس', _courseAnalytics!['completedLessonRecords']),
+                      _analyticsMetric('محاولات الاختبارات', _courseAnalytics!['assessmentAttempts']),
+                      _analyticsMetric('طلاب أدّوا اختباراً', _courseAnalytics!['assessedLearners']),
+                      _analyticsMetric('المعدل العام', '${((_courseAnalytics!['averageScorePercent'] as num?) ?? 0).toStringAsFixed(1)}%'),
+                      _analyticsMetric('محاولات ناجحة', _courseAnalytics!['passedAttempts']),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  for (final assessment in (_courseAnalytics!['assessments'] as List? ?? const [])
+                      .whereType<Map>())
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.quiz_outlined),
+                        title: Text('الاختبار: ${assessment['assessmentId'] ?? '—'}'),
+                        subtitle: Text(
+                          'المحاولات: ${assessment['attempts'] ?? 0} • الطلاب: ${assessment['learners'] ?? 0} • متوسط الدرجات: ${((assessment['averageScorePercent'] as num?) ?? 0).toStringAsFixed(1)}% • الناجحون: ${assessment['passedAttempts'] ?? 0}',
+                        ),
+                      ),
+                    ),
+                ] else if (!_analyticsLoading)
+                  const Text('لا تتوفر إحصاءات لهذه الدورة حالياً.'),
                 const Divider(height: 24),
                 Text('تسعير الدورة حسب الدولة والعملة', style: Theme.of(context).textTheme.titleMedium),
                 _field(_priceCountryCode, 'رمز الدولة (SY أو TR)'),
