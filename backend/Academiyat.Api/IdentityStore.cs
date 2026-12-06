@@ -523,12 +523,18 @@ public sealed class IdentityStore : IAsyncDisposable
         await using (var consume = new NpgsqlCommand("""
             UPDATE academy_account_action_tokens SET consumed_at = now()
             WHERE user_id = @id AND purpose = 'password_reset' AND consumed_at IS NULL;
-            UPDATE academy_refresh_tokens SET revoked_at = now()
-            WHERE user_id = @id AND revoked_at IS NULL;
             """, connection, transaction))
         {
             consume.Parameters.AddWithValue("id", userId);
             await consume.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await using (var revokeSessions = new NpgsqlCommand("""
+            UPDATE academy_refresh_tokens SET revoked_at = now()
+            WHERE user_id = @id AND revoked_at IS NULL;
+            """, connection, transaction))
+        {
+            revokeSessions.Parameters.AddWithValue("id", userId);
+            await revokeSessions.ExecuteNonQueryAsync(cancellationToken);
         }
         await transaction.CommitAsync(cancellationToken);
         return null;
