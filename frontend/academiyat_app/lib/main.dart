@@ -127,16 +127,13 @@ List<Map<String, dynamic>> filterLearningEnrollments(
     if (normalizedQuery.isEmpty) return true;
     final academyId = enrollment['academyId']?.toString() ?? '';
     final courseId = enrollment['courseId']?.toString() ?? '';
+    final localizedTitle = _allLocalizedText(enrollment['title']);
     final title = courseTitles['$academyId:$courseId'] ??
-        _allLocalizedText(enrollment['title']).ifEmpty(courseId);
+        (localizedTitle.isEmpty ? courseId : localizedTitle);
     final creator = enrollment['creatorDisplayName']?.toString() ?? '';
     final searchable = '$title $creator $courseId $academyId'.toLowerCase();
     return searchable.contains(normalizedQuery);
   }).toList();
-}
-
-extension _NonEmptyString on String {
-  String ifEmpty(String fallback) => isEmpty ? fallback : this;
 }
 
 
