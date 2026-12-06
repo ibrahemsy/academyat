@@ -562,6 +562,106 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         };
     }
 
+    public async Task<IReadOnlyList<JsonObject>?> ListLearnerAssessmentAttemptsAsync(
+        Guid learnerUserId, Guid enrollmentId, Guid courseId, string assessmentId,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT a.id, a.assessment_version, a.score, a.max_score,
+                   a.passed, a.submitted_at
+            FROM creator_course_enrollments e
+            LEFT JOIN creator_course_assessment_attempts a
+              ON a.enrollment_id = e.id
+             AND a.learner_user_id = e.learner_user_id
+             AND a.course_id = e.course_id
+             AND a.assessment_id = @assessment_id
+            WHERE e.id = @enrollment_id
+              AND e.learner_user_id = @learner
+              AND e.course_id = @course_id
+              AND e.status = 'active'
+            ORDER BY a.submitted_at DESC NULLS LAST, a.id
+            LIMIT 100;
+            """, connection);
+        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("assessment_id", assessmentId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var rows = new List<JsonObject>();
+        var foundEnrollment = false;
+        while (await reader.ReadAsync(ct))
+        {
+            foundEnrollment = true;
+            if (reader.IsDBNull(0)) continue;
+            var submittedAt = reader.GetDateTime(5);
+            rows.Add(new JsonObject
+            {
+                ["attemptId"] = reader.GetGuid(0).ToString(),
+                ["assessmentVersion"] = reader.GetInt32(1),
+                ["score"] = reader.GetDecimal(2),
+                ["maxScore"] = reader.GetDecimal(3),
+                ["passed"] = reader.GetBoolean(4),
+                ["submittedAt"] = new DateTimeOffset(DateTime.SpecifyKind(
+                    submittedAt, DateTimeKind.Utc)).ToString("O")
+            });
+        }
+        return foundEnrollment ? rows : null;
+    }
+
+    public async Task<Guid?> RecordLearnerAssessmentAttemptAsync(
+        Guid learnerUserId, Guid enrollmentId, Guid courseId, string assessmentId,
+        AssessmentGrade grade, CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO creator_course_assessment_attempts (
+                id, enrollment_id, learner_user_id, course_id, assessment_id,
+                assessment_version, answers, score, max_score, passed, submitted_at)
+            SELECT @id, e.id, e.learner_user_id, c.id, @assessment_id,
+                   @assessment_version, @answers::jsonb, @score, @max_score,
+                   @passed, now()
+            FROM creator_course_enrollments e
+            JOIN creator_courses c ON c.id = e.course_id
+            WHERE e.id = @enrollment_id
+              AND e.learner_user_id = @learner
+              AND e.status = 'active'
+              AND c.id = @course_id
+              AND c.status = 'published'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
+              AND EXISTS (
+                  SELECT 1
+                  FROM jsonb_array_elements(
+                      CASE WHEN jsonb_typeof(c.course_document->'assessments') = 'array'
+                           THEN c.course_document->'assessments' ELSE '[]'::jsonb END
+                  ) AS assessment_rows(assessment)
+                  WHERE assessment->>'id' = @assessment_id
+                    AND assessment->>'status' = 'published'
+                    AND CASE
+                        WHEN jsonb_typeof(assessment->'version') = 'number'
+                        THEN (assessment->>'version')::integer ELSE 1
+                    END = @assessment_version
+              )
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("assessment_id", assessmentId);
+        command.Parameters.AddWithValue("assessment_version", grade.AssessmentVersion);
+        command.Parameters.Add(new NpgsqlParameter("answers", NpgsqlDbType.Text)
+            { Value = grade.AnswersJson });
+        command.Parameters.AddWithValue("score", grade.Score);
+        command.Parameters.AddWithValue("max_score", grade.MaxScore);
+        command.Parameters.AddWithValue("passed", grade.Passed);
+        var result = await command.ExecuteScalarAsync(ct);
+        return result is Guid attemptId ? attemptId : null;
+    }
+
     public async Task<JsonObject?> GetPublishedLevelAsync(
         string slug, Guid courseId, string levelId, Guid? learnerUserId, CancellationToken ct)
     {

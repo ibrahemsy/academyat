@@ -35,6 +35,46 @@ public sealed class CreatorCourseLessonProgressStoreTests
             StringComparison.OrdinalIgnoreCase);
     }
 
+
+    [Fact]
+    public async Task AssessmentAttemptStoreFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new CreatorCourseStore(configuration);
+
+        var attemptId = await store.RecordLearnerAssessmentAttemptAsync(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "assessment_1",
+            new AssessmentGrade(1, 1m, 1m, true, 60m, "{}"),
+            CancellationToken.None);
+
+        Assert.Null(attemptId);
+    }
+
+    [Fact]
+    public async Task AssessmentAttemptHistoryFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new CreatorCourseStore(configuration);
+
+        Assert.Null(await store.ListLearnerAssessmentAttemptsAsync(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "assessment_1",
+            CancellationToken.None));
+    }
+
+    [Fact]
+    public void AssessmentAttemptsMigrationEnablesRowLevelSecurity()
+    {
+        var migrationPath = Path.Combine(
+            AppContext.BaseDirectory, "Migrations",
+            "20261209_creator_course_assessment_attempts.sql");
+        var sql = File.ReadAllText(migrationPath);
+
+        Assert.Contains(
+            "ALTER TABLE creator_course_assessment_attempts ENABLE ROW LEVEL SECURITY",
+            sql,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void StudentLevelProjectionKeepsLessonContentAndDoesNotExposeAssetIds()
     {

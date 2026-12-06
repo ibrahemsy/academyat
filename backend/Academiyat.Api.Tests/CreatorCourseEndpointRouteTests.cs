@@ -39,6 +39,9 @@ public sealed class CreatorCourseEndpointRouteTests
         Assert.Contains("/api/v1/creator/catalog/courses", getRoutes);
         Assert.Contains("/api/v1/learning/creator-enrollments", getRoutes);
         Assert.Contains("/api/v1/learning/creator-enrollments/{enrollmentId:guid}/progress", getRoutes);
+        Assert.Contains(
+            "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts",
+            getRoutes);
         var postRoutes = app.DataSources
             .SelectMany(source => source.Endpoints)
             .OfType<RouteEndpoint>()
@@ -48,6 +51,9 @@ public sealed class CreatorCourseEndpointRouteTests
             .ToArray();
         Assert.Contains(
             "/api/v1/learning/creator-enrollments/{enrollmentId:guid}/lessons/{lessonId}/complete",
+            postRoutes);
+        Assert.Contains(
+            "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts",
             postRoutes);
     }
 }

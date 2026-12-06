@@ -866,6 +866,10 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
           final data=snapshot.data!;
           final course=data['course'] as Map<String,dynamic>;
           final levels=data['levels'] as List<Map<String,dynamic>>;
+          final courseAssessments = course['assessments'] is List
+              ? (course['assessments'] as List).whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item)).toList()
+              : <Map<String, dynamic>>[];
           return ListView(
             padding:const EdgeInsets.all(20),
             children:[
@@ -969,6 +973,18 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
                     child: Text('هذه الدورة تتطلب اشتراكاً للوصول إلى مستوياتها. سجّل الدخول، تحقق من سعرها في سوقك، ثم أكمل الدفع التجريبي.'),
                   ),
                 ),
+              if (courseAssessments.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                Text('اختبارات الدورة', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                for (final assessment in courseAssessments)
+                  CreatorMarketplaceAssessmentCard(
+                    assessment: assessment,
+                    courseId: widget.courseId,
+                    publicSlug: widget.publicSlug,
+                    enrollmentId: data['enrollmentId']?.toString(),
+                  ),
+              ],
               const Divider(height:28),
               Text('محتوى الدورة',style:Theme.of(context).textTheme.titleLarge),
               if(levels.isEmpty)const Text('لا توجد مستويات منشورة حالياً.'),
@@ -1336,6 +1352,338 @@ class _CreatorMarketplaceLessonPageState
                 style: heading
                     ? Theme.of(context).textTheme.titleLarge
                     : Theme.of(context).textTheme.bodyLarge),
+      ),
+    );
+  }
+}
+
+class CreatorMarketplaceAssessmentCard extends StatefulWidget {
+  const CreatorMarketplaceAssessmentCard({
+    super.key,
+    required this.assessment,
+    required this.courseId,
+    required this.publicSlug,
+    required this.enrollmentId,
+  });
+
+  final Map<String, dynamic> assessment;
+  final String courseId;
+  final String publicSlug;
+  final String? enrollmentId;
+
+  @override
+  State<CreatorMarketplaceAssessmentCard> createState() =>
+      _CreatorMarketplaceAssessmentCardState();
+}
+
+class _CreatorMarketplaceAssessmentCardState
+    extends State<CreatorMarketplaceAssessmentCard> {
+  final Map<String, Set<String>> _selected = {};
+  final Map<String, TextEditingController> _shortAnswers = {};
+  bool _busy = false;
+  bool _loadingAttempts = false;
+  String? _error;
+  String? _attemptHistoryError;
+  Map<String, dynamic>? _result;
+  List<Map<String, dynamic>> _attempts = [];
+
+  List<Map<String, dynamic>> get _questions =>
+      (widget.assessment['questions'] as List? ?? const [])
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+
+  @override
+  void initState() {
+    super.initState();
+    for (final question in _questions) {
+      final id = question['id']?.toString() ?? '';
+      if (question['type'] == 'short_answer' && id.isNotEmpty) {
+        _shortAnswers[id] = TextEditingController();
+      }
+    }
+    _loadAttempts();
+  }
+
+  Future<void> _loadAttempts() async {
+    final enrollmentId = widget.enrollmentId;
+    if (enrollmentId == null || enrollmentId.isEmpty) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted || token == null || token.isEmpty) return;
+    setState(() { _loadingAttempts = true; _attemptHistoryError = null; });
+    try {
+      final assessmentId = widget.assessment['id']?.toString() ?? '';
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/learning/creator/${Uri.encodeComponent(widget.publicSlug)}/courses/${widget.courseId}/assessments/${Uri.encodeComponent(assessmentId)}/attempts',
+      ).replace(queryParameters: {'enrollmentId': enrollmentId});
+      final response = await http.get(uri, headers: {
+        'Authorization': 'Bearer $token',
+      }).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل محاولاتك السابقة (HTTP ${response.statusCode}).');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! List) throw const FormatException('سجل المحاولات غير صحيح.');
+      if (mounted) setState(() {
+        _attempts = decoded.whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _attemptHistoryError =
+          error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _loadingAttempts = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _shortAnswers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  String _localized(dynamic value) {
+    if (value is Map) {
+      final arabic = value['ar']?.toString().trim() ?? '';
+      final english = value['en']?.toString().trim() ?? '';
+      return arabic.isNotEmpty ? arabic : english;
+    }
+    return value?.toString() ?? '';
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    final enrollmentId = widget.enrollmentId;
+    if (enrollmentId == null || enrollmentId.isEmpty) {
+      setState(() => _error = 'يجب التسجيل في الدورة قبل تقديم الاختبار.');
+      return;
+    }
+    final answers = <String, List<String>>{};
+    for (final question in _questions) {
+      final id = question['id']?.toString() ?? '';
+      if (id.isEmpty) continue;
+      if (question['type'] == 'short_answer') {
+        final value = _shortAnswers[id]?.text.trim() ?? '';
+        if (value.isEmpty) {
+          setState(() => _error = 'أجب عن جميع الأسئلة قبل الإرسال.');
+          return;
+        }
+        answers[id] = [value];
+      } else {
+        final selected = _selected[id] ?? <String>{};
+        if (selected.isEmpty) {
+          setState(() => _error = 'أجب عن جميع الأسئلة قبل الإرسال.');
+          return;
+        }
+        answers[id] = selected.toList();
+      }
+    }
+    if (answers.length != _questions.length || answers.isEmpty) {
+      setState(() => _error = 'لا يحتوي الاختبار على أسئلة صالحة.');
+      return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
+    if (token == null || token.isEmpty) {
+      setState(() => _error = 'انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      return;
+    }
+    final assessmentId = widget.assessment['id']?.toString() ?? '';
+    if (assessmentId.isEmpty) {
+      setState(() => _error = 'معرّف الاختبار غير صالح.');
+      return;
+    }
+    setState(() { _busy = true; _error = null; _result = null; });
+    try {
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/learning/creator/${Uri.encodeComponent(widget.publicSlug)}/courses/${widget.courseId}/assessments/${Uri.encodeComponent(assessmentId)}/attempts',
+      ).replace(queryParameters: {'enrollmentId': enrollmentId});
+      final response = await http.post(
+        uri,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'answers': answers}),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.body.isEmpty
+          ? null : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        final code = decoded is Map
+            ? decoded['code']?.toString() ?? decoded['title']?.toString()
+            : null;
+        final message = switch (code) {
+          'active_enrollment_not_found' => 'تسجيلك في هذه الدورة غير نشط.',
+          'published_course_not_found' => 'الدورة لم تعد منشورة أو متاحة.',
+          'course_not_published' => 'الدورة لم تعد منشورة أو متاحة.',
+          'assessment_not_found' => 'الاختبار لم يعد منشوراً.',
+          'assessment_not_published' => 'الاختبار لم يعد منشوراً.',
+          'invalid_answers' => 'الإجابات المرسلة غير صالحة.',
+          _ => 'تعذر تصحيح الاختبار (HTTP ${response.statusCode}).',
+        };
+        throw Exception(message);
+      }
+      if (mounted) setState(() => _result = Map<String, dynamic>.from(decoded));
+      await _loadAttempts();
+    } catch (error) {
+      if (mounted) setState(() =>
+          _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = _localized(widget.assessment['title']).isEmpty
+        ? 'اختبار الدورة' : _localized(widget.assessment['title']);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.quiz_outlined),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title,
+                  style: Theme.of(context).textTheme.titleMedium)),
+            ]),
+            const SizedBox(height: 8),
+            Text('عدد الأسئلة: ${_questions.length} • علامة النجاح: ${widget.assessment['passThresholdPercent'] ?? 70}%'),
+            const Divider(height: 20),
+            for (var index = 0; index < _questions.length; index++)
+              _buildQuestion(context, _questions[index], index),
+            if (widget.enrollmentId == null)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('يتاح تقديم الاختبار وحفظ نتيجته بعد التسجيل في الدورة.'),
+              )
+            else
+              FilledButton.icon(
+                onPressed: _busy ? null : _submit,
+                icon: _busy
+                    ? const SizedBox(width: 18, height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.send),
+                label: const Text('إرسال الإجابات وتصحيح الاختبار'),
+              ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: TextStyle(
+                  color: Theme.of(context).colorScheme.error)),
+            ],
+            if (_loadingAttempts) const LinearProgressIndicator(),
+            if (_attemptHistoryError != null)
+              Text(_attemptHistoryError!, style: TextStyle(
+                  color: Theme.of(context).colorScheme.error)),
+            if (_attempts.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text('محاولاتك السابقة',
+                  style: Theme.of(context).textTheme.titleSmall),
+              for (final attempt in _attempts.take(5))
+                ListTile(
+                  dense: true,
+                  leading: Icon(attempt['passed'] == true
+                      ? Icons.check_circle_outline : Icons.assignment_outlined),
+                  title: Text('النتيجة: ${attempt['score']} / ${attempt['maxScore']}'),
+                  subtitle: Text(
+                    '${attempt['passed'] == true ? 'ناجح' : 'لم ينجح'} • '
+                    '${DateTime.tryParse(attempt['submittedAt']?.toString() ?? '')?.toLocal().toString().split('.').first ?? ''}',
+                  ),
+                ),
+            ],
+            if (_result != null) ...[
+              const SizedBox(height: 12),
+              Card(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(children: [
+                    Icon(_result!['passed'] == true
+                        ? Icons.verified_outlined : Icons.info_outline),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(
+                      'النتيجة: ${_result!['score']} / ${_result!['maxScore']} • '
+                      '${_result!['passed'] == true ? 'ناجح' : 'لم تحقق درجة النجاح'}',
+                    )),
+                  ]),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuestion(BuildContext context,
+      Map<String, dynamic> question, int index) {
+    final id = question['id']?.toString() ?? '';
+    final type = question['type']?.toString() ?? 'single_choice';
+    final options = (question['options'] as List? ?? const [])
+        .whereType<Map>().toList();
+    final prompt = _localized(question['prompt']);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('${index + 1}. $prompt',
+              style: Theme.of(context).textTheme.titleSmall),
+          if (type == 'short_answer')
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: TextField(
+                controller: _shortAnswers[id],
+                maxLength: 2048,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'إجابتك',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (_) => setState(() => _result = null),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: options.map((option) {
+                  final optionId = option['id']?.toString() ?? '';
+                  final label = _localized(option['text']);
+                  final selected = (_selected[id] ?? <String>{})
+                      .contains(optionId);
+                  return type == 'multiple_choice'
+                      ? FilterChip(
+                          label: Text(label),
+                          selected: selected,
+                          onSelected: (value) => setState(() {
+                            final values = _selected.putIfAbsent(id, () => <String>{});
+                            if (value) {
+                              values.add(optionId);
+                            } else {
+                              values.remove(optionId);
+                            }
+                            _result = null;
+                          }),
+                        )
+                      : ChoiceChip(
+                          label: Text(label),
+                          selected: selected,
+                          onSelected: (_) => setState(() {
+                            _selected[id] = {optionId};
+                            _result = null;
+                          }),
+                        );
+                }).toList(),
+              ),
+            ),
+        ],
       ),
     );
   }
