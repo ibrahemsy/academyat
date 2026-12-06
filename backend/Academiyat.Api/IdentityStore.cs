@@ -1594,9 +1594,9 @@ public sealed class IdentityStore : IAsyncDisposable
         string? academyId, string? action, int page, int pageSize,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) throw new InvalidOperationException("Identity database is unavailable.");
         if (page is < 1 or > 1_000_000 || pageSize is < 1 or > 100)
             throw new ArgumentOutOfRangeException(nameof(page), "Page must be between 1 and 1,000,000 and page size must be between 1 and 100.");
+        if (_dataSource is null) throw new InvalidOperationException("Identity database is unavailable.");
 
         const string filter = """
             WHERE (@academy_id IS NULL OR academy_id = @academy_id)
