@@ -91,19 +91,26 @@ public sealed class EducatorAffiliationManagementStore
             Guid educatorUserId;
             string role;
             await using (var update = new NpgsqlCommand("""
-                UPDATE educator_affiliations
-                SET status = @status,
-                    ends_at = CASE WHEN @status = 'ended' THEN now()
-                                   WHEN @status = 'active' THEN NULL
-                                   ELSE ends_at END
-                WHERE id = @id
-                  AND status IN ('active', 'suspended')
-                  AND (@status <> 'active' OR status = 'suspended')
-                  AND (@status <> 'suspended' OR status = 'active')
-                RETURNING academy_id, user_id, role,
-                          CASE WHEN @status = 'active' THEN 'suspended' ELSE
-                              CASE WHEN @status = 'suspended' THEN 'active' ELSE status END
-                          END;
+                WITH current_affiliation AS (
+                    SELECT id, status
+                    FROM educator_affiliations
+                    WHERE id = @id
+                      AND status IN ('active', 'suspended')
+                      AND (@status <> 'active' OR status = 'suspended')
+                      AND (@status <> 'suspended' OR status = 'active')
+                    FOR UPDATE
+                ),
+                changed AS (
+                    UPDATE educator_affiliations ea
+                    SET status = @status,
+                        ends_at = CASE WHEN @status = 'ended' THEN now()
+                                       WHEN @status = 'active' THEN NULL
+                                       ELSE ea.ends_at END
+                    FROM current_affiliation current
+                    WHERE ea.id = current.id
+                    RETURNING ea.academy_id, ea.user_id, ea.role, current.status AS previous_status
+                )
+                SELECT academy_id, user_id, role, previous_status FROM changed;
                 """, connection, transaction))
             {
                 update.Parameters.AddWithValue("status", requestedStatus);
@@ -114,7 +121,7 @@ public sealed class EducatorAffiliationManagementStore
                 academyId = reader.GetString(0);
                 educatorUserId = reader.GetGuid(1);
                 role = reader.GetString(2);
-                previousStatus = requestedStatus == "active" ? "suspended" : "active";
+                previousStatus = reader.GetString(3);
             }
 
             await using (var audit = new NpgsqlCommand("""
