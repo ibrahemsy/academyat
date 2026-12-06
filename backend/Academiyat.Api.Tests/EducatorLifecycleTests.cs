@@ -384,4 +384,4 @@ public sealed class EducatorLifecycleTests
         Assert.Empty(profiles);
         Assert.Equal("database_unavailable", error);
     }
-\n}\n
+}
