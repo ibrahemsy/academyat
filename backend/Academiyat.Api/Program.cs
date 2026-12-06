@@ -37,6 +37,7 @@ builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddMarketplaceBilling();
 builder.Services.AddSingleton<CreatorLearningCollectionsStore>();
 builder.Services.AddSingleton<CreatorCourseStore>();
+builder.Services.AddSingleton<CreatorReferralStore>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -128,6 +129,7 @@ app.MapEducatorCreatorEndpoints();
 app.MapMarketplaceBillingEndpoints();
 app.MapCreatorLearningCollectionsEndpoints();
 app.MapCreatorCourseEndpoints();
+app.MapCreatorReferralEndpoints();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", async (
     string academyId, string courseId, HttpRequest request,
