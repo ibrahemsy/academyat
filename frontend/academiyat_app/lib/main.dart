@@ -8479,6 +8479,8 @@ class AdminPaymentTransactionsPage extends StatefulWidget {
 
 class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsPage> {
   final _currency = TextEditingController();
+  final _createdFrom = TextEditingController();
+  final _createdTo = TextEditingController();
   List<Map<String, dynamic>> _items = [];
   String? _status;
   String? _error;
@@ -8491,7 +8493,12 @@ class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsP
   void initState() { super.initState(); _load(); }
 
   @override
-  void dispose() { _currency.dispose(); super.dispose(); }
+  void dispose() {
+    _currency.dispose();
+    _createdFrom.dispose();
+    _createdTo.dispose();
+    super.dispose();
+  }
 
   Future<void> _load({int? page}) async {
     if (_busy) return;
@@ -8500,11 +8507,25 @@ class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsP
       final token = await _tokenStorage.read(key: 'access_token');
       if (token == null) throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
       final nextPage = page ?? _page;
+      final fromText = _createdFrom.text.trim();
+      final toText = _createdTo.text.trim();
+      final fromDate = fromText.isEmpty ? null : DateTime.tryParse(fromText);
+      final toDate = toText.isEmpty ? null : DateTime.tryParse(toText);
+      if ((fromText.isNotEmpty && fromDate == null) || (toText.isNotEmpty && toDate == null)) {
+        throw Exception('أدخل التاريخ بصيغة ISO-8601 مثل 2026-12-01T00:00:00Z.');
+      }
+      if (fromDate != null && toDate != null &&
+          (fromDate.toUtc().isAfter(toDate.toUtc()) ||
+           toDate.toUtc().difference(fromDate.toUtc()) > const Duration(days: 366))) {
+        throw Exception('نطاق التاريخ غير صحيح أو يتجاوز 366 يوماً.');
+      }
       final query = <String, String>{
         'page': '$nextPage',
         'pageSize': '$_pageSize',
         if (_status != null) 'status': _status!,
         if (_currency.text.trim().isNotEmpty) 'currencyCode': _currency.text.trim().toUpperCase(),
+        if (fromDate != null) 'createdFrom': fromDate.toUtc().toIso8601String(),
+        if (toDate != null) 'createdTo': toDate.toUtc().toIso8601String(),
       };
       final response = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/admin/billing/transactions').replace(queryParameters: query),
@@ -8563,6 +8584,12 @@ class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsP
           const SizedBox(height: 10),
           TextField(controller: _currency, textCapitalization: TextCapitalization.characters,
             decoration: const InputDecoration(labelText: 'رمز العملة (اختياري مثل USD)', border: OutlineInputBorder())),
+          const SizedBox(height: 10),
+          TextField(controller: _createdFrom,
+            decoration: const InputDecoration(labelText: 'من تاريخ ISO-8601 (شامل)', border: OutlineInputBorder())),
+          const SizedBox(height: 10),
+          TextField(controller: _createdTo,
+            decoration: const InputDecoration(labelText: 'إلى تاريخ ISO-8601 (غير شامل)', border: OutlineInputBorder())),
           const SizedBox(height: 10),
           FilledButton.icon(onPressed: _busy ? null : () => _load(page: 1),
             icon: const Icon(Icons.filter_alt), label: const Text('تطبيق التصفية')),
