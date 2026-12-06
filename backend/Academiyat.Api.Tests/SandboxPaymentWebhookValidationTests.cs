@@ -1,0 +1,97 @@
+using System.Security.Cryptography;
+using System.Text;
+using Academiyat.Api;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class SandboxPaymentWebhookValidationTests
+{
+    private const string Secret = "sandbox-webhook-test-secret";
+
+    private static SandboxPaymentProvider CreateProvider() =>
+        new(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Payments:Sandbox:WebhookSecret"] = Secret
+            })
+            .Build(), NullLogger<SandboxPaymentProvider>.Instance);
+
+    private static IReadOnlyDictionary<string, string> SignedHeaders(string body)
+    {
+        var signature = Convert.ToHexString(HMACSHA256.HashData(
+            Encoding.UTF8.GetBytes(Secret), Encoding.UTF8.GetBytes(body))).ToLowerInvariant();
+        return new Dictionary<string, string> { ["X-Sandbox-Signature"] = signature };
+    }
+
+    [Fact]
+    public async Task CapturedWebhook_RequiresExplicitEventStatusAndCompletePaymentFields()
+    {
+        var provider = CreateProvider();
+        var body = """
+        {
+          "event_type":"payment.captured",
+          "status":"captured",
+          "provider_transaction_id":"tx-123",
+          "idempotency_key":"checkout-123",
+          "amount_minor":2500,
+          "currency_code":"usd"
+        }
+        """;
+
+        var result = await provider.ProcessWebhookAsync(body, SignedHeaders(body), CancellationToken.None);
+
+        Assert.True(result.Accepted);
+        Assert.Equal("payment.captured", result.EventType);
+        Assert.Equal("captured", result.Status);
+        Assert.Equal("tx-123", result.ProviderTransactionId);
+        Assert.Equal("checkout-123", result.IdempotencyKey);
+        Assert.Equal(2500, result.AmountMinor);
+        Assert.Equal("USD", result.CurrencyCode);
+    }
+
+    [Theory]
+    [InlineData("""{"status":"captured","provider_transaction_id":"tx","idempotency_key":"key","amount_minor":1,"currency_code":"USD"}""")]
+    [InlineData("""{"event_type":"payment.captured","provider_transaction_id":"tx","idempotency_key":"key","amount_minor":1,"currency_code":"USD"}""")]
+    [InlineData("""{"event_type":"payment.failed","status":"captured","provider_transaction_id":"tx","idempotency_key":"key","amount_minor":1,"currency_code":"USD"}""")]
+    [InlineData("""{"event_type":"payment.captured","status":"captured","provider_transaction_id":"tx","idempotency_key":"key","amount_minor":0,"currency_code":"USD"}""")]
+    [InlineData("""{"event_type":"payment.captured","status":"captured","provider_transaction_id":"tx","idempotency_key":"key","amount_minor":1,"currency_code":"US1"}""")]
+    [InlineData("""{"event_type":"payment.captured","status":"captured","provider_transaction_id":"tx","idempotency_key":"key","amount_minor":"1","currency_code":"USD"}""")]
+    public async Task InvalidWebhookPayload_IsRejected(string body)
+    {
+        var result = await CreateProvider().ProcessWebhookAsync(
+            body, SignedHeaders(body), CancellationToken.None);
+
+        Assert.False(result.Accepted);
+        Assert.Equal("invalid_payload", result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task FailedWebhook_MayOmitCaptureOnlyFields()
+    {
+        const string body = """
+        {"event_type":"payment.failed","status":"failed"}
+        """;
+
+        var result = await CreateProvider().ProcessWebhookAsync(
+            body, SignedHeaders(body), CancellationToken.None);
+
+        Assert.True(result.Accepted);
+        Assert.Equal("failed", result.Status);
+        Assert.Null(result.AmountMinor);
+        Assert.Null(result.CurrencyCode);
+    }
+
+    [Fact]
+    public async Task OversizedWebhook_IsRejectedBeforeParsing()
+    {
+        var body = new string('x', 64 * 1024 + 1);
+        var result = await CreateProvider().ProcessWebhookAsync(
+            body, SignedHeaders(body), CancellationToken.None);
+
+        Assert.False(result.Accepted);
+        Assert.Equal("invalid_payload", result.ErrorCode);
+    }
+}
