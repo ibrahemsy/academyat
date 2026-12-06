@@ -498,6 +498,7 @@ app.MapPost("/api/v1/auth/register", async (
         refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
+        refreshExpiresIn = 2592000,
         membershipStatus,
         user = new { id = user.Id, email = user.Email, role = user.Role }
     });
