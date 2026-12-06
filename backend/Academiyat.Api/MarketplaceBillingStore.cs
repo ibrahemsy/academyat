@@ -1251,7 +1251,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
               FROM marketplace_commission_entries c
               WHERE NOT EXISTS (SELECT 1 FROM marketplace_payment_transactions t WHERE t.id = c.transaction_id)
               UNION ALL
-              SELECT 'duplicate_provider_transaction', MIN(t.id), MIN(t.provider_key),
+              SELECT 'duplicate_provider_transaction', (array_agg(t.id ORDER BY t.created_at DESC))[1], MIN(t.provider_key),
                      t.provider_transaction_id, MIN(t.currency_code), NULL::bigint,
                      COUNT(*)::bigint, MAX(t.created_at)
               FROM marketplace_payment_transactions t
