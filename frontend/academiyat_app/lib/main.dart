@@ -1381,8 +1381,11 @@ class _CreatorMarketplaceAssessmentCardState
   final Map<String, Set<String>> _selected = {};
   final Map<String, TextEditingController> _shortAnswers = {};
   bool _busy = false;
+  bool _loadingAttempts = false;
   String? _error;
+  String? _attemptHistoryError;
   Map<String, dynamic>? _result;
+  List<Map<String, dynamic>> _attempts = [];
 
   List<Map<String, dynamic>> get _questions =>
       (widget.assessment['questions'] as List? ?? const [])
@@ -1398,6 +1401,38 @@ class _CreatorMarketplaceAssessmentCardState
       if (question['type'] == 'short_answer' && id.isNotEmpty) {
         _shortAnswers[id] = TextEditingController();
       }
+    }
+    _loadAttempts();
+  }
+
+  Future<void> _loadAttempts() async {
+    final enrollmentId = widget.enrollmentId;
+    if (enrollmentId == null || enrollmentId.isEmpty) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted || token == null || token.isEmpty) return;
+    setState(() { _loadingAttempts = true; _attemptHistoryError = null; });
+    try {
+      final assessmentId = widget.assessment['id']?.toString() ?? '';
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/learning/creator/${Uri.encodeComponent(widget.publicSlug)}/courses/${widget.courseId}/assessments/${Uri.encodeComponent(assessmentId)}/attempts',
+      ).replace(queryParameters: {'enrollmentId': enrollmentId});
+      final response = await http.get(uri, headers: {
+        'Authorization': 'Bearer $token',
+      }).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل محاولاتك السابقة (HTTP ${response.statusCode}).');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! List) throw const FormatException('سجل المحاولات غير صحيح.');
+      if (mounted) setState(() {
+        _attempts = decoded.whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _attemptHistoryError =
+          error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _loadingAttempts = false);
     }
   }
 
@@ -1491,6 +1526,7 @@ class _CreatorMarketplaceAssessmentCardState
         throw Exception(message);
       }
       if (mounted) setState(() => _result = Map<String, dynamic>.from(decoded));
+      await _loadAttempts();
     } catch (error) {
       if (mounted) setState(() =>
           _error = error.toString().replaceFirst('Exception: ', ''));
@@ -1538,6 +1574,26 @@ class _CreatorMarketplaceAssessmentCardState
               const SizedBox(height: 8),
               Text(_error!, style: TextStyle(
                   color: Theme.of(context).colorScheme.error)),
+            ],
+            if (_loadingAttempts) const LinearProgressIndicator(),
+            if (_attemptHistoryError != null)
+              Text(_attemptHistoryError!, style: TextStyle(
+                  color: Theme.of(context).colorScheme.error)),
+            if (_attempts.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text('محاولاتك السابقة',
+                  style: Theme.of(context).textTheme.titleSmall),
+              for (final attempt in _attempts.take(5))
+                ListTile(
+                  dense: true,
+                  leading: Icon(attempt['passed'] == true
+                      ? Icons.check_circle_outline : Icons.assignment_outlined),
+                  title: Text('النتيجة: ${attempt['score']} / ${attempt['maxScore']}'),
+                  subtitle: Text(
+                    '${attempt['passed'] == true ? 'ناجح' : 'لم ينجح'} • '
+                    '${DateTime.tryParse(attempt['submittedAt']?.toString() ?? '')?.toLocal().toString().split('.').first ?? ''}',
+                  ),
+                ),
             ],
             if (_result != null) ...[
               const SizedBox(height: 12),
