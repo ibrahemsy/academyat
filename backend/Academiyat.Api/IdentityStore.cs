@@ -900,6 +900,10 @@ public sealed class IdentityStore : IAsyncDisposable
             SELECT @academy_id, u.id, @role, @status
             FROM academy_users u
             WHERE u.normalized_email = @email AND u.is_active = true
+              AND (
+                    NOT EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = u.id AND ea.academy_id = @academy)
+                    OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = u.id AND ea.academy_id = @academy AND ea.status = 'active')
+              )
             ON CONFLICT (academy_id, user_id)
             DO UPDATE SET role = EXCLUDED.role, status = EXCLUDED.status
             WHERE academy_memberships.role IS DISTINCT FROM EXCLUDED.role
@@ -1157,6 +1161,17 @@ public sealed class IdentityStore : IAsyncDisposable
                   ON m.academy_id = i.academy_id AND m.user_id = i.user_id
                 WHERE i.user_id = @user AND i.academy_id = @academy
                   AND i.course_id = @course AND m.status = 'active' AND m.role = 'instructor'
+AND (
+                    NOT EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
+                          AND ea.status = 'active'
+                    )
+                )
               )
               OR EXISTS (
                 SELECT 1 FROM course_enrollments e
@@ -1196,6 +1211,17 @@ public sealed class IdentityStore : IAsyncDisposable
                   ON m.academy_id = i.academy_id AND m.user_id = i.user_id
                 WHERE i.user_id = @user AND i.academy_id = @academy
                   AND i.course_id = @course AND m.status = 'active' AND m.role = 'instructor'
+AND (
+                    NOT EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
+                          AND ea.status = 'active'
+                    )
+                )
             );
             """, connection);
         command.Parameters.AddWithValue("user", userId);
@@ -1241,6 +1267,10 @@ public sealed class IdentityStore : IAsyncDisposable
                 JOIN academies a ON a.id = i.academy_id AND a.status = 'active'
                 WHERE i.academy_id = @academy AND i.course_id = @course
                   AND u.normalized_email = @email
+                  AND (
+                        NOT EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id)
+                        OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id AND ea.status = 'active')
+                  )
             );
             """, connection);
         existingCommand.Parameters.AddWithValue("academy", academyId);
@@ -1339,6 +1369,10 @@ public sealed class IdentityStore : IAsyncDisposable
               ON m.academy_id = i.academy_id AND m.user_id = i.user_id
             WHERE i.user_id = @user AND i.academy_id = @academy
               AND m.status = 'active' AND m.role = 'instructor'
+              AND (
+                    NOT EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id)
+                    OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id AND ea.status = 'active')
+              )
             ORDER BY i.assigned_at;
             """, connection);
         command.Parameters.AddWithValue("user", userId);
