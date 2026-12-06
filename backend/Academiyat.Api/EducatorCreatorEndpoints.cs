@@ -7,6 +7,35 @@ public static class EducatorCreatorEndpoints
 {
     public static void MapEducatorCreatorEndpoints(this WebApplication app)
     {
+        // ---------- Super-admin educator profile review ----------
+        app.MapGet("/api/v1/admin/educator-profiles/submissions", async (
+            EducatorStore educator, CancellationToken ct) =>
+            Results.Ok(await educator.ListSubmittedProfilesAsync(ct)))
+            .RequireAuthorization("SuperAdmin");
+
+        app.MapPost("/api/v1/admin/educator-profiles/{educatorUserId:guid}/review", async (
+            Guid educatorUserId, ReviewEducatorProfileRequest request,
+            ClaimsPrincipal principal, EducatorStore educator,
+            IdentityStore identity, CancellationToken ct) =>
+        {
+            var reviewerId = ActorId(principal);
+            if (reviewerId is null) return Results.Unauthorized();
+            var status = request.Status ?? "";
+            var error = await educator.ReviewProfileAsync(
+                reviewerId.Value, educatorUserId, status, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "submitted_educator_profile_not_found" => Results.NotFound(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            await identity.RecordAuditEventAsync(
+                reviewerId, null, "educator.profile_reviewed", "educator_profile",
+                educatorUserId.ToString(), new JsonObject { ["status"] = status }, ct);
+            return Results.Ok(new { educatorUserId, status });
+        }).RequireAuthorization("SuperAdmin");
+
         // ---------- Educator profile ----------
         app.MapPost("/api/v1/educator/profile", async (
             UpsertEducatorProfileRequest request,
@@ -376,3 +405,5 @@ public sealed record LinkYouTubeChannelRequest(
 
 public sealed record ReviewCreatorWorkspaceRequest(string? Status);
 public sealed record ReviewCreatorChannelRequest(string? Status);
+
+public sealed record ReviewEducatorProfileRequest(string? Status);
