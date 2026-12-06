@@ -39,8 +39,12 @@ public static class CreatorCourseEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
-            if (!courses.IsAvailable) return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await courses.ListOwnedAsync(userId.Value, ct));
+            var (ownedCourses, error) = await courses.ListOwnedWithStatusAsync(userId.Value, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+            return Results.Ok(ownedCourses);
         }).RequireAuthorization();
 
         app.MapPut("/api/v1/creator/courses/{courseId:guid}", async (
