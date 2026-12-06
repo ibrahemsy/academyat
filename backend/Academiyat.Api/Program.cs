@@ -570,7 +570,7 @@ app.MapGet("/api/v1/admin/audit-events", async (
 {
     if (!store.IsAvailable)
         return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
-    if (page < 1 || pageSize is < 1 or > 100
+    if (page is < 1 or > 1_000_000 || pageSize is < 1 or > 100
         || (action is not null && (string.IsNullOrWhiteSpace(action) || action.Length > 100))
         || (academyId is not null && (string.IsNullOrWhiteSpace(academyId) || academyId.Length > 128)))
         return Results.BadRequest(new { code = "invalid_audit_query", maximumPageSize = 100 });
