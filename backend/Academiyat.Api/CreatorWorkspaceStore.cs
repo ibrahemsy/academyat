@@ -101,7 +101,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         IReadOnlyList<string> creatorTypes,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return (null, "database_unavailable");
+        if (userId == Guid.Empty) return (null, "invalid_user");
         if (string.IsNullOrWhiteSpace(publicSlug))
             return (null, "invalid_slug");
 
@@ -111,6 +111,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
 
         if (!TryNormalizeCreatorTypes(creatorTypes, out var types, out var typeError))
             return (null, typeError);
+        if (_dataSource is null) return (null, "database_unavailable");
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -484,7 +485,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         string channelUrl,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return (null, "database_unavailable");
+        if (userId == Guid.Empty) return (null, "invalid_user");
         if (!TryNormalizeYouTubeChannelId(externalChannelId, out var normalizedChannelId))
             return (null, "invalid_channel_id");
         var normalizedTitle = channelTitle?.Trim();
@@ -492,6 +493,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             return (null, "invalid_channel_title");
         if (!TryNormalizeYouTubeChannelUrl(channelUrl, out var canonicalChannelUrl))
             return (null, "invalid_channel_url");
+        if (_dataSource is null) return (null, "database_unavailable");
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
