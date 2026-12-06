@@ -2036,6 +2036,45 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         .toList();
   }
 
+  Future<void> _copyLearnerProgressCsv(List<Map<String, dynamic>> learners) async {
+    String cell(dynamic raw) {
+      var value = raw?.toString() ?? '';
+      if (value.isNotEmpty && ' =+-@\\t\\r'.contains(value[0])) {
+        value = "'$value";
+      }
+      return '"${value.replaceAll('"', '""')}"';
+    }
+
+    const headers = [
+      'enrollment_id', 'student_email', 'enrollment_status', 'enrolled_at',
+      'tracked_lessons', 'completed_lessons', 'average_progress_percent',
+      'last_activity_at', 'assessment_attempts', 'average_assessment_score',
+      'certificate_issued',
+    ];
+    final rows = <String>[headers.map(cell).join(',')];
+    for (final learner in learners) {
+      rows.add([
+        learner['enrollmentId'],
+        learner['email'],
+        learner['enrollmentStatus'],
+        learner['enrolledAt'],
+        learner['trackedLessons'],
+        learner['completedLessons'],
+        learner['averageProgressPercent'],
+        learner['lastActivityAt'],
+        learner['assessmentAttempts'],
+        learner['averageAssessmentScore'],
+        learner['hasIssuedCertificate'] == true ? 'true' : 'false',
+      ].map(cell).join(','));
+    }
+    final csv = '\\uFEFF${rows.join('\\r\\n')}';
+    await Clipboard.setData(ClipboardData(text: csv));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('تم نسخ كشف تقدم ${learners.length} طالباً إلى الحافظة (CSV)')),
+    );
+  }
+
   Future<void> _showLearnerAssessmentAttempts(String enrollmentId) async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) {
@@ -2765,6 +2804,14 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                 Chip(label: Text('مكتملة: $completed')),
                                 Chip(label: Text('شهادات صادرة: $certificates')),
                               ],
+                            ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: OutlinedButton.icon(
+                                onPressed: () => _copyLearnerProgressCsv(visibleLearners),
+                                icon: const Icon(Icons.file_download_outlined),
+                                label: Text('تصدير الطلاب الظاهرين CSV (${visibleLearners.length})'),
+                              ),
                             ),
                             if (visibleLearners.isEmpty)
                               const Padding(
