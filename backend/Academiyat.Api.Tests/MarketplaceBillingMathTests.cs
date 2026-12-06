@@ -106,6 +106,26 @@ public sealed class MarketplaceBillingMathTests
                 "stripe", null, null, "sandbox", "disabled", new string('x', 257), null));
     }
 
+    [Fact]
+    public void IsAdapterRegistered_OnlyAllowsConfiguredAdapters()
+    {
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        var sandbox = new SandboxPaymentProvider(
+            configuration,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<SandboxPaymentProvider>.Instance);
+        var store = new MarketplaceBillingStore(configuration);
+        var resolver = new PaymentProviderResolver(
+            new IPaymentProvider[] { sandbox },
+            store,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<PaymentProviderResolver>.Instance);
+
+        Assert.True(resolver.IsAdapterRegistered("sandbox", "sandbox"));
+        Assert.True(resolver.IsAdapterRegistered("SANDBOX", "SANDBOX"));
+        Assert.False(resolver.IsAdapterRegistered("stripe", "production"));
+        Assert.False(resolver.IsAdapterRegistered("sandbox", "production"));
+        Assert.False(resolver.IsAdapterRegistered(null, "sandbox"));
+    }
+
     [Theory]
     [InlineData("USD", true)]
     [InlineData(" usd ", true)]
