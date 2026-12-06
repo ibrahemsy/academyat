@@ -211,6 +211,28 @@ public static class MarketplaceBillingEndpoints
             });
         }).RequireAuthorization();
 
+        app.MapGet("/api/v1/creator/earnings/ledger", async (
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            MarketplaceBillingStore billing,
+            string currencyCode,
+            int? limit,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var currency = currencyCode.Trim().ToUpperInvariant();
+            if (currency.Length != 3 || !currency.All(char.IsAsciiLetter))
+                return Results.BadRequest(new { code = "invalid_currency" });
+
+            var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
+            if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
+
+            var entries = await billing.ListCreatorEarningsAsync(
+                workspace.Id, currency, Math.Clamp(limit ?? 50, 1, 100), ct);
+            return Results.Ok(entries);
+        }).RequireAuthorization();
+
         app.MapPost("/api/v1/creator/payouts", async (
             CreatePayoutRequest request,
             ClaimsPrincipal principal,
