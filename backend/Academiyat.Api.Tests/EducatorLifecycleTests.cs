@@ -432,6 +432,90 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public void CreatorCourseSubmission_RejectsMissingUnits()
+    {
+        Assert.False(CreatorCourseStore.HasAtLeastOneAuthoredLesson(new JsonObject()));
+        Assert.False(CreatorCourseStore.HasAtLeastOneAuthoredLesson(new JsonObject
+        {
+            ["units"] = new JsonArray(),
+        }));
+    }
+
+    [Fact]
+    public void CreatorCourseSubmission_RejectsEmptyOrMalformedLessonBlocks()
+    {
+        var emptyBlocks = new JsonObject
+        {
+            ["units"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["lessons"] = new JsonArray
+                    {
+                        new JsonObject
+                        {
+                            ["content"] = new JsonObject { ["blocks"] = new JsonArray() },
+                        },
+                    },
+                },
+            },
+        };
+        var malformedBlocks = new JsonObject
+        {
+            ["units"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["lessons"] = new JsonArray
+                    {
+                        new JsonObject
+                        {
+                            ["content"] = new JsonObject { ["blocks"] = new JsonArray("not-an-object") },
+                        },
+                    },
+                },
+            },
+        };
+
+        Assert.False(CreatorCourseStore.HasAtLeastOneAuthoredLesson(emptyBlocks));
+        Assert.False(CreatorCourseStore.HasAtLeastOneAuthoredLesson(malformedBlocks));
+    }
+
+    [Fact]
+    public void CreatorCourseSubmission_AcceptsAtLeastOneAuthoredLesson()
+    {
+        var document = new JsonObject
+        {
+            ["units"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["lessons"] = new JsonArray
+                    {
+                        new JsonObject
+                        {
+                            ["id"] = "lesson-1",
+                            ["content"] = new JsonObject
+                            {
+                                ["blocks"] = new JsonArray
+                                {
+                                    new JsonObject
+                                    {
+                                        ["type"] = "rich_text",
+                                        ["text"] = "Lesson content",
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        };
+
+        Assert.True(CreatorCourseStore.HasAtLeastOneAuthoredLesson(document));
+    }
+
+    [Fact]
     public async Task CreatorCourseAssessmentCreate_FailsClosedWhenDatabaseIsUnavailable()
     {
         await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
