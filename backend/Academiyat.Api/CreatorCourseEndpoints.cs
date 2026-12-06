@@ -198,6 +198,58 @@ public static class CreatorCourseEndpoints
             return Results.Ok(new { courseId, status });
         }).RequireAuthorization("SuperAdmin");
 
+        app.MapPut("/api/v1/creator/courses/{courseId:guid}/prices", async (
+            Guid courseId, SetCreatorCoursePriceRequest request,
+            ClaimsPrincipal principal, CreatorCourseStore courses,
+            IdentityStore identity, CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            var error = await courses.SetCoursePriceAsync(
+                userId.Value, courseId, request.CountryCode ?? "",
+                request.CurrencyCode ?? "", request.AmountMinor, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "owned_course_not_found" => Results.NotFound(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            await identity.RecordAuditEventAsync(userId, null, "creator.course_price_updated",
+                "creator_course", courseId.ToString(),
+                new JsonObject {
+                    ["countryCode"] = request.CountryCode?.Trim().ToUpperInvariant(),
+                    ["currencyCode"] = request.CurrencyCode?.Trim().ToUpperInvariant(),
+                    ["amountMinor"] = request.AmountMinor
+                }, ct);
+            return Results.Ok(new {
+                courseId,
+                countryCode = request.CountryCode?.Trim().ToUpperInvariant(),
+                currencyCode = request.CurrencyCode?.Trim().ToUpperInvariant(),
+                amountMinor = request.AmountMinor
+            });
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/creator/courses/{courseId:guid}/price", async (
+            Guid courseId, string countryCode, string currencyCode,
+            CreatorCourseStore courses, CancellationToken ct) =>
+        {
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            var price = await courses.GetPublishedCoursePriceAsync(
+                courseId, countryCode, currencyCode, ct);
+            return price is null
+                ? Results.NotFound(new { code = "published_course_price_not_found_for_market" })
+                : Results.Ok(new {
+                    courseId,
+                    countryCode = countryCode.Trim().ToUpperInvariant(),
+                    currencyCode = currencyCode.Trim().ToUpperInvariant(),
+                    amountMinor = price.Value.AmountMinor
+                });
+        });
+
         // Public marketplace catalogue uses a distinct route from the authenticated
         // creator workspace route above (GET /api/v1/creator/courses).
         app.MapGet("/api/v1/creator/catalog/courses", async (
@@ -257,6 +309,7 @@ public static class CreatorCourseEndpoints
 public sealed record CreateCreatorCourseRequest(JsonObject? CourseDocument);
 public sealed record UpdateCreatorCourseRequest(int ExpectedVersion, JsonObject? CourseDocument);
 public sealed record ReviewCreatorCourseRequest(string? Status);
+public sealed record SetCreatorCoursePriceRequest(string? CountryCode, string? CurrencyCode, long AmountMinor);
 
 public sealed record CreateCreatorLevelRequest(JsonObject? LevelDocument);
 public sealed record UpdateCreatorLevelRequest(int ExpectedVersion, JsonObject? LevelDocument);
