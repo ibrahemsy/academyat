@@ -219,18 +219,30 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return (course, null);
     }
 
-    public async Task<IReadOnlyList<CreatorCourseRecord>> ListOwnedAsync(Guid userId, CancellationToken ct)
+    public async Task<(IReadOnlyList<CreatorCourseRecord> Courses, string? Error)> ListOwnedWithStatusAsync(
+        Guid userId, CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<CreatorCourseRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT c.id, c.creator_workspace_id, c.title, c.description, c.language_code,
-                   c.course_document::text, c.status, c.version, c.created_at, c.updated_at
-            FROM creator_courses c JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            WHERE w.user_id = @user_id ORDER BY c.updated_at DESC, c.id;
-            """, connection);
-        command.Parameters.AddWithValue("user_id", userId);
-        return await ReadManyAsync(command, ct);
+        if (_dataSource is null)
+            return (Array.Empty<CreatorCourseRecord>(), "database_unavailable");
+        if (userId == Guid.Empty)
+            return (Array.Empty<CreatorCourseRecord>(), "invalid_user_id");
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT c.id, c.creator_workspace_id, c.title, c.description, c.language_code,
+                       c.course_document::text, c.status, c.version, c.created_at, c.updated_at
+                FROM creator_courses c JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+                WHERE w.user_id = @user_id ORDER BY c.updated_at DESC, c.id LIMIT 500;
+                """, connection);
+            command.Parameters.AddWithValue("user_id", userId);
+            return (await ReadManyAsync(command, ct), null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<CreatorCourseRecord>(), "database_unavailable");
+        }
     }
 
     public async Task<(IReadOnlyList<CreatorCourseRecord> Courses, string? Error)> ListSubmittedWithStatusAsync(
