@@ -113,7 +113,9 @@ public sealed class MarketplaceBillingMathTests
         var sandbox = new SandboxPaymentProvider(
             configuration,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<SandboxPaymentProvider>.Instance);
-        var store = new MarketplaceBillingStore(configuration);
+        var store = new MarketplaceBillingStore(
+            configuration,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<MarketplaceBillingStore>.Instance);
         var resolver = new PaymentProviderResolver(
             new IPaymentProvider[] { sandbox },
             store,
