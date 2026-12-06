@@ -11,6 +11,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:http_parser/http_parser.dart';
 import 'educator_profile_review_page.dart';
 import 'educator_affiliation_review_page.dart';
+import 'educator_self_affiliations_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -5605,6 +5606,13 @@ class _AuthPageState extends State<AuthPage> {
                             ),
                           ],
                           const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const EducatorSelfAffiliationsPage(),
+                            )),
+                            icon: const Icon(Icons.business_center_outlined),
+                            label: const Text('انتساباتي إلى الأكاديميات'),
+                          ),
                           FilledButton.icon(
                             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                               builder: (_) => const CreatorWorkspacePage(),
