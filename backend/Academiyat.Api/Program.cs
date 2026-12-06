@@ -1735,8 +1735,8 @@ static async Task<bool> SendAccountEmailAsync(
         || baseUri.Scheme != Uri.UriSchemeHttps)
         return false;
     var link = new Uri(baseUri, $"account/{action}?token={Uri.EscapeDataString(token)}").ToString();
-    var text = $"استخدم الرابط التالي لإكمال العملية. الرابط صالح لفترة محدودة ويستخدم مرة واحدة:\n{link}";
-    var html = $"<p>استخدم الرابط التالي لإكمال العملية. الرابط صالح لفترة محدودة ويستخدم مرة واحدة:</p><p><a href=\"{System.Net.WebUtility.HtmlEncode(link)}\">متابعة</a></p>";
+    var text = $"استخدم الرابط التالي أو انسخ الرمز داخل التطبيق. الرابط صالح لفترة محدودة ويستخدم مرة واحدة:\n{link}\n\nالرمز: {token}";
+    var html = $"<p>استخدم الرابط التالي أو انسخ الرمز داخل التطبيق. الرابط صالح لفترة محدودة ويستخدم مرة واحدة:</p><p><a href=\"{System.Net.WebUtility.HtmlEncode(link)}\">متابعة</a></p><p>الرمز: <strong>{System.Net.WebUtility.HtmlEncode(token)}</strong></p>";
     return await delivery.SendAsync(recipient, subject, text, html, cancellationToken);
 }
 
