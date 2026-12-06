@@ -10,7 +10,7 @@ public sealed record CreatorCourseRecord(
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
 public sealed record CreatorCourseCatalogItem(
-    Guid Id, string PublicSlug, string Title, string Description,
+    Guid Id, string PublicSlug, string CreatorDisplayName, string Title, string Description,
     string LanguageCode, int LevelCount, DateTimeOffset UpdatedAt);
 
 public sealed class CreatorCourseStore : IAsyncDisposable
@@ -341,7 +341,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is null) return Array.Empty<CreatorCourseCatalogItem>();
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
-            SELECT c.id, w.public_slug, c.title, c.description, c.language_code,
+            SELECT c.id, w.public_slug, ep.display_name, c.title, c.description, c.language_code,
                    CASE
                        WHEN jsonb_typeof(c.course_document->'levelRefs') = 'array'
                        THEN jsonb_array_length(c.course_document->'levelRefs')
@@ -350,7 +350,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                    c.updated_at
             FROM creator_courses c
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
             WHERE c.status = 'published' AND w.status = 'active'
+              AND ep.status = 'published' AND ep.public_profile = true
             ORDER BY c.updated_at DESC, c.id
             LIMIT 200;
             """, connection);
@@ -358,10 +360,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         var courses = new List<CreatorCourseCatalogItem>();
         while (await reader.ReadAsync(ct))
         {
-            var updatedAt = reader.GetDateTime(6);
+            var updatedAt = reader.GetDateTime(7);
             courses.Add(new CreatorCourseCatalogItem(
                 reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
-                reader.GetString(3), reader.GetString(4), reader.GetInt32(5),
+                reader.GetString(3), reader.GetString(4), reader.GetString(5),
+                reader.GetInt32(6),
                 new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))));
         }
         return courses;
