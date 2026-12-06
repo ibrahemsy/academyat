@@ -92,6 +92,16 @@ double calculateWeightedLearningProgress(
   return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
 }
 
+String formatCreatorAnalyticsPercent(Object? value) {
+  if (value is! num) return 'يظهر بعد 5 طلاب';
+  return '${value.toStringAsFixed(1)}%';
+}
+
+String formatCreatorAnalyticsCount(Object? value) {
+  if (value is! num) return 'يظهر بعد 5 طلاب';
+  return value.toInt().toString();
+}
+
 void main() {
   runApp(const AcademiyatApp());
 }
@@ -7036,11 +7046,11 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         'المعدل العام',
                         _courseAnalytics!['averageScorePercent'] == null
                             ? 'يظهر بعد 5 طلاب'
-                            : '${(_courseAnalytics!['averageScorePercent'] as num).toStringAsFixed(1)}%',
+                            : formatCreatorAnalyticsPercent(_courseAnalytics!['averageScorePercent']),
                       ),
                       _analyticsMetric(
                         'محاولات ناجحة',
-                        _courseAnalytics!['passedAttempts'] ?? 'يظهر بعد 5 طلاب',
+                        formatCreatorAnalyticsCount(_courseAnalytics!['passedAttempts']),
                       ),
                     ],
                   ),
