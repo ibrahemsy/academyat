@@ -126,6 +126,12 @@ public sealed record CreatorEarningsSummaryRecord(
     long SpendableMinor,
     long PaidOutMinor);
 
+public sealed record CreatorEarningLedgerPage(
+    IReadOnlyList<CreatorEarningLedgerRecord> Items,
+    long TotalCount,
+    int Page,
+    int PageSize);
+
 public sealed record PayoutRequestRecord(
     Guid Id,
     Guid CreatorProfileId,
@@ -1171,42 +1177,80 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         }
     }
 
-    public async Task<IReadOnlyList<CreatorEarningLedgerRecord>> ListCreatorEarningsAsync(
+    public async Task<(CreatorEarningLedgerPage? Page, string? Error)> ListCreatorEarningsAsync(
         Guid creatorProfileId,
         string currencyCode,
-        int limit,
+        DateTimeOffset? createdFrom,
+        DateTimeOffset? createdTo,
+        int page,
+        int pageSize,
         CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<CreatorEarningLedgerRecord>();
         var currency = currencyCode.Trim().ToUpperInvariant();
-        if (currency.Length != 3) return Array.Empty<CreatorEarningLedgerRecord>();
+        if (currency.Length != 3 || !currency.All(char.IsAsciiLetter))
+            return (null, "invalid_currency");
+        if (createdFrom is not null && createdTo is not null
+            && (createdFrom.Value >= createdTo.Value
+                || createdTo.Value - createdFrom.Value > TimeSpan.FromDays(366)))
+            return (null, "invalid_date_range");
+        if (page < 1 || pageSize is < 1 or > 100)
+            return (null, "invalid_pagination");
+        if (_dataSource is null) return (null, "database_unavailable");
 
+        var offset = (long)(page - 1) * pageSize;
+        var fromUtc = createdFrom?.ToUniversalTime();
+        var toUtc = createdTo?.ToUniversalTime();
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var cmd = new NpgsqlCommand("""
+        const string predicate = """
+            WHERE creator_profile_id = @creator AND currency_code = @currency
+              AND (@created_from IS NULL OR created_at >= @created_from)
+              AND (@created_to IS NULL OR created_at < @created_to)
+            """;
+        long totalCount;
+        await using (var count = new NpgsqlCommand(
+            $"SELECT COUNT(*) FROM marketplace_commission_entries {predicate};", connection))
+        {
+            count.Parameters.AddWithValue("creator", creatorProfileId);
+            count.Parameters.AddWithValue("currency", currency);
+            count.Parameters.Add(new NpgsqlParameter("created_from", NpgsqlDbType.TimestampTz)
+                { Value = (object?)fromUtc ?? DBNull.Value });
+            count.Parameters.Add(new NpgsqlParameter("created_to", NpgsqlDbType.TimestampTz)
+                { Value = (object?)toUtc ?? DBNull.Value });
+            totalCount = Convert.ToInt64(await count.ExecuteScalarAsync(ct));
+        }
+
+        var items = new List<CreatorEarningLedgerRecord>();
+        await using (var command = new NpgsqlCommand($"""
             SELECT id, transaction_id, currency_code, gross_amount_minor,
                    platform_amount_minor, creator_amount_minor, status,
                    available_at, created_at
             FROM marketplace_commission_entries
-            WHERE creator_profile_id = @creator AND currency_code = @currency
+            {predicate}
             ORDER BY created_at DESC, id DESC
-            LIMIT @limit;
-            """, connection);
-        cmd.Parameters.AddWithValue("creator", creatorProfileId);
-        cmd.Parameters.AddWithValue("currency", currency);
-        cmd.Parameters.AddWithValue("limit", Math.Clamp(limit, 1, 100));
-
-        var entries = new List<CreatorEarningLedgerRecord>();
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
+            LIMIT @limit OFFSET @offset;
+            """, connection))
         {
-            entries.Add(new CreatorEarningLedgerRecord(
-                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
-                reader.GetInt64(3), reader.GetInt64(4), reader.GetInt64(5),
-                reader.GetString(6),
-                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
-                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+            command.Parameters.AddWithValue("creator", creatorProfileId);
+            command.Parameters.AddWithValue("currency", currency);
+            command.Parameters.Add(new NpgsqlParameter("created_from", NpgsqlDbType.TimestampTz)
+                { Value = (object?)fromUtc ?? DBNull.Value });
+            command.Parameters.Add(new NpgsqlParameter("created_to", NpgsqlDbType.TimestampTz)
+                { Value = (object?)toUtc ?? DBNull.Value });
+            command.Parameters.AddWithValue("limit", pageSize);
+            command.Parameters.Add(new NpgsqlParameter("offset", NpgsqlDbType.Bigint)
+                { Value = offset });
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                items.Add(new CreatorEarningLedgerRecord(
+                    reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+                    reader.GetInt64(3), reader.GetInt64(4), reader.GetInt64(5),
+                    reader.GetString(6),
+                    reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+            }
         }
-        return entries;
+        return (new CreatorEarningLedgerPage(items, totalCount, page, pageSize), null);
     }
 
     public async Task<(BillingReconciliationReport? Report, string? Error)> GetBillingReconciliationReportAsync(
