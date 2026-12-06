@@ -65,13 +65,14 @@ public static class CreatorLearningCollectionsEndpoints
             Guid playlistId,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
+            CreatorWorkspaceStore creator,
             CreatorYouTubeApiClient youtube,
             IdentityStore identity,
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
-            if (!collections.IsAvailable)
+            if (!collections.IsAvailable || !creator.IsAvailable)
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
 
             var playlist = (await collections.ListOwnedPlaylistsAsync(userId.Value, ct))
@@ -79,6 +80,30 @@ public static class CreatorLearningCollectionsEndpoints
             if (playlist is null) return Results.NotFound(new { code = "playlist_not_found" });
             if (playlist.Status != "draft")
                 return Results.Conflict(new { code = "playlist_locked" });
+
+            var (ownerChannelId, ownerError) = await youtube.GetPublicPlaylistOwnerChannelIdAsync(
+                playlist.SourcePlaylistId, ct);
+            if (ownerError is not null)
+            {
+                var ownerStatus = ownerError switch
+                {
+                    "youtube_import_not_configured" or "youtube_api_unavailable"
+                        or "youtube_api_timeout" => 503,
+                    "youtube_playlist_not_found" => 404,
+                    "youtube_api_access_denied" => 422,
+                    _ => 400
+                };
+                return Results.Problem(statusCode: ownerStatus, title: ownerError);
+            }
+
+            var verifiedChannels = await creator.ListVerifiedYouTubeChannelIdsAsync(userId.Value, ct);
+            if (!verifiedChannels.Contains(ownerChannelId!, StringComparer.Ordinal))
+                return Results.Conflict(new
+                {
+                    code = verifiedChannels.Count == 0
+                        ? "verified_youtube_channel_required"
+                        : "playlist_must_belong_to_verified_channel"
+                });
 
             var (videos, importError) = await youtube.GetPublicPlaylistVideosAsync(
                 playlist.SourcePlaylistId, ct);
