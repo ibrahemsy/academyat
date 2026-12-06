@@ -1146,27 +1146,39 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         }
     }
 
-    public async Task<CreatorCourseRecord?> GetPublishedAsync(string slug, Guid courseId, CancellationToken ct)
+    public async Task<(CreatorCourseRecord? Course, string? Error)> GetPublishedWithStatusAsync(
+        string slug, Guid courseId, CancellationToken ct)
     {
-        if (_dataSource is null) return null;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT c.id, c.creator_workspace_id, c.title, c.description, c.language_code,
-                   c.course_document::text, c.status, c.version, c.created_at, c.updated_at
-            FROM creator_courses c
-            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            JOIN educator_profiles ep ON ep.user_id = w.user_id
-            JOIN academy_users u ON u.id = w.user_id
-            WHERE w.public_slug = @slug AND w.status = 'active' AND u.is_active = true
-              AND ep.status = 'published' AND ep.public_profile = true
-              AND c.id = @course_id AND c.status = 'published'
-              AND c.course_document->>'visibility' = 'public'
-              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved';
-            """, connection);
-        command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
-        command.Parameters.AddWithValue("course_id", courseId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        return await reader.ReadAsync(ct) ? Read(reader) : null;
+        if (string.IsNullOrWhiteSpace(slug) || slug.Trim().Length > 80)
+            return (null, "invalid_creator_slug");
+        if (courseId == Guid.Empty) return (null, "invalid_course_id");
+        if (_dataSource is null) return (null, "database_unavailable");
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT c.id, c.creator_workspace_id, c.title, c.description, c.language_code,
+                       c.course_document::text, c.status, c.version, c.created_at, c.updated_at
+                FROM creator_courses c
+                JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+                JOIN educator_profiles ep ON ep.user_id = w.user_id
+                JOIN academy_users u ON u.id = w.user_id
+                WHERE w.public_slug = @slug AND w.status = 'active' AND u.is_active = true
+                  AND ep.status = 'published' AND ep.public_profile = true
+                  AND c.id = @course_id AND c.status = 'published'
+                  AND c.course_document->>'visibility' = 'public'
+                  AND c.course_document#>>'{provenance,reviewStatus}' = 'approved';
+                """, connection);
+            command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
+            command.Parameters.AddWithValue("course_id", courseId);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            return await reader.ReadAsync(ct) ? (Read(reader), null) : (null, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
     }
 
     public async Task<string?> CreateAssessmentAsync(
