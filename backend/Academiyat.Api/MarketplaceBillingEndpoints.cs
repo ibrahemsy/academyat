@@ -431,10 +431,15 @@ public static class MarketplaceBillingEndpoints
 
             if (!session.Success)
                 return Results.BadRequest(new { code = session.ErrorCode ?? "checkout_failed" });
+            if (string.IsNullOrWhiteSpace(session.CheckoutUrl)
+                || string.IsNullOrWhiteSpace(session.ProviderSessionId))
+                return Results.Problem(
+                    title: "Payment provider returned an incomplete checkout session",
+                    statusCode: StatusCodes.Status502BadGateway);
 
             await billing.SaveCheckoutSessionAsync(
                 idempotencyKey,
-                session.ProviderSessionId!,
+                session.ProviderSessionId,
                 ct);
 
             return Results.Ok(new
