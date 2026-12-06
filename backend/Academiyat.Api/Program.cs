@@ -511,10 +511,12 @@ app.MapPost("/api/v1/auth/register", async (
         };
     await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
         user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
-    var refreshToken = await store.CreateRefreshTokenAsync(user.Id, ct);
+    var accessTokenId = Guid.NewGuid();
+    var accessToken = tokens.Create(user, accessTokenId);
+    var refreshToken = await store.CreateRefreshTokenAsync(user.Id, accessTokenId, ct);
     return Results.Ok(new
     {
-        accessToken = tokens.Create(user),
+        accessToken,
         refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
@@ -545,10 +547,12 @@ app.MapPost("/api/v1/auth/login", async (
     await store.RecordAuditEventAsync(
         user!.Id, null, "account.login_succeeded", "user", user.Id.ToString(),
         new JsonObject { ["authentication"] = "password" }, ct);
-    var refreshToken = await store.CreateRefreshTokenAsync(user.Id, ct);
+    var accessTokenId = Guid.NewGuid();
+    var accessToken = tokens.Create(user, accessTokenId);
+    var refreshToken = await store.CreateRefreshTokenAsync(user.Id, accessTokenId, ct);
     return Results.Ok(new
     {
-        accessToken = tokens.Create(user),
+        accessToken,
         refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
@@ -562,13 +566,16 @@ app.MapPost("/api/v1/auth/login", async (
 app.MapPost("/api/v1/auth/refresh", async (
     RefreshTokenRequest request, IdentityStore store, AuthTokenService tokens, CancellationToken ct) =>
 {
-    var (user, refreshToken) = await store.RotateRefreshTokenAsync(request.RefreshToken, ct);
+    var accessTokenId = Guid.NewGuid();
+    var (user, refreshToken) = await store.RotateRefreshTokenAsync(
+        request.RefreshToken, accessTokenId, ct);
     if (user is null || refreshToken is null) return Results.Unauthorized();
+    var accessToken = tokens.Create(user, accessTokenId);
     await store.RecordAuditEventAsync(
         user.Id, null, "account.token_refreshed", "user", user.Id.ToString(), null, ct);
     return Results.Ok(new
     {
-        accessToken = tokens.Create(user),
+        accessToken,
         refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
@@ -578,7 +585,8 @@ app.MapPost("/api/v1/auth/refresh", async (
 }).RequireRateLimiting("auth");
 
 app.MapPost("/api/v1/auth/change-password", async (
-    ChangePasswordRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+    ChangePasswordRequest request, ClaimsPrincipal principal, IdentityStore store,
+    AuthTokenService tokens, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -592,9 +600,13 @@ app.MapPost("/api/v1/auth/change-password", async (
             _ => Results.NotFound(new { code = error })
         };
     await store.RevokeAllRefreshTokensAsync(userId.Value, ct);
-    var replacementRefreshToken = await store.CreateRefreshTokenAsync(userId.Value, ct);
+    var user = await store.FindByIdAsync(userId.Value, ct);
+    if (user is null) return Results.Unauthorized();
+    var accessTokenId = Guid.NewGuid();
+    var accessToken = tokens.Create(user, accessTokenId);
+    var replacementRefreshToken = await store.CreateRefreshTokenAsync(userId.Value, accessTokenId, ct);
     await store.RecordAuditEventAsync(userId, null, "account.password_changed", "user", userId.Value.ToString(), null, ct);
-    return Results.Ok(new { refreshToken = replacementRefreshToken });
+    return Results.Ok(new { accessToken, refreshToken = replacementRefreshToken });
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/auth/logout", async (
