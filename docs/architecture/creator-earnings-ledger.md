@@ -28,3 +28,7 @@ The balance queries use dedicated indexes:
 - `ix_commission_entries_available_balance` is a partial index over available commission entries by creator and currency.
 
 The reservation lock prevents two concurrent payout requests for the same creator/currency from both spending the same available balance. It does not initiate or confirm an external payment.
+
+## Payout completion evidence
+
+The SuperAdmin API enforces a non-empty external provider transfer reference before a payout request can transition to `paid`. The reference is trimmed and capped at 256 characters. The UI requirement is backed by server-side validation so direct API calls cannot bypass the evidence requirement. Marking a request paid records an already completed external transfer; it does not move funds.
