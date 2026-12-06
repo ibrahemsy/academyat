@@ -616,6 +616,106 @@ public sealed class EducatorStore : IAsyncDisposable
         }
     }
 
+    public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListPendingAffiliationsAsync(CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<EducatorAffiliationRecord>();
+
+        var list = new List<EducatorAffiliationRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, user_id, academy_id, role, status, approved_by, approved_at,
+                   starts_at, ends_at, created_at
+            FROM educator_affiliations
+            WHERE status = 'pending'
+            ORDER BY created_at ASC, id ASC
+            LIMIT 500;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            list.Add(new EducatorAffiliationRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+                reader.GetString(3), reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetGuid(5),
+                reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                reader.IsDBNull(8) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc))));
+        }
+        return list;
+    }
+
+    public async Task<string?> ReviewAffiliationAsync(
+        Guid reviewerUserId, Guid affiliationId, string requestedStatus,
+        CancellationToken cancellationToken)
+    {
+        if (reviewerUserId == Guid.Empty) return "invalid_reviewer";
+        if (affiliationId == Guid.Empty) return "invalid_affiliation";
+        if (requestedStatus is not ("active" or "rejected")) return "invalid_affiliation_review_status";
+        if (_dataSource is null) return "database_unavailable";
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+            string academyId;
+            Guid educatorUserId;
+            string role;
+            await using (var update = new NpgsqlCommand("""
+                UPDATE educator_affiliations
+                SET status = @status, approved_by = @reviewer_user_id, approved_at = now()
+                WHERE id = @id AND status = 'pending'
+                RETURNING academy_id, user_id, role;
+                """, connection, transaction))
+            {
+                update.Parameters.AddWithValue("status", requestedStatus);
+                update.Parameters.AddWithValue("reviewer_user_id", reviewerUserId);
+                update.Parameters.AddWithValue("id", affiliationId);
+                await using var reader = await update.ExecuteReaderAsync(cancellationToken);
+                if (!await reader.ReadAsync(cancellationToken))
+                    return "pending_affiliation_not_found";
+                academyId = reader.GetString(0);
+                educatorUserId = reader.GetGuid(1);
+                role = reader.GetString(2);
+            }
+
+            await using (var audit = new NpgsqlCommand("""
+                INSERT INTO academy_audit_events
+                    (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+                VALUES
+                    (@id, @actor, @academy_id, 'educator.affiliation_reviewed',
+                     'educator_affiliation', @resource_id, @metadata);
+                """, connection, transaction))
+            {
+                audit.Parameters.AddWithValue("id", Guid.NewGuid());
+                audit.Parameters.AddWithValue("actor", reviewerUserId);
+                audit.Parameters.AddWithValue("academy_id", academyId);
+                audit.Parameters.AddWithValue("resource_id", affiliationId.ToString());
+                audit.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                    new JsonObject
+                    {
+                        ["status"] = requestedStatus,
+                        ["educatorUserId"] = educatorUserId.ToString(),
+                        ["role"] = role
+                    }.ToJsonString();
+                await audit.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+            return null;
+        }
+        catch (NpgsqlException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation review failed for {AffiliationId}", affiliationId);
+            return "database_unavailable";
+        }
+        catch (TimeoutException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation review timed out for {AffiliationId}", affiliationId);
+            return "database_unavailable";
+        }
+    }
+
     public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListAffiliationsAsync(
         Guid userId, CancellationToken cancellationToken)
     {
