@@ -1143,7 +1143,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         if (page < 1 || pageSize is < 1 or > 100)
             return (null, "invalid_pagination");
 
-        var offset = checked((page - 1) * pageSize);
+        var offset = (long)(page - 1) * pageSize;
         var fromUtc = createdFrom?.ToUniversalTime();
         var toUtc = createdTo?.ToUniversalTime();
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
@@ -1157,11 +1157,16 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         await using (var count = new NpgsqlCommand(
             $"SELECT COUNT(*) FROM marketplace_payment_transactions t {predicate};", connection))
         {
-            count.Parameters.AddWithValue("status", (object?)normalizedStatus ?? DBNull.Value);
-            count.Parameters.AddWithValue("currency", (object?)normalizedCurrency ?? DBNull.Value);
-            count.Parameters.AddWithValue("created_from", (object?)fromUtc ?? DBNull.Value);
-            count.Parameters.AddWithValue("created_to", (object?)toUtc ?? DBNull.Value);
-            totalCount = Convert.ToInt32(await count.ExecuteScalarAsync(ct));
+            count.Parameters.Add(new NpgsqlParameter("status", NpgsqlDbType.Text)
+                { Value = (object?)normalizedStatus ?? DBNull.Value });
+            count.Parameters.Add(new NpgsqlParameter("currency", NpgsqlDbType.Text)
+                { Value = (object?)normalizedCurrency ?? DBNull.Value });
+            count.Parameters.Add(new NpgsqlParameter("created_from", NpgsqlDbType.TimestampTz)
+                { Value = (object?)fromUtc ?? DBNull.Value });
+            count.Parameters.Add(new NpgsqlParameter("created_to", NpgsqlDbType.TimestampTz)
+                { Value = (object?)toUtc ?? DBNull.Value });
+            totalCount = (int)Math.Min(
+                Convert.ToInt64(await count.ExecuteScalarAsync(ct)), int.MaxValue);
         }
 
         var items = new List<AdminPaymentTransactionRecord>();
@@ -1177,12 +1182,17 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             LIMIT @limit OFFSET @offset;
             """, connection))
         {
-            command.Parameters.AddWithValue("status", (object?)normalizedStatus ?? DBNull.Value);
-            command.Parameters.AddWithValue("currency", (object?)normalizedCurrency ?? DBNull.Value);
-            command.Parameters.AddWithValue("created_from", (object?)fromUtc ?? DBNull.Value);
-            command.Parameters.AddWithValue("created_to", (object?)toUtc ?? DBNull.Value);
+            command.Parameters.Add(new NpgsqlParameter("status", NpgsqlDbType.Text)
+                { Value = (object?)normalizedStatus ?? DBNull.Value });
+            command.Parameters.Add(new NpgsqlParameter("currency", NpgsqlDbType.Text)
+                { Value = (object?)normalizedCurrency ?? DBNull.Value });
+            command.Parameters.Add(new NpgsqlParameter("created_from", NpgsqlDbType.TimestampTz)
+                { Value = (object?)fromUtc ?? DBNull.Value });
+            command.Parameters.Add(new NpgsqlParameter("created_to", NpgsqlDbType.TimestampTz)
+                { Value = (object?)toUtc ?? DBNull.Value });
             command.Parameters.AddWithValue("limit", pageSize);
-            command.Parameters.AddWithValue("offset", offset);
+            command.Parameters.Add(new NpgsqlParameter("offset", NpgsqlDbType.Bigint)
+                { Value = offset });
             await using var reader = await command.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
             {
@@ -1199,8 +1209,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                     reader.GetInt64(9),
                     reader.GetString(10),
                     JsonNode.Parse(reader.GetString(11)) as JsonObject ?? new JsonObject(),
-                    Utc(reader.GetDateTime(12)),
-                    Utc(reader.GetDateTime(13))));
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(12), DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(13), DateTimeKind.Utc))));
             }
         }
         return (new AdminPaymentTransactionPage(items, totalCount, page, pageSize), null);
