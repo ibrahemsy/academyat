@@ -349,3 +349,9 @@ dotnet run --project backend/Academiyat.Api
 - Referral-code creation, status changes, and first-touch attribution now commit their audit events in the same PostgreSQL transaction as the referral mutation.
 - A repeated first-touch attribution remains an idempotent response and does not create a second attribution or audit event.
 - Referral-code collision retries use conflict-safe inserts so a random collision does not leave the transaction aborted.
+
+
+### Educator and creator onboarding audit consistency
+- Educator profile upsert, profile submission, credential creation, creator workspace creation, and YouTube channel linking now commit their audit events in the same PostgreSQL transaction as the corresponding write.
+- Audit metadata excludes educator biography, credential evidence keys, and other private content.
+- Endpoint-level duplicate audit writes were removed so the API acknowledges only fully audited changes.
