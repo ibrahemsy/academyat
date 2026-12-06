@@ -289,9 +289,11 @@ public static class CreatorCourseEndpoints
         {
             var learnerId = ActorId(principal);
             if (learnerId is null) return Results.Unauthorized();
-            if (!courses.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            var course = await courses.GetPublishedAsync(slug, courseId, ct);
+            var (course, courseError) = await courses.GetPublishedWithStatusAsync(slug, courseId, ct);
+            if (courseError == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: courseError);
+            if (courseError is not null)
+                return Results.BadRequest(new { code = courseError });
             if (course is null)
                 return Results.NotFound(new { code = "published_course_not_found" });
             var assessmentIsPublished = course.CourseDocument["assessments"] is JsonArray assessments
@@ -332,7 +334,11 @@ public static class CreatorCourseEndpoints
                 return Results.BadRequest(new { code = enrollmentError });
             if (!hasActiveEnrollment)
                 return Results.Forbid();
-            var course = await courses.GetPublishedAsync(slug, courseId, ct);
+            var (course, courseError) = await courses.GetPublishedWithStatusAsync(slug, courseId, ct);
+            if (courseError == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: courseError);
+            if (courseError is not null)
+                return Results.BadRequest(new { code = courseError });
             if (course is null)
                 return Results.NotFound(new { code = "published_course_not_found" });
             var (grade, error) = grader.GradeCreatorCourseAssessment(
@@ -405,7 +411,11 @@ public static class CreatorCourseEndpoints
         {
             if (!courses.IsAvailable)
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
-            var course = await courses.GetPublishedAsync(slug, courseId, ct);
+            var (course, courseError) = await courses.GetPublishedWithStatusAsync(slug, courseId, ct);
+            if (courseError == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: courseError);
+            if (courseError is not null)
+                return Results.BadRequest(new { code = courseError });
             if (course is null) return Results.NotFound();
             // Public responses expose metadata only, never private assessment or media fields.
             return Results.Ok(new
