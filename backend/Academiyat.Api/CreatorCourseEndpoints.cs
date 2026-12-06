@@ -258,9 +258,13 @@ public static class CreatorCourseEndpoints
         {
             var learnerId = ActorId(principal);
             if (learnerId is null) return Results.Unauthorized();
-            if (!courses.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await courses.ListLearnerEnrollmentsAsync(learnerId.Value, ct));
+            var (enrollments, error) = await courses.ListLearnerEnrollmentsWithStatusAsync(
+                learnerId.Value, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+            return Results.Ok(enrollments);
         }).RequireAuthorization();
 
         app.MapGet("/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts", async (
