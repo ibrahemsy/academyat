@@ -123,4 +123,50 @@ public sealed class CreatorCourseLessonProgressStoreTests
         Assert.Null(lesson["media"]);
         Assert.False(projected.ToJsonString().Contains("private-", StringComparison.Ordinal));
     }
+    [Fact]
+    public async Task CreatorAuthoringMutationsFailClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new CreatorCourseStore(configuration);
+        var userId = Guid.NewGuid();
+        var courseId = Guid.NewGuid();
+        var document = JsonNode.Parse("""
+            {
+              "documentType": "course",
+              "id": "course-1",
+              "slug": "course-1",
+              "title": {"en":"Course"},
+              "description": {"en":"Description"},
+              "language": "en",
+              "academic": {"stage":"basic","subjectId":"math"},
+              "delivery": {"mode":"self_paced"},
+              "visibility": "private",
+              "levelRefs": [],
+              "contentVersion": 1,
+              "provenance": {"license":"all_rights_reserved","reviewStatus":"needs_review"}
+            }
+            """)!.AsObject();
+
+        var (created, createError) = await store.CreateAsync(
+            userId, (JsonObject)document.DeepClone(), CancellationToken.None);
+        Assert.Null(created);
+        Assert.Equal("database_unavailable", createError);
+
+        var (updated, updateError) = await store.UpdateAsync(
+            userId, courseId, 1, (JsonObject)document.DeepClone(), CancellationToken.None);
+        Assert.Null(updated);
+        Assert.Equal("database_unavailable", updateError);
+
+        Assert.Equal("database_unavailable", await store.SubmitAsync(
+            userId, courseId, CancellationToken.None));
+        Assert.Equal("database_unavailable", await store.SetCoursePriceAsync(
+            userId, courseId, "US", "USD", 1000, CancellationToken.None));
+        Assert.Equal("database_unavailable", await store.CreateAssessmentAsync(
+            userId, courseId, new JsonObject(), CancellationToken.None));
+        Assert.Equal("database_unavailable", await store.CreateLevelAsync(
+            userId, courseId, new JsonObject(), CancellationToken.None));
+        Assert.Equal("database_unavailable", await store.UpdateLevelAsync(
+            userId, courseId, "level-1", 1, new JsonObject(), CancellationToken.None));
+    }
+
 }
