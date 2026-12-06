@@ -198,6 +198,19 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     });
   }
 
+  void _reloadCreatorCourses() {
+    setState(()=>_creatorCoursesFuture=CreatorMarketplaceCatalogService().load());
+  }
+
+  void _openCreatorCourse(Map<String,dynamic> course) {
+    final id=course['id']?.toString()??'';
+    final slug=course['publicSlug']?.toString()??'';
+    if(id.isEmpty||slug.isEmpty)return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder:(_)=>CreatorMarketplaceCoursePage(courseId:id,publicSlug:slug),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -268,15 +281,27 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         );
                       }
                       if (snapshot.hasError) {
-                        return _StatusCard(
-                          icon: Icons.cloud_off_outlined,
-                          title: 'تعذر الاتصال بالخادم',
-                          message: '${snapshot.error}\nعنوان API: $apiBaseUrl',
-                          action: FilledButton.icon(
-                            onPressed: _reloadCatalogue,
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('إعادة المحاولة'),
-                          ),
+                        return Column(
+                          crossAxisAlignment:CrossAxisAlignment.start,
+                          children:[
+                            _StatusCard(
+                              icon: Icons.cloud_off_outlined,
+                              title: 'تعذر الاتصال بفهرس الأكاديميات',
+                              message: '${snapshot.error}\nعنوان API: $apiBaseUrl',
+                              action: FilledButton.icon(
+                                onPressed: _reloadCatalogue,
+                                icon: const Icon(Icons.refresh),
+                                label: const Text('إعادة المحاولة'),
+                              ),
+                            ),
+                            const SizedBox(height:28),
+                            _CreatorMarketplaceSection(
+                              future:_creatorCoursesFuture,
+                              searchQuery:_searchQuery,
+                              onRetry:_reloadCreatorCourses,
+                              onCourseTap:_openCreatorCourse,
+                            ),
+                          ],
                         );
                       }
 
@@ -413,71 +438,11 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                     },
                   ),
                   const SizedBox(height:28),
-                  Text('دورات المدرّسين والمدرّبين المستقلين',
-                      style:Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height:8),
-                  const Text('تعرّف على الدورات المنشورة من المدرّسين الخصوصيين والمدرّبين والمحاضرين وصنّاع المحتوى.'),
-                  const SizedBox(height:12),
-                  FutureBuilder<List<Map<String,dynamic>>>(
+                  _CreatorMarketplaceSection(
                     future:_creatorCoursesFuture,
-                    builder:(context,creatorSnapshot){
-                      if(creatorSnapshot.connectionState==ConnectionState.waiting){
-                        return const Center(child:CircularProgressIndicator());
-                      }
-                      if(creatorSnapshot.hasError){
-                        return _StatusCard(
-                          icon:Icons.cloud_off_outlined,
-                          title:'تعذر تحميل الدورات المستقلة',
-                          message:creatorSnapshot.error.toString(),
-                          action:TextButton.icon(
-                            onPressed:()=>setState(()=>_creatorCoursesFuture=CreatorMarketplaceCatalogService().load()),
-                            icon:const Icon(Icons.refresh),
-                            label:const Text('إعادة المحاولة'),
-                          ),
-                        );
-                      }
-                      final creatorCourses=creatorSnapshot.data??[];
-                      final query=_searchQuery.trim().toLowerCase();
-                      final filtered=creatorCourses.where((course){
-                        if(query.isEmpty)return true;
-                        final text=[
-                          course['title']?.toString()??'',
-                          course['description']?.toString()??'',
-                          course['languageCode']?.toString()??'',
-                        ].join(' ').toLowerCase();
-                        return text.contains(query);
-                      }).toList();
-                      if(filtered.isEmpty){
-                        return const Padding(
-                          padding:EdgeInsets.symmetric(vertical:12),
-                          child:Text('لا توجد دورات مستقلة منشورة تطابق البحث حالياً.'),
-                        );
-                      }
-                      return Column(
-                        children:filtered.map((course){
-                          final id=course['id']?.toString()??'';
-                          final slug=course['publicSlug']?.toString()??'';
-                          return Card(
-                            child:ListTile(
-                              leading:const CircleAvatar(child:Icon(Icons.person_outline)),
-                              title:Text(course['title']?.toString()??'دورة تعليمية'),
-                              subtitle:Text(
-                                'بواسطة ${course['creatorDisplayName']??'مدرّس مستقل'} • ${course['levelCount']??0} مستويات • ${course['languageCode']??'—'}\n'
-                                '${course['description']??''}',
-                                maxLines:3,overflow:TextOverflow.ellipsis,
-                              ),
-                              isThreeLine:true,
-                              trailing:const Icon(Icons.chevron_left),
-                              onTap:id.isEmpty||slug.isEmpty?null:(){
-                                Navigator.of(context).push(MaterialPageRoute<void>(
-                                  builder:(_)=>CreatorMarketplaceCoursePage(courseId:id,publicSlug:slug),
-                                ));
-                              },
-                            ),
-                          );
-                        }).toList(),
-                      );
-                    },
+                    searchQuery:_searchQuery,
+                    onRetry:_reloadCreatorCourses,
+                    onCourseTap:_openCreatorCourse,
                   ),
                 ],
               ),
@@ -487,6 +452,84 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       ),
     );
   }
+}
+
+class _CreatorMarketplaceSection extends StatelessWidget {
+  const _CreatorMarketplaceSection({
+    required this.future,
+    required this.searchQuery,
+    required this.onRetry,
+    required this.onCourseTap,
+  });
+  final Future<List<Map<String,dynamic>>> future;
+  final String searchQuery;
+  final VoidCallback onRetry;
+  final ValueChanged<Map<String,dynamic>> onCourseTap;
+
+  @override
+  Widget build(BuildContext context)=>Column(
+    crossAxisAlignment:CrossAxisAlignment.start,
+    children:[
+      Text('دورات المدرّسين والمدرّبين المستقلين',
+          style:Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height:8),
+      const Text('تعرّف على الدورات المنشورة من المدرّسين الخصوصيين والمدرّبين والمحاضرين وصنّاع المحتوى.'),
+      const SizedBox(height:12),
+      FutureBuilder<List<Map<String,dynamic>>>(
+        future:future,
+        builder:(context,snapshot){
+          if(snapshot.connectionState==ConnectionState.waiting){
+            return const Center(child:CircularProgressIndicator());
+          }
+          if(snapshot.hasError){
+            return _StatusCard(
+              icon:Icons.cloud_off_outlined,
+              title:'تعذر تحميل الدورات المستقلة',
+              message:snapshot.error.toString(),
+              action:TextButton.icon(
+                onPressed:onRetry,
+                icon:const Icon(Icons.refresh),
+                label:const Text('إعادة المحاولة'),
+              ),
+            );
+          }
+          final query=searchQuery.trim().toLowerCase();
+          final filtered=(snapshot.data??[]).where((course){
+            if(query.isEmpty)return true;
+            final text=[
+              course['title']?.toString()??'',
+              course['description']?.toString()??'',
+              course['creatorDisplayName']?.toString()??'',
+              course['languageCode']?.toString()??'',
+            ].join(' ').toLowerCase();
+            return text.contains(query);
+          }).toList();
+          if(filtered.isEmpty){
+            return const Padding(
+              padding:EdgeInsets.symmetric(vertical:12),
+              child:Text('لا توجد دورات مستقلة منشورة تطابق البحث حالياً.'),
+            );
+          }
+          return Column(
+            children:filtered.map((course)=>Card(
+              child:ListTile(
+                leading:const CircleAvatar(child:Icon(Icons.person_outline)),
+                title:Text(course['title']?.toString()??'دورة تعليمية'),
+                subtitle:Text(
+                  'بواسطة ${course['creatorDisplayName']??'مدرّس مستقل'} • ${course['levelCount']??0} مستويات • ${course['languageCode']??'—'}\n'
+                  '${course['description']??''}',
+                  maxLines:3,overflow:TextOverflow.ellipsis,
+                ),
+                isThreeLine:true,
+                trailing:const Icon(Icons.chevron_left),
+                onTap:()=>onCourseTap(course),
+              ),
+            )).toList(),
+          );
+        },
+      ),
+    ],
+  );
 }
 
 class CreatorMarketplaceCoursePage extends StatefulWidget {
