@@ -432,6 +432,11 @@ public static class MarketplaceBillingEndpoints
             if (!session.Success)
                 return Results.BadRequest(new { code = session.ErrorCode ?? "checkout_failed" });
 
+            await billing.SaveCheckoutSessionAsync(
+                idempotencyKey,
+                session.ProviderSessionId!,
+                ct);
+
             return Results.Ok(new
             {
                 checkoutUrl = session.CheckoutUrl,
