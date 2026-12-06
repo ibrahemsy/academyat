@@ -85,14 +85,51 @@ public sealed class MarketplaceBillingMathTests
             valid, out _, out _, out _, out _));
     }
 
-    [Fact]
-    public void TryReadCapturedWebhookAttribution_RejectsMalformedCountryAndProductType()
+    [Theory]
+    [InlineData("course")]
+    [InlineData("subscription")]
+    [InlineData("live_session")]
+    [InlineData("digital_resource")]
+    public void TryReadCapturedWebhookAttribution_AcceptsSupportedProductTypes(string productType)
     {
         var payload = new JsonObject
         {
             ["learner_user_id"] = Guid.NewGuid().ToString(),
             ["creator_profile_id"] = Guid.NewGuid().ToString(),
-            ["product_type"] = new string('x', 65),
+            ["product_type"] = productType
+        };
+
+        Assert.True(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
+            payload, out _, out _, out var parsedProductType, out _));
+        Assert.Equal(productType, parsedProductType);
+    }
+
+    [Theory]
+    [InlineData("unsupported")]
+    [InlineData("COURSE")]
+    [InlineData("")]
+    [InlineData("subscription_plan")]
+    public void TryReadCapturedWebhookAttribution_RejectsUnsupportedProductTypes(string productType)
+    {
+        var payload = new JsonObject
+        {
+            ["learner_user_id"] = Guid.NewGuid().ToString(),
+            ["creator_profile_id"] = Guid.NewGuid().ToString(),
+            ["product_type"] = productType
+        };
+
+        Assert.False(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
+            payload, out _, out _, out _, out _));
+    }
+
+    [Fact]
+    public void TryReadCapturedWebhookAttribution_RejectsMalformedCountry()
+    {
+        var payload = new JsonObject
+        {
+            ["learner_user_id"] = Guid.NewGuid().ToString(),
+            ["creator_profile_id"] = Guid.NewGuid().ToString(),
+            ["product_type"] = "course",
             ["country_code"] = "Syria"
         };
 
