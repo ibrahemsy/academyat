@@ -6376,6 +6376,33 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
         .toList());
   }
 
+  Future<void> _cancelPayout(String payoutId) async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; _message = null; });
+    try {
+      final token = await _accessToken();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/creator/payouts/$payoutId/cancel'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception(decoded is Map
+            ? decoded['code'] ?? 'HTTP ${response.statusCode}'
+            : 'HTTP ${response.statusCode}');
+      }
+      await _loadPayoutRequests(token);
+      await _loadBalance();
+      if (mounted) setState(() => _message = 'تم إلغاء طلب السحب وإعادة المبلغ المحجوز إلى الرصيد المتاح.');
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _requestPayout() async {
     if (_busy) return;
     setState(() { _busy = true; _error = null; _message = null; });
@@ -6530,6 +6557,14 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                   '${payout['providerPayoutReference'] == null ? '' : '\\nمرجع التحويل: ${payout['providerPayoutReference']}'}',
                 ),
                 isThreeLine: true,
+                trailing: ['requested', 'under_review', 'approved'].contains(payout['status'])
+                    ? TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _cancelPayout(payout['id'].toString()),
+                        child: const Text('إلغاء الطلب'),
+                      )
+                    : null,
               ),
             ),
           const SizedBox(height: 16),
