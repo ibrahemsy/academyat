@@ -28,6 +28,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_marketplace_checkout_provider_transaction
     ON marketplace_checkout_intents(provider_key, provider_transaction_id)
     WHERE provider_transaction_id IS NOT NULL;
 
+CREATE UNIQUE INDEX IF NOT EXISTS ux_marketplace_checkout_provider_session
+    ON marketplace_checkout_intents(provider_key, provider_session_id)
+    WHERE provider_session_id IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS ix_marketplace_checkout_intents_learner
     ON marketplace_checkout_intents(learner_user_id, created_at DESC);
 
