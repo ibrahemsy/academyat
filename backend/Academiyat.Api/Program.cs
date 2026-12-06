@@ -519,12 +519,15 @@ app.MapPost("/api/v1/auth/login", async (
             "account_temporarily_locked" => Results.Problem(title: "Account temporarily locked", statusCode: 429),
             _ => Results.Unauthorized()
         };
+    await store.RecordAuditEventAsync(
+        user!.Id, null, "account.login_succeeded", "user", user.Id.ToString(),
+        new JsonObject { ["authentication"] = "password" }, ct);
     return Results.Ok(new
     {
-        accessToken = tokens.Create(user!),
+        accessToken = tokens.Create(user),
         tokenType = "Bearer",
         expiresIn = 1800,
-        user = new { id = user!.Id, email = user.Email, role = user.Role }
+        user = new { id = user.Id, email = user.Email, role = user.Role }
     });
 }).RequireRateLimiting("auth");
 
