@@ -2005,6 +2005,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   final _learnerSearchController = TextEditingController();
   String _learnerStatusFilter = 'all';
   String _learnerCertificateFilter = 'all';
+  String _learnerProgressFilter = 'all';
+  String _learnerSortOrder = 'recent';
   final _instructorEmail = TextEditingController();
   String? _enrollmentId;
   bool _enrolling = false;
@@ -2770,8 +2772,35 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                           final hasCertificate = learner['hasIssuedCertificate'] == true;
                           if (_learnerCertificateFilter == 'issued' && !hasCertificate) return false;
                           if (_learnerCertificateFilter == 'not_issued' && hasCertificate) return false;
+                          final tracked = (learner['trackedLessons'] as num?)?.toInt() ?? 0;
+                          final completedLessons = (learner['completedLessons'] as num?)?.toInt() ?? 0;
+                          final progressStage = tracked == 0
+                              ? 'not_started'
+                              : completedLessons >= tracked
+                                  ? 'completed'
+                                  : 'in_progress';
+                          if (_learnerProgressFilter != 'all' &&
+                              progressStage != _learnerProgressFilter) return false;
                           return true;
                         }).toList();
+                        visibleLearners.sort((a, b) {
+                          switch (_learnerSortOrder) {
+                            case 'progress_low':
+                              return ((a['averageProgressPercent'] as num?)?.toDouble() ?? 0)
+                                  .compareTo((b['averageProgressPercent'] as num?)?.toDouble() ?? 0);
+                            case 'progress_high':
+                              return ((b['averageProgressPercent'] as num?)?.toDouble() ?? 0)
+                                  .compareTo((a['averageProgressPercent'] as num?)?.toDouble() ?? 0);
+                            case 'email':
+                              return (a['email']?.toString() ?? '')
+                                  .toLowerCase().compareTo((b['email']?.toString() ?? '').toLowerCase());
+                            default:
+                              final aDate = DateTime.tryParse(a['lastActivityAt']?.toString() ?? '');
+                              final bDate = DateTime.tryParse(b['lastActivityAt']?.toString() ?? '');
+                              return (bDate?.millisecondsSinceEpoch ?? 0)
+                                  .compareTo(aDate?.millisecondsSinceEpoch ?? 0);
+                          }
+                        });
                         if (learners.isEmpty) {
                           return const _StatusCard(
                             icon: Icons.people_outline,
@@ -2783,6 +2812,18 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                             item['enrollmentStatus'] == 'completed').length;
                         final certificates = learners.where((item) =>
                             item['hasIssuedCertificate'] == true).length;
+                        final notStarted = learners.where((item) =>
+                            ((item['trackedLessons'] as num?)?.toInt() ?? 0) == 0).length;
+                        final learning = learners.where((item) {
+                          final tracked = (item['trackedLessons'] as num?)?.toInt() ?? 0;
+                          final done = (item['completedLessons'] as num?)?.toInt() ?? 0;
+                          return tracked > 0 && done < tracked;
+                        }).length;
+                        final lessonCompleted = learners.where((item) {
+                          final tracked = (item['trackedLessons'] as num?)?.toInt() ?? 0;
+                          final done = (item['completedLessons'] as num?)?.toInt() ?? 0;
+                          return tracked > 0 && done >= tracked;
+                        }).length;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -2830,6 +2871,42 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                 SizedBox(
                                   width: 220,
                                   child: DropdownButtonFormField<String>(
+                                    value: _learnerSortOrder,
+                                    decoration: const InputDecoration(
+                                      labelText: 'ترتيب الطلاب',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                    items: const [
+                                      DropdownMenuItem(value: 'recent', child: Text('الأحدث نشاطاً')),
+                                      DropdownMenuItem(value: 'progress_low', child: Text('الأقل تقدماً أولاً')),
+                                      DropdownMenuItem(value: 'progress_high', child: Text('الأعلى تقدماً أولاً')),
+                                      DropdownMenuItem(value: 'email', child: Text('حسب البريد الإلكتروني')),
+                                    ],
+                                    onChanged: (value) => setState(() =>
+                                        _learnerSortOrder = value ?? 'recent'),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 220,
+                                  child: DropdownButtonFormField<String>(
+                                    value: _learnerProgressFilter,
+                                    decoration: const InputDecoration(
+                                      labelText: 'مرحلة التقدم',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                    items: const [
+                                      DropdownMenuItem(value: 'all', child: Text('كل مراحل التقدم')),
+                                      DropdownMenuItem(value: 'not_started', child: Text('لم يبدأ')),
+                                      DropdownMenuItem(value: 'in_progress', child: Text('قيد التعلم')),
+                                      DropdownMenuItem(value: 'completed', child: Text('أكمل الدروس المتتبعة')),
+                                    ],
+                                    onChanged: (value) => setState(() =>
+                                        _learnerProgressFilter = value ?? 'all'),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 220,
+                                  child: DropdownButtonFormField<String>(
                                     value: _learnerCertificateFilter,
                                     decoration: const InputDecoration(
                                       labelText: 'حالة الشهادة',
@@ -2855,6 +2932,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                 Chip(label: Text('المعروضون: ${visibleLearners.length}')),
                                 Chip(label: Text('مكتملة: $completed')),
                                 Chip(label: Text('شهادات صادرة: $certificates')),
+                                Chip(label: Text('لم يبدأوا: $notStarted')),
+                                Chip(label: Text('قيد التعلم: $learning')),
+                                Chip(label: Text('أكملوا الدروس: $lessonCompleted')),
                               ],
                             ),
                             Align(
