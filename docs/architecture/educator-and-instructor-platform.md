@@ -171,3 +171,8 @@ Creator playlist creation, adding a video, reordering items, submitting a playli
 ### Atomic creator referral lifecycle
 
 Referral-code creation, activation/pause/revocation, and learner first-touch attribution now persist their audit events within the same PostgreSQL transaction as the referral state change. The first-touch conflict remains idempotent: an existing attribution is returned without a duplicate audit record. Random referral-code collisions are handled with conflict-safe inserts so retrying does not poison the surrounding transaction.
+
+
+### Atomic educator and creator onboarding
+
+Educator profile upsert and submission, credential creation, creator workspace creation, and YouTube channel linking now persist their audit events within the same PostgreSQL transaction as the underlying mutation. Audit metadata is deliberately minimized: profile updates record status and category count, credential events record only the credential type, and channel events record the external channel identifier—not private evidence or biography content. The endpoint layer no longer performs separate audit writes after these mutations.
