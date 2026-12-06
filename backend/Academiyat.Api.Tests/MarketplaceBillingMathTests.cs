@@ -61,6 +61,37 @@ public sealed class MarketplaceBillingMathTests
 
 
     [Theory]
+    [InlineData("stripe", null, null, "sandbox", "active", null, null)]
+    [InlineData("stripe", "US", "USD", "production", "active", "vault/payments/stripe", null)]
+    [InlineData("provider name", null, null, "sandbox", "disabled", null, "invalid_provider_key")]
+    [InlineData("stripe", "USA", "USD", "sandbox", "active", null, "invalid_country_code")]
+    [InlineData("stripe", "US", "USDX", "sandbox", "active", null, "invalid_currency_code")]
+    [InlineData("stripe", null, null, "production", "active", null, "production_credentials_reference_required")]
+    [InlineData("stripe", null, null, "sandbox", "unknown", null, "invalid_status")]
+    public void ValidateProviderConfigInput_RejectsUnsafeOrIncompleteProviderSettings(
+        string providerKey, string? country, string? currency, string environment,
+        string status, string? secretReference, string? expectedError)
+    {
+        Assert.Equal(expectedError, MarketplaceBillingStore.ValidateProviderConfigInput(
+            providerKey, country, currency, environment, status, secretReference, null));
+    }
+
+    [Fact]
+    public void ValidateProviderConfigInput_RejectsOversizedCapabilitiesAndSecretReferences()
+    {
+        var oversizedCapabilities = new JsonObject
+        {
+            ["metadata"] = new string('x', 17 * 1024)
+        };
+        Assert.Equal("provider_capabilities_too_large",
+            MarketplaceBillingStore.ValidateProviderConfigInput(
+                "stripe", null, null, "sandbox", "disabled", null, oversizedCapabilities));
+        Assert.Equal("invalid_credentials_secret_reference",
+            MarketplaceBillingStore.ValidateProviderConfigInput(
+                "stripe", null, null, "sandbox", "disabled", new string('x', 257), null));
+    }
+
+    [Theory]
     [InlineData("USD", true)]
     [InlineData(" usd ", true)]
     [InlineData("SYP", true)]
