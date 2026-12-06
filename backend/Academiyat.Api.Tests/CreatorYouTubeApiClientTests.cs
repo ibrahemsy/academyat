@@ -13,7 +13,8 @@ public sealed class CreatorYouTubeApiClientTests
         var handler = new StubHandler((request, _) =>
         {
             Assert.Contains("playlistId=PL1234567890", request.RequestUri!.Query);
-            Assert.Contains("key=test-api-key", request.RequestUri.Query);
+            Assert.DoesNotContain("key=", request.RequestUri.Query);
+            Assert.Equal("test-api-key", request.Headers.GetValues("X-Goog-Api-Key").Single());
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent("""
