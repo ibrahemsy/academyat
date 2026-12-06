@@ -156,3 +156,8 @@ Creator-course review now commits the course status, its levels and embedded ass
 Learner assessment attempts are inserted together with their audit event in one transaction. The audit metadata captures course, assessment, assessment version, and pass result; the answer payload remains in the private attempt record. Lesson completion similarly commits progress and its audit event together. Repeating completion for the same lesson content version is idempotent and does not generate another audit event; a changed lesson content version is recorded as a new completion event. These operations continue to fail closed when the database is unavailable.
 
 Assessment submission also validates the exact enrollment identifier together with learner identity, course, active enrollment status, and the currently published assessment version before storing an attempt. A different active enrollment for the same course cannot be used to satisfy a request carrying another enrollment ID.
+
+
+### Atomic creator authoring history
+
+Course creation and updates, level creation and updates, assessment creation, submission for review, and market-specific price changes now persist their audit events in the same PostgreSQL transaction as the underlying mutation. The endpoint layer no longer performs a second, separate audit write for these actions. This keeps the audit trail consistent with the committed course content and pricing state: either both the business change and its audit event commit, or neither does.
