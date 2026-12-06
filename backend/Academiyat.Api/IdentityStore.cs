@@ -1112,6 +1112,11 @@ public sealed class IdentityStore : IAsyncDisposable
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             ) OR EXISTS (
@@ -1187,6 +1192,11 @@ public sealed class IdentityStore : IAsyncDisposable
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
               )
@@ -1239,6 +1249,11 @@ AND (
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             );
@@ -1443,6 +1458,11 @@ AND (
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             ORDER BY lower(u.email);
@@ -1506,7 +1526,12 @@ AND (
                     NOT EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id)
                     OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
-                          AND (ea.ends_at IS NULL OR ea.ends_at > now()))
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          ))
               )
             ORDER BY i.assigned_at;
             """, connection);
@@ -1764,6 +1789,11 @@ AND (
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND assigned.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND assigned.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             ORDER BY a.submitted_at DESC
@@ -1835,6 +1865,11 @@ AND (
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND assigned.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND assigned.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             ),
