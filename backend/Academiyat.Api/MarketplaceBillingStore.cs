@@ -1593,7 +1593,6 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
     public async Task<(PayoutRequestRecord? Request, string? Error)> CancelCreatorPayoutRequestAsync(
         Guid requestId,
         Guid creatorProfileId,
-        Guid creatorUserId,
         CancellationToken ct)
     {
         if (_dataSource is null) return (null, "database_unavailable");
@@ -1602,7 +1601,6 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         await using var cmd = new NpgsqlCommand("""
             UPDATE creator_payout_requests
             SET status = 'cancelled',
-                reviewed_by = @creator_user,
                 updated_at = now()
             WHERE id = @id
               AND creator_profile_id = @creator
@@ -1613,7 +1611,6 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             """, connection);
         cmd.Parameters.AddWithValue("id", requestId);
         cmd.Parameters.AddWithValue("creator", creatorProfileId);
-        cmd.Parameters.AddWithValue("creator_user", creatorUserId);
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct))
