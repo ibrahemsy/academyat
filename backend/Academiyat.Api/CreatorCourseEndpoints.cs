@@ -128,7 +128,17 @@ public static class CreatorCourseEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
             var error = await courses.SubmitAsync(userId.Value, courseId, ct);
-            if (error is not null) return Results.Conflict(new { code = error });
+            if (error is not null)
+            {
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "course_requires_at_least_one_lesson" =>
+                        Results.UnprocessableEntity(new { code = error }),
+                    "draft_course_not_found" => Results.NotFound(new { code = error }),
+                    _ => Results.Conflict(new { code = error })
+                };
+            }
             await identity.RecordAuditEventAsync(userId, null, "creator.course_submitted",
                 "creator_course", courseId.ToString(), new JsonObject(), ct);
             return Results.Ok(new { status = "submitted" });
