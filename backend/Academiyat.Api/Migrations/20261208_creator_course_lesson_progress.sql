@@ -16,4 +16,8 @@ CREATE TABLE IF NOT EXISTS creator_course_lesson_progress (
 CREATE INDEX IF NOT EXISTS ix_creator_course_lesson_progress_enrollment
     ON creator_course_lesson_progress(enrollment_id, completed_at DESC, lesson_id);
 
+-- Progress is accessed through the authenticated application API, never directly
+-- through the public Supabase Data API.
+ALTER TABLE creator_course_lesson_progress ENABLE ROW LEVEL SECURITY;
+
 COMMIT;
