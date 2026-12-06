@@ -343,3 +343,9 @@ dotnet run --project backend/Academiyat.Api
 - Playlist creation, item addition, item reordering, submission for review, and administrator review now persist their audit events in the same PostgreSQL transaction as the playlist mutation.
 - Reordering to the existing item order is an idempotent no-op and does not create another audit event.
 - Endpoint-level duplicate audit writes were removed; audit persistence failures roll back the associated playlist change.
+
+
+### Creator referral audit consistency
+- Referral-code creation, status changes, and first-touch attribution now commit their audit events in the same PostgreSQL transaction as the referral mutation.
+- A repeated first-touch attribution remains an idempotent response and does not create a second attribution or audit event.
+- Referral-code collision retries use conflict-safe inserts so a random collision does not leave the transaction aborted.
