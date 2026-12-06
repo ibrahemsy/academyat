@@ -64,7 +64,9 @@ public static class EducatorCreatorEndpoints
                 ct);
 
             if (error is not null)
-                return Results.BadRequest(new { code = error });
+                return error == "database_unavailable"
+                    ? Results.Problem(statusCode: 503, title: error)
+                    : Results.BadRequest(new { code = error });
 
             await identity.RecordAuditEventAsync(
                 userId, null, "educator.profile_upserted", "educator_profile",
@@ -101,7 +103,10 @@ public static class EducatorCreatorEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
             var error = await educator.SubmitForReviewAsync(userId.Value, ct);
-            if (error is not null) return Results.BadRequest(new { code = error });
+            if (error is not null)
+                return error == "database_unavailable"
+                    ? Results.Problem(statusCode: 503, title: error)
+                    : Results.BadRequest(new { code = error });
             await identity.RecordAuditEventAsync(
                 userId, null, "educator.profile_submitted", "educator_profile",
                 userId.Value.ToString(), new JsonObject(), ct);
@@ -129,7 +134,10 @@ public static class EducatorCreatorEndpoints
                 request.EvidenceStorageKey,
                 ct);
 
-            if (error is not null) return Results.BadRequest(new { code = error });
+            if (error is not null)
+                return error == "database_unavailable"
+                    ? Results.Problem(statusCode: 503, title: error)
+                    : Results.BadRequest(new { code = error });
 
             await identity.RecordAuditEventAsync(
                 userId, null, "educator.credential_added", "educator_credential",
@@ -162,7 +170,10 @@ public static class EducatorCreatorEndpoints
             var (affiliation, error) = await educator.RequestAffiliationAsync(
                 userId.Value, request.AcademyId ?? "", request.Role ?? "", ct);
 
-            if (error is not null) return Results.BadRequest(new { code = error });
+            if (error is not null)
+                return error == "database_unavailable"
+                    ? Results.Problem(statusCode: 503, title: error)
+                    : Results.BadRequest(new { code = error });
 
             await identity.RecordAuditEventAsync(
                 userId, request.AcademyId, "educator.affiliation_requested", "educator_affiliation",
@@ -200,7 +211,10 @@ public static class EducatorCreatorEndpoints
                 request.CreatorTypes ?? Array.Empty<string>(),
                 ct);
 
-            if (error is not null) return Results.BadRequest(new { code = error });
+            if (error is not null)
+                return error == "database_unavailable"
+                    ? Results.Problem(statusCode: 503, title: error)
+                    : Results.BadRequest(new { code = error });
 
             await identity.RecordAuditEventAsync(
                 userId, null, "creator.workspace_created", "creator_workspace",
@@ -256,7 +270,10 @@ public static class EducatorCreatorEndpoints
                 request.ChannelUrl ?? "",
                 ct);
 
-            if (error is not null) return Results.BadRequest(new { code = error });
+            if (error is not null)
+                return error == "database_unavailable"
+                    ? Results.Problem(statusCode: 503, title: error)
+                    : Results.BadRequest(new { code = error });
 
             await identity.RecordAuditEventAsync(
                 userId, null, "creator.youtube_channel_linked", "creator_external_channel",
