@@ -127,4 +127,17 @@ public sealed class AdminPaymentTransactionLedgerTests
         Assert.Equal(expected, MarketplaceBillingStore.SupportsLocalLedgerRefund(providerKey));
     }
 
+    [Fact]
+    public async Task Payout_cannot_be_marked_paid_without_provider_transfer_support()
+    {
+        await using var store = CreateStore();
+
+        var result = await store.ReviewPayoutRequestAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "paid", "operator-entered-reference",
+            CancellationToken.None);
+
+        Assert.Null(result.Request);
+        Assert.Equal("provider_payout_not_supported", result.Error);
+    }
+
 }
