@@ -5933,7 +5933,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                 const Text('أدخل السعر بوحدات العملة الصغرى؛ مثال: 150000 لعملة SYP ذات منزلتين عشريتين. يجب إضافة سعر مستقل لكل سوق.'),
                 _field(_priceCountryCode, 'رمز الدولة (مثال SY أو TR)'),
                 _field(_priceCurrencyCode, 'رمز العملة (مثال SYP أو TRY أو USD)'),
-                _field(_coursePriceMinor, 'السعر بالوحدات الصغرى', keyboardType: TextInputType.number),
+                _field(_coursePriceMinor, 'السعر بالوحدات الصغرى', keyboard: TextInputType.number),
                 FilledButton.icon(
                   onPressed: _busy ? null : _saveCoursePrice,
                   icon: const Icon(Icons.price_change_outlined),
