@@ -1161,7 +1161,7 @@ public sealed class IdentityStore : IAsyncDisposable
                   ON m.academy_id = i.academy_id AND m.user_id = i.user_id
                 WHERE i.user_id = @user AND i.academy_id = @academy
                   AND i.course_id = @course AND m.status = 'active' AND m.role = 'instructor'
-AND (
+                AND (
                     NOT EXISTS (
                         SELECT 1 FROM educator_affiliations ea
                         WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
@@ -1245,6 +1245,17 @@ AND (
              AND m.role = 'instructor' AND m.status = 'active'
             JOIN academies a ON a.id = @academy AND a.status = 'active'
             WHERE u.normalized_email = @email AND u.is_active = true
+              AND (
+                    NOT EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = u.id AND ea.academy_id = @academy
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = u.id AND ea.academy_id = @academy
+                          AND ea.status = 'active'
+                    )
+              )
             ON CONFLICT (academy_id, course_id, user_id) DO NOTHING;
             """, connection);
         command.Parameters.AddWithValue("academy", academyId);
