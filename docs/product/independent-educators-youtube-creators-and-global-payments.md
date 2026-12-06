@@ -184,3 +184,8 @@ Course owners can create a draft assessment containing multiple questions. The a
 ## Creator course performance analytics
 
 The authenticated creator workspace exposes an owner-scoped course analytics endpoint. It reports aggregate enrollment totals, active enrollments, completed lesson records, assessment attempt totals, distinct learners who attempted assessments, average percentage score, passed attempt totals, latest assessment activity, and per-assessment aggregates. It deliberately omits learner names/IDs, individual scores, and submitted answer payloads. Average-score and pass-count values are suppressed until at least five distinct learners have attempted the course or assessment, so a small cohort cannot expose one learner's result through an aggregate. Course ownership is enforced in the database query and the route requires authentication. The Flutter creator workspace loads the summary when a course is selected and supports manual refresh.
+
+
+## Assessment submission abuse controls
+
+Authenticated assessment submission is rate-limited per learner to ten requests per minute (with IP fallback when no user identifier is present), in addition to the 64 KiB request-body limit and server-side answer validation. The limit is applied only to attempt submission; learners can still read published assessments and their own attempt history without consuming the submission quota.
