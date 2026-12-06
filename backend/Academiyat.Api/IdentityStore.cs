@@ -470,6 +470,17 @@ public sealed class IdentityStore : IAsyncDisposable
             update.Parameters.AddWithValue("id", userId);
             if (await update.ExecuteNonQueryAsync(cancellationToken) != 1) return false;
         }
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @user_id, 'account.email_confirmed', 'user', @resource_id, '{}'::jsonb);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("user_id", userId);
+            audit.Parameters.AddWithValue("resource_id", userId.ToString());
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+        }
         await transaction.CommitAsync(cancellationToken);
         return true;
     }
@@ -535,6 +546,17 @@ public sealed class IdentityStore : IAsyncDisposable
         {
             revokeSessions.Parameters.AddWithValue("id", userId);
             await revokeSessions.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @user_id, 'account.password_reset_completed', 'user', @resource_id, '{}'::jsonb);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("user_id", userId);
+            audit.Parameters.AddWithValue("resource_id", userId.ToString());
+            await audit.ExecuteNonQueryAsync(cancellationToken);
         }
         await transaction.CommitAsync(cancellationToken);
         return null;
