@@ -1875,7 +1875,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         JsonObject? capabilities,
         CancellationToken ct)
     {
-        if (_dataSource is null) return (null, "database_unavailable");
+        if (string.IsNullOrWhiteSpace(providerKey) || providerKey.Trim().Length > 80)
+            return (null, "invalid_provider_key");
         if (environment is not ("sandbox" or "production"))
             return (null, "invalid_environment");
         if (status is not ("disabled" or "pending_setup" or "testing" or "active" or "suspended"))
@@ -1883,6 +1884,9 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
 
         var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
         var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim().ToUpperInvariant();
+        if (country is not null && country.Length != 2) return (null, "invalid_country_code");
+        if (currency is not null && currency.Length != 3) return (null, "invalid_currency");
+        if (_dataSource is null) return (null, "database_unavailable");
         var caps = capabilities ?? new JsonObject();
         var id = Guid.NewGuid();
 
