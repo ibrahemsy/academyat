@@ -52,6 +52,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromSeconds(30)
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var subject = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                var tokenId = context.Principal?.FindFirstValue("jti");
+                if (!Guid.TryParse(subject, out var userId)
+                    || !Guid.TryParse(tokenId, out var accessTokenId))
+                {
+                    context.Fail("Access token session identity is invalid.");
+                    return;
+                }
+
+                var identityStore = context.HttpContext.RequestServices
+                    .GetRequiredService<IdentityStore>();
+                if (!await identityStore.IsAccessTokenActiveAsync(
+                    userId, accessTokenId, context.HttpContext.RequestAborted))
+                    context.Fail("Access token session has been revoked or expired.");
+            }
+        };
     });
 builder.Services.AddAuthorization(options =>
 {
