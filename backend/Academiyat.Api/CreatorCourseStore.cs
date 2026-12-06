@@ -379,7 +379,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
              AND t.learner_user_id = @learner
              AND t.creator_profile_id = c.creator_workspace_id
              AND t.status = 'captured'
-             AND t.product_type = 'course'
+             AND t.metadata->>'product_type' = 'course'
              AND t.metadata->>'course_id' = c.id::text
             WHERE c.id = @course_id AND c.status = 'published'
               AND c.course_document->>'visibility' = 'public'
