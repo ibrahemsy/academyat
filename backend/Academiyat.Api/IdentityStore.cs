@@ -1602,8 +1602,8 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using (var count = new NpgsqlCommand($"SELECT COUNT(*) FROM academy_audit_events {filter};", connection))
         {
-            count.Parameters.AddWithValue("academy_id", (object?)academyId ?? DBNull.Value);
-            count.Parameters.AddWithValue("action", (object?)action ?? DBNull.Value);
+            count.Parameters.Add("academy_id", NpgsqlDbType.Text).Value = (object?)academyId ?? DBNull.Value;
+            count.Parameters.Add("action", NpgsqlDbType.Text).Value = (object?)action ?? DBNull.Value;
             var scalar = await count.ExecuteScalarAsync(cancellationToken);
             var totalCount = Convert.ToInt64(scalar, System.Globalization.CultureInfo.InvariantCulture);
 
@@ -1619,8 +1619,8 @@ public sealed class IdentityStore : IAsyncDisposable
                 LIMIT @limit OFFSET @offset;
                 """;
             await using var command = new NpgsqlCommand(sql, connection);
-            command.Parameters.AddWithValue("academy_id", (object?)academyId ?? DBNull.Value);
-            command.Parameters.AddWithValue("action", (object?)action ?? DBNull.Value);
+            command.Parameters.Add("academy_id", NpgsqlDbType.Text).Value = (object?)academyId ?? DBNull.Value;
+            command.Parameters.Add("action", NpgsqlDbType.Text).Value = (object?)action ?? DBNull.Value;
             command.Parameters.AddWithValue("limit", pageSize);
             command.Parameters.AddWithValue("offset", checked((page - 1) * pageSize));
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
