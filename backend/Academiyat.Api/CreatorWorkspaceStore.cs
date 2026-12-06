@@ -515,6 +515,28 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyList<string>> ListVerifiedYouTubeChannelIdsAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<string>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT c.external_channel_id
+            FROM creator_external_channels c
+            JOIN creator_workspaces w ON w.id = c.creator_profile_id
+            WHERE w.user_id = @user_id
+              AND c.provider = 'youtube'
+              AND c.verification_status = 'verified'
+            ORDER BY c.created_at, c.id;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var ids = new List<string>();
+        while (await reader.ReadAsync(cancellationToken))
+            ids.Add(reader.GetString(0));
+        return ids;
+    }
+
     public async Task<IReadOnlyList<CreatorExternalChannelRecord>> ListPendingChannelsAsync(
         CancellationToken cancellationToken)
     {
