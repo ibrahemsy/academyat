@@ -475,6 +475,92 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return rows;
     }
 
+    public async Task<IReadOnlyList<JsonObject>?> ListLearnerLessonProgressAsync(
+        Guid learnerUserId, Guid enrollmentId, CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT p.lesson_id, p.content_version, p.completed_at
+            FROM creator_course_enrollments e
+            LEFT JOIN creator_course_lesson_progress p ON p.enrollment_id = e.id
+            WHERE e.id = @enrollment_id
+              AND e.learner_user_id = @learner
+              AND e.status = 'active'
+            ORDER BY p.completed_at, p.lesson_id;
+            """, connection);
+        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var rows = new List<JsonObject>();
+        var foundEnrollment = false;
+        while (await reader.ReadAsync(ct))
+        {
+            foundEnrollment = true;
+            if (reader.IsDBNull(0)) continue;
+            var completedAt = reader.GetDateTime(2);
+            rows.Add(new JsonObject
+            {
+                ["lessonId"] = reader.GetString(0),
+                ["contentVersion"] = reader.GetInt32(1),
+                ["completedAt"] = new DateTimeOffset(DateTime.SpecifyKind(
+                    completedAt, DateTimeKind.Utc)).ToString("O")
+            });
+        }
+        return foundEnrollment ? rows : null;
+    }
+
+    public async Task<JsonObject?> MarkLearnerLessonCompletedAsync(
+        Guid learnerUserId, Guid enrollmentId, string lessonId, CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        if (string.IsNullOrWhiteSpace(lessonId) || lessonId.Length > 160) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO creator_course_lesson_progress (
+                id, enrollment_id, lesson_id, content_version, completed_at, updated_at)
+            SELECT @id, e.id, @lesson_id,
+                   COALESCE(NULLIF(lesson->>'contentVersion', '')::integer, 1),
+                   now(), now()
+            FROM creator_course_enrollments e
+            JOIN creator_courses c ON c.id = e.course_id
+            JOIN creator_course_levels l ON l.creator_course_id = c.id
+            CROSS JOIN LATERAL jsonb_array_elements(
+                CASE WHEN jsonb_typeof(l.level_document->'units') = 'array'
+                     THEN l.level_document->'units' ELSE '[]'::jsonb END) AS unit
+            CROSS JOIN LATERAL jsonb_array_elements(
+                CASE WHEN jsonb_typeof(unit->'lessons') = 'array'
+                     THEN unit->'lessons' ELSE '[]'::jsonb END) AS lesson
+            WHERE e.id = @enrollment_id
+              AND e.learner_user_id = @learner
+              AND e.status = 'active'
+              AND c.status = 'published'
+              AND l.status = 'published'
+              AND lesson->>'id' = @lesson_id
+            ON CONFLICT (enrollment_id, lesson_id)
+            DO UPDATE SET
+                content_version = EXCLUDED.content_version,
+                completed_at = COALESCE(
+                    creator_course_lesson_progress.completed_at, now()),
+                updated_at = now()
+            RETURNING lesson_id, content_version, completed_at;
+            """, connection);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        command.Parameters.AddWithValue("lesson_id", lessonId.Trim());
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct)) return null;
+        var completedAt = reader.GetDateTime(2);
+        return new JsonObject
+        {
+            ["lessonId"] = reader.GetString(0),
+            ["contentVersion"] = reader.GetInt32(1),
+            ["completedAt"] = new DateTimeOffset(DateTime.SpecifyKind(
+                completedAt, DateTimeKind.Utc)).ToString("O")
+        };
+    }
+
     public async Task<JsonObject?> GetPublishedLevelAsync(
         string slug, Guid courseId, string levelId, Guid? learnerUserId, CancellationToken ct)
     {
