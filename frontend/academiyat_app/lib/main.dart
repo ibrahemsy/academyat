@@ -8375,7 +8375,13 @@ class AcademyCoursesPage extends StatefulWidget {
 
 class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   late Future<Catalogue> _catalogue;
-  late Future<List<Map<String, dynamic>>> _members;
+  late Future<Map<String, dynamic>> _members;
+  final _memberSearch = TextEditingController();
+  String? _memberRoleFilter;
+  String? _memberStatusFilter;
+  int _memberPage = 1;
+  int _memberTotalCount = 0;
+  static const int _memberPageSize = 25;
   final _memberEmail = TextEditingController();
   final _courseId = TextEditingController();
   final _courseTitleAr = TextEditingController();
@@ -8388,26 +8394,56 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   void initState() {
     super.initState();
     _catalogue = _loadCatalogue();
-    _members = widget.role == 'academy_admin' ? _loadMembers() : Future.value(<Map<String, dynamic>>[]);
+    _members = widget.role == 'academy_admin' ? _loadMembers(page: 1) : Future.value({'items': <Map<String, dynamic>>[], 'totalCount': 0, 'page': 1, 'pageSize': _memberPageSize});
   }
 
-  Future<List<Map<String, dynamic>>> _loadMembers() async {
+  Future<Map<String, dynamic>> _loadMembers({int? page}) async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final requestedPage = page ?? _memberPage;
+    final uri = Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/members')
+        .replace(queryParameters: {
+          'page': '$requestedPage',
+          'pageSize': '$_memberPageSize',
+          if (_memberSearch.text.trim().isNotEmpty) 'search': _memberSearch.text.trim(),
+          if (_memberRoleFilter != null) 'role': _memberRoleFilter!,
+          if (_memberStatusFilter != null) 'status': _memberStatusFilter!,
+        });
     final response = await http.get(
-      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/members'),
+      uri,
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) throw Exception('تعذر تحميل أعضاء الأكاديمية');
-    return (jsonDecode(response.body) as List)
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      throw Exception(decoded is Map
+          ? decoded['code'] ?? decoded['title'] ?? 'تعذر تحميل أعضاء الأكاديمية'
+          : 'تعذر تحميل أعضاء الأكاديمية');
+    }
+    final data = Map<String, dynamic>.from(decoded as Map);
+    if (mounted) {
+      _memberPage = (data['page'] as num?)?.toInt() ?? requestedPage;
+      _memberTotalCount = (data['totalCount'] as num?)?.toInt() ?? 0;
+    }
+    return data;
+  }
+
+  Future<void> _applyMemberFilters() async {
+    setState(() {
+      _memberPage = 1;
+      _members = _loadMembers(page: 1);
+    });
+  }
+
+  Future<void> _changeMemberPage(int page) async {
+    final pages = (_memberTotalCount + _memberPageSize - 1) ~/ _memberPageSize;
+    if (page < 1 || page > pages) return;
+    setState(() => _members = _loadMembers(page: page));
   }
 
   @override
   void dispose() {
     _memberEmail.dispose();
+    _memberSearch.dispose();
     _courseId.dispose();
     _courseTitleAr.dispose();
     _courseTitleEn.dispose();
