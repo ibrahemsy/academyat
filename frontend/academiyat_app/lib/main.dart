@@ -6077,6 +6077,22 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     await _loadPlaylistItems(playlistId);
   });
 
+  Future<void> _importPlaylist(String playlistId) => _perform(() async {
+    final result = await _request(
+      'POST', '/api/v1/creator/playlists/$playlistId/import',
+      body: {}, accepted: {200},
+    );
+    await _loadPlaylistItems(playlistId);
+    final data = result['_data'];
+    if (mounted && data is Map) {
+      final imported = data['importedCount'] ?? 0;
+      final skipped = data['skippedCount'] ?? 0;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم استيراد $imported درساً، وتجاوز $skipped درس مكرر.')),
+      );
+    }
+  });
+
   Future<void> _moveItem(int index, int delta) => _perform(() async {
     final playlistId = _selectedPlaylistId;
     if (playlistId == null) return;
@@ -6628,10 +6644,20 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     await _loadPlaylistItems(playlist['id'].toString());
                   },
                   trailing: playlist['status'] == 'draft'
-                      ? IconButton(
-                          tooltip: 'إرسال للمراجعة',
-                          onPressed: _busy ? null : () => _submitPlaylist(playlist),
-                          icon: const Icon(Icons.send_outlined),
+                      ? Wrap(
+                          spacing: 2,
+                          children: [
+                            IconButton(
+                              tooltip: 'استيراد دروس القائمة من YouTube',
+                              onPressed: _busy ? null : () => _importPlaylist(playlist['id'].toString()),
+                              icon: const Icon(Icons.cloud_download_outlined),
+                            ),
+                            IconButton(
+                              tooltip: 'إرسال للمراجعة',
+                              onPressed: _busy ? null : () => _submitPlaylist(playlist),
+                              icon: const Icon(Icons.send_outlined),
+                            ),
+                          ],
                         )
                       : const Icon(Icons.lock_outline),
                 ),
