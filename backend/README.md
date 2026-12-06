@@ -172,4 +172,4 @@ dotnet run --project backend/Academiyat.Api
 - Existing refresh sessions created before the `access_token_id` column was introduced have no bound access JWT. Their refresh token can still be rotated into a bound session; clients without a refresh token must sign in again.
 
 
-- Refresh-token replay detection: if a previously consumed refresh token is presented again, the API treats it as possible token theft/concurrent replay, revokes all remaining active refresh sessions for that account, and records `account.refresh_token_reuse_detected` without logging the token value.
+- Refresh-token replay detection: if a previously consumed refresh token is presented again, the API treats it as possible token theft/concurrent replay, revokes the affected device's refresh-token family while leaving other device sessions intact, and records `account.refresh_token_reuse_detected` without logging the token value.
