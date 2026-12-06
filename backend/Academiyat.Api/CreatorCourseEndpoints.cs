@@ -316,7 +316,7 @@ public static class CreatorCourseEndpoints
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
             if (request.Answers is null)
                 return Results.BadRequest(new { code = "invalid_answers" });
-            if (!await courses.HasActiveEnrollmentAsync(learnerId.Value, courseId, ct))
+            if (!await courses.HasActiveEnrollmentAsync(learnerId.Value, enrollmentId, courseId, ct))
                 return Results.Forbid();
             var course = await courses.GetPublishedAsync(slug, courseId, ct);
             if (course is null)
