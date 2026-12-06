@@ -379,6 +379,9 @@ public static class MarketplaceBillingEndpoints
 
             if (countryCode is null)
                 return Results.BadRequest(new { code = "country_code_required_for_course_price" });
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "course_pricing_database_unavailable");
 
             var coursePrice = await courses.GetPublishedCoursePriceAsync(
                 request.CourseId.Value, countryCode, currency, ct);
