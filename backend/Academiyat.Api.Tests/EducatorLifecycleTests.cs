@@ -432,6 +432,110 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public void StudentAssessmentProjection_RemovesCorrectAnswersWithoutMutatingSource()
+    {
+        var source = new JsonObject
+        {
+            ["id"] = "assessment-1",
+            ["questions"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "question-1",
+                    ["prompt"] = "Question",
+                    ["correctOptionId"] = "answer-a",
+                    ["correctOptionIds"] = new JsonArray("answer-a"),
+                    ["correctTextAnswers"] = new JsonArray("secret-answer"),
+                    ["options"] = new JsonArray(
+                        new JsonObject { ["id"] = "answer-a", ["text"] = "Visible option" }),
+                },
+            },
+        };
+
+        var projected = CreatorCourseStore.ToStudentAssessment(source);
+        var question = (JsonObject)projected["questions"]![0]!;
+
+        Assert.Null(question["correctOptionId"]);
+        Assert.Null(question["correctOptionIds"]);
+        Assert.Null(question["correctTextAnswers"]);
+        Assert.Equal("Visible option", question["options"]![0]!["text"]!.GetValue<string>());
+        Assert.Equal("answer-a", source["questions"]![0]!["correctOptionId"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void StudentLevelProjection_RemovesPrivateMediaAndUnpublishedAssessments()
+    {
+        var source = new JsonObject
+        {
+            ["id"] = "level-1",
+            ["media"] = new JsonObject { ["storagePath"] = "private/level" },
+            ["liveSessions"] = new JsonArray(new JsonObject { ["meetingUrl"] = "https://private.invalid" }),
+            ["provenance"] = new JsonObject { ["reviewStatus"] = "approved" },
+            ["units"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["media"] = new JsonObject { ["storagePath"] = "private/unit" },
+                    ["lessons"] = new JsonArray
+                    {
+                        new JsonObject
+                        {
+                            ["media"] = new JsonObject { ["storagePath"] = "private/lesson" },
+                            ["content"] = new JsonObject
+                            {
+                                ["blocks"] = new JsonArray
+                                {
+                                    new JsonObject { ["type"] = "image", ["assetId"] = "private-image" },
+                                    new JsonObject { ["type"] = "rich_text", ["assetId"] = "private-asset", ["text"] = "Public text" },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            ["assessments"] = new JsonArray
+            {
+                new JsonObject { ["id"] = "draft-assessment", ["status"] = "draft" },
+                new JsonObject
+                {
+                    ["id"] = "published-assessment",
+                    ["status"] = "published",
+                    ["questions"] = new JsonArray
+                    {
+                        new JsonObject
+                        {
+                            ["id"] = "question-1",
+                            ["correctOptionIds"] = new JsonArray("option-a"),
+                            ["options"] = new JsonArray(new JsonObject { ["id"] = "option-a", ["text"] = "A" }),
+                        },
+                    },
+                },
+            },
+        };
+
+        var projected = CreatorCourseStore.ToStudentLevelDocument(source);
+        var projectedLesson = projected["units"]![0]!["lessons"]![0]!;
+        var blocks = projectedLesson["content"]!["blocks"]!.AsArray();
+
+        Assert.Null(projected["media"]);
+        Assert.Null(projected["liveSessions"]);
+        Assert.Null(projected["provenance"]);
+        Assert.Null(projected["units"]![0]!["media"]);
+        Assert.Null(projectedLesson["media"]);
+        Assert.Single(blocks);
+        Assert.Null(blocks[0]!["assetId"]);
+        Assert.Equal("Public text", blocks[0]!["text"]!.GetValue<string>());
+        Assert.Single(projected["assessments"]!.AsArray());
+        Assert.Null(projected["assessments"]![0]!["questions"]![0]!["correctOptionIds"]);
+
+        // Projection must not remove private data from the stored source object.
+        Assert.NotNull(source["media"]);
+        Assert.NotNull(source["units"]![0]!["lessons"]![0]!["media"]);
+        Assert.Equal("private-asset",
+            source["units"]![0]!["lessons"]![0]!["content"]!["blocks"]![1]!["assetId"]!.GetValue<string>());
+    }
+
+    [Fact]
     public void CreatorCourseSubmission_RejectsMissingUnits()
     {
         Assert.False(CreatorCourseStore.HasAtLeastOneAuthoredLesson(new JsonObject()));
