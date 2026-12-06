@@ -21,6 +21,6 @@ public sealed class AuditEventQueryValidationTests
             configuration, NullLogger<IdentityStore>.Instance);
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-            () => store.ListAuditEventsAsync(null, null, page, pageSize, CancellationToken.None));
+            () => store.ListAuditEventsAsync(null, null, null, page, pageSize, CancellationToken.None));
     }
 }
