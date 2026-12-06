@@ -354,6 +354,23 @@ public static class MarketplaceBillingEndpoints
             if (currency is null || currency.Length != 3 || !currency.All(c => c is >= 'A' and <= 'Z'))
                 return Results.BadRequest(new { code = "invalid_currency_code" });
 
+            var productType = string.IsNullOrWhiteSpace(request.ProductType)
+                ? "course"
+                : request.ProductType.Trim();
+            if (!IsSupportedProductType(productType))
+                return Results.BadRequest(new { code = "unsupported_product_type" });
+
+            string? countryCode = null;
+            if (!string.IsNullOrWhiteSpace(request.CountryCode))
+            {
+                countryCode = request.CountryCode.Trim().ToUpperInvariant();
+                if (countryCode.Length != 2 || !countryCode.All(c => c is >= 'A' and <= 'Z'))
+                    return Results.BadRequest(new { code = "invalid_country_code" });
+            }
+
+            if (request.Description?.Length > 200)
+                return Results.BadRequest(new { code = "description_too_long" });
+
             if (!TryNormalizeCheckoutReturnUrl(request.SuccessUrl, out var successUrl)
                 || !TryNormalizeCheckoutReturnUrl(request.CancelUrl, out var cancelUrl))
                 return Results.BadRequest(new { code = "valid_https_return_urls_required" });
@@ -367,7 +384,7 @@ public static class MarketplaceBillingEndpoints
                     statusCode: StatusCodes.Status503ServiceUnavailable);
 
             var provider = await resolver.ResolveAsync(
-                request.CountryCode, currency, env, ct);
+                countryCode, currency, env, ct);
 
             if (provider is null)
                 return Results.BadRequest(new { code = "payment_provider_unavailable_for_market" });
@@ -378,8 +395,8 @@ public static class MarketplaceBillingEndpoints
                 idempotencyKey,
                 currency,
                 request.AmountMinor,
-                request.ProductType ?? "course",
-                request.CountryCode,
+                productType,
+                countryCode,
                 request.Description,
                 successUrl,
                 cancelUrl,
@@ -387,8 +404,8 @@ public static class MarketplaceBillingEndpoints
                     request.Metadata,
                     userId.Value,
                     request.CreatorProfileId.Value,
-                    request.ProductType ?? "course",
-                    request.CountryCode)), ct);
+                    productType,
+                    countryCode)), ct);
 
             if (!session.Success)
                 return Results.BadRequest(new { code = session.ErrorCode ?? "checkout_failed" });
@@ -500,6 +517,9 @@ public static class MarketplaceBillingEndpoints
             return Results.Ok(tx);
         }).RequireAuthorization("SuperAdmin");
     }
+
+    public static bool IsSupportedProductType(string? productType)
+        => productType is "course" or "subscription" or "live_session" or "digital_resource";
 
     public static bool TryNormalizeCheckoutReturnUrl(string? value, out string normalizedUrl)
     {
