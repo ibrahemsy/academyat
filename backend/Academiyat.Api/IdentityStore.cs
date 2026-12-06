@@ -1864,8 +1864,9 @@ public sealed class IdentityStore : IAsyncDisposable
         {
             verify.Parameters.AddWithValue("user_id", userId);
             verify.Parameters.AddWithValue("hash", currentHash);
-            if ((bool)(await verify.ExecuteScalarAsync(cancellationToken) ?? false) is false)
-                return -1;
+            var currentSessionIsActive =
+                (bool)(await verify.ExecuteScalarAsync(cancellationToken) ?? false);
+            if (!currentSessionIsActive) return -1;
         }
         await using var revoke = new NpgsqlCommand("""
             UPDATE academy_refresh_tokens SET revoked_at = now()
