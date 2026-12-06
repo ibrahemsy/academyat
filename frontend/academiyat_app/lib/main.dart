@@ -1990,24 +1990,25 @@ class _CreatorMarketplaceEnrollmentsPageState
                     final completed = (item['completedLessons'] as num?)?.toInt() ?? 0;
                     final progress = enrollmentProgressPercent(item);
                     final isActive = item['status'] == 'active';
+                    final canOpenCourse = canContinueEnrollment(item);
                     return Card(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Column(
                           children: [
                             ListTile(
-                              leading: Icon(isActive
+                              leading: Icon(canOpenCourse
                                   ? Icons.menu_book_outlined
                                   : Icons.lock_outline),
                               title: Text(_localizedText(item['title']) ?? 'دورة تعليمية'),
                               subtitle: Text(
                                 'المدرّس: ${item['creatorDisplayName'] ?? '—'} • الحالة: ${_learningEnrollmentStatusLabel(item['status']?.toString())}',
                               ),
-                              trailing: Icon(isActive
+                              trailing: Icon(canOpenCourse
                                   ? Icons.chevron_left
                                   : Icons.lock_outline),
-                              enabled: isActive,
-                              onTap: !isActive
+                              enabled: canOpenCourse,
+                              onTap: !canOpenCourse
                                   ? null
                                   : () {
                                       final courseId = item['courseId']?.toString() ?? '';
