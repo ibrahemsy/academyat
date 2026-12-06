@@ -389,6 +389,28 @@ public static class MarketplaceBillingEndpoints
             if (provider is null)
                 return Results.BadRequest(new { code = "payment_provider_unavailable_for_market" });
 
+            var intentError = await billing.CreateCheckoutIntentAsync(
+                userId.Value,
+                request.CreatorProfileId.Value,
+                provider.ProviderKey,
+                idempotencyKey,
+                currency,
+                request.AmountMinor,
+                productType,
+                countryCode,
+                request.Description,
+                ct);
+            if (intentError is not null)
+                return intentError switch
+                {
+                    "database_unavailable" => Results.Problem(
+                        title: "Checkout intent storage is unavailable",
+                        statusCode: StatusCodes.Status503ServiceUnavailable),
+                    "idempotency_key_conflict" or "checkout_already_captured" => Results.Conflict(
+                        new { code = intentError }),
+                    _ => Results.BadRequest(new { code = intentError })
+                };
+
             var session = await provider.CreateCheckoutSessionAsync(new PaymentCheckoutRequest(
                 userId,
                 request.CreatorProfileId.Value,
@@ -451,6 +473,20 @@ public static class MarketplaceBillingEndpoints
                     out var productType, out var country))
                     return Results.BadRequest(new { code = "valid_payment_attribution_required" });
 
+                var matchesIntent = await billing.MatchesCheckoutIntentAsync(
+                    learnerId,
+                    creatorId,
+                    sandbox.ProviderKey,
+                    result.IdempotencyKey,
+                    result.CurrencyCode,
+                    result.AmountMinor.Value,
+                    productType,
+                    country,
+                    result.ProviderTransactionId,
+                    ct);
+                if (!matchesIntent)
+                    return Results.Conflict(new { code = "checkout_intent_mismatch" });
+
                 var (tx, entry, error) = await billing.RecordCapturedPaymentAsync(
                     learnerId,
                     creatorId,
@@ -466,6 +502,12 @@ public static class MarketplaceBillingEndpoints
 
                 if (error is not null)
                     return Results.BadRequest(new { code = error });
+
+                await billing.MarkCheckoutIntentCapturedAsync(
+                    result.IdempotencyKey,
+                    result.ProviderTransactionId!,
+                    tx!.Id,
+                    ct);
 
                 return Results.Ok(new
                 {
