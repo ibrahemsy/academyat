@@ -334,4 +334,26 @@ public sealed class EducatorLifecycleTests
         Assert.Equal("database_unavailable", channelError);
     }
 
+
+    [Fact]
+    public async Task CreatorWorkspaceReview_RejectsInvalidInputsBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new CreatorWorkspaceStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<CreatorWorkspaceStore>());
+
+        var workspaceId = Guid.NewGuid();
+        var reviewerId = Guid.NewGuid();
+
+        Assert.Equal("invalid_reviewer",
+            await store.ReviewWorkspaceAsync(Guid.Empty, workspaceId, "active", CancellationToken.None));
+        Assert.Equal("invalid_workspace",
+            await store.ReviewWorkspaceAsync(reviewerId, Guid.Empty, "active", CancellationToken.None));
+        Assert.Equal("invalid_review_status",
+            await store.ReviewWorkspaceAsync(reviewerId, workspaceId, "pending_review", CancellationToken.None));
+        Assert.Equal("database_unavailable",
+            await store.ReviewWorkspaceAsync(reviewerId, workspaceId, "active", CancellationToken.None));
+    }
+
 }
