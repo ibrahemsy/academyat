@@ -6752,6 +6752,23 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                     : null,
               ),
             ),
+          Text('طلبات السحب: $_payoutTotalCount • الصفحة $_payoutPage من ${((_payoutTotalCount + _payoutPageSize - 1) ~/ _payoutPageSize).clamp(1, 999999)}'),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton.icon(
+                onPressed: _busy || _payoutPage <= 1 ? null : () => _changePayoutPage(_payoutPage - 1),
+                icon: const Icon(Icons.chevron_right),
+                label: const Text('الأحدث'),
+              ),
+              TextButton.icon(
+                onPressed: _busy || _payoutPage * _payoutPageSize >= _payoutTotalCount
+                    ? null : () => _changePayoutPage(_payoutPage + 1),
+                icon: const Icon(Icons.chevron_left),
+                label: const Text('الأقدم'),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           Text('طلب سحب جديد', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
