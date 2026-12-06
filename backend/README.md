@@ -331,3 +331,9 @@ dotnet run --project backend/Academiyat.Api
 - Learner assessment attempt creation is atomic with an audit event that records course, assessment, version, and pass status without duplicating the private answers.
 - Lesson completion and its audit event are atomic. Repeated completion of the same content version is a no-op; a new content version creates a new completion event.
 - These mutations fail closed when PostgreSQL is unavailable.
+
+
+### Creator authoring audit consistency
+- Creating and editing a creator course now commits the course row and its audit event in one PostgreSQL transaction.
+- Creating and editing course levels, creating assessments, submitting a course for review, and setting a market-specific course price also commit their audit event in the same transaction as the corresponding data mutation.
+- The API no longer writes a second endpoint-level audit record for these operations; audit failure rolls back the associated mutation instead of leaving an untracked change.
