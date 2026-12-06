@@ -297,8 +297,13 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             FROM creator_course_levels l
             JOIN creator_courses c ON c.id = l.creator_course_id
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            WHERE w.public_slug = @slug AND w.status = 'active'
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
+            JOIN academy_users u ON u.id = w.user_id
+            WHERE w.public_slug = @slug AND w.status = 'active' AND u.is_active = true
+              AND ep.status = 'published' AND ep.public_profile = true
               AND c.id = @course_id AND c.status = 'published'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
               AND l.id = @level_id AND l.status = 'published';
             """, connection);
         command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
@@ -423,9 +428,15 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await using var command = new NpgsqlCommand("""
             SELECT c.id, c.creator_workspace_id, c.title, c.description, c.language_code,
                    c.course_document::text, c.status, c.version, c.created_at, c.updated_at
-            FROM creator_courses c JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            WHERE w.public_slug = @slug AND w.status = 'active'
-              AND c.id = @course_id AND c.status = 'published';
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
+            JOIN academy_users u ON u.id = w.user_id
+            WHERE w.public_slug = @slug AND w.status = 'active' AND u.is_active = true
+              AND ep.status = 'published' AND ep.public_profile = true
+              AND c.id = @course_id AND c.status = 'published'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved';
             """, connection);
         command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
         command.Parameters.AddWithValue("course_id", courseId);
