@@ -714,6 +714,11 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
       setState(() => _marketPriceMessage = 'تحقق من سعر الدورة في سوقك أولاً.');
       return;
     }
+    if (_marketCountry.text.trim().toUpperCase() != price['countryCode'] ||
+        _marketCurrency.text.trim().toUpperCase() != price['currencyCode']) {
+      setState(() => _marketPriceMessage = 'تغيّرت الدولة أو العملة؛ أعد جلب السعر قبل الشراء.');
+      return;
+    }
     setState(() { _checkoutBusy = true; _marketPriceMessage = null; });
     try {
       final response = await http.post(
