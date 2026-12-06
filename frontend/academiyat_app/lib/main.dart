@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:video_player/video_player.dart';
@@ -4816,6 +4817,7 @@ class _AuthPageState extends State<AuthPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _academyId = TextEditingController();
+  final _referralCode = TextEditingController();
   bool _registerMode = false;
   bool _busy = false;
   String? _error;
@@ -4833,6 +4835,7 @@ class _AuthPageState extends State<AuthPage> {
     _email.dispose();
     _password.dispose();
     _academyId.dispose();
+    _referralCode.dispose();
     super.dispose();
   }
 
@@ -4921,13 +4924,37 @@ class _AuthPageState extends State<AuthPage> {
         headers: {'Authorization': 'Bearer $accessToken'},
       ).timeout(const Duration(seconds: 12));
       if (profileResponse.statusCode != 200) throw Exception('تم إنشاء الحساب لكن تعذر تحميل الملف الشخصي.');
+      var referralMessage = '';
+      final referralCode = _referralCode.text.trim().toLowerCase();
+      if (referralCode.isNotEmpty) {
+        try {
+          final attributionResponse = await http.post(
+            Uri.parse('$apiBaseUrl/api/v1/referrals/attribute'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $accessToken',
+            },
+            body: jsonEncode({'code': referralCode}),
+          ).timeout(const Duration(seconds: 10));
+          if (attributionResponse.statusCode == 201) {
+            referralMessage = ' وتم تسجيل إحالة صاحب الرمز.';
+          } else if (attributionResponse.statusCode == 200) {
+            referralMessage = ' والحساب لديه إحالة مسجلة مسبقاً.';
+          } else {
+            referralMessage = ' لكن رمز الإحالة غير صالح أو غير متاح.';
+          }
+        } catch (_) {
+          referralMessage = ' وتعذر التحقق من رمز الإحالة حالياً.';
+        }
+      }
       if (mounted) {
         setState(() {
           _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map);
           _error = null;
-          _notice = data['membershipStatus'] == 'pending'
+          _notice = (data['membershipStatus'] == 'pending'
               ? 'تم إنشاء الحساب. طلب الانضمام ينتظر موافقة إدارة الأكاديمية.'
-              : 'تم إنشاء الحساب والانضمام إلى الأكاديمية بنجاح.';
+              : 'تم إنشاء الحساب والانضمام إلى الأكاديمية بنجاح.') + referralMessage;
+          _referralCode.clear();
           _registerMode = false;
         });
       }
@@ -5126,6 +5153,17 @@ class _AuthPageState extends State<AuthPage> {
                                 labelText: 'معرّف الأكاديمية',
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.school_outlined),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            TextField(
+                              controller: _referralCode,
+                              textCapitalization: TextCapitalization.none,
+                              decoration: const InputDecoration(
+                                labelText: 'رمز إحالة المدرس أو صانع المحتوى (اختياري)',
+                                helperText: 'أدخل الرمز الذي شاركه معك المدرس.',
+                                border: OutlineInputBorder(),
+                                prefixIcon: Icon(Icons.card_giftcard_outlined),
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -6026,6 +6064,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   List<Map<String, dynamic>> _channels = [];
   List<Map<String, dynamic>> _playlists = [];
   List<Map<String, dynamic>> _playlistItems = [];
+  List<Map<String, dynamic>> _referralCodes = [];
 
   @override
   void initState() {
@@ -6106,6 +6145,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       final courseResult = workspace?['status'] == 'active'
           ? await _request('GET', '/api/v1/creator/courses')
           : <String, dynamic>{'_data': <dynamic>[]};
+      final referralResult = workspace?['status'] == 'active'
+          ? await _request('GET', '/api/v1/creator/referral-codes')
+          : <String, dynamic>{'_data': <dynamic>[]};
       if (!mounted) return;
       setState(() {
         _workspace = workspace;
@@ -6114,6 +6156,8 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         _playlists = (playlistsResult['_data'] as List? ?? const [])
             .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
         _courses = (courseResult['_data'] as List? ?? const [])
+            .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        _referralCodes = (referralResult['_data'] as List? ?? const [])
             .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
       });
       if (_selectedPlaylistId != null) {
@@ -6188,6 +6232,40 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       'categoryCodes': categoryCodes,
     }, accepted: {200});
   });
+  Future<void> _loadReferralCodes() async {
+    final result = await _request('GET', '/api/v1/creator/referral-codes');
+    if (mounted) {
+      setState(() => _referralCodes = (result['_data'] as List? ?? const [])
+          .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList());
+    }
+  }
+
+  Future<void> _createReferralCode() => _perform(() async {
+    final slug = _workspace?['publicSlug']?.toString() ?? '';
+    await _request('POST', '/api/v1/creator/referral-codes', body: {
+      'landingPath': '/creator/$slug',
+    }, accepted: {201});
+    await _loadReferralCodes();
+  });
+
+  Future<void> _updateReferralCodeStatus(
+      Map<String, dynamic> referral, String status) => _perform(() async {
+    final id = referral['id']?.toString();
+    if (id == null) throw Exception('رمز الإحالة غير محدد.');
+    await _request('PUT', '/api/v1/creator/referral-codes/$id/status',
+        body: {'status': status});
+    await _loadReferralCodes();
+  });
+
+  Future<void> _copyReferralCode(String code) async {
+    await Clipboard.setData(ClipboardData(text: code));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم نسخ رمز الإحالة.')),
+      );
+    }
+  }
+
   Future<void> _createWorkspace() => _perform(() async {
     final result = await _request('POST', '/api/v1/creator/workspace', body: {
       'publicSlug': _slug.text.trim(),
@@ -6919,6 +6997,58 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                 subtitle: Text('الحالة: ' + (_workspace!['status']?.toString() ?? '—')),
               ),
             ),
+            const SizedBox(height: 20),
+            Text('رموز إحالة الطلاب', style: Theme.of(context).textTheme.titleLarge),
+            const Text(
+              'أنشئ رمزاً وشاركه مع طلابك أو متابعي قناتك. تُسجّل المنصة إحالة الطالب لأول رمز صالح يستخدمه بعد إنشاء الحساب.',
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: _busy ? null : _createReferralCode,
+              icon: const Icon(Icons.add_link_outlined),
+              label: const Text('إنشاء رمز إحالة جديد'),
+            ),
+            if (_referralCodes.isEmpty)
+              const Text('لم تنشئ رموز إحالة بعد.'),
+            for (final referral in _referralCodes)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.card_giftcard_outlined),
+                  title: Text(referral['code']?.toString() ?? '—'),
+                  subtitle: Text(
+                    'الحالة: ${referral['status'] ?? '—'} • الإحالات المسجلة: ${referral['attributionCount'] ?? 0}\nالوجهة: ${referral['landingPath'] ?? '—'}',
+                  ),
+                  isThreeLine: true,
+                  trailing: Wrap(
+                    spacing: 0,
+                    children: [
+                      IconButton(
+                        tooltip: 'نسخ الرمز',
+                        onPressed: _busy ? null : () => _copyReferralCode(referral['code'].toString()),
+                        icon: const Icon(Icons.copy_outlined),
+                      ),
+                      if (referral['status'] == 'active')
+                        IconButton(
+                          tooltip: 'إيقاف الرمز مؤقتاً',
+                          onPressed: _busy ? null : () => _updateReferralCodeStatus(referral, 'paused'),
+                          icon: const Icon(Icons.pause_circle_outline),
+                        )
+                      else if (referral['status'] == 'paused')
+                        IconButton(
+                          tooltip: 'إعادة تفعيل الرمز',
+                          onPressed: _busy ? null : () => _updateReferralCodeStatus(referral, 'active'),
+                          icon: const Icon(Icons.play_circle_outline),
+                        ),
+                      if (referral['status'] != 'revoked')
+                        IconButton(
+                          tooltip: 'إلغاء الرمز نهائياً',
+                          onPressed: _busy ? null : () => _updateReferralCodeStatus(referral, 'revoked'),
+                          icon: const Icon(Icons.block_outlined),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
             const SizedBox(height: 20),
             Text('دوراتي التعليمية', style: Theme.of(context).textTheme.titleLarge),
             if (_workspace!['status'] != 'active')

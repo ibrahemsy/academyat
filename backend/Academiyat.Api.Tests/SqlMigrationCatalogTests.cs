@@ -78,11 +78,18 @@ public sealed class SqlMigrationCatalogTests
             migration.Version == "20261208_creator_course_lesson_progress");
         Assert.Contains(migrations, migration =>
             migration.Version == "20261209_creator_course_assessment_attempts");
+        Assert.Contains(migrations, migration =>
+            migration.Version == "20261210_creator_referral_attribution_indexes");
         var driveIndex = migrations.ToList().FindIndex(migration =>
             migration.Version == "20261206_zz_creator_drive_connections");
         var payoutIndex = migrations.ToList().FindIndex(migration =>
             migration.Version == "20261206_zzzz_creator_payout_reservation_indexes");
         Assert.True(payoutIndex > driveIndex);
+        var referralIndex = migrations.ToList().FindIndex(migration =>
+            migration.Version == "20261210_creator_referral_attribution_indexes");
+        var assessmentIndex = migrations.ToList().FindIndex(migration =>
+            migration.Version == "20261209_creator_course_assessment_attempts");
+        Assert.True(referralIndex > assessmentIndex);
         Assert.Equal(
             migrations.Count,
             migrations.Select(migration => migration.Version).Distinct(StringComparer.Ordinal).Count());

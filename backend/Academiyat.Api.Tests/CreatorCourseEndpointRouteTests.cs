@@ -1,6 +1,8 @@
 using Academiyat.Api;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.RateLimiting;
 using Xunit;
 
 namespace Academiyat.Api.Tests;
@@ -17,6 +19,7 @@ public sealed class CreatorCourseEndpointRouteTests
         await using var app = builder.Build();
 
         app.MapCreatorCourseEndpoints();
+        app.MapCreatorReferralEndpoints();
 
         var getRoutes = app.DataSources
             .SelectMany(source => source.Endpoints)
@@ -35,6 +38,13 @@ public sealed class CreatorCourseEndpointRouteTests
 
         Assert.Empty(duplicateRoutes);
         Assert.Contains("/api/v1/creator/courses", getRoutes);
+        Assert.Contains("/api/v1/creator/referral-codes", getRoutes);
+        var creatorReferralListEndpoint = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Single(endpoint => endpoint.RoutePattern.RawText == "/api/v1/creator/referral-codes"
+                && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("GET") == true);
+        Assert.NotNull(creatorReferralListEndpoint.Metadata.GetMetadata<IAuthorizeData>());
         Assert.Contains("/api/v1/creator/courses/{courseId:guid}/price", getRoutes);
         Assert.Contains("/api/v1/creator/catalog/courses", getRoutes);
         Assert.Contains("/api/v1/learning/creator-enrollments", getRoutes);
@@ -55,5 +65,21 @@ public sealed class CreatorCourseEndpointRouteTests
         Assert.Contains(
             "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts",
             postRoutes);
+        var referralPostEndpoint = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Single(endpoint => endpoint.RoutePattern.RawText == "/api/v1/referrals/attribute"
+                && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("POST") == true);
+        Assert.NotNull(referralPostEndpoint.Metadata.GetMetadata<IAuthorizeData>());
+        var creatorReferralCreateEndpoint = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Single(endpoint => endpoint.RoutePattern.RawText == "/api/v1/creator/referral-codes"
+                && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("POST") == true);
+        Assert.NotNull(creatorReferralCreateEndpoint.Metadata.GetMetadata<IAuthorizeData>());
+        Assert.Equal("creator-referral-management",
+            creatorReferralCreateEndpoint.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName);
+        Assert.Equal("referral-attribution",
+            referralPostEndpoint.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName);
     }
 }
