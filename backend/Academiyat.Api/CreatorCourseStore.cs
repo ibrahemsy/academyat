@@ -394,7 +394,6 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         try
         {
         if (_dataSource is null) return "database_unavailable";
-        if (status is not ("published" or "suspended")) return "invalid_review_status";
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
