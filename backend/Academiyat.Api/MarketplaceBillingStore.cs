@@ -696,6 +696,28 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         return (bool)(await command.ExecuteScalarAsync(ct) ?? false);
     }
 
+    public async Task<bool> MarkCheckoutIntentTerminalAsync(
+        string idempotencyKey, string providerTransactionId, string status,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return false;
+        if (status is not ("failed" or "cancelled")) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE marketplace_checkout_intents
+            SET status = @status,
+                provider_transaction_id = @provider_tx,
+                updated_at = now()
+            WHERE idempotency_key = @key
+              AND (status = 'created' OR status = @status)
+              AND (provider_transaction_id IS NULL OR provider_transaction_id = @provider_tx);
+            """, connection);
+        command.Parameters.AddWithValue("status", status);
+        command.Parameters.AddWithValue("key", idempotencyKey.Trim());
+        command.Parameters.AddWithValue("provider_tx", providerTransactionId);
+        return await command.ExecuteNonQueryAsync(ct) == 1;
+    }
+
     public async Task MarkCheckoutIntentCapturedAsync(
         string idempotencyKey, string providerTransactionId, Guid paymentTransactionId,
         CancellationToken ct)
