@@ -8471,6 +8471,237 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       );
 }
 
+class AdminPaymentTransactionsPage extends StatefulWidget {
+  const AdminPaymentTransactionsPage({super.key});
+  @override
+  State<AdminPaymentTransactionsPage> createState() => _AdminPaymentTransactionsPageState();
+}
+
+class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsPage> {
+  final _currency = TextEditingController();
+  final _createdFrom = TextEditingController();
+  final _createdTo = TextEditingController();
+  List<Map<String, dynamic>> _items = [];
+  String? _status;
+  String? _error;
+  bool _busy = false;
+  int _page = 1;
+  int _totalCount = 0;
+  static const int _pageSize = 25;
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  @override
+  void dispose() {
+    _currency.dispose();
+    _createdFrom.dispose();
+    _createdTo.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({int? page}) async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+      final nextPage = page ?? _page;
+      final fromText = _createdFrom.text.trim();
+      final toText = _createdTo.text.trim();
+      final fromDate = fromText.isEmpty ? null : DateTime.tryParse(fromText);
+      final toDate = toText.isEmpty ? null : DateTime.tryParse(toText);
+      if ((fromText.isNotEmpty && fromDate == null) || (toText.isNotEmpty && toDate == null)) {
+        throw Exception('أدخل التاريخ بصيغة ISO-8601 مثل 2026-12-01T00:00:00Z.');
+      }
+      if (fromDate != null && toDate != null &&
+          (fromDate.toUtc().isAfter(toDate.toUtc()) ||
+           toDate.toUtc().difference(fromDate.toUtc()) > const Duration(days: 366))) {
+        throw Exception('نطاق التاريخ غير صحيح أو يتجاوز 366 يوماً.');
+      }
+      final query = <String, String>{
+        'page': '$nextPage',
+        'pageSize': '$_pageSize',
+        if (_status != null) 'status': _status!,
+        if (_currency.text.trim().isNotEmpty) 'currencyCode': _currency.text.trim().toUpperCase(),
+        if (fromDate != null) 'createdFrom': fromDate.toUtc().toIso8601String(),
+        if (toDate != null) 'createdTo': toDate.toUtc().toIso8601String(),
+      };
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/billing/transactions').replace(queryParameters: query),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}' : 'HTTP ${response.statusCode}');
+      }
+      final data = Map<String, dynamic>.from(decoded as Map);
+      if (mounted) setState(() {
+        _items = (data['items'] as List? ?? const []).whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList();
+        _page = (data['page'] as num?)?.toInt() ?? nextPage;
+        _totalCount = (data['totalCount'] as num?)?.toInt() ?? 0;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _exportCsv() async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+      final fromText = _createdFrom.text.trim();
+      final toText = _createdTo.text.trim();
+      final fromDate = fromText.isEmpty ? null : DateTime.tryParse(fromText);
+      final toDate = toText.isEmpty ? null : DateTime.tryParse(toText);
+      if ((fromText.isNotEmpty && fromDate == null) || (toText.isNotEmpty && toDate == null)) {
+        throw Exception('أدخل التاريخ بصيغة ISO-8601 صحيحة قبل التصدير.');
+      }
+      if (fromDate != null && toDate != null &&
+          (fromDate.toUtc().isAfter(toDate.toUtc()) ||
+           toDate.toUtc().difference(fromDate.toUtc()) > const Duration(days: 366))) {
+        throw Exception('نطاق التاريخ غير صحيح أو يتجاوز 366 يوماً.');
+      }
+      final baseQuery = <String, String>{
+        'pageSize': '100',
+        if (_status != null) 'status': _status!,
+        if (_currency.text.trim().isNotEmpty) 'currencyCode': _currency.text.trim().toUpperCase(),
+        if (fromDate != null) 'createdFrom': fromDate.toUtc().toIso8601String(),
+        if (toDate != null) 'createdTo': toDate.toUtc().toIso8601String(),
+      };
+      final all = <Map<String, dynamic>>[];
+      int total = 0;
+      for (var page = 1; page <= 50; page++) {
+        final response = await http.get(
+          Uri.parse('$apiBaseUrl/api/v1/admin/billing/transactions')
+              .replace(queryParameters: {...baseQuery, 'page': '$page'}),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 20));
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (response.statusCode != 200) {
+          throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}' : 'HTTP ${response.statusCode}');
+        }
+        final data = Map<String, dynamic>.from(decoded as Map);
+        total = (data['totalCount'] as num?)?.toInt() ?? 0;
+        if (total > 5000) throw Exception('عدد النتائج يتجاوز 5000؛ ضيّق نطاق التصفية ثم أعد التصدير.');
+        all.addAll((data['items'] as List? ?? const [])
+            .whereType<Map>().map((item) => Map<String, dynamic>.from(item)));
+        if (all.length >= total || (data['items'] as List? ?? const []).isEmpty) break;
+      }
+      String csv(dynamic value) {
+        final text = value?.toString() ?? '';
+        return '"${text.replaceAll('"', '""')}"';
+      }
+      final rows = <String>[
+        ['id', 'status', 'provider', 'learner_email', 'creator_profile_id',
+          'currency', 'gross_amount_minor', 'refunded_amount_minor',
+          'provider_transaction_id', 'created_at', 'updated_at'].map(csv).join(','),
+        ...all.map((item) => [
+          item['id'], item['status'], item['providerKey'], item['learnerEmail'],
+          item['creatorProfileId'], item['currencyCode'], item['grossAmountMinor'],
+          item['refundedAmountMinor'], item['providerTransactionId'],
+          item['createdAt'], item['updatedAt'],
+        ].map(csv).join(',')),
+      ];
+      await Clipboard.setData(ClipboardData(text: rows.join('\r\n')));
+      if (mounted) setState(() => _error = null);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم نسخ ${all.length} معاملة بصيغة CSV إلى الحافظة.')),
+      );
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _money(dynamic amount, dynamic currency) =>
+      '${(amount as num?)?.toInt() ?? 0} ${currency ?? ''}';
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('سجل المعاملات المالية'),
+        actions: [IconButton(onPressed: _busy ? null : () => _load(), icon: const Icon(Icons.refresh))],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text('سجل المعاملات المسجلة لدى المنصة. بيئة الدفع الحالية تجريبية ولا تعني أن بوابة دفع حقيقية مفعّلة.'),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: _status,
+            decoration: const InputDecoration(labelText: 'حالة المعاملة', border: OutlineInputBorder()),
+            items: const [
+              DropdownMenuItem<String>(value: null, child: Text('كل الحالات')),
+              DropdownMenuItem(value: 'created', child: Text('منشأة')),
+              DropdownMenuItem(value: 'pending', child: Text('قيد الانتظار')),
+              DropdownMenuItem(value: 'authorized', child: Text('مصرح بها')),
+              DropdownMenuItem(value: 'captured', child: Text('محصلة')),
+              DropdownMenuItem(value: 'failed', child: Text('فاشلة')),
+              DropdownMenuItem(value: 'cancelled', child: Text('ملغاة')),
+              DropdownMenuItem(value: 'partially_refunded', child: Text('مستردة جزئياً')),
+              DropdownMenuItem(value: 'refunded', child: Text('مستردة')),
+            ],
+            onChanged: _busy ? null : (value) => setState(() => _status = value),
+          ),
+          const SizedBox(height: 10),
+          TextField(controller: _currency, textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(labelText: 'رمز العملة (اختياري مثل USD)', border: OutlineInputBorder())),
+          const SizedBox(height: 10),
+          TextField(controller: _createdFrom,
+            decoration: const InputDecoration(labelText: 'من تاريخ ISO-8601 (شامل)', border: OutlineInputBorder())),
+          const SizedBox(height: 10),
+          TextField(controller: _createdTo,
+            decoration: const InputDecoration(labelText: 'إلى تاريخ ISO-8601 (غير شامل)', border: OutlineInputBorder())),
+          const SizedBox(height: 10),
+          FilledButton.icon(onPressed: _busy ? null : () => _load(page: 1),
+            icon: const Icon(Icons.filter_alt), label: const Text('تطبيق التصفية')),
+          OutlinedButton.icon(onPressed: _busy ? null : _exportCsv,
+            icon: const Icon(Icons.file_download_outlined), label: const Text('تصدير النتائج CSV')),
+          if (_busy) const LinearProgressIndicator(),
+          if (_error != null) Card(
+            color: Theme.of(context).colorScheme.errorContainer,
+            child: Padding(padding: const EdgeInsets.all(12), child: Text(_error!))),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text('عدد النتائج: $_totalCount • الصفحة $_page')),
+          if (!_busy && _items.isEmpty)
+            const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('لا توجد معاملات مطابقة.'))),
+          for (final item in _items)
+            Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(_money(item['grossAmountMinor'], item['currencyCode']),
+                  style: Theme.of(context).textTheme.titleMedium),
+                Text('الحالة: ${item['status']} • المزود: ${item['providerKey']}'),
+                if (item['learnerEmail'] != null) SelectableText('بريد المتعلم: ${item['learnerEmail']}'),
+                if (item['creatorProfileId'] != null) SelectableText('معرّف مساحة المدرس: ${item['creatorProfileId']}'),
+                Text('المبلغ المسترد: ${_money(item['refundedAmountMinor'], item['currencyCode'])}'),
+                if (item['providerTransactionId'] != null) SelectableText('مرجع المزود: ${item['providerTransactionId']}'),
+                SelectableText('معرّف المعاملة: ${item['id']}'),
+                Text('تاريخ الإنشاء: ${item['createdAt']}'),
+              ],
+            ))),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            OutlinedButton.icon(onPressed: _busy || _page <= 1 ? null : () => _load(page: _page - 1),
+              icon: const Icon(Icons.chevron_right), label: const Text('الأحدث')),
+            Text('$_page / ${(_totalCount / _pageSize).ceil().clamp(1, 999999)}'),
+            OutlinedButton.icon(onPressed: _busy || _page * _pageSize >= _totalCount ? null : () => _load(page: _page + 1),
+              icon: const Icon(Icons.chevron_left), label: const Text('الأقدم')),
+          ]),
+        ],
+      ),
+    ),
+  );
+}
+
 class AdminPayoutReviewPage extends StatefulWidget {
   const AdminPayoutReviewPage({super.key});
 
@@ -9381,6 +9612,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   onPressed: _busy ? null : _saveBillingPrice,
                   icon: const Icon(Icons.price_change_outlined),
                   label: const Text('حفظ سعر الخطة'),
+                ),
+              ]),
+              _section('المعاملات المالية', [
+                const Text('استعرض سجل معاملات السوق مع تصفية حسب حالة الدفع والعملة ومراجعة مراجع المزود والمبالغ المستردة.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const AdminPaymentTransactionsPage(),
+                  )),
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  label: const Text('فتح سجل المعاملات المالية'),
                 ),
               ]),
               _section('طلبات سحب المدرسين', [

@@ -182,3 +182,10 @@ dotnet run --project backend/Academiyat.Api
 - `POST /api/v1/auth/password/forgot` sends a generic response to avoid disclosing whether an email is registered; `POST /api/v1/auth/password/reset` accepts the one-time code and a new password.
 - Verification codes are stored only as SHA-256 hashes, expire after 24 hours (verification) or 30 minutes (password reset), and are single-use. Issuing a new code invalidates earlier outstanding codes for that purpose.
 - Password reset enforces the 12–256 character password policy, clears login lockout counters, and revokes every active refresh session. Email delivery is disabled unless all three provider settings are configured.
+
+
+### Administrative marketplace transaction ledger
+- `GET /api/v1/admin/billing/transactions` is restricted to `super_admin` and returns a newest-first, paginated view of marketplace payment transactions with learner email, creator workspace ID, provider reference, gross amount, refunded amount, currency, status, and timestamps.
+- Optional filters: `status`, `currencyCode`, `createdFrom` (inclusive), and `createdTo` (exclusive). Date windows must be ordered and no longer than 366 days. Page size is limited to 100.
+- The endpoint exposes transaction metadata only through the transaction's existing API response contract; the Flutter admin ledger deliberately avoids rendering raw metadata or payment credentials.
+- This ledger is operational visibility for the existing sandbox payment flow; it does not enable live card processing or real payouts.
