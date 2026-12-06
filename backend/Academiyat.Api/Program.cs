@@ -1718,6 +1718,8 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
     var error = await identity.AssignCourseInstructorAsync(academyId, courseId, request.Email, actorId.Value, ct);
+    if (error == "already_assigned")
+        return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "already_assigned" });
     if (error is not null)
         return error == "active_instructor_membership_required"
             ? Results.BadRequest(new { code = error })
