@@ -760,38 +760,54 @@ public sealed class EducatorStore : IAsyncDisposable
         }
     }
 
-    public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListAffiliationsAsync(
+    public async Task<(IReadOnlyList<EducatorAffiliationRecord> Items, string? Error)> ListAffiliationsAsync(
         Guid userId, CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return Array.Empty<EducatorAffiliationRecord>();
+        if (userId == Guid.Empty)
+            return (Array.Empty<EducatorAffiliationRecord>(), "invalid_user");
+        if (_dataSource is null)
+            return (Array.Empty<EducatorAffiliationRecord>(), "database_unavailable");
 
-        var list = new List<EducatorAffiliationRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("""
-            SELECT id, academy_id, role, status, approved_by, approved_at, starts_at, ends_at, created_at
-            FROM educator_affiliations
-            WHERE user_id = @user_id
-            ORDER BY created_at DESC;
-            """, connection);
-        command.Parameters.AddWithValue("user_id", userId);
-
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
+        try
         {
-            list.Add(new EducatorAffiliationRecord(
-                reader.GetGuid(0),
-                userId,
-                reader.GetString(1),
-                reader.GetString(2),
-                reader.GetString(3),
-                reader.IsDBNull(4) ? null : reader.GetGuid(4),
-                reader.IsDBNull(5) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
-                reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
-                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
-                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
-        }
+            var list = new List<EducatorAffiliationRecord>();
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var command = new NpgsqlCommand("""
+                SELECT id, academy_id, role, status, approved_by, approved_at, starts_at, ends_at, created_at
+                FROM educator_affiliations
+                WHERE user_id = @user_id
+                ORDER BY created_at DESC;
+                """, connection);
+            command.Parameters.AddWithValue("user_id", userId);
 
-        return list;
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                list.Add(new EducatorAffiliationRecord(
+                    reader.GetGuid(0),
+                    userId,
+                    reader.GetString(1),
+                    reader.GetString(2),
+                    reader.GetString(3),
+                    reader.IsDBNull(4) ? null : reader.GetGuid(4),
+                    reader.IsDBNull(5) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
+                    reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                    reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+            }
+
+            return (list, null);
+        }
+        catch (NpgsqlException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation list failed for {UserId}", userId);
+            return (Array.Empty<EducatorAffiliationRecord>(), "database_unavailable");
+        }
+        catch (TimeoutException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation list timed out for {UserId}", userId);
+            return (Array.Empty<EducatorAffiliationRecord>(), "database_unavailable");
+        }
     }
 
     public async Task<IReadOnlyList<object>> ListActiveCategoriesAsync(CancellationToken cancellationToken)
