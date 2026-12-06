@@ -19,7 +19,7 @@ public static class EducatorCreatorEndpoints
         app.MapPost("/api/v1/admin/educator-profiles/{educatorUserId:guid}/review", async (
             Guid educatorUserId, ReviewEducatorProfileRequest request,
             ClaimsPrincipal principal, EducatorStore educator,
-            IdentityStore identity, CancellationToken ct) =>
+            CancellationToken ct) =>
         {
             var reviewerId = ActorId(principal);
             if (reviewerId is null) return Results.Unauthorized();
@@ -33,7 +33,7 @@ public static class EducatorCreatorEndpoints
                     "submitted_educator_profile_not_found" => Results.NotFound(new { code = error }),
                     _ => Results.BadRequest(new { code = error })
                 };
-                        return Results.Ok(new { educatorUserId, status });
+            return Results.Ok(new { educatorUserId, status });
         }).RequireAuthorization("SuperAdmin");
 
         // ---------- Educator profile ----------
