@@ -1416,25 +1416,35 @@ app.MapPost("/api/v1/admin/users", async (
 app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
     string academyId, AcademyMembershipRequest request, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!store.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
     if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
         return Results.Forbid();
-    var error = await store.AddMembershipAsync(
-        academyId, request.Email, request.Role, request.Status ?? "active", ct);
-    if (error is not null)
-        return error switch
-        {
-            "academy_or_user_not_found" => Results.NotFound(new { code = error }),
-            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
-            "last_active_academy_admin" => Results.Conflict(new
+    try
+    {
+        var error = await store.AddMembershipAsync(
+            academyId, request.Email, request.Role, request.Status ?? "active", ct);
+        if (error is not null)
+            return error switch
             {
-                code = error,
-                message = "لا يمكن تعليق أو تغيير دور آخر مدير نشط في الأكاديمية. عيّن مديراً نشطاً آخر أولاً."
-            }),
-            _ => Results.BadRequest(new { code = error })
-        };
-    await store.RecordAuditEventAsync(ActorId(principal), academyId, "academy.member_assigned", "membership", request.Email,
-        new JsonObject { ["role"] = request.Role, ["status"] = request.Status ?? "active" }, ct);
-    return Results.Ok(new { academyId, email = request.Email, role = request.Role, status = request.Status ?? "active" });
+                "academy_or_user_not_found" => Results.NotFound(new { code = error }),
+                "database_unavailable" => Results.Problem(title: "Identity database is unavailable", statusCode: 503),
+                "last_active_academy_admin" => Results.Conflict(new
+                {
+                    code = error,
+                    message = "لا يمكن تعليق أو تغيير دور آخر مدير نشط في الأكاديمية. عيّن مديراً نشطاً آخر أولاً."
+                }),
+                _ => Results.BadRequest(new { code = error })
+            };
+        await store.RecordAuditEventAsync(ActorId(principal), academyId, "academy.member_assigned", "membership", request.Email,
+            new JsonObject { ["role"] = request.Role, ["status"] = request.Status ?? "active" }, ct);
+        return Results.Ok(new { academyId, email = request.Email, role = request.Role, status = request.Status ?? "active" });
+    }
+    catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
+    {
+        return Results.Problem(
+            title: "Academy membership update is temporarily unavailable", statusCode: 503);
+    }
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
