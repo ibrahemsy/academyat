@@ -545,7 +545,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         Guid learnerUserId, Guid creatorProfileId, string providerKey,
         string idempotencyKey, string currencyCode, long grossAmountMinor,
         string productType, string? countryCode, string? description,
-        CancellationToken ct)
+        Guid? courseId, CancellationToken ct)
     {
         if (_dataSource is null) return "database_unavailable";
         if (learnerUserId == Guid.Empty || creatorProfileId == Guid.Empty)
@@ -573,10 +573,10 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 INSERT INTO marketplace_checkout_intents (
                     id, learner_user_id, creator_profile_id, provider_key, idempotency_key,
                     currency_code, gross_amount_minor, product_type, country_code, description,
-                    status, created_at, updated_at)
+                    course_id, status, created_at, updated_at)
                 VALUES (@id, @learner, @creator, @provider, @key,
                     @currency, @amount, @product, @country, @description,
-                    'created', now(), now())
+                    @course_id, 'created', now(), now())
                 ON CONFLICT (idempotency_key) DO NOTHING;
                 """, connection, transaction))
             {
@@ -590,12 +590,13 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 insert.Parameters.AddWithValue("product", productType);
                 insert.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
                 insert.Parameters.AddWithValue("description", (object?)description ?? DBNull.Value);
+                insert.Parameters.AddWithValue("course_id", (object?)courseId ?? DBNull.Value);
                 await insert.ExecuteNonQueryAsync(ct);
             }
 
             await using var read = new NpgsqlCommand("""
                 SELECT learner_user_id, creator_profile_id, provider_key, currency_code,
-                       gross_amount_minor, product_type, country_code, description, status
+                       gross_amount_minor, product_type, country_code, description, course_id, status
                 FROM marketplace_checkout_intents
                 WHERE idempotency_key = @key
                 FOR UPDATE;
@@ -615,8 +616,9 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 && reader.GetInt64(4) == grossAmountMinor
                 && string.Equals(reader.GetString(5), productType, StringComparison.Ordinal)
                 && (reader.IsDBNull(6) ? null : reader.GetString(6).Trim()) == country
-                && (reader.IsDBNull(7) ? null : reader.GetString(7)) == description;
-            var status = reader.GetString(8);
+                && (reader.IsDBNull(7) ? null : reader.GetString(7)) == description
+                && (reader.IsDBNull(8) ? (Guid?)null : reader.GetGuid(8)) == courseId;
+            var status = reader.GetString(9);
             await reader.CloseAsync();
 
             if (!matches)
@@ -664,7 +666,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         Guid learnerUserId, Guid creatorProfileId, string providerKey,
         string idempotencyKey, string currencyCode, long grossAmountMinor,
         string productType, string? countryCode, string? providerTransactionId,
-        CancellationToken ct)
+        Guid? courseId, CancellationToken ct)
     {
         if (_dataSource is null) return false;
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
@@ -679,6 +681,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                   AND gross_amount_minor = @amount
                   AND product_type = @product
                   AND country_code IS NOT DISTINCT FROM @country::char(2)
+                  AND course_id IS NOT DISTINCT FROM @course_id
                   AND status IN ('created','captured')
                   AND (provider_transaction_id IS NULL
                        OR provider_transaction_id = @provider_tx)
@@ -693,6 +696,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         command.Parameters.AddWithValue("product", productType);
         command.Parameters.AddWithValue("country", (object?)countryCode?.Trim().ToUpperInvariant() ?? DBNull.Value);
         command.Parameters.AddWithValue("provider_tx", (object?)providerTransactionId ?? DBNull.Value);
+        command.Parameters.AddWithValue("course_id", (object?)courseId ?? DBNull.Value);
         return (bool)(await command.ExecuteScalarAsync(ct) ?? false);
     }
 
