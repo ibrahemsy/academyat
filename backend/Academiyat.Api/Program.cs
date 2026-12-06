@@ -564,6 +564,48 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
 }).RequireAuthorization();
 
 
+app.MapGet("/api/v1/admin/audit-events", async (
+    ClaimsPrincipal principal, IdentityStore store, string? academyId,
+    string? action, int page = 1, int pageSize = 50, CancellationToken ct = default) =>
+{
+    if (!store.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    if (page < 1 || pageSize is < 1 or > 100
+        || (action is not null && (string.IsNullOrWhiteSpace(action) || action.Length > 100))
+        || (academyId is not null && (string.IsNullOrWhiteSpace(academyId) || academyId.Length > 128)))
+        return Results.BadRequest(new { code = "invalid_audit_query", maximumPageSize = 100 });
+
+    if (!principal.IsInRole("super_admin"))
+    {
+        var actorId = ActorId(principal);
+        if (actorId is null) return Results.Unauthorized();
+        if (string.IsNullOrWhiteSpace(academyId)
+            || !await store.HasAcademyRoleAsync(actorId.Value, academyId, ["academy_admin"], ct))
+            return Results.Forbid();
+    }
+
+    var result = await store.ListAuditEventsAsync(academyId, action, page, pageSize, ct);
+    return Results.Ok(new
+    {
+        page,
+        pageSize,
+        totalCount = result.TotalCount,
+        items = result.Items.Select(item => new
+        {
+            id = item.Id,
+            actorUserId = item.ActorUserId,
+            actorEmail = item.ActorEmail,
+            academyId = item.AcademyId,
+            action = item.Action,
+            resourceType = item.ResourceType,
+            resourceId = item.ResourceId,
+            metadataJson = item.MetadataJson,
+            createdAt = item.CreatedAt
+        })
+    });
+}).RequireAuthorization();
+
+
 app.MapPost("/api/v1/learning/recommendations/courses", async (
     LearningRecommendationInput request, ClaimsPrincipal principal,
     CourseContentStore content, LearningIntelligenceClient intelligence,
