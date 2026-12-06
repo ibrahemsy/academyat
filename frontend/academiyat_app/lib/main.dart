@@ -782,11 +782,13 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
       final response=await http.get(
         Uri.parse('$base/levels/${Uri.encodeComponent(id)}'), headers:headers,
       ).timeout(const Duration(seconds:15));
+      if(response.statusCode==404)return <String,dynamic>{'_locked':true};
       if(response.statusCode!=200)throw Exception('تعذر تحميل أحد مستويات الدورة (HTTP ${response.statusCode})');
       final json=jsonDecode(utf8.decode(response.bodyBytes));
       if(json is! Map)throw const FormatException('بيانات المستوى غير صحيحة');
       return Map<String,dynamic>.from(json);
     }));
+    final requiresEnrollment=levels.any((level)=>level['_locked']==true);
     Map<String,dynamic>? educatorProfile;
     final profileResponse=await http.get(
       Uri.parse('$apiBaseUrl/api/v1/creator/${Uri.encodeComponent(widget.publicSlug)}/educator-profile'),
@@ -799,7 +801,8 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
     }
     return {
       'course':course,
-      'levels':levels.where((level)=>level.isNotEmpty).toList(),
+      'levels':levels.where((level)=>level.isNotEmpty&&level['_locked']!=true).toList(),
+      'requiresEnrollment':requiresEnrollment,
       'educatorProfile':educatorProfile,
     };
   }
@@ -935,6 +938,13 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
               ],
               const SizedBox(height:8),
               Text('اللغة: ${course['languageCode']??'—'} • المستويات: ${levels.length}'),
+              if(data['requiresEnrollment']==true)
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(14),
+                    child: Text('هذه الدورة تتطلب اشتراكاً للوصول إلى مستوياتها. سجّل الدخول، تحقق من سعرها في سوقك، ثم أكمل الدفع التجريبي.'),
+                  ),
+                ),
               const Divider(height:28),
               Text('محتوى الدورة',style:Theme.of(context).textTheme.titleLarge),
               if(levels.isEmpty)const Text('لا توجد مستويات منشورة حالياً.'),
