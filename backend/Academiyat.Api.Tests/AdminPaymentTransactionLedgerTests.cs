@@ -11,6 +11,29 @@ public sealed class AdminPaymentTransactionLedgerTests
         new(new ConfigurationBuilder().Build(), NullLogger<MarketplaceBillingStore>.Instance);
 
     [Theory]
+    [InlineData(1000, 0, 1000)]
+    [InlineData(1000, 250, 750)]
+    [InlineData(1000, 1000, 0)]
+    [InlineData(1000, 1200, 0)]
+    [InlineData(0, 100, 0)]
+    [InlineData(500, 125.9, 374)]
+    public void Spendable_balance_subtracts_active_reservations_without_going_negative(
+        decimal availableEarnings, decimal reservations, long expected)
+    {
+        Assert.Equal(
+            expected,
+            MarketplaceBillingStore.CalculateSpendableBalance(availableEarnings, reservations));
+    }
+
+    [Fact]
+    public void Spendable_balance_saturates_at_long_max_value()
+    {
+        Assert.Equal(
+            long.MaxValue,
+            MarketplaceBillingStore.CalculateSpendableBalance(decimal.MaxValue, 0));
+    }
+
+    [Theory]
     [InlineData("unknown", null, "invalid_status")]
     [InlineData(null, "US", "invalid_currency")]
     [InlineData(null, "USDD", "invalid_currency")]
