@@ -539,6 +539,166 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             && existing.GrossAmountMinor == grossAmountMinor;
     }
 
+    // ---------- Server-owned checkout intents ----------
+
+    public async Task<string?> CreateCheckoutIntentAsync(
+        Guid learnerUserId, Guid creatorProfileId, string providerKey,
+        string idempotencyKey, string currencyCode, long grossAmountMinor,
+        string productType, string? countryCode, string? description,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (learnerUserId == Guid.Empty || creatorProfileId == Guid.Empty)
+            return "invalid_checkout_identity";
+        if (string.IsNullOrWhiteSpace(providerKey) || providerKey.Length > 64)
+            return "invalid_provider";
+        if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128)
+            return "invalid_idempotency_key";
+        if (grossAmountMinor <= 0) return "invalid_amount";
+        if (currencyCode.Length != 3 || !currencyCode.All(char.IsAsciiLetter))
+            return "invalid_currency";
+        if (productType is not ("course" or "subscription" or "live_session" or "digital_resource"))
+            return "invalid_product_type";
+
+        var currency = currencyCode.Trim().ToUpperInvariant();
+        var key = idempotencyKey.Trim();
+        var provider = providerKey.Trim();
+        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            await using (var insert = new NpgsqlCommand("""
+                INSERT INTO marketplace_checkout_intents (
+                    id, learner_user_id, creator_profile_id, provider_key, idempotency_key,
+                    currency_code, gross_amount_minor, product_type, country_code, description,
+                    status, created_at, updated_at)
+                VALUES (@id, @learner, @creator, @provider, @key,
+                    @currency, @amount, @product, @country, @description,
+                    'created', now(), now())
+                ON CONFLICT (idempotency_key) DO NOTHING;
+                """, connection, transaction))
+            {
+                insert.Parameters.AddWithValue("id", Guid.NewGuid());
+                insert.Parameters.AddWithValue("learner", learnerUserId);
+                insert.Parameters.AddWithValue("creator", creatorProfileId);
+                insert.Parameters.AddWithValue("provider", provider);
+                insert.Parameters.AddWithValue("key", key);
+                insert.Parameters.AddWithValue("currency", currency);
+                insert.Parameters.AddWithValue("amount", grossAmountMinor);
+                insert.Parameters.AddWithValue("product", productType);
+                insert.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+                insert.Parameters.AddWithValue("description", (object?)description ?? DBNull.Value);
+                await insert.ExecuteNonQueryAsync(ct);
+            }
+
+            await using var read = new NpgsqlCommand("""
+                SELECT learner_user_id, creator_profile_id, provider_key, currency_code,
+                       gross_amount_minor, product_type, country_code, description, status
+                FROM marketplace_checkout_intents
+                WHERE idempotency_key = @key
+                FOR UPDATE;
+                """, connection, transaction);
+            read.Parameters.AddWithValue("key", key);
+            await using var reader = await read.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct))
+            {
+                await transaction.RollbackAsync(ct);
+                return "checkout_intent_unavailable";
+            }
+
+            var matches = reader.GetGuid(0) == learnerUserId
+                && reader.GetGuid(1) == creatorProfileId
+                && string.Equals(reader.GetString(2), provider, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(reader.GetString(3).Trim(), currency, StringComparison.OrdinalIgnoreCase)
+                && reader.GetInt64(4) == grossAmountMinor
+                && string.Equals(reader.GetString(5), productType, StringComparison.Ordinal)
+                && (reader.IsDBNull(6) ? null : reader.GetString(6).Trim()) == country
+                && (reader.IsDBNull(7) ? null : reader.GetString(7)) == description;
+            var status = reader.GetString(8);
+            await reader.CloseAsync();
+
+            if (!matches)
+            {
+                await transaction.RollbackAsync(ct);
+                return "idempotency_key_conflict";
+            }
+            if (status == "captured")
+            {
+                await transaction.RollbackAsync(ct);
+                return "checkout_already_captured";
+            }
+
+            await transaction.CommitAsync(ct);
+            return null;
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    public async Task<bool> MatchesCheckoutIntentAsync(
+        Guid learnerUserId, Guid creatorProfileId, string providerKey,
+        string idempotencyKey, string currencyCode, long grossAmountMinor,
+        string productType, string? countryCode, string? providerTransactionId,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM marketplace_checkout_intents
+                WHERE learner_user_id = @learner
+                  AND creator_profile_id = @creator
+                  AND lower(provider_key) = lower(@provider)
+                  AND idempotency_key = @key
+                  AND upper(currency_code) = upper(@currency)
+                  AND gross_amount_minor = @amount
+                  AND product_type = @product
+                  AND country_code IS NOT DISTINCT FROM @country
+                  AND status = 'created'
+                  AND (provider_transaction_id IS NULL
+                       OR provider_transaction_id = @provider_tx)
+            );
+            """, connection);
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        command.Parameters.AddWithValue("creator", creatorProfileId);
+        command.Parameters.AddWithValue("provider", providerKey.Trim());
+        command.Parameters.AddWithValue("key", idempotencyKey.Trim());
+        command.Parameters.AddWithValue("currency", currencyCode.Trim().ToUpperInvariant());
+        command.Parameters.AddWithValue("amount", grossAmountMinor);
+        command.Parameters.AddWithValue("product", productType);
+        command.Parameters.AddWithValue("country", (object?)countryCode?.Trim().ToUpperInvariant() ?? DBNull.Value);
+        command.Parameters.AddWithValue("provider_tx", (object?)providerTransactionId ?? DBNull.Value);
+        return (bool)(await command.ExecuteScalarAsync(ct) ?? false);
+    }
+
+    public async Task MarkCheckoutIntentCapturedAsync(
+        string idempotencyKey, string providerTransactionId, Guid paymentTransactionId,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("database_unavailable");
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE marketplace_checkout_intents
+            SET status = 'captured',
+                provider_transaction_id = @provider_tx,
+                payment_transaction_id = @payment_tx,
+                updated_at = now()
+            WHERE idempotency_key = @key
+              AND status = 'created'
+              AND (provider_transaction_id IS NULL OR provider_transaction_id = @provider_tx);
+            """, connection);
+        command.Parameters.AddWithValue("key", idempotencyKey.Trim());
+        command.Parameters.AddWithValue("provider_tx", providerTransactionId);
+        command.Parameters.AddWithValue("payment_tx", paymentTransactionId);
+        var changed = await command.ExecuteNonQueryAsync(ct);
+        if (changed != 1) throw new InvalidOperationException("checkout_intent_capture_conflict");
+    }
+
     // ---------- Payment transactions & commission ledger ----------
 
     public async Task<(PaymentTransactionRecord? Tx, CommissionEntryRecord? Entry, string? Error)> RecordCapturedPaymentAsync(
