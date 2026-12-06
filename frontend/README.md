@@ -114,3 +114,4 @@ The Flutter application and API have not yet completed a successful automated bu
 
 
 - Academy administrators can copy the instructor assignment overview to the clipboard as UTF-8 CSV. The export includes instructor account ID/email, membership status, join timestamp, assigned-course count, and assigned course IDs; values are quoted and spreadsheet-formula prefixes are neutralized.
+- The academy instructor assignment overview supports local email search, membership-status filtering (active, pending, suspended, revoked), and sorting by email, membership status, or descending assigned-course count. The CSV export follows the currently visible filtered and sorted instructor rows; the summary reports the total roster, visible rows, instructors with assignments, and total course assignments.

@@ -8557,6 +8557,9 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   late Future<Map<String, dynamic>> _members;
   late Future<List<Map<String, dynamic>>> _instructorAssignments;
   final _memberSearch = TextEditingController();
+  final _instructorSearch = TextEditingController();
+  String? _instructorStatusFilter;
+  String _instructorSort = 'email';
   String? _memberRoleFilter;
   String? _memberStatusFilter;
   int _memberPage = 1;
@@ -8608,9 +8611,34 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     return data;
   }
 
+  List<Map<String, dynamic>> _filterInstructorAssignments(List<Map<String, dynamic>> instructors) {
+    final query = _instructorSearch.text.trim().toLowerCase();
+    final filtered = instructors.where((instructor) {
+      final email = (instructor['email'] ?? '').toString().toLowerCase();
+      final status = (instructor['membershipStatus'] ?? '').toString();
+      return (query.isEmpty || email.contains(query)) &&
+          (_instructorStatusFilter == null || status == _instructorStatusFilter);
+    }).toList();
+    filtered.sort((a, b) {
+      if (_instructorSort == 'assignments') {
+        final aCount = ((a['assignedCourseIds'] as List?) ?? const []).length;
+        final bCount = ((b['assignedCourseIds'] as List?) ?? const []).length;
+        final byCount = bCount.compareTo(aCount);
+        if (byCount != 0) return byCount;
+      } else if (_instructorSort == 'status') {
+        final byStatus = (a['membershipStatus'] ?? '').toString()
+            .compareTo((b['membershipStatus'] ?? '').toString());
+        if (byStatus != 0) return byStatus;
+      }
+      return (a['email'] ?? '').toString().toLowerCase()
+          .compareTo((b['email'] ?? '').toString().toLowerCase());
+    });
+    return filtered;
+  }
+
   Future<void> _exportInstructorAssignmentsCsv() async {
     try {
-      final instructors = await _instructorAssignments;
+      final instructors = _filterInstructorAssignments(await _instructorAssignments);
       String cell(Object? value) {
         var text = value?.toString() ?? '';
         if (RegExp(r'^[\s]*[=+@\-\t\r]').hasMatch(text)) {
@@ -8677,6 +8705,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   void dispose() {
     _memberEmail.dispose();
     _memberSearch.dispose();
+    _instructorSearch.dispose();
     _courseId.dispose();
     _courseTitleAr.dispose();
     _courseTitleEn.dispose();
@@ -9095,17 +9124,66 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                             ],
                           );
                         }
-                        final instructors = assignmentSnapshot.data!;
+                        final allInstructors = assignmentSnapshot.data!;
+                        final instructors = _filterInstructorAssignments(allInstructors);
                         final activeCount = instructors.where((item) => item['membershipStatus'] == 'active').length;
                         final assignedCount = instructors.where((item) => ((item['assignedCourseIds'] as List?) ?? const []).isNotEmpty).length;
+                        final courseAssignmentCount = instructors.fold<int>(0, (sum, item) =>
+                            sum + ((item['assignedCourseIds'] as List?) ?? const []).length);
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('المدربون: ${instructors.length} • النشطون: $activeCount • لديهم تكليفات: $assignedCount'),
+                            Text('إجمالي المدربين: ${allInstructors.length} • المعروضون: ${instructors.length} • النشطون ضمن النتائج: $activeCount • لديهم تكليفات: $assignedCount • إجمالي إسنادات الدورات: $courseAssignmentCount'),
+                            TextField(
+                              controller: _instructorSearch,
+                              decoration: const InputDecoration(
+                                labelText: 'البحث بالبريد الإلكتروني للمدرب',
+                                prefixIcon: Icon(Icons.search),
+                                border: OutlineInputBorder(),
+                              ),
+                              onChanged: (_) => setState(() {}),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 8,
+                              children: [
+                                SizedBox(
+                                  width: 220,
+                                  child: DropdownButtonFormField<String?>(
+                                    value: _instructorStatusFilter,
+                                    decoration: const InputDecoration(labelText: 'حالة العضوية', border: OutlineInputBorder()),
+                                    items: const [
+                                      DropdownMenuItem<String?>(value: null, child: Text('كل الحالات')),
+                                      DropdownMenuItem<String?>(value: 'active', child: Text('نشط')),
+                                      DropdownMenuItem<String?>(value: 'pending', child: Text('بانتظار الموافقة')),
+                                      DropdownMenuItem<String?>(value: 'suspended', child: Text('موقوف')),
+                                      DropdownMenuItem<String?>(value: 'revoked', child: Text('ملغى')),
+                                    ],
+                                    onChanged: (value) => setState(() => _instructorStatusFilter = value),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 220,
+                                  child: DropdownButtonFormField<String>(
+                                    value: _instructorSort,
+                                    decoration: const InputDecoration(labelText: 'ترتيب النتائج', border: OutlineInputBorder()),
+                                    items: const [
+                                      DropdownMenuItem(value: 'email', child: Text('البريد الإلكتروني')),
+                                      DropdownMenuItem(value: 'assignments', child: Text('عدد الدورات تنازلياً')),
+                                      DropdownMenuItem(value: 'status', child: Text('حالة العضوية')),
+                                    ],
+                                    onChanged: (value) => setState(() => _instructorSort = value ?? 'email'),
+                                  ),
+                                ),
+                              ],
+                            ),
                             if (instructors.isEmpty)
-                              const Padding(
-                                padding: EdgeInsets.all(12),
-                                child: Text('لا توجد عضويات بصفة مدرب في هذه الأكاديمية.'),
+                              Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Text(allInstructors.isEmpty
+                                    ? 'لا توجد عضويات بصفة مدرب في هذه الأكاديمية.'
+                                    : 'لا توجد نتائج تطابق البحث أو الفلاتر الحالية.'),
                               ),
                             for (final instructor in instructors)
                               Card(
