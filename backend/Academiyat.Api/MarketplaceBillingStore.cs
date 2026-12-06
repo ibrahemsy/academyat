@@ -1417,20 +1417,43 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                     WHERE creator_profile_id = @creator
                       AND currency_code = @currency
                       AND status IN ('requested', 'under_review', 'approved', 'processing')
-                ), 0)::bigint AS reserved_payout_minor;
+                ), 0)::bigint AS reserved_payout_minor,
+                COALESCE((
+                    SELECT SUM(amount_minor)
+                    FROM creator_payout_requests
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status = 'paid'
+                ), 0)::bigint AS paid_payout_minor,
+                COALESCE((
+                    SELECT SUM(creator_amount_minor)
+                    FROM marketplace_commission_entries
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status = 'paid'
+                ), 0)::bigint AS already_paid_ledger_minor;
             """, connection);
         cmd.Parameters.AddWithValue("creator", creatorProfileId);
         cmd.Parameters.AddWithValue("currency", currency);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct)) return 0;
-        return CalculateNetAvailableBalance(reader.GetInt64(0), reader.GetInt64(1));
+        return CalculateNetAvailableBalance(
+            reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2), reader.GetInt64(3));
     }
 
-    public static long CalculateNetAvailableBalance(long availableLedgerMinor, long reservedPayoutMinor)
+    public static long CalculateNetAvailableBalance(
+        long availableLedgerMinor, long reservedPayoutMinor,
+        long paidPayoutMinor, long alreadyPaidLedgerMinor)
     {
         var available = Math.Max(0L, availableLedgerMinor);
         var reserved = Math.Max(0L, reservedPayoutMinor);
-        return Math.Max(0L, available - reserved);
+        var paidPayout = Math.Max(0L, paidPayoutMinor);
+        var paidLedger = Math.Max(0L, alreadyPaidLedgerMinor);
+        var paidPayoutNotRepresentedByWholeLedgerEntries = Math.Max(0L, paidPayout - paidLedger);
+        return Math.Max(0L,
+            available - Math.Min(available, reserved) -
+            Math.Min(Math.Max(0L, available - Math.Min(available, reserved)),
+                paidPayoutNotRepresentedByWholeLedgerEntries));
     }
 
     // ---------- Provider configs (eligibility by country) ----------
