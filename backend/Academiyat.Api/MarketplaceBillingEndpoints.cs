@@ -277,7 +277,8 @@ public static class MarketplaceBillingEndpoints
             ClaimsPrincipal principal,
             CreatorWorkspaceStore creator,
             MarketplaceBillingStore billing,
-            int? limit,
+            int? page,
+            int? pageSize,
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -285,9 +286,18 @@ public static class MarketplaceBillingEndpoints
             var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
             if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
 
-            var requests = await billing.ListCreatorPayoutRequestsAsync(
-                workspace.Id, Math.Clamp(limit ?? 50, 1, 100), ct);
-            return Results.Ok(requests);
+            var (result, error) = await billing.ListCreatorPayoutRequestsAsync(
+                workspace.Id, page ?? 1, pageSize ?? 25, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(
+                        statusCode: StatusCodes.Status503ServiceUnavailable,
+                        title: "database_unavailable"),
+                    "invalid_pagination" => Results.BadRequest(new { code = error }),
+                    _ => Results.Problem(statusCode: 500, title: "payout_history_unavailable")
+                };
+            return Results.Ok(result);
         }).RequireAuthorization();
 
         app.MapPost("/api/v1/creator/payouts", async (

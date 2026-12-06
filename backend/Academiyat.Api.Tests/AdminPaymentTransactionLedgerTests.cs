@@ -46,6 +46,30 @@ public sealed class AdminPaymentTransactionLedgerTests
     }
 
     [Theory]
+    [InlineData(0, 25)]
+    [InlineData(1, 0)]
+    [InlineData(1, 101)]
+    public async Task Creator_payout_history_validates_pagination_before_database_access(
+        int page, int pageSize)
+    {
+        await using var store = CreateStore();
+        var result = await store.ListCreatorPayoutRequestsAsync(
+            Guid.NewGuid(), page, pageSize, CancellationToken.None);
+        Assert.Null(result.Page);
+        Assert.Equal("invalid_pagination", result.Error);
+    }
+
+    [Fact]
+    public async Task Creator_payout_history_reports_database_unavailable_for_valid_request()
+    {
+        await using var store = CreateStore();
+        var result = await store.ListCreatorPayoutRequestsAsync(
+            Guid.NewGuid(), 1, 25, CancellationToken.None);
+        Assert.Null(result.Page);
+        Assert.Equal("database_unavailable", result.Error);
+    }
+
+    [Theory]
     [InlineData("US", 1, 25, "invalid_currency")]
     [InlineData("USDD", 1, 25, "invalid_currency")]
     [InlineData("USD", 0, 25, "invalid_pagination")]

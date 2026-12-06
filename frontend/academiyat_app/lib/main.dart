@@ -6294,6 +6294,9 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
   int _paidOutMinor = 0;
   List<Map<String, dynamic>> _ledger = [];
   List<Map<String, dynamic>> _payoutRequests = [];
+  int _payoutPage = 1;
+  int _payoutTotalCount = 0;
+  static const int _payoutPageSize = 25;
   final _ledgerFrom = TextEditingController();
   final _ledgerTo = TextEditingController();
   int _ledgerPage = 1;
@@ -6462,22 +6465,43 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     }
   }
 
-  Future<void> _loadPayoutRequests(String token) async {
+  Future<void> _loadPayoutRequests(String token, {int? page}) async {
+    final requestedPage = page ?? _payoutPage;
     final uri = Uri.parse('$apiBaseUrl/api/v1/creator/payouts')
-        .replace(queryParameters: {'limit': '50'});
+        .replace(queryParameters: {
+          'page': '$requestedPage',
+          'pageSize': '$_payoutPageSize',
+        });
     final response = await http.get(uri, headers: {
       'Authorization': 'Bearer $token',
     }).timeout(const Duration(seconds: 20));
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (response.statusCode != 200) {
       throw Exception(decoded is Map
-          ? decoded['code'] ?? 'HTTP ${response.statusCode}'
+          ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}'
           : 'HTTP ${response.statusCode}');
     }
-    if (mounted) setState(() => _payoutRequests = (decoded as List)
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList());
+    final data = Map<String, dynamic>.from(decoded as Map);
+    if (mounted) setState(() {
+      _payoutRequests = (data['items'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      _payoutPage = (data['page'] as num?)?.toInt() ?? requestedPage;
+      _payoutTotalCount = (data['totalCount'] as num?)?.toInt() ?? 0;
+    });
+  }
+
+  Future<void> _changePayoutPage(int page) async {
+    if (_busy || page < 1 || page > ((_payoutTotalCount + _payoutPageSize - 1) ~/ _payoutPageSize)) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      await _loadPayoutRequests(await _accessToken(), page: page);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _cancelPayout(String payoutId) async {
@@ -6728,6 +6752,23 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                     : null,
               ),
             ),
+          Text('طلبات السحب: $_payoutTotalCount • الصفحة $_payoutPage من ${((_payoutTotalCount + _payoutPageSize - 1) ~/ _payoutPageSize).clamp(1, 999999)}'),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton.icon(
+                onPressed: _busy || _payoutPage <= 1 ? null : () => _changePayoutPage(_payoutPage - 1),
+                icon: const Icon(Icons.chevron_right),
+                label: const Text('الأحدث'),
+              ),
+              TextButton.icon(
+                onPressed: _busy || _payoutPage * _payoutPageSize >= _payoutTotalCount
+                    ? null : () => _changePayoutPage(_payoutPage + 1),
+                icon: const Icon(Icons.chevron_left),
+                label: const Text('الأقدم'),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           Text('طلب سحب جديد', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),

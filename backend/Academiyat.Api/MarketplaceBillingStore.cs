@@ -132,6 +132,12 @@ public sealed record CreatorEarningLedgerPage(
     int Page,
     int PageSize);
 
+public sealed record CreatorPayoutRequestPage(
+    IReadOnlyList<PayoutRequestRecord> Items,
+    long TotalCount,
+    int Page,
+    int PageSize);
+
 public sealed record PayoutRequestRecord(
     Guid Id,
     Guid CreatorProfileId,
@@ -1609,39 +1615,57 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         return requests;
     }
 
-    public async Task<IReadOnlyList<PayoutRequestRecord>> ListCreatorPayoutRequestsAsync(
+    public async Task<(CreatorPayoutRequestPage? Page, string? Error)> ListCreatorPayoutRequestsAsync(
         Guid creatorProfileId,
-        int limit,
+        int page,
+        int pageSize,
         CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<PayoutRequestRecord>();
+        if (page < 1 || pageSize is < 1 or > 100)
+            return (null, "invalid_pagination");
+        if (_dataSource is null) return (null, "database_unavailable");
+
+        var offset = (long)(page - 1) * pageSize;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        long totalCount;
+        await using (var count = new NpgsqlCommand("""
+            SELECT COUNT(*) FROM creator_payout_requests
+            WHERE creator_profile_id = @creator;
+            """, connection))
+        {
+            count.Parameters.AddWithValue("creator", creatorProfileId);
+            totalCount = Convert.ToInt64(await count.ExecuteScalarAsync(ct));
+        }
 
         var requests = new List<PayoutRequestRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var cmd = new NpgsqlCommand("""
+        await using (var cmd = new NpgsqlCommand("""
             SELECT id, creator_profile_id, currency_code, amount_minor, payout_provider,
                    destination_reference, status, reviewed_by, provider_payout_reference,
                    created_at, updated_at
             FROM creator_payout_requests
             WHERE creator_profile_id = @creator
             ORDER BY created_at DESC, id DESC
-            LIMIT @limit;
-            """, connection);
-        cmd.Parameters.AddWithValue("creator", creatorProfileId);
-        cmd.Parameters.AddWithValue("limit", Math.Clamp(limit, 1, 100));
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
+            LIMIT @limit OFFSET @offset;
+            """, connection))
         {
-            requests.Add(new PayoutRequestRecord(
-                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
-                reader.GetInt64(3), reader.GetString(4), reader.GetString(5),
-                reader.GetString(6),
-                reader.IsDBNull(7) ? null : reader.GetGuid(7),
-                reader.IsDBNull(8) ? null : reader.GetString(8),
-                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
-                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+            cmd.Parameters.AddWithValue("creator", creatorProfileId);
+            cmd.Parameters.AddWithValue("limit", pageSize);
+            cmd.Parameters.Add(new NpgsqlParameter("offset", NpgsqlDbType.Bigint)
+                { Value = offset });
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                requests.Add(new PayoutRequestRecord(
+                    reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+                    reader.GetInt64(3), reader.GetString(4), reader.GetString(5),
+                    reader.GetString(6),
+                    reader.IsDBNull(7) ? null : reader.GetGuid(7),
+                    reader.IsDBNull(8) ? null : reader.GetString(8),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+            }
         }
-        return requests;
+        return (new CreatorPayoutRequestPage(requests, totalCount, page, pageSize), null);
     }
 
     public async Task<(PayoutRequestRecord? Request, string? Error)> CancelCreatorPayoutRequestAsync(
