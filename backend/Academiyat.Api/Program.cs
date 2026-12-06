@@ -626,12 +626,16 @@ app.MapGet("/api/v1/auth/sessions", async (
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
+    var currentAccessTokenId = principal.FindFirstValue("jti");
     var sessions = await store.ListActiveRefreshSessionsAsync(userId.Value, ct);
     return Results.Ok(sessions.Select(session => new
     {
         id = session.Id,
         createdAt = session.CreatedAt,
-        expiresAt = session.ExpiresAt
+        expiresAt = session.ExpiresAt,
+        isCurrent = string.Equals(
+            session.AccessTokenId?.ToString(), currentAccessTokenId,
+            StringComparison.OrdinalIgnoreCase)
     }));
 }).RequireAuthorization();
 
