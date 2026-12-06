@@ -354,6 +354,23 @@ public static class MarketplaceBillingEndpoints
             if (currency is null || currency.Length != 3 || !currency.All(c => c is >= 'A' and <= 'Z'))
                 return Results.BadRequest(new { code = "invalid_currency_code" });
 
+            var productType = string.IsNullOrWhiteSpace(request.ProductType)
+                ? "course"
+                : request.ProductType.Trim();
+            if (!IsSupportedProductType(productType))
+                return Results.BadRequest(new { code = "unsupported_product_type" });
+
+            string? countryCode = null;
+            if (!string.IsNullOrWhiteSpace(request.CountryCode))
+            {
+                countryCode = request.CountryCode.Trim().ToUpperInvariant();
+                if (countryCode.Length != 2 || !countryCode.All(c => c is >= 'A' and <= 'Z'))
+                    return Results.BadRequest(new { code = "invalid_country_code" });
+            }
+
+            if (request.Description is { Length: > 200 })
+                return Results.BadRequest(new { code = "description_too_long" });
+
             if (!TryNormalizeCheckoutReturnUrl(request.SuccessUrl, out var successUrl)
                 || !TryNormalizeCheckoutReturnUrl(request.CancelUrl, out var cancelUrl))
                 return Results.BadRequest(new { code = "valid_https_return_urls_required" });
@@ -367,10 +384,32 @@ public static class MarketplaceBillingEndpoints
                     statusCode: StatusCodes.Status503ServiceUnavailable);
 
             var provider = await resolver.ResolveAsync(
-                request.CountryCode, currency, env, ct);
+                countryCode, currency, env, ct);
 
             if (provider is null)
                 return Results.BadRequest(new { code = "payment_provider_unavailable_for_market" });
+
+            var intentError = await billing.CreateCheckoutIntentAsync(
+                userId.Value,
+                request.CreatorProfileId.Value,
+                provider.ProviderKey,
+                idempotencyKey,
+                currency,
+                request.AmountMinor,
+                productType,
+                countryCode,
+                request.Description,
+                ct);
+            if (intentError is not null)
+                return intentError switch
+                {
+                    "database_unavailable" => Results.Problem(
+                        title: "Checkout intent storage is unavailable",
+                        statusCode: StatusCodes.Status503ServiceUnavailable),
+                    "idempotency_key_conflict" or "checkout_already_captured" => Results.Conflict(
+                        new { code = intentError }),
+                    _ => Results.BadRequest(new { code = intentError })
+                };
 
             var session = await provider.CreateCheckoutSessionAsync(new PaymentCheckoutRequest(
                 userId,
@@ -378,8 +417,8 @@ public static class MarketplaceBillingEndpoints
                 idempotencyKey,
                 currency,
                 request.AmountMinor,
-                request.ProductType ?? "course",
-                request.CountryCode,
+                productType,
+                countryCode,
                 request.Description,
                 successUrl,
                 cancelUrl,
@@ -387,11 +426,21 @@ public static class MarketplaceBillingEndpoints
                     request.Metadata,
                     userId.Value,
                     request.CreatorProfileId.Value,
-                    request.ProductType ?? "course",
-                    request.CountryCode)), ct);
+                    productType,
+                    countryCode)), ct);
 
             if (!session.Success)
                 return Results.BadRequest(new { code = session.ErrorCode ?? "checkout_failed" });
+            if (string.IsNullOrWhiteSpace(session.CheckoutUrl)
+                || string.IsNullOrWhiteSpace(session.ProviderSessionId))
+                return Results.Problem(
+                    title: "Payment provider returned an incomplete checkout session",
+                    statusCode: StatusCodes.Status502BadGateway);
+
+            await billing.SaveCheckoutSessionAsync(
+                idempotencyKey,
+                session.ProviderSessionId,
+                ct);
 
             return Results.Ok(new
             {
@@ -434,6 +483,20 @@ public static class MarketplaceBillingEndpoints
                     out var productType, out var country))
                     return Results.BadRequest(new { code = "valid_payment_attribution_required" });
 
+                var matchesIntent = await billing.MatchesCheckoutIntentAsync(
+                    learnerId,
+                    creatorId,
+                    sandbox.ProviderKey,
+                    result.IdempotencyKey,
+                    result.CurrencyCode,
+                    result.AmountMinor.Value,
+                    productType,
+                    country,
+                    result.ProviderTransactionId,
+                    ct);
+                if (!matchesIntent)
+                    return Results.Conflict(new { code = "checkout_intent_mismatch" });
+
                 var (tx, entry, error) = await billing.RecordCapturedPaymentAsync(
                     learnerId,
                     creatorId,
@@ -450,6 +513,12 @@ public static class MarketplaceBillingEndpoints
                 if (error is not null)
                     return Results.BadRequest(new { code = error });
 
+                await billing.MarkCheckoutIntentCapturedAsync(
+                    result.IdempotencyKey,
+                    result.ProviderTransactionId!,
+                    tx!.Id,
+                    ct);
+
                 return Results.Ok(new
                 {
                     accepted = true,
@@ -460,10 +529,16 @@ public static class MarketplaceBillingEndpoints
             }
 
             if (result.Status is "failed" or "cancelled"
-                && result.ProviderTransactionId is not null)
+                && result.ProviderTransactionId is not null
+                && result.IdempotencyKey is not null)
             {
-                // Best-effort status update by provider transaction id would need a lookup;
-                // sandbox webhooks for failure include transaction_id when available.
+                var updated = await billing.MarkCheckoutIntentTerminalAsync(
+                    result.IdempotencyKey,
+                    result.ProviderTransactionId,
+                    result.Status,
+                    ct);
+                if (!updated)
+                    return Results.Conflict(new { code = "checkout_intent_terminal_conflict" });
                 return Results.Ok(new { accepted = true, status = result.Status });
             }
 
@@ -500,6 +575,9 @@ public static class MarketplaceBillingEndpoints
             return Results.Ok(tx);
         }).RequireAuthorization("SuperAdmin");
     }
+
+    public static bool IsSupportedProductType(string? productType)
+        => productType is "course" or "subscription" or "live_session" or "digital_resource";
 
     public static bool TryNormalizeCheckoutReturnUrl(string? value, out string normalizedUrl)
     {
