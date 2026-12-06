@@ -261,10 +261,12 @@ public static class CreatorCourseEndpoints
             string slug, Guid courseId, string levelId,
             ClaimsPrincipal principal, CreatorCourseStore courses, CancellationToken ct) =>
         {
-            if (!courses.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            var level = await courses.GetPublishedLevelAsync(
+            var (level, error) = await courses.GetPublishedLevelWithStatusAsync(
                 slug, courseId, levelId, ActorId(principal), ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
             return level is null ? Results.NotFound()
                 : Results.Ok(CreatorCourseStore.ToStudentLevelDocument(level));
         });
