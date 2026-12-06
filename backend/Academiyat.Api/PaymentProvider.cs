@@ -79,14 +79,21 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
     public Task<PaymentSessionResult> CreateCheckoutSessionAsync(
         PaymentCheckoutRequest request, CancellationToken ct)
     {
-        if (request.AmountMinor < 0)
+        if (request.AmountMinor <= 0)
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_amount"));
-        if (string.IsNullOrWhiteSpace(request.IdempotencyKey))
-            return Task.FromResult(new PaymentSessionResult(false, null, null, "idempotency_key_required"));
+        if (string.IsNullOrWhiteSpace(request.IdempotencyKey)
+            || request.IdempotencyKey.Trim().Length > 128)
+            return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_idempotency_key"));
+        if (string.IsNullOrWhiteSpace(request.CurrencyCode)
+            || request.CurrencyCode.Trim().Length != 3
+            || !request.CurrencyCode.Trim().All(char.IsAsciiLetter))
+            return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_currency"));
+        if (request.CreatorProfileId == Guid.Empty)
+            return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_creator"));
 
         // Deterministic session id from idempotency key (prevents accidental double sessions in tests)
         var sessionId = "sandbox_sess_" + Convert.ToHexString(
-            SHA256.HashData(Encoding.UTF8.GetBytes(request.IdempotencyKey))).ToLowerInvariant()[..24];
+            SHA256.HashData(Encoding.UTF8.GetBytes(request.IdempotencyKey.Trim()))).ToLowerInvariant()[..24];
 
         var checkoutUrl = $"{request.SuccessUrl}?sandbox_session={sessionId}&status=simulated_success";
 
