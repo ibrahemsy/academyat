@@ -362,10 +362,12 @@ public static class CreatorCourseEndpoints
         {
             var learnerId = ActorId(principal);
             if (learnerId is null) return Results.Unauthorized();
-            if (!courses.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            var progress = await courses.MarkLearnerLessonCompletedAsync(
+            var (progress, error) = await courses.MarkLearnerLessonCompletedWithStatusAsync(
                 learnerId.Value, enrollmentId, lessonId, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
             if (progress is null)
                 return Results.NotFound(new { code = "published_lesson_or_active_enrollment_not_found" });
             return Results.Ok(progress);
