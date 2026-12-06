@@ -187,4 +187,38 @@ public sealed class AdminPaymentTransactionLedgerTests
         Assert.Equal("provider_payout_not_supported", result.Error);
     }
 
+    [Theory]
+    [InlineData("paid", null, "provider_payout_reference_required")]
+    [InlineData("paid", "   ", "provider_payout_reference_required")]
+    [InlineData("processing", null, null)]
+    [InlineData("failed", "provider-ref-123", null)]
+    public void Payout_transfer_reference_validation_requires_reference_only_for_paid_status(
+        string status, string? reference, string? expectedError)
+    {
+        Assert.Equal(
+            expectedError,
+            MarketplaceBillingStore.ValidatePayoutTransferReference(status, reference));
+    }
+
+    [Fact]
+    public void Payout_transfer_reference_validation_rejects_oversized_reference()
+    {
+        var result = MarketplaceBillingStore.ValidatePayoutTransferReference(
+            "processing", new string('x', 257));
+
+        Assert.Equal("invalid_provider_payout_reference", result);
+    }
+
+    [Fact]
+    public async Task Payout_review_rejects_unknown_status_before_database_access()
+    {
+        await using var store = CreateStore();
+
+        var result = await store.ReviewPayoutRequestAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "settled", null, CancellationToken.None);
+
+        Assert.Null(result.Request);
+        Assert.Equal("invalid_status", result.Error);
+    }
+
 }
