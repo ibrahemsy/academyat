@@ -445,10 +445,10 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await using var command = new NpgsqlCommand("""
             SELECT e.id, e.course_id, c.title, c.description, c.language_code,
                    w.public_slug, ep.display_name, e.status, e.enrolled_at,
-                   COUNT(DISTINCT lesson_rows.lesson->>'id')
-                       FILTER (WHERE lesson_rows.lesson->>'id' IS NOT NULL)::int
+                   (COUNT(DISTINCT lesson_rows.lesson->>'id')
+                       FILTER (WHERE lesson_rows.lesson->>'id' IS NOT NULL))::int
                        AS tracked_lessons,
-                   COUNT(DISTINCT p.lesson_id)::int AS completed_lessons
+                   (COUNT(DISTINCT p.lesson_id))::int AS completed_lessons
             FROM creator_course_enrollments e
             JOIN creator_courses c ON c.id = e.course_id
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
