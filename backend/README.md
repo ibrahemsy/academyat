@@ -266,3 +266,10 @@ dotnet run --project backend/Academiyat.Api
 - Optional `createdFrom` is inclusive and `createdTo` is exclusive. When both are supplied, the range must be ordered and no longer than 366 days.
 - Page size is restricted to 1..100 and the default is 25. Offset calculation uses a 64-bit integer.
 - The Flutter creator statement screen provides date filtering and previous/older page navigation. Its CSV action exports only the currently loaded ledger page plus the currently loaded payout request list, and labels that scope explicitly.
+
+
+### Creator payout history pagination
+- `GET /api/v1/creator/payouts` returns `items`, `totalCount`, `page`, and `pageSize`; it is scoped to the authenticated creator workspace and ordered newest-first by timestamp and ID.
+- Page size is restricted to 1..100 and defaults to 25. Offset arithmetic uses a 64-bit integer.
+- The Flutter creator earnings page provides independent previous/older navigation for payout requests as well as the commission ledger.
+- The statement CSV export includes the payout request rows currently loaded in the UI, not an unbounded export of every historical payout page.
