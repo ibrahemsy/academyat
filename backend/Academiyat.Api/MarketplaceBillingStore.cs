@@ -1928,6 +1928,77 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         }
     }
 
+
+    public async Task<(IReadOnlyList<ProviderConfigRecord>? Items, long TotalCount, string? Error)> ListProviderConfigsAsync(
+        string? providerKey, string? countryCode, string? currencyCode,
+        string? environment, string? status, int page, int pageSize, CancellationToken ct)
+    {
+        if (page < 1 || page > 1_000_000 || pageSize is < 1 or > 100)
+            return (null, 0, "invalid_pagination");
+        if (environment is not null && environment is not ("sandbox" or "production"))
+            return (null, 0, "invalid_environment");
+        if (status is not null && status is not ("disabled" or "pending_setup" or "testing" or "active" or "suspended"))
+            return (null, 0, "invalid_status");
+
+        var key = string.IsNullOrWhiteSpace(providerKey) ? null : providerKey.Trim().ToLowerInvariant();
+        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+        var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim().ToUpperInvariant();
+        if (country is not null && country.Length != 2) return (null, 0, "invalid_country_code");
+        if (currency is not null && currency.Length != 3) return (null, 0, "invalid_currency");
+        if (_dataSource is null) return (null, 0, "database_unavailable");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        const string predicate = """
+            WHERE (@key IS NULL OR provider_key = @key)
+              AND (@country IS NULL OR country_code = @country)
+              AND (@currency IS NULL OR currency_code = @currency)
+              AND (@environment IS NULL OR environment = @environment)
+              AND (@status IS NULL OR status = @status)
+            """;
+        long total;
+        await using (var count = new NpgsqlCommand($"SELECT count(*) FROM payment_provider_configs {predicate};", connection))
+        {
+            count.Parameters.AddWithValue("key", (object?)key ?? DBNull.Value);
+            count.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+            count.Parameters.AddWithValue("currency", (object?)currency ?? DBNull.Value);
+            count.Parameters.AddWithValue("environment", (object?)environment ?? DBNull.Value);
+            count.Parameters.AddWithValue("status", (object?)status ?? DBNull.Value);
+            total = (long)(await count.ExecuteScalarAsync(ct) ?? 0L);
+        }
+
+        var items = new List<ProviderConfigRecord>();
+        await using (var command = new NpgsqlCommand($"""
+            SELECT id, provider_key, country_code, currency_code, environment,
+                   status, credentials_secret_reference, capabilities, created_at
+            FROM payment_provider_configs
+            {predicate}
+            ORDER BY country_code NULLS LAST, currency_code NULLS LAST, provider_key, environment
+            LIMIT @limit OFFSET @offset;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("key", (object?)key ?? DBNull.Value);
+            command.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
+            command.Parameters.AddWithValue("currency", (object?)currency ?? DBNull.Value);
+            command.Parameters.AddWithValue("environment", (object?)environment ?? DBNull.Value);
+            command.Parameters.AddWithValue("status", (object?)status ?? DBNull.Value);
+            command.Parameters.AddWithValue("limit", pageSize);
+            command.Parameters.AddWithValue("offset", (long)(page - 1) * pageSize);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                items.Add(new ProviderConfigRecord(
+                    reader.GetGuid(0), reader.GetString(1),
+                    reader.IsDBNull(2) ? null : reader.GetString(2),
+                    reader.IsDBNull(3) ? null : reader.GetString(3),
+                    reader.GetString(4), reader.GetString(5),
+                    reader.IsDBNull(6) ? null : reader.GetString(6),
+                    JsonNode.Parse(reader.GetString(7)) as JsonObject ?? new JsonObject(),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+            }
+        }
+        return (items, total, null);
+    }
+
     public async Task<ProviderConfigRecord?> FindActiveProviderAsync(
         string? countryCode,
         string? currencyCode,
