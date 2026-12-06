@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Academiyat.Api;
+using Microsoft.Extensions.Configuration;
 using Xunit;
 
 namespace Academiyat.Api.Tests;
@@ -52,6 +53,6 @@ public sealed class CreatorCourseLessonProgressStoreTests
         Assert.Null(projected["media"]);
         Assert.Null(projected["units"]![0]!["media"]);
         Assert.Null(lesson["media"]);
-        Assert.DoesNotContain("private-", projected.ToJsonString(), StringComparison.Ordinal);
+        Assert.False(projected.ToJsonString().Contains("private-", StringComparison.Ordinal));
     }
 }
