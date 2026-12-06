@@ -163,3 +163,10 @@ dotnet run --project backend/Academiyat.Api
 - `GET /api/v1/auth/sessions` lists active refresh sessions for the authenticated account.
 - `DELETE /api/v1/auth/sessions/{sessionId}` revokes one session belonging to that account.
 - `POST /api/v1/auth/sessions/revoke-others` validates the caller's current refresh token and revokes every other active refresh session in one transaction.
+
+
+### Immediate access-token revocation
+- Each JWT `jti` is stored as `access_token_id` on its active refresh-session row.
+- JWT bearer validation checks that the user/session/token ID still exists as an unexpired, non-revoked session in PostgreSQL. Logging out, revoking a device session, ending other sessions, or changing the password therefore invalidates the corresponding access JWTs on subsequent requests instead of waiting for the 30-minute JWT expiry.
+- This check is fail-closed: protected requests require the identity database to be reachable. It adds one indexed session lookup to bearer-token validation.
+- Existing refresh sessions created before the `access_token_id` column was introduced have no bound access JWT. Their refresh token can still be rotated into a bound session; clients without a refresh token must sign in again.
