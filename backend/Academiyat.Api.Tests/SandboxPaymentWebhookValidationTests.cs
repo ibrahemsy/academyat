@@ -84,6 +84,23 @@ public sealed class SandboxPaymentWebhookValidationTests
         Assert.Null(result.CurrencyCode);
     }
 
+
+    [Fact]
+    public async Task Webhook_IsRejectedWhenSecretIsNotConfigured()
+    {
+        var provider = new SandboxPaymentProvider(
+            new ConfigurationBuilder().Build(),
+            NullLogger<SandboxPaymentProvider>.Instance);
+
+        var result = await provider.ProcessWebhookAsync(
+            """{"event_type":"payment.captured","status":"captured"}""",
+            new Dictionary<string, string>(),
+            CancellationToken.None);
+
+        Assert.False(result.Accepted);
+        Assert.Equal("webhook_secret_not_configured", result.ErrorCode);
+    }
+
     [Fact]
     public async Task OversizedWebhook_IsRejectedBeforeParsing()
     {
