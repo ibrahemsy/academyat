@@ -144,3 +144,8 @@ The Flutter application and API have not yet completed a successful automated bu
 ### Creator playlist workflow feedback
 - Playlist creation, video addition, reordering, submission, and administrator review are acknowledged only after the mutation and audit event commit together.
 - Reordering to the current order is treated as a no-op rather than producing unnecessary history entries.
+
+
+### Creator referral workflow feedback
+- Referral-code creation, status changes, and first-touch attribution are acknowledged only after the corresponding database change and audit event commit together.
+- Repeated first-touch attribution does not create duplicate attribution history.
