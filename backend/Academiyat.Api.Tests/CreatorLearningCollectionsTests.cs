@@ -112,6 +112,31 @@ public sealed class CreatorLearningCollectionsTests
     }
 
     [Fact]
+    public async Task PlaylistListQueriesReportDatabaseUnavailableInsteadOfEmptyResults()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new CreatorLearningCollectionsStore(configuration);
+
+        var (ownedPlaylists, ownedPlaylistsError) =
+            await store.ListOwnedPlaylistsWithStatusAsync(Guid.NewGuid(), CancellationToken.None);
+        var (ownedItems, ownedItemsError) =
+            await store.ListOwnedItemsWithStatusAsync(Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None);
+        var (submittedPlaylists, submittedPlaylistsError) =
+            await store.ListSubmittedPlaylistsWithStatusAsync(CancellationToken.None);
+        var (submittedItems, submittedItemsError) =
+            await store.ListSubmittedPlaylistItemsWithStatusAsync(Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Empty(ownedPlaylists);
+        Assert.Equal("database_unavailable", ownedPlaylistsError);
+        Assert.Empty(ownedItems);
+        Assert.Equal("database_unavailable", ownedItemsError);
+        Assert.Empty(submittedPlaylists);
+        Assert.Equal("database_unavailable", submittedPlaylistsError);
+        Assert.Null(submittedItems);
+        Assert.Equal("database_unavailable", submittedItemsError);
+    }
+
+    [Fact]
     public async Task PlaylistMutationsFailClosedWithoutDatabaseConfiguration()
     {
         var configuration = new ConfigurationBuilder().Build();
