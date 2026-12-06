@@ -193,8 +193,6 @@ public static class CreatorCourseEndpoints
                     "submitted_course_not_found" => Results.NotFound(new { code = error }),
                     _ => Results.BadRequest(new { code = error })
                 };
-            await identity.RecordAuditEventAsync(reviewerId, null, "creator.course_reviewed",
-                "creator_course", courseId.ToString(), new JsonObject { ["status"] = status }, ct);
             return Results.Ok(new { courseId, status });
         }).RequireAuthorization("SuperAdmin");
 
@@ -318,7 +316,7 @@ public static class CreatorCourseEndpoints
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
             if (request.Answers is null)
                 return Results.BadRequest(new { code = "invalid_answers" });
-            if (!await courses.HasActiveEnrollmentAsync(learnerId.Value, courseId, ct))
+            if (!await courses.HasActiveEnrollmentAsync(learnerId.Value, enrollmentId, courseId, ct))
                 return Results.Forbid();
             var course = await courses.GetPublishedAsync(slug, courseId, ct);
             if (course is null)
@@ -336,14 +334,6 @@ public static class CreatorCourseEndpoints
                 learnerId.Value, enrollmentId, courseId, assessmentId, grade!, ct);
             if (attemptId is null)
                 return Results.Forbid();
-            await identity.RecordAuditEventAsync(learnerId, null,
-                "creator_course.assessment_submitted", "creator_course_assessment_attempt",
-                attemptId.Value.ToString(),
-                new JsonObject {
-                    ["courseId"] = courseId.ToString(),
-                    ["assessmentId"] = assessmentId,
-                    ["passed"] = grade!.Passed
-                }, ct);
             return Results.Ok(new
             {
                 attemptId,
@@ -383,9 +373,6 @@ public static class CreatorCourseEndpoints
                 learnerId.Value, enrollmentId, lessonId, ct);
             if (progress is null)
                 return Results.NotFound(new { code = "published_lesson_or_active_enrollment_not_found" });
-            await identity.RecordAuditEventAsync(learnerId, null,
-                "creator_course.lesson_completed", "creator_course_enrollment",
-                enrollmentId.ToString(), new JsonObject { ["lessonId"] = lessonId }, ct);
             return Results.Ok(progress);
         }).RequireAuthorization();
 

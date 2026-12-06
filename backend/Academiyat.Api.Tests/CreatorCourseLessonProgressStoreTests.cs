@@ -14,6 +14,8 @@ public sealed class CreatorCourseLessonProgressStoreTests
         await using var store = new CreatorCourseStore(configuration);
 
         Assert.False(store.IsAvailable);
+        Assert.False(await store.HasActiveEnrollmentAsync(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
         Assert.Null(await store.ListLearnerLessonProgressAsync(
             Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
         Assert.Null(await store.MarkLearnerLessonCompletedAsync(
@@ -35,6 +37,17 @@ public sealed class CreatorCourseLessonProgressStoreTests
             StringComparison.OrdinalIgnoreCase);
     }
 
+
+    [Fact]
+    public async Task CourseReviewFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new CreatorCourseStore(configuration);
+
+        Assert.Equal("database_unavailable",
+            await store.ReviewAsync(Guid.NewGuid(), Guid.NewGuid(), "published",
+                CancellationToken.None));
+    }
 
     [Fact]
     public async Task AssessmentAttemptStoreFailsClosedWithoutDatabaseConfiguration()
