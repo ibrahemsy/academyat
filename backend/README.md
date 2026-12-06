@@ -131,3 +131,6 @@ dotnet run --project backend/Academiyat.Api
 ### Administrative audit time windows
 - `GET /api/v1/admin/audit-events` accepts optional ISO-8601 `createdFrom` and `createdTo` timestamps. The lower bound is inclusive and the upper bound is exclusive, both applied consistently to the page query and total count.
 - A supplied range must be increasing and no longer than 366 days. Requests outside these bounds are rejected before database access.
+
+
+- The administrative audit feed supports an optional case-insensitive exact actor-email filter (`actorEmail`), applied consistently to result rows and total count.
