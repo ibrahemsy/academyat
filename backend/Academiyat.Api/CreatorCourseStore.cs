@@ -294,6 +294,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
 
     public async Task<string?> SubmitAsync(Guid userId, Guid courseId, CancellationToken ct)
     {
+        if (userId == Guid.Empty || courseId == Guid.Empty) return "invalid_identifier";
+        try
+        {
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
@@ -363,6 +366,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             new JsonObject { ["status"] = "submitted" }, ct);
         await transaction.CommitAsync(ct);
         return null;
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return "database_unavailable";
+        }
     }
 
     public static bool HasAtLeastOneAuthoredLesson(JsonObject levelDocument)
@@ -381,6 +389,10 @@ public sealed class CreatorCourseStore : IAsyncDisposable
 
     public async Task<string?> ReviewAsync(Guid reviewerId, Guid courseId, string status, CancellationToken ct)
     {
+        if (reviewerId == Guid.Empty || courseId == Guid.Empty) return "invalid_identifier";
+        if (status is not ("published" or "suspended")) return "invalid_review_status";
+        try
+        {
         if (_dataSource is null) return "database_unavailable";
         if (status is not ("published" or "suspended")) return "invalid_review_status";
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
@@ -454,6 +466,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await audit.ExecuteNonQueryAsync(ct);
         await transaction.CommitAsync(ct);
         return null;
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return "database_unavailable";
+        }
     }
 
     public async Task EnrollFromCapturedPaymentAsync(
