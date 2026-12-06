@@ -109,3 +109,8 @@ Educator affiliation requests are also atomic: creating the pending affiliation 
 
 
 The pending affiliation moderation queue distinguishes an actually empty queue from an unavailable database. Storage connection and command failures are logged and returned as a service-unavailable result rather than being presented to administrators as “no pending requests”.
+
+
+### Educator self-service affiliations
+
+Authenticated educators can review their own academy affiliation history through `GET /api/v1/educator/affiliations` and submit a new request through `POST /api/v1/educator/affiliations`. The Flutter self-service page reads the public academy catalogue, lets the educator choose an academy and teaching role, and shows pending, active, rejected, suspended, or ended states. The API derives the educator identity from the authenticated principal; clients cannot submit an affiliation for another user. Database failures are surfaced as service-unavailable responses rather than empty histories.

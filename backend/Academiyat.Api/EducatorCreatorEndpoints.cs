@@ -212,8 +212,12 @@ public static class EducatorCreatorEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
-            var list = await educator.ListAffiliationsAsync(userId.Value, ct);
-            return Results.Ok(list);
+            var (items, error) = await educator.ListAffiliationsAsync(userId.Value, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+            return Results.Ok(items);
         }).RequireAuthorization();
 
         // ---------- Creator workspace ----------
