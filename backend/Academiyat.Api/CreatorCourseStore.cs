@@ -511,10 +511,16 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return (bool)(await command.ExecuteScalarAsync(ct) ?? false);
     }
 
-    public async Task<IReadOnlyList<JsonObject>> ListLearnerEnrollmentsAsync(
+    public async Task<(IReadOnlyList<JsonObject> Enrollments, string? Error)> ListLearnerEnrollmentsWithStatusAsync(
         Guid learnerUserId, CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<JsonObject>();
+        if (_dataSource is null)
+            return (Array.Empty<JsonObject>(), "database_unavailable");
+        if (learnerUserId == Guid.Empty)
+            return (Array.Empty<JsonObject>(), "invalid_user_id");
+
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT e.id, e.course_id, c.title, c.description, c.language_code,
@@ -550,7 +556,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             WHERE e.learner_user_id = @learner
             GROUP BY e.id, e.course_id, c.title, c.description, c.language_code,
                      w.public_slug, ep.display_name, e.status, e.enrolled_at
-            ORDER BY e.enrolled_at DESC, e.id;
+            ORDER BY e.enrolled_at DESC, e.id LIMIT 500;
             """, connection);
         command.Parameters.AddWithValue("learner", learnerUserId);
         await using var reader = await command.ExecuteReaderAsync(ct);
@@ -580,7 +586,12 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 ["averageProgressPercent"] = progressPercent
             });
         }
-        return rows;
+        return (rows, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<JsonObject>(), "database_unavailable");
+        }
     }
 
     public async Task<IReadOnlyList<JsonObject>?> ListLearnerLessonProgressAsync(
