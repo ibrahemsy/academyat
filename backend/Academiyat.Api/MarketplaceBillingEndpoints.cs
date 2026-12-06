@@ -233,6 +233,23 @@ public static class MarketplaceBillingEndpoints
             return Results.Ok(entries);
         }).RequireAuthorization();
 
+        app.MapGet("/api/v1/creator/payouts", async (
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            MarketplaceBillingStore billing,
+            int? limit,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
+            if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
+
+            var requests = await billing.ListCreatorPayoutRequestsAsync(
+                workspace.Id, Math.Clamp(limit ?? 50, 1, 100), ct);
+            return Results.Ok(requests);
+        }).RequireAuthorization();
+
         app.MapPost("/api/v1/creator/payouts", async (
             CreatePayoutRequest request,
             ClaimsPrincipal principal,
