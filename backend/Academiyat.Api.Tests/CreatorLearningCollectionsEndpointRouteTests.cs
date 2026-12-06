@@ -1,6 +1,7 @@
 using Academiyat.Api;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.RateLimiting;
 using Xunit;
 
 namespace Academiyat.Api.Tests;
@@ -25,7 +26,8 @@ public sealed class CreatorLearningCollectionsEndpointRouteTests
             {
                 Pattern = endpoint.RoutePattern.RawText,
                 Methods = endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods
-                    ?? Array.Empty<string>()
+                    ?? Array.Empty<string>(),
+                RateLimitPolicy = endpoint.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName
             })
             .Where(endpoint => !string.IsNullOrWhiteSpace(endpoint.Pattern))
             .ToArray();
@@ -46,5 +48,8 @@ public sealed class CreatorLearningCollectionsEndpointRouteTests
         Assert.Contains(routes, route =>
             route.Pattern == "/api/v1/creator/playlists/{playlistId:guid}/import"
             && route.Methods.Contains("POST"));
+        Assert.Contains(routes, route =>
+            route.Pattern == "/api/v1/creator/playlists/{playlistId:guid}/import"
+            && route.RateLimitPolicy == "external-api");
     }
 }
