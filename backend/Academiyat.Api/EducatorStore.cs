@@ -139,6 +139,7 @@ public sealed class EducatorStore : IAsyncDisposable
                     teaching_modes = EXCLUDED.teaching_modes,
                     experience_years = EXCLUDED.experience_years,
                     public_profile = EXCLUDED.public_profile,
+                    status = 'draft',
                     updated_at = now()
                 RETURNING status, created_at, updated_at;
                 """, connection, transaction))
@@ -264,12 +265,61 @@ public sealed class EducatorStore : IAsyncDisposable
         await using var command = new NpgsqlCommand("""
             UPDATE educator_profiles
             SET status = 'submitted', updated_at = now()
-            WHERE user_id = @user_id AND status IN ('draft', 'submitted')
+            WHERE user_id = @user_id AND status = 'draft'
             RETURNING status;
             """, connection);
         command.Parameters.AddWithValue("user_id", userId);
         var result = await command.ExecuteScalarAsync(cancellationToken);
         return result is null ? "profile_not_found_or_invalid_state" : null;
+    }
+
+    public async Task<IReadOnlyList<EducatorProfileRecord>> ListSubmittedProfilesAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<EducatorProfileRecord>();
+
+        var userIds = new List<Guid>();
+        await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
+        await using (var command = new NpgsqlCommand("""
+            SELECT user_id
+            FROM educator_profiles
+            WHERE status = 'submitted'
+            ORDER BY updated_at, user_id
+            LIMIT 200;
+            """, connection))
+        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
+        {
+            while (await reader.ReadAsync(cancellationToken))
+                userIds.Add(reader.GetGuid(0));
+        }
+
+        var profiles = new List<EducatorProfileRecord>(userIds.Count);
+        foreach (var userId in userIds)
+        {
+            var profile = await GetProfileAsync(userId, cancellationToken);
+            if (profile is not null && profile.Status == "submitted")
+                profiles.Add(profile);
+        }
+        return profiles;
+    }
+
+    public async Task<string?> ReviewProfileAsync(
+        Guid reviewerId, Guid educatorUserId, string status, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (status is not ("published" or "suspended")) return "invalid_review_status";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE educator_profiles
+            SET status = @status, updated_at = now()
+            WHERE user_id = @educator_user_id AND status = 'submitted';
+            """, connection);
+        command.Parameters.AddWithValue("status", status);
+        command.Parameters.AddWithValue("educator_user_id", educatorUserId);
+        return await command.ExecuteNonQueryAsync(cancellationToken) == 1
+            ? null
+            : "submitted_educator_profile_not_found";
     }
 
     public async Task<(EducatorCredentialRecord? Credential, string? Error)> AddCredentialAsync(
