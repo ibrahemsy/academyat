@@ -6,6 +6,18 @@ namespace Academiyat.Api.Tests;
 
 public sealed class CreatorReferralStoreTests
 {
+    [Theory]
+    [InlineData("0123456789ab", true)]
+    [InlineData("ABCDEF012345", true)]
+    [InlineData("short", false)]
+    [InlineData("0123456789az", false)]
+    [InlineData("../01234567", false)]
+    [InlineData("", false)]
+    public void IsValidReferralCode_RequiresTwelveHexCharacters(string code, bool expected)
+    {
+        Assert.Equal(expected, CreatorReferralStore.IsValidReferralCode(code));
+    }
+
     [Fact]
     public void TryNormalizeLandingPath_UsesCreatorProfileByDefault()
     {
