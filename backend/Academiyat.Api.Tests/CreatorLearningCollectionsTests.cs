@@ -111,4 +111,33 @@ public sealed class CreatorLearningCollectionsTests
         Assert.False(store.IsAvailable);
     }
 
+    [Fact]
+    public async Task PlaylistMutationsFailClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new CreatorLearningCollectionsStore(configuration);
+        var userId = Guid.NewGuid();
+        var playlistId = Guid.NewGuid();
+
+        var (playlist, createError) = await store.CreatePlaylistAsync(
+            userId, "Playlist", null,
+            "https://www.youtube.com/playlist?list=PL1234567890",
+            CancellationToken.None);
+        Assert.Null(playlist);
+        Assert.Equal("database_unavailable", createError);
+
+        var (item, addError) = await store.AddItemAsync(
+            userId, playlistId, "https://youtu.be/abcdefghijk",
+            "Video", null, CancellationToken.None);
+        Assert.Null(item);
+        Assert.Equal("database_unavailable", addError);
+
+        Assert.Equal("database_unavailable", await store.ReorderItemsAsync(
+            userId, playlistId, Array.Empty<Guid>(), CancellationToken.None));
+        Assert.Equal("database_unavailable", await store.SubmitForReviewAsync(
+            userId, playlistId, CancellationToken.None));
+        Assert.Equal("database_unavailable", await store.ReviewPlaylistAsync(
+            userId, playlistId, "published", CancellationToken.None));
+    }
+
 }

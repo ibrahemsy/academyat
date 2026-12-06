@@ -139,3 +139,8 @@ The Flutter application and API have not yet completed a successful automated bu
 ### Creator authoring feedback
 - Course creation and editing, level and assessment authoring, submission for review, and market-specific price changes are acknowledged only after the backend commits the mutation and its audit event together.
 - Audit persistence failures roll back the corresponding authoring change; endpoint-level duplicate audit writes have been removed.
+
+
+### Creator playlist workflow feedback
+- Playlist creation, video addition, reordering, submission, and administrator review are acknowledged only after the mutation and audit event commit together.
+- Reordering to the current order is treated as a no-op rather than producing unnecessary history entries.

@@ -337,3 +337,9 @@ dotnet run --project backend/Academiyat.Api
 - Creating and editing a creator course now commits the course row and its audit event in one PostgreSQL transaction.
 - Creating and editing course levels, creating assessments, submitting a course for review, and setting a market-specific course price also commit their audit event in the same transaction as the corresponding data mutation.
 - The API no longer writes a second endpoint-level audit record for these operations; audit failure rolls back the associated mutation instead of leaving an untracked change.
+
+
+### Creator playlist audit consistency
+- Playlist creation, item addition, item reordering, submission for review, and administrator review now persist their audit events in the same PostgreSQL transaction as the playlist mutation.
+- Reordering to the existing item order is an idempotent no-op and does not create another audit event.
+- Endpoint-level duplicate audit writes were removed; audit persistence failures roll back the associated playlist change.

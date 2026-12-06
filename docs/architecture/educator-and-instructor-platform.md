@@ -161,3 +161,8 @@ Assessment submission also validates the exact enrollment identifier together wi
 ### Atomic creator authoring history
 
 Course creation and updates, level creation and updates, assessment creation, submission for review, and market-specific price changes now persist their audit events in the same PostgreSQL transaction as the underlying mutation. The endpoint layer no longer performs a second, separate audit write for these actions. This keeps the audit trail consistent with the committed course content and pricing state: either both the business change and its audit event commit, or neither does.
+
+
+### Atomic creator playlist lifecycle
+
+Creator playlist creation, adding a video, reordering items, submitting a playlist for review, and administrator approval/suspension now commit their audit event with the associated database mutation in one PostgreSQL transaction. Reordering to the already persisted order is an idempotent no-op. The reviewer identity is passed into the store so the audit actor is the actual administrator performing the decision.
