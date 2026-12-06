@@ -61,6 +61,21 @@ public sealed class MarketplaceBillingMathTests
 
 
     [Theory]
+    [InlineData(10000, 0, 10000)]
+    [InlineData(10000, 2500, 7500)]
+    [InlineData(10000, 10000, 0)]
+    [InlineData(10000, 12000, 0)]
+    [InlineData(0, 500, 0)]
+    [InlineData(-100, 0, 0)]
+    [InlineData(100, -50, 100)]
+    public void CalculateNetAvailableBalance_ExcludesReservedPayoutsAndNeverGoesNegative(
+        long ledgerAvailable, long reservedPayouts, long expected)
+    {
+        Assert.Equal(expected,
+            MarketplaceBillingStore.CalculateNetAvailableBalance(ledgerAvailable, reservedPayouts));
+    }
+
+    [Theory]
     [InlineData("stripe", null, null, "sandbox", "active", null, null)]
     [InlineData("stripe", "US", "USD", "production", "active", "vault/payments/stripe", null)]
     [InlineData("provider name", null, null, "sandbox", "disabled", null, "invalid_provider_key")]
