@@ -4243,6 +4243,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
           ),
           const SizedBox(height: 16),
           Text('سجل الأرباح والعمولات', style: Theme.of(context).textTheme.titleLarge),
+          const Text('جميع المبالغ معروضة بأصغر وحدة للعملة، مثل السنت أو القرش.'),
           const SizedBox(height: 8),
           if (_ledger.isEmpty)
             const Card(
@@ -4255,7 +4256,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
             Card(
               child: ListTile(
                 title: Text(
-                  '+${entry['creatorAmountMinor']} ${entry['currencyCode']}',
+                  '${entry['status'] == 'reversed' ? '−' : '+'}${entry['creatorAmountMinor']} ${entry['currencyCode']}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
