@@ -116,6 +116,16 @@ public sealed record CreatorEarningLedgerRecord(
     DateTimeOffset? AvailableAt,
     DateTimeOffset CreatedAt);
 
+public sealed record CreatorEarningsSummaryRecord(
+    string CurrencyCode,
+    long PendingMinor,
+    long HeldMinor,
+    long AvailableMinor,
+    long ReversedMinor,
+    long ReservedMinor,
+    long SpendableMinor,
+    long PaidOutMinor);
+
 public sealed record PayoutRequestRecord(
     Guid Id,
     Guid CreatorProfileId,
@@ -1720,13 +1730,15 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         }
     }
 
-    public static long CalculateSpendableBalance(decimal availableEarningsMinor, decimal activeReservationsMinor)
-    {
-        var spendable = Math.Max(0m, availableEarningsMinor - activeReservationsMinor);
-        return spendable >= long.MaxValue ? long.MaxValue : decimal.ToInt64(decimal.Truncate(spendable));
-    }
+    public static long ClampMinorAmount(decimal amountMinor)
+        => amountMinor <= 0m ? 0L
+            : amountMinor >= long.MaxValue ? long.MaxValue
+            : decimal.ToInt64(decimal.Truncate(amountMinor));
 
-    public async Task<long> GetAvailableBalanceAsync(
+    public static long CalculateSpendableBalance(decimal availableEarningsMinor, decimal activeReservationsMinor)
+        => ClampMinorAmount(availableEarningsMinor - activeReservationsMinor);
+
+    public async Task<CreatorEarningsSummaryRecord> GetCreatorEarningsSummaryAsync(
         Guid creatorProfileId, string currencyCode, CancellationToken ct)
     {
         if (_dataSource is null) throw new InvalidOperationException("database_unavailable");
@@ -1735,29 +1747,52 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = new NpgsqlCommand("""
             SELECT
-                COALESCE((
-                    SELECT SUM(creator_amount_minor)::numeric
+                COALESCE((SELECT SUM(creator_amount_minor)::numeric
                     FROM marketplace_commission_entries
-                    WHERE creator_profile_id = @creator
-                      AND currency_code = @currency
-                      AND status = 'available'
-                ), 0::numeric) AS available_earnings,
-                COALESCE((
-                    SELECT SUM(amount_minor)::numeric
+                    WHERE creator_profile_id = @creator AND currency_code = @currency
+                      AND status = 'pending'), 0::numeric),
+                COALESCE((SELECT SUM(creator_amount_minor)::numeric
+                    FROM marketplace_commission_entries
+                    WHERE creator_profile_id = @creator AND currency_code = @currency
+                      AND status = 'held'), 0::numeric),
+                COALESCE((SELECT SUM(creator_amount_minor)::numeric
+                    FROM marketplace_commission_entries
+                    WHERE creator_profile_id = @creator AND currency_code = @currency
+                      AND status = 'available'), 0::numeric),
+                COALESCE((SELECT SUM(creator_amount_minor)::numeric
+                    FROM marketplace_commission_entries
+                    WHERE creator_profile_id = @creator AND currency_code = @currency
+                      AND status = 'reversed'), 0::numeric),
+                COALESCE((SELECT SUM(amount_minor)::numeric
                     FROM creator_payout_requests
-                    WHERE creator_profile_id = @creator
-                      AND currency_code = @currency
-                      AND status IN ('requested', 'under_review', 'approved', 'processing')
-                ), 0::numeric) AS active_reservations;
+                    WHERE creator_profile_id = @creator AND currency_code = @currency
+                      AND status IN ('requested', 'under_review', 'approved', 'processing')), 0::numeric),
+                COALESCE((SELECT SUM(amount_minor)::numeric
+                    FROM creator_payout_requests
+                    WHERE creator_profile_id = @creator AND currency_code = @currency
+                      AND status = 'paid'), 0::numeric);
             """, connection);
         cmd.Parameters.AddWithValue("creator", creatorProfileId);
         cmd.Parameters.AddWithValue("currency", currency);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct))
-            throw new InvalidOperationException("earnings_balance_unavailable");
+            throw new InvalidOperationException("earnings_summary_unavailable");
 
-        return CalculateSpendableBalance(
-            reader.GetDecimal(0), reader.GetDecimal(1));
+        var pending = reader.GetDecimal(0);
+        var held = reader.GetDecimal(1);
+        var available = reader.GetDecimal(2);
+        var reversed = reader.GetDecimal(3);
+        var reserved = reader.GetDecimal(4);
+        var paidOut = reader.GetDecimal(5);
+        return new CreatorEarningsSummaryRecord(
+            currency,
+            ClampMinorAmount(pending),
+            ClampMinorAmount(held),
+            ClampMinorAmount(available),
+            ClampMinorAmount(reversed),
+            ClampMinorAmount(reserved),
+            CalculateSpendableBalance(available, reserved),
+            ClampMinorAmount(paidOut));
     }
 
     // ---------- Provider configs (eligibility by country) ----------

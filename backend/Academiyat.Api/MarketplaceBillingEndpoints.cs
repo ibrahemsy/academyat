@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Nodes;
+using Npgsql;
 
 namespace Academiyat.Api;
 
@@ -211,13 +212,19 @@ public static class MarketplaceBillingEndpoints
 
             try
             {
-                var balance = await billing.GetAvailableBalanceAsync(
+                var summary = await billing.GetCreatorEarningsSummaryAsync(
                     workspace.Id, currency, ct);
                 return Results.Ok(new
                 {
                     creatorProfileId = workspace.Id,
-                    currencyCode = currency,
-                    availableMinor = balance
+                    summary.CurrencyCode,
+                    summary.PendingMinor,
+                    summary.HeldMinor,
+                    summary.AvailableMinor,
+                    summary.ReversedMinor,
+                    summary.ReservedMinor,
+                    summary.SpendableMinor,
+                    summary.PaidOutMinor
                 });
             }
             catch (InvalidOperationException ex) when (ex.Message == "database_unavailable")
@@ -225,6 +232,12 @@ public static class MarketplaceBillingEndpoints
                 return Results.Problem(
                     statusCode: StatusCodes.Status503ServiceUnavailable,
                     title: "database_unavailable");
+            }
+            catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
+            {
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "earnings_summary_unavailable");
             }
         }).RequireAuthorization();
 
