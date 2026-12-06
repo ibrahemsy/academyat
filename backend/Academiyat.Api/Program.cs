@@ -614,6 +614,73 @@ app.MapGet("/api/v1/admin/audit-events", async (
     });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/admin/audit-events/export", async (
+    ClaimsPrincipal principal, IdentityStore store, string? academyId,
+    string? action, string? resourceType, string? actorEmail,
+    DateTimeOffset? createdFrom, DateTimeOffset? createdTo,
+    CancellationToken ct) =>
+{
+    if (!store.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    if ((action is not null && (string.IsNullOrWhiteSpace(action) || action.Length > 100))
+        || (resourceType is not null && (string.IsNullOrWhiteSpace(resourceType) || resourceType.Length > 80))
+        || (actorEmail is not null && (string.IsNullOrWhiteSpace(actorEmail) || actorEmail.Length > 254))
+        || (academyId is not null && (string.IsNullOrWhiteSpace(academyId) || academyId.Length > 128))
+        || (createdFrom.HasValue && createdTo.HasValue && createdTo.Value <= createdFrom.Value)
+        || (createdFrom.HasValue && createdTo.HasValue
+            && createdTo.Value - createdFrom.Value > TimeSpan.FromDays(366)))
+        return Results.BadRequest(new { code = "invalid_audit_query" });
+
+    if (!principal.IsInRole("super_admin"))
+    {
+        var actorId = ActorId(principal);
+        if (actorId is null) return Results.Unauthorized();
+        if (string.IsNullOrWhiteSpace(academyId)
+            || !await store.HasAcademyRoleAsync(actorId.Value, academyId, ["academy_admin"], ct))
+            return Results.Forbid();
+    }
+
+    const int maximumExportRows = 5000;
+    const int exportPageSize = 100;
+    var firstPage = await store.ListAuditEventsAsync(
+        academyId, action, resourceType, actorEmail, createdFrom, createdTo,
+        1, exportPageSize, ct);
+    if (firstPage.TotalCount > maximumExportRows)
+        return Results.Problem(
+            title: "Audit export exceeds the row limit",
+            detail: "Narrow the filters to export no more than 5,000 events.",
+            statusCode: StatusCodes.Status413PayloadTooLarge);
+
+    static string Csv(string? value) =>
+        "\"" + (value ?? string.Empty).Replace("\"", "\"\"") + "\"";
+
+    var csv = new StringBuilder();
+    csv.AppendLine("id,created_at,actor_email,academy_id,action,resource_type,resource_id,metadata_json");
+    var pageCount = (int)Math.Ceiling(firstPage.TotalCount / (double)exportPageSize);
+    for (var page = 1; page <= pageCount; page++)
+    {
+        var result = page == 1
+            ? firstPage
+            : await store.ListAuditEventsAsync(
+                academyId, action, resourceType, actorEmail, createdFrom, createdTo,
+                page, exportPageSize, ct);
+        foreach (var item in result.Items)
+        {
+            csv.Append(Csv(item.Id.ToString())).Append(',')
+                .Append(Csv(item.CreatedAt.ToString("O"))).Append(',')
+                .Append(Csv(item.ActorEmail)).Append(',')
+                .Append(Csv(item.AcademyId)).Append(',')
+                .Append(Csv(item.Action)).Append(',')
+                .Append(Csv(item.ResourceType)).Append(',')
+                .Append(Csv(item.ResourceId)).Append(',')
+                .Append(Csv(item.MetadataJson)).AppendLine();
+        }
+    }
+
+    var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
+    return Results.File(bytes, "text/csv; charset=utf-8", "academiyat-audit-events.csv");
+}).RequireAuthorization();
+
 
 app.MapPost("/api/v1/learning/recommendations/courses", async (
     LearningRecommendationInput request, ClaimsPrincipal principal,
