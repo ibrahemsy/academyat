@@ -15,7 +15,7 @@ public sealed class CreatorWorkspaceValidationTests
 
         Assert.True(valid);
         Assert.Null(error);
-        Assert.Equal(["independent_teacher", "youtube_educator"], normalized);
+        Assert.Equal(new[] { "independent_teacher", "youtube_educator" }, normalized);
     }
 
     [Theory]
@@ -34,7 +34,7 @@ public sealed class CreatorWorkspaceValidationTests
         {
             Assert.True(valid);
             Assert.Null(error);
-            Assert.Equal(["independent_teacher"], normalized);
+            Assert.Equal(new[] { "independent_teacher" }, normalized);
         }
         else
         {
