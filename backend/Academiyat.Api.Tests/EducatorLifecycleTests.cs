@@ -110,6 +110,24 @@ public sealed class EducatorLifecycleTests
 
 
     [Fact]
+    public async Task EducatorAffiliationReview_RejectsInvalidActorsAndStatesBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new EducatorStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorStore>());
+
+        var reviewer = Guid.NewGuid();
+        var affiliation = Guid.NewGuid();
+        Assert.Equal("invalid_reviewer",
+            await store.ReviewAffiliationAsync(Guid.Empty, affiliation, "active", CancellationToken.None));
+        Assert.Equal("invalid_affiliation",
+            await store.ReviewAffiliationAsync(reviewer, Guid.Empty, "active", CancellationToken.None));
+        Assert.Equal("invalid_affiliation_review_status",
+            await store.ReviewAffiliationAsync(reviewer, affiliation, "suspended", CancellationToken.None));
+    }
+
+    [Fact]
     public async Task CreatorReviews_RejectInvalidActorsAndStatesBeforeDatabaseAccess()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
