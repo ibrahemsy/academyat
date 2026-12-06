@@ -19,6 +19,15 @@ public sealed record EducatorProfileRecord(
     DateTimeOffset UpdatedAt,
     IReadOnlyList<string> Categories);
 
+public sealed record PublicEducatorProfileRecord(
+    string DisplayName,
+    string Biography,
+    string? CountryCode,
+    string[] Languages,
+    string[] TeachingModes,
+    short? ExperienceYears,
+    IReadOnlyList<string> Categories);
+
 public sealed record EducatorCredentialRecord(
     Guid Id,
     Guid UserId,
@@ -255,6 +264,45 @@ public sealed class EducatorStore : IAsyncDisposable
             new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
             new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
             categories);
+    }
+
+    public async Task<PublicEducatorProfileRecord?> GetPublicProfileByCreatorSlugAsync(
+        string slug, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        var normalizedSlug = slug?.Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(normalizedSlug) || normalizedSlug.Length > 80)
+            return null;
+
+        Guid userId;
+        await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
+        await using (var command = new NpgsqlCommand("""
+            SELECT p.user_id
+            FROM creator_workspaces w
+            JOIN educator_profiles p ON p.user_id = w.user_id
+            JOIN academy_users u ON u.id = p.user_id
+            WHERE w.public_slug = @slug
+              AND w.status = 'active'
+              AND p.public_profile = true
+              AND p.status = 'published'
+              AND u.is_active = true
+            LIMIT 1;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("slug", normalizedSlug);
+            var result = await command.ExecuteScalarAsync(cancellationToken);
+            if (result is null) return null;
+            userId = (Guid)result;
+        }
+
+        var profile = await GetProfileAsync(userId, cancellationToken);
+        if (profile is null || !profile.PublicProfile || profile.Status != "published")
+            return null;
+
+        return new PublicEducatorProfileRecord(
+            profile.DisplayName, profile.Biography, profile.CountryCode,
+            profile.Languages, profile.TeachingModes, profile.ExperienceYears,
+            profile.Categories);
     }
 
     public async Task<(string? Error)> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)

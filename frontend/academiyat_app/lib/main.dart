@@ -530,6 +530,93 @@ class _CreatorMarketplaceSection extends StatelessWidget {
   );
 }
 
+class CreatorPublicProfilePage extends StatefulWidget {
+  const CreatorPublicProfilePage({super.key,required this.publicSlug});
+  final String publicSlug;
+  @override
+  State<CreatorPublicProfilePage> createState()=>_CreatorPublicProfilePageState();
+}
+
+class _CreatorPublicProfilePageState extends State<CreatorPublicProfilePage>{
+  late Future<Map<String,dynamic>> _future;
+  @override
+  void initState(){super.initState();_future=_load();}
+  Future<Map<String,dynamic>> _load() async{
+    final slug=Uri.encodeComponent(widget.publicSlug);
+    final responses=await Future.wait([
+      http.get(Uri.parse('$apiBaseUrl/api/v1/creator/$slug/educator-profile')).timeout(const Duration(seconds:15)),
+      http.get(Uri.parse('$apiBaseUrl/api/v1/creator/$slug/courses')).timeout(const Duration(seconds:15)),
+    ]);
+    if(responses[0].statusCode!=200)throw Exception('تعذر تحميل ملف المدرّس');
+    if(responses[1].statusCode!=200)throw Exception('تعذر تحميل دورات المدرّس');
+    final profileJson=jsonDecode(utf8.decode(responses[0].bodyBytes));
+    final coursesJson=jsonDecode(utf8.decode(responses[1].bodyBytes));
+    if(profileJson is! Map||coursesJson is! List)throw const FormatException('بيانات ملف المدرّس غير صحيحة');
+    return {'profile':Map<String,dynamic>.from(profileJson),'courses':coursesJson};
+  }
+  String _title(dynamic value){
+    if(value is Map)return (value['ar']??value['en']??'').toString();
+    return value?.toString()??'';
+  }
+  @override
+  Widget build(BuildContext context)=>Directionality(
+    textDirection:TextDirection.rtl,
+    child:Scaffold(
+      appBar:AppBar(title:const Text('ملف المدرّس ودوراته')),
+      body:FutureBuilder<Map<String,dynamic>>(
+        future:_future,
+        builder:(context,snapshot){
+          if(snapshot.connectionState!=ConnectionState.done)
+            return const Center(child:CircularProgressIndicator());
+          if(snapshot.hasError)
+            return Center(child:Padding(
+              padding:const EdgeInsets.all(24),
+              child:Text(snapshot.error.toString(),textAlign:TextAlign.center),
+            ));
+          final data=snapshot.data!;
+          final profile=data['profile'] as Map;
+          final courses=data['courses'] as List;
+          return ListView(
+            padding:const EdgeInsets.all(16),
+            children:[
+              Card(child:Padding(
+                padding:const EdgeInsets.all(18),
+                child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                  Text(profile['displayName']?.toString()??'مدرّس مستقل',
+                    style:Theme.of(context).textTheme.headlineSmall),
+                  if((profile['biography']?.toString()??'').trim().isNotEmpty)
+                    Padding(padding:const EdgeInsets.only(top:8),child:Text(profile['biography'].toString())),
+                  const SizedBox(height:8),
+                  Text('الخبرة: ${profile['experienceYears']??'—'} سنة'),
+                  Text('اللغات: ${(profile['languages'] as List? ?? const []).join('، ')}'),
+                ]),
+              )),
+              const SizedBox(height:16),
+              Text('الدورات المنشورة (${courses.length})',style:Theme.of(context).textTheme.titleLarge),
+              if(courses.isEmpty)
+                const Padding(padding:EdgeInsets.all(20),child:Text('لا توجد دورات منشورة ومتاحة حالياً.')),
+              ...courses.whereType<Map>().map((course)=>Card(
+                child:ListTile(
+                  leading:const Icon(Icons.menu_book_outlined),
+                  title:Text(_title(course['title']).isEmpty?'دورة تعليمية':_title(course['title'])),
+                  subtitle:Text('${course['levelCount']??0} مستويات • ${course['languageCode']??'—'}'),
+                  trailing:const Icon(Icons.arrow_back_ios_new,size:16),
+                  onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder:(_)=>CreatorMarketplaceCoursePage(
+                      courseId:course['courseId']?.toString()??course['id']?.toString()??'',
+                      publicSlug:widget.publicSlug,
+                    ),
+                  )),
+                ),
+              )),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+}
+
 class CreatorMarketplaceCoursePage extends StatefulWidget {
   const CreatorMarketplaceCoursePage({super.key,required this.courseId,required this.publicSlug});
   final String courseId;
@@ -560,7 +647,21 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
       if(json is! Map)throw const FormatException('بيانات المستوى غير صحيحة');
       return Map<String,dynamic>.from(json);
     }));
-    return {'course':course,'levels':levels.where((level)=>level.isNotEmpty).toList()};
+    Map<String,dynamic>? educatorProfile;
+    final profileResponse=await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/creator/${Uri.encodeComponent(widget.publicSlug)}/educator-profile'),
+    ).timeout(const Duration(seconds:15));
+    if(profileResponse.statusCode==200){
+      final profileJson=jsonDecode(utf8.decode(profileResponse.bodyBytes));
+      if(profileJson is Map)educatorProfile=Map<String,dynamic>.from(profileJson);
+    }else if(profileResponse.statusCode!=404){
+      throw Exception('تعذر تحميل ملف المدرّس العام (HTTP ${profileResponse.statusCode})');
+    }
+    return {
+      'course':course,
+      'levels':levels.where((level)=>level.isNotEmpty).toList(),
+      'educatorProfile':educatorProfile,
+    };
   }
 
   String _localized(dynamic value){
@@ -604,6 +705,44 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
               Text(course['title']?.toString()??'دورة تعليمية',style:Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height:8),
               Text(course['description']?.toString()??''),
+              if(data['educatorProfile'] is Map) ...[
+                const SizedBox(height:16),
+                Card(
+                  child: Padding(
+                    padding:const EdgeInsets.all(16),
+                    child:Column(
+                      crossAxisAlignment:CrossAxisAlignment.start,
+                      children:[
+                        Row(children:[
+                          const Icon(Icons.person_outline),
+                          const SizedBox(width:8),
+                          Text('عن المدرّس',style:Theme.of(context).textTheme.titleMedium),
+                        ]),
+                        const SizedBox(height:8),
+                        Text((data['educatorProfile'] as Map)['displayName']?.toString()??'مدرّس مستقل',
+                          style:Theme.of(context).textTheme.titleLarge),
+                        if(((data['educatorProfile'] as Map)['biography']?.toString()??'').trim().isNotEmpty)
+                          Padding(
+                            padding:const EdgeInsets.only(top:6),
+                            child:Text((data['educatorProfile'] as Map)['biography'].toString()),
+                          ),
+                        const SizedBox(height:8),
+                        Text('الخبرة: ${(data['educatorProfile'] as Map)['experienceYears']??'—'} سنة'),
+                        Text('اللغات: ${((data['educatorProfile'] as Map)['languages'] as List? ?? const []).join('، ')}'),
+                        Text('مجالات التدريس: ${((data['educatorProfile'] as Map)['categories'] as List? ?? const []).join('، ')}'),
+                        const SizedBox(height:12),
+                        OutlinedButton.icon(
+                          onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder:(_)=>CreatorPublicProfilePage(publicSlug:widget.publicSlug),
+                          )),
+                          icon:const Icon(Icons.school_outlined),
+                          label:const Text('عرض جميع دورات المدرّس'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height:8),
               Text('اللغة: ${course['languageCode']??'—'} • المستويات: ${levels.length}'),
               const Divider(height:28),

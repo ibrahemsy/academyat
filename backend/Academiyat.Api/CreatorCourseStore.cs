@@ -297,8 +297,13 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             FROM creator_course_levels l
             JOIN creator_courses c ON c.id = l.creator_course_id
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            WHERE w.public_slug = @slug AND w.status = 'active'
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
+            JOIN academy_users u ON u.id = w.user_id
+            WHERE w.public_slug = @slug AND w.status = 'active' AND u.is_active = true
+              AND ep.status = 'published' AND ep.public_profile = true
               AND c.id = @course_id AND c.status = 'published'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
               AND l.id = @level_id AND l.status = 'published';
             """, connection);
         command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
@@ -326,6 +331,36 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     public static JsonObject ToStudentLevelDocument(JsonObject source)
     {
         var level = (JsonObject)source.DeepClone();
+
+        // Public previews must never disclose private storage identifiers, signed-media
+        // references, live meeting URLs, or internal review/source metadata.
+        level.Remove("media");
+        level.Remove("liveSessions");
+        level.Remove("provenance");
+
+        if (level["units"] is JsonArray units)
+        {
+            foreach (var unit in units.OfType<JsonObject>())
+            {
+                unit.Remove("media");
+                if (unit["lessons"] is not JsonArray lessons) continue;
+                foreach (var lesson in lessons.OfType<JsonObject>())
+                {
+                    lesson.Remove("media");
+                    if (lesson["content"]?["blocks"] is not JsonArray blocks) continue;
+                    var safeBlocks = blocks.OfType<JsonObject>()
+                        .Where(block => ReadString(block["type"]) != "image")
+                        .Select(block =>
+                        {
+                            var safeBlock = (JsonObject)block.DeepClone();
+                            safeBlock.Remove("assetId");
+                            return (JsonNode?)safeBlock;
+                        }).ToArray();
+                    lesson["content"]!["blocks"] = new JsonArray(safeBlocks);
+                }
+            }
+        }
+
         if (level["assessments"] is JsonArray assessments)
         {
             level["assessments"] = new JsonArray(assessments.OfType<JsonObject>()
@@ -351,13 +386,58 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             FROM creator_courses c
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
             JOIN educator_profiles ep ON ep.user_id = w.user_id
-            WHERE c.status = 'published' AND w.status = 'active'
+            JOIN academy_users u ON u.id = w.user_id
+            WHERE c.status = 'published' AND w.status = 'active' AND u.is_active = true
               AND c.course_document->>'visibility' = 'public'
               AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
               AND ep.status = 'published' AND ep.public_profile = true
             ORDER BY c.updated_at DESC, c.id
             LIMIT 200;
             """, connection);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var courses = new List<CreatorCourseCatalogItem>();
+        while (await reader.ReadAsync(ct))
+        {
+            var updatedAt = reader.GetDateTime(7);
+            courses.Add(new CreatorCourseCatalogItem(
+                reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+                reader.GetString(3), reader.GetString(4), reader.GetString(5),
+                reader.GetInt32(6),
+                new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))));
+        }
+        return courses;
+    }
+
+    public async Task<IReadOnlyList<CreatorCourseCatalogItem>> ListPublishedCatalogByCreatorAsync(
+        string slug, CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorCourseCatalogItem>();
+        var normalizedSlug = slug?.Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(normalizedSlug) || normalizedSlug.Length > 80)
+            return Array.Empty<CreatorCourseCatalogItem>();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT c.id, w.public_slug, ep.display_name, c.title, c.description, c.language_code,
+                   CASE
+                       WHEN jsonb_typeof(c.course_document->'levelRefs') = 'array'
+                       THEN jsonb_array_length(c.course_document->'levelRefs')
+                       ELSE 0
+                   END AS level_count,
+                   c.updated_at
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
+            JOIN academy_users u ON u.id = w.user_id
+            WHERE w.public_slug = @slug AND w.status = 'active' AND u.is_active = true
+              AND c.status = 'published'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
+              AND ep.status = 'published' AND ep.public_profile = true
+            ORDER BY c.updated_at DESC, c.id
+            LIMIT 100;
+            """, connection);
+        command.Parameters.AddWithValue("slug", normalizedSlug);
         await using var reader = await command.ExecuteReaderAsync(ct);
         var courses = new List<CreatorCourseCatalogItem>();
         while (await reader.ReadAsync(ct))
@@ -379,9 +459,15 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await using var command = new NpgsqlCommand("""
             SELECT c.id, c.creator_workspace_id, c.title, c.description, c.language_code,
                    c.course_document::text, c.status, c.version, c.created_at, c.updated_at
-            FROM creator_courses c JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            WHERE w.public_slug = @slug AND w.status = 'active'
-              AND c.id = @course_id AND c.status = 'published';
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
+            JOIN academy_users u ON u.id = w.user_id
+            WHERE w.public_slug = @slug AND w.status = 'active' AND u.is_active = true
+              AND ep.status = 'published' AND ep.public_profile = true
+              AND c.id = @course_id AND c.status = 'published'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved';
             """, connection);
         command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
         command.Parameters.AddWithValue("course_id", courseId);

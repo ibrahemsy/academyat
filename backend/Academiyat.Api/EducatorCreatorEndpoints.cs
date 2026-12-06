@@ -253,6 +253,22 @@ public static class EducatorCreatorEndpoints
             });
         });
 
+        app.MapGet("/api/v1/creator/{slug}/educator-profile", async (
+            string slug,
+            EducatorStore educator,
+            CancellationToken ct) =>
+        {
+            if (!educator.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+
+            var profile = await educator.GetPublicProfileByCreatorSlugAsync(slug, ct);
+            if (profile is null)
+                return Results.NotFound(new { code = "public_educator_profile_not_found" });
+
+            // Explicit allow-list DTO excludes credentials, evidence keys and private notes.
+            return Results.Ok(profile);
+        });
+
         app.MapPost("/api/v1/creator/channels/youtube", async (
             LinkYouTubeChannelRequest request,
             ClaimsPrincipal principal,
