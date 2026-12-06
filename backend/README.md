@@ -194,3 +194,9 @@ dotnet run --project backend/Academiyat.Api
 ### Payment webhook request limits
 - The sandbox webhook endpoint rejects request bodies larger than 64 KiB with HTTP 413 before attempting signature processing.
 - The limit is enforced while streaming the body, including requests without a declared Content-Length, and malformed UTF-8 payloads are rejected. This bounds memory consumption before the provider-specific signature and event validation run.
+
+
+### Refund safety boundary
+- Ledger-only refunds are accepted only for the deterministic `sandbox` provider.
+- Refund attempts for any other provider return HTTP 409 (`provider_refund_not_supported`) and leave the payment ledger unchanged.
+- A live-provider refund must first be implemented as a provider-side operation with idempotency and verified provider outcome; only then may the corresponding ledger and commission entries be updated.
