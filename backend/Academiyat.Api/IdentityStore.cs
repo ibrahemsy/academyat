@@ -1255,8 +1255,8 @@ AND (
     public static bool IsEducatorRoleCompatibleWithResponsibility(string educatorRole, string responsibility) =>
         educatorRole == "teaching_assistant"
             ? responsibility == "teaching_assistant"
-            : educatorRole is "teacher" or "trainer" or "lecturer"
-                && responsibility is "lead_instructor" or "co_instructor";
+            : (educatorRole is "teacher" or "trainer" or "lecturer")
+                && (responsibility is "lead_instructor" or "co_instructor");
 
     public async Task<string?> AssignCourseInstructorAsync(
         string academyId, string courseId, string email, Guid assignedBy,
@@ -1266,6 +1266,7 @@ AND (
         if (!IsAllowedInstructorResponsibility(responsibility))
             return "invalid_instructor_responsibility";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             INSERT INTO academy_course_instructors (academy_id, course_id, user_id, assigned_by, responsibility)
             SELECT @academy, @course, u.id, @assigned_by, @responsibility
@@ -1298,14 +1299,36 @@ AND (
                           assigned_by = EXCLUDED.assigned_by,
                           assigned_at = now()
             WHERE academy_course_instructors.responsibility IS DISTINCT FROM EXCLUDED.responsibility;
-            """, connection);
+            """, connection, transaction);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
         command.Parameters.AddWithValue("assigned_by", assignedBy);
         command.Parameters.AddWithValue("email", NormalizeEmail(email));
         command.Parameters.AddWithValue("responsibility", responsibility);
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
-        if (changed == 1) return null;
+        if (changed == 1)
+        {
+            await using var audit = new NpgsqlCommand("""
+                INSERT INTO academy_audit_events
+                    (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+                VALUES
+                    (@id, @actor, @academy, 'course.instructor_assigned',
+                     'course', @course, @metadata);
+                """, connection, transaction);
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", assignedBy);
+            audit.Parameters.AddWithValue("academy", academyId);
+            audit.Parameters.AddWithValue("course", courseId);
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                new System.Text.Json.Nodes.JsonObject
+                {
+                    ["email"] = email,
+                    ["responsibility"] = responsibility
+                }.ToJsonString();
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return null;
+        }
 
         // A repeated assignment is a successful no-op. Keep the original
         // assigned_at/assigned_by values and avoid emitting a duplicate audit event.
@@ -1332,7 +1355,7 @@ AND (
                           ))
                   )
             );
-            """, connection);
+            """, connection, transaction);
         existingCommand.Parameters.AddWithValue("academy", academyId);
         existingCommand.Parameters.AddWithValue("course", courseId);
         existingCommand.Parameters.AddWithValue("email", NormalizeEmail(email));
@@ -1359,7 +1382,7 @@ AND (
                             AND @responsibility IN ('lead_instructor','co_instructor'))
                   )
             );
-            """, connection);
+            """, connection, transaction);
         mismatchCommand.Parameters.AddWithValue("academy", academyId);
         mismatchCommand.Parameters.AddWithValue("email", NormalizeEmail(email));
         mismatchCommand.Parameters.AddWithValue("responsibility", responsibility);
