@@ -97,3 +97,6 @@ The Flutter application and API have not yet completed a successful automated bu
 - The sign-in screen offers password recovery and email confirmation code requests.
 - Recovery and confirmation codes are entered in-app; a successful password reset clears locally stored tokens because the backend revokes all sessions.
 - Configure the backend email provider and public HTTPS URL before enabling mandatory email confirmation.
+
+
+- SuperAdmin can open a paginated marketplace transaction ledger, filter by payment status and currency, and inspect learner email, creator workspace, provider transaction reference, gross/refunded amounts and timestamps. This screen is a reporting view and does not itself initiate or confirm money transfers.
