@@ -233,17 +233,27 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return await ReadManyAsync(command, ct);
     }
 
-    public async Task<IReadOnlyList<CreatorCourseRecord>> ListSubmittedAsync(CancellationToken ct)
+    public async Task<(IReadOnlyList<CreatorCourseRecord> Courses, string? Error)> ListSubmittedWithStatusAsync(
+        CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<CreatorCourseRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT id, creator_workspace_id, title, description, language_code,
-                   course_document::text, status, version, created_at, updated_at
-            FROM creator_courses WHERE status = 'submitted'
-            ORDER BY submitted_at, id LIMIT 200;
-            """, connection);
-        return await ReadManyAsync(command, ct);
+        if (_dataSource is null)
+            return (Array.Empty<CreatorCourseRecord>(), "database_unavailable");
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT id, creator_workspace_id, title, description, language_code,
+                       course_document::text, status, version, created_at, updated_at
+                FROM creator_courses WHERE status = 'submitted'
+                ORDER BY submitted_at, id LIMIT 200;
+                """, connection);
+            return (await ReadManyAsync(command, ct), null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<CreatorCourseRecord>(), "database_unavailable");
+        }
     }
 
     public async Task<string?> SubmitAsync(Guid userId, Guid courseId, CancellationToken ct)
