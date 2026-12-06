@@ -278,3 +278,12 @@ dotnet run --project backend/Academiyat.Api
 ### Creator history database failure responses
 - The paginated creator earnings ledger and payout history endpoints map PostgreSQL connection exceptions and command timeouts to HTTP 503 responses.
 - This avoids returning an unhandled server error for a temporary billing database outage and keeps the client-facing failure contract consistent with the explicit `database_unavailable` store result.
+
+
+### Academy member directory
+- `GET /api/v1/admin/academies/{academyId}/members` returns a paginated object with `items`, `totalCount`, `page`, and `pageSize`; the default page size is 25 and the maximum is 100.
+- Optional `search` matches email addresses case-insensitively. Wildcard characters supplied by users are escaped and treated literally.
+- Optional `role` and `status` filters narrow the academy membership list; supported statuses are `pending`, `active`, `suspended`, and `revoked`.
+- Access remains restricted to an authenticated academy administrator for the requested academy. Count and page queries share the same academy and filter predicates.
+- The Flutter academy management screen includes email search, role/status filters, total result count, and previous/next page navigation.
+- Invalid filters and pagination values are rejected before database access; PostgreSQL connection failures and command timeouts return HTTP 503.
