@@ -954,10 +954,18 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         }
     }
 
-    public async Task<JsonObject?> GetPublishedLevelAsync(
+    public async Task<(JsonObject? Level, string? Error)> GetPublishedLevelWithStatusAsync(
         string slug, Guid courseId, string levelId, Guid? learnerUserId, CancellationToken ct)
     {
-        if (_dataSource is null) return null;
+        if (string.IsNullOrWhiteSpace(slug) || slug.Trim().Length > 80)
+            return (null, "invalid_creator_slug");
+        if (courseId == Guid.Empty) return (null, "invalid_course_id");
+        if (string.IsNullOrWhiteSpace(levelId) || levelId.Length > 160)
+            return (null, "invalid_level_id");
+        if (_dataSource is null) return (null, "database_unavailable");
+
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT l.level_document::text
@@ -990,7 +998,12 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         command.Parameters.AddWithValue("level_id", levelId);
         command.Parameters.AddWithValue("learner_user_id", (object?)learnerUserId ?? DBNull.Value);
         var json = await command.ExecuteScalarAsync(ct) as string;
-        return json is null ? null : JsonNode.Parse(json)!.AsObject();
+        return json is null ? (null, null) : (JsonNode.Parse(json)!.AsObject(), null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
     }
 
     public static JsonObject ToStudentAssessment(JsonObject source)
