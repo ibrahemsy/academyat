@@ -25,6 +25,17 @@ class _EducatorAffiliationManagementPageState
   String? _error;
   String? _message;
   String? _busyId;
+  final TextEditingController _searchController = TextEditingController();
+  String _statusFilter = 'all';
+  int _page = 1;
+  int _totalCount = 0;
+  static const int _pageSize = 25;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Future<String> _token() async {
     final token = await _managementStorage.read(key: 'access_token');
@@ -40,13 +51,19 @@ class _EducatorAffiliationManagementPageState
     _load();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({int? requestedPage}) async {
     if (_loading) return;
+    final targetPage = requestedPage ?? _page;
     setState(() { _loading = true; _error = null; _message = null; });
     try {
       final token = await _token();
       final response = await http.get(
-        Uri.parse('$_managementApiBaseUrl/api/v1/admin/educator-affiliations/managed'),
+        Uri.parse('$_managementApiBaseUrl/api/v1/admin/educator-affiliations/managed').replace(queryParameters: {
+          'search': _searchController.text.trim(),
+          'status': _statusFilter,
+          'page': '$targetPage',
+          'pageSize': '$_pageSize',
+        }),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
       final body = response.bodyBytes.isEmpty
@@ -55,10 +72,16 @@ class _EducatorAffiliationManagementPageState
         final code = body is Map ? body['code'] ?? body['title'] : null;
         throw Exception(code?.toString() ?? 'تعذر تحميل الانتسابات (HTTP ${response.statusCode}).');
       }
-      if (body is! List) throw const FormatException('صيغة بيانات الانتسابات غير صحيحة.');
+      if (body is! Map || body['items'] is! List) {
+        throw const FormatException('صيغة بيانات الانتسابات غير صحيحة.');
+      }
       if (!mounted) return;
-      setState(() => _items = body.whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item)).toList());
+      setState(() {
+        _items = (body['items'] as List).whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList();
+        _totalCount = (body['totalCount'] as num?)?.toInt() ?? 0;
+        _page = (body['page'] as num?)?.toInt() ?? targetPage;
+      });
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -167,10 +190,67 @@ class _EducatorAffiliationManagementPageState
         if (_loading) const LinearProgressIndicator(),
         if (_error != null) Card(color: Theme.of(context).colorScheme.errorContainer, child: Padding(padding: const EdgeInsets.all(12), child: Text(_error!))),
         if (_message != null) Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(_message!))),
-        Text('الانتسابات: ${_items.length}'),
+        Text('الانتسابات المطابقة: $_totalCount'),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _searchController,
+          textInputAction: TextInputAction.search,
+          onSubmitted: (_) => _load(requestedPage: 1),
+          decoration: InputDecoration(
+            labelText: 'بحث باسم المدرّس أو الأكاديمية أو معرّف المستخدم',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: IconButton(
+              tooltip: 'تطبيق البحث',
+              onPressed: _loading ? null : () => _load(requestedPage: 1),
+              icon: const Icon(Icons.filter_alt_outlined),
+            ),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          value: _statusFilter,
+          decoration: const InputDecoration(
+            labelText: 'تصفية حسب الحالة',
+            border: OutlineInputBorder(),
+          ),
+          items: const [
+            DropdownMenuItem(value: 'all', child: Text('كل الحالات الفعّالة والموقوفة')),
+            DropdownMenuItem(value: 'active', child: Text('الفعّالة فقط')),
+            DropdownMenuItem(value: 'suspended', child: Text('الموقوفة فقط')),
+          ],
+          onChanged: _loading ? null : (value) {
+            if (value == null) return;
+            setState(() => _statusFilter = value);
+            _load(requestedPage: 1);
+          },
+        ),
         if (!_loading && _items.isEmpty && _error == null)
           const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('لا توجد انتسابات فعّالة أو موقوفة.'))),
         for (final item in _items) _card(item),
+        if (_totalCount > 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _loading || _page <= 1 ? null : () => _load(requestedPage: _page - 1),
+                  icon: const Icon(Icons.chevron_right),
+                  label: const Text('السابق'),
+                ),
+                const SizedBox(width: 16),
+                Text('صفحة $_page من ${(_totalCount / _pageSize).ceil()}'),
+                const SizedBox(width: 16),
+                OutlinedButton.icon(
+                  onPressed: _loading || _page * _pageSize >= _totalCount
+                      ? null : () => _load(requestedPage: _page + 1),
+                  icon: const Icon(Icons.chevron_left),
+                  label: const Text('التالي'),
+                ),
+              ],
+            ),
+          ),
       ]),
     ),
   );
