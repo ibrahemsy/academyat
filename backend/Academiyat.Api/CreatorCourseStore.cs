@@ -320,20 +320,35 @@ public sealed class CreatorCourseStore : IAsyncDisposable
 
         // Lock the draft course first so lesson creation cannot race the publication check.
         await using (var courseLock = new NpgsqlCommand("""
-            SELECT c.id
+            SELECT c.status
             FROM creator_courses c
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
             WHERE w.user_id = @user_id AND w.status = 'active'
-              AND c.id = @course_id AND c.status = 'draft'
+              AND c.id = @course_id
             FOR UPDATE OF c;
             """, connection, transaction))
         {
             courseLock.Parameters.AddWithValue("user_id", userId);
             courseLock.Parameters.AddWithValue("course_id", courseId);
-            if (await courseLock.ExecuteScalarAsync(ct) is null)
+            var currentStatus = await courseLock.ExecuteScalarAsync(ct) as string;
+            if (currentStatus is null)
             {
                 await transaction.RollbackAsync(ct);
                 return "draft_course_not_found";
+            }
+
+            // A retry after a successful submission is a no-op: do not duplicate
+            // the audit event or re-run lesson validation against a locked course.
+            if (currentStatus == "submitted")
+            {
+                await transaction.CommitAsync(ct);
+                return null;
+            }
+
+            if (currentStatus != "draft")
+            {
+                await transaction.RollbackAsync(ct);
+                return "course_not_draft";
             }
         }
 
@@ -413,6 +428,36 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        await using (var courseLock = new NpgsqlCommand("""
+            SELECT status FROM creator_courses
+            WHERE id = @course_id
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            courseLock.Parameters.AddWithValue("course_id", courseId);
+            var currentStatus = await courseLock.ExecuteScalarAsync(ct) as string;
+            if (currentStatus is null)
+            {
+                await transaction.RollbackAsync(ct);
+                return "submitted_course_not_found";
+            }
+
+            // A repeated decision after the first committed review is successful
+            // without writing a second audit event.
+            if (currentStatus == status)
+            {
+                await transaction.CommitAsync(ct);
+                return null;
+            }
+
+            if (currentStatus != "submitted")
+            {
+                await transaction.RollbackAsync(ct);
+                return "submitted_course_not_found";
+            }
+        }
+
         await using var command = new NpgsqlCommand("""
             UPDATE creator_courses SET status = @status, reviewed_at = now(),
                 reviewed_by = @reviewer_id, updated_at = now(),
