@@ -155,10 +155,11 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             return (null, "invalid_youtube_playlist_url");
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         Guid workspaceId;
         await using (var workspace = new NpgsqlCommand("""
             SELECT id FROM creator_workspaces WHERE user_id = @user_id;
-            """, connection))
+            """, connection, transaction))
         {
             workspace.Parameters.AddWithValue("user_id", userId);
             var result = await workspace.ExecuteScalarAsync(ct);
@@ -177,7 +178,7 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
                     @id, @workspace_id, @title, @description, @playlist_id,
                     @source_url, 'draft', 'unverified', now(), now())
                 RETURNING created_at, updated_at;
-                """, connection);
+                """, connection, transaction);
             command.Parameters.AddWithValue("id", id);
             command.Parameters.AddWithValue("workspace_id", workspaceId);
             command.Parameters.AddWithValue("title", title.Trim());
@@ -185,10 +186,18 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             command.Parameters.AddWithValue("playlist_id", sourcePlaylistId);
             command.Parameters.AddWithValue("source_url", canonicalUrl);
 
-            await using var reader = await command.ExecuteReaderAsync(ct);
-            if (!await reader.ReadAsync(ct)) return (null, "playlist_create_failed");
-            var createdAt = reader.GetDateTime(0);
-            var updatedAt = reader.GetDateTime(1);
+            DateTime createdAt;
+            DateTime updatedAt;
+            await using (var reader = await command.ExecuteReaderAsync(ct))
+            {
+                if (!await reader.ReadAsync(ct)) return (null, "playlist_create_failed");
+                createdAt = reader.GetDateTime(0);
+                updatedAt = reader.GetDateTime(1);
+            }
+            await RecordAuditAsync(connection, transaction, userId,
+                "creator.playlist_created", "creator_playlist", id.ToString(),
+                new JsonObject { ["verificationStatus"] = "unverified" }, ct);
+            await transaction.CommitAsync(ct);
             return (new CreatorPlaylistRecord(
                 id, workspaceId, title.Trim(), description?.Trim() ?? "",
                 sourcePlaylistId, canonicalUrl, "draft", "unverified",
@@ -309,6 +318,9 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             var createdAt = reader.GetDateTime(0);
             var updatedAt = reader.GetDateTime(1);
             await reader.CloseAsync();
+            await RecordAuditAsync(connection, transaction, userId,
+                "creator.playlist_item_added", "creator_playlist_item", id.ToString(),
+                new JsonObject { ["playlistId"] = playlistId.ToString(), ["videoId"] = videoId }, ct);
             await transaction.CommitAsync(ct);
 
             return (new CreatorPlaylistItemRecord(
@@ -360,7 +372,8 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             var actualIds = new List<Guid>();
             await using (var select = new NpgsqlCommand("""
                 SELECT id FROM creator_playlist_items
-                WHERE playlist_id = @playlist_id;
+                WHERE playlist_id = @playlist_id
+                ORDER BY position, id;
                 """, connection, transaction))
             {
                 select.Parameters.AddWithValue("playlist_id", playlistId);
@@ -370,6 +383,8 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             if (actualIds.Count != orderedItemIds.Count
                 || !actualIds.ToHashSet().SetEquals(orderedItemIds))
                 return "item_order_must_include_all_playlist_items";
+            if (actualIds.SequenceEqual(orderedItemIds))
+                return null;
 
             await using (var shift = new NpgsqlCommand("""
                 UPDATE creator_playlist_items
@@ -394,6 +409,9 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
                 await update.ExecuteNonQueryAsync(ct);
             }
 
+            await RecordAuditAsync(connection, transaction, userId,
+                "creator.playlist_reordered", "creator_playlist", playlistId.ToString(),
+                new JsonObject { ["itemCount"] = orderedItemIds.Count }, ct);
             await transaction.CommitAsync(ct);
             return null;
         }
@@ -408,6 +426,7 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
     {
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
             UPDATE creator_playlists p
             SET status = 'submitted', updated_at = now()
@@ -420,11 +439,16 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
               AND EXISTS (
                   SELECT 1 FROM creator_playlist_items i WHERE i.playlist_id = p.id
               );
-            """, connection);
+            """, connection, transaction);
         command.Parameters.AddWithValue("user_id", userId);
         command.Parameters.AddWithValue("playlist_id", playlistId);
         var changed = await command.ExecuteNonQueryAsync(ct);
-        return changed == 1 ? null : "active_creator_and_nonempty_draft_playlist_required";
+        if (changed != 1) return "active_creator_and_nonempty_draft_playlist_required";
+        await RecordAuditAsync(connection, transaction, userId,
+            "creator.playlist_submitted", "creator_playlist", playlistId.ToString(),
+            new JsonObject { ["status"] = "submitted" }, ct);
+        await transaction.CommitAsync(ct);
+        return null;
     }
 
     public async Task<IReadOnlyList<CreatorPlaylistRecord>> ListSubmittedPlaylistsAsync(CancellationToken ct)
@@ -477,22 +501,28 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
     }
 
     public async Task<string?> ReviewPlaylistAsync(
-        Guid playlistId, string requestedStatus, CancellationToken ct)
+        Guid reviewerId, Guid playlistId, string requestedStatus, CancellationToken ct)
     {
         if (_dataSource is null) return "database_unavailable";
         if (requestedStatus is not ("published" or "suspended"))
             return "invalid_review_status";
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
             UPDATE creator_playlists
             SET status = @status, updated_at = now()
             WHERE id = @id AND status = 'submitted';
-            """, connection);
+            """, connection, transaction);
         command.Parameters.AddWithValue("status", requestedStatus);
         command.Parameters.AddWithValue("id", playlistId);
         var changed = await command.ExecuteNonQueryAsync(ct);
-        return changed == 1 ? null : "submitted_playlist_not_found";
+        if (changed != 1) return "submitted_playlist_not_found";
+        await RecordAuditAsync(connection, transaction, reviewerId,
+            "creator.playlist_reviewed", "creator_playlist", playlistId.ToString(),
+            new JsonObject { ["status"] = requestedStatus }, ct);
+        await transaction.CommitAsync(ct);
+        return null;
     }
 
     public async Task<CreatorPublicPlaylist?> GetPublishedPlaylistAsync(
@@ -531,6 +561,27 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             while (await reader.ReadAsync(ct)) items.Add(ReadPlaylistItem(reader));
         }
         return new CreatorPublicPlaylist(playlist!, items);
+    }
+
+    private static async Task RecordAuditAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction, Guid actorUserId,
+        string action, string resourceType, string resourceId, JsonObject metadata,
+        CancellationToken ct)
+    {
+        await using var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES
+                (@id, @actor, NULL, @action, @resource_type, @resource_id, @metadata);
+            """, connection, transaction);
+        audit.Parameters.AddWithValue("id", Guid.NewGuid());
+        audit.Parameters.AddWithValue("actor", actorUserId);
+        audit.Parameters.AddWithValue("action", action);
+        audit.Parameters.AddWithValue("resource_type", resourceType);
+        audit.Parameters.AddWithValue("resource_id", resourceId);
+        audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+            metadata.ToJsonString();
+        await audit.ExecuteNonQueryAsync(ct);
     }
 
     private static CreatorPlaylistRecord ReadPlaylist(NpgsqlDataReader reader) => new(
