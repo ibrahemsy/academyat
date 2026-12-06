@@ -45,6 +45,15 @@ public sealed record EducatorCredentialRecord(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
 
+public sealed record EducatorAffiliationReviewQueueItem(
+    Guid Id,
+    Guid UserId,
+    string EducatorDisplayName,
+    string AcademyId,
+    string AcademyName,
+    string Role,
+    DateTimeOffset CreatedAt);
+
 public sealed record EducatorAffiliationRecord(
     Guid Id,
     Guid UserId,
@@ -646,46 +655,47 @@ public sealed class EducatorStore : IAsyncDisposable
         }
     }
 
-    public async Task<(IReadOnlyList<EducatorAffiliationRecord> Items, string? Error)> ListPendingAffiliationsAsync(CancellationToken cancellationToken)
+    public async Task<(IReadOnlyList<EducatorAffiliationReviewQueueItem> Items, string? Error)> ListPendingAffiliationsAsync(CancellationToken cancellationToken)
     {
         if (_dataSource is null)
-            return (Array.Empty<EducatorAffiliationRecord>(), "database_unavailable");
+            return (Array.Empty<EducatorAffiliationReviewQueueItem>(), "database_unavailable");
 
         try
         {
-            var list = new List<EducatorAffiliationRecord>();
+            var list = new List<EducatorAffiliationReviewQueueItem>();
             await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var command = new NpgsqlCommand("""
-                SELECT id, user_id, academy_id, role, status, approved_by, approved_at,
-                       starts_at, ends_at, created_at
-                FROM educator_affiliations
-                WHERE status = 'pending'
-                ORDER BY created_at ASC, id ASC
+                SELECT ea.id, ea.user_id,
+                       COALESCE(NULLIF(ep.display_name, ''), 'مدرّس بدون اسم'),
+                       ea.academy_id,
+                       COALESCE(a.display_name->>'ar', a.display_name->>'en', a.id),
+                       ea.role, ea.created_at
+                FROM educator_affiliations ea
+                INNER JOIN educator_profiles ep ON ep.user_id = ea.user_id
+                INNER JOIN academies a ON a.id = ea.academy_id
+                WHERE ea.status = 'pending'
+                ORDER BY ea.created_at ASC, ea.id ASC
                 LIMIT 500;
                 """, connection);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
-                list.Add(new EducatorAffiliationRecord(
+                list.Add(new EducatorAffiliationReviewQueueItem(
                     reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
-                    reader.GetString(3), reader.GetString(4),
-                    reader.IsDBNull(5) ? null : reader.GetGuid(5),
-                    reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
-                    reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
-                    reader.IsDBNull(8) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
-                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc))));
+                    reader.GetString(3), reader.GetString(4), reader.GetString(5),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc))));
             }
             return (list, null);
         }
         catch (NpgsqlException exception)
         {
             _logger.LogError(exception, "Pending educator affiliation queue could not be loaded");
-            return (Array.Empty<EducatorAffiliationRecord>(), "database_unavailable");
+            return (Array.Empty<EducatorAffiliationReviewQueueItem>(), "database_unavailable");
         }
         catch (TimeoutException exception)
         {
             _logger.LogError(exception, "Pending educator affiliation queue timed out");
-            return (Array.Empty<EducatorAffiliationRecord>(), "database_unavailable");
+            return (Array.Empty<EducatorAffiliationReviewQueueItem>(), "database_unavailable");
         }
     }
 

@@ -156,9 +156,12 @@ class _EducatorAffiliationReviewPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('الأكاديمية: ${request['academyId'] ?? '—'}',
+            Text(request['educatorDisplayName']?.toString().isNotEmpty == true
+                ? request['educatorDisplayName'].toString()
+                : 'مدرّس بدون اسم',
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
+            Text('الأكاديمية: ${request['academyName'] ?? request['academyId'] ?? '—'}'),
             SelectableText('معرّف المدرّس: ${request['userId'] ?? '—'}'),
             Text('الدور المطلوب: ${request['role'] ?? '—'}'),
             Text('تاريخ الطلب: ${request['createdAt'] ?? '—'}'),

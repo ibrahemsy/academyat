@@ -117,3 +117,6 @@ Authenticated educators can review their own academy affiliation history through
 
 
 Educators may withdraw only their own pending affiliation request using `DELETE /api/v1/educator/affiliations/{id}`. The transition to `withdrawn` and the corresponding audit event are committed in one transaction. Active, rejected, suspended, ended, or another educator's requests cannot be withdrawn through this endpoint.
+
+
+The super-admin affiliation queue includes educator display names and localized academy names through read-only joins to the educator profile and academy directory. It continues to expose the educator's user ID for unambiguous review while avoiding a separate lookup round trip per request.
