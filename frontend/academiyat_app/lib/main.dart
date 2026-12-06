@@ -1079,9 +1079,17 @@ class _CreatorMarketplaceLessonPageState
       }
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! List) throw const FormatException('بيانات التقدم غير صحيحة.');
-      final completed = decoded.whereType<Map>()
-          .map((item) => item['lessonId']?.toString() ?? '')
-          .where((id) => id.isNotEmpty).toSet();
+      final currentVersions = <String, int>{
+        for (final lesson in widget.lessons)
+          if (lesson['id'] != null)
+            lesson['id'].toString():
+                (lesson['contentVersion'] as num?)?.toInt() ?? 1,
+      };
+      final completed = decoded.whereType<Map>().where((item) {
+        final id = item['lessonId']?.toString() ?? '';
+        final version = (item['contentVersion'] as num?)?.toInt() ?? 1;
+        return id.isNotEmpty && currentVersions[id] == version;
+      }).map((item) => item['lessonId'].toString()).toSet();
       if (mounted) setState(() {
         _completedLessonIds
           ..clear()
