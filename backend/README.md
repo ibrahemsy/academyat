@@ -243,3 +243,11 @@ dotnet run --project backend/Academiyat.Api
 - Cancelled, rejected, and failed payout requests are not counted as active reservations.
 - Aggregation uses PostgreSQL `numeric` to avoid overflowing while summing ledger entries and reservations, then clamps the displayed result to the non-negative `bigint` range.
 - The Flutter creator earnings screen labels this as the withdrawable balance and explains that it is not evidence of an external transfer.
+
+
+### Creator earnings statement breakdown
+- The authenticated creator earnings balance response includes separate totals for commission entries in `pending`, `held`, `available`, and `reversed` states, plus active payout reservations and payout requests recorded as `paid`.
+- `spendableMinor` is calculated only from available commission entries less active payout reservations; pending and held earnings are not treated as immediately withdrawable.
+- Each total is scoped to the authenticated creator workspace and one normalized currency. No amounts from different currencies are combined.
+- Aggregate totals use PostgreSQL `numeric` and are clamped to the non-negative `bigint` range before serialization.
+- The Flutter earnings page presents the breakdown alongside the withdrawable balance so creators can distinguish unsettled, held, reserved, reversed, and paid-status amounts.
