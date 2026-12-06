@@ -8696,6 +8696,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                               DropdownMenuItem<String?>(value: 'pending', child: Text('بانتظار الموافقة')),
                               DropdownMenuItem<String?>(value: 'active', child: Text('نشط')),
                               DropdownMenuItem<String?>(value: 'suspended', child: Text('معلّق')),
+                              DropdownMenuItem<String?>(value: 'revoked', child: Text('ملغاة')),
                             ],
                             onChanged: (value) {
                               setState(() => _memberStatusFilter = value);
