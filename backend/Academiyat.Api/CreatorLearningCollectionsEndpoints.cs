@@ -72,7 +72,7 @@ public static class CreatorLearningCollectionsEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
-            if (!collections.IsAvailable)
+            if (!collections.IsAvailable || !creator.IsAvailable)
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
 
             var playlist = (await collections.ListOwnedPlaylistsAsync(userId.Value, ct))
