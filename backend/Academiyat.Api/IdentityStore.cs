@@ -922,7 +922,7 @@ public sealed class IdentityStore : IAsyncDisposable
         if (search is { Length: > 200 } || role is { Length: > 64 } || status is { Length: > 32 })
             return "invalid_filter";
         if (!string.IsNullOrWhiteSpace(status)
-            && status.Trim().ToLowerInvariant() is not ("pending" or "active" or "suspended"))
+            && status.Trim().ToLowerInvariant() is not ("pending" or "active" or "suspended" or "revoked"))
             return "invalid_status";
         return null;
     }
