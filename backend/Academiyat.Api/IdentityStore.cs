@@ -1596,6 +1596,10 @@ public sealed class IdentityStore : IAsyncDisposable
     {
         if (page is < 1 or > 1_000_000 || pageSize is < 1 or > 100)
             throw new ArgumentOutOfRangeException(nameof(page), "Page must be between 1 and 1,000,000 and page size must be between 1 and 100.");
+        if (action is not null && (string.IsNullOrWhiteSpace(action) || action.Length > 100))
+            throw new ArgumentException("Audit action filters must contain 1-100 characters.", nameof(action));
+        if (resourceType is not null && (string.IsNullOrWhiteSpace(resourceType) || resourceType.Length > 80))
+            throw new ArgumentException("Audit resource type filters must contain 1-80 characters.", nameof(resourceType));
         if (_dataSource is null) throw new InvalidOperationException("Identity database is unavailable.");
 
         const string filter = """
