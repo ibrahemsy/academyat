@@ -8184,6 +8184,203 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
   );
 }
 
+class AdminAuditLogPage extends StatefulWidget {
+  const AdminAuditLogPage({super.key});
+
+  @override
+  State<AdminAuditLogPage> createState() => _AdminAuditLogPageState();
+}
+
+class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
+  final _academyId = TextEditingController();
+  final _action = TextEditingController();
+  List<Map<String, dynamic>> _items = [];
+  int _page = 1;
+  int _pageSize = 50;
+  int _totalCount = 0;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _academyId.dispose();
+    _action.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool resetPage = false}) async {
+    if (_busy) return;
+    if (resetPage) _page = 1;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+      final query = <String, String>{
+        'page': _page.toString(),
+        'pageSize': _pageSize.toString(),
+      };
+      final academyId = _academyId.text.trim();
+      final action = _action.text.trim();
+      if (academyId.isNotEmpty) query['academyId'] = academyId;
+      if (action.isNotEmpty) query['action'] = action;
+      final uri = Uri.parse('$apiBaseUrl/api/v1/admin/audit-events')
+          .replace(queryParameters: query);
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(decoded is Map
+            ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}'
+            : 'HTTP ${response.statusCode}');
+      }
+      if (decoded is! Map) throw const FormatException('صيغة سجل التدقيق غير صحيحة');
+      final items = (decoded['items'] as List? ?? const [])
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      if (mounted) setState(() {
+        _items = items;
+        _totalCount = (decoded['totalCount'] as num?)?.toInt() ?? 0;
+      });
+    } catch (error) {
+      if (mounted) setState(() =>
+          _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _metadataText(dynamic raw) {
+    if (raw is! String || raw.isEmpty) return '{}';
+    try {
+      return const JsonEncoder.withIndent('  ').convert(jsonDecode(raw));
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('سجل التدقيق الإداري'),
+        actions: [
+          IconButton(
+            tooltip: 'تحديث السجل',
+            onPressed: _busy ? null : () => _load(),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text(
+            'يعرض هذا السجل العمليات الإدارية المسجلة في المنصة. اترك معرّف الأكاديمية فارغاً لعرض السجل العام عند الدخول بصلاحية المدير العام.',
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _academyId,
+            decoration: const InputDecoration(
+              labelText: 'معرّف الأكاديمية (اختياري للمدير العام)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _action,
+            decoration: const InputDecoration(
+              labelText: 'تصفية حسب نوع العملية (اختياري)',
+              hintText: 'مثال: course.updated',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _load(resetPage: true),
+          ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: _busy ? null : () => _load(resetPage: true),
+            icon: const Icon(Icons.filter_alt_outlined),
+            label: const Text('تطبيق التصفية'),
+          ),
+          if (_busy) const LinearProgressIndicator(),
+          if (_error != null)
+            Card(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(_error!),
+              ),
+            ),
+          const SizedBox(height: 8),
+          Text('عدد الأحداث المطابقة: $_totalCount'),
+          if (!_busy && _items.isEmpty && _error == null)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: Text('لا توجد أحداث ضمن هذا النطاق.')),
+            ),
+          for (final item in _items)
+            Card(
+              child: ExpansionTile(
+                leading: const Icon(Icons.history),
+                title: Text(item['action']?.toString() ?? 'عملية إدارية'),
+                subtitle: Text(
+                  '${item['createdAt'] ?? ''} • ${item['actorEmail'] ?? item['actorUserId'] ?? 'منفذ غير معروف'}',
+                ),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SelectableText(
+                      'الأكاديمية: ${item['academyId'] ?? 'عام'}\n'
+                      'نوع المورد: ${item['resourceType'] ?? '-'}\n'
+                      'معرّف المورد: ${item['resourceId'] ?? '-'}',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SelectableText('البيانات الوصفية:\n${_metadataText(item['metadataJson'])}'),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              OutlinedButton.icon(
+                onPressed: _busy || _page <= 1
+                    ? null
+                    : () { setState(() => _page--); _load(); },
+                icon: const Icon(Icons.chevron_right),
+                label: const Text('الأحدث'),
+              ),
+              const SizedBox(width: 12),
+              Text('صفحة $_page'),
+              const SizedBox(width: 12),
+              OutlinedButton.icon(
+                onPressed: _busy || _items.length < _pageSize
+                    ? null
+                    : () { setState(() => _page++); _load(); },
+                icon: const Icon(Icons.chevron_left),
+                label: const Text('الأقدم'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
 
@@ -8580,6 +8777,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   )),
                   icon: const Icon(Icons.payments_outlined),
                   label: const Text('مراجعة طلبات السحب'),
+                ),
+              ]),
+              _section('سجل التدقيق الإداري', [
+                const Text('تتبّع عمليات الإدارة مع تصفية حسب الأكاديمية ونوع العملية، مع إظهار هوية المنفذ والبيانات المرتبطة بالحدث.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const AdminAuditLogPage(),
+                  )),
+                  icon: const Icon(Icons.history),
+                  label: const Text('فتح سجل التدقيق'),
                 ),
               ]),
               _section('السوق التعليمي: العمولات ومزود الدفع التجريبي', [
