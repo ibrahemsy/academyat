@@ -1591,7 +1591,7 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<AuditEventPage> ListAuditEventsAsync(
-        string? academyId, string? action, int page, int pageSize,
+        string? academyId, string? action, string? resourceType, int page, int pageSize,
         CancellationToken cancellationToken)
     {
         if (page is < 1 or > 1_000_000 || pageSize is < 1 or > 100)
@@ -1601,6 +1601,7 @@ public sealed class IdentityStore : IAsyncDisposable
         const string filter = """
             WHERE (@academy_id IS NULL OR academy_id = @academy_id)
               AND (@action IS NULL OR action = @action)
+              AND (@resource_type IS NULL OR resource_type = @resource_type)
             """;
         var items = new List<AuditEventRecord>();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -1608,6 +1609,7 @@ public sealed class IdentityStore : IAsyncDisposable
         {
             count.Parameters.Add("academy_id", NpgsqlDbType.Text).Value = (object?)academyId ?? DBNull.Value;
             count.Parameters.Add("action", NpgsqlDbType.Text).Value = (object?)action ?? DBNull.Value;
+            count.Parameters.Add("resource_type", NpgsqlDbType.Text).Value = (object?)resourceType ?? DBNull.Value;
             var scalar = await count.ExecuteScalarAsync(cancellationToken);
             var totalCount = Convert.ToInt64(scalar, System.Globalization.CultureInfo.InvariantCulture);
 
@@ -1619,12 +1621,14 @@ public sealed class IdentityStore : IAsyncDisposable
                 LEFT JOIN academy_users u ON u.id = e.actor_user_id
                 WHERE (@academy_id IS NULL OR e.academy_id = @academy_id)
                   AND (@action IS NULL OR e.action = @action)
+                  AND (@resource_type IS NULL OR e.resource_type = @resource_type)
                 ORDER BY e.created_at DESC, e.id DESC
                 LIMIT @limit OFFSET @offset;
                 """;
             await using var command = new NpgsqlCommand(sql, connection);
             command.Parameters.Add("academy_id", NpgsqlDbType.Text).Value = (object?)academyId ?? DBNull.Value;
             command.Parameters.Add("action", NpgsqlDbType.Text).Value = (object?)action ?? DBNull.Value;
+            command.Parameters.Add("resource_type", NpgsqlDbType.Text).Value = (object?)resourceType ?? DBNull.Value;
             command.Parameters.AddWithValue("limit", pageSize);
             command.Parameters.AddWithValue("offset", checked((page - 1) * pageSize));
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
