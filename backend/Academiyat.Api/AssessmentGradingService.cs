@@ -134,6 +134,7 @@ public sealed class AssessmentGradingService(
         JsonElement root, string assessmentId, Dictionary<string, string[]> answers)
     {
         if (answers is null
+            || answers.Count == 0
             || answers.Count > 200
             || answers.Any(pair =>
                 !SafeId.IsMatch(pair.Key)
