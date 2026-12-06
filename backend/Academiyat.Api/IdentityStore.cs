@@ -1610,6 +1610,27 @@ public sealed class IdentityStore : IAsyncDisposable
 
     private static string NormalizeEmail(string email) => email.Trim().ToUpperInvariant();
 
+    public async Task<bool> CheckDatabaseReadyAsync(CancellationToken cancellationToken = default)
+    {
+        if (_dataSource is null) return false;
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var command = new NpgsqlCommand("SELECT 1;", connection);
+            return await command.ExecuteScalarAsync(cancellationToken) is int result
+                && result == 1;
+        }
+        catch (NpgsqlException)
+        {
+            return false;
+        }
+        catch (TimeoutException)
+        {
+            return false;
+        }
+    }
+
     public ValueTask DisposeAsync() => _dataSource?.DisposeAsync() ?? ValueTask.CompletedTask;
 }
 
