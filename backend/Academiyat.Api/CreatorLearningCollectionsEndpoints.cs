@@ -17,13 +17,18 @@ public static class CreatorLearningCollectionsEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
 
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             var (playlist, error) = await collections.CreatePlaylistAsync(
                 userId.Value, request.Title ?? "", request.Description,
                 request.SourceUrl ?? "", ct);
             if (error is not null)
-                return error == "creator_workspace_required"
-                    ? Results.Conflict(new { code = error })
-                    : Results.BadRequest(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "creator_workspace_required" => Results.Conflict(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
 
             await identity.RecordAuditEventAsync(
                 userId, null, "creator.playlist_created", "creator_playlist",
@@ -38,6 +43,8 @@ public static class CreatorLearningCollectionsEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             return Results.Ok(await collections.ListOwnedPlaylistsAsync(userId.Value, ct));
         }).RequireAuthorization();
 
@@ -49,6 +56,8 @@ public static class CreatorLearningCollectionsEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             return Results.Ok(await collections.ListOwnedItemsAsync(userId.Value, playlistId, ct));
         }).RequireAuthorization();
 
@@ -63,15 +72,19 @@ public static class CreatorLearningCollectionsEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
 
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             var (item, error) = await collections.AddItemAsync(
                 userId.Value, playlistId, request.VideoUrl ?? "",
                 request.Title ?? "", request.Description, ct);
             if (error is not null)
-                return error == "playlist_not_found"
-                    ? Results.NotFound(new { code = error })
-                    : error == "playlist_locked"
-                        ? Results.Conflict(new { code = error })
-                        : Results.BadRequest(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "playlist_not_found" => Results.NotFound(new { code = error }),
+                    "playlist_locked" => Results.Conflict(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
 
             await identity.RecordAuditEventAsync(
                 userId, null, "creator.playlist_item_added", "creator_playlist_item",
@@ -91,14 +104,18 @@ public static class CreatorLearningCollectionsEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
 
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             var error = await collections.ReorderItemsAsync(
                 userId.Value, playlistId, request.ItemIds ?? Array.Empty<Guid>(), ct);
             if (error is not null)
-                return error == "playlist_not_found"
-                    ? Results.NotFound(new { code = error })
-                    : error == "playlist_locked"
-                        ? Results.Conflict(new { code = error })
-                        : Results.BadRequest(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "playlist_not_found" => Results.NotFound(new { code = error }),
+                    "playlist_locked" => Results.Conflict(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
 
             await identity.RecordAuditEventAsync(
                 userId, null, "creator.playlist_reordered", "creator_playlist",
@@ -116,8 +133,13 @@ public static class CreatorLearningCollectionsEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
 
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             var error = await collections.SubmitForReviewAsync(userId.Value, playlistId, ct);
-            if (error is not null) return Results.Conflict(new { code = error });
+            if (error is not null)
+                return error == "database_unavailable"
+                    ? Results.Problem(statusCode: 503, title: error)
+                    : Results.Conflict(new { code = error });
             await identity.RecordAuditEventAsync(
                 userId, null, "creator.playlist_submitted", "creator_playlist",
                 playlistId.ToString(), new JsonObject(), ct);
@@ -128,7 +150,22 @@ public static class CreatorLearningCollectionsEndpoints
             CreatorLearningCollectionsStore collections,
             CancellationToken ct) =>
         {
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             return Results.Ok(await collections.ListSubmittedPlaylistsAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapGet("/api/v1/admin/creator-playlists/{playlistId:guid}/items", async (
+            Guid playlistId,
+            CreatorLearningCollectionsStore collections,
+            CancellationToken ct) =>
+        {
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            var items = await collections.ListSubmittedPlaylistItemsAsync(playlistId, ct);
+            return items is null
+                ? Results.NotFound(new { code = "submitted_playlist_not_found" })
+                : Results.Ok(items);
         }).RequireAuthorization("SuperAdmin");
 
         app.MapPost("/api/v1/admin/creator-playlists/{playlistId:guid}/review", async (
@@ -142,12 +179,17 @@ public static class CreatorLearningCollectionsEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
 
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             var status = request.Status ?? "";
             var error = await collections.ReviewPlaylistAsync(playlistId, status, ct);
             if (error is not null)
-                return error == "submitted_playlist_not_found"
-                    ? Results.NotFound(new { code = error })
-                    : Results.BadRequest(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "submitted_playlist_not_found" => Results.NotFound(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
 
             await identity.RecordAuditEventAsync(
                 userId, null, "creator.playlist_reviewed", "creator_playlist",
@@ -161,6 +203,8 @@ public static class CreatorLearningCollectionsEndpoints
             CreatorLearningCollectionsStore collections,
             CancellationToken ct) =>
         {
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             var playlist = await collections.GetPublishedPlaylistAsync(slug, playlistId, ct);
             return playlist is null ? Results.NotFound() : Results.Ok(playlist);
         });

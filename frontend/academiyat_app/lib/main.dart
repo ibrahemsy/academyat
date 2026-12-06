@@ -3943,6 +3943,74 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
     );
   }
 
+  Future<void> _showPlaylistItems(Map<String,dynamic> playlist) async{
+    if(_busy)return;
+    setState(()=>_busy=true);
+    List<Map<String,dynamic>> items=[];
+    try{
+      final token=await _authToken();
+      final id=playlist['id']?.toString()??'';
+      if(id.isEmpty)throw Exception('معرّف قائمة التشغيل غير صالح.');
+      final response=await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/creator-playlists/$id/items'),
+        headers:{'Authorization':'Bearer $token'},
+      ).timeout(const Duration(seconds:20));
+      final decoded=response.bodyBytes.isEmpty?null:jsonDecode(utf8.decode(response.bodyBytes));
+      if(response.statusCode!=200){
+        throw Exception(decoded is Map?decoded['code']??decoded['title']:'تعذر تحميل عناصر القائمة');
+      }
+      if(decoded is! List)throw Exception('استجابة عناصر القائمة غير صحيحة.');
+      items=decoded.whereType<Map>().map((item)=>Map<String,dynamic>.from(item)).toList();
+    }catch(error){
+      if(mounted)setState(()=>_error=error.toString().replaceFirst('Exception: ',''));
+      return;
+    }finally{
+      if(mounted)setState(()=>_busy=false);
+    }
+    if(!mounted)return;
+    await showDialog<void>(
+      context:context,
+      builder:(dialogContext)=>Directionality(
+        textDirection:TextDirection.rtl,
+        child:AlertDialog(
+          title:Text('مراجعة دروس القائمة: ${playlist['title']??'قائمة YouTube'}'),
+          content:SizedBox(
+            width:560,
+            child:items.isEmpty
+                ?const Text('لم يضف المدرّس فيديوهات منفردة إلى هذه القائمة بعد.')
+                :ListView.separated(
+                    shrinkWrap:true,
+                    itemCount:items.length,
+                    separatorBuilder:(_,__)=>const Divider(),
+                    itemBuilder:(context,index){
+                      final item=items[index];
+                      return ListTile(
+                        leading:CircleAvatar(child:Text('${index+1}')),
+                        title:Text(item['title']?.toString()??'فيديو تعليمي'),
+                        subtitle:Column(
+                          crossAxisAlignment:CrossAxisAlignment.start,
+                          children:[
+                            if((item['description']?.toString()??'').isNotEmpty)
+                              Text(item['description'].toString()),
+                            SelectableText(item['canonicalUrl']?.toString()??''),
+                            Text('معرّف الفيديو: ${item['externalVideoId']??'—'}'),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          actions:[
+            TextButton(
+              onPressed:()=>Navigator.pop(dialogContext),
+              child:const Text('إغلاق'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _review(String kind,Map<String,dynamic> item,String status) async{
     if(_busy)return;
     final title = item['title']?.toString()
@@ -4092,6 +4160,11 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
             Text('رابط المصدر: '+(playlist['sourceUrl']?.toString()??'—')),
             Text('مساحة المدرس: '+(playlist['creatorWorkspaceId']?.toString()??'—')),
             const SizedBox(height:8),
+            OutlinedButton.icon(
+              onPressed:_busy?null:()=>_showPlaylistItems(playlist),
+              icon:const Icon(Icons.playlist_play_outlined),
+              label:const Text('معاينة فيديوهات القائمة'),
+            ),
             _reviewActions('playlist',playlist),
           ]),
         )),

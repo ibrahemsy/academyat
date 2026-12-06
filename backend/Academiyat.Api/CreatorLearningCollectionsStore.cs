@@ -37,6 +37,8 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource;
 
+    public bool IsAvailable => _dataSource is not null;
+
     public CreatorLearningCollectionsStore(IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("Academiyat")
@@ -441,6 +443,37 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
         var playlists = new List<CreatorPlaylistRecord>();
         while (await reader.ReadAsync(ct)) playlists.Add(ReadPlaylist(reader));
         return playlists;
+    }
+
+    public async Task<IReadOnlyList<CreatorPlaylistItemRecord>?> ListSubmittedPlaylistItemsAsync(
+        Guid playlistId, CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using (var playlistCheck = new NpgsqlCommand("""
+            SELECT EXISTS(
+                SELECT 1 FROM creator_playlists
+                WHERE id = @playlist_id AND status = 'submitted');
+            """, connection))
+        {
+            playlistCheck.Parameters.AddWithValue("playlist_id", playlistId);
+            if (await playlistCheck.ExecuteScalarAsync(ct) is not true)
+                return null;
+        }
+
+        await using var command = new NpgsqlCommand("""
+            SELECT i.id, i.playlist_id, i.external_video_id, i.canonical_url,
+                   i.title, i.description, i.position, i.created_at, i.updated_at
+            FROM creator_playlist_items i
+            WHERE i.playlist_id = @playlist_id
+            ORDER BY i.position, i.id;
+            """, connection);
+        command.Parameters.AddWithValue("playlist_id", playlistId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var items = new List<CreatorPlaylistItemRecord>();
+        while (await reader.ReadAsync(ct))
+            items.Add(ReadPlaylistItem(reader));
+        return items;
     }
 
     public async Task<string?> ReviewPlaylistAsync(
