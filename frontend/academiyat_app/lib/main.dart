@@ -4931,7 +4931,10 @@ class _AuthPageState extends State<AuthPage> {
 
   Future<void> _loadProfile() async {
     var token = await _tokenStorage.read(key: 'access_token');
-    if (token == null || token.isEmpty) return;
+    if (token == null || token.isEmpty) {
+      token = await _refreshAccessToken();
+      if (token == null) return;
+    }
     try {
       var response = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
