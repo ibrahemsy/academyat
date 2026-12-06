@@ -39,12 +39,12 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
         string? search, string? status, int page, int pageSize,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return (null, "database_unavailable");
         var normalizedStatus = string.IsNullOrWhiteSpace(status) ? "all" : status.Trim().ToLowerInvariant();
         if (normalizedStatus is not ("all" or "active" or "suspended"))
             return (null, "invalid_affiliation_status_filter");
         var normalizedSearch = (search ?? "").Trim();
         if (normalizedSearch.Length > 120) return (null, "search_too_long");
+        if (_dataSource is null) return (null, "database_unavailable");
         page = Math.Clamp(page, 1, 100000);
         pageSize = Math.Clamp(pageSize, 1, 100);
         try
