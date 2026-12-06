@@ -10,8 +10,11 @@ public static class EducatorCreatorEndpoints
         // ---------- Super-admin educator profile review ----------
         app.MapGet("/api/v1/admin/educator-profiles/submissions", async (
             EducatorStore educator, CancellationToken ct) =>
-            Results.Ok(await educator.ListSubmittedProfilesAsync(ct)))
-            .RequireAuthorization("SuperAdmin");
+        {
+            if (!educator.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            return Results.Ok(await educator.ListSubmittedProfilesAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
 
         app.MapPost("/api/v1/admin/educator-profiles/{educatorUserId:guid}/review", async (
             Guid educatorUserId, ReviewEducatorProfileRequest request,
