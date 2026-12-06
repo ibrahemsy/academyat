@@ -284,8 +284,11 @@ public static class MarketplaceBillingEndpoints
                 payout!.Id.ToString(),
                 new JsonObject
                 {
+                    ["creatorProfileId"] = payout.CreatorProfileId.ToString(),
                     ["amountMinor"] = payout.AmountMinor,
-                    ["currency"] = payout.CurrencyCode
+                    ["currency"] = payout.CurrencyCode,
+                    ["payoutProvider"] = payout.PayoutProvider,
+                    ["initialStatus"] = payout.Status
                 }, ct);
 
             return Results.Created($"/api/v1/creator/payouts/{payout.Id}", payout);
@@ -327,7 +330,18 @@ public static class MarketplaceBillingEndpoints
             await identity.RecordAuditEventAsync(
                 userId, null, "billing.payout_reviewed", "creator_payout_request",
                 payout!.Id.ToString(),
-                new JsonObject { ["status"] = payout.Status }, ct);
+                new JsonObject
+                {
+                    ["creatorProfileId"] = payout.CreatorProfileId.ToString(),
+                    ["amountMinor"] = payout.AmountMinor,
+                    ["currency"] = payout.CurrencyCode,
+                    ["payoutProvider"] = payout.PayoutProvider,
+                    ["status"] = payout.Status,
+                    // Record only whether a provider reference exists; never copy payout
+                    // destination details or provider credentials into the audit stream.
+                    ["hasProviderPayoutReference"] = !string.IsNullOrWhiteSpace(
+                        payout.ProviderPayoutReference)
+                }, ct);
 
             return Results.Ok(payout);
         }).RequireAuthorization("SuperAdmin");
