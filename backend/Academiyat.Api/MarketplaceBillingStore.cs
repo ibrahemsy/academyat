@@ -86,6 +86,8 @@ public sealed record BillingReconciliationReport(
     long CapturedWithoutCommissionCount,
     long CommissionWithoutPaymentCount,
     long DuplicateProviderTransactionCount,
+    long DuplicateCommissionEntryCount,
+    long CommissionSplitMismatchCount,
     long RefundOverGrossCount,
     IReadOnlyList<BillingReconciliationIssue> Issues,
     bool Truncated);
@@ -1217,12 +1219,20 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                  WHERE provider_transaction_id IS NOT NULL AND btrim(provider_transaction_id) <> ''
                  GROUP BY lower(provider_key), provider_transaction_id HAVING COUNT(*) > 1
                ) duplicates),
+              (SELECT COUNT(*) FROM (SELECT transaction_id FROM marketplace_commission_entries
+               GROUP BY transaction_id HAVING COUNT(*) > 1) duplicate_commissions),
+              (SELECT COUNT(*) FROM marketplace_commission_entries c
+               JOIN marketplace_payment_transactions t ON t.id = c.transaction_id
+               WHERE c.gross_amount_minor <> t.gross_amount_minor
+                  OR c.platform_amount_minor::numeric + c.creator_amount_minor::numeric <> c.gross_amount_minor::numeric),
               (SELECT COUNT(*) FROM marketplace_payment_transactions
                WHERE refunded_amount_minor > gross_amount_minor);
             """;
         long capturedWithoutCommission;
         long commissionWithoutPayment;
         long duplicateProviderTransactions;
+        long duplicateCommissionEntries;
+        long commissionSplitMismatches;
         long refundOverGross;
         await using (var counts = new NpgsqlCommand(countsSql, connection))
         await using (var reader = await counts.ExecuteReaderAsync(ct))
@@ -1231,7 +1241,9 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             capturedWithoutCommission = reader.GetInt64(0);
             commissionWithoutPayment = reader.GetInt64(1);
             duplicateProviderTransactions = reader.GetInt64(2);
-            refundOverGross = reader.GetInt64(3);
+            duplicateCommissionEntries = reader.GetInt64(3);
+            commissionSplitMismatches = reader.GetInt64(4);
+            refundOverGross = reader.GetInt64(5);
         }
 
         var issues = new List<BillingReconciliationIssue>();
@@ -1258,6 +1270,19 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
               WHERE t.provider_transaction_id IS NOT NULL AND btrim(t.provider_transaction_id) <> ''
               GROUP BY lower(t.provider_key), t.provider_transaction_id
               HAVING COUNT(*) > 1
+              UNION ALL
+              SELECT 'duplicate_commission_entry', c.transaction_id, NULL::text, NULL::text,
+                     MIN(c.currency_code), NULL::bigint, COUNT(*)::bigint, MAX(c.created_at)
+              FROM marketplace_commission_entries c
+              GROUP BY c.transaction_id
+              HAVING COUNT(*) > 1
+              UNION ALL
+              SELECT 'commission_split_mismatch', c.transaction_id, t.provider_key,
+                     t.provider_transaction_id, c.currency_code, c.gross_amount_minor, NULL::bigint, c.created_at
+              FROM marketplace_commission_entries c
+              JOIN marketplace_payment_transactions t ON t.id = c.transaction_id
+              WHERE c.gross_amount_minor <> t.gross_amount_minor
+                 OR c.platform_amount_minor::numeric + c.creator_amount_minor::numeric <> c.gross_amount_minor::numeric
               UNION ALL
               SELECT 'refund_over_gross', t.id, t.provider_key, t.provider_transaction_id,
                      t.currency_code, t.refunded_amount_minor - t.gross_amount_minor, NULL::bigint, t.updated_at
@@ -1286,7 +1311,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         if (truncated) issues.RemoveAt(issues.Count - 1);
         return (new BillingReconciliationReport(
             capturedWithoutCommission, commissionWithoutPayment, duplicateProviderTransactions,
-            refundOverGross, issues, truncated), null);
+            duplicateCommissionEntries, commissionSplitMismatches, refundOverGross, issues, truncated), null);
     }
 
     public async Task<(AdminPaymentTransactionPage? Page, string? Error)> ListAdminPaymentTransactionsAsync(
