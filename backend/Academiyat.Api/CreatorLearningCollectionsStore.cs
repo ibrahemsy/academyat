@@ -210,47 +210,66 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
         }
     }
 
-    public async Task<IReadOnlyList<CreatorPlaylistRecord>> ListOwnedPlaylistsAsync(
+    public async Task<(IReadOnlyList<CreatorPlaylistRecord> Playlists, string? Error)> ListOwnedPlaylistsWithStatusAsync(
         Guid userId, CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<CreatorPlaylistRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT p.id, p.creator_workspace_id, p.title, p.description,
-                   p.source_playlist_id, p.source_url, p.status, p.verification_status, p.created_at, p.updated_at
-            FROM creator_playlists p
-            JOIN creator_workspaces w ON w.id = p.creator_workspace_id
-            WHERE w.user_id = @user_id
-            ORDER BY p.updated_at DESC, p.id;
-            """, connection);
-        command.Parameters.AddWithValue("user_id", userId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        var items = new List<CreatorPlaylistRecord>();
-        while (await reader.ReadAsync(ct)) items.Add(ReadPlaylist(reader));
-        return items;
+        if (_dataSource is null) return (Array.Empty<CreatorPlaylistRecord>(), "database_unavailable");
+        if (userId == Guid.Empty) return (Array.Empty<CreatorPlaylistRecord>(), "invalid_user_id");
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT p.id, p.creator_workspace_id, p.title, p.description,
+                       p.source_playlist_id, p.source_url, p.status, p.verification_status, p.created_at, p.updated_at
+                FROM creator_playlists p
+                JOIN creator_workspaces w ON w.id = p.creator_workspace_id
+                WHERE w.user_id = @user_id
+                ORDER BY p.updated_at DESC, p.id;
+                """, connection);
+            command.Parameters.AddWithValue("user_id", userId);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            var items = new List<CreatorPlaylistRecord>();
+            while (await reader.ReadAsync(ct)) items.Add(ReadPlaylist(reader));
+            return (items, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<CreatorPlaylistRecord>(), "database_unavailable");
+        }
     }
 
-    public async Task<IReadOnlyList<CreatorPlaylistItemRecord>> ListOwnedItemsAsync(
+
+    public async Task<(IReadOnlyList<CreatorPlaylistItemRecord> Items, string? Error)> ListOwnedItemsWithStatusAsync(
         Guid userId, Guid playlistId, CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<CreatorPlaylistItemRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT i.id, i.playlist_id, i.external_video_id, i.canonical_url,
-                   i.title, i.description, i.position, i.created_at, i.updated_at
-            FROM creator_playlist_items i
-            JOIN creator_playlists p ON p.id = i.playlist_id
-            JOIN creator_workspaces w ON w.id = p.creator_workspace_id
-            WHERE w.user_id = @user_id AND p.id = @playlist_id
-            ORDER BY i.position, i.id;
-            """, connection);
-        command.Parameters.AddWithValue("user_id", userId);
-        command.Parameters.AddWithValue("playlist_id", playlistId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        var items = new List<CreatorPlaylistItemRecord>();
-        while (await reader.ReadAsync(ct)) items.Add(ReadPlaylistItem(reader));
-        return items;
+        if (_dataSource is null) return (Array.Empty<CreatorPlaylistItemRecord>(), "database_unavailable");
+        if (userId == Guid.Empty || playlistId == Guid.Empty)
+            return (Array.Empty<CreatorPlaylistItemRecord>(), "invalid_identifier");
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT i.id, i.playlist_id, i.external_video_id, i.canonical_url,
+                       i.title, i.description, i.position, i.created_at, i.updated_at
+                FROM creator_playlist_items i
+                JOIN creator_playlists p ON p.id = i.playlist_id
+                JOIN creator_workspaces w ON w.id = p.creator_workspace_id
+                WHERE w.user_id = @user_id AND p.id = @playlist_id
+                ORDER BY i.position, i.id;
+                """, connection);
+            command.Parameters.AddWithValue("user_id", userId);
+            command.Parameters.AddWithValue("playlist_id", playlistId);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            var items = new List<CreatorPlaylistItemRecord>();
+            while (await reader.ReadAsync(ct)) items.Add(ReadPlaylistItem(reader));
+            return (items, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<CreatorPlaylistItemRecord>(), "database_unavailable");
+        }
     }
+
 
     public async Task<(CreatorPlaylistItemRecord? Item, string? Error)> AddItemAsync(
         Guid userId, Guid playlistId, string videoUrl, string title,
@@ -451,54 +470,72 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
         return null;
     }
 
-    public async Task<IReadOnlyList<CreatorPlaylistRecord>> ListSubmittedPlaylistsAsync(CancellationToken ct)
+    public async Task<(IReadOnlyList<CreatorPlaylistRecord> Playlists, string? Error)> ListSubmittedPlaylistsWithStatusAsync(
+        CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<CreatorPlaylistRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT id, creator_workspace_id, title, description, source_playlist_id,
-                   source_url, status, verification_status, created_at, updated_at
-            FROM creator_playlists
-            WHERE status = 'submitted'
-            ORDER BY created_at, id
-            LIMIT 200;
-            """, connection);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        var playlists = new List<CreatorPlaylistRecord>();
-        while (await reader.ReadAsync(ct)) playlists.Add(ReadPlaylist(reader));
-        return playlists;
+        if (_dataSource is null) return (Array.Empty<CreatorPlaylistRecord>(), "database_unavailable");
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT id, creator_workspace_id, title, description, source_playlist_id,
+                       source_url, status, verification_status, created_at, updated_at
+                FROM creator_playlists
+                WHERE status = 'submitted'
+                ORDER BY created_at, id
+                LIMIT 200;
+                """, connection);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            var playlists = new List<CreatorPlaylistRecord>();
+            while (await reader.ReadAsync(ct)) playlists.Add(ReadPlaylist(reader));
+            return (playlists, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<CreatorPlaylistRecord>(), "database_unavailable");
+        }
     }
 
-    public async Task<IReadOnlyList<CreatorPlaylistItemRecord>?> ListSubmittedPlaylistItemsAsync(
+
+    public async Task<(IReadOnlyList<CreatorPlaylistItemRecord>? Items, string? Error)> ListSubmittedPlaylistItemsWithStatusAsync(
         Guid playlistId, CancellationToken ct)
     {
-        if (_dataSource is null) return null;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using (var playlistCheck = new NpgsqlCommand("""
-            SELECT EXISTS(
-                SELECT 1 FROM creator_playlists
-                WHERE id = @playlist_id AND status = 'submitted');
-            """, connection))
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (playlistId == Guid.Empty) return (null, "invalid_playlist_id");
+        try
         {
-            playlistCheck.Parameters.AddWithValue("playlist_id", playlistId);
-            if (await playlistCheck.ExecuteScalarAsync(ct) is not true)
-                return null;
-        }
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using (var playlistCheck = new NpgsqlCommand("""
+                SELECT EXISTS(
+                    SELECT 1 FROM creator_playlists
+                    WHERE id = @playlist_id AND status = 'submitted');
+                """, connection))
+            {
+                playlistCheck.Parameters.AddWithValue("playlist_id", playlistId);
+                if (await playlistCheck.ExecuteScalarAsync(ct) is not true)
+                    return (null, null);
+            }
 
-        await using var command = new NpgsqlCommand("""
-            SELECT i.id, i.playlist_id, i.external_video_id, i.canonical_url,
-                   i.title, i.description, i.position, i.created_at, i.updated_at
-            FROM creator_playlist_items i
-            WHERE i.playlist_id = @playlist_id
-            ORDER BY i.position, i.id;
-            """, connection);
-        command.Parameters.AddWithValue("playlist_id", playlistId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        var items = new List<CreatorPlaylistItemRecord>();
-        while (await reader.ReadAsync(ct))
-            items.Add(ReadPlaylistItem(reader));
-        return items;
+            await using var command = new NpgsqlCommand("""
+                SELECT i.id, i.playlist_id, i.external_video_id, i.canonical_url,
+                       i.title, i.description, i.position, i.created_at, i.updated_at
+                FROM creator_playlist_items i
+                WHERE i.playlist_id = @playlist_id
+                ORDER BY i.position, i.id;
+                """, connection);
+            command.Parameters.AddWithValue("playlist_id", playlistId);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            var items = new List<CreatorPlaylistItemRecord>();
+            while (await reader.ReadAsync(ct))
+                items.Add(ReadPlaylistItem(reader));
+            return (items, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
     }
+
 
     public async Task<string?> ReviewPlaylistAsync(
         Guid reviewerId, Guid playlistId, string requestedStatus, CancellationToken ct)
