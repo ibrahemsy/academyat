@@ -902,7 +902,9 @@ public sealed class IdentityStore : IAsyncDisposable
             WHERE u.normalized_email = @email AND u.is_active = true
               AND (
                     NOT EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = u.id AND ea.academy_id = @academy)
-                    OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = u.id AND ea.academy_id = @academy AND ea.status = 'active')
+                    OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = u.id AND ea.academy_id = @academy AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now()))
               )
             ON CONFLICT (academy_id, user_id)
             DO UPDATE SET role = EXCLUDED.role, status = EXCLUDED.status
@@ -1170,6 +1172,8 @@ public sealed class IdentityStore : IAsyncDisposable
                         SELECT 1 FROM educator_affiliations ea
                         WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
                           AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
                     )
                 )
               )
@@ -1220,6 +1224,8 @@ AND (
                         SELECT 1 FROM educator_affiliations ea
                         WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
                           AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
                     )
                 )
             );
@@ -1254,6 +1260,8 @@ AND (
                         SELECT 1 FROM educator_affiliations ea
                         WHERE ea.user_id = u.id AND ea.academy_id = @academy
                           AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
                     )
               )
             ON CONFLICT (academy_id, course_id, user_id) DO NOTHING;
@@ -1280,7 +1288,9 @@ AND (
                   AND u.normalized_email = @email
                   AND (
                         NOT EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id)
-                        OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id AND ea.status = 'active')
+                        OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now()))
                   )
             );
             """, connection);
@@ -1382,7 +1392,9 @@ AND (
               AND m.status = 'active' AND m.role = 'instructor'
               AND (
                     NOT EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id)
-                    OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id AND ea.status = 'active')
+                    OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now()))
               )
             ORDER BY i.assigned_at;
             """, connection);
