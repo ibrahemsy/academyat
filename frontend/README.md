@@ -68,3 +68,6 @@ The Flutter application and API have not yet completed a successful automated bu
 
 
 - Administrative audit history can be narrowed to an optional ISO-8601 creation-time window. The start is inclusive, the end is exclusive, and the API limits a bounded window to 366 days.
+
+
+- The administrative audit screen can filter events by the exact email address of the actor who performed the operation, in addition to academy, action, resource type, and time window.

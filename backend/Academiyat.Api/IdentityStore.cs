@@ -1591,7 +1591,7 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<AuditEventPage> ListAuditEventsAsync(
-        string? academyId, string? action, string? resourceType,
+        string? academyId, string? action, string? resourceType, string? actorEmail,
         DateTimeOffset? createdFrom, DateTimeOffset? createdTo,
         int page, int pageSize, CancellationToken cancellationToken)
     {
@@ -1601,6 +1601,8 @@ public sealed class IdentityStore : IAsyncDisposable
             throw new ArgumentException("Audit action filters must contain 1-100 characters.", nameof(action));
         if (resourceType is not null && (string.IsNullOrWhiteSpace(resourceType) || resourceType.Length > 80))
             throw new ArgumentException("Audit resource type filters must contain 1-80 characters.", nameof(resourceType));
+        if (actorEmail is not null && (string.IsNullOrWhiteSpace(actorEmail) || actorEmail.Length > 254))
+            throw new ArgumentException("Audit actor email filters must contain 1-254 characters.", nameof(actorEmail));
         if (createdFrom.HasValue && createdTo.HasValue && createdTo.Value <= createdFrom.Value)
             throw new ArgumentException("Audit time range end must be later than its start.", nameof(createdTo));
         if (createdFrom.HasValue && createdTo.HasValue
@@ -1612,6 +1614,9 @@ public sealed class IdentityStore : IAsyncDisposable
             WHERE (@academy_id IS NULL OR academy_id = @academy_id)
               AND (@action IS NULL OR action = @action)
               AND (@resource_type IS NULL OR resource_type = @resource_type)
+              AND (@actor_email IS NULL OR EXISTS (
+                  SELECT 1 FROM academy_users actor
+                  WHERE actor.id = actor_user_id AND lower(actor.email) = lower(@actor_email)))
               AND (@created_from IS NULL OR created_at >= @created_from)
               AND (@created_to IS NULL OR created_at < @created_to)
             """;
@@ -1622,6 +1627,7 @@ public sealed class IdentityStore : IAsyncDisposable
             count.Parameters.Add("academy_id", NpgsqlDbType.Text).Value = (object?)academyId ?? DBNull.Value;
             count.Parameters.Add("action", NpgsqlDbType.Text).Value = (object?)action ?? DBNull.Value;
             count.Parameters.Add("resource_type", NpgsqlDbType.Text).Value = (object?)resourceType ?? DBNull.Value;
+            count.Parameters.Add("actor_email", NpgsqlDbType.Text).Value = (object?)actorEmail ?? DBNull.Value;
             count.Parameters.Add("created_from", NpgsqlDbType.TimestampTz).Value = (object?)createdFrom?.ToUniversalTime() ?? DBNull.Value;
             count.Parameters.Add("created_to", NpgsqlDbType.TimestampTz).Value = (object?)createdTo?.ToUniversalTime() ?? DBNull.Value;
             var scalar = await count.ExecuteScalarAsync(cancellationToken);
@@ -1636,6 +1642,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 WHERE (@academy_id IS NULL OR e.academy_id = @academy_id)
                   AND (@action IS NULL OR e.action = @action)
                   AND (@resource_type IS NULL OR e.resource_type = @resource_type)
+                  AND (@actor_email IS NULL OR lower(u.email) = lower(@actor_email))
                   AND (@created_from IS NULL OR e.created_at >= @created_from)
                   AND (@created_to IS NULL OR e.created_at < @created_to)
                 ORDER BY e.created_at DESC, e.id DESC
@@ -1645,6 +1652,7 @@ public sealed class IdentityStore : IAsyncDisposable
             command.Parameters.Add("academy_id", NpgsqlDbType.Text).Value = (object?)academyId ?? DBNull.Value;
             command.Parameters.Add("action", NpgsqlDbType.Text).Value = (object?)action ?? DBNull.Value;
             command.Parameters.Add("resource_type", NpgsqlDbType.Text).Value = (object?)resourceType ?? DBNull.Value;
+            command.Parameters.Add("actor_email", NpgsqlDbType.Text).Value = (object?)actorEmail ?? DBNull.Value;
             command.Parameters.Add("created_from", NpgsqlDbType.TimestampTz).Value = (object?)createdFrom?.ToUniversalTime() ?? DBNull.Value;
             command.Parameters.Add("created_to", NpgsqlDbType.TimestampTz).Value = (object?)createdTo?.ToUniversalTime() ?? DBNull.Value;
             command.Parameters.AddWithValue("limit", pageSize);

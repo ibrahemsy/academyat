@@ -566,7 +566,7 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
 
 app.MapGet("/api/v1/admin/audit-events", async (
     ClaimsPrincipal principal, IdentityStore store, string? academyId,
-    string? action, string? resourceType, DateTimeOffset? createdFrom, DateTimeOffset? createdTo,
+    string? action, string? resourceType, string? actorEmail, DateTimeOffset? createdFrom, DateTimeOffset? createdTo,
     int page = 1, int pageSize = 50, CancellationToken ct = default) =>
 {
     if (!store.IsAvailable)
@@ -574,6 +574,7 @@ app.MapGet("/api/v1/admin/audit-events", async (
     if (page is < 1 or > 1_000_000 || pageSize is < 1 or > 100
         || (action is not null && (string.IsNullOrWhiteSpace(action) || action.Length > 100))
         || (resourceType is not null && (string.IsNullOrWhiteSpace(resourceType) || resourceType.Length > 80))
+        || (actorEmail is not null && (string.IsNullOrWhiteSpace(actorEmail) || actorEmail.Length > 254))
         || (academyId is not null && (string.IsNullOrWhiteSpace(academyId) || academyId.Length > 128))
         || (createdFrom.HasValue && createdTo.HasValue && createdTo.Value <= createdFrom.Value)
         || (createdFrom.HasValue && createdTo.HasValue
@@ -589,7 +590,7 @@ app.MapGet("/api/v1/admin/audit-events", async (
             return Results.Forbid();
     }
 
-    var result = await store.ListAuditEventsAsync(academyId, action, resourceType, createdFrom, createdTo, page, pageSize, ct);
+    var result = await store.ListAuditEventsAsync(academyId, action, resourceType, actorEmail, createdFrom, createdTo, page, pageSize, ct);
     return Results.Ok(new
     {
         page,
