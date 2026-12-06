@@ -1403,28 +1403,34 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = new NpgsqlCommand("""
-            SELECT GREATEST(
+            SELECT
                 COALESCE((
                     SELECT SUM(creator_amount_minor)
                     FROM marketplace_commission_entries
                     WHERE creator_profile_id = @creator
                       AND currency_code = @currency
                       AND status = 'available'
-                ), 0)
-                -
+                ), 0)::bigint AS available_ledger_minor,
                 COALESCE((
                     SELECT SUM(amount_minor)
                     FROM creator_payout_requests
                     WHERE creator_profile_id = @creator
                       AND currency_code = @currency
                       AND status IN ('requested', 'under_review', 'approved', 'processing')
-                ), 0),
-                0
-            )::bigint;
+                ), 0)::bigint AS reserved_payout_minor;
             """, connection);
         cmd.Parameters.AddWithValue("creator", creatorProfileId);
         cmd.Parameters.AddWithValue("currency", currency);
-        return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct)) return 0;
+        return CalculateNetAvailableBalance(reader.GetInt64(0), reader.GetInt64(1));
+    }
+
+    public static long CalculateNetAvailableBalance(long availableLedgerMinor, long reservedPayoutMinor)
+    {
+        var available = Math.Max(0L, availableLedgerMinor);
+        var reserved = Math.Max(0L, reservedPayoutMinor);
+        return Math.Max(0L, available - reserved);
     }
 
     // ---------- Provider configs (eligibility by country) ----------
