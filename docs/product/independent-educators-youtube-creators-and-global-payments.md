@@ -186,7 +186,8 @@ Course owners can create a draft assessment containing multiple questions. The a
 The repository currently contains an initial marketplace billing foundation: server-priced creator-course checkout intents, provider adapter resolution, a sandbox adapter with signed webhook verification, idempotent captured-payment recording, commission ledger entries, refund handling, creator balance/ledger endpoints, payout requests and super-admin payout review. These capabilities are not equivalent to a live payment launch: the registered provider in this branch is sandbox-only, and real provider adapters, country-by-country legal/provider onboarding, reconciliation and production secret-vault integration remain prerequisites.
 
 Recent hardening:
-- Creator available balance now subtracts payout reservations in requested, under-review, approved and processing states; it cannot display funds already reserved for a pending payout as spendable.
+- Creator available balance subtracts pending payout reservations and any paid payout amount not yet represented by fully settled commission-ledger entries. Partial payouts therefore cannot remain withdrawable or be requested a second time.
+- Payout creation and administrative review transitions share a per-creator/currency PostgreSQL advisory lock, preventing concurrent requests from reserving the same spendable balance.
 - Currency codes are validated as three ASCII letters at the balance and ledger API boundary.
 - Provider configuration validates provider keys, optional country/currency scopes, secret-reference length/control characters, and capability document size.
 - A production provider cannot be marked active unless an adapter for that provider/environment is actually registered. The sandbox adapter cannot be activated as a production processor.
