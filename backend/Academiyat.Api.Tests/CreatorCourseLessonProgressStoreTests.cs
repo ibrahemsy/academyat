@@ -37,6 +37,20 @@ public sealed class CreatorCourseLessonProgressStoreTests
 
 
     [Fact]
+    public async Task AssessmentAttemptStoreFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new CreatorCourseStore(configuration);
+
+        var attemptId = await store.RecordLearnerAssessmentAttemptAsync(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "assessment_1",
+            new AssessmentGrade(1, 1m, 1m, true, 60m, "{}"),
+            CancellationToken.None);
+
+        Assert.Null(attemptId);
+    }
+
+    [Fact]
     public void AssessmentAttemptsMigrationEnablesRowLevelSecurity()
     {
         var migrationPath = Path.Combine(
