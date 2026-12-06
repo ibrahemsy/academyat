@@ -249,6 +249,30 @@ public sealed class EducatorLifecycleTests
         Assert.Equal("invalid_profile_options", nullOptions.Error);
     }
 
+
+    [Fact]
+    public async Task CreatorWorkspaceReadsAndStatusChanges_RejectInvalidIdentifiersBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new CreatorWorkspaceStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<CreatorWorkspaceStore>());
+
+        Assert.Null(await store.GetByUserIdAsync(Guid.Empty, CancellationToken.None));
+        Assert.Null(await store.GetByIdAsync(Guid.Empty, CancellationToken.None));
+        Assert.Null(await store.GetBySlugAsync("INVALID SLUG", CancellationToken.None));
+        Assert.Empty(await store.ListChannelsAsync(Guid.Empty, CancellationToken.None));
+        Assert.False(await store.OwnsWorkspaceAsync(Guid.Empty, Guid.NewGuid(), CancellationToken.None));
+        Assert.False(await store.OwnsWorkspaceAsync(Guid.NewGuid(), Guid.Empty, CancellationToken.None));
+
+        Assert.Equal("invalid_workspace",
+            await store.UpdateStatusAsync(Guid.Empty, Guid.NewGuid(), "draft", false, CancellationToken.None));
+        Assert.Equal("invalid_actor",
+            await store.UpdateStatusAsync(Guid.NewGuid(), Guid.Empty, "draft", false, CancellationToken.None));
+        Assert.Equal("invalid_status",
+            await store.UpdateStatusAsync(Guid.NewGuid(), Guid.NewGuid(), "published", false, CancellationToken.None));
+    }
+
     [Fact]
     public async Task CreatorWorkspaceAndChannelWrites_RejectEmptyUserBeforeDatabaseAccess()
     {
