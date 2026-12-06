@@ -1101,6 +1101,19 @@ public sealed class IdentityStore : IAsyncDisposable
                   ON m.academy_id = i.academy_id AND m.user_id = i.user_id
                 WHERE i.academy_id = @academy AND i.course_id = @course
                   AND i.user_id = @user AND m.status = 'active' AND m.role = 'instructor'
+                AND (
+                    NOT EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
+                          AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                    )
+                )
             ) OR EXISTS (
                 SELECT 1 FROM academy_users WHERE id = @user AND global_role = 'super_admin'
             )
@@ -1334,6 +1347,19 @@ AND (
             WHERE i.academy_id = @academy AND i.course_id = @course
               AND m.status = 'active' AND m.role = 'instructor'
               AND u.is_active = true
+              AND (
+                    NOT EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id
+                          AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                    )
+                )
             ORDER BY lower(u.email);
             """, connection);
         command.Parameters.AddWithValue("academy", academyId);
@@ -1641,6 +1667,19 @@ AND (
             WHERE assigned.user_id = @instructor
               AND assigned.academy_id = @academy
               AND assigned.course_id = @course
+              AND (
+                    NOT EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = assigned.user_id AND ea.academy_id = assigned.academy_id
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = assigned.user_id AND ea.academy_id = assigned.academy_id
+                          AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                    )
+                )
             ORDER BY a.submitted_at DESC
             LIMIT 200;
             """, connection);
@@ -1699,6 +1738,19 @@ AND (
                 WHERE assigned.user_id = @instructor
                   AND assigned.academy_id = @academy
                   AND assigned.course_id = @course
+                  AND (
+                    NOT EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = assigned.user_id AND ea.academy_id = assigned.academy_id
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = assigned.user_id AND ea.academy_id = assigned.academy_id
+                          AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                    )
+                )
             ),
             learner_progress AS (
                 SELECT p.enrollment_id,
