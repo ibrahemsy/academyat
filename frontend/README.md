@@ -83,3 +83,5 @@ The Flutter application and API have not yet completed a successful automated bu
 
 - The account profile links to a session-management screen showing active refresh sessions and their creation/expiry times.
 - Users can revoke an individual session or revoke all other sessions while retaining the current one. Expired access tokens are refreshed before session-management actions.
+
+- The account screen includes a session/device management page with active session dates, individual session revocation, and a control to end all other sessions while retaining the current one.
