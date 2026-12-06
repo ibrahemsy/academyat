@@ -159,3 +159,7 @@ dotnet run --project backend/Academiyat.Api
 - `DELETE /api/v1/auth/sessions/{sessionId}` revokes one session owned by the authenticated user.
 - `POST /api/v1/auth/sessions/revoke-others` requires the current active refresh token and revokes every other active refresh session for that account.
 - Session changes are recorded in the administrative audit feed. Revoking a refresh session prevents future renewal; its already-issued access JWT remains valid until its normal expiry.
+
+- `GET /api/v1/auth/sessions` lists active refresh sessions for the authenticated account.
+- `DELETE /api/v1/auth/sessions/{sessionId}` revokes one session belonging to that account.
+- `POST /api/v1/auth/sessions/revoke-others` validates the caller's current refresh token and revokes every other active refresh session in one transaction.
