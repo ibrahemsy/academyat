@@ -1767,12 +1767,6 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
                 => Results.Conflict(new { code = error }),
             _ => Results.Problem(title: "Instructor assignment failed", statusCode: 503)
         };
-    await identity.RecordAuditEventAsync(actorId, academyId, "course.instructor_assigned", "course", courseId,
-        new JsonObject
-        {
-            ["email"] = request.Email,
-            ["responsibility"] = request.Responsibility ?? "lead_instructor"
-        }, ct);
     return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "active" });
 }).RequireAuthorization();
 
