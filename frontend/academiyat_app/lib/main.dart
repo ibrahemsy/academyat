@@ -6083,10 +6083,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       body: {}, accepted: {200},
     );
     await _loadPlaylistItems(playlistId);
-    final data = result['_data'];
-    if (mounted && data is Map) {
-      final imported = data['importedCount'] ?? 0;
-      final skipped = data['skippedCount'] ?? 0;
+    final imported = result['importedCount'] ?? 0;
+    final skipped = result['skippedCount'] ?? 0;
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('تم استيراد $imported درساً، وتجاوز $skipped درس مكرر.')),
       );
