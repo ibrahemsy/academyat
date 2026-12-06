@@ -194,6 +194,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
 
     public async Task<CreatorWorkspaceRecord?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty) return null;
         if (_dataSource is null) return null;
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -262,6 +263,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
 
     public async Task<CreatorWorkspaceRecord?> GetByIdAsync(Guid workspaceId, CancellationToken cancellationToken)
     {
+        if (workspaceId == Guid.Empty) return null;
         if (_dataSource is null) return null;
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -303,9 +305,10 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
 
     public async Task<CreatorWorkspaceRecord?> GetBySlugAsync(string publicSlug, CancellationToken cancellationToken)
     {
-        if (_dataSource is null || string.IsNullOrWhiteSpace(publicSlug)) return null;
-
+        if (string.IsNullOrWhiteSpace(publicSlug)) return null;
         var slug = publicSlug.Trim().ToLowerInvariant();
+        if (!SlugPattern.IsMatch(slug)) return null;
+        if (_dataSource is null) return null;
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             SELECT id, user_id, status, created_at, updated_at
@@ -406,9 +409,11 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         bool isSuperAdmin,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return "database_unavailable";
+        if (workspaceId == Guid.Empty) return "invalid_workspace";
+        if (actorUserId == Guid.Empty) return "invalid_actor";
         if (newStatus is not ("draft" or "pending_review" or "active" or "suspended" or "closed"))
             return "invalid_status";
+        if (_dataSource is null) return "database_unavailable";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
 
@@ -545,6 +550,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
     public async Task<IReadOnlyList<CreatorExternalChannelRecord>> ListChannelsAsync(
         Guid userId, CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty) return Array.Empty<CreatorExternalChannelRecord>();
         if (_dataSource is null) return Array.Empty<CreatorExternalChannelRecord>();
 
         var list = new List<CreatorExternalChannelRecord>();
@@ -678,6 +684,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
     /// </summary>
     public async Task<bool> OwnsWorkspaceAsync(Guid userId, Guid workspaceId, CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty || workspaceId == Guid.Empty) return false;
         if (_dataSource is null) return false;
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""

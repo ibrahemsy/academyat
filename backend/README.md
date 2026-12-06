@@ -366,3 +366,8 @@ dotnet run --project backend/Academiyat.Api
 - Educator profile upsert rejects an empty user identifier and null option collections before database access.
 - A null biography is normalized to an empty string, and oversized biographies remain rejected.
 - Invalid input is distinguished from database unavailability so clients can correct requests instead of retrying them as infrastructure failures.
+
+
+### Creator workspace input validation
+- Creator workspace reads reject empty user/workspace identifiers before opening PostgreSQL connections. Public slug lookups accept only the same normalized slug format used during workspace creation.
+- Creator workspace status changes reject empty workspace/actor identifiers and unsupported statuses before database access. Channel listing and workspace ownership checks also fail closed for empty identifiers.
