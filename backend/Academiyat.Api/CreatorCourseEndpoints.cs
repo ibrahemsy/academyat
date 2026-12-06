@@ -344,7 +344,7 @@ public static class CreatorCourseEndpoints
             var (progress, error) = await courses.ListLearnerLessonProgressWithStatusAsync(
                 learnerId.Value, enrollmentId, ct);
             if (error == "database_unavailable")
-                return Results.Problem(statusCode: 503, title = error);
+                return Results.Problem(statusCode: 503, title: error);
             if (error is not null)
                 return Results.BadRequest(new { code = error });
             return progress is null
