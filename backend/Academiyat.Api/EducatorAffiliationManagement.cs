@@ -146,8 +146,11 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
             string affiliationStatus;
             string academyStatus;
             bool educatorActive;
+            bool affiliationWithinDates;
             await using (var read = new NpgsqlCommand("""
-                SELECT ea.academy_id, ea.user_id, ea.role, ea.status, a.status, u.is_active
+                SELECT ea.academy_id, ea.user_id, ea.role, ea.status, a.status, u.is_active,
+                       (ea.starts_at IS NULL OR ea.starts_at <= now())
+                       AND (ea.ends_at IS NULL OR ea.ends_at > now())
                 FROM educator_affiliations ea
                 JOIN academies a ON a.id = ea.academy_id
                 JOIN academy_users u ON u.id = ea.user_id
@@ -165,9 +168,11 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
                 affiliationStatus = reader.GetString(3);
                 academyStatus = reader.GetString(4);
                 educatorActive = reader.GetBoolean(5);
+                affiliationWithinDates = reader.GetBoolean(6);
             }
 
             if (affiliationStatus != "active") return "affiliation_not_active";
+            if (!affiliationWithinDates) return "affiliation_not_current";
             if (academyStatus != "active") return "academy_not_active";
             if (!educatorActive) return "educator_account_inactive";
             if (!IsProvisionableTeachingRole(educatorRole))
@@ -376,7 +381,7 @@ public static class EducatorAffiliationManagementEndpoints
                     { affiliationId, membershipRole = "instructor", membershipStatus = "active", result = error }),
                 "database_unavailable" => Results.Problem(statusCode: 503, title: error),
                 "affiliation_not_found" => Results.NotFound(new { code = error }),
-                "affiliation_not_active" or "academy_not_active" or "educator_account_inactive"
+                "affiliation_not_active" or "affiliation_not_current" or "academy_not_active" or "educator_account_inactive"
                     or "membership_role_conflict" or "membership_not_active"
                     or "membership_changed_concurrently" or "affiliation_role_not_eligible"
                     => Results.Conflict(new { code = error }),
