@@ -5371,8 +5371,11 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
   Future<void> _loadBalance() async {
     setState(() { _busy = true; _error = null; });
     try {
-      final token = await _accessToken();
       final currency = _currency.text.trim().toUpperCase();
+      if (!RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
+        throw Exception('أدخل رمز عملة صحيحاً من ثلاثة أحرف مثل USD أو SYP.');
+      }
+      final token = await _accessToken();
       final uri = Uri.parse('$apiBaseUrl/api/v1/creator/earnings/balance')
           .replace(queryParameters: {'currencyCode': currency});
       final response = await http.get(uri, headers: {
@@ -5531,6 +5534,10 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                         ? '—'
                         : '${_availableMinor} ${_currency.text.trim().toUpperCase()} (بوحدات العملة الصغرى)',
                     style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'الرصيد المعروض قابل للسحب بعد خصم طلبات السحب قيد المراجعة أو الموافقة أو المعالجة، وأي جزء مدفوع لم يُسوَّ بالكامل في سجل الأرباح.',
                   ),
                   if (_busy) const LinearProgressIndicator(),
                 ],
