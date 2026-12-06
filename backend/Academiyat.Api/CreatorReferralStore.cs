@@ -34,19 +34,29 @@ public sealed class CreatorReferralStore : IAsyncDisposable
     public static bool TryNormalizeLandingPath(
         string? value, string creatorSlug, out string landingPath)
     {
-        landingPath = "/creator/" + Uri.EscapeDataString(creatorSlug);
+        var expectedSlug = Uri.EscapeDataString(creatorSlug);
+        landingPath = "/creator/" + expectedSlug;
         if (string.IsNullOrWhiteSpace(value)) return true;
 
         var candidate = value.Trim();
-        var decodedCandidate = Uri.UnescapeDataString(candidate);
         if (candidate.Length > 256
             || !candidate.StartsWith("/creator/", StringComparison.Ordinal)
-            || candidate.StartsWith("//", StringComparison.Ordinal)
-            || decodedCandidate.Contains('\\')
-            || decodedCandidate.Contains('?')
-            || decodedCandidate.Contains('#')
-            || decodedCandidate.Contains("..", StringComparison.Ordinal)
-            || decodedCandidate.Any(char.IsControl))
+            || candidate.Contains('%')
+            || candidate.Contains('\\')
+            || candidate.Contains('?')
+            || candidate.Contains('#')
+            || candidate.Any(char.IsControl))
+            return false;
+
+        // Only allow the creator's own profile or its public courses page.
+        // Exact segment matching avoids encoded/double-encoded traversal,
+        // duplicate separators and redirects into unrelated application routes.
+        var segments = candidate.Split('/', StringSplitOptions.None);
+        if (segments.Length is not (3 or 4)
+            || segments[0].Length != 0
+            || segments[1] != "creator"
+            || !string.Equals(segments[2], expectedSlug, StringComparison.Ordinal)
+            || (segments.Length == 4 && segments[3] != "courses"))
             return false;
 
         landingPath = candidate;

@@ -29,7 +29,7 @@ public sealed class CreatorReferralStoreTests
     [Theory]
     [InlineData("/creator/teacher-one")]
     [InlineData("/creator/teacher-one/courses")]
-    public void TryNormalizeLandingPath_AcceptsCreatorRelativePaths(string input)
+    public void TryNormalizeLandingPath_AcceptsOnlyOwnProfileAndCoursesRoutes(string input)
     {
         Assert.True(CreatorReferralStore.TryNormalizeLandingPath(
             input, "teacher-one", out var path));
@@ -41,12 +41,17 @@ public sealed class CreatorReferralStoreTests
     [InlineData("//evil.example/path")]
     [InlineData("/creator/../admin")]
     [InlineData("/creator/%2e%2e/admin")]
+    [InlineData("/creator/%252e%252e/admin")]
     [InlineData("/creator/teacher%5cone")]
     [InlineData("/creator/teacher-one?next=https://evil.example")]
     [InlineData("/creator/teacher-one#fragment")]
     [InlineData("/creator\\teacher-one")]
     [InlineData("javascript:alert(1)")]
-    public void TryNormalizeLandingPath_RejectsExternalOrUnsafePaths(string input)
+    [InlineData("/creator/another-teacher")]
+    [InlineData("/creator/teacher-one/admin")]
+    [InlineData("/creator/teacher-one//courses")]
+    [InlineData("/creator/teacher-one/")]
+    public void TryNormalizeLandingPath_RejectsExternalEncodedOrUnrelatedPaths(string input)
     {
         Assert.False(CreatorReferralStore.TryNormalizeLandingPath(
             input, "teacher-one", out _));
