@@ -262,14 +262,25 @@ public static class CreatorCourseEndpoints
 
         app.MapGet("/api/v1/creator/{slug}/courses/{courseId:guid}/levels/{levelId}", async (
             string slug, Guid courseId, string levelId,
-            CreatorCourseStore courses, CancellationToken ct) =>
+            ClaimsPrincipal principal, CreatorCourseStore courses, CancellationToken ct) =>
         {
             if (!courses.IsAvailable)
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
-            var level = await courses.GetPublishedLevelAsync(slug, courseId, levelId, ct);
+            var level = await courses.GetPublishedLevelAsync(
+                slug, courseId, levelId, ActorId(principal), ct);
             return level is null ? Results.NotFound()
                 : Results.Ok(CreatorCourseStore.ToStudentLevelDocument(level));
         });
+
+        app.MapGet("/api/v1/learning/creator-enrollments", async (
+            ClaimsPrincipal principal, CreatorCourseStore courses, CancellationToken ct) =>
+        {
+            var learnerId = ActorId(principal);
+            if (learnerId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            return Results.Ok(await courses.ListLearnerEnrollmentsAsync(learnerId.Value, ct));
+        }).RequireAuthorization();
 
         app.MapGet("/api/v1/creator/{slug}/courses/{courseId:guid}", async (
             string slug, Guid courseId, CreatorCourseStore courses, CancellationToken ct) =>

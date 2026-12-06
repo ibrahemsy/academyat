@@ -241,6 +241,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
               icon: const Icon(Icons.account_circle_outlined),
             ),
             IconButton(
+              tooltip: 'دوراتي المسجلة',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const CreatorMarketplaceEnrollmentsPage(),
+              )),
+              icon: const Icon(Icons.library_books_outlined),
+            ),
+            IconButton(
               tooltip: 'تحديث المحتوى',
               onPressed: _reloadCatalogue,
               icon: const Icon(Icons.refresh),
@@ -631,7 +638,9 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
   void initState(){super.initState();_contentFuture=_load();}
   Future<Map<String,dynamic>> _load() async{
     final base='$apiBaseUrl/api/v1/creator/${Uri.encodeComponent(widget.publicSlug)}/courses/${widget.courseId}';
-    final courseResponse=await http.get(Uri.parse(base)).timeout(const Duration(seconds:15));
+    final token=await _tokenStorage.read(key:'access_token');
+    final headers=<String,String>{if(token!=null&&token.isNotEmpty)'Authorization':'Bearer $token'};
+    final courseResponse=await http.get(Uri.parse(base),headers:headers).timeout(const Duration(seconds:15));
     if(courseResponse.statusCode!=200)throw Exception('تعذر تحميل الدورة (HTTP ${courseResponse.statusCode})');
     final courseJson=jsonDecode(utf8.decode(courseResponse.bodyBytes));
     if(courseJson is! Map)throw const FormatException('بيانات الدورة غير صحيحة');
@@ -640,8 +649,9 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
     final levels=await Future.wait(refs.whereType<Map>().map((ref) async{
       final id=ref['id']?.toString()??'';
       if(id.isEmpty)return <String,dynamic>{};
-      final response=await http.get(Uri.parse('$base/levels/${Uri.encodeComponent(id)}'))
-          .timeout(const Duration(seconds:15));
+      final response=await http.get(
+        Uri.parse('$base/levels/${Uri.encodeComponent(id)}'), headers:headers,
+      ).timeout(const Duration(seconds:15));
       if(response.statusCode!=200)throw Exception('تعذر تحميل أحد مستويات الدورة (HTTP ${response.statusCode})');
       final json=jsonDecode(utf8.decode(response.bodyBytes));
       if(json is! Map)throw const FormatException('بيانات المستوى غير صحيحة');
@@ -855,6 +865,125 @@ String _allLocalizedText(Object? value) {
     return value.values.whereType<String>().join(' ');
   }
   return value?.toString() ?? '';
+}
+
+class CreatorMarketplaceEnrollmentsPage extends StatefulWidget {
+  const CreatorMarketplaceEnrollmentsPage({super.key});
+
+  @override
+  State<CreatorMarketplaceEnrollmentsPage> createState() =>
+      _CreatorMarketplaceEnrollmentsPageState();
+}
+
+class _CreatorMarketplaceEnrollmentsPageState
+    extends State<CreatorMarketplaceEnrollmentsPage> {
+  late Future<List<Map<String, dynamic>>> _enrollmentsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _enrollmentsFuture = _load();
+  }
+
+  Future<List<Map<String, dynamic>>> _load() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      throw Exception('سجّل الدخول لعرض الدورات التي التحقت بها.');
+    }
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/learning/creator-enrollments'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل دوراتك (HTTP ${response.statusCode}).');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('استجابة التسجيلات غير صحيحة.');
+    return decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('دوراتي المسجلة'),
+        actions: [
+          IconButton(
+            tooltip: 'تحديث',
+            onPressed: () => setState(() => _enrollmentsFuture = _load()),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _enrollmentsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lock_outline, size: 40),
+                    const SizedBox(height: 12),
+                    Text(snapshot.error.toString(), textAlign: TextAlign.center),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                      ),
+                      child: const Text('تسجيل الدخول'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+          final enrollments = snapshot.data ?? const [];
+          if (enrollments.isEmpty) {
+            return const Center(child: Text('لم تلتحق بأي دورة من دورات المدرّسين المستقلين بعد.'));
+          }
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              for (final item in enrollments)
+                Card(
+                  child: ListTile(
+                    leading: Icon(item['status'] == 'active'
+                        ? Icons.menu_book_outlined
+                        : Icons.lock_outline),
+                    title: Text(item['title']?.toString() ?? 'دورة تعليمية'),
+                    subtitle: Text(
+                      'المدرّس: ${item['creatorDisplayName'] ?? '—'} • الحالة: ${item['status'] ?? '—'}',
+                    ),
+                    trailing: const Icon(Icons.chevron_left),
+                    enabled: item['status'] == 'active',
+                    onTap: item['status'] != 'active'
+                        ? null
+                        : () {
+                            final courseId = item['courseId']?.toString() ?? '';
+                            final slug = item['publicSlug']?.toString() ?? '';
+                            if (courseId.isEmpty || slug.isEmpty) return;
+                            Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => CreatorMarketplaceCoursePage(
+                                courseId: courseId,
+                                publicSlug: slug,
+                              ),
+                            ));
+                          },
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
 }
 
 List<Map<String, dynamic>> filterCourseCatalogue(
