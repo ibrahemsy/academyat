@@ -6318,6 +6318,33 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     return token;
   }
 
+  Future<void> _exportCreatorStatementCsv() async {
+    if (_ledger.isEmpty && _payoutRequests.isEmpty) {
+      setState(() => _error = 'لا توجد بيانات لتصديرها.');
+      return;
+    }
+    String cell(dynamic value) {
+      final text = value?.toString() ?? '';
+      return '"${text.replaceAll('"', '""')}"';
+    }
+    final rows = <List<dynamic>>[
+      ['record_type', 'record_id', 'currency', 'amount_minor', 'status', 'provider', 'created_at', 'transaction_id'],
+      ..._ledger.map((entry) => [
+        'earning', entry['id'], entry['currencyCode'], entry['creatorAmountMinor'],
+        entry['status'], '', entry['createdAt'], entry['transactionId'],
+      ]),
+      ..._payoutRequests.map((payout) => [
+        'payout', payout['id'], payout['currencyCode'], payout['amountMinor'],
+        payout['status'], payout['payoutProvider'], payout['createdAt'], '',
+      ]),
+    ];
+    final csv = '\uFEFF${rows.map((row) => row.map(cell).join(',')).join('\r\n')}';
+    await Clipboard.setData(ClipboardData(text: csv));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('تم نسخ كشف الحساب: ${_ledger.length} قيد أرباح و${_payoutRequests.length} طلب سحب.')),
+    );
+  }
+
   Widget _summaryLine(String label, int amount) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 3),
     child: Row(
@@ -6540,6 +6567,13 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _busy || (_ledger.isEmpty && _payoutRequests.isEmpty)
+                ? null : _exportCreatorStatementCsv,
+            icon: const Icon(Icons.file_download_outlined),
+            label: const Text('تصدير كشف الحساب CSV (البيانات المحملة)'),
           ),
           const SizedBox(height: 16),
           Text('سجل الأرباح والعمولات', style: Theme.of(context).textTheme.titleLarge),
