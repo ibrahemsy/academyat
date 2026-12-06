@@ -802,6 +802,7 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
     return {
       'course':course,
       'levels':levels.where((level)=>level.isNotEmpty&&level['_locked']!=true).toList(),
+      'levelCount':refs.length,
       'requiresEnrollment':requiresEnrollment,
       'educatorProfile':educatorProfile,
     };
@@ -937,7 +938,7 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
                 ),
               ],
               const SizedBox(height:8),
-              Text('اللغة: ${course['languageCode']??'—'} • المستويات: ${levels.length}'),
+              Text('اللغة: ${course['languageCode']??'—'} • المستويات: ${data['levelCount']??levels.length}'),
               if(data['requiresEnrollment']==true)
                 const Card(
                   child: Padding(
