@@ -1969,6 +1969,36 @@ List<Map<String, dynamic>> filterCourseCatalogue(
   }).toList();
 }
 
+List<Map<String, dynamic>> filterInstructorAssignments(
+  Iterable<Map<String, dynamic>> instructors, {
+  String query = '',
+  String? membershipStatus,
+  String sort = 'email',
+}) {
+  final normalizedQuery = query.trim().toLowerCase();
+  final filtered = instructors.where((instructor) {
+    final email = (instructor['email'] ?? '').toString().toLowerCase();
+    final status = (instructor['membershipStatus'] ?? '').toString();
+    return (normalizedQuery.isEmpty || email.contains(normalizedQuery)) &&
+        (membershipStatus == null || status == membershipStatus);
+  }).toList();
+  filtered.sort((a, b) {
+    if (sort == 'assignments') {
+      final aCount = ((a['assignedCourseIds'] as List?) ?? const []).length;
+      final bCount = ((b['assignedCourseIds'] as List?) ?? const []).length;
+      final byCount = bCount.compareTo(aCount);
+      if (byCount != 0) return byCount;
+    } else if (sort == 'status') {
+      final byStatus = (a['membershipStatus'] ?? '').toString()
+          .compareTo((b['membershipStatus'] ?? '').toString());
+      if (byStatus != 0) return byStatus;
+    }
+    return (a['email'] ?? '').toString().toLowerCase()
+        .compareTo((b['email'] ?? '').toString().toLowerCase());
+  });
+  return filtered;
+}
+
 Future<Map<String, dynamic>> _loadDocument(String path) async {
   final response = await http.get(Uri.parse('$apiBaseUrl$path'))
       .timeout(const Duration(seconds: 15));
@@ -8613,30 +8643,13 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     return data;
   }
 
-  List<Map<String, dynamic>> _filterInstructorAssignments(List<Map<String, dynamic>> instructors) {
-    final query = _instructorSearch.text.trim().toLowerCase();
-    final filtered = instructors.where((instructor) {
-      final email = (instructor['email'] ?? '').toString().toLowerCase();
-      final status = (instructor['membershipStatus'] ?? '').toString();
-      return (query.isEmpty || email.contains(query)) &&
-          (_instructorStatusFilter == null || status == _instructorStatusFilter);
-    }).toList();
-    filtered.sort((a, b) {
-      if (_instructorSort == 'assignments') {
-        final aCount = ((a['assignedCourseIds'] as List?) ?? const []).length;
-        final bCount = ((b['assignedCourseIds'] as List?) ?? const []).length;
-        final byCount = bCount.compareTo(aCount);
-        if (byCount != 0) return byCount;
-      } else if (_instructorSort == 'status') {
-        final byStatus = (a['membershipStatus'] ?? '').toString()
-            .compareTo((b['membershipStatus'] ?? '').toString());
-        if (byStatus != 0) return byStatus;
-      }
-      return (a['email'] ?? '').toString().toLowerCase()
-          .compareTo((b['email'] ?? '').toString().toLowerCase());
-    });
-    return filtered;
-  }
+  List<Map<String, dynamic>> _filterInstructorAssignments(List<Map<String, dynamic>> instructors) =>
+      filterInstructorAssignments(
+        instructors,
+        query: _instructorSearch.text,
+        membershipStatus: _instructorStatusFilter,
+        sort: _instructorSort,
+      );
 
   Future<void> _exportInstructorAssignmentsCsv() async {
     try {

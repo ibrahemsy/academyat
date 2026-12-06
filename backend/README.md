@@ -13,7 +13,7 @@ ASP.NET Core / C# API على .NET 10. PostgreSQL هو مخزن بيانات ال
 - `POST /api/v1/admin/users` — إنشاء حساب طالب وإسناده إلى أكاديمية (SuperAdmin).
 - `PUT /api/v1/admin/academies/{academyId}/members` و`GET .../members` — إدارة العضويات وطلبات الموافقة (مدير الأكاديمية).
 - `PUT /api/v1/admin/academies/{academyId}/courses/{courseId}/instructors` — إسناد مدرب موجود إلى دورة (مدير الأكاديمية).
-- Repeating an existing course-instructor assignment is an idempotent success: it preserves the original assignment timestamp and actor, returns `status: already_assigned`, and does not create a duplicate `course.instructor_assigned` audit event. Inactive or non-member accounts still fail the active-instructor membership requirement.
+- Repeating an existing course-instructor assignment is an idempotent success: it preserves the original assignment timestamp and actor, returns `status: already_assigned`, and does not create a duplicate `course.instructor_assigned` audit event. Inactive or non-member accounts still fail the active-instructor membership requirement. The course-level instructor list, assignment, and unassignment endpoints return HTTP 503 for PostgreSQL or timeout failures rather than exposing database exceptions as generic server errors.
 
 سياسات التسجيل: `open` تفعّل عضوية الطالب فوراً، و`approval` تنشئ عضوية معلّقة، و`invite_only` تمنع التسجيل العام. التسجيل العام معطّل افتراضياً حتى إعداد التحقق من البريد وإساءة الاستخدام.
 

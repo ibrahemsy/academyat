@@ -1697,18 +1697,27 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
         return Results.Forbid();
     if (await content.ReadCourseForEditingAsync(academyId, courseId, ct) is null)
         return Results.NotFound(new { code = "course_not_found" });
-    var assignments = await identity.ListCourseInstructorsAsync(academyId, courseId, ct);
-    return Results.Ok(assignments.Select(item => new
+    try
     {
-        email = item.Email,
-        assignedAt = item.AssignedAt
-    }));
+        var assignments = await identity.ListCourseInstructorsAsync(academyId, courseId, ct);
+        return Results.Ok(assignments.Select(item => new
+        {
+            email = item.Email,
+            assignedAt = item.AssignedAt
+        }));
+    }
+    catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
+    {
+        return Results.Problem(title: "Course instructor assignments are temporarily unavailable", statusCode: 503);
+    }
 }).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors", async (
     string academyId, string courseId, CourseInstructorRequest request,
     ContentAuthoringStore content, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     if (string.IsNullOrWhiteSpace(request.Email))
@@ -1717,7 +1726,15 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
         return Results.NotFound(new { code = "course_not_found" });
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
-    var error = await identity.AssignCourseInstructorAsync(academyId, courseId, request.Email, actorId.Value, ct);
+    string? error;
+    try
+    {
+        error = await identity.AssignCourseInstructorAsync(academyId, courseId, request.Email, actorId.Value, ct);
+    }
+    catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
+    {
+        return Results.Problem(title: "Instructor assignment is temporarily unavailable", statusCode: 503);
+    }
     if (error == "already_assigned")
         return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "already_assigned" });
     if (error is not null)
@@ -1733,6 +1750,8 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
     string academyId, string courseId, string email,
     ContentAuthoringStore content, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     if (string.IsNullOrWhiteSpace(email))
@@ -1741,7 +1760,15 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
         return Results.NotFound(new { code = "course_not_found" });
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
-    var error = await identity.UnassignCourseInstructorAsync(academyId, courseId, email, ct);
+    string? error;
+    try
+    {
+        error = await identity.UnassignCourseInstructorAsync(academyId, courseId, email, ct);
+    }
+    catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
+    {
+        return Results.Problem(title: "Instructor unassignment is temporarily unavailable", statusCode: 503);
+    }
     if (error is not null)
         return error switch
         {
