@@ -56,9 +56,9 @@ public sealed class AuthTokenService(IConfiguration configuration)
         return expires >= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     }
 
-    public string Create(AcademyUser user, out Guid tokenId)
+    public string Create(AcademyUser user, Guid tokenId)
     {
-        tokenId = Guid.NewGuid();
+        if (tokenId == Guid.Empty) throw new ArgumentException("Access token ID is required.", nameof(tokenId));
         var claims = new[]
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
