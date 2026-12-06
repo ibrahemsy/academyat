@@ -659,7 +659,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                   AND gross_amount_minor = @amount
                   AND product_type = @product
                   AND country_code IS NOT DISTINCT FROM @country
-                  AND status = 'created'
+                  AND status IN ('created','captured')
                   AND (provider_transaction_id IS NULL
                        OR provider_transaction_id = @provider_tx)
             );
@@ -689,8 +689,9 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 payment_transaction_id = @payment_tx,
                 updated_at = now()
             WHERE idempotency_key = @key
-              AND status = 'created'
-              AND (provider_transaction_id IS NULL OR provider_transaction_id = @provider_tx);
+              AND status IN ('created','captured')
+              AND (provider_transaction_id IS NULL OR provider_transaction_id = @provider_tx)
+              AND (payment_transaction_id IS NULL OR payment_transaction_id = @payment_tx);
             """, connection);
         command.Parameters.AddWithValue("key", idempotencyKey.Trim());
         command.Parameters.AddWithValue("provider_tx", providerTransactionId);
