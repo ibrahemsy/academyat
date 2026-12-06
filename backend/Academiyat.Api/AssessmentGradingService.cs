@@ -107,6 +107,29 @@ public sealed class AssessmentGradingService(
         }
     }
 
+    public (AssessmentGrade? Grade, string? Error) GradeCreatorCourseAssessment(
+        System.Text.Json.Nodes.JsonObject courseDocument,
+        string assessmentId,
+        Dictionary<string, string[]> answers)
+    {
+        if (!SafeId.IsMatch(assessmentId))
+            return (null, "invalid_identifier");
+
+        using var document = JsonDocument.Parse(courseDocument.ToJsonString());
+        var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("status", out var courseStatus)
+            || courseStatus.ValueKind != JsonValueKind.String
+            || courseStatus.GetString() != "published"
+            || !root.TryGetProperty("visibility", out var visibility)
+            || visibility.ValueKind != JsonValueKind.String
+            || visibility.GetString() != "public"
+            || !IsApproved(root))
+            return (null, "course_not_published");
+
+        return GradeAssessment(root, assessmentId, answers);
+    }
+
     private static (AssessmentGrade? Grade, string? Error) GradeAssessment(
         JsonElement root, string assessmentId, Dictionary<string, string[]> answers)
     {
