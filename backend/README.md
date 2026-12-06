@@ -322,3 +322,5 @@ dotnet run --project backend/Academiyat.Api
 - Assignment creation and responsibility changes are committed atomically with their academy audit event; repeating an unchanged assignment is an idempotent no-op without a duplicate audit entry.
 
 - The same educator-role/responsibility compatibility check is enforced on instructor authorization, course lists, private media operations, learner progress, and assessment-attempt reads—not only when an assignment is written.
+
+- Instructor unassignment is also transactional with its audit record and captures the previous responsibility; a repeated unassignment is an idempotent no-op without a duplicate audit event.
