@@ -5138,7 +5138,11 @@ class _AuthPageState extends State<AuthPage> {
       final changeResult = Map<String, dynamic>.from(
         jsonDecode(utf8.decode(response.bodyBytes)) as Map,
       );
+      final replacementAccessToken = changeResult['accessToken'] as String?;
       final replacementRefreshToken = changeResult['refreshToken'] as String?;
+      if (replacementAccessToken != null) {
+        await _tokenStorage.write(key: 'access_token', value: replacementAccessToken);
+      }
       if (replacementRefreshToken != null) {
         await _tokenStorage.write(key: 'refresh_token', value: replacementRefreshToken);
       }
@@ -5576,7 +5580,7 @@ class _AccountSessionsPageState extends State<AccountSessionsPage> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              const Text('تظهر الجلسات التي ما زالت تملك رمز تجديد صالحاً. قد تكون الجلسة الحالية ضمن القائمة؛ إلغاؤها يمنع تجديدها لاحقاً، مع بقاء رمز الدخول الحالي صالحاً حتى انتهاء مدته.'),
+              const Text('تُعلَّم الجلسة الحالية ولا يمكن إلغاؤها من هذه الشاشة؛ يمكنك إنهاء بقية الجلسات عن بُعد.'),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: _busy || _sessions.length < 2 ? null : _revokeOthers,
@@ -5597,17 +5601,21 @@ class _AccountSessionsPageState extends State<AccountSessionsPage> {
                 return Card(
                   child: ListTile(
                     leading: const Icon(Icons.devices_outlined),
-                    title: const Text('جلسة دخول نشطة'),
+                    title: Text(session['isCurrent'] == true
+                        ? 'هذه الجلسة الحالية'
+                        : 'جلسة دخول نشطة'),
                     subtitle: Text(
-                      'بدأت: ${_dateLabel(session['createdAt'])}\n'
+                      'بدأت: ${_dateLabel(session['createdAt'])}\\n'
                       'تنتهي: ${_dateLabel(session['expiresAt'])}',
                     ),
                     isThreeLine: true,
-                    trailing: IconButton(
-                      tooltip: 'إلغاء هذه الجلسة',
-                      onPressed: _busy || id.isEmpty ? null : () => _revoke(id),
-                      icon: const Icon(Icons.delete_outline),
-                    ),
+                    trailing: session['isCurrent'] == true
+                        ? const Icon(Icons.check_circle_outline)
+                        : IconButton(
+                            tooltip: 'إلغاء هذه الجلسة',
+                            onPressed: _busy || id.isEmpty ? null : () => _revoke(id),
+                            icon: const Icon(Icons.delete_outline),
+                          ),
                   ),
                 );
               }),
