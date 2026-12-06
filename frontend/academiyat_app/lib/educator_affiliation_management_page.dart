@@ -193,7 +193,8 @@ class _EducatorAffiliationManagementPageState
     final busy = _busyId == id;
     final membershipRole = item['membershipRole']?.toString();
     final membershipStatus = item['membershipStatus']?.toString();
-    final hasCourseAccess = status == 'active' && membershipRole == 'instructor' && membershipStatus == 'active';
+    final withinValidityPeriod = item['withinValidityPeriod'] == true;
+    final hasCourseAccess = status == 'active' && withinValidityPeriod && membershipRole == 'instructor' && membershipStatus == 'active';
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
