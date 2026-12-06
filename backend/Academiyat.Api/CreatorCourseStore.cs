@@ -416,6 +416,21 @@ public sealed class CreatorCourseStore : IAsyncDisposable
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
+        // Use the same parent-first lock order as SubmitAsync to serialize edits with review submission.
+        await using (var courseLock = new NpgsqlCommand("""
+            SELECT c.id
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE c.id = @course_id AND w.user_id = @user_id
+              AND w.status = 'active' AND c.status = 'draft'
+            FOR UPDATE OF c;
+            """, connection, transaction))
+        {
+            courseLock.Parameters.AddWithValue("course_id", courseId);
+            courseLock.Parameters.AddWithValue("user_id", userId);
+            if (await courseLock.ExecuteScalarAsync(ct) is null)
+                return "course_not_found_locked_or_level_exists";
+        }
         await using var insert = new NpgsqlCommand("""
             INSERT INTO creator_course_levels
                 (id, creator_course_id, title, level_document, sort_order)
@@ -498,6 +513,21 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (document["units"] is not JsonArray) document["units"] = new JsonArray();
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
+        // Lock the parent before the level row; SubmitAsync follows the same order.
+        await using (var courseLock = new NpgsqlCommand("""
+            SELECT c.id
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE c.id = @course_id AND w.user_id = @user_id
+              AND w.status = 'active' AND c.status = 'draft'
+            FOR UPDATE OF c;
+            """, connection, transaction))
+        {
+            courseLock.Parameters.AddWithValue("course_id", courseId);
+            courseLock.Parameters.AddWithValue("user_id", userId);
+            if (await courseLock.ExecuteScalarAsync(ct) is null)
+                return "level_not_found_locked_or_version_conflict";
+        }
         await using var command = new NpgsqlCommand("""
             UPDATE creator_course_levels l
             SET title = @title::jsonb, level_document = @document::jsonb,
