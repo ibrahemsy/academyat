@@ -429,15 +429,10 @@ public static class MarketplaceBillingEndpoints
                 JsonObject? payload = null;
                 try { payload = JsonNode.Parse(rawBody) as JsonObject; } catch { /* ignore */ }
 
-                var creatorIdStr = payload?["creator_profile_id"]?.GetValue<string>();
-                if (!Guid.TryParse(creatorIdStr, out var creatorId))
-                    return Results.BadRequest(new { code = "creator_profile_id_required" });
-
-                var productType = payload?["product_type"]?.GetValue<string>() ?? "course";
-                var country = payload?["country_code"]?.GetValue<string>();
-                Guid? learnerId = null;
-                if (Guid.TryParse(payload?["learner_user_id"]?.GetValue<string>(), out var lid))
-                    learnerId = lid;
+                if (!TryReadCapturedWebhookAttribution(
+                    payload, out var learnerId, out var creatorId,
+                    out var productType, out var country))
+                    return Results.BadRequest(new { code = "valid_payment_attribution_required" });
 
                 var (tx, entry, error) = await billing.RecordCapturedPaymentAsync(
                     learnerId,
@@ -518,6 +513,41 @@ public static class MarketplaceBillingEndpoints
             return false;
 
         normalizedUrl = uri.AbsoluteUri;
+        return true;
+    }
+
+    public static bool TryReadCapturedWebhookAttribution(
+        JsonObject? payload,
+        out Guid learnerUserId,
+        out Guid creatorProfileId,
+        out string productType,
+        out string? countryCode)
+    {
+        learnerUserId = Guid.Empty;
+        creatorProfileId = Guid.Empty;
+        productType = "";
+        countryCode = null;
+
+        if (payload is null
+            || !Guid.TryParse(payload["learner_user_id"]?.ToString(), out learnerUserId)
+            || learnerUserId == Guid.Empty
+            || !Guid.TryParse(payload["creator_profile_id"]?.ToString(), out creatorProfileId)
+            || creatorProfileId == Guid.Empty)
+            return false;
+
+        var rawProductType = payload["product_type"]?.ToString()?.Trim();
+        if (string.IsNullOrWhiteSpace(rawProductType) || rawProductType.Length > 64)
+            return false;
+
+        productType = rawProductType;
+        var rawCountry = payload["country_code"]?.ToString()?.Trim();
+        if (!string.IsNullOrEmpty(rawCountry))
+        {
+            if (rawCountry.Length != 2 || !rawCountry.All(char.IsAsciiLetter))
+                return false;
+            countryCode = rawCountry.ToUpperInvariant();
+        }
+
         return true;
     }
 
