@@ -1181,15 +1181,35 @@ public sealed class IdentityStore : IAsyncDisposable
              AND m.role = 'instructor' AND m.status = 'active'
             JOIN academies a ON a.id = @academy AND a.status = 'active'
             WHERE u.normalized_email = @email AND u.is_active = true
-            ON CONFLICT (academy_id, course_id, user_id)
-            DO UPDATE SET assigned_by = EXCLUDED.assigned_by, assigned_at = now();
+            ON CONFLICT (academy_id, course_id, user_id) DO NOTHING;
             """, connection);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
         command.Parameters.AddWithValue("assigned_by", assignedBy);
         command.Parameters.AddWithValue("email", NormalizeEmail(email));
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
-        return changed == 1 ? null : "active_instructor_membership_required";
+        if (changed == 1) return null;
+
+        // A repeated assignment is a successful no-op. Keep the original
+        // assigned_at/assigned_by values and avoid emitting a duplicate audit event.
+        await using var existingCommand = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM academy_course_instructors i
+                JOIN academy_users u ON u.id = i.user_id AND u.is_active = true
+                JOIN academy_memberships m
+                  ON m.user_id = i.user_id AND m.academy_id = i.academy_id
+                 AND m.role = 'instructor' AND m.status = 'active'
+                JOIN academies a ON a.id = i.academy_id AND a.status = 'active'
+                WHERE i.academy_id = @academy AND i.course_id = @course
+                  AND u.normalized_email = @email
+            );
+            """, connection);
+        existingCommand.Parameters.AddWithValue("academy", academyId);
+        existingCommand.Parameters.AddWithValue("course", courseId);
+        existingCommand.Parameters.AddWithValue("email", NormalizeEmail(email));
+        var alreadyAssigned = (bool)(await existingCommand.ExecuteScalarAsync(cancellationToken) ?? false);
+        return alreadyAssigned ? "already_assigned" : "active_instructor_membership_required";
     }
 
     public async Task<string?> UnassignCourseInstructorAsync(
