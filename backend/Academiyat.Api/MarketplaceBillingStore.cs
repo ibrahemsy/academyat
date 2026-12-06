@@ -1139,35 +1139,50 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             await reservationLock.ExecuteNonQueryAsync(ct);
         }
 
-        long available;
+        long netAvailable;
         await using (var balanceCommand = new NpgsqlCommand("""
-            SELECT COALESCE(SUM(creator_amount_minor), 0)::bigint
-            FROM marketplace_commission_entries
-            WHERE creator_profile_id = @creator
-              AND currency_code = @currency
-              AND status = 'available';
+            SELECT
+                COALESCE((
+                    SELECT SUM(creator_amount_minor)
+                    FROM marketplace_commission_entries
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status = 'available'
+                ), 0)::bigint,
+                COALESCE((
+                    SELECT SUM(amount_minor)
+                    FROM creator_payout_requests
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status IN ('requested', 'under_review', 'approved', 'processing')
+                ), 0)::bigint,
+                COALESCE((
+                    SELECT SUM(amount_minor)
+                    FROM creator_payout_requests
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status = 'paid'
+                ), 0)::bigint,
+                COALESCE((
+                    SELECT SUM(creator_amount_minor)
+                    FROM marketplace_commission_entries
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status = 'paid'
+                ), 0)::bigint;
             """, connection, transaction))
         {
             balanceCommand.Parameters.AddWithValue("creator", creatorProfileId);
             balanceCommand.Parameters.AddWithValue("currency", currency);
-            available = Convert.ToInt64(await balanceCommand.ExecuteScalarAsync(ct));
+            await using var reader = await balanceCommand.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct))
+                throw new InvalidOperationException("Payout balance query returned no row.");
+            netAvailable = CalculateNetAvailableBalance(
+                reader.GetInt64(0), reader.GetInt64(1),
+                reader.GetInt64(2), reader.GetInt64(3));
         }
 
-        long pending;
-        await using (var pendingCommand = new NpgsqlCommand("""
-            SELECT COALESCE(SUM(amount_minor), 0)::bigint
-            FROM creator_payout_requests
-            WHERE creator_profile_id = @creator
-              AND currency_code = @currency
-              AND status IN ('requested', 'under_review', 'approved', 'processing');
-            """, connection, transaction))
-        {
-            pendingCommand.Parameters.AddWithValue("creator", creatorProfileId);
-            pendingCommand.Parameters.AddWithValue("currency", currency);
-            pending = Convert.ToInt64(await pendingCommand.ExecuteScalarAsync(ct));
-        }
-
-        if (pending >= available || amountMinor > available - pending)
+        if (amountMinor > netAvailable)
         {
             await transaction.RollbackAsync(ct);
             return (null, "insufficient_available_balance");
