@@ -1219,8 +1219,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                  WHERE provider_transaction_id IS NOT NULL AND btrim(provider_transaction_id) <> ''
                  GROUP BY lower(provider_key), provider_transaction_id HAVING COUNT(*) > 1
                ) duplicates),
-              (SELECT COUNT(*) FROM marketplace_commission_entries
-               GROUP BY transaction_id HAVING COUNT(*) > 1),
+              (SELECT COUNT(*) FROM (SELECT transaction_id FROM marketplace_commission_entries
+               GROUP BY transaction_id HAVING COUNT(*) > 1) duplicate_commissions),
               (SELECT COUNT(*) FROM marketplace_commission_entries c
                JOIN marketplace_payment_transactions t ON t.id = c.transaction_id
                WHERE c.gross_amount_minor <> t.gross_amount_minor
