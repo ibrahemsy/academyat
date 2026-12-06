@@ -30,6 +30,19 @@ public sealed class CourseInstructorResponsibilityTests
                 CancellationToken.None, "academic_reviewer"));
     }
 
+    [Fact]
+    public async Task UnassignmentRejectsInvalidActorBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new IdentityStore(
+            new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<IdentityStore>());
+
+        Assert.Equal("invalid_actor",
+            await store.UnassignCourseInstructorAsync(
+                "academy", "course", "teacher@example.com", Guid.Empty, CancellationToken.None));
+    }
+
     [Theory]
     [InlineData("teaching_assistant", "teaching_assistant", true)]
     [InlineData("teaching_assistant", "lead_instructor", false)]
