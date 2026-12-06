@@ -8,7 +8,7 @@ namespace Academiyat.Api;
 public sealed record ManagedEducatorAffiliation(
     Guid Id, Guid UserId, string EducatorDisplayName, string AcademyId,
     string AcademyName, string Role, string Status, DateTimeOffset CreatedAt,
-    DateTimeOffset? ApprovedAt);
+    DateTimeOffset? ApprovedAt, string? MembershipRole, string? MembershipStatus);
 
 public sealed record ManagedEducatorAffiliationPage(
     IReadOnlyList<ManagedEducatorAffiliation> Items, int TotalCount, int Page,
@@ -80,10 +80,14 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
                        COALESCE(NULLIF(ep.display_name, ''), 'مدرّس بدون اسم'),
                        ea.academy_id,
                        COALESCE(a.display_name->>'ar', a.display_name->>'en', a.id),
-                       ea.role, ea.status, ea.created_at, ea.approved_at
+                       ea.role, ea.status, ea.created_at, ea.approved_at,
+                       membership.role, membership.status
                 FROM educator_affiliations ea
                 INNER JOIN educator_profiles ep ON ep.user_id = ea.user_id
                 INNER JOIN academies a ON a.id = ea.academy_id
+                LEFT JOIN academy_memberships membership
+                  ON membership.academy_id = ea.academy_id
+                 AND membership.user_id = ea.user_id
                 {where}
                 ORDER BY ea.created_at DESC, ea.id
                 LIMIT @limit OFFSET @offset;
@@ -102,7 +106,9 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
                         reader.GetString(6),
                         new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
                         reader.IsDBNull(8) ? null :
-                            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+                            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
+                        reader.IsDBNull(9) ? null : reader.GetString(9),
+                        reader.IsDBNull(10) ? null : reader.GetString(10)));
                 }
             }
             return (new ManagedEducatorAffiliationPage(items, totalCount, page, pageSize,
@@ -117,6 +123,132 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
         {
             _logger.LogError(exception, "Managed educator affiliation query timed out");
             return (null, "database_unavailable");
+        }
+    }
+
+    public static bool IsProvisionableTeachingRole(string role) =>
+        role is "teacher" or "trainer" or "lecturer" or "teaching_assistant";
+
+    public async Task<string?> ProvisionMembershipAsync(
+        Guid actorUserId, Guid affiliationId, CancellationToken cancellationToken)
+    {
+        if (actorUserId == Guid.Empty) return "invalid_actor";
+        if (affiliationId == Guid.Empty) return "invalid_affiliation";
+        if (_dataSource is null) return "database_unavailable";
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+            string academyId;
+            Guid educatorUserId;
+            string educatorRole;
+            string affiliationStatus;
+            string academyStatus;
+            bool educatorActive;
+            await using (var read = new NpgsqlCommand("""
+                SELECT ea.academy_id, ea.user_id, ea.role, ea.status, a.status, u.is_active
+                FROM educator_affiliations ea
+                JOIN academies a ON a.id = ea.academy_id
+                JOIN academy_users u ON u.id = ea.user_id
+                WHERE ea.id = @id
+                FOR UPDATE OF ea;
+                """, connection, transaction))
+            {
+                read.Parameters.AddWithValue("id", affiliationId);
+                await using var reader = await read.ExecuteReaderAsync(cancellationToken);
+                if (!await reader.ReadAsync(cancellationToken))
+                    return "affiliation_not_found";
+                academyId = reader.GetString(0);
+                educatorUserId = reader.GetGuid(1);
+                educatorRole = reader.GetString(2);
+                affiliationStatus = reader.GetString(3);
+                academyStatus = reader.GetString(4);
+                educatorActive = reader.GetBoolean(5);
+            }
+
+            if (affiliationStatus != "active") return "affiliation_not_active";
+            if (academyStatus != "active") return "academy_not_active";
+            if (!educatorActive) return "educator_account_inactive";
+            if (!IsProvisionableTeachingRole(educatorRole))
+                return "affiliation_role_not_eligible";
+
+            string? existingRole = null;
+            string? existingStatus = null;
+            await using (var existing = new NpgsqlCommand("""
+                SELECT role, status
+                FROM academy_memberships
+                WHERE academy_id = @academy AND user_id = @user
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                existing.Parameters.AddWithValue("academy", academyId);
+                existing.Parameters.AddWithValue("user", educatorUserId);
+                await using var reader = await existing.ExecuteReaderAsync(cancellationToken);
+                if (await reader.ReadAsync(cancellationToken))
+                {
+                    existingRole = reader.GetString(0);
+                    existingStatus = reader.GetString(1);
+                }
+            }
+
+            if (existingRole is not null)
+            {
+                if (existingRole != "instructor") return "membership_role_conflict";
+                if (existingStatus != "active") return "membership_not_active";
+                return "already_provisioned";
+            }
+
+            await using (var insert = new NpgsqlCommand("""
+                INSERT INTO academy_memberships (academy_id, user_id, role, status)
+                SELECT @academy, @user, 'instructor', 'active'
+                FROM academies a
+                JOIN academy_users u ON u.id = @user AND u.is_active = true
+                WHERE a.id = @academy AND a.status = 'active'
+                ON CONFLICT (academy_id, user_id) DO NOTHING;
+                """, connection, transaction))
+            {
+                insert.Parameters.AddWithValue("academy", academyId);
+                insert.Parameters.AddWithValue("user", educatorUserId);
+                if (await insert.ExecuteNonQueryAsync(cancellationToken) != 1)
+                    return "membership_changed_concurrently";
+            }
+
+            await using (var audit = new NpgsqlCommand("""
+                INSERT INTO academy_audit_events
+                    (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+                VALUES
+                    (@id, @actor, @academy, 'educator.affiliation_provisioned',
+                     'educator_affiliation', @resource_id, @metadata);
+                """, connection, transaction))
+            {
+                audit.Parameters.AddWithValue("id", Guid.NewGuid());
+                audit.Parameters.AddWithValue("actor", actorUserId);
+                audit.Parameters.AddWithValue("academy", academyId);
+                audit.Parameters.AddWithValue("resource_id", affiliationId.ToString());
+                audit.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                    new JsonObject
+                    {
+                        ["educatorUserId"] = educatorUserId.ToString(),
+                        ["educatorRole"] = educatorRole,
+                        ["membershipRole"] = "instructor",
+                        ["membershipStatus"] = "active"
+                    }.ToJsonString();
+                await audit.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+            return null;
+        }
+        catch (NpgsqlException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation provisioning failed for {AffiliationId}", affiliationId);
+            return "database_unavailable";
+        }
+        catch (TimeoutException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation provisioning timed out for {AffiliationId}", affiliationId);
+            return "database_unavailable";
         }
     }
 
@@ -225,6 +357,29 @@ public static class EducatorAffiliationManagementEndpoints
             {
                 "database_unavailable" => Results.Problem(statusCode: 503, title: error),
                 null => Results.Ok(result),
+                _ => Results.BadRequest(new { code = error })
+            };
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapPost("/api/v1/admin/educator-affiliations/{affiliationId:guid}/provision", async (
+            Guid affiliationId, ClaimsPrincipal principal,
+            EducatorAffiliationManagementStore store, CancellationToken ct) =>
+        {
+            var actor = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(actor, out var actorId)) return Results.Unauthorized();
+            var error = await store.ProvisionMembershipAsync(actorId, affiliationId, ct);
+            return error switch
+            {
+                null => Results.Created($"/api/v1/admin/educator-affiliations/{affiliationId}/membership",
+                    new { affiliationId, membershipRole = "instructor", membershipStatus = "active" }),
+                "already_provisioned" => Results.Ok(new
+                    { affiliationId, membershipRole = "instructor", membershipStatus = "active", result = error }),
+                "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                "affiliation_not_found" => Results.NotFound(new { code = error }),
+                "affiliation_not_active" or "academy_not_active" or "educator_account_inactive"
+                    or "membership_role_conflict" or "membership_not_active"
+                    or "membership_changed_concurrently" or "affiliation_role_not_eligible"
+                    => Results.Conflict(new { code = error }),
                 _ => Results.BadRequest(new { code = error })
             };
         }).RequireAuthorization("SuperAdmin");
