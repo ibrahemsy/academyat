@@ -72,8 +72,8 @@ bool canContinueEnrollment(Map<String, dynamic> enrollment) {
 }
 
 bool canRequestEnrollmentCertificate(Map<String, dynamic> enrollment) {
-  final status = enrollment['status']?.toString();
-  return status == 'active' || status == 'completed';
+  // A certificate represents completed learning, not merely an active enrollment.
+  return enrollment['status']?.toString() == 'completed';
 }
 
 double calculateWeightedLearningProgress(
