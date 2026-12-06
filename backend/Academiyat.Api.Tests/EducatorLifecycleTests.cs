@@ -431,6 +431,30 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task LearnerLessonCompletion_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (progress, error) = await store.MarkLearnerLessonCompletedWithStatusAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "lesson-1", CancellationToken.None);
+
+        Assert.Null(progress);
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task LearnerLessonCompletion_RejectsInvalidIdentifiers()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (progress, error) = await store.MarkLearnerLessonCompletedWithStatusAsync(
+            Guid.Empty, Guid.NewGuid(), "lesson-1", CancellationToken.None);
+
+        Assert.Null(progress);
+        Assert.Equal("invalid_input", error);
+    }
+
+    [Fact]
     public async Task LearnerAssessmentAttempts_FailsClosedWhenDatabaseIsUnavailable()
     {
         await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
