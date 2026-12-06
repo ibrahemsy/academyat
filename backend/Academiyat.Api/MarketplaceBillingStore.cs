@@ -1169,7 +1169,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = new NpgsqlCommand("""
-            SELECT COALESCE(SUM(creator_amount_minor), 0)
+            SELECT COALESCE(SUM(creator_amount_minor), 0)::bigint
             FROM marketplace_commission_entries
             WHERE creator_profile_id = @creator
               AND currency_code = @currency
@@ -1177,7 +1177,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             """, connection);
         cmd.Parameters.AddWithValue("creator", creatorProfileId);
         cmd.Parameters.AddWithValue("currency", currency);
-        return (long)(await cmd.ExecuteScalarAsync(ct) ?? 0L);
+        return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
     }
 
     // ---------- Provider configs (eligibility by country) ----------
