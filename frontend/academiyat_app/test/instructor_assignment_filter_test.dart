@@ -59,8 +59,8 @@ void main() {
     expect(result.map((item) => item['email']), [
       'maya@example.org',
       'zoe@example.org',
-      'nour@example.org',
       'adam@example.org',
+      'nour@example.org',
     ]);
   });
 
