@@ -134,3 +134,6 @@ dotnet run --project backend/Academiyat.Api
 
 
 - The administrative audit feed supports an optional case-insensitive exact actor-email filter (`actorEmail`), applied consistently to result rows and total count.
+
+
+- Successful password-based sign-ins emit an `account.login_succeeded` audit event for the authenticated account. Failed sign-ins are not written as user-attributed events because no authenticated actor is established.
