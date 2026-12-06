@@ -1,4 +1,5 @@
 using Academiyat.Api;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace Academiyat.Api.Tests;
@@ -18,8 +19,8 @@ public sealed class CourseInstructorResponsibilityTests
     [Fact]
     public async Task AssignmentRejectsInvalidResponsibilityBeforeDatabaseAccess()
     {
-        using var loggerFactory = Microsoft.Extensions.Logging.LoggerFactory.Create(_ => { });
-        var store = new IdentityStore(
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new IdentityStore(
             new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(),
             loggerFactory.CreateLogger<IdentityStore>());
 
