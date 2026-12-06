@@ -1472,7 +1472,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
 
 
 app.MapGet("/api/v1/admin/academies/{academyId}/members/export", async (
-    string academyId, IdentityStore store, ClaimsPrincipal principal,
+    string academyId, IdentityStore store, ClaimsPrincipal principal, HttpContext httpContext,
     string? search, string? role, string? status, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
@@ -1510,9 +1510,8 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members/export", async (
                 .Append(CsvCell(item.JoinedAt.ToUniversalTime().ToString("O")))
                 .Append("\r\n");
         }
-        if (result.Truncated)
-            csv.AppendLine("# Export limited to the first 10000 matching memberships.");
-
+        httpContext.Response.Headers["X-Export-Truncated"] = result.Truncated ? "true" : "false";
+        httpContext.Response.Headers["X-Export-Limit"] = "10000";
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
         return Results.File(bytes, "text/csv; charset=utf-8", "academy-members.csv");
     }
