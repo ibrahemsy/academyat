@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
@@ -20,7 +19,7 @@ public static class CreatorReferralEndpoints
         app.MapPost("/api/v1/creator/referral-codes", async (
             CreateCreatorReferralCodeRequest request,
             ClaimsPrincipal principal, CreatorReferralStore referrals,
-            IdentityStore identity, CancellationToken ct) =>
+            CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -34,9 +33,6 @@ public static class CreatorReferralEndpoints
                     _ => Results.BadRequest(new { code = error })
                 };
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.referral_code_created", "creator_referral_code",
-                code!.Id.ToString(), new JsonObject { ["landingPath"] = code.LandingPath }, ct);
             return Results.Created(
                 $"/api/v1/creator/referral-codes/{code!.Id}",
                 new
@@ -53,7 +49,7 @@ public static class CreatorReferralEndpoints
         app.MapPut("/api/v1/creator/referral-codes/{codeId:guid}/status", async (
             Guid codeId, UpdateCreatorReferralCodeStatusRequest request,
             ClaimsPrincipal principal, CreatorReferralStore referrals,
-            IdentityStore identity, CancellationToken ct) =>
+            CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -67,10 +63,6 @@ public static class CreatorReferralEndpoints
                     _ => Results.BadRequest(new { code = error })
                 };
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.referral_code_status_changed",
-                "creator_referral_code", codeId.ToString(),
-                new JsonObject { ["status"] = status }, ct);
             return Results.Ok(new { codeId, status });
         }).RequireAuthorization().RequireRateLimiting("creator-referral-management");
 
