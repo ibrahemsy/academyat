@@ -1403,11 +1403,24 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = new NpgsqlCommand("""
-            SELECT COALESCE(SUM(creator_amount_minor), 0)::bigint
-            FROM marketplace_commission_entries
-            WHERE creator_profile_id = @creator
-              AND currency_code = @currency
-              AND status = 'available';
+            SELECT GREATEST(
+                COALESCE((
+                    SELECT SUM(creator_amount_minor)
+                    FROM marketplace_commission_entries
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status = 'available'
+                ), 0)
+                -
+                COALESCE((
+                    SELECT SUM(amount_minor)
+                    FROM creator_payout_requests
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status IN ('requested', 'under_review', 'approved', 'processing')
+                ), 0),
+                0
+            )::bigint;
             """, connection);
         cmd.Parameters.AddWithValue("creator", creatorProfileId);
         cmd.Parameters.AddWithValue("currency", currency);
