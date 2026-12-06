@@ -4374,6 +4374,10 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _videoUrl = TextEditingController();
   final _videoTitle = TextEditingController();
   final _videoDescription = TextEditingController();
+  final Set<String> _creatorTypes = {
+    'independent_teacher',
+    'youtube_educator',
+  };
 
   bool _busy = false;
   String? _error;
@@ -4523,7 +4527,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   Future<void> _createWorkspace() => _perform(() async {
     final result = await _request('POST', '/api/v1/creator/workspace', body: {
       'publicSlug': _slug.text.trim(),
-      'creatorTypes': ['independent_teacher', 'youtube_educator'],
+      'creatorTypes': _creatorTypes.toList()..sort(),
     }, accepted: {201});
     if (mounted) setState(() => _workspace = result);
   });
@@ -5195,8 +5199,30 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
             const Text('الخطوة الثانية: إنشاء مساحتك المستقلة بعد حفظ الملف التعريفي.'),
             const SizedBox(height: 12),
             _field(_slug, 'اسم الرابط العام', hint: 'instructor-name'),
+            const Text('حدد صفاتك المهنية والتعليمية (يمكن اختيار أكثر من صفة).'),
+            ...[
+              ('independent_teacher', 'مدرس مستقل'),
+              ('professional_trainer', 'مدرب محترف'),
+              ('private_tutor', 'مدرس خصوصي'),
+              ('university_lecturer', 'محاضر جامعي'),
+              ('youtube_educator', 'صانع محتوى تعليمي على YouTube'),
+            ].map((option) => CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _creatorTypes.contains(option.$1),
+              title: Text(option.$2),
+              controlAffinity: ListTileControlAffinity.leading,
+              onChanged: _busy ? null : (selected) {
+                setState(() {
+                  if (selected == true) {
+                    _creatorTypes.add(option.$1);
+                  } else {
+                    _creatorTypes.remove(option.$1);
+                  }
+                });
+              },
+            )),
             FilledButton.icon(
-              onPressed: _busy ? null : _createWorkspace,
+              onPressed: _busy || _creatorTypes.isEmpty ? null : _createWorkspace,
               icon: const Icon(Icons.add_business_outlined),
               label: const Text('إنشاء مساحة المدرس'),
             ),
