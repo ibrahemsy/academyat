@@ -383,6 +383,30 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task OwnedCreatorCourseList_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (courses, error) = await store.ListOwnedWithStatusAsync(
+            Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Empty(courses);
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task OwnedCreatorCourseList_RejectsEmptyUserId()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (courses, error) = await store.ListOwnedWithStatusAsync(
+            Guid.Empty, CancellationToken.None);
+
+        Assert.Empty(courses);
+        Assert.Equal("invalid_user_id", error);
+    }
+
+    [Fact]
     public async Task SubmittedEducatorProfileQueue_FailsClosedWhenDatabaseIsUnavailable()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
