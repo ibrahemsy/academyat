@@ -1112,6 +1112,11 @@ public sealed class IdentityStore : IAsyncDisposable
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             ) OR EXISTS (
@@ -1187,6 +1192,11 @@ public sealed class IdentityStore : IAsyncDisposable
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
               )
@@ -1239,6 +1249,11 @@ AND (
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             );
@@ -1249,15 +1264,27 @@ AND (
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
+    public static bool IsAllowedInstructorResponsibility(string responsibility) =>
+        responsibility is "lead_instructor" or "co_instructor" or "teaching_assistant";
+
+    public static bool IsEducatorRoleCompatibleWithResponsibility(string educatorRole, string responsibility) =>
+        educatorRole == "teaching_assistant"
+            ? responsibility == "teaching_assistant"
+            : (educatorRole is "teacher" or "trainer" or "lecturer")
+                && (responsibility is "lead_instructor" or "co_instructor");
+
     public async Task<string?> AssignCourseInstructorAsync(
         string academyId, string courseId, string email, Guid assignedBy,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, string responsibility = "lead_instructor")
     {
+        if (!IsAllowedInstructorResponsibility(responsibility))
+            return "invalid_instructor_responsibility";
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            INSERT INTO academy_course_instructors (academy_id, course_id, user_id, assigned_by)
-            SELECT @academy, @course, u.id, @assigned_by
+            INSERT INTO academy_course_instructors (academy_id, course_id, user_id, assigned_by, responsibility)
+            SELECT @academy, @course, u.id, @assigned_by, @responsibility
             FROM academy_users u
             JOIN academy_memberships m
               ON m.user_id = u.id AND m.academy_id = @academy
@@ -1275,16 +1302,48 @@ AND (
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND @responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND @responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
               )
-            ON CONFLICT (academy_id, course_id, user_id) DO NOTHING;
-            """, connection);
+            ON CONFLICT (academy_id, course_id, user_id)
+            DO UPDATE SET responsibility = EXCLUDED.responsibility,
+                          assigned_by = EXCLUDED.assigned_by,
+                          assigned_at = now()
+            WHERE academy_course_instructors.responsibility IS DISTINCT FROM EXCLUDED.responsibility;
+            """, connection, transaction);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
         command.Parameters.AddWithValue("assigned_by", assignedBy);
         command.Parameters.AddWithValue("email", NormalizeEmail(email));
+        command.Parameters.AddWithValue("responsibility", responsibility);
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
-        if (changed == 1) return null;
+        if (changed == 1)
+        {
+            await using var audit = new NpgsqlCommand("""
+                INSERT INTO academy_audit_events
+                    (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+                VALUES
+                    (@id, @actor, @academy, 'course.instructor_assigned',
+                     'course', @course, @metadata);
+                """, connection, transaction);
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", assignedBy);
+            audit.Parameters.AddWithValue("academy", academyId);
+            audit.Parameters.AddWithValue("course", courseId);
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                new System.Text.Json.Nodes.JsonObject
+                {
+                    ["email"] = email,
+                    ["responsibility"] = responsibility
+                }.ToJsonString();
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return null;
+        }
 
         // A repeated assignment is a successful no-op. Keep the original
         // assigned_at/assigned_by values and avoid emitting a duplicate audit event.
@@ -1299,37 +1358,111 @@ AND (
                 JOIN academies a ON a.id = i.academy_id AND a.status = 'active'
                 WHERE i.academy_id = @academy AND i.course_id = @course
                   AND u.normalized_email = @email
+                  AND i.responsibility = @responsibility
                   AND (
                         NOT EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id)
                         OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
-                          AND (ea.ends_at IS NULL OR ea.ends_at > now()))
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND @responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer') AND @responsibility IN ('lead_instructor','co_instructor'))
+                          ))
                   )
             );
-            """, connection);
+            """, connection, transaction);
         existingCommand.Parameters.AddWithValue("academy", academyId);
         existingCommand.Parameters.AddWithValue("course", courseId);
         existingCommand.Parameters.AddWithValue("email", NormalizeEmail(email));
+        existingCommand.Parameters.AddWithValue("responsibility", responsibility);
         var alreadyAssigned = (bool)(await existingCommand.ExecuteScalarAsync(cancellationToken) ?? false);
-        return alreadyAssigned ? "already_assigned" : "active_instructor_membership_required";
+        if (alreadyAssigned) return "already_assigned";
+
+        await using var mismatchCommand = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM academy_users u
+                JOIN academy_memberships m
+                  ON m.user_id = u.id AND m.academy_id = @academy
+                 AND m.role = 'instructor' AND m.status = 'active'
+                WHERE u.normalized_email = @email AND u.is_active = true
+                  AND EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = u.id AND ea.academy_id = @academy
+                          AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                  )
+                  AND NOT EXISTS (
+                        SELECT 1 FROM educator_affiliations compatible
+                        WHERE compatible.user_id = u.id AND compatible.academy_id = @academy
+                          AND compatible.status = 'active'
+                          AND (compatible.starts_at IS NULL OR compatible.starts_at <= now())
+                          AND (compatible.ends_at IS NULL OR compatible.ends_at > now())
+                          AND (
+                                (compatible.role = 'teaching_assistant' AND @responsibility = 'teaching_assistant')
+                                OR (compatible.role IN ('teacher','trainer','lecturer')
+                                    AND @responsibility IN ('lead_instructor','co_instructor'))
+                          )
+                  )
+            );
+            """, connection, transaction);
+        mismatchCommand.Parameters.AddWithValue("academy", academyId);
+        mismatchCommand.Parameters.AddWithValue("email", NormalizeEmail(email));
+        mismatchCommand.Parameters.AddWithValue("responsibility", responsibility);
+        var responsibilityMismatch = (bool)(await mismatchCommand.ExecuteScalarAsync(cancellationToken) ?? false);
+        return responsibilityMismatch ? "educator_responsibility_mismatch" : "active_instructor_membership_required";
     }
 
     public async Task<string?> UnassignCourseInstructorAsync(
-        string academyId, string courseId, string email, CancellationToken cancellationToken)
+        string academyId, string courseId, string email, Guid unassignedBy,
+        CancellationToken cancellationToken)
     {
+        if (unassignedBy == Guid.Empty) return "invalid_actor";
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("""
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        string responsibility;
+        await using (var command = new NpgsqlCommand("""
             DELETE FROM academy_course_instructors i
             USING academy_users u
             WHERE i.academy_id = @academy AND i.course_id = @course
-              AND u.id = i.user_id AND u.normalized_email = @email;
-            """, connection);
-        command.Parameters.AddWithValue("academy", academyId);
-        command.Parameters.AddWithValue("course", courseId);
-        command.Parameters.AddWithValue("email", NormalizeEmail(email));
-        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
-        return changed > 0 ? null : "course_instructor_assignment_not_found";
+              AND u.id = i.user_id AND u.normalized_email = @email
+            RETURNING i.responsibility;
+            """, connection, transaction))
+        {
+            command.Parameters.AddWithValue("academy", academyId);
+            command.Parameters.AddWithValue("course", courseId);
+            command.Parameters.AddWithValue("email", NormalizeEmail(email));
+            var result = await command.ExecuteScalarAsync(cancellationToken);
+            if (result is not string previousResponsibility)
+                return "course_instructor_assignment_not_found";
+            responsibility = previousResponsibility;
+        }
+
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES
+                (@id, @actor, @academy, 'course.instructor_unassigned',
+                 'course', @course, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", unassignedBy);
+            audit.Parameters.AddWithValue("academy", academyId);
+            audit.Parameters.AddWithValue("course", courseId);
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                new System.Text.Json.Nodes.JsonObject
+                {
+                    ["email"] = email,
+                    ["previousResponsibility"] = responsibility
+                }.ToJsonString();
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return null;
     }
 
     public async Task<IReadOnlyList<CourseInstructorAssignmentRecord>> ListCourseInstructorsAsync(
@@ -1339,7 +1472,7 @@ AND (
         var assignments = new List<CourseInstructorAssignmentRecord>();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            SELECT u.email, i.assigned_at
+            SELECT u.email, i.assigned_at, i.responsibility
             FROM academy_course_instructors i
             JOIN academy_users u ON u.id = i.user_id
             JOIN academy_memberships m
@@ -1358,6 +1491,11 @@ AND (
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             ORDER BY lower(u.email);
@@ -1367,7 +1505,8 @@ AND (
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
             assignments.Add(new CourseInstructorAssignmentRecord(
-                reader.GetString(0), new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(1), DateTimeKind.Utc))));
+                reader.GetString(0), new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(1), DateTimeKind.Utc)),
+                reader.GetString(2)));
         return assignments;
     }
 
@@ -1420,7 +1559,12 @@ AND (
                     NOT EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id)
                     OR EXISTS (SELECT 1 FROM educator_affiliations ea WHERE ea.user_id = i.user_id AND ea.academy_id = i.academy_id AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
-                          AND (ea.ends_at IS NULL OR ea.ends_at > now()))
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND i.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND i.responsibility IN ('lead_instructor','co_instructor'))
+                          ))
               )
             ORDER BY i.assigned_at;
             """, connection);
@@ -1678,6 +1822,11 @@ AND (
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND assigned.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND assigned.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             ORDER BY a.submitted_at DESC
@@ -1749,6 +1898,11 @@ AND (
                           AND ea.status = 'active'
                           AND (ea.starts_at IS NULL OR ea.starts_at <= now())
                           AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                          AND (
+                                (ea.role = 'teaching_assistant' AND assigned.responsibility = 'teaching_assistant')
+                                OR (ea.role IN ('teacher','trainer','lecturer')
+                                    AND assigned.responsibility IN ('lead_instructor','co_instructor'))
+                          )
                     )
                 )
             ),
@@ -2503,7 +2657,7 @@ public sealed record MediaAssetRecord(
 public sealed record LessonProgressRecord(
     string State, decimal ProgressPercent, int LastPositionSeconds, DateTimeOffset UpdatedAt);
 
-public sealed record CourseInstructorAssignmentRecord(string Email, DateTimeOffset AssignedAt);
+public sealed record CourseInstructorAssignmentRecord(string Email, DateTimeOffset AssignedAt, string Responsibility);
 
 public sealed record AcademyInstructorAssignmentOverview(
     Guid UserId, string Email, string MembershipStatus, DateTime JoinedAt,

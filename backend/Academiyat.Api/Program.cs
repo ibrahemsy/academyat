@@ -1722,7 +1722,8 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
         return Results.Ok(assignments.Select(item => new
         {
             email = item.Email,
-            assignedAt = item.AssignedAt
+            assignedAt = item.AssignedAt,
+            responsibility = item.Responsibility
         }));
     }
     catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
@@ -1748,21 +1749,25 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
     string? error;
     try
     {
-        error = await identity.AssignCourseInstructorAsync(academyId, courseId, request.Email, actorId.Value, ct);
+        error = await identity.AssignCourseInstructorAsync(academyId, courseId, request.Email, actorId.Value, ct,
+            request.Responsibility ?? "lead_instructor");
     }
     catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
     {
         return Results.Problem(title: "Instructor assignment is temporarily unavailable", statusCode: 503);
     }
     if (error == "already_assigned")
-        return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "already_assigned" });
+        return Results.Ok(new { academyId, courseId, instructor = request.Email, responsibility = request.Responsibility ?? "lead_instructor", status = "already_assigned" });
     if (error is not null)
-        return error == "active_instructor_membership_required"
-            ? Results.BadRequest(new { code = error })
-            : Results.Problem(title: "Instructor assignment failed", statusCode: 503);
-    await identity.RecordAuditEventAsync(actorId, academyId, "course.instructor_assigned", "course", courseId,
-        new JsonObject { ["email"] = request.Email }, ct);
-    return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "active" });
+        return error switch
+        {
+            "active_instructor_membership_required" or "invalid_instructor_responsibility"
+                => Results.BadRequest(new { code = error }),
+            "educator_responsibility_mismatch"
+                => Results.Conflict(new { code = error }),
+            _ => Results.Problem(title: "Instructor assignment failed", statusCode: 503)
+        };
+    return Results.Ok(new { academyId, courseId, instructor = request.Email, responsibility = request.Responsibility ?? "lead_instructor", status = "active" });
 }).RequireAuthorization();
 
 app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors/{email}", async (
@@ -1782,7 +1787,7 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
     string? error;
     try
     {
-        error = await identity.UnassignCourseInstructorAsync(academyId, courseId, email, ct);
+        error = await identity.UnassignCourseInstructorAsync(academyId, courseId, email, actorId.Value, ct);
     }
     catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
     {
@@ -1792,8 +1797,6 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
         return Results.Ok(new { academyId, courseId, instructor = email, status = "already_unassigned" });
     if (error is not null)
         return Results.Problem(title: "Instructor unassignment failed", statusCode: 503);
-    await identity.RecordAuditEventAsync(actorId, academyId, "course.instructor_unassigned", "course", courseId,
-        new JsonObject { ["email"] = email }, ct);
     return Results.Ok(new { academyId, courseId, instructor = email, status = "unassigned" });
 }).RequireAuthorization();
 
@@ -1980,5 +1983,5 @@ public sealed record SaveProgressRequest(
     string State, decimal ProgressPercent, int LastPositionSeconds);
 public sealed record SubmitAssessmentRequest(Dictionary<string, string[]> Answers);
 
-public sealed record CourseInstructorRequest(string Email);
+public sealed record CourseInstructorRequest(string Email, string? Responsibility = null);
 public sealed record AddLiveSessionRequest(JsonObject Session, int ExpectedVersion);
