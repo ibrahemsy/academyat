@@ -64,6 +64,17 @@ public sealed record CommissionEntryRecord(
     DateTimeOffset? AvailableAt,
     DateTimeOffset CreatedAt);
 
+public sealed record CreatorEarningLedgerRecord(
+    Guid Id,
+    Guid TransactionId,
+    string CurrencyCode,
+    long GrossAmountMinor,
+    long PlatformAmountMinor,
+    long CreatorAmountMinor,
+    string Status,
+    DateTimeOffset? AvailableAt,
+    DateTimeOffset CreatedAt);
+
 public sealed record PayoutRequestRecord(
     Guid Id,
     Guid CreatorProfileId,
@@ -814,6 +825,44 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             await transaction.RollbackAsync(ct);
             throw;
         }
+    }
+
+    public async Task<IReadOnlyList<CreatorEarningLedgerRecord>> ListCreatorEarningsAsync(
+        Guid creatorProfileId,
+        string currencyCode,
+        int limit,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorEarningLedgerRecord>();
+        var currency = currencyCode.Trim().ToUpperInvariant();
+        if (currency.Length != 3) return Array.Empty<CreatorEarningLedgerRecord>();
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var cmd = new NpgsqlCommand("""
+            SELECT id, transaction_id, currency_code, gross_amount_minor,
+                   platform_amount_minor, creator_amount_minor, status,
+                   available_at, created_at
+            FROM marketplace_commission_entries
+            WHERE creator_profile_id = @creator AND currency_code = @currency
+            ORDER BY created_at DESC, id DESC
+            LIMIT @limit;
+            """, connection);
+        cmd.Parameters.AddWithValue("creator", creatorProfileId);
+        cmd.Parameters.AddWithValue("currency", currency);
+        cmd.Parameters.AddWithValue("limit", Math.Clamp(limit, 1, 100));
+
+        var entries = new List<CreatorEarningLedgerRecord>();
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            entries.Add(new CreatorEarningLedgerRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+                reader.GetInt64(3), reader.GetInt64(4), reader.GetInt64(5),
+                reader.GetString(6),
+                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
+        }
+        return entries;
     }
 
     // ---------- Payout requests ----------
