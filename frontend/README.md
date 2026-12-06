@@ -128,3 +128,5 @@ The Flutter application and API have not yet completed a successful automated bu
 - Instructor assignment changes and their audit records are persisted in one database transaction; repeating an unchanged responsibility does not create a duplicate audit event.
 
 - Role compatibility is enforced again on backend instructor access paths; changing an educator's affiliation role cannot leave an incompatible course responsibility active.
+
+- Removing an instructor from a course and recording the removal audit event are committed atomically; the audit record retains the responsibility that was removed.
