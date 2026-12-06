@@ -39,6 +39,19 @@ public sealed class MarketplaceBillingMathTests
     }
 
     [Theory]
+    [InlineData(null, null)]
+    [InlineData("", null)]
+    [InlineData("   ", null)]
+    [InlineData("x", "x")]
+    [InlineData("  checkout-123  ", "checkout-123")]
+    [InlineData("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz", null)]
+    public void NormalizeIdempotencyKey_RequiresAndNormalizesStableKey(
+        string? input, string? expected)
+    {
+        Assert.Equal(expected, MarketplaceBillingEndpoints.NormalizeIdempotencyKey(input));
+    }
+
+    [Theory]
     [InlineData("paid", null, "provider_payout_reference_required")]
     [InlineData("paid", "", "provider_payout_reference_required")]
     [InlineData("paid", "   ", "provider_payout_reference_required")]
