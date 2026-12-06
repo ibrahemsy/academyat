@@ -1580,39 +1580,48 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc))), null);
     }
 
-    public async Task<IReadOnlyList<PayoutRequestRecord>> ListOpenPayoutRequestsAsync(
+    public async Task<(IReadOnlyList<PayoutRequestRecord> Requests, string? Error)> ListOpenPayoutRequestsWithStatusAsync(
         CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<PayoutRequestRecord>();
+        if (_dataSource is null)
+            return (Array.Empty<PayoutRequestRecord>(), "database_unavailable");
 
-        var requests = new List<PayoutRequestRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var cmd = new NpgsqlCommand("""
-            SELECT id, creator_profile_id, currency_code, amount_minor, payout_provider,
-                   destination_reference, status, reviewed_by, provider_payout_reference,
-                   created_at, updated_at
-            FROM creator_payout_requests
-            WHERE status IN ('requested', 'under_review', 'approved', 'processing')
-            ORDER BY created_at ASC
-            LIMIT 200;
-            """, connection);
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
+        try
         {
-            requests.Add(new PayoutRequestRecord(
-                reader.GetGuid(0),
-                reader.GetGuid(1),
-                reader.GetString(2),
-                reader.GetInt64(3),
-                reader.GetString(4),
-                reader.GetString(5),
-                reader.GetString(6),
-                reader.IsDBNull(7) ? null : reader.GetGuid(7),
-                reader.IsDBNull(8) ? null : reader.GetString(8),
-                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
-                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+            var requests = new List<PayoutRequestRecord>();
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var cmd = new NpgsqlCommand("""
+                SELECT id, creator_profile_id, currency_code, amount_minor, payout_provider,
+                       destination_reference, status, reviewed_by, provider_payout_reference,
+                       created_at, updated_at
+                FROM creator_payout_requests
+                WHERE status IN ('requested', 'under_review', 'approved', 'processing')
+                ORDER BY created_at ASC
+                LIMIT 200;
+                """, connection);
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                requests.Add(new PayoutRequestRecord(
+                    reader.GetGuid(0),
+                    reader.GetGuid(1),
+                    reader.GetString(2),
+                    reader.GetInt64(3),
+                    reader.GetString(4),
+                    reader.GetString(5),
+                    reader.GetString(6),
+                    reader.IsDBNull(7) ? null : reader.GetGuid(7),
+                    reader.IsDBNull(8) ? null : reader.GetString(8),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+            }
+            return (requests, null);
         }
-        return requests;
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            _logger.LogError(exception, "Unable to load the administrator payout review queue");
+            return (Array.Empty<PayoutRequestRecord>(), "database_unavailable");
+        }
     }
 
     public async Task<(CreatorPayoutRequestPage? Page, string? Error)> ListCreatorPayoutRequestsAsync(

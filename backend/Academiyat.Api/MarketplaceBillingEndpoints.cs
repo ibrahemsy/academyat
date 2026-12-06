@@ -435,7 +435,11 @@ public static class MarketplaceBillingEndpoints
             CancellationToken ct) =>
         {
             if (!IsSuperAdmin(principal)) return Results.Forbid();
-            var requests = await billing.ListOpenPayoutRequestsAsync(ct);
+            var (requests, error) = await billing.ListOpenPayoutRequestsWithStatusAsync(ct);
+            if (error == "database_unavailable")
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "payout_review_queue_unavailable");
             return Results.Ok(requests);
         }).RequireAuthorization("SuperAdmin");
 
