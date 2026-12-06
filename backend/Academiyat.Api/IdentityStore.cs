@@ -1370,16 +1370,25 @@ AND (
                 JOIN academy_memberships m
                   ON m.user_id = u.id AND m.academy_id = @academy
                  AND m.role = 'instructor' AND m.status = 'active'
-                JOIN educator_affiliations ea
-                  ON ea.user_id = u.id AND ea.academy_id = @academy
-                 AND ea.status = 'active'
-                 AND (ea.starts_at IS NULL OR ea.starts_at <= now())
-                 AND (ea.ends_at IS NULL OR ea.ends_at > now())
                 WHERE u.normalized_email = @email AND u.is_active = true
-                  AND NOT (
-                        (ea.role = 'teaching_assistant' AND @responsibility = 'teaching_assistant')
-                        OR (ea.role IN ('teacher','trainer','lecturer')
-                            AND @responsibility IN ('lead_instructor','co_instructor'))
+                  AND EXISTS (
+                        SELECT 1 FROM educator_affiliations ea
+                        WHERE ea.user_id = u.id AND ea.academy_id = @academy
+                          AND ea.status = 'active'
+                          AND (ea.starts_at IS NULL OR ea.starts_at <= now())
+                          AND (ea.ends_at IS NULL OR ea.ends_at > now())
+                  )
+                  AND NOT EXISTS (
+                        SELECT 1 FROM educator_affiliations compatible
+                        WHERE compatible.user_id = u.id AND compatible.academy_id = @academy
+                          AND compatible.status = 'active'
+                          AND (compatible.starts_at IS NULL OR compatible.starts_at <= now())
+                          AND (compatible.ends_at IS NULL OR compatible.ends_at > now())
+                          AND (
+                                (compatible.role = 'teaching_assistant' AND @responsibility = 'teaching_assistant')
+                                OR (compatible.role IN ('teacher','trainer','lecturer')
+                                    AND @responsibility IN ('lead_instructor','co_instructor'))
+                          )
                   )
             );
             """, connection, transaction);
