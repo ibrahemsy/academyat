@@ -6294,6 +6294,11 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
   int _paidOutMinor = 0;
   List<Map<String, dynamic>> _ledger = [];
   List<Map<String, dynamic>> _payoutRequests = [];
+  final _ledgerFrom = TextEditingController();
+  final _ledgerTo = TextEditingController();
+  int _ledgerPage = 1;
+  int _ledgerTotalCount = 0;
+  static const int _ledgerPageSize = 25;
   String? _message;
   String? _error;
 
@@ -6309,6 +6314,8 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     _amountMinor.dispose();
     _provider.dispose();
     _destinationReference.dispose();
+    _ledgerFrom.dispose();
+    _ledgerTo.dispose();
     super.dispose();
   }
 
@@ -6380,7 +6387,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
         _reversedMinor = (decoded['reversedMinor'] as num?)?.toInt() ?? 0;
         _paidOutMinor = (decoded['paidOutMinor'] as num?)?.toInt() ?? 0;
       });
-      await _loadLedger(token, currency);
+      await _loadLedger(token, currency, page: 1);
       await _loadPayoutRequests(token);
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
@@ -6389,22 +6396,47 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     }
   }
 
-  Future<void> _loadLedger(String token, String currency) async {
+  Future<void> _loadLedger(String token, String currency, {int? page}) async {
+    final fromText = _ledgerFrom.text.trim();
+    final toText = _ledgerTo.text.trim();
+    final fromDate = fromText.isEmpty ? null : DateTime.tryParse(fromText);
+    final toDate = toText.isEmpty ? null : DateTime.tryParse(toText);
+    if ((fromText.isNotEmpty && fromDate == null) || (toText.isNotEmpty && toDate == null)) {
+      throw Exception('أدخل تاريخ البداية والنهاية بصيغة ISO-8601.');
+    }
+    if (fromDate != null && toDate != null &&
+        (fromDate.toUtc().isAfter(toDate.toUtc()) ||
+         toDate.toUtc().difference(fromDate.toUtc()) > const Duration(days: 366))) {
+      throw Exception('نطاق التاريخ غير صحيح أو يتجاوز 366 يوماً.');
+    }
+    final requestedPage = page ?? _ledgerPage;
+    final query = <String, String>{
+      'currencyCode': currency,
+      'page': '$requestedPage',
+      'pageSize': '$_ledgerPageSize',
+      if (fromDate != null) 'createdFrom': fromDate.toUtc().toIso8601String(),
+      if (toDate != null) 'createdTo': toDate.toUtc().toIso8601String(),
+    };
     final uri = Uri.parse('$apiBaseUrl/api/v1/creator/earnings/ledger')
-        .replace(queryParameters: {'currencyCode': currency, 'limit': '50'});
+        .replace(queryParameters: query);
     final response = await http.get(uri, headers: {
       'Authorization': 'Bearer $token',
     }).timeout(const Duration(seconds: 20));
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (response.statusCode != 200) {
       throw Exception(decoded is Map
-          ? decoded['code'] ?? 'HTTP ${response.statusCode}'
+          ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}'
           : 'HTTP ${response.statusCode}');
     }
-    if (mounted) setState(() => _ledger = (decoded as List)
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList());
+    final data = Map<String, dynamic>.from(decoded as Map);
+    if (mounted) setState(() {
+      _ledger = (data['items'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      _ledgerPage = (data['page'] as num?)?.toInt() ?? requestedPage;
+      _ledgerTotalCount = (data['totalCount'] as num?)?.toInt() ?? 0;
+    });
   }
 
   Future<void> _loadPayoutRequests(String token) async {
