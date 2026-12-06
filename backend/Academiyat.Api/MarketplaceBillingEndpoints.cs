@@ -627,6 +627,12 @@ public static class MarketplaceBillingEndpoints
             var (tx, error) = await billing.ApplyRefundAsync(
                 transactionId, request.AmountMinor, request.Reason ?? "admin_refund", ct);
 
+            if (error == "provider_refund_not_supported")
+                return Results.Conflict(new
+                {
+                    code = error,
+                    message = "A provider-side refund workflow is required before this payment can be refunded."
+                });
             if (error is not null) return Results.BadRequest(new { code = error });
             if (tx!.Status == "refunded")
                 await courses.RevokeEnrollmentForRefundAsync(tx.Id, ct);
