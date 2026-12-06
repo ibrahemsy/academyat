@@ -163,6 +163,13 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
                     await typeInsert.ExecuteNonQueryAsync(cancellationToken);
                 }
 
+                await RecordAuditAsync(connection, transaction, userId,
+                    "creator.workspace_created", "creator_workspace", id.ToString(),
+                    new JsonObject
+                    {
+                        ["slug"] = slug,
+                        ["creatorTypeCount"] = types.Length
+                    }, cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
 
                 return (new CreatorWorkspaceRecord(
@@ -487,10 +494,11 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             return (null, "invalid_channel_url");
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         Guid workspaceId;
         await using (var ws = new NpgsqlCommand(
-            "SELECT id FROM creator_workspaces WHERE user_id = @user_id;", connection))
+            "SELECT id FROM creator_workspaces WHERE user_id = @user_id;", connection, transaction))
         {
             ws.Parameters.AddWithValue("user_id", userId);
             var result = await ws.ExecuteScalarAsync(cancellationToken);
@@ -509,7 +517,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
                     @id, @workspace_id, 'youtube', @external_id,
                     @title, @url, 'pending', now())
                 RETURNING created_at;
-                """, connection);
+                """, connection, transaction);
             insert.Parameters.AddWithValue("id", id);
             insert.Parameters.AddWithValue("workspace_id", workspaceId);
             insert.Parameters.AddWithValue("external_id", normalizedChannelId);
@@ -517,6 +525,10 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             insert.Parameters.AddWithValue("url", canonicalChannelUrl);
 
             var created = (DateTime)(await insert.ExecuteScalarAsync(cancellationToken) ?? DateTime.UtcNow);
+            await RecordAuditAsync(connection, transaction, userId,
+                "creator.youtube_channel_linked", "creator_external_channel", id.ToString(),
+                new JsonObject { ["externalChannelId"] = normalizedChannelId }, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return (new CreatorExternalChannelRecord(
                 id, workspaceId, "youtube", normalizedChannelId,
                 normalizedTitle, canonicalChannelUrl, "pending", null,
@@ -674,4 +686,26 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         command.Parameters.AddWithValue("user_id", userId);
         return await command.ExecuteScalarAsync(cancellationToken) is not null;
     }
+    private static async Task RecordAuditAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction, Guid actorUserId,
+        string action, string resourceType, string resourceId, JsonObject metadata,
+        CancellationToken ct)
+    {
+        await using var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES
+                (@id, @actor, NULL, @action, @resource_type, @resource_id, @metadata);
+            """, connection, transaction);
+        audit.Parameters.AddWithValue("id", Guid.NewGuid());
+        audit.Parameters.AddWithValue("actor", actorUserId);
+        audit.Parameters.AddWithValue("action", action);
+        audit.Parameters.AddWithValue("resource_type", resourceType);
+        audit.Parameters.AddWithValue("resource_id", resourceId);
+        audit.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+            metadata.ToJsonString();
+        await audit.ExecuteNonQueryAsync(ct);
+    }
+
+
 }
