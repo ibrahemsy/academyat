@@ -38,6 +38,7 @@ builder.Services.AddMarketplaceBilling();
 builder.Services.AddHttpClient<CreatorYouTubeApiClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddSingleton<CreatorLearningCollectionsStore>();
+builder.Services.AddSingleton<CreatorWorkspaceStore>();
 builder.Services.AddSingleton<CreatorCourseStore>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
