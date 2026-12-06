@@ -12,6 +12,7 @@ public static class MarketplaceBillingEndpoints
             CreatePlanRequest request,
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
+            CreatorCourseStore courses,
             IdentityStore identity,
             CancellationToken ct) =>
         {
@@ -538,6 +539,10 @@ public static class MarketplaceBillingEndpoints
                     tx!.Id,
                     ct);
 
+                if (productType == "course" && courseId is not null)
+                    await courses.EnrollFromCapturedPaymentAsync(
+                        learnerId, courseId.Value, tx.Id, ct);
+
                 return Results.Ok(new
                 {
                     accepted = true,
@@ -581,6 +586,8 @@ public static class MarketplaceBillingEndpoints
                 transactionId, request.AmountMinor, request.Reason ?? "admin_refund", ct);
 
             if (error is not null) return Results.BadRequest(new { code = error });
+            if (tx!.Status == "refunded")
+                await courses.RevokeEnrollmentForRefundAsync(tx.Id, ct);
 
             await identity.RecordAuditEventAsync(
                 userId, null, "billing.refund_applied", "marketplace_payment_transaction",
