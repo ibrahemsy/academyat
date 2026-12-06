@@ -34,6 +34,25 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public void PublicEducatorProfileRecord_ContainsOnlyApprovedPublicFields()
+    {
+        var profile = new PublicEducatorProfileRecord(
+            "أحمد المعلم", "مدرس رياضيات", "SA",
+            new[] { "ar", "en" }, new[] { "online" }, 8,
+            new[] { "mathematics" });
+
+        Assert.Equal("أحمد المعلم", profile.DisplayName);
+        Assert.Equal("SA", profile.CountryCode);
+        Assert.Contains("mathematics", profile.Categories);
+        var publicFields = typeof(PublicEducatorProfileRecord)
+            .GetProperties().Select(property => property.Name).ToArray();
+        Assert.DoesNotContain("UserId", publicFields);
+        Assert.DoesNotContain("EvidenceStorageKey", publicFields);
+        Assert.DoesNotContain("ReviewerNote", publicFields);
+        Assert.DoesNotContain("Email", publicFields);
+    }
+
+    [Fact]
     public void CreatorWorkspaceRecord_EnforcesOwnershipModel()
     {
         var userId = Guid.NewGuid();
