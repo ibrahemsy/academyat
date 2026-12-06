@@ -191,4 +191,38 @@ public sealed class CreatorMarketplaceAssessmentGradingTests
     }
 
 
+    [Fact]
+    public void RejectsEmptyAssessmentAnswerMap()
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            EnvironmentName = "Development"
+        });
+        var grader = new AssessmentGradingService(
+            builder.Environment, new ConfigurationBuilder().Build());
+        var course = JsonNode.Parse("""
+            {
+              "status": "published",
+              "visibility": "public",
+              "provenance": {"reviewStatus": "approved"},
+              "assessments": [{
+                "id": "assessment_1",
+                "status": "published",
+                "questions": [{
+                  "id": "question_01",
+                  "type": "short_answer",
+                  "correctTextAnswers": ["safe"]
+                }]
+              }]
+            }
+            """)!.AsObject();
+
+        var (grade, error) = grader.GradeCreatorCourseAssessment(
+            course, "assessment_1", new Dictionary<string, string[]>());
+
+        Assert.Null(grade);
+        Assert.Equal("invalid_answers", error);
+    }
+
+
 }
