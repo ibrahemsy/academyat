@@ -42,7 +42,11 @@ public static class CreatorLearningCollectionsEndpoints
             if (userId is null) return Results.Unauthorized();
             if (!collections.IsAvailable)
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await collections.ListOwnedPlaylistsAsync(userId.Value, ct));
+            var (playlists, error) = await collections.ListOwnedPlaylistsWithStatusAsync(userId.Value, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null) return Results.BadRequest(new { code = error });
+            return Results.Ok(playlists);
         }).RequireAuthorization();
 
         app.MapGet("/api/v1/creator/playlists/{playlistId:guid}/items", async (
@@ -55,7 +59,11 @@ public static class CreatorLearningCollectionsEndpoints
             if (userId is null) return Results.Unauthorized();
             if (!collections.IsAvailable)
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await collections.ListOwnedItemsAsync(userId.Value, playlistId, ct));
+            var (items, error) = await collections.ListOwnedItemsWithStatusAsync(userId.Value, playlistId, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null) return Results.BadRequest(new { code = error });
+            return Results.Ok(items);
         }).RequireAuthorization();
 
         app.MapPost("/api/v1/creator/playlists/{playlistId:guid}/items", async (
@@ -140,7 +148,10 @@ public static class CreatorLearningCollectionsEndpoints
         {
             if (!collections.IsAvailable)
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await collections.ListSubmittedPlaylistsAsync(ct));
+            var (playlists, error) = await collections.ListSubmittedPlaylistsWithStatusAsync(ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            return Results.Ok(playlists);
         }).RequireAuthorization("SuperAdmin");
 
         app.MapGet("/api/v1/admin/creator-playlists/{playlistId:guid}/items", async (
@@ -150,7 +161,10 @@ public static class CreatorLearningCollectionsEndpoints
         {
             if (!collections.IsAvailable)
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
-            var items = await collections.ListSubmittedPlaylistItemsAsync(playlistId, ct);
+            var (items, error) = await collections.ListSubmittedPlaylistItemsWithStatusAsync(playlistId, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null) return Results.BadRequest(new { code = error });
             return items is null
                 ? Results.NotFound(new { code = "submitted_playlist_not_found" })
                 : Results.Ok(items);
