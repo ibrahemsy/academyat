@@ -173,3 +173,13 @@ dotnet run --project backend/Academiyat.Api
 
 
 - Refresh-token replay detection: if a previously consumed refresh token is presented again, the API treats it as possible token theft/concurrent replay, revokes the affected device's refresh-token family while leaving other device sessions intact, and records `account.refresh_token_reuse_detected` without logging the token value.
+
+
+### Email verification and account recovery
+- Configure `Email:ProviderUrl` as an HTTPS endpoint accepting a bearer-authenticated JSON POST with `from`, `to`, `subject`, `text`, and `html`; configure `Email:ApiKey` and `Email:From`.
+- Configure `App:PublicUrl` as the HTTPS public application origin used in account-action emails.
+- Set `Auth:RequireEmailConfirmation=true` to require verification before login. When enabled, registration returns HTTP 202 and withholds access/refresh tokens until the email is confirmed.
+- `POST /api/v1/auth/email-verification/request` sends a generic confirmation response; `POST /api/v1/auth/email-verification/confirm` consumes a one-time code.
+- `POST /api/v1/auth/password/forgot` sends a generic response to avoid disclosing whether an email is registered; `POST /api/v1/auth/password/reset` accepts the one-time code and a new password.
+- Verification codes are stored only as SHA-256 hashes, expire after 24 hours (verification) or 30 minutes (password reset), and are single-use. Issuing a new code invalidates earlier outstanding codes for that purpose.
+- Password reset enforces the 12–256 character password policy, clears login lockout counters, and revokes every active refresh session. Email delivery is disabled unless all three provider settings and the public HTTPS URL are configured.
