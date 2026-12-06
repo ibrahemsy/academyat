@@ -389,4 +389,21 @@ public sealed class AdminPaymentTransactionLedgerTests
         Assert.Equal("database_unavailable", result.Error);
     }
 
+
+    [Theory]
+    [InlineData("", "US", "USD", "invalid_provider_key")]
+    [InlineData("sandbox", "USA", "USD", "invalid_country_code")]
+    [InlineData("sandbox", "US", "USDD", "invalid_currency")]
+    public async Task Provider_configuration_upsert_validates_identity_and_market_codes_before_database_access(
+        string providerKey, string? country, string? currency, string expectedError)
+    {
+        await using var store = CreateStore();
+        var result = await store.UpsertProviderConfigAsync(
+            providerKey, country, currency, "sandbox", "disabled", null, null,
+            CancellationToken.None);
+        Assert.Null(result.Config);
+        Assert.Equal(expectedError, result.Error);
+    }
+
+
 }
