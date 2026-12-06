@@ -304,7 +304,7 @@ public sealed class EducatorStore : IAsyncDisposable
     }
 
     public async Task<string?> ReviewProfileAsync(
-        Guid reviewerId, Guid educatorUserId, string status, CancellationToken cancellationToken)
+        Guid educatorUserId, string status, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
         if (status is not ("published" or "suspended")) return "invalid_review_status";
