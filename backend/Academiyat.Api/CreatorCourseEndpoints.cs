@@ -293,6 +293,12 @@ public static class CreatorCourseEndpoints
             var course = await courses.GetPublishedAsync(slug, courseId, ct);
             if (course is null)
                 return Results.NotFound(new { code = "published_course_not_found" });
+            var assessmentIsPublished = course.CourseDocument["assessments"] is JsonArray assessments
+                && assessments.OfType<JsonObject>().Any(item =>
+                    item["id"]?.GetValue<string>() == assessmentId
+                    && item["status"]?.GetValue<string>() == "published");
+            if (!assessmentIsPublished)
+                return Results.NotFound(new { code = "assessment_not_found" });
             var attempts = await courses.ListLearnerAssessmentAttemptsAsync(
                 learnerId.Value, enrollmentId, courseId, assessmentId, ct);
             return attempts is null
