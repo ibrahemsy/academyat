@@ -346,6 +346,10 @@ public static class MarketplaceBillingEndpoints
             if (request.AmountMinor <= 0)
                 return Results.BadRequest(new { code = "invalid_amount" });
 
+            var idempotencyKey = NormalizeIdempotencyKey(request.IdempotencyKey);
+            if (idempotencyKey is null)
+                return Results.BadRequest(new { code = "valid_idempotency_key_required" });
+
             var currency = request.CurrencyCode?.Trim().ToUpperInvariant();
             if (currency is null || currency.Length != 3 || !currency.All(c => c is >= 'A' and <= 'Z'))
                 return Results.BadRequest(new { code = "invalid_currency_code" });
@@ -375,7 +379,7 @@ public static class MarketplaceBillingEndpoints
             var session = await provider.CreateCheckoutSessionAsync(new PaymentCheckoutRequest(
                 userId,
                 request.CreatorProfileId.Value,
-                request.IdempotencyKey ?? Guid.NewGuid().ToString("N"),
+                idempotencyKey,
                 currency,
                 request.AmountMinor,
                 request.ProductType ?? "course",
@@ -499,6 +503,12 @@ public static class MarketplaceBillingEndpoints
 
             return Results.Ok(tx);
         }).RequireAuthorization("SuperAdmin");
+    }
+
+    public static string? NormalizeIdempotencyKey(string? value)
+    {
+        var key = value?.Trim();
+        return string.IsNullOrEmpty(key) || key.Length > 128 ? null : key;
     }
 
     private static Guid? ActorId(ClaimsPrincipal principal)
