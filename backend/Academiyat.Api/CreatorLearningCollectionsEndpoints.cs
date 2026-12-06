@@ -194,7 +194,12 @@ public static class CreatorLearningCollectionsEndpoints
             await identity.RecordAuditEventAsync(
                 userId, null, "creator.playlist_reviewed", "creator_playlist",
                 playlistId.ToString(), new JsonObject { ["status"] = status }, ct);
-            return Results.Ok(new { playlistId, status });
+            return Results.Ok(new
+            {
+                playlistId,
+                status,
+                verificationStatus = status == "published" ? "verified" : "rejected"
+            });
         }).RequireAuthorization("SuperAdmin");
 
         app.MapGet("/api/v1/creator/{slug}/playlists/{playlistId:guid}", async (
