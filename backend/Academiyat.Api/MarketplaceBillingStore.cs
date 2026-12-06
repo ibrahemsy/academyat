@@ -1329,6 +1329,38 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         await using var transaction = await connection.BeginTransactionAsync(ct);
         try
         {
+            Guid creatorProfileId;
+            string currencyCode;
+            await using (var requestLock = new NpgsqlCommand("""
+                SELECT creator_profile_id, currency_code
+                FROM creator_payout_requests
+                WHERE id = @id
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                requestLock.Parameters.AddWithValue("id", requestId);
+                await using var requestReader = await requestLock.ExecuteReaderAsync(ct);
+                if (!await requestReader.ReadAsync(ct))
+                {
+                    await requestReader.CloseAsync();
+                    await transaction.RollbackAsync(ct);
+                    return (null, "request_not_found_or_invalid_transition");
+                }
+                creatorProfileId = requestReader.GetGuid(0);
+                currencyCode = requestReader.GetString(1);
+            }
+
+            // Use the same per-creator/currency lock as payout creation so a review
+            // transition and a new reservation cannot calculate spendable funds concurrently.
+            await using (var reservationLock = new NpgsqlCommand("""
+                SELECT pg_advisory_xact_lock(hashtextextended(@lock_key, 0));
+                """, connection, transaction))
+            {
+                reservationLock.Parameters.AddWithValue(
+                    "lock_key", $"{creatorProfileId:N}:{currencyCode}");
+                await reservationLock.ExecuteNonQueryAsync(ct);
+            }
+
             await using var cmd = new NpgsqlCommand("""
                 UPDATE creator_payout_requests
                 SET status = @status,
