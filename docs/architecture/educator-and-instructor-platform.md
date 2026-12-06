@@ -98,3 +98,8 @@ The super-admin educator profile review operation updates the submitted profile 
 
 
 Creator workspace activation/suspension and YouTube channel verification/rejection now follow the same transactional audit rule: each state transition and its super-admin audit event are committed together, and a failed audit insert rolls back the review. These review operations accept only their explicit pending-state transitions and validate actor/resource identifiers before database access.
+
+
+### Educator affiliation review
+
+Super-admins can review the pending academy affiliation queue through `GET /api/v1/admin/educator-affiliations/submissions` and approve or reject an individual request through `POST /api/v1/admin/educator-affiliations/{affiliationId}/review`. Approval activates the affiliation; rejection records a rejected state. The affiliation transition and its academy-scoped audit event are committed in one PostgreSQL transaction. The queue is bounded to the oldest 500 pending requests. This API foundation does not itself grant academy membership or course access; those permissions remain governed by the existing membership and assignment policies.
