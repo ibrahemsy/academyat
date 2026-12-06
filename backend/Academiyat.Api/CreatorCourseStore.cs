@@ -1299,34 +1299,43 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         }
     }
 
-    public async Task<IReadOnlyList<JsonObject>?> ListSubmittedLevelsAsync(
+    public async Task<(IReadOnlyList<JsonObject>? Levels, string? Error)> ListSubmittedLevelsWithStatusAsync(
         Guid courseId, CancellationToken ct)
     {
-        if (_dataSource is null) return null;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using (var courseCheck = new NpgsqlCommand("""
-            SELECT EXISTS(
-                SELECT 1 FROM creator_courses
-                WHERE id = @course_id AND status = 'submitted');
-            """, connection))
-        {
-            courseCheck.Parameters.AddWithValue("course_id", courseId);
-            if (await courseCheck.ExecuteScalarAsync(ct) is not true)
-                return null;
-        }
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (courseId == Guid.Empty) return (null, "invalid_course_id");
 
-        await using var command = new NpgsqlCommand("""
-            SELECT l.level_document::text
-            FROM creator_course_levels l
-            WHERE l.creator_course_id = @course_id
-            ORDER BY l.sort_order, l.id;
-            """, connection);
-        command.Parameters.AddWithValue("course_id", courseId);
-        var levels = new List<JsonObject>();
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
-            levels.Add(JsonNode.Parse(reader.GetString(0))!.AsObject());
-        return levels;
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using (var courseCheck = new NpgsqlCommand("""
+                SELECT EXISTS(
+                    SELECT 1 FROM creator_courses
+                    WHERE id = @course_id AND status = 'submitted');
+                """, connection))
+            {
+                courseCheck.Parameters.AddWithValue("course_id", courseId);
+                if (await courseCheck.ExecuteScalarAsync(ct) is not true)
+                    return (null, null);
+            }
+
+            await using var command = new NpgsqlCommand("""
+                SELECT l.level_document::text
+                FROM creator_course_levels l
+                WHERE l.creator_course_id = @course_id
+                ORDER BY l.sort_order, l.id;
+                """, connection);
+            command.Parameters.AddWithValue("course_id", courseId);
+            var levels = new List<JsonObject>();
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+                levels.Add(JsonNode.Parse(reader.GetString(0))!.AsObject());
+            return (levels, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
     }
 
     public async Task<string?> UpdateLevelAsync(
