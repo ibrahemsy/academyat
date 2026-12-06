@@ -83,6 +83,9 @@ bool isValidCreatorYouTubeVideoUrl(String value) {
       RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(id);
 }
 
+bool isCurrentCreatorPlaylistResponse(String? selectedPlaylistId, String responsePlaylistId) =>
+    selectedPlaylistId == responsePlaylistId;
+
 Uri? buildCreatorReferralShareUri({Uri? baseUri, required String code}) {
   if (!RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(code)) return null;
   final base = baseUri ?? Uri.base;
@@ -8099,12 +8102,30 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     }
   });
 
+  Future<void> _selectPlaylist(String playlistId) async {
+    setState(() {
+      _selectedPlaylistId = playlistId;
+      _playlistItems = [];
+      _error = null;
+    });
+    await _loadPlaylistItems(playlistId);
+  }
+
   Future<void> _loadPlaylistItems(String playlistId) async {
-    final result = await _request(
-        'GET', '/api/v1/creator/playlists/$playlistId/items');
-    if (mounted) {
-      setState(() => _playlistItems = (result['_data'] as List? ?? const [])
-          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+    try {
+      final result = await _request(
+          'GET', '/api/v1/creator/playlists/$playlistId/items');
+      if (mounted && isCurrentCreatorPlaylistResponse(_selectedPlaylistId, playlistId)) {
+        setState(() => _playlistItems = (result['_data'] as List? ?? const [])
+            .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
+      }
+    } catch (error) {
+      if (mounted && isCurrentCreatorPlaylistResponse(_selectedPlaylistId, playlistId)) {
+        setState(() {
+          _playlistItems = [];
+          _error = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
     }
   }
 
@@ -8725,10 +8746,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                   title: Text(playlist['title']?.toString() ?? 'قائمة تعليمية'),
                   subtitle: Text((playlist['status']?.toString() ?? 'draft') +
                       ' • ' + (playlist['verificationStatus']?.toString() ?? 'unverified')),
-                  onTap: _busy ? null : () async {
-                    setState(() => _selectedPlaylistId = playlist['id'].toString());
-                    await _loadPlaylistItems(playlist['id'].toString());
-                  },
+                  onTap: _busy ? null : () => _selectPlaylist(playlist['id'].toString()),
                   trailing: playlist['status'] == 'draft'
                       ? IconButton(
                           tooltip: 'إرسال للمراجعة',
