@@ -1788,17 +1788,28 @@ public sealed class IdentityStore : IAsyncDisposable
         Guid userId, Guid accessTokenId, CancellationToken cancellationToken = default)
     {
         if (_dataSource is null) return false;
-        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("""
-            SELECT EXISTS (
-                SELECT 1 FROM academy_refresh_tokens
-                WHERE user_id = @user_id AND access_token_id = @access_token_id
-                  AND revoked_at IS NULL AND expires_at > now()
-            );
-            """, connection);
-        command.Parameters.AddWithValue("user_id", userId);
-        command.Parameters.AddWithValue("access_token_id", accessTokenId);
-        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var command = new NpgsqlCommand("""
+                SELECT EXISTS (
+                    SELECT 1 FROM academy_refresh_tokens
+                    WHERE user_id = @user_id AND access_token_id = @access_token_id
+                      AND revoked_at IS NULL AND expires_at > now()
+                );
+                """, connection);
+            command.Parameters.AddWithValue("user_id", userId);
+            command.Parameters.AddWithValue("access_token_id", accessTokenId);
+            return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+        }
+        catch (NpgsqlException)
+        {
+            return false;
+        }
+        catch (TimeoutException)
+        {
+            return false;
+        }
     }
 
     public async Task RevokeRefreshTokenAsync(
