@@ -230,10 +230,12 @@ public static class CreatorCourseEndpoints
             Guid courseId, string countryCode, string currencyCode,
             CreatorCourseStore courses, CancellationToken ct) =>
         {
-            if (!courses.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            var price = await courses.GetPublishedCoursePriceAsync(
+            var (price, error) = await courses.GetPublishedCoursePriceWithStatusAsync(
                 courseId, countryCode, currencyCode, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
             return price is null
                 ? Results.NotFound(new { code = "published_course_price_not_found_for_market" })
                 : Results.Ok(new {

@@ -431,6 +431,42 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task PublishedCoursePrice_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (price, error) = await store.GetPublishedCoursePriceWithStatusAsync(
+            Guid.NewGuid(), "GB", "GBP", CancellationToken.None);
+
+        Assert.Null(price);
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task PublishedCoursePrice_RejectsInvalidMarketCodes()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (price, error) = await store.GetPublishedCoursePriceWithStatusAsync(
+            Guid.NewGuid(), "GBR", "GBP", CancellationToken.None);
+
+        Assert.Null(price);
+        Assert.Equal("invalid_country_code", error);
+    }
+
+    [Fact]
+    public async Task PublishedCoursePrice_RejectsEmptyCourseId()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (price, error) = await store.GetPublishedCoursePriceWithStatusAsync(
+            Guid.Empty, "GB", "GBP", CancellationToken.None);
+
+        Assert.Null(price);
+        Assert.Equal("invalid_course_id", error);
+    }
+
+    [Fact]
     public async Task AdminSubmittedCourseLevels_FailsClosedWhenDatabaseIsUnavailable()
     {
         await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
