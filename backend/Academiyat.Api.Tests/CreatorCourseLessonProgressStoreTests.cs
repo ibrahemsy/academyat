@@ -20,6 +20,21 @@ public sealed class CreatorCourseLessonProgressStoreTests
             Guid.NewGuid(), Guid.NewGuid(), "lesson-1", CancellationToken.None));
     }
 
+
+    [Fact]
+    public void LessonProgressMigrationEnablesRowLevelSecurity()
+    {
+        var migrationPath = Path.Combine(
+            AppContext.BaseDirectory, "Migrations",
+            "20261208_creator_course_lesson_progress.sql");
+        var sql = File.ReadAllText(migrationPath);
+
+        Assert.Contains(
+            "ALTER TABLE creator_course_lesson_progress ENABLE ROW LEVEL SECURITY",
+            sql,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void StudentLevelProjectionKeepsLessonContentAndDoesNotExposeAssetIds()
     {
