@@ -82,40 +82,54 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return null;
     }
 
-    public async Task<(Guid CreatorWorkspaceId, long AmountMinor)?> GetPublishedCoursePriceAsync(
+    public async Task<((Guid CreatorWorkspaceId, long AmountMinor)? Price, string? Error)> GetPublishedCoursePriceWithStatusAsync(
         Guid courseId, string countryCode, string currencyCode, CancellationToken ct)
     {
-        if (_dataSource is null) return null;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT w.id, p.amount_minor
-            FROM creator_course_prices p
-            JOIN creator_courses c ON c.id = p.course_id
-            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            JOIN educator_profiles ep ON ep.user_id = w.user_id
-            JOIN academy_users u ON u.id = w.user_id
-            WHERE p.course_id = @course_id
-              AND p.country_code = @country
-              AND p.currency_code = @currency
-              AND p.is_active = true
-              AND c.status = 'published'
-              AND c.course_document->>'visibility' = 'public'
-              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
-              AND w.status = 'active'
-              AND u.is_active = true
-              AND ep.status = 'published'
-              AND ep.public_profile = true
-            LIMIT 1;
-            """, connection);
-        command.Parameters.AddWithValue("course_id", courseId);
-        command.Parameters.AddWithValue("country", countryCode.Trim().ToUpperInvariant());
-        command.Parameters.AddWithValue("currency", currencyCode.Trim().ToUpperInvariant());
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        return await reader.ReadAsync(ct)
-            ? (reader.GetGuid(0), reader.GetInt64(1))
-            : null;
-    }
+        if (courseId == Guid.Empty) return (null, "invalid_course_id");
+        if (string.IsNullOrWhiteSpace(countryCode) || countryCode.Trim().Length != 2
+            || !countryCode.Trim().All(char.IsAsciiLetter))
+            return (null, "invalid_country_code");
+        if (string.IsNullOrWhiteSpace(currencyCode) || currencyCode.Trim().Length != 3
+            || !currencyCode.Trim().All(char.IsAsciiLetter))
+            return (null, "invalid_currency_code");
+        if (_dataSource is null) return (null, "database_unavailable");
 
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT w.id, p.amount_minor
+                FROM creator_course_prices p
+                JOIN creator_courses c ON c.id = p.course_id
+                JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+                JOIN educator_profiles ep ON ep.user_id = w.user_id
+                JOIN academy_users u ON u.id = w.user_id
+                WHERE p.course_id = @course_id
+                  AND p.country_code = @country
+                  AND p.currency_code = @currency
+                  AND p.is_active = true
+                  AND c.status = 'published'
+                  AND c.course_document->>'visibility' = 'public'
+                  AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
+                  AND w.status = 'active'
+                  AND u.is_active = true
+                  AND ep.status = 'published'
+                  AND ep.public_profile = true
+                LIMIT 1;
+                """, connection);
+            command.Parameters.AddWithValue("course_id", courseId);
+            command.Parameters.AddWithValue("country", countryCode.Trim().ToUpperInvariant());
+            command.Parameters.AddWithValue("currency", currencyCode.Trim().ToUpperInvariant());
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            return await reader.ReadAsync(ct)
+                ? ((reader.GetGuid(0), reader.GetInt64(1)), null)
+                : (null, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
+    }
     public async Task<(CreatorCourseRecord? Course, string? Error)> CreateAsync(
         Guid userId, JsonObject document, CancellationToken ct)
     {
