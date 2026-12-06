@@ -70,8 +70,7 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
     {
         _logger = logger;
         // Secret reference style — never a real card secret
-        _webhookSecret = configuration["Payments:Sandbox:WebhookSecret"]
-            ?? "sandbox-webhook-dev-only-not-for-production";
+        _webhookSecret = configuration["Payments:Sandbox:WebhookSecret"]?.Trim() ?? "";
     }
 
     public string ProviderKey => "sandbox";
@@ -101,6 +100,9 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
     public Task<WebhookProcessResult> ProcessWebhookAsync(
         string rawBody, IReadOnlyDictionary<string, string> headers, CancellationToken ct)
     {
+        if (string.IsNullOrWhiteSpace(_webhookSecret))
+            return Task.FromResult(Rejected("webhook_secret_not_configured"));
+
         if (string.IsNullOrEmpty(rawBody) || rawBody.Length > 64 * 1024)
             return Task.FromResult(Rejected("invalid_payload"));
 
