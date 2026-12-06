@@ -111,3 +111,6 @@ The Flutter application and API have not yet completed a successful automated bu
 
 
 - Academy administrators have an instructor assignment overview in the academy workspace. It summarizes instructor membership states and displays the number of assigned courses per instructor, with a refresh action. The data comes from an academy-scoped, administrator-authorized API and includes suspended/revoked membership records for operational visibility; inactive memberships do not grant course access.
+
+
+- Academy administrators can copy the instructor assignment overview to the clipboard as UTF-8 CSV. The export includes instructor account ID/email, membership status, join timestamp, assigned-course count, and assigned course IDs; values are quoted and spreadsheet-formula prefixes are neutralized.
