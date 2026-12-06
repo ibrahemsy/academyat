@@ -257,20 +257,29 @@ public static class MarketplaceBillingEndpoints
             var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
             if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
 
-            var (result, error) = await billing.ListCreatorEarningsAsync(
-                workspace.Id, currencyCode, createdFrom, createdTo,
-                page ?? 1, pageSize ?? 25, ct);
-            if (error is not null)
-                return error switch
-                {
-                    "database_unavailable" => Results.Problem(
-                        statusCode: StatusCodes.Status503ServiceUnavailable,
-                        title: "database_unavailable"),
-                    "invalid_currency" or "invalid_date_range" or "invalid_pagination"
-                        => Results.BadRequest(new { code = error }),
-                    _ => Results.Problem(statusCode: 500, title: "earnings_ledger_unavailable")
-                };
-            return Results.Ok(result);
+            try
+            {
+                var (result, error) = await billing.ListCreatorEarningsAsync(
+                    workspace.Id, currencyCode, createdFrom, createdTo,
+                    page ?? 1, pageSize ?? 25, ct);
+                if (error is not null)
+                    return error switch
+                    {
+                        "database_unavailable" => Results.Problem(
+                            statusCode: StatusCodes.Status503ServiceUnavailable,
+                            title: "database_unavailable"),
+                        "invalid_currency" or "invalid_date_range" or "invalid_pagination"
+                            => Results.BadRequest(new { code = error }),
+                        _ => Results.Problem(statusCode: 500, title: "earnings_ledger_unavailable")
+                    };
+                return Results.Ok(result);
+            }
+            catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
+            {
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "earnings_ledger_unavailable");
+            }
         }).RequireAuthorization();
 
         app.MapGet("/api/v1/creator/payouts", async (
@@ -286,18 +295,27 @@ public static class MarketplaceBillingEndpoints
             var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
             if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
 
-            var (result, error) = await billing.ListCreatorPayoutRequestsAsync(
-                workspace.Id, page ?? 1, pageSize ?? 25, ct);
-            if (error is not null)
-                return error switch
-                {
-                    "database_unavailable" => Results.Problem(
-                        statusCode: StatusCodes.Status503ServiceUnavailable,
-                        title: "database_unavailable"),
-                    "invalid_pagination" => Results.BadRequest(new { code = error }),
-                    _ => Results.Problem(statusCode: 500, title: "payout_history_unavailable")
-                };
-            return Results.Ok(result);
+            try
+            {
+                var (result, error) = await billing.ListCreatorPayoutRequestsAsync(
+                    workspace.Id, page ?? 1, pageSize ?? 25, ct);
+                if (error is not null)
+                    return error switch
+                    {
+                        "database_unavailable" => Results.Problem(
+                            statusCode: StatusCodes.Status503ServiceUnavailable,
+                            title: "database_unavailable"),
+                        "invalid_pagination" => Results.BadRequest(new { code = error }),
+                        _ => Results.Problem(statusCode: 500, title: "payout_history_unavailable")
+                    };
+                return Results.Ok(result);
+            }
+            catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
+            {
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "payout_history_unavailable");
+            }
         }).RequireAuthorization();
 
         app.MapPost("/api/v1/creator/payouts", async (

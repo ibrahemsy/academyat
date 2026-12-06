@@ -273,3 +273,8 @@ dotnet run --project backend/Academiyat.Api
 - Page size is restricted to 1..100 and defaults to 25. Offset arithmetic uses a 64-bit integer.
 - The Flutter creator earnings page provides independent previous/older navigation for payout requests as well as the commission ledger.
 - The statement CSV export includes the payout request rows currently loaded in the UI, not an unbounded export of every historical payout page.
+
+
+### Creator history database failure responses
+- The paginated creator earnings ledger and payout history endpoints map PostgreSQL connection exceptions and command timeouts to HTTP 503 responses.
+- This avoids returning an unhandled server error for a temporary billing database outage and keeps the client-facing failure contract consistent with the explicit `database_unavailable` store result.
