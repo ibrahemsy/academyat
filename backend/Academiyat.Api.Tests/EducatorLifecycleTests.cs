@@ -110,6 +110,20 @@ public sealed class EducatorLifecycleTests
 
 
     [Fact]
+    public async Task EducatorOwnAffiliations_ReportsUnavailableDatabaseInsteadOfEmptyList()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new EducatorStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorStore>());
+
+        var result = await store.ListAffiliationsAsync(Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Empty(result.Items);
+        Assert.Equal("database_unavailable", result.Error);
+    }
+
+    [Fact]
     public async Task PendingEducatorAffiliationQueue_ReportsUnavailableDatabaseInsteadOfEmptyQueue()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
