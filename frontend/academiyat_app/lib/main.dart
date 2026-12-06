@@ -61,6 +61,16 @@ List<String> missingAssessmentQuestionIds(
   return missing;
 }
 
+bool canContinueEnrollment(Map<String, dynamic> enrollment) {
+  final status = enrollment['status']?.toString();
+  return status == 'active' || status == 'completed';
+}
+
+bool canRequestEnrollmentCertificate(Map<String, dynamic> enrollment) {
+  final status = enrollment['status']?.toString();
+  return status == 'active' || status == 'completed';
+}
+
 double calculateWeightedLearningProgress(
   Iterable<Map<String, dynamic>> enrollments,
 ) {
@@ -7806,7 +7816,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                                 runSpacing: 12,
                                 children: [
                                   _LearningMetric(label: 'الدورات', value: '${items.length}', icon: Icons.menu_book_outlined),
-                                  _LearningMetric(label: 'شهادات صادرة', value: '${completedCourses}', icon: Icons.verified_outlined),
+                                  _LearningMetric(label: 'دورات مكتملة', value: '${completedCourses}', icon: Icons.verified_outlined),
                                   _LearningMetric(label: 'الدروس المكتملة', value: '${totalCompleted} / ${totalTracked}', icon: Icons.task_alt_outlined),
                                   _LearningMetric(label: 'متوسط التقدم', value: '${overallProgress.toStringAsFixed(0)}%', icon: Icons.trending_up),
                                 ],
@@ -8002,18 +8012,23 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                             Text('الدروس المكتملة: $completed من $tracked درساً تم تتبعه'),
                             const SizedBox(height: 12),
                             FilledButton.tonalIcon(
-                              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                                builder: (_) => CourseDetailPage(
-                                  academyId: item['academyId'].toString(),
-                                  courseId: item['courseId'].toString(),
-                                ),
-                              )),
+                              onPressed: canContinueEnrollment(item)
+                                  ? () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                        builder: (_) => CourseDetailPage(
+                                          academyId: item['academyId'].toString(),
+                                          courseId: item['courseId'].toString(),
+                                        ),
+                                      ))
+                                  : null,
                               icon: const Icon(Icons.play_arrow),
-                              label: const Text('متابعة التعلم'),
+                              label: Text(canContinueEnrollment(item)
+                                  ? 'متابعة التعلم'
+                                  : 'التعلم غير متاح لهذه الحالة'),
                             ),
                             const SizedBox(height: 8),
                             OutlinedButton.icon(
-                              onPressed: _certificateRequestingFor == item['enrollmentId']?.toString()
+                              onPressed: !canRequestEnrollmentCertificate(item)
+                                  || _certificateRequestingFor == item['enrollmentId']?.toString()
                                   ? null
                                   : () => _requestCertificate(item),
                               icon: _certificateRequestingFor == item['enrollmentId']?.toString()
