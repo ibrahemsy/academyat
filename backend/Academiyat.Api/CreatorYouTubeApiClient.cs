@@ -69,8 +69,11 @@ public sealed class CreatorYouTubeApiClient
                 var videos = new List<ImportedYouTubeVideo>();
                 foreach (var item in items.EnumerateArray())
                 {
-                    if (!item.TryGetProperty("snippet", out var snippet)
+                    if (item.ValueKind != JsonValueKind.Object
+                        || !item.TryGetProperty("snippet", out var snippet)
+                        || snippet.ValueKind != JsonValueKind.Object
                         || !snippet.TryGetProperty("resourceId", out var resource)
+                        || resource.ValueKind != JsonValueKind.Object
                         || !resource.TryGetProperty("videoId", out var videoIdElement)
                         || videoIdElement.ValueKind != JsonValueKind.String)
                         continue;
