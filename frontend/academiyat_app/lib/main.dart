@@ -8541,6 +8541,8 @@ class _AdminBillingReconciliationPageState extends State<AdminBillingReconciliat
                   _metric('دفعات دون قيد عمولة', _report!['capturedWithoutCommissionCount'], Icons.receipt_long),
                   _metric('عمولات دون معاملة دفع', _report!['commissionWithoutPaymentCount'], Icons.account_balance_wallet_outlined),
                   _metric('مراجع مزود مكررة', _report!['duplicateProviderTransactionCount'], Icons.content_copy),
+                  _metric('قيود عمولة مكررة', _report!['duplicateCommissionEntryCount'], Icons.library_add_check_outlined),
+                  _metric('توزيع عمولة غير متوازن', _report!['commissionSplitMismatchCount'], Icons.balance_outlined),
                   _metric('استردادات أعلى من الإجمالي', _report!['refundOverGrossCount'], Icons.warning_amber),
                   const SizedBox(height: 12),
                   Text('الحالات التي تحتاج مراجعة (${issues.length})', style: Theme.of(context).textTheme.titleMedium),
