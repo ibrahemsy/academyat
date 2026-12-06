@@ -320,3 +320,5 @@ dotnet run --project backend/Academiyat.Api
 - Educator affiliation roles constrain the responsibility: `teaching_assistant` maps only to the assistant responsibility; `teacher`, `trainer`, and `lecturer` map to lead/co-instructor. A mismatch is rejected.
 
 - Assignment creation and responsibility changes are committed atomically with their academy audit event; repeating an unchanged assignment is an idempotent no-op without a duplicate audit entry.
+
+- The same educator-role/responsibility compatibility check is enforced on instructor authorization, course lists, private media operations, learner progress, and assessment-attempt reads—not only when an assignment is written.
