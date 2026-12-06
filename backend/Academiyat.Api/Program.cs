@@ -520,13 +520,13 @@ app.MapPost("/api/v1/auth/register", async (
         var (recipient, verificationToken) = await store.CreateAccountActionTokenAsync(
             user.Email, "email_verification", ct);
         if (recipient is not null && verificationToken is not null)
-            verificationEmailSent = await SendAccountEmailAsync(emailDelivery, configuration, recipient,
+            verificationEmailSent = await SendAccountEmailAsync(emailDelivery, recipient,
                 "تأكيد البريد الإلكتروني - الأكاديمية العالمية للتعليم",
                 "email-verification", verificationToken, ct);
     }
     if (configuration.GetValue("Auth:RequireEmailConfirmation", false) && !user.EmailConfirmed)
     {
-        if (!emailDelivery.IsConfigured || !IsPublicAccountUrlConfigured(configuration) || !verificationEmailSent)
+        if (!emailDelivery.IsConfigured || !verificationEmailSent)
             return Results.Problem(title: "Email delivery is not configured or unavailable", statusCode: 503);
         return Results.Accepted(value: new {
             code = "email_confirmation_required",
@@ -631,14 +631,14 @@ app.MapPost("/api/v1/auth/email-verification/request", async (
     EmailAddressRequest request, IdentityStore store, EmailDeliveryService emailDelivery,
     IConfiguration configuration, CancellationToken ct) =>
 {
-    if (!emailDelivery.IsConfigured || !IsPublicAccountUrlConfigured(configuration))
+    if (!emailDelivery.IsConfigured)
         return Results.Problem(title: "Email delivery is not configured", statusCode: 503);
     if (!string.IsNullOrWhiteSpace(request.Email))
     {
         var (recipient, token) = await store.CreateAccountActionTokenAsync(
             request.Email, "email_verification", ct);
         if (recipient is not null && token is not null)
-            await SendAccountEmailAsync(emailDelivery, configuration, recipient,
+            await SendAccountEmailAsync(emailDelivery, recipient,
                 "تأكيد البريد الإلكتروني - الأكاديمية العالمية للتعليم",
                 "email-verification", token, ct);
     }
@@ -657,14 +657,14 @@ app.MapPost("/api/v1/auth/password/forgot", async (
     EmailAddressRequest request, IdentityStore store, EmailDeliveryService emailDelivery,
     IConfiguration configuration, CancellationToken ct) =>
 {
-    if (!emailDelivery.IsConfigured || !IsPublicAccountUrlConfigured(configuration))
+    if (!emailDelivery.IsConfigured)
         return Results.Problem(title: "Email delivery is not configured", statusCode: 503);
     if (!string.IsNullOrWhiteSpace(request.Email))
     {
         var (recipient, token) = await store.CreateAccountActionTokenAsync(
             request.Email, "password_reset", ct);
         if (recipient is not null && token is not null)
-            await SendAccountEmailAsync(emailDelivery, configuration, recipient,
+            await SendAccountEmailAsync(emailDelivery, recipient,
                 "إعادة تعيين كلمة المرور - الأكاديمية العالمية للتعليم",
                 "password-reset", token, ct);
     }
@@ -1726,21 +1726,13 @@ static string LocalizedCatalogText(JsonElement course, string propertyName, stri
         .FirstOrDefault(text => !string.IsNullOrWhiteSpace(text))?.Trim() ?? string.Empty;
 }
 
-static bool IsPublicAccountUrlConfigured(IConfiguration configuration) =>
-    Uri.TryCreate(configuration["App:PublicUrl"], UriKind.Absolute, out var uri)
-    && uri.Scheme == Uri.UriSchemeHttps;
-
 static async Task<bool> SendAccountEmailAsync(
-    EmailDeliveryService delivery, IConfiguration configuration, string recipient,
+    EmailDeliveryService delivery, string recipient,
     string subject, string action, string token, CancellationToken cancellationToken)
 {
-    var publicUrl = configuration["App:PublicUrl"]?.TrimEnd('/');
-    if (!Uri.TryCreate(publicUrl, UriKind.Absolute, out var baseUri)
-        || baseUri.Scheme != Uri.UriSchemeHttps)
-        return false;
-    var link = new Uri(baseUri, $"account/{action}?token={Uri.EscapeDataString(token)}").ToString();
-    var text = $"استخدم الرابط التالي أو انسخ الرمز داخل التطبيق. الرابط صالح لفترة محدودة ويستخدم مرة واحدة:\n{link}\n\nالرمز: {token}";
-    var html = $"<p>استخدم الرابط التالي أو انسخ الرمز داخل التطبيق. الرابط صالح لفترة محدودة ويستخدم مرة واحدة:</p><p><a href=\"{System.Net.WebUtility.HtmlEncode(link)}\">متابعة</a></p><p>الرمز: <strong>{System.Net.WebUtility.HtmlEncode(token)}</strong></p>";
+    var operation = action == "password-reset" ? "إعادة تعيين كلمة المرور" : "تأكيد البريد الإلكتروني";
+    var text = $"{operation}. أدخل الرمز التالي داخل تطبيق الأكاديمية. الرمز صالح لفترة محدودة ويستخدم مرة واحدة:\\n{token}";
+    var html = $"<p>{operation}. أدخل الرمز التالي داخل تطبيق الأكاديمية. الرمز صالح لفترة محدودة ويستخدم مرة واحدة:</p><p><strong>{System.Net.WebUtility.HtmlEncode(token)}</strong></p>";
     return await delivery.SendAsync(recipient, subject, text, html, cancellationToken);
 }
 
