@@ -356,4 +356,19 @@ public sealed class EducatorLifecycleTests
             await store.ReviewWorkspaceAsync(reviewerId, workspaceId, "active", CancellationToken.None));
     }
 
+
+    [Fact]
+    public async Task CreatorWorkspaceReviewQueue_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new CreatorWorkspaceStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<CreatorWorkspaceStore>());
+
+        var (workspaces, error) = await store.ListPendingReviewWithStatusAsync(CancellationToken.None);
+
+        Assert.Empty(workspaces);
+        Assert.Equal("database_unavailable", error);
+    }
+
 }

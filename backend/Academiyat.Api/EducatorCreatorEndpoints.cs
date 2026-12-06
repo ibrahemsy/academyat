@@ -373,7 +373,10 @@ public static class EducatorCreatorEndpoints
             CreatorWorkspaceStore creator,
             CancellationToken ct) =>
         {
-            return Results.Ok(await creator.ListPendingReviewAsync(ct));
+            var (workspaces, error) = await creator.ListPendingReviewWithStatusAsync(ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            return Results.Ok(workspaces);
         }).RequireAuthorization("SuperAdmin");
 
         app.MapPost("/api/v1/admin/creator-workspaces/{workspaceId:guid}/review", async (
