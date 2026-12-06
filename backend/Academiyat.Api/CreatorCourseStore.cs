@@ -32,6 +32,79 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is not null) await _dataSource.DisposeAsync();
     }
 
+    public async Task<string?> SetCoursePriceAsync(
+        Guid userId, Guid courseId, string countryCode, string currencyCode,
+        long amountMinor, CancellationToken ct)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        var country = countryCode.Trim().ToUpperInvariant();
+        var currency = currencyCode.Trim().ToUpperInvariant();
+        if (country.Length != 2 || !country.All(char.IsAsciiLetter))
+            return "invalid_country_code";
+        if (currency.Length != 3 || !currency.All(char.IsAsciiLetter))
+            return "invalid_currency_code";
+        if (amountMinor <= 0) return "invalid_amount";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO creator_course_prices (
+                id, course_id, creator_workspace_id, country_code, currency_code,
+                amount_minor, is_active, created_at, updated_at)
+            SELECT @id, c.id, w.id, @country, @currency, @amount, true, now(), now()
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE c.id = @course_id AND w.user_id = @user_id AND w.status = 'active'
+            ON CONFLICT (course_id, country_code, currency_code)
+            DO UPDATE SET amount_minor = EXCLUDED.amount_minor,
+                          creator_workspace_id = EXCLUDED.creator_workspace_id,
+                          is_active = true,
+                          updated_at = now()
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("country", country);
+        command.Parameters.AddWithValue("currency", currency);
+        command.Parameters.AddWithValue("amount", amountMinor);
+        var result = await command.ExecuteScalarAsync(ct);
+        return result is Guid ? null : "owned_course_not_found";
+    }
+
+    public async Task<(Guid CreatorWorkspaceId, long AmountMinor)?> GetPublishedCoursePriceAsync(
+        Guid courseId, string countryCode, string currencyCode, CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT w.id, p.amount_minor
+            FROM creator_course_prices p
+            JOIN creator_courses c ON c.id = p.course_id
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
+            JOIN academy_users u ON u.id = w.user_id
+            WHERE p.course_id = @course_id
+              AND p.country_code = @country
+              AND p.currency_code = @currency
+              AND p.is_active = true
+              AND c.status = 'published'
+              AND c.course_document->>'visibility' = 'public'
+              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
+              AND w.status = 'active'
+              AND u.is_active = true
+              AND ep.status = 'published'
+              AND ep.public_profile = true
+            LIMIT 1;
+            """, connection);
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("country", countryCode.Trim().ToUpperInvariant());
+        command.Parameters.AddWithValue("currency", currencyCode.Trim().ToUpperInvariant());
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        return await reader.ReadAsync(ct)
+            ? (reader.GetGuid(0), reader.GetInt64(1))
+            : null;
+    }
+
     public async Task<(CreatorCourseRecord? Course, string? Error)> CreateAsync(
         Guid userId, JsonObject document, CancellationToken ct)
     {
