@@ -316,6 +316,12 @@ public static class MarketplaceBillingEndpoints
             var (payout, error) = await billing.ReviewPayoutRequestAsync(
                 requestId, userId.Value, request.Status ?? "", request.ProviderPayoutReference, ct);
 
+            if (error == "provider_payout_not_supported")
+                return Results.Conflict(new
+                {
+                    code = error,
+                    message = "A verified provider transfer is required before a payout can be marked paid."
+                });
             if (error is not null) return Results.BadRequest(new { code = error });
 
             await identity.RecordAuditEventAsync(
