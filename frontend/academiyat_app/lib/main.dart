@@ -86,6 +86,24 @@ bool isValidCreatorYouTubeVideoUrl(String value) {
 bool isCurrentCreatorPlaylistResponse(String? selectedPlaylistId, String responsePlaylistId) =>
     selectedPlaylistId == responsePlaylistId;
 
+List<Map<String, dynamic>> upsertCreatorPlaylist(
+  Iterable<Map<String, dynamic>> playlists,
+  Map<String, dynamic> created,
+) {
+  final id = created['id']?.toString() ?? '';
+  final result = playlists
+      .map((playlist) => Map<String, dynamic>.from(playlist))
+      .toList();
+  if (id.isEmpty) return result;
+  final index = result.indexWhere((playlist) => playlist['id']?.toString() == id);
+  if (index < 0) {
+    result.add(Map<String, dynamic>.from(created));
+  } else {
+    result[index] = Map<String, dynamic>.from(created);
+  }
+  return result;
+}
+
 Uri? buildCreatorReferralShareUri({Uri? baseUri, required String code}) {
   if (!RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(code)) return null;
   final base = baseUri ?? Uri.base;
@@ -8088,6 +8106,17 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       'description': _playlistDescription.text.trim(),
       'sourceUrl': sourceUrl,
     }, accepted: {201});
+    final createdId = created['id']?.toString() ?? '';
+    if (createdId.isEmpty) {
+      throw Exception('تم إنشاء القائمة لكن تعذر قراءة معرّفها؛ حدّث الصفحة قبل إعادة المحاولة.');
+    }
+    if (mounted) {
+      setState(() {
+        _playlists = upsertCreatorPlaylist(_playlists, created);
+        _selectedPlaylistId = createdId;
+        _playlistItems = [];
+      });
+    }
     _playlistTitle.clear();
     _playlistDescription.clear();
     _playlistUrl.clear();
@@ -8096,8 +8125,6 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       setState(() {
         _playlists = (result['_data'] as List? ?? const [])
             .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-        _selectedPlaylistId = created['id']?.toString();
-        _playlistItems = [];
       });
     }
   });
