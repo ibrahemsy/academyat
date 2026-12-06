@@ -284,10 +284,10 @@ dotnet run --project backend/Academiyat.Api
 ### Academy member directory
 - `GET /api/v1/admin/academies/{academyId}/members` returns a paginated object with `items`, `totalCount`, `page`, and `pageSize`; the default page size is 25 and the maximum is 100.
 - Optional `search` matches email addresses case-insensitively. Wildcard characters supplied by users are escaped and treated literally.
-- Optional `role` and `status` filters narrow the academy membership list; supported statuses are `pending`, `active`, `suspended`, and `revoked`.
+- Optional `role` and `status` filters narrow the academy membership list; supported roles are `student`, `instructor`, and `academy_admin`, while supported statuses are `pending`, `active`, `suspended`, and `revoked`.
 - Access remains restricted to an authenticated academy administrator for the requested academy. Count and page queries share the same academy and filter predicates.
 - The Flutter academy management screen includes email search, role/status filters, total result count, and previous/next page navigation.
-- Invalid filters and pagination values are rejected before database access; PostgreSQL connection failures and command timeouts return HTTP 503.
+- Invalid role/status filters and pagination values are rejected before database access. Membership activation, suspension, role changes, and audit persistence map PostgreSQL connection failures and command timeouts to HTTP 503 rather than leaking an unhandled server error.
 
 
 ### Academy member directory CSV export
