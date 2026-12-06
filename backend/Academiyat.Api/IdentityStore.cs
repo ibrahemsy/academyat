@@ -1415,21 +1415,54 @@ AND (
     }
 
     public async Task<string?> UnassignCourseInstructorAsync(
-        string academyId, string courseId, string email, CancellationToken cancellationToken)
+        string academyId, string courseId, string email, Guid unassignedBy,
+        CancellationToken cancellationToken)
     {
+        if (unassignedBy == Guid.Empty) return "invalid_actor";
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("""
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        string responsibility;
+        await using (var command = new NpgsqlCommand("""
             DELETE FROM academy_course_instructors i
             USING academy_users u
             WHERE i.academy_id = @academy AND i.course_id = @course
-              AND u.id = i.user_id AND u.normalized_email = @email;
-            """, connection);
-        command.Parameters.AddWithValue("academy", academyId);
-        command.Parameters.AddWithValue("course", courseId);
-        command.Parameters.AddWithValue("email", NormalizeEmail(email));
-        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
-        return changed > 0 ? null : "course_instructor_assignment_not_found";
+              AND u.id = i.user_id AND u.normalized_email = @email
+            RETURNING i.responsibility;
+            """, connection, transaction))
+        {
+            command.Parameters.AddWithValue("academy", academyId);
+            command.Parameters.AddWithValue("course", courseId);
+            command.Parameters.AddWithValue("email", NormalizeEmail(email));
+            var result = await command.ExecuteScalarAsync(cancellationToken);
+            if (result is not string previousResponsibility)
+                return "course_instructor_assignment_not_found";
+            responsibility = previousResponsibility;
+        }
+
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES
+                (@id, @actor, @academy, 'course.instructor_unassigned',
+                 'course', @course, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", unassignedBy);
+            audit.Parameters.AddWithValue("academy", academyId);
+            audit.Parameters.AddWithValue("course", courseId);
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                new System.Text.Json.Nodes.JsonObject
+                {
+                    ["email"] = email,
+                    ["previousResponsibility"] = responsibility
+                }.ToJsonString();
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return null;
     }
 
     public async Task<IReadOnlyList<CourseInstructorAssignmentRecord>> ListCourseInstructorsAsync(
