@@ -155,6 +155,19 @@ public static class CreatorLearningCollectionsEndpoints
             return Results.Ok(await collections.ListSubmittedPlaylistsAsync(ct));
         }).RequireAuthorization("SuperAdmin");
 
+        app.MapGet("/api/v1/admin/creator-playlists/{playlistId:guid}/items", async (
+            Guid playlistId,
+            CreatorLearningCollectionsStore collections,
+            CancellationToken ct) =>
+        {
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            var items = await collections.ListSubmittedPlaylistItemsAsync(playlistId, ct);
+            return items is null
+                ? Results.NotFound(new { code = "submitted_playlist_not_found" })
+                : Results.Ok(items);
+        }).RequireAuthorization("SuperAdmin");
+
         app.MapPost("/api/v1/admin/creator-playlists/{playlistId:guid}/review", async (
             Guid playlistId,
             ReviewCreatorPlaylistRequest request,
