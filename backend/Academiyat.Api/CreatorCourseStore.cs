@@ -217,11 +217,19 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 (SELECT COUNT(DISTINCT a.learner_user_id)
                  FROM creator_course_assessment_attempts a
                  WHERE a.course_id = c.id)::bigint AS assessed_learners,
-                COALESCE((SELECT AVG(a.score * 100.0 / NULLIF(a.max_score, 0))
-                 FROM creator_course_assessment_attempts a
-                 WHERE a.course_id = c.id), 0)::numeric AS average_score_percent,
-                (SELECT COUNT(*) FROM creator_course_assessment_attempts a
-                 WHERE a.course_id = c.id AND a.passed)::bigint AS passed_attempts,
+                CASE WHEN (SELECT COUNT(DISTINCT a.learner_user_id)
+                    FROM creator_course_assessment_attempts a
+                    WHERE a.course_id = c.id) >= 5
+                    THEN (SELECT AVG(a.score * 100.0 / NULLIF(a.max_score, 0))
+                          FROM creator_course_assessment_attempts a
+                          WHERE a.course_id = c.id)
+                    ELSE NULL END::numeric AS average_score_percent,
+                CASE WHEN (SELECT COUNT(DISTINCT a.learner_user_id)
+                    FROM creator_course_assessment_attempts a
+                    WHERE a.course_id = c.id) >= 5
+                    THEN (SELECT COUNT(*) FROM creator_course_assessment_attempts a
+                          WHERE a.course_id = c.id AND a.passed)
+                    ELSE NULL END::bigint AS passed_attempts,
                 (SELECT MAX(a.submitted_at) FROM creator_course_assessment_attempts a
                  WHERE a.course_id = c.id) AS last_assessment_at
             FROM creator_courses c
@@ -246,8 +254,8 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 ["completedLessonRecords"] = reader.GetInt64(5),
                 ["assessmentAttempts"] = reader.GetInt64(6),
                 ["assessedLearners"] = reader.GetInt64(7),
-                ["averageScorePercent"] = reader.GetDecimal(8),
-                ["passedAttempts"] = reader.GetInt64(9),
+                ["averageScorePercent"] = reader.IsDBNull(8) ? null : reader.GetDecimal(8),
+                ["passedAttempts"] = reader.IsDBNull(9) ? null : reader.GetInt64(9),
                 ["lastAssessmentAt"] = reader.IsDBNull(10)
                     ? null
                     : DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)
@@ -261,8 +269,12 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 a.assessment_id,
                 COUNT(*)::bigint AS attempts,
                 COUNT(DISTINCT a.learner_user_id)::bigint AS learners,
-                COALESCE(AVG(a.score * 100.0 / NULLIF(a.max_score, 0)), 0)::numeric AS average_percent,
-                COUNT(*) FILTER (WHERE a.passed)::bigint AS passed_attempts,
+                CASE WHEN COUNT(DISTINCT a.learner_user_id) >= 5
+                    THEN AVG(a.score * 100.0 / NULLIF(a.max_score, 0))
+                    ELSE NULL END::numeric AS average_percent,
+                CASE WHEN COUNT(DISTINCT a.learner_user_id) >= 5
+                    THEN COUNT(*) FILTER (WHERE a.passed)
+                    ELSE NULL END::bigint AS passed_attempts,
                 MAX(a.submitted_at) AS last_submitted_at
             FROM creator_course_assessment_attempts a
             JOIN creator_courses c ON c.id = a.course_id
@@ -283,8 +295,8 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                     ["assessmentId"] = reader.GetString(0),
                     ["attempts"] = reader.GetInt64(1),
                     ["learners"] = reader.GetInt64(2),
-                    ["averageScorePercent"] = reader.GetDecimal(3),
-                    ["passedAttempts"] = reader.GetInt64(4),
+                    ["averageScorePercent"] = reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                    ["passedAttempts"] = reader.IsDBNull(4) ? null : reader.GetInt64(4),
                     ["lastSubmittedAt"] = reader.IsDBNull(5)
                         ? null
                         : DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)
