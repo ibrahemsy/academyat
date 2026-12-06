@@ -1,0 +1,123 @@
+using System.Text.Json.Nodes;
+using Academiyat.Api;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class CreatorMarketplaceAssessmentGradingTests
+{
+    [Fact]
+    public void GradesPublishedCreatorCourseAssessmentUsingServerAnswerKey()
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            EnvironmentName = "Development"
+        });
+        var grader = new AssessmentGradingService(
+            builder.Environment, new ConfigurationBuilder().Build());
+        var course = JsonNode.Parse("""
+            {
+              "status": "published",
+              "visibility": "public",
+              "provenance": {"reviewStatus": "approved"},
+              "assessments": [{
+                "id": "assessment_1",
+                "status": "published",
+                "version": 3,
+                "passThresholdPercent": 60,
+                "questions": [{
+                  "id": "question_01",
+                  "type": "single_choice",
+                  "points": 2,
+                  "options": [
+                    {"id":"option_01","text":{"ar":"أ","en":"A"}},
+                    {"id":"option_02","text":{"ar":"ب","en":"B"}}
+                  ],
+                  "correctOptionIds": ["option_02"]
+                }]
+              }]
+            }
+            """)!.AsObject();
+
+        var (grade, error) = grader.GradeCreatorCourseAssessment(
+            course, "assessment_1",
+            new Dictionary<string, string[]> { ["question_01"] = ["option_02"] });
+
+        Assert.Null(error);
+        Assert.NotNull(grade);
+        Assert.Equal(3, grade.AssessmentVersion);
+        Assert.Equal(2m, grade.Score);
+        Assert.Equal(2m, grade.MaxScore);
+        Assert.True(grade.Passed);
+    }
+
+    [Fact]
+    public void DoesNotGradeUnpublishedOrUnapprovedCreatorCourseAssessments()
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            EnvironmentName = "Development"
+        });
+        var grader = new AssessmentGradingService(
+            builder.Environment, new ConfigurationBuilder().Build());
+        var course = JsonNode.Parse("""
+            {
+              "status": "published",
+              "visibility": "public",
+              "provenance": {"reviewStatus": "pending"},
+              "assessments": [{
+                "id": "assessment_1",
+                "status": "published",
+                "questions": [{
+                  "id": "question_01",
+                  "type": "short_answer",
+                  "correctTextAnswers": ["safe"]
+                }]
+              }]
+            }
+            """)!.AsObject();
+
+        var (grade, error) = grader.GradeCreatorCourseAssessment(
+            course, "assessment_1",
+            new Dictionary<string, string[]> { ["question_01"] = ["safe"] });
+
+        Assert.Null(grade);
+        Assert.Equal("course_not_published", error);
+    }
+
+    [Fact]
+    public void RejectsUnknownQuestionAndAnswerIdentifiers()
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            EnvironmentName = "Development"
+        });
+        var grader = new AssessmentGradingService(
+            builder.Environment, new ConfigurationBuilder().Build());
+        var course = JsonNode.Parse("""
+            {
+              "status": "published",
+              "visibility": "public",
+              "provenance": {"reviewStatus": "approved"},
+              "assessments": [{
+                "id": "assessment_1",
+                "status": "published",
+                "questions": [{
+                  "id": "question_01",
+                  "type": "short_answer",
+                  "correctTextAnswers": ["safe"]
+                }]
+              }]
+            }
+            """)!.AsObject();
+
+        var (grade, error) = grader.GradeCreatorCourseAssessment(
+            course, "assessment_1",
+            new Dictionary<string, string[]> { ["unknown_question"] = ["safe"] });
+
+        Assert.Null(grade);
+        Assert.Equal("unknown_question_answer", error);
+    }
+}
