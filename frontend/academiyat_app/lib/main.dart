@@ -15,6 +15,11 @@ const apiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://localhost:8080',
 );
 
+const paymentReturnUrl = String.fromEnvironment(
+  'ACADEMIYAT_PAYMENT_RETURN_URL',
+  defaultValue: '',
+);
+
 const certificatePageBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_CERTIFICATE_PAGE_URL',
   defaultValue: '',
@@ -634,6 +639,126 @@ class CreatorMarketplaceCoursePage extends StatefulWidget {
 
 class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCoursePage>{
   late Future<Map<String,dynamic>> _contentFuture;
+  final _marketCountry = TextEditingController();
+  final _marketCurrency = TextEditingController();
+  Map<String,dynamic>? _marketPrice;
+  bool _priceBusy = false;
+  bool _checkoutBusy = false;
+  String? _marketPriceMessage;
+
+  @override
+  void dispose() {
+    _marketCountry.dispose();
+    _marketCurrency.dispose();
+    super.dispose();
+  }
+
+  Future<void> _lookupMarketPrice() async {
+    final country = _marketCountry.text.trim().toUpperCase();
+    final currency = _marketCurrency.text.trim().toUpperCase();
+    if (!RegExp(r'^[A-Z]{2}$').hasMatch(country) ||
+        !RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
+      setState(() => _marketPriceMessage = 'أدخل رمز دولة من حرفين ورمز عملة من ثلاثة أحرف.');
+      return;
+    }
+    setState(() { _priceBusy = true; _marketPriceMessage = null; });
+    try {
+      final uri = Uri.parse('$apiBaseUrl/api/v1/creator/courses/${widget.courseId}/price')
+          .replace(queryParameters: {'countryCode': country, 'currencyCode': currency});
+      final response = await http.get(uri).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        final decoded = response.body.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = decoded is Map ? decoded['code']?.toString() : null;
+        throw Exception(code == 'published_course_price_not_found_for_market'
+            ? 'لم يحدد المدرّس سعراً لهذه الدولة والعملة بعد.'
+            : 'تعذر جلب سعر الدورة (HTTP ${response.statusCode}).');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map) throw const FormatException('بيانات السعر غير صحيحة.');
+      if (mounted) setState(() => _marketPrice = Map<String,dynamic>.from(decoded));
+    } catch (error) {
+      if (mounted) setState(() {
+        _marketPrice = null;
+        _marketPriceMessage = error.toString().replaceFirst('Exception: ', '');
+      });
+    } finally {
+      if (mounted) setState(() => _priceBusy = false);
+    }
+  }
+
+  String _returnUrl(String result) {
+    final configured = paymentReturnUrl.trim();
+    final base = configured.isNotEmpty ? Uri.parse(configured) : Uri.base;
+    if (base.scheme != 'https' || base.host.isEmpty) {
+      throw Exception('اضبط ACADEMIYAT_PAYMENT_RETURN_URL على رابط HTTPS للعودة من بوابة الدفع.');
+    }
+    return base.replace(queryParameters: {
+      ...base.queryParameters,
+      'payment_result': result,
+      'course_id': widget.courseId,
+    }).toString();
+  }
+
+  Future<void> _startCheckout(Map<String,dynamic> course) async {
+    if (_checkoutBusy) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول أولاً لمتابعة شراء الدورة.')),
+      );
+      return;
+    }
+    final price = _marketPrice;
+    if (price == null) {
+      setState(() => _marketPriceMessage = 'تحقق من سعر الدورة في سوقك أولاً.');
+      return;
+    }
+    setState(() { _checkoutBusy = true; _marketPriceMessage = null; });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/billing/checkout'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'creatorProfileId': course['creatorProfileId'],
+          'courseId': widget.courseId,
+          'idempotencyKey': 'course-${widget.courseId}-${DateTime.now().microsecondsSinceEpoch}',
+          'currencyCode': price['currencyCode'],
+          'amountMinor': 0,
+          'productType': 'course',
+          'countryCode': price['countryCode'],
+          'description': course['title']?.toString() ?? 'Creator course',
+          'successUrl': _returnUrl('success'),
+          'cancelUrl': _returnUrl('cancel'),
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.body.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        final code = decoded is Map ? decoded['code'] ?? decoded['title'] : null;
+        throw Exception(code?.toString() ?? 'تعذر إنشاء جلسة الدفع (HTTP ${response.statusCode}).');
+      }
+      final checkoutUrl = decoded['checkoutUrl']?.toString() ?? '';
+      if (checkoutUrl.isEmpty) throw Exception('لم تُرجع بوابة الدفع رابطاً صالحاً.');
+      final launched = await launchUrl(
+        Uri.parse(checkoutUrl),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) throw Exception('تعذر فتح صفحة الدفع الخارجية.');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم فتح جلسة الدفع التجريبية. لا يتم تحصيل أموال حقيقية في هذا الوضع.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) setState(() => _marketPriceMessage =
+          error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _checkoutBusy = false);
+    }
+  }
   @override
   void initState(){super.initState();_contentFuture=_load();}
   Future<Map<String,dynamic>> _load() async{
@@ -715,6 +840,56 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
               Text(course['title']?.toString()??'دورة تعليمية',style:Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height:8),
               Text(course['description']?.toString()??''),
+              const SizedBox(height:16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('سعر الدورة والشراء', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height:8),
+                      TextField(
+                        controller: _marketCountry,
+                        decoration: const InputDecoration(labelText:'رمز الدولة (SY أو TR)'),
+                        textCapitalization: TextCapitalization.characters,
+                      ),
+                      const SizedBox(height:8),
+                      TextField(
+                        controller: _marketCurrency,
+                        decoration: const InputDecoration(labelText:'رمز العملة (SYP أو TRY أو USD)'),
+                        textCapitalization: TextCapitalization.characters,
+                      ),
+                      const SizedBox(height:12),
+                      OutlinedButton.icon(
+                        onPressed: _priceBusy ? null : _lookupMarketPrice,
+                        icon: _priceBusy
+                            ? const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2))
+                            : const Icon(Icons.currency_exchange),
+                        label: const Text('عرض سعر الدورة في هذا السوق'),
+                      ),
+                      if (_marketPrice != null) ...[
+                        const SizedBox(height:8),
+                        Text('السعر: ${_marketPrice!['amountMinor']} ${_marketPrice!['currencyCode']} (بالوحدات الصغرى)'),
+                        const SizedBox(height:8),
+                        FilledButton.icon(
+                          onPressed: _checkoutBusy ? null : () => _startCheckout(course),
+                          icon: _checkoutBusy
+                              ? const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2))
+                              : const Icon(Icons.shopping_cart_checkout),
+                          label: const Text('متابعة إلى الدفع التجريبي'),
+                        ),
+                      ],
+                      if (_marketPriceMessage != null) ...[
+                        const SizedBox(height:8),
+                        Text(_marketPriceMessage!, style: TextStyle(color:Theme.of(context).colorScheme.error)),
+                      ],
+                      const SizedBox(height:6),
+                      const Text('الدفع المتاح حالياً تجريبي فقط، ولا يتم تحصيل أموال حقيقية.'),
+                    ],
+                  ),
+                ),
+              ),
               if(data['educatorProfile'] is Map) ...[
                 const SizedBox(height:16),
                 Card(
