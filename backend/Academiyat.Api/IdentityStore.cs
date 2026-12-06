@@ -1236,6 +1236,37 @@ public sealed class IdentityStore : IAsyncDisposable
         return assignments;
     }
 
+    public async Task<IReadOnlyList<AcademyInstructorAssignmentOverview>> ListAcademyInstructorAssignmentsAsync(
+        string academyId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<AcademyInstructorAssignmentOverview>();
+        var instructors = new List<AcademyInstructorAssignmentOverview>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT u.id, u.email, m.status, m.joined_at,
+                   COALESCE(array_agg(i.course_id ORDER BY i.course_id)
+                       FILTER (WHERE i.course_id IS NOT NULL), ARRAY[]::text[]) AS assigned_course_ids
+            FROM academy_memberships m
+            JOIN academy_users u ON u.id = m.user_id
+            LEFT JOIN academy_course_instructors i
+              ON i.academy_id = m.academy_id AND i.user_id = m.user_id
+            WHERE m.academy_id = @academy
+              AND m.role = 'instructor'
+              AND u.is_active = true
+            GROUP BY u.id, u.email, m.status, m.joined_at
+            ORDER BY CASE m.status WHEN 'active' THEN 0 WHEN 'pending' THEN 1
+                                   WHEN 'suspended' THEN 2 ELSE 3 END,
+                     lower(u.email), u.id;
+            """, connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            instructors.Add(new AcademyInstructorAssignmentOverview(
+                reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+                reader.GetDateTime(3), reader.GetFieldValue<string[]>(4)));
+        return instructors;
+    }
+
     public async Task<IReadOnlyList<string>> GetAssignedCourseIdsAsync(
         Guid userId, string academyId, CancellationToken cancellationToken)
     {
@@ -2306,6 +2337,10 @@ public sealed record LessonProgressRecord(
     string State, decimal ProgressPercent, int LastPositionSeconds, DateTimeOffset UpdatedAt);
 
 public sealed record CourseInstructorAssignmentRecord(string Email, DateTimeOffset AssignedAt);
+
+public sealed record AcademyInstructorAssignmentOverview(
+    Guid UserId, string Email, string MembershipStatus, DateTime JoinedAt,
+    IReadOnlyList<string> AssignedCourseIds);
 
 public sealed record CourseCertificateRecord(
     Guid Id, string CertificateNumber, string AcademyId, string CourseId,
