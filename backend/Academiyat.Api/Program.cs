@@ -29,8 +29,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
-builder.Services.AddHttpClient<EmailDeliveryService>(client =>
+builder.Services.AddHttpClient(nameof(EmailDeliveryService), client =>
     client.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddTransient<EmailDeliveryService>();
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
