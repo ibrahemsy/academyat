@@ -1757,12 +1757,12 @@ public sealed class IdentityStore : IAsyncDisposable
         if (revoked)
         {
             // A consumed token being presented again indicates possible theft or
-            // a concurrent replay. Revoke every still-active refresh session.
+            // a concurrent replay. Revoke only this device's refresh-token family.
             await using var revokeSessions = new NpgsqlCommand("""
                 UPDATE academy_refresh_tokens SET revoked_at = now()
-                WHERE user_id = @user_id AND revoked_at IS NULL;
+                WHERE family_id = @family_id AND revoked_at IS NULL;
                 """, connection, transaction);
-            revokeSessions.Parameters.AddWithValue("user_id", userId);
+            revokeSessions.Parameters.AddWithValue("family_id", familyId);
             await revokeSessions.ExecuteNonQueryAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return (null, null, userId);
