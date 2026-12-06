@@ -228,3 +228,10 @@ dotnet run --project backend/Academiyat.Api
 - Creator payout request audit events include the creator workspace, amount in its original currency minor units, payout provider key, and initial status.
 - Super-admin payout review events include the resulting status and the same financial context, plus a boolean indicating whether a provider payout reference was supplied.
 - Payout destination details and provider credentials are deliberately excluded from audit metadata. These events appear in the existing protected administrative audit history.
+
+
+### Creator payout cancellation
+- An authenticated creator can cancel only their own payout requests while the request is `requested`, `under_review`, or `approved`.
+- Ownership and cancellable status are enforced together in the database update; missing, foreign, and non-cancellable requests return the same conflict response.
+- Cancellation is recorded in the administrative audit history. The request is retained as `cancelled` rather than deleted, and its amount is no longer counted among active payout reservations.
+- Requests already in `processing` cannot be cancelled by the creator because a transfer may already be underway.

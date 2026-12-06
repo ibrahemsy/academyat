@@ -175,6 +175,18 @@ public sealed class AdminPaymentTransactionLedgerTests
     }
 
     [Fact]
+    public async Task Creator_payout_cancellation_reports_database_unavailable_without_connection()
+    {
+        await using var store = CreateStore();
+
+        var result = await store.CancelCreatorPayoutRequestAsync(
+            Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Null(result.Request);
+        Assert.Equal("database_unavailable", result.Error);
+    }
+
+    [Fact]
     public async Task Payout_cannot_be_marked_paid_without_provider_transfer_support()
     {
         await using var store = CreateStore();

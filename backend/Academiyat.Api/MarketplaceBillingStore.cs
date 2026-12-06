@@ -1590,6 +1590,43 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         return requests;
     }
 
+    public async Task<(PayoutRequestRecord? Request, string? Error)> CancelCreatorPayoutRequestAsync(
+        Guid requestId,
+        Guid creatorProfileId,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var cmd = new NpgsqlCommand("""
+            UPDATE creator_payout_requests
+            SET status = 'cancelled',
+                updated_at = now()
+            WHERE id = @id
+              AND creator_profile_id = @creator
+              AND status IN ('requested', 'under_review', 'approved')
+            RETURNING id, creator_profile_id, currency_code, amount_minor, payout_provider,
+                      destination_reference, status, reviewed_by, provider_payout_reference,
+                      created_at, updated_at;
+            """, connection);
+        cmd.Parameters.AddWithValue("id", requestId);
+        cmd.Parameters.AddWithValue("creator", creatorProfileId);
+
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct))
+            return (null, "request_not_found_or_not_cancellable");
+
+        var record = new PayoutRequestRecord(
+            reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+            reader.GetInt64(3), reader.GetString(4), reader.GetString(5),
+            reader.GetString(6),
+            reader.IsDBNull(7) ? null : reader.GetGuid(7),
+            reader.IsDBNull(8) ? null : reader.GetString(8),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)));
+        return (record, null);
+    }
+
     public static string? ValidatePayoutTransferReference(string status, string? providerPayoutReference)
     {
         var reference = providerPayoutReference?.Trim();
