@@ -344,8 +344,12 @@ public static class CreatorCourseEndpoints
                         Results.NotFound(new { code = error }),
                     _ => Results.BadRequest(new { code = error })
                 };
-            var attemptId = await courses.RecordLearnerAssessmentAttemptAsync(
+            var (attemptId, attemptError) = await courses.RecordLearnerAssessmentAttemptWithStatusAsync(
                 learnerId.Value, enrollmentId, courseId, assessmentId, grade!, ct);
+            if (attemptError == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: attemptError);
+            if (attemptError is not null)
+                return Results.BadRequest(new { code = attemptError });
             if (attemptId is null)
                 return Results.Forbid();
             return Results.Ok(new
