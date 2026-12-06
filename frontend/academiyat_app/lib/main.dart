@@ -6496,13 +6496,17 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('الرصيد المتاح', style: Theme.of(context).textTheme.titleMedium),
+                  Text('الرصيد القابل للسحب', style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
                   Text(
                     _availableMinor == null
                         ? '—'
                         : '${_availableMinor} ${_currency.text.trim().toUpperCase()} (بوحدات العملة الصغرى)',
                     style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'يعرض هذا الرصيد الأرباح المتاحة بعد خصم طلبات السحب النشطة قيد المراجعة أو الموافقة أو المعالجة. لا تُعد هذه القيمة تأكيداً على تحويل الأموال.',
                   ),
                   if (_busy) const LinearProgressIndicator(),
                 ],

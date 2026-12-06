@@ -235,3 +235,11 @@ dotnet run --project backend/Academiyat.Api
 - Ownership and cancellable status are enforced together in the database update; missing, foreign, and non-cancellable requests return the same conflict response.
 - Cancellation is recorded in the administrative audit history. The request is retained as `cancelled` rather than deleted, and its amount is no longer counted among active payout reservations.
 - Requests already in `processing` cannot be cancelled by the creator because a transfer may already be underway.
+
+
+### Creator spendable earnings balance
+- The creator earnings balance endpoint reports spendable earnings, not the gross sum of available commission entries.
+- Active payout requests in `requested`, `under_review`, `approved`, and `processing` are subtracted from available commission earnings, matching the reservation rules used when a new payout request is created.
+- Cancelled, rejected, and failed payout requests are not counted as active reservations.
+- Aggregation uses PostgreSQL `numeric` to avoid overflowing while summing ledger entries and reservations, then clamps the displayed result to the non-negative `bigint` range.
+- The Flutter creator earnings screen labels this as the withdrawable balance and explains that it is not evidence of an external transfer.

@@ -1720,23 +1720,44 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         }
     }
 
+    public static long CalculateSpendableBalance(decimal availableEarningsMinor, decimal activeReservationsMinor)
+    {
+        var spendable = Math.Max(0m, availableEarningsMinor - activeReservationsMinor);
+        return spendable >= long.MaxValue ? long.MaxValue : decimal.ToInt64(decimal.Truncate(spendable));
+    }
+
     public async Task<long> GetAvailableBalanceAsync(
         Guid creatorProfileId, string currencyCode, CancellationToken ct)
     {
-        if (_dataSource is null) return 0;
+        if (_dataSource is null) throw new InvalidOperationException("database_unavailable");
         var currency = currencyCode.Trim().ToUpperInvariant();
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = new NpgsqlCommand("""
-            SELECT COALESCE(SUM(creator_amount_minor), 0)::bigint
-            FROM marketplace_commission_entries
-            WHERE creator_profile_id = @creator
-              AND currency_code = @currency
-              AND status = 'available';
+            SELECT
+                COALESCE((
+                    SELECT SUM(creator_amount_minor)::numeric
+                    FROM marketplace_commission_entries
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status = 'available'
+                ), 0::numeric) AS available_earnings,
+                COALESCE((
+                    SELECT SUM(amount_minor)::numeric
+                    FROM creator_payout_requests
+                    WHERE creator_profile_id = @creator
+                      AND currency_code = @currency
+                      AND status IN ('requested', 'under_review', 'approved', 'processing')
+                ), 0::numeric) AS active_reservations;
             """, connection);
         cmd.Parameters.AddWithValue("creator", creatorProfileId);
         cmd.Parameters.AddWithValue("currency", currency);
-        return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct))
+            throw new InvalidOperationException("earnings_balance_unavailable");
+
+        return CalculateSpendableBalance(
+            reader.GetDecimal(0), reader.GetDecimal(1));
     }
 
     // ---------- Provider configs (eligibility by country) ----------
