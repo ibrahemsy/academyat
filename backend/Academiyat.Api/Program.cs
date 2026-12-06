@@ -657,7 +657,7 @@ app.MapPost("/api/v1/auth/password/forgot", async (
     EmailAddressRequest request, IdentityStore store, EmailDeliveryService emailDelivery,
     IConfiguration configuration, CancellationToken ct) =>
 {
-    if (!emailDelivery.IsConfigured)
+    if (!emailDelivery.IsConfigured || !IsPublicAccountUrlConfigured(configuration))
         return Results.Problem(title: "Email delivery is not configured", statusCode: 503);
     if (!string.IsNullOrWhiteSpace(request.Email))
     {
