@@ -62,6 +62,17 @@ public sealed class IdentityInputValidationTests
     }
 
     [Fact]
+    public async Task Academy_membership_update_reports_database_unavailable_without_configuration()
+    {
+        await using var store = CreateStore();
+        var result = await store.AddMembershipAsync(
+            "academy", "member@example.org", "student", "active",
+            CancellationToken.None, Guid.NewGuid());
+
+        Assert.Equal("database_unavailable", result);
+    }
+
+    [Fact]
     public async Task Academy_registration_validates_academy_identifier_before_database_access()
     {
         await using var store = CreateStore();
