@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace Academiyat.Api.Tests;
@@ -86,4 +88,24 @@ public sealed class EducatorLifecycleTests
         const string requiredRole = "super_admin";
         Assert.Equal("super_admin", requiredRole);
     }
+
+    [Fact]
+    public async Task EducatorReview_RejectsInvalidActorAndStatusBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new EducatorStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorStore>());
+
+        var validReviewer = Guid.NewGuid();
+        var validEducator = Guid.NewGuid();
+        Assert.Equal("invalid_reviewer",
+            await store.ReviewProfileAsync(Guid.Empty, validEducator, "published", CancellationToken.None));
+        Assert.Equal("invalid_educator",
+            await store.ReviewProfileAsync(validReviewer, Guid.Empty, "published", CancellationToken.None));
+        Assert.Equal("invalid_review_status",
+            await store.ReviewProfileAsync(validReviewer, validEducator, "approved", CancellationToken.None));
+    }
+
+
 }

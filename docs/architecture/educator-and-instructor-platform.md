@@ -91,3 +91,8 @@ All records must use stable identifiers, timestamps, status history and tenant s
 ## Implementation status
 
 The current API already has academy-scoped course educator assignments and membership roles. An additive PostgreSQL migration now defines educator profiles, multi-category profiles, private credential metadata and review states, academy affiliations, and explicit course assignment responsibilities. Apply `backend/Academiyat.Api/Migrations/20261206_educator_lifecycle.sql` before using these new tables, then run `verify_educator_lifecycle.sql`. The migration has been committed but has not been applied to a live database or runtime-tested in this work session. Public profile APIs, credential-review workflows, discovery, scheduling, reviews, payout processing and their authorization tests remain future implementation work.
+
+### Educator profile review audit integrity
+
+The super-admin educator profile review operation updates the submitted profile and inserts its `academy_audit_events` record in the same PostgreSQL transaction. If the audit insert fails, the profile status change is rolled back rather than being committed without its audit trail. The operation validates reviewer/educator identifiers and review status before opening the database connection. This protects the review transition itself; it does not replace a broader credential-verification workflow or prove that uploaded evidence has been independently authenticated.
+
