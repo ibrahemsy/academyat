@@ -213,6 +213,18 @@ public sealed class EducatorLifecycleTests
 
 
     [Fact]
+    public async Task EducatorProfileSubmission_RejectsEmptyUserBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new EducatorStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorStore>());
+
+        Assert.Equal("invalid_user",
+            await store.SubmitForReviewAsync(Guid.Empty, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task EducatorAndCreatorOnboardingMutationsFailClosedWithoutDatabaseConfiguration()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
