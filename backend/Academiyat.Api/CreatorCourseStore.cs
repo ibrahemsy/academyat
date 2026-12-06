@@ -562,6 +562,43 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         };
     }
 
+    public async Task<Guid?> RecordLearnerAssessmentAttemptAsync(
+        Guid learnerUserId, Guid enrollmentId, Guid courseId, string assessmentId,
+        AssessmentGrade grade, CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO creator_course_assessment_attempts (
+                id, enrollment_id, learner_user_id, course_id, assessment_id,
+                assessment_version, answers, score, max_score, passed, submitted_at)
+            SELECT @id, e.id, e.learner_user_id, c.id, @assessment_id,
+                   @assessment_version, @answers::jsonb, @score, @max_score,
+                   @passed, now()
+            FROM creator_course_enrollments e
+            JOIN creator_courses c ON c.id = e.course_id
+            WHERE e.id = @enrollment_id
+              AND e.learner_user_id = @learner
+              AND e.status = 'active'
+              AND c.id = @course_id
+              AND c.status = 'published'
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        command.Parameters.AddWithValue("course_id", courseId);
+        command.Parameters.AddWithValue("assessment_id", assessmentId);
+        command.Parameters.AddWithValue("assessment_version", grade.AssessmentVersion);
+        command.Parameters.Add(new NpgsqlParameter("answers", NpgsqlDbType.Text)
+            { Value = grade.AnswersJson });
+        command.Parameters.AddWithValue("score", grade.Score);
+        command.Parameters.AddWithValue("max_score", grade.MaxScore);
+        command.Parameters.AddWithValue("passed", grade.Passed);
+        var result = await command.ExecuteScalarAsync(ct);
+        return result is Guid attemptId ? attemptId : null;
+    }
+
     public async Task<JsonObject?> GetPublishedLevelAsync(
         string slug, Guid courseId, string levelId, Guid? learnerUserId, CancellationToken ct)
     {
