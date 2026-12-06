@@ -1,5 +1,5 @@
-name: turkishly
-description: Sara Turkii - an Arabic-first Turkish learning companion aligned with Istanbul.
+name: academiyat
+description: A multilingual global learning platform for schools, universities and professional academies.
 publish_to: "none"
 version: 0.1.0+1
 
@@ -23,3 +23,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/vocabulary/
+    - content/catalog/
+    - content/examples/
+    - content/vocabulary/
+

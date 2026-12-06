@@ -1,0 +1,730 @@
+{
+  "schemaVersion": 1,
+  "id": "en-a1-starter-vocabulary",
+  "languagePair": [
+    "en",
+    "ar"
+  ],
+  "title": {
+    "en": "English A1 Starter Vocabulary",
+    "ar": "مفردات إنجليزية للمبتدئين"
+  },
+  "description": {
+    "en": "Original starter vocabulary from SPA Academy.",
+    "ar": "مفردات تأسيسية أصلية من SPA Academy."
+  },
+  "imagePolicy": "One concept-level imageAssetId is shared across all language translations; do not create one image per language.",
+  "concepts": [
+    {
+      "id": "hello",
+      "translations": {
+        "en": {
+          "term": "Hello"
+        },
+        "ar": {
+          "term": "مرحباً"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Hello, my name is Adam."
+        }
+      ],
+      "category": {
+        "en": "Greetings",
+        "ar": "التحية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "welcome",
+      "translations": {
+        "en": {
+          "term": "Welcome"
+        },
+        "ar": {
+          "term": "أهلاً وسهلاً"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Welcome to our class."
+        }
+      ],
+      "category": {
+        "en": "Greetings",
+        "ar": "التحية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "family",
+      "translations": {
+        "en": {
+          "term": "Family"
+        },
+        "ar": {
+          "term": "عائلة"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "My family is very kind."
+        }
+      ],
+      "category": {
+        "en": "Family",
+        "ar": "العائلة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "friend",
+      "translations": {
+        "en": {
+          "term": "Friend"
+        },
+        "ar": {
+          "term": "صديق"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Sara is my friend."
+        }
+      ],
+      "category": {
+        "en": "Family",
+        "ar": "العائلة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "school",
+      "translations": {
+        "en": {
+          "term": "School"
+        },
+        "ar": {
+          "term": "مدرسة"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "I go to school every day."
+        }
+      ],
+      "category": {
+        "en": "Study",
+        "ar": "الدراسة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "teacher",
+      "translations": {
+        "en": {
+          "term": "Teacher"
+        },
+        "ar": {
+          "term": "معلّم / معلّمة"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Our teacher is helpful."
+        }
+      ],
+      "category": {
+        "en": "Study",
+        "ar": "الدراسة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "water",
+      "translations": {
+        "en": {
+          "term": "Water"
+        },
+        "ar": {
+          "term": "ماء"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Can I have some water?"
+        }
+      ],
+      "category": {
+        "en": "Daily life",
+        "ar": "الحياة اليومية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "breakfast",
+      "translations": {
+        "en": {
+          "term": "Breakfast"
+        },
+        "ar": {
+          "term": "وجبة الإفطار"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "I eat breakfast at seven."
+        }
+      ],
+      "category": {
+        "en": "Daily life",
+        "ar": "الحياة اليومية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "morning",
+      "translations": {
+        "en": {
+          "term": "Morning"
+        },
+        "ar": {
+          "term": "الصباح"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Good morning, everyone."
+        }
+      ],
+      "category": {
+        "en": "Daily life",
+        "ar": "الحياة اليومية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "beautiful",
+      "translations": {
+        "en": {
+          "term": "Beautiful"
+        },
+        "ar": {
+          "term": "جميل"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "It is a beautiful day."
+        }
+      ],
+      "category": {
+        "en": "Daily life",
+        "ar": "الحياة اليومية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "important",
+      "translations": {
+        "en": {
+          "term": "Important"
+        },
+        "ar": {
+          "term": "مهم"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Practice is important."
+        }
+      ],
+      "category": {
+        "en": "Study",
+        "ar": "الدراسة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "usually",
+      "translations": {
+        "en": {
+          "term": "Usually"
+        },
+        "ar": {
+          "term": "عادةً"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "I usually walk to school."
+        }
+      ],
+      "category": {
+        "en": "Daily life",
+        "ar": "الحياة اليومية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "goodbye",
+      "translations": {
+        "en": {
+          "term": "Goodbye"
+        },
+        "ar": {
+          "term": "إلى اللقاء"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Goodbye, see you tomorrow."
+        }
+      ],
+      "category": {
+        "en": "Greetings",
+        "ar": "التحية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "please",
+      "translations": {
+        "en": {
+          "term": "Please"
+        },
+        "ar": {
+          "term": "من فضلك"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Please open the window."
+        }
+      ],
+      "category": {
+        "en": "Greetings",
+        "ar": "التحية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "thank_you",
+      "translations": {
+        "en": {
+          "term": "Thank you"
+        },
+        "ar": {
+          "term": "شكراً لك"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Thank you for your help."
+        }
+      ],
+      "category": {
+        "en": "Greetings",
+        "ar": "التحية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "mother",
+      "translations": {
+        "en": {
+          "term": "Mother"
+        },
+        "ar": {
+          "term": "أم"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "My mother is at home."
+        }
+      ],
+      "category": {
+        "en": "Family",
+        "ar": "العائلة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "father",
+      "translations": {
+        "en": {
+          "term": "Father"
+        },
+        "ar": {
+          "term": "أب"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "My father likes tea."
+        }
+      ],
+      "category": {
+        "en": "Family",
+        "ar": "العائلة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "sister",
+      "translations": {
+        "en": {
+          "term": "Sister"
+        },
+        "ar": {
+          "term": "أخت"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "My sister is a student."
+        }
+      ],
+      "category": {
+        "en": "Family",
+        "ar": "العائلة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "book",
+      "translations": {
+        "en": {
+          "term": "Book"
+        },
+        "ar": {
+          "term": "كتاب"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "This is my English book."
+        }
+      ],
+      "category": {
+        "en": "Study",
+        "ar": "الدراسة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "class",
+      "translations": {
+        "en": {
+          "term": "Class"
+        },
+        "ar": {
+          "term": "صف / حصة"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Our class starts at nine."
+        }
+      ],
+      "category": {
+        "en": "Study",
+        "ar": "الدراسة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "learn",
+      "translations": {
+        "en": {
+          "term": "Learn"
+        },
+        "ar": {
+          "term": "يتعلّم"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "I learn English every day."
+        }
+      ],
+      "category": {
+        "en": "Study",
+        "ar": "الدراسة"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "food",
+      "translations": {
+        "en": {
+          "term": "Food"
+        },
+        "ar": {
+          "term": "طعام"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "The food is ready."
+        }
+      ],
+      "category": {
+        "en": "Daily life",
+        "ar": "الحياة اليومية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "home",
+      "translations": {
+        "en": {
+          "term": "Home"
+        },
+        "ar": {
+          "term": "منزل"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "I go home after school."
+        }
+      ],
+      "category": {
+        "en": "Daily life",
+        "ar": "الحياة اليومية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "id": "today",
+      "translations": {
+        "en": {
+          "term": "Today"
+        },
+        "ar": {
+          "term": "اليوم"
+        }
+      },
+      "examples": [
+        {
+          "languageTag": "en",
+          "text": "Today is a good day."
+        }
+      ],
+      "category": {
+        "en": "Daily life",
+        "ar": "الحياة اليومية"
+      },
+      "media": {
+        "imageAssetId": null,
+        "sharedAcrossLanguages": true
+      },
+      "review": {
+        "status": "draft",
+        "requiresHumanReview": true
+      }
+    }
+  ],
+  "source": {
+    "repository": "meteo2026net-oss/spa-academy",
+    "branch": "work/curriculum-catalog-coverage",
+    "commit": "11dba658242006913855d54cae5388ab33ec01c8",
+    "path": "lib/features/vocabulary/vocabulary_review.dart",
+    "blobSha": "3843a4ffaa8b4b541cae9762d17201df2c6fec32"
+  },
+  "review": {
+    "status": "draft",
+    "requiresHumanReview": true,
+    "notes": [
+      "24 original starter words; not a complete CEFR A1 vocabulary list.",
+      "English example sentences are preserved; translations and meanings require editorial review."
+    ]
+  }
+}

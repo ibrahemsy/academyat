@@ -1,0 +1,1921 @@
+{
+  "schemaVersion": 1,
+  "id": "cpp",
+  "title": {
+    "en": "C++",
+    "ar": "سي++"
+  },
+  "description": {
+    "en": "أداء عالي وأنظمة",
+    "ar": ""
+  },
+  "category": {
+    "en": "",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "⚙️",
+    "colorValue": 4278217116
+  },
+  "levels": [
+    {
+      "id": "cpp_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "cpp_ls0a",
+          "title": {
+            "en": "مقدمة C++",
+            "ar": "مقدمة C++"
+          },
+          "content": {
+            "en": "مقدمة C++",
+            "ar": "C++ لغة متعددة النماذج تجمع البرمجة الإجرائية والكائنية والعامة، وتوفر تحكماً دقيقاً بالذاكرة والأداء. تُترجم الشيفرة إلى برنامج تنفيذي، لذلك تحتاج إلى مترجم مثل GCC أو Clang أو MSVC. تستخدم اللغة في الأنظمة والألعاب والبرامج عالية الأداء.\n\nابدأ بكتابة main واطبع نتيجة بسيطة، ثم افهم مراحل preprocessing وcompilation وlinking. لا تنتقل إلى المؤشرات قبل إتقان المتغيرات والدوال والمصفوفات، لأن فهم الذاكرة يعتمد على أساسيات الأنواع ونطاق المتغيرات."
+          },
+          "codeExamples": [
+            "#include <iostream>\nint main() { std::cout << \"Hello C++\\n\"; }"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls0a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "طباعة؟",
+                  "ar": "طباعة؟"
+                },
+                "options": {
+                  "en": [
+                    "cout",
+                    "print only"
+                  ],
+                  "ar": [
+                    "cout",
+                    "print only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "cout",
+                  "ar": "cout"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls0b",
+          "title": {
+            "en": "تمرين أساسيات",
+            "ar": "تمرين أساسيات"
+          },
+          "content": {
+            "en": "تمرين أساسيات",
+            "ar": "طبّق ما تعلمته ببرنامج يقرأ قيمة من المستخدم ويحسب نتيجة واضحة. استخدم cin للقراءة وcout للعرض، وتحقق من نجاح الإدخال قبل الاعتماد على القيمة. جرّب إدخال قيمة صحيحة ثم نصاً بدلاً من رقم لتلاحظ كيف تختلف حالة stream.\n\nقسّم الحل إلى خطوات: اقرأ البيانات، تحقق من صلاحيتها، نفذ الحساب، ثم اطبع النتيجة. اختبر أكثر من قيمة وحدية، مثل الصفر والأعداد السالبة والقيم الكبيرة. لا تجعل كل المنطق داخل main عندما يمكن نقله إلى دالة صغيرة قابلة للاختبار."
+          },
+          "codeExamples": [
+            "int value{};\nif (std::cin >> value) std::cout << value * 2;"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls0b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l0_types",
+          "title": {
+            "en": "الأنواع والمتغيرات",
+            "ar": "الأنواع والمتغيرات"
+          },
+          "content": {
+            "en": "الأنواع والمتغيرات",
+            "ar": "تحدد الأنواع مثل int وlong وdouble وchar وbool كيفية تمثيل البيانات والعمليات المتاحة عليها. استخدم auto عندما يكون النوع واضحاً من التعبير، وconst عندما لا ينبغي تغيير القيمة. انتبه إلى التحويلات الضمنية وفقدان الدقة عند تحويل عدد عشري إلى صحيح.\n\nتهيئة المتغيرات مباشرةً تقلل خطر استخدام قيمة غير محددة. استخدم الأقواس المعقوفة للتهيئة عندما يكون ذلك مناسباً، وتحقق من حدود الأعداد عند التعامل مع بيانات خارجية."
+          },
+          "codeExamples": [
+            "int count{10};\ndouble price{12.5};\nconst bool active{true};"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l0_types",
+            "title": {
+              "en": "اختبار: الأنواع والمتغيرات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l0_types",
+                "prompt": {
+                  "en": "ما فائدة const؟",
+                  "ar": "ما فائدة const؟"
+                },
+                "options": {
+                  "en": [
+                    "منع إعادة إسناد المتغير",
+                    "تسريع كل برنامج تلقائياً",
+                    "حذف الذاكرة"
+                  ],
+                  "ar": [
+                    "منع إعادة إسناد المتغير",
+                    "تسريع كل برنامج تلقائياً",
+                    "حذف الذاكرة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "منع إعادة إسناد المتغير",
+                  "ar": "الإجابة الصحيحة: منع إعادة إسناد المتغير"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l0_functions",
+          "title": {
+            "en": "الدوال والنطاق",
+            "ar": "الدوال والنطاق"
+          },
+          "content": {
+            "en": "الدوال والنطاق",
+            "ar": "تجمع الدالة تعليمات في وحدة قابلة لإعادة الاستخدام. حدد نوع الإرجاع والمعاملات، واستخدم const reference عند تمرير كائن كبير للقراءة فقط. افصل التصريح عن التعريف عند تنظيم المشروع إلى headers وsource files.\n\nلا تضع دوالاً ضخمة تنفذ كل شيء؛ اجعل لكل دالة مسؤولية واحدة واضحة. افهم نطاق المتغير المحلي وعمره، ولا تعِد مرجعاً أو مؤشراً إلى متغير محلي ينتهي عمره عند خروج الدالة."
+          },
+          "codeExamples": [
+            "int add(int a, int b) { return a + b; }"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l0_functions",
+            "title": {
+              "en": "اختبار: الدوال والنطاق",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l0_functions",
+                "prompt": {
+                  "en": "ما الذي تعيده الدالة ذات نوع الإرجاع int؟",
+                  "ar": "ما الذي تعيده الدالة ذات نوع الإرجاع int؟"
+                },
+                "options": {
+                  "en": [
+                    "قيمة صحيحة",
+                    "عنوان ملف",
+                    "نوع نصي دائماً"
+                  ],
+                  "ar": [
+                    "قيمة صحيحة",
+                    "عنوان ملف",
+                    "نوع نصي دائماً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "قيمة صحيحة",
+                  "ar": "الإجابة الصحيحة: قيمة صحيحة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l0_control",
+          "title": {
+            "en": "الشروط والحلقات",
+            "ar": "الشروط والحلقات"
+          },
+          "content": {
+            "en": "الشروط والحلقات",
+            "ar": "تستخدم if وswitch لاختيار مسار التنفيذ، وfor وwhile وdo-while للتكرار. اختر الحلقة التي تجعل شرط التوقف واضحاً، واستخدم break وcontinue باعتدال حتى لا يصبح التدفق صعب التتبع.\n\nتجنب الاعتماد على تحويلات منطقية غير مقصودة، واستخدم أقواساً حول الكتل حتى لو كانت تعليمة واحدة عندما يحسن ذلك القراءة. اختبر حالات الصفر والقيم السالبة وحدود النطاق."
+          },
+          "codeExamples": [
+            "for (int i = 0; i < 5; ++i) {\n  std::cout << i << '\\\\n';\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l0_control",
+            "title": {
+              "en": "اختبار: الشروط والحلقات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l0_control",
+                "prompt": {
+                  "en": "أي حلقة تنفذ جسمها مرة واحدة على الأقل؟",
+                  "ar": "أي حلقة تنفذ جسمها مرة واحدة على الأقل؟"
+                },
+                "options": {
+                  "en": [
+                    "do-while",
+                    "while",
+                    "for"
+                  ],
+                  "ar": [
+                    "do-while",
+                    "while",
+                    "for"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "do-while",
+                  "ar": "الإجابة الصحيحة: do-while"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l0_strings",
+          "title": {
+            "en": "النصوص",
+            "ar": "النصوص"
+          },
+          "content": {
+            "en": "النصوص",
+            "ar": "توفر std::string إدارة نصوص ديناميكية دون التعامل اليدوي مع مصفوفة محارف ثابتة. يمكن دمج النصوص والوصول إلى الأحرف واستخدام find وsubstr. عند التعامل مع إدخال المستخدم، فضّل getline عندما تحتاج إلى قراءة سطر كامل يحتوي مسافات.\n\nلا تفترض أن كل محرف يمثل حرفاً مرئياً واحداً في UTF-8؛ قد يتكون الرمز المرئي من عدة bytes. حدد ترميز البيانات عند تبادل النصوص مع ملفات أو خدمات خارجية."
+          },
+          "codeExamples": [
+            "std::string name;\nstd::getline(std::cin, name);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l0_strings",
+            "title": {
+              "en": "اختبار: النصوص",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l0_strings",
+                "prompt": {
+                  "en": "ما النوع القياسي الشائع للنصوص في C++؟",
+                  "ar": "ما النوع القياسي الشائع للنصوص في C++؟"
+                },
+                "options": {
+                  "en": [
+                    "std::string",
+                    "char فقط",
+                    "int"
+                  ],
+                  "ar": [
+                    "std::string",
+                    "char فقط",
+                    "int"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "std::string",
+                  "ar": "الإجابة الصحيحة: std::string"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpp_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "cpp_q1",
+      "lessons": [
+        {
+          "id": "cpp_ls1a",
+          "title": {
+            "en": "المؤشرات والذاكرة",
+            "ar": "المؤشرات والذاكرة"
+          },
+          "content": {
+            "en": "المؤشرات والذاكرة",
+            "ar": "المؤشر متغير يخزن عنوان كائن أو قيمة في الذاكرة. استخدم & للحصول على العنوان و* للوصول إلى القيمة المشار إليها. يجب التأكد من أن المؤشر صالح قبل فك الإشارة، وتجنب المؤشرات المعلقة التي تشير إلى كائن انتهى عمره.\n\nفي C++ الحديثة فضّل المراجع وsmart pointers مثل unique_ptr وshared_ptr على إدارة الذاكرة اليدوية كلما أمكن. افهم stack وheap ونطاق عمر الكائن قبل استخدام new وdelete، ولا تحذف الذاكرة مرتين أو تستخدمها بعد تحريرها."
+          },
+          "codeExamples": [
+            "int value = 10;\nint* pointer = &value;\nstd::cout << *pointer;"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls1a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "عنوان المتغير؟",
+                  "ar": "عنوان المتغير؟"
+                },
+                "options": {
+                  "en": [
+                    "&x",
+                    "#x"
+                  ],
+                  "ar": [
+                    "&x",
+                    "#x"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "&x",
+                  "ar": "&x"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls1b",
+          "title": {
+            "en": "تمرين مبتدئ",
+            "ar": "تمرين مبتدئ"
+          },
+          "content": {
+            "en": "تمرين مبتدئ",
+            "ar": "أنشئ برنامجاً يمرر قيمة إلى دالة عبر reference ويعدلها، ثم قارن ذلك بتمرير نسخة بالقيمة. يوضح التمرين متى يكون التعديل على المتغير الأصلي مقصوداً ومتى يكون من الأفضل عدم تغيير بيانات المستدعي.\n\nاستخدم const reference عند قراءة كائن كبير دون نسخه ودون السماح بتعديله. اختر التوقيع الذي يعبر عن العقد بوضوح، واختبر أن الدالة لا تغير القيمة عندما تكون مهمتها القراءة فقط."
+          },
+          "codeExamples": [
+            "void increment(int& value) { ++value; }"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls1b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l1_references",
+          "title": {
+            "en": "المراجع وتمرير المعاملات",
+            "ar": "المراجع وتمرير المعاملات"
+          },
+          "content": {
+            "en": "المراجع وتمرير المعاملات",
+            "ar": "المرجع alias لعنصر موجود ولا يمكن عادةً إعادة ربطه بكائن آخر بعد التهيئة. استخدم reference عندما يجب أن توجد القيمة، وpointer عندما يكون غياب الكائن احتمالاً أو تحتاج إلى إعادة توجيه العنوان. استخدم const reference للقراءة دون نسخ أو تعديل.\n\nلا تعد مرجعاً إلى متغير محلي، ولا تحتفظ بمرجع بعد انتهاء عمر الكائن. اختر التوقيع الذي يعبر عن الملكية والعمر بوضوح، وفكر في value semantics عندما يكون النسخ آمناً وغير مكلف."
+          },
+          "codeExamples": [
+            "void print(const std::string& text) {\n  std::cout << text;\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l1_references",
+            "title": {
+              "en": "اختبار: المراجع وتمرير المعاملات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l1_references",
+                "prompt": {
+                  "en": "ما فائدة const reference؟",
+                  "ar": "ما فائدة const reference؟"
+                },
+                "options": {
+                  "en": [
+                    "قراءة كائن دون نسخه أو تعديله",
+                    "حذف الكائن بعد الاستخدام",
+                    "إعادة ربط المرجع"
+                  ],
+                  "ar": [
+                    "قراءة كائن دون نسخه أو تعديله",
+                    "حذف الكائن بعد الاستخدام",
+                    "إعادة ربط المرجع"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "قراءة كائن دون نسخه أو تعديله",
+                  "ar": "الإجابة الصحيحة: قراءة كائن دون نسخه أو تعديله"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l1_smart_ptr",
+          "title": {
+            "en": "المؤشرات الذكية",
+            "ar": "المؤشرات الذكية"
+          },
+          "content": {
+            "en": "المؤشرات الذكية",
+            "ar": "تدير unique_ptr ملكية حصرية لكائن، بينما تسمح shared_ptr بمشاركة الملكية عبر عداد مراجع. استخدم make_unique وmake_shared لإنشاء المؤشرات الذكية، وتجنب new/delete اليدوي في الشيفرة الحديثة ما لم يكن هناك سبب محدد.\n\nقد تؤدي دورات shared_ptr إلى تسرب ذاكرة؛ استخدم weak_ptr لكسر الدورة عندما لا ينبغي أن تمتلك العلاقة الطرف الآخر. افهم من يملك المورد ومتى ينتهي عمره قبل اختيار نوع المؤشر."
+          },
+          "codeExamples": [
+            "auto item = std::make_unique<Item>();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l1_smart_ptr",
+            "title": {
+              "en": "اختبار: المؤشرات الذكية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l1_smart_ptr",
+                "prompt": {
+                  "en": "أي مؤشر ذكي يمثل ملكية حصرية؟",
+                  "ar": "أي مؤشر ذكي يمثل ملكية حصرية؟"
+                },
+                "options": {
+                  "en": [
+                    "unique_ptr",
+                    "shared_ptr",
+                    "weak_ptr"
+                  ],
+                  "ar": [
+                    "unique_ptr",
+                    "shared_ptr",
+                    "weak_ptr"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "unique_ptr",
+                  "ar": "الإجابة الصحيحة: unique_ptr"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l1_raii",
+          "title": {
+            "en": "إدارة الموارد عبر RAII",
+            "ar": "إدارة الموارد عبر RAII"
+          },
+          "content": {
+            "en": "إدارة الموارد عبر RAII",
+            "ar": "يربط RAII عمر المورد بعمر الكائن؛ عند إنشاء الكائن يحجز المورد، وعند تدميره يحرره تلقائياً. ينطبق ذلك على الملفات والأقفال والذاكرة والاتصالات. تجعل هذه الفكرة الاستثناءات أكثر أماناً لأن destructors تنفذ عند الخروج من النطاق.\n\nاستخدم أنواع المكتبة القياسية مثل vector وunique_ptr وlock_guard بدلاً من إدارة الموارد يدوياً. اجعل المنشئ يكتمل بنجاح قبل اعتبار الكائن صالحاً، وتأكد من أن destructor لا يرمي استثناءات."
+          },
+          "codeExamples": [
+            "{\n  std::lock_guard<std::mutex> lock(mutex);\n  updateState();\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l1_raii",
+            "title": {
+              "en": "اختبار: إدارة الموارد عبر RAII",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l1_raii",
+                "prompt": {
+                  "en": "ما الفكرة الأساسية في RAII؟",
+                  "ar": "ما الفكرة الأساسية في RAII؟"
+                },
+                "options": {
+                  "en": [
+                    "ربط عمر المورد بعمر الكائن",
+                    "تحرير الموارد يدوياً في كل return",
+                    "تأجيل كل عمليات التنظيف"
+                  ],
+                  "ar": [
+                    "ربط عمر المورد بعمر الكائن",
+                    "تحرير الموارد يدوياً في كل return",
+                    "تأجيل كل عمليات التنظيف"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ربط عمر المورد بعمر الكائن",
+                  "ar": "الإجابة الصحيحة: ربط عمر المورد بعمر الكائن"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l1_arrays_vectors",
+          "title": {
+            "en": "المصفوفات وvector",
+            "ar": "المصفوفات وvector"
+          },
+          "content": {
+            "en": "المصفوفات وvector",
+            "ar": "المصفوفة التقليدية ذات حجم ثابت، بينما std::vector حاوية ديناميكية تدير الذاكرة تلقائياً. استخدم size لمعرفة عدد العناصر، وat عند الحاجة إلى فحص حدود الفهرس، وpush_back لإضافة عنصر. يمكن استخدام reserve لتقليل إعادة التخصيص عندما تتوقع حجماً تقريبياً.\n\nتذكر أن إعادة تخصيص vector قد تبطل المؤشرات والمراجع والمكررات إلى عناصره. لا تحتفظ بمراجع طويلة الأمد ثم تضف عناصر دون معرفة أثر ذلك."
+          },
+          "codeExamples": [
+            "std::vector<int> values;\nvalues.push_back(10);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l1_arrays_vectors",
+            "title": {
+              "en": "اختبار: المصفوفات وvector",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l1_arrays_vectors",
+                "prompt": {
+                  "en": "أي حاوية تتوسع تلقائياً عند إضافة عناصر؟",
+                  "ar": "أي حاوية تتوسع تلقائياً عند إضافة عناصر؟"
+                },
+                "options": {
+                  "en": [
+                    "std::vector",
+                    "مصفوفة ثابتة",
+                    "std::array بحجم متغير"
+                  ],
+                  "ar": [
+                    "std::vector",
+                    "مصفوفة ثابتة",
+                    "std::array بحجم متغير"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "std::vector",
+                  "ar": "الإجابة الصحيحة: std::vector"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpp_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "cpp_q1",
+      "lessons": [
+        {
+          "id": "cpp_ls2a",
+          "title": {
+            "en": "القوالب",
+            "ar": "القوالب"
+          },
+          "content": {
+            "en": "القوالب",
+            "ar": "تسمح Templates بكتابة دوال وأصناف عامة تعمل مع أنواع متعددة وقت الترجمة. يحدد المترجم النوع الفعلي عند الاستخدام، مما يوفر إعادة استخدام مع الحفاظ على فحص الأنواع. يمكن استخدام concepts في C++20 لتقييد الأنواع المقبولة وجعل رسائل الخطأ أوضح.\n\nلا تجعل القالب معقداً دون حاجة؛ أحياناً overload بسيط أو interface أوضح. انتبه إلى أن تعريفات templates غالباً يجب أن تكون متاحة للمترجم في موضع الاستخدام، لذلك توضع عادةً في headers."
+          },
+          "codeExamples": [
+            "template <typename T>\nT maximum(T a, T b) { return a > b ? a : b; }"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls2a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "قالب؟",
+                  "ar": "قالب؟"
+                },
+                "options": {
+                  "en": [
+                    "template",
+                    "css"
+                  ],
+                  "ar": [
+                    "template",
+                    "css"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "template",
+                  "ar": "template"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls2b",
+          "title": {
+            "en": "تمرين متوسط",
+            "ar": "تمرين متوسط"
+          },
+          "content": {
+            "en": "تمرين متوسط",
+            "ar": "اكتب دالة قالب تجمع عناصر نطاق أو تقارن قيمتين من نوع واحد. اختبرها مع int وdouble وstring عندما تكون العمليات المطلوبة مدعومة، ثم جرّب نوعاً لا يدعم العملية لترى رسالة المترجم.\n\nاستخدم أسماء معاملات وأنواع واضحة، ولا تضف قيوداً مخفية داخل جسم القالب. في المشاريع الحديثة يمكن استخدام concepts لتوضيح المتطلبات مثل قابلية المقارنة، وبذلك يحصل المستهلك على رسالة خطأ أقرب إلى سبب المشكلة."
+          },
+          "codeExamples": [
+            "template <typename T>\nT maxOf(T a, T b) { return a < b ? b : a; }"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls2b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l2_move",
+          "title": {
+            "en": "Move Semantics",
+            "ar": "Move Semantics"
+          },
+          "content": {
+            "en": "Move Semantics",
+            "ar": "تسمح Move Semantics بنقل الموارد من كائن إلى آخر بدلاً من نسخها عندما يكون ذلك آمناً. تستخدم std::move لتحويل التعبير إلى rvalue reference، لكنها لا تنقل وحدها؛ يستقبلها move constructor أو move assignment المناسب.\n\nبعد النقل يبقى الكائن صالحاً لحالة محددة لكن لا تفترض محتواه السابق. استخدم النقل لتحسين أداء الأنواع التي تدير موارد كبيرة، ولا تضف move operations يدوياً إذا كانت القواعد الافتراضية كافية."
+          },
+          "codeExamples": [
+            "std::string source = \"hello\";\nstd::string target = std::move(source);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l2_move",
+            "title": {
+              "en": "اختبار: Move Semantics",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l2_move",
+                "prompt": {
+                  "en": "هل تنفذ std::move النقل بنفسها؟",
+                  "ar": "هل تنفذ std::move النقل بنفسها؟"
+                },
+                "options": {
+                  "en": [
+                    "لا، تتيح اختيار عملية النقل المناسبة",
+                    "نعم، تنسخ الذاكرة دائماً",
+                    "تحذف الكائن"
+                  ],
+                  "ar": [
+                    "لا، تتيح اختيار عملية النقل المناسبة",
+                    "نعم، تنسخ الذاكرة دائماً",
+                    "تحذف الكائن"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا، تتيح اختيار عملية النقل المناسبة",
+                  "ar": "الإجابة الصحيحة: لا، تتيح اختيار عملية النقل المناسبة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l2_iterators",
+          "title": {
+            "en": "المكررات Iterators",
+            "ar": "المكررات Iterators"
+          },
+          "content": {
+            "en": "المكررات Iterators",
+            "ar": "توفر Iterators واجهة موحدة للتنقل داخل الحاويات، وتستخدمها خوارزميات STL لقراءة العناصر أو تعديلها. يحدد نوع الحاوية العمليات المتاحة على المكرر؛ فليس كل iterator يدعم القفز العشوائي أو الرجوع للخلف.\n\nانتبه إلى إبطال المكررات عند تعديل الحاوية. استخدم erase بطريقة تعيد المكرر التالي، أو خوارزميات الإزالة المناسبة. لا تستخدم مكرراً بعد حذف العنصر الذي يشير إليه."
+          },
+          "codeExamples": [
+            "for (auto it = values.begin(); it != values.end(); ++it) {\n  std::cout << *it;\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l2_iterators",
+            "title": {
+              "en": "اختبار: المكررات Iterators",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l2_iterators",
+                "prompt": {
+                  "en": "ما الذي يشير إليه iterator؟",
+                  "ar": "ما الذي يشير إليه iterator؟"
+                },
+                "options": {
+                  "en": [
+                    "موضع عنصر داخل نطاق",
+                    "ملف تنفيذي",
+                    "نوع مترجم"
+                  ],
+                  "ar": [
+                    "موضع عنصر داخل نطاق",
+                    "ملف تنفيذي",
+                    "نوع مترجم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "موضع عنصر داخل نطاق",
+                  "ar": "الإجابة الصحيحة: موضع عنصر داخل نطاق"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l2_lambdas",
+          "title": {
+            "en": "التعبيرات Lambda",
+            "ar": "التعبيرات Lambda"
+          },
+          "content": {
+            "en": "التعبيرات Lambda",
+            "ar": "تسمح Lambda بكتابة دالة مجهولة محلية وتمريرها إلى خوارزمية مثل sort أو find_if. تحدد capture list المتغيرات التي تلتقطها من النطاق الخارجي بالقيمة أو المرجع. استخدم التقاطاً صريحاً حتى يكون اعتماد التعبير واضحاً.\n\nلا تلتقط متغيراً بالمرجع إذا كان عمر lambda سيتجاوز عمر ذلك المتغير. اجعل جسم lambda قصيراً؛ انقل المنطق المعقد إلى دالة مسماة قابلة للاختبار."
+          },
+          "codeExamples": [
+            "auto isEven = [](int n) { return n % 2 == 0; };"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l2_lambdas",
+            "title": {
+              "en": "اختبار: التعبيرات Lambda",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l2_lambdas",
+                "prompt": {
+                  "en": "أين تحدد Lambda المتغيرات التي تلتقطها؟",
+                  "ar": "أين تحدد Lambda المتغيرات التي تلتقطها؟"
+                },
+                "options": {
+                  "en": [
+                    "Capture list",
+                    "نوع الإرجاع فقط",
+                    "اسم الملف"
+                  ],
+                  "ar": [
+                    "Capture list",
+                    "نوع الإرجاع فقط",
+                    "اسم الملف"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Capture list",
+                  "ar": "الإجابة الصحيحة: Capture list"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l2_exceptions",
+          "title": {
+            "en": "الاستثناءات",
+            "ar": "الاستثناءات"
+          },
+          "content": {
+            "en": "الاستثناءات",
+            "ar": "تستخدم throw لإطلاق استثناء، وtry/catch للتعامل معه. مرر الاستثناءات القياسية أو أنواعاً مشتقة من std::exception، والتقطها غالباً عبر const reference لتجنب النسخ غير الضروري. لا تستخدم الاستثناءات للتحكم في الحالات الطبيعية المتكررة.\n\nلا تلتقط كل شيء ثم تتجاهله؛ عالج الخطأ أو أعد رميه. اجعل destructors آمنة من رمي الاستثناءات، واعتمد على RAII حتى تتحرر الموارد عند حدوث فشل."
+          },
+          "codeExamples": [
+            "try {\n  throw std::runtime_error(\"failure\");\n} catch (const std::exception& error) {\n  std::cerr << error.what();\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l2_exceptions",
+            "title": {
+              "en": "اختبار: الاستثناءات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l2_exceptions",
+                "prompt": {
+                  "en": "كيف يفضل التقاط std::exception؟",
+                  "ar": "كيف يفضل التقاط std::exception؟"
+                },
+                "options": {
+                  "en": [
+                    "const reference",
+                    "نسخة عبر pointer خام",
+                    "قيمة غير محددة"
+                  ],
+                  "ar": [
+                    "const reference",
+                    "نسخة عبر pointer خام",
+                    "قيمة غير محددة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "const reference",
+                  "ar": "الإجابة الصحيحة: const reference"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpp_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "cpp_q2",
+      "lessons": [
+        {
+          "id": "cpp_ls3a",
+          "title": {
+            "en": "OOP في C++",
+            "ar": "OOP في C++"
+          },
+          "content": {
+            "en": "OOP في C++",
+            "ar": "تجمع class البيانات والدوال، وتدعم C++ التغليف والوراثة وتعدد الأشكال عبر الدوال الافتراضية. استخدم virtual عندما تحتاج إلى استدعاء التنفيذ وفق النوع الفعلي للكائن، واجعل destructor افتراضياً عند حذف كائن مشتق عبر مؤشر إلى الأساس.\n\nلا تستخدم الوراثة لمشاركة بضعة أسطر فقط؛ التركيب Composition قد يكون أبسط. حافظ على قاعدة الثلاثة أو الخمسة عندما تدير موارد يدوياً، والأفضل تصميم أنواع تعتمد على RAII حتى تتحرر الموارد تلقائياً."
+          },
+          "codeExamples": [
+            "class Shape {\npublic:\n  virtual double area() const = 0;\n  virtual ~Shape() = default;\n};"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls3a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "وراثة؟",
+                  "ar": "وراثة؟"
+                },
+                "options": {
+                  "en": [
+                    "public Animal",
+                    "import"
+                  ],
+                  "ar": [
+                    "public Animal",
+                    "import"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "public Animal",
+                  "ar": "public Animal"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls3b",
+          "title": {
+            "en": "تمرين متقدم",
+            "ar": "تمرين متقدم"
+          },
+          "content": {
+            "en": "تمرين متقدم",
+            "ar": "صمم صنفاً يمثل حساباً أو شكلاً هندسياً، واجعل بياناته الداخلية خاصة. وفر دوالاً تحافظ على صحة الحالة، ثم أنشئ صنفاً مشتقاً يطبق واجهة افتراضية إذا كان هناك سلوك مشترك حقيقي.\n\nاختبر استخدام الكائن عبر مرجع أو مؤشر إلى الصنف الأساسي، وتأكد من أن destructor الافتراضي يسمح بالتنظيف الصحيح. لا تجعل الحقول العامة وسيلة لتعديل الحالة دون تحقق، ولا تضف وراثة لا تعبر عن علاقة is-a."
+          },
+          "codeExamples": [
+            "class Circle : public Shape {\npublic:\n  explicit Circle(double r) : radius(r) {}\n  double area() const override;\nprivate:\n  double radius;\n};"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls3b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l3_virtual",
+          "title": {
+            "en": "الدوال الافتراضية",
+            "ar": "الدوال الافتراضية"
+          },
+          "content": {
+            "en": "الدوال الافتراضية",
+            "ar": "تتيح virtual dispatch استدعاء التنفيذ المناسب وفق النوع الفعلي للكائن عبر مرجع أو مؤشر إلى صنف أساسي. استخدم override في الصنف المشتق حتى يتحقق المترجم من تطابق التوقيع، واجعل destructor افتراضياً إذا كان الصنف سيستخدم كواجهة أساسية.\n\nلا تستخدم virtual لكل دالة دون حاجة؛ هناك تكلفة وتعقيد في التصميم. قارن ذلك بالتركيب والقوالب عندما يكون تعدد الأشكال وقت الترجمة كافياً."
+          },
+          "codeExamples": [
+            "struct Base {\n  virtual void run() = 0;\n  virtual ~Base() = default;\n};"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l3_virtual",
+            "title": {
+              "en": "اختبار: الدوال الافتراضية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l3_virtual",
+                "prompt": {
+                  "en": "ما فائدة override؟",
+                  "ar": "ما فائدة override؟"
+                },
+                "options": {
+                  "en": [
+                    "التحقق من إعادة تعريف دالة افتراضية",
+                    "حجز الذاكرة",
+                    "تغيير نوع المتغير"
+                  ],
+                  "ar": [
+                    "التحقق من إعادة تعريف دالة افتراضية",
+                    "حجز الذاكرة",
+                    "تغيير نوع المتغير"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "التحقق من إعادة تعريف دالة افتراضية",
+                  "ar": "الإجابة الصحيحة: التحقق من إعادة تعريف دالة افتراضية"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l3_const_correctness",
+          "title": {
+            "en": "Const Correctness",
+            "ar": "Const Correctness"
+          },
+          "content": {
+            "en": "Const Correctness",
+            "ar": "توضح const أن دالة أو مرجعاً لا يعدل الكائن من خلاله. ضع const بعد دالة عضو عندما لا تغير حالة الكائن، واستخدم const reference للمعاملات التي تقرأ فقط. تساعد const correctness على اكتشاف التعديلات غير المقصودة وتحسين واجهة الصنف.\n\nلا تخلط بين const pointer وpointer to const؛ الأول يمنع تغيير العنوان والثاني يمنع تعديل القيمة المشار إليها من خلال المؤشر. استخدم الصيغة التي تعبر عن القيد المطلوب بوضوح."
+          },
+          "codeExamples": [
+            "int size() const { return count; }"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l3_const_correctness",
+            "title": {
+              "en": "اختبار: Const Correctness",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l3_const_correctness",
+                "prompt": {
+                  "en": "ماذا تعني const بعد دالة عضو؟",
+                  "ar": "ماذا تعني const بعد دالة عضو؟"
+                },
+                "options": {
+                  "en": [
+                    "أنها لا تعدل الحالة المرئية للكائن",
+                    "أنها لا تعيد قيمة",
+                    "أنها تعمل على GPU"
+                  ],
+                  "ar": [
+                    "أنها لا تعدل الحالة المرئية للكائن",
+                    "أنها لا تعيد قيمة",
+                    "أنها تعمل على GPU"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أنها لا تعدل الحالة المرئية للكائن",
+                  "ar": "الإجابة الصحيحة: أنها لا تعدل الحالة المرئية للكائن"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l3_headers",
+          "title": {
+            "en": "الرؤوس والترجمة",
+            "ar": "الرؤوس والترجمة"
+          },
+          "content": {
+            "en": "الرؤوس والترجمة",
+            "ar": "تعلن ملفات headers الواجهات والتصريحات التي تحتاجها وحدات أخرى، بينما تحتوي ملفات source على التعريفات. استخدم include guards أو #pragma once لمنع تضمين الملف أكثر من مرة، وقلل الاعتماديات في header لتقليل زمن البناء.\n\nلا تضع using namespace std في headers عامة لأنه قد يلوث نطاق الملفات التي تتضمنها. افصل التصريح عن التنفيذ عند الحاجة، وافهم أن templates تحتاج غالباً إلى تعريفاتها في موضع الترجمة الذي يستخدمها."
+          },
+          "codeExamples": [
+            "#pragma once\n#include <string>\nclass User;\n"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l3_headers",
+            "title": {
+              "en": "اختبار: الرؤوس والترجمة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l3_headers",
+                "prompt": {
+                  "en": "لماذا نستخدم include guards؟",
+                  "ar": "لماذا نستخدم include guards؟"
+                },
+                "options": {
+                  "en": [
+                    "منع تضمين الرأس أكثر من مرة",
+                    "تسريع الإنترنت",
+                    "حماية الملف بكلمة مرور"
+                  ],
+                  "ar": [
+                    "منع تضمين الرأس أكثر من مرة",
+                    "تسريع الإنترنت",
+                    "حماية الملف بكلمة مرور"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "منع تضمين الرأس أكثر من مرة",
+                  "ar": "الإجابة الصحيحة: منع تضمين الرأس أكثر من مرة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l3_testing",
+          "title": {
+            "en": "اختبار C++",
+            "ar": "اختبار C++"
+          },
+          "content": {
+            "en": "اختبار C++",
+            "ar": "تساعد اختبارات الوحدة على التحقق من سلوك الدوال والأصناف بصورة مستقلة. يمكن استخدام أطر مثل GoogleTest، واختبار الحالات الطبيعية والحدية والأخطاء. اجعل الاختبار سريعاً ولا يعتمد على شبكة أو ملفات خارجية إلا عندما يكون ذلك جزءاً من اختبار تكامل مقصود.\n\nاستخدم sanitizers مثل AddressSanitizer وUndefinedBehaviorSanitizer أثناء التطوير لاكتشاف أخطاء الذاكرة والسلوك غير المحدد. لا تعتبر نجاح الترجمة دليلاً على صحة البرنامج؛ اختبر السلوك الفعلي."
+          },
+          "codeExamples": [
+            "EXPECT_EQ(add(2, 3), 5);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l3_testing",
+            "title": {
+              "en": "اختبار: اختبار C++",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l3_testing",
+                "prompt": {
+                  "en": "ما الذي يكشفه AddressSanitizer غالباً؟",
+                  "ar": "ما الذي يكشفه AddressSanitizer غالباً؟"
+                },
+                "options": {
+                  "en": [
+                    "أخطاء الوصول إلى الذاكرة",
+                    "أخطاء تنسيق النصوص فقط",
+                    "مشاكل DNS"
+                  ],
+                  "ar": [
+                    "أخطاء الوصول إلى الذاكرة",
+                    "أخطاء تنسيق النصوص فقط",
+                    "مشاكل DNS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أخطاء الوصول إلى الذاكرة",
+                  "ar": "الإجابة الصحيحة: أخطاء الوصول إلى الذاكرة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpp_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "cpp_q3",
+      "lessons": [
+        {
+          "id": "cpp_ls4a",
+          "title": {
+            "en": "STL",
+            "ar": "STL"
+          },
+          "content": {
+            "en": "STL",
+            "ar": "توفر Standard Template Library حاويات وخوارزميات ومكررات جاهزة. استخدم vector للقائمة المتغيرة، map أو unordered_map للربط بين المفاتيح والقيم، وalgorithm للفرز والبحث والتحويل. اختيار الحاوية يؤثر في الأداء وخصائص الإدراج والوصول.\n\nفضّل range-based for وواجهات المكتبة القياسية على كتابة خوارزميات يدوية عندما يكون ذلك مناسباً. افهم صلاحية iterators بعد تعديل الحاوية، لأن بعض العمليات قد تبطل المراجع أو المكررات."
+          },
+          "codeExamples": [
+            "std::vector<int> values{3, 1, 2};\nstd::sort(values.begin(), values.end());"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls4a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مصفوفة ديناميكية؟",
+                  "ar": "مصفوفة ديناميكية؟"
+                },
+                "options": {
+                  "en": [
+                    "vector",
+                    "int فقط"
+                  ],
+                  "ar": [
+                    "vector",
+                    "int فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "vector",
+                  "ar": "vector"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls4b",
+          "title": {
+            "en": "تمرين احترافي",
+            "ar": "تمرين احترافي"
+          },
+          "content": {
+            "en": "تمرين احترافي",
+            "ar": "ابنِ برنامجاً صغيراً يخزن سجلات في vector، ويبحث عن عنصر ويصنف النتائج باستخدام خوارزميات STL. افصل نموذج البيانات عن منطق البحث والعرض، واستخدم lambda قصيرة عندما تحتاج إلى تحديد معيار الفرز أو التصفية.\n\nاختبر القائمة الفارغة والعنصر غير الموجود والقيم المكررة. قارن التعقيد التقريبي للعمليات قبل اختيار الحاوية؛ لا تستخدم map أو vector لمجرد أنها مألوفة إذا كانت متطلبات الوصول مختلفة."
+          },
+          "codeExamples": [
+            "std::sort(items.begin(), items.end(),\n  [](const Item& a, const Item& b) { return a.name < b.name; });"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_cpp_ls4b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l4_concurrency",
+          "title": {
+            "en": "التزامن والخيوط",
+            "ar": "التزامن والخيوط"
+          },
+          "content": {
+            "en": "التزامن والخيوط",
+            "ar": "توفر C++ خيوطاً عبر std::thread وأدوات تزامن مثل mutex وlock_guard وatomic. عند مشاركة بيانات بين خيوط، احمِ الوصول لتجنب race conditions. استخدم RAII لإدارة الأقفال حتى تتحرر عند الخروج من النطاق.\n\nانتبه إلى deadlocks عند أخذ عدة أقفال بترتيب مختلف. لا تستخدم thread لكل مهمة صغيرة دون قياس، وحدد طريقة إيقاف الخيوط وانتظارها عبر join أو jthread في الإصدارات الحديثة."
+          },
+          "codeExamples": [
+            "std::mutex mutex;\n{\n  std::lock_guard<std::mutex> lock(mutex);\n  ++counter;\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l4_concurrency",
+            "title": {
+              "en": "اختبار: التزامن والخيوط",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l4_concurrency",
+                "prompt": {
+                  "en": "ما الغرض من mutex؟",
+                  "ar": "ما الغرض من mutex؟"
+                },
+                "options": {
+                  "en": [
+                    "تنظيم الوصول المتزامن إلى مورد مشترك",
+                    "تخزين النصوص",
+                    "فرز المصفوفات"
+                  ],
+                  "ar": [
+                    "تنظيم الوصول المتزامن إلى مورد مشترك",
+                    "تخزين النصوص",
+                    "فرز المصفوفات"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تنظيم الوصول المتزامن إلى مورد مشترك",
+                  "ar": "الإجابة الصحيحة: تنظيم الوصول المتزامن إلى مورد مشترك"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l4_performance",
+          "title": {
+            "en": "قياس الأداء",
+            "ar": "قياس الأداء"
+          },
+          "content": {
+            "en": "قياس الأداء",
+            "ar": "ابدأ بقياس الأداء قبل التحسين باستخدام profiler أو benchmark مناسب. راقب تخصيص الذاكرة والنسخ غير الضروري والوصول إلى البيانات، واستفد من move semantics وreserve عندما يثبت القياس فائدتهما. التحسين المبكر قد يزيد التعقيد دون أثر ملموس.\n\nقارن بناء Debug وRelease لأن إعدادات التحسين تغير النتائج. استخدم compiler warnings وsanitizers إلى جانب القياس، ولا تضحِ بصحة البرنامج أو وضوحه مقابل مكسب صغير غير مثبت."
+          },
+          "codeExamples": [
+            "values.reserve(expectedCount);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l4_performance",
+            "title": {
+              "en": "اختبار: قياس الأداء",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l4_performance",
+                "prompt": {
+                  "en": "ما الخطوة الأولى الصحيحة لتحسين الأداء؟",
+                  "ar": "ما الخطوة الأولى الصحيحة لتحسين الأداء؟"
+                },
+                "options": {
+                  "en": [
+                    "قياس وتحديد عنق الزجاجة",
+                    "إضافة مؤشرات خام في كل مكان",
+                    "تعطيل التحذيرات"
+                  ],
+                  "ar": [
+                    "قياس وتحديد عنق الزجاجة",
+                    "إضافة مؤشرات خام في كل مكان",
+                    "تعطيل التحذيرات"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "قياس وتحديد عنق الزجاجة",
+                  "ar": "الإجابة الصحيحة: قياس وتحديد عنق الزجاجة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l4_modern_cpp",
+          "title": {
+            "en": "ممارسات C++ الحديثة",
+            "ar": "ممارسات C++ الحديثة"
+          },
+          "content": {
+            "en": "ممارسات C++ الحديثة",
+            "ar": "تستفيد C++ الحديثة من auto وrange-based for وsmart pointers وmove semantics وRAII وواجهات STL. استخدم الميزات التي تجعل الملكية والعمر والأنواع واضحة، وابتعد عن إدارة الذاكرة اليدوية ما لم يكن هناك سبب قوي.\n\nفعّل التحذيرات في المترجم، واستخدم معيار لغة معروفاً مثل C++20 عند توافق بيئة المشروع. راجع Core Guidelines عند تصميم واجهات عامة، واختبر التوافق مع المترجمات والمنصات المستهدفة."
+          },
+          "codeExamples": [
+            "for (const auto& value : values) {\n  std::cout << value << '\\\\n';\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l4_modern_cpp",
+            "title": {
+              "en": "اختبار: ممارسات C++ الحديثة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l4_modern_cpp",
+                "prompt": {
+                  "en": "ما المبدأ الذي يساعد على إدارة الموارد تلقائياً؟",
+                  "ar": "ما المبدأ الذي يساعد على إدارة الموارد تلقائياً؟"
+                },
+                "options": {
+                  "en": [
+                    "RAII",
+                    "global variables",
+                    "goto"
+                  ],
+                  "ar": [
+                    "RAII",
+                    "global variables",
+                    "goto"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "RAII",
+                  "ar": "الإجابة الصحيحة: RAII"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l4_build",
+          "title": {
+            "en": "البناء وإدارة المشاريع",
+            "ar": "البناء وإدارة المشاريع"
+          },
+          "content": {
+            "en": "البناء وإدارة المشاريع",
+            "ar": "تساعد CMake على وصف أهداف البناء والاعتماديات بطريقة قابلة للنقل بين المترجمات والمنصات. عرّف executable أو library وأضف مصادر المشروع والاعتماديات صراحةً. افصل مجلد build عن ملفات المصدر، واستخدم إعدادات Debug وRelease المناسبة.\n\nلا تعتمد على مسارات محلية ثابتة أو إعدادات محرر واحد. ثبّت نسخ الأدوات والاعتماديات في بيئة CI، وشغّل الاختبارات بعد البناء حتى تكون النتيجة قابلة لإعادة الإنتاج."
+          },
+          "codeExamples": [
+            "cmake -S . -B build\ncmake --build build"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_cpp_l4_build",
+            "title": {
+              "en": "اختبار: البناء وإدارة المشاريع",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_cpp_l4_build",
+                "prompt": {
+                  "en": "ما الغرض من CMake؟",
+                  "ar": "ما الغرض من CMake؟"
+                },
+                "options": {
+                  "en": [
+                    "إدارة إعدادات بناء المشروع",
+                    "تنفيذ SQL",
+                    "تصميم واجهات المستخدم"
+                  ],
+                  "ar": [
+                    "إدارة إعدادات بناء المشروع",
+                    "تنفيذ SQL",
+                    "تصميم واجهات المستخدم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إدارة إعدادات بناء المشروع",
+                  "ar": "الإجابة الصحيحة: إدارة إعدادات بناء المشروع"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "cpp_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "cpp_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "cout؟",
+            "ar": "cout؟"
+          },
+          "options": {
+            "en": [
+              "طباعة",
+              "حذف"
+            ],
+            "ar": [
+              "طباعة",
+              "حذف"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "طباعة",
+            "ar": "طباعة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cpp_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "cpp_l1",
+        "cpp_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "template؟",
+            "ar": "template؟"
+          },
+          "options": {
+            "en": [
+              "قالب",
+              "لون"
+            ],
+            "ar": [
+              "قالب",
+              "لون"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "قالب",
+            "ar": "قالب"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cpp_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "cpp_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "وراثة؟",
+            "ar": "وراثة؟"
+          },
+          "options": {
+            "en": [
+              "extends/public",
+              "css"
+            ],
+            "ar": [
+              "extends/public",
+              "css"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "extends/public",
+            "ar": "extends/public"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cpp_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "cpp_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "vector؟",
+            "ar": "vector؟"
+          },
+          "options": {
+            "en": [
+              "مصفوفة ديناميكية",
+              "نص فقط"
+            ],
+            "ar": [
+              "مصفوفة ديناميكية",
+              "نص فقط"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "مصفوفة ديناميكية",
+            "ar": "مصفوفة ديناميكية"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "commit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "path": "assets/courses/cpp.json",
+    "blobSha": "8fba5596e506fbe01395e2e08a17ff59d05ff66c",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

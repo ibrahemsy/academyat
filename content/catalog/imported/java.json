@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "java",
+  "title": {
+    "en": "Java",
+    "ar": "جافا"
+  },
+  "description": {
+    "en": "من الصفر إلى احتراف جافا",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "☕",
+    "colorValue": 4293757696
+  },
+  "levels": [
+    {
+      "id": "java_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "البداية",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "java_f1",
+          "title": {
+            "en": "Intro",
+            "ar": "مقدمة"
+          },
+          "content": {
+            "en": "Intro",
+            "ar": "```java\nSystem.out.println(\"مرحباً\");\n```"
+          },
+          "codeExamples": [
+            "System.out.println(\"Hi\");"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qjv_f1",
+            "title": {
+              "en": "اختبار: مقدمة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "JVM؟",
+                  "ar": "JVM؟"
+                },
+                "options": {
+                  "en": [
+                    "Java Virtual Machine",
+                    "Variable"
+                  ],
+                  "ar": [
+                    "آلة جافا الافتراضية",
+                    "متغير"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "آلة جافا",
+                  "ar": "آلة جافا"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java_beginner",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "كلاسات",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "java_q1",
+      "lessons": [
+        {
+          "id": "java_b1",
+          "title": {
+            "en": "Classes",
+            "ar": "الكلاسات"
+          },
+          "content": {
+            "en": "Classes",
+            "ar": "```java\nclass Person { String name; }\n```"
+          },
+          "codeExamples": [
+            "Person p = new Person();"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qjv_b1",
+            "title": {
+              "en": "اختبار: الكلاسات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "new؟",
+                  "ar": "new؟"
+                },
+                "options": {
+                  "en": [
+                    "ينشئ كائن",
+                    "يحذف"
+                  ],
+                  "ar": [
+                    "ينشئ كائن",
+                    "يحذف"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ينشئ كائن",
+                  "ar": "ينشئ كائن"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java_intermediate",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "وراثة",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "java_q1",
+      "lessons": [
+        {
+          "id": "java_i1",
+          "title": {
+            "en": "Inheritance",
+            "ar": "الوراثة"
+          },
+          "content": {
+            "en": "Inheritance",
+            "ar": "```java\nclass Dog extends Animal {}\n```"
+          },
+          "codeExamples": [
+            "interface Drawable { void draw(); }"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qjv_i1",
+            "title": {
+              "en": "اختبار: الوراثة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "عدة واجهات؟",
+                  "ar": "عدة واجهات؟"
+                },
+                "options": {
+                  "en": [
+                    "نعم",
+                    "لا"
+                  ],
+                  "ar": [
+                    "نعم",
+                    "لا"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "نعم",
+                  "ar": "نعم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java_advanced",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "Generics",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "java_q2",
+      "lessons": [
+        {
+          "id": "java_a1",
+          "title": {
+            "en": "Generics",
+            "ar": "Generics"
+          },
+          "content": {
+            "en": "Generics",
+            "ar": "```java\nList<String> list = new ArrayList<>();\n```"
+          },
+          "codeExamples": [
+            "Map<String, Integer> m = new HashMap<>();"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qjv_a1",
+            "title": {
+              "en": "اختبار: Generics",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Generics؟",
+                  "ar": "Generics؟"
+                },
+                "options": {
+                  "en": [
+                    "أنواع عامة",
+                    "أسلوب"
+                  ],
+                  "ar": [
+                    "أنواع عامة",
+                    "أسلوب"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أنواع عامة",
+                  "ar": "أنواع عامة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java_pro",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "Streams",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "java_q3",
+      "lessons": [
+        {
+          "id": "java_p1",
+          "title": {
+            "en": "Streams",
+            "ar": "Streams"
+          },
+          "content": {
+            "en": "Streams",
+            "ar": "```java\nlist.stream().filter(x -> x > 5).collect(Collectors.toList());\n```"
+          },
+          "codeExamples": [
+            "nums.stream().map(n -> n*2).toList();"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qjv_p1",
+            "title": {
+              "en": "اختبار: Streams",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Stream؟",
+                  "ar": "Stream؟"
+                },
+                "options": {
+                  "en": [
+                    "معالجة بيانات",
+                    "شبكة"
+                  ],
+                  "ar": [
+                    "معالجة بيانات",
+                    "شبكة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "معالجة بيانات",
+                  "ar": "معالجة بيانات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "java_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "java_foundation"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "JVM؟",
+            "ar": "JVM؟"
+          },
+          "options": {
+            "en": [
+              "آلة افتراضية",
+              "متغير"
+            ],
+            "ar": [
+              "آلة افتراضية",
+              "متغير"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "آلة افتراضية",
+            "ar": "آلة افتراضية"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "java_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "java_beginner",
+        "java_intermediate"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "extends؟",
+            "ar": "extends؟"
+          },
+          "options": {
+            "en": [
+              "وراثة",
+              "استيراد"
+            ],
+            "ar": [
+              "وراثة",
+              "استيراد"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "وراثة",
+            "ar": "وراثة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "java_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "java_advanced"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "Generics؟",
+            "ar": "Generics؟"
+          },
+          "options": {
+            "en": [
+              "أنواع عامة",
+              "أسلوب"
+            ],
+            "ar": [
+              "أنواع عامة",
+              "أسلوب"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "أنواع عامة",
+            "ar": "أنواع عامة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "java_final",
+      "title": {
+        "en": "FINAL",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "java_pro"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "Stream؟",
+            "ar": "Stream؟"
+          },
+          "options": {
+            "en": [
+              "معالجة",
+              "شبكة"
+            ],
+            "ar": [
+              "معالجة",
+              "شبكة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "معالجة",
+            "ar": "معالجة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/java.json",
+    "blobSha": "3d1c2290f93cbdb1956049ef361a3f521e50ebee",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

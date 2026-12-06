@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "ibrahemsy/flutter-programming-academy",
+  "sourceBranch": "main",
+  "sourceCommit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+  "importedAt": "2026-12-04",
+  "licenseStatus": "No LICENSE/COPYING file found in inspected source tree; transfer is based on repository owner's explicit consolidation request. Reconfirm third-party content rights before public redistribution.",
+  "qualityStatus": "not-yet-editorially-reviewed",
+  "files": [
+    {
+      "name": "ai_tools.json",
+      "sourceBlobSha": "cf87121ea461f89a4dcc335156aeaff5dc670c8e",
+      "commitSha": "7c6225b1965c1e717d31b47ad12bd6c80b1284b6"
+    },
+    {
+      "name": "angular.json",
+      "sourceBlobSha": "aa8f19dec6c32cfbcadf48ed0b5953494a22e30e",
+      "commitSha": "8fef6fb40e9ed3cd71898ee2212da760ac313eb5"
+    },
+    {
+      "name": "cloud_db.json",
+      "sourceBlobSha": "cfe069ede7be7bf627b0b35cdb82619563ce41b7",
+      "commitSha": "d656f222530ab41b4087e37dd83738f891d307e3"
+    },
+    {
+      "name": "cpp.json",
+      "sourceBlobSha": "e82df387355d51cba0c0c4f0a77829638102eb76",
+      "commitSha": "9f246ea293ec039866ab8473c87ce05ab5e9a90f"
+    },
+    {
+      "name": "dart.json",
+      "sourceBlobSha": "b090a764a518a660ea7b66e2187f646758189fb1",
+      "commitSha": "db2e93a68d6980a685734032e7f5ef787748a735"
+    }
+  ]
+}

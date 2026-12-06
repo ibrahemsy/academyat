@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "ai",
+  "title": {
+    "en": "Artificial Intelligence",
+    "ar": "الذكاء الاصطناعي"
+  },
+  "description": {
+    "en": "من الصفر إلى مفاهيم ML و NLP",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🤖",
+    "colorValue": 4288235440
+  },
+  "levels": [
+    {
+      "id": "ai_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "ما هو الذكاء الاصطناعي؟",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "ai_f1",
+          "title": {
+            "en": "What is AI",
+            "ar": "ما هو الذكاء الاصطناعي؟"
+          },
+          "content": {
+            "en": "What is AI",
+            "ar": "الذكاء الاصطناعي محاكاة القدرات البشرية بالحاسوب."
+          },
+          "codeExamples": [
+            "AI = Artificial Intelligence"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qai_f1",
+            "title": {
+              "en": "اختبار: ما هو الذكاء الاصطناعي؟",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "AI تعني؟",
+                  "ar": "AI تعني؟"
+                },
+                "options": {
+                  "en": [
+                    "ذكاء اصطناعي",
+                    "إنترنت"
+                  ],
+                  "ar": [
+                    "ذكاء اصطناعي",
+                    "إنترنت"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ذكاء اصطناعي",
+                  "ar": "ذكاء اصطناعي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai_beginner",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "تعلم آلي",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "ai_q1",
+      "lessons": [
+        {
+          "id": "ai_b1",
+          "title": {
+            "en": "ML Intro",
+            "ar": "مقدمة التعلم الآلي"
+          },
+          "content": {
+            "en": "ML Intro",
+            "ar": "التعلم الآلي يتعلم من البيانات دون برمجة صريحة."
+          },
+          "codeExamples": [
+            "supervised / unsupervised"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qai_b1",
+            "title": {
+              "en": "اختبار: مقدمة التعلم الآلي",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "ML؟",
+                  "ar": "ML؟"
+                },
+                "options": {
+                  "en": [
+                    "تعلم من البيانات",
+                    "قواعد ثابتة فقط"
+                  ],
+                  "ar": [
+                    "تعلم من البيانات",
+                    "قواعد ثابتة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تعلم من البيانات",
+                  "ar": "تعلم من البيانات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai_intermediate",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "الشبكات العصبية",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "ai_q1",
+      "lessons": [
+        {
+          "id": "ai_i1",
+          "title": {
+            "en": "Neural Nets",
+            "ar": "الشبكات العصبية"
+          },
+          "content": {
+            "en": "Neural Nets",
+            "ar": "طبقات من العصبونات الاصطناعية."
+          },
+          "codeExamples": [
+            "input -> hidden -> output"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qai_i1",
+            "title": {
+              "en": "اختبار: الشبكات العصبية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "طبقة مخفية؟",
+                  "ar": "طبقة مخفية؟"
+                },
+                "options": {
+                  "en": [
+                    "hidden",
+                    "print"
+                  ],
+                  "ar": [
+                    "hidden",
+                    "print"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "hidden",
+                  "ar": "hidden"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai_advanced",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "NLP",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "ai_q2",
+      "lessons": [
+        {
+          "id": "ai_a1",
+          "title": {
+            "en": "NLP",
+            "ar": "معالجة اللغة"
+          },
+          "content": {
+            "en": "NLP",
+            "ar": "فهم وتوليد النصوص البشرية."
+          },
+          "codeExamples": [
+            "tokenization, transformers"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qai_a1",
+            "title": {
+              "en": "اختبار: معالجة اللغة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "NLP؟",
+                  "ar": "NLP؟"
+                },
+                "options": {
+                  "en": [
+                    "لغة طبيعية",
+                    "صور فقط"
+                  ],
+                  "ar": [
+                    "لغة طبيعية",
+                    "صور فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لغة طبيعية",
+                  "ar": "لغة طبيعية"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai_pro",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "نماذج كبيرة",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "ai_q3",
+      "lessons": [
+        {
+          "id": "ai_p1",
+          "title": {
+            "en": "LLMs",
+            "ar": "النماذج اللغوية الكبيرة"
+          },
+          "content": {
+            "en": "LLMs",
+            "ar": "مثل GPT — نماذج مدربة على نصوص ضخمة."
+          },
+          "codeExamples": [
+            "LLM = Large Language Model"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qai_p1",
+            "title": {
+              "en": "اختبار: النماذج اللغوية الكبيرة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "LLM؟",
+                  "ar": "LLM؟"
+                },
+                "options": {
+                  "en": [
+                    "نموذج لغوي كبير",
+                    "قاعدة بيانات"
+                  ],
+                  "ar": [
+                    "نموذج لغوي كبير",
+                    "قاعدة بيانات"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "نموذج لغوي كبير",
+                  "ar": "نموذج لغوي كبير"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "ai_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "ai_foundation"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "AI؟",
+            "ar": "AI؟"
+          },
+          "options": {
+            "en": [
+              "ذكاء اصطناعي",
+              "عتاد"
+            ],
+            "ar": [
+              "ذكاء اصطناعي",
+              "عتاد"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "ذكاء اصطناعي",
+            "ar": "ذكاء اصطناعي"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ai_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "ai_beginner",
+        "ai_intermediate"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "ML؟",
+            "ar": "ML؟"
+          },
+          "options": {
+            "en": [
+              "تعلم من بيانات",
+              "قواعد فقط"
+            ],
+            "ar": [
+              "تعلم من بيانات",
+              "قواعد فقط"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تعلم من بيانات",
+            "ar": "تعلم من بيانات"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ai_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "ai_advanced"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "NLP؟",
+            "ar": "NLP؟"
+          },
+          "options": {
+            "en": [
+              "لغة",
+              "صور"
+            ],
+            "ar": [
+              "لغة",
+              "صور"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "لغة",
+            "ar": "لغة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ai_final",
+      "title": {
+        "en": "FINAL",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "ai_pro"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "LLM؟",
+            "ar": "LLM؟"
+          },
+          "options": {
+            "en": [
+              "نموذج لغوي",
+              "قاعدة"
+            ],
+            "ar": [
+              "نموذج لغوي",
+              "قاعدة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "نموذج لغوي",
+            "ar": "نموذج لغوي"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/ai.json",
+    "blobSha": "11aa02e6aa0e4d4a43c0e97ae740404c275cecef",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

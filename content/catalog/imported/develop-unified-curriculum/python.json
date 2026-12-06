@@ -1,0 +1,3051 @@
+{
+  "schemaVersion": 1,
+  "id": "python",
+  "title": {
+    "en": "Python",
+    "ar": "بايثون"
+  },
+  "description": {
+    "en": "من الصفر إلى احتراف بايثون",
+    "ar": ""
+  },
+  "category": {
+    "en": "",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🐍",
+    "colorValue": 4281898667
+  },
+  "levels": [
+    {
+      "id": "py_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "البداية مع بايثون",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "py_f1",
+          "title": {
+            "en": "Intro",
+            "ar": "مقدمة"
+          },
+          "content": {
+            "en": "Python",
+            "ar": "بايثون لغة مفسّرة سهلة.\n\n```python\nprint(\"مرحباً\")\n```"
+          },
+          "codeExamples": [
+            "print(\"Hello\")"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qpf1",
+            "title": {
+              "en": "اختبار مقدمة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Interpreted?",
+                  "ar": "مفسّرة؟"
+                },
+                "options": {
+                  "en": [
+                    "Yes",
+                    "No"
+                  ],
+                  "ar": [
+                    "نعم",
+                    "لا"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Yes",
+                  "ar": "نعم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l2",
+          "title": {
+            "en": "Variables",
+            "ar": "المتغيرات"
+          },
+          "content": {
+            "en": "المتغير اسم يشير إلى قيمة ويمكن إعادة إسناد قيمة جديدة إليه.",
+            "ar": "المتغير اسم يشير إلى قيمة ويمكن إعادة إسناد قيمة جديدة إليه.\n\nمثال:\n```python\nname = \"Sara\"\nage = 20\nage = age + 1\n```"
+          },
+          "codeExamples": [
+            "name = \"Sara\"\nage = 20\nage = age + 1"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_foundation_l2",
+            "title": {
+              "en": "اختبار المتغيرات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_foundation_l2_1",
+                "prompt": {
+                  "en": "ما الذي يفعله إسناد قيمة إلى متغير؟",
+                  "ar": "ما الذي يفعله إسناد قيمة إلى متغير؟"
+                },
+                "options": {
+                  "en": [
+                    "يحفظ قيمة تحت اسم",
+                    "يحذف البرنامج",
+                    "ينشئ ملفاً"
+                  ],
+                  "ar": [
+                    "يحفظ قيمة تحت اسم",
+                    "يحذف البرنامج",
+                    "ينشئ ملفاً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "يحفظ قيمة تحت اسم",
+                  "ar": "الإجابة الصحيحة: يحفظ قيمة تحت اسم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l3",
+          "title": {
+            "en": "Data Types",
+            "ar": "أنواع البيانات"
+          },
+          "content": {
+            "en": "تعرّف على الأنواع الأساسية: النصوص والأعداد الصحيحة والعشرية والقيم المنطقية.",
+            "ar": "تعرّف على الأنواع الأساسية: النصوص والأعداد الصحيحة والعشرية والقيم المنطقية.\n\nمثال:\n```python\nname = \"Ali\"     # str\nage = 18          # int\nheight = 1.75     # float\nactive = True     # bool\n```"
+          },
+          "codeExamples": [
+            "name = \"Ali\"     # str\nage = 18          # int\nheight = 1.75     # float\nactive = True     # bool"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_foundation_l3",
+            "title": {
+              "en": "اختبار أنواع البيانات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_foundation_l3_1",
+                "prompt": {
+                  "en": "ما نوع القيمة 3.14؟",
+                  "ar": "ما نوع القيمة 3.14؟"
+                },
+                "options": {
+                  "en": [
+                    "float",
+                    "str",
+                    "bool"
+                  ],
+                  "ar": [
+                    "float",
+                    "str",
+                    "bool"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "float",
+                  "ar": "الإجابة الصحيحة: float"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l4",
+          "title": {
+            "en": "Input and Output",
+            "ar": "الإدخال والإخراج"
+          },
+          "content": {
+            "en": "تقرأ input مدخلات المستخدم كنص، وتعرض print النتائج على الشاشة.",
+            "ar": "تقرأ input مدخلات المستخدم كنص، وتعرض print النتائج على الشاشة.\n\nمثال:\n```python\nname = input(\"اسمك: \")\nprint(\"مرحباً\", name)\n```"
+          },
+          "codeExamples": [
+            "name = input(\"اسمك: \")\nprint(\"مرحباً\", name)"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_foundation_l4",
+            "title": {
+              "en": "اختبار الإدخال والإخراج",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_foundation_l4_1",
+                "prompt": {
+                  "en": "ما نوع القيمة التي تعيدها input افتراضياً؟",
+                  "ar": "ما نوع القيمة التي تعيدها input افتراضياً؟"
+                },
+                "options": {
+                  "en": [
+                    "str",
+                    "int",
+                    "bool"
+                  ],
+                  "ar": [
+                    "str",
+                    "int",
+                    "bool"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "str",
+                  "ar": "الإجابة الصحيحة: str"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l5",
+          "title": {
+            "en": "Comments",
+            "ar": "التعليقات"
+          },
+          "content": {
+            "en": "تبدأ التعليقات في Python بالرمز # ولا ينفذها المفسر؛ استخدمها لشرح سبب الكود.",
+            "ar": "تبدأ التعليقات في Python بالرمز # ولا ينفذها المفسر؛ استخدمها لشرح سبب الكود.\n\nمثال:\n```python\n# حساب مساحة المستطيل\nwidth = 4\nheight = 3\narea = width * height\n```"
+          },
+          "codeExamples": [
+            "# حساب مساحة المستطيل\nwidth = 4\nheight = 3\narea = width * height"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_foundation_l5",
+            "title": {
+              "en": "اختبار التعليقات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_foundation_l5_1",
+                "prompt": {
+                  "en": "أي رمز يبدأ تعليقاً أحادي السطر؟",
+                  "ar": "أي رمز يبدأ تعليقاً أحادي السطر؟"
+                },
+                "options": {
+                  "en": [
+                    "#",
+                    "//",
+                    "<!--"
+                  ],
+                  "ar": [
+                    "#",
+                    "//",
+                    "<!--"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "#",
+                  "ar": "الإجابة الصحيحة: #"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l6",
+          "title": {
+            "en": "Arithmetic Operators",
+            "ar": "العوامل الحسابية"
+          },
+          "content": {
+            "en": "تستخدم + و- و* و/ للحساب، و// للقسمة الصحيحة، و% للباقي، و** للأس.",
+            "ar": "تستخدم + و- و* و/ للحساب، و// للقسمة الصحيحة، و% للباقي، و** للأس.\n\nمثال:\n```python\na = 7\nb = 2\nprint(a // b)  # 3\nprint(a % b)   # 1\n```"
+          },
+          "codeExamples": [
+            "a = 7\nb = 2\nprint(a // b)  # 3\nprint(a % b)   # 1"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_foundation_l6",
+            "title": {
+              "en": "اختبار العوامل الحسابية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_foundation_l6_1",
+                "prompt": {
+                  "en": "ما ناتج 7 % 2؟",
+                  "ar": "ما ناتج 7 % 2؟"
+                },
+                "options": {
+                  "en": [
+                    "1",
+                    "3.5",
+                    "0"
+                  ],
+                  "ar": [
+                    "1",
+                    "3.5",
+                    "0"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "1",
+                  "ar": "الإجابة الصحيحة: 1"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l7",
+          "title": {
+            "en": "Strings",
+            "ar": "النصوص"
+          },
+          "content": {
+            "en": "النصوص سلاسل من المحارف. يمكن دمجها، وقياس طولها، والوصول إلى محرف بواسطة الفهرس.",
+            "ar": "النصوص سلاسل من المحارف. يمكن دمجها، وقياس طولها، والوصول إلى محرف بواسطة الفهرس.\n\nمثال:\n```python\nlanguage = \"Python\"\nprint(language[0])\nprint(len(language))\n```"
+          },
+          "codeExamples": [
+            "language = \"Python\"\nprint(language[0])\nprint(len(language))"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_foundation_l7",
+            "title": {
+              "en": "اختبار النصوص",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_foundation_l7_1",
+                "prompt": {
+                  "en": "ما فهرس أول محرف في السلسلة؟",
+                  "ar": "ما فهرس أول محرف في السلسلة؟"
+                },
+                "options": {
+                  "en": [
+                    "0",
+                    "1",
+                    "-1"
+                  ],
+                  "ar": [
+                    "0",
+                    "1",
+                    "-1"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "0",
+                  "ar": "الإجابة الصحيحة: 0"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l8",
+          "title": {
+            "en": "Numbers",
+            "ar": "الأعداد"
+          },
+          "content": {
+            "en": "تدعم Python الأعداد الصحيحة int والعشرية float، ويمكن التحويل بينها عند الحاجة.",
+            "ar": "تدعم Python الأعداد الصحيحة int والعشرية float، ويمكن التحويل بينها عند الحاجة.\n\nمثال:\n```python\ncount = 5\nprice = 2.5\ntotal = count * price\nprint(total)\n```"
+          },
+          "codeExamples": [
+            "count = 5\nprice = 2.5\ntotal = count * price\nprint(total)"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_foundation_l8",
+            "title": {
+              "en": "اختبار الأعداد",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_foundation_l8_1",
+                "prompt": {
+                  "en": "أي نوع يمثل عدداً صحيحاً؟",
+                  "ar": "أي نوع يمثل عدداً صحيحاً؟"
+                },
+                "options": {
+                  "en": [
+                    "int",
+                    "float",
+                    "str"
+                  ],
+                  "ar": [
+                    "int",
+                    "float",
+                    "str"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "int",
+                  "ar": "الإجابة الصحيحة: int"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l9",
+          "title": {
+            "en": "Type Conversion",
+            "ar": "تحويل الأنواع"
+          },
+          "content": {
+            "en": "استخدم int وfloat وstr لتحويل القيم. تحقق من المدخلات قبل تحويلها لتجنب ValueError.",
+            "ar": "استخدم int وfloat وstr لتحويل القيم. تحقق من المدخلات قبل تحويلها لتجنب ValueError.\n\nمثال:\n```python\nage_text = \"21\"\nage = int(age_text)\nprint(age + 1)\n```"
+          },
+          "codeExamples": [
+            "age_text = \"21\"\nage = int(age_text)\nprint(age + 1)"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_foundation_l9",
+            "title": {
+              "en": "اختبار تحويل الأنواع",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_foundation_l9_1",
+                "prompt": {
+                  "en": "ما وظيفة int(\"12\")؟",
+                  "ar": "ما وظيفة int(\"12\")؟"
+                },
+                "options": {
+                  "en": [
+                    "تحويل النص إلى عدد صحيح",
+                    "تحويل العدد إلى نص",
+                    "تقريب العدد"
+                  ],
+                  "ar": [
+                    "تحويل النص إلى عدد صحيح",
+                    "تحويل العدد إلى نص",
+                    "تقريب العدد"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تحويل النص إلى عدد صحيح",
+                  "ar": "الإجابة الصحيحة: تحويل النص إلى عدد صحيح"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l10",
+          "title": {
+            "en": "Boolean Values",
+            "ar": "القيم المنطقية"
+          },
+          "content": {
+            "en": "القيم المنطقية True وFalse تنتج غالباً من المقارنات وتتحكم في مسارات التنفيذ.",
+            "ar": "القيم المنطقية True وFalse تنتج غالباً من المقارنات وتتحكم في مسارات التنفيذ.\n\nمثال:\n```python\ntemperature = 30\nis_hot = temperature > 25\nprint(is_hot)\n```"
+          },
+          "codeExamples": [
+            "temperature = 30\nis_hot = temperature > 25\nprint(is_hot)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_foundation_l10",
+            "title": {
+              "en": "اختبار القيم المنطقية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_foundation_l10_1",
+                "prompt": {
+                  "en": "ما نوع نتيجة المقارنة 5 > 2؟",
+                  "ar": "ما نوع نتيجة المقارنة 5 > 2؟"
+                },
+                "options": {
+                  "en": [
+                    "bool",
+                    "str",
+                    "list"
+                  ],
+                  "ar": [
+                    "bool",
+                    "str",
+                    "list"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "bool",
+                  "ar": "الإجابة الصحيحة: bool"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_beginner",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "قوائم ودوال",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "py_q1",
+      "lessons": [
+        {
+          "id": "py_b1",
+          "title": {
+            "en": "Lists",
+            "ar": "القوائم"
+          },
+          "content": {
+            "en": "lists",
+            "ar": "```python\nfruits = [\"تفاح\", \"موز\"]\nfruits.append(\"عنب\")\n```"
+          },
+          "codeExamples": [
+            "nums = [1, 2, 3]"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "qpb1",
+            "title": {
+              "en": "اختبار القوائم",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Add item?",
+                  "ar": "إضافة؟"
+                },
+                "options": {
+                  "en": [
+                    "append()",
+                    "add()"
+                  ],
+                  "ar": [
+                    "append()",
+                    "add()"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "append",
+                  "ar": "append"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_beginner_l2",
+          "title": {
+            "en": "Lists",
+            "ar": "القوائم"
+          },
+          "content": {
+            "en": "القائمة تجمع عناصر مرتبة قابلة للتعديل. استخدم append للإضافة وremove للحذف.",
+            "ar": "القائمة تجمع عناصر مرتبة قابلة للتعديل. استخدم append للإضافة وremove للحذف.\n\nمثال:\n```python\nfruits = [\"تفاح\", \"موز\"]\nfruits.append(\"عنب\")\nprint(fruits)\n```"
+          },
+          "codeExamples": [
+            "fruits = [\"تفاح\", \"موز\"]\nfruits.append(\"عنب\")\nprint(fruits)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_beginner_l2",
+            "title": {
+              "en": "اختبار القوائم",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_beginner_l2_1",
+                "prompt": {
+                  "en": "ما الدالة التي تضيف عنصراً إلى نهاية القائمة؟",
+                  "ar": "ما الدالة التي تضيف عنصراً إلى نهاية القائمة؟"
+                },
+                "options": {
+                  "en": [
+                    "append()",
+                    "add()",
+                    "push()"
+                  ],
+                  "ar": [
+                    "append()",
+                    "add()",
+                    "push()"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "append()",
+                  "ar": "الإجابة الصحيحة: append()"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_beginner_l3",
+          "title": {
+            "en": "Tuples",
+            "ar": "الصفوف الثابتة"
+          },
+          "content": {
+            "en": "tuple تشبه القائمة لكنها غير قابلة للتعديل بعد إنشائها، وتناسب البيانات الثابتة.",
+            "ar": "tuple تشبه القائمة لكنها غير قابلة للتعديل بعد إنشائها، وتناسب البيانات الثابتة.\n\nمثال:\n```python\npoint = (10, 20)\nx, y = point\nprint(x)\n```"
+          },
+          "codeExamples": [
+            "point = (10, 20)\nx, y = point\nprint(x)"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_beginner_l3",
+            "title": {
+              "en": "اختبار الصفوف الثابتة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_beginner_l3_1",
+                "prompt": {
+                  "en": "هل يمكن تغيير عنصر داخل tuple؟",
+                  "ar": "هل يمكن تغيير عنصر داخل tuple؟"
+                },
+                "options": {
+                  "en": [
+                    "لا، هي غير قابلة للتعديل",
+                    "نعم دائماً",
+                    "فقط باستخدام append"
+                  ],
+                  "ar": [
+                    "لا، هي غير قابلة للتعديل",
+                    "نعم دائماً",
+                    "فقط باستخدام append"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا، هي غير قابلة للتعديل",
+                  "ar": "الإجابة الصحيحة: لا، هي غير قابلة للتعديل"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_beginner_l4",
+          "title": {
+            "en": "Sets",
+            "ar": "المجموعات"
+          },
+          "content": {
+            "en": "set تخزن قيماً فريدة غير مرتبة، وتفيد في إزالة التكرار وتنفيذ عمليات الاتحاد والتقاطع.",
+            "ar": "set تخزن قيماً فريدة غير مرتبة، وتفيد في إزالة التكرار وتنفيذ عمليات الاتحاد والتقاطع.\n\nمثال:\n```python\nnumbers = {1, 2, 2, 3}\nprint(numbers)  # {1, 2, 3}\n```"
+          },
+          "codeExamples": [
+            "numbers = {1, 2, 2, 3}\nprint(numbers)  # {1, 2, 3}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_beginner_l4",
+            "title": {
+              "en": "اختبار المجموعات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_beginner_l4_1",
+                "prompt": {
+                  "en": "ما الخاصية الأساسية للمجموعة set؟",
+                  "ar": "ما الخاصية الأساسية للمجموعة set؟"
+                },
+                "options": {
+                  "en": [
+                    "لا تحتفظ بالتكرارات",
+                    "تحفظ ترتيب الإدخال دائماً",
+                    "تقبل المفاتيح فقط"
+                  ],
+                  "ar": [
+                    "لا تحتفظ بالتكرارات",
+                    "تحفظ ترتيب الإدخال دائماً",
+                    "تقبل المفاتيح فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا تحتفظ بالتكرارات",
+                  "ar": "الإجابة الصحيحة: لا تحتفظ بالتكرارات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_beginner_l5",
+          "title": {
+            "en": "Dictionaries",
+            "ar": "القواميس"
+          },
+          "content": {
+            "en": "القاموس يخزن أزواج مفتاح وقيمة. اقرأ القيمة بالمفتاح وأضف أو حدّث عناصر بالإسناد.",
+            "ar": "القاموس يخزن أزواج مفتاح وقيمة. اقرأ القيمة بالمفتاح وأضف أو حدّث عناصر بالإسناد.\n\nمثال:\n```python\nuser = {\"name\": \"Mona\", \"age\": 22}\nuser[\"city\"] = \"Damascus\"\nprint(user[\"name\"])\n```"
+          },
+          "codeExamples": [
+            "user = {\"name\": \"Mona\", \"age\": 22}\nuser[\"city\"] = \"Damascus\"\nprint(user[\"name\"])"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_beginner_l5",
+            "title": {
+              "en": "اختبار القواميس",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_beginner_l5_1",
+                "prompt": {
+                  "en": "كيف نصل إلى قيمة name؟",
+                  "ar": "كيف نصل إلى قيمة name؟"
+                },
+                "options": {
+                  "en": [
+                    "user[\"name\"]",
+                    "user.name()",
+                    "user( name )"
+                  ],
+                  "ar": [
+                    "user[\"name\"]",
+                    "user.name()",
+                    "user( name )"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "user[\"name\"]",
+                  "ar": "الإجابة الصحيحة: user[\"name\"]"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_beginner_l6",
+          "title": {
+            "en": "For Loops",
+            "ar": "حلقة for"
+          },
+          "content": {
+            "en": "تكرر for تنفيذ كتلة لكل عنصر في مجموعة، ويمكن استخدامها مع النصوص والقوائم والمدى.",
+            "ar": "تكرر for تنفيذ كتلة لكل عنصر في مجموعة، ويمكن استخدامها مع النصوص والقوائم والمدى.\n\nمثال:\n```python\nfor fruit in [\"تفاح\", \"موز\"]:\n    print(fruit)\n```"
+          },
+          "codeExamples": [
+            "for fruit in [\"تفاح\", \"موز\"]:\n    print(fruit)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_beginner_l6",
+            "title": {
+              "en": "اختبار حلقة for",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_beginner_l6_1",
+                "prompt": {
+                  "en": "على ماذا تمر حلقة for في المثال؟",
+                  "ar": "على ماذا تمر حلقة for في المثال؟"
+                },
+                "options": {
+                  "en": [
+                    "على عناصر القائمة",
+                    "على مفاتيح النظام",
+                    "على الملفات فقط"
+                  ],
+                  "ar": [
+                    "على عناصر القائمة",
+                    "على مفاتيح النظام",
+                    "على الملفات فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "على عناصر القائمة",
+                  "ar": "الإجابة الصحيحة: على عناصر القائمة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_beginner_l7",
+          "title": {
+            "en": "While Loops",
+            "ar": "حلقة while"
+          },
+          "content": {
+            "en": "تستمر while ما دام الشرط صحيحاً. حدّث متغيرات الشرط لتجنب الحلقة اللانهائية.",
+            "ar": "تستمر while ما دام الشرط صحيحاً. حدّث متغيرات الشرط لتجنب الحلقة اللانهائية.\n\nمثال:\n```python\ncount = 3\nwhile count > 0:\n    print(count)\n    count -= 1\n```"
+          },
+          "codeExamples": [
+            "count = 3\nwhile count > 0:\n    print(count)\n    count -= 1"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_beginner_l7",
+            "title": {
+              "en": "اختبار حلقة while",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_beginner_l7_1",
+                "prompt": {
+                  "en": "متى تتوقف while؟",
+                  "ar": "متى تتوقف while؟"
+                },
+                "options": {
+                  "en": [
+                    "عندما يصبح الشرط False",
+                    "بعد دورة واحدة دائماً",
+                    "عند تعريف المتغير"
+                  ],
+                  "ar": [
+                    "عندما يصبح الشرط False",
+                    "بعد دورة واحدة دائماً",
+                    "عند تعريف المتغير"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "عندما يصبح الشرط False",
+                  "ar": "الإجابة الصحيحة: عندما يصبح الشرط False"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_beginner_l8",
+          "title": {
+            "en": "Range",
+            "ar": "الدالة range"
+          },
+          "content": {
+            "en": "تنتج range تسلسلاً من الأعداد وتستخدم كثيراً لتكرار عدد محدد من المرات.",
+            "ar": "تنتج range تسلسلاً من الأعداد وتستخدم كثيراً لتكرار عدد محدد من المرات.\n\nمثال:\n```python\nfor number in range(1, 4):\n    print(number)  # 1, 2, 3\n```"
+          },
+          "codeExamples": [
+            "for number in range(1, 4):\n    print(number)  # 1, 2, 3"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_beginner_l8",
+            "title": {
+              "en": "اختبار الدالة range",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_beginner_l8_1",
+                "prompt": {
+                  "en": "هل تتضمن range(1, 4) العدد 4؟",
+                  "ar": "هل تتضمن range(1, 4) العدد 4؟"
+                },
+                "options": {
+                  "en": [
+                    "لا",
+                    "نعم",
+                    "تتضمنه مرتين"
+                  ],
+                  "ar": [
+                    "لا",
+                    "نعم",
+                    "تتضمنه مرتين"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا",
+                  "ar": "الإجابة الصحيحة: لا"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_beginner_l9",
+          "title": {
+            "en": "Functions",
+            "ar": "الدوال"
+          },
+          "content": {
+            "en": "تعرف الدالة باستخدام def لتجميع مهمة قابلة لإعادة الاستخدام، واستدعها باسمها مع الأقواس.",
+            "ar": "تعرف الدالة باستخدام def لتجميع مهمة قابلة لإعادة الاستخدام، واستدعها باسمها مع الأقواس.\n\nمثال:\n```python\ndef greet(name):\n    print(\"أهلاً\", name)\ngreet(\"نور\")\n```"
+          },
+          "codeExamples": [
+            "def greet(name):\n    print(\"أهلاً\", name)\ngreet(\"نور\")"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_beginner_l9",
+            "title": {
+              "en": "اختبار الدوال",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_beginner_l9_1",
+                "prompt": {
+                  "en": "بأي كلمة نعرّف دالة؟",
+                  "ar": "بأي كلمة نعرّف دالة؟"
+                },
+                "options": {
+                  "en": [
+                    "def",
+                    "class",
+                    "loop"
+                  ],
+                  "ar": [
+                    "def",
+                    "class",
+                    "loop"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "def",
+                  "ar": "الإجابة الصحيحة: def"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_beginner_l10",
+          "title": {
+            "en": "Return Values",
+            "ar": "القيم المعادة"
+          },
+          "content": {
+            "en": "تعيد return نتيجة من الدالة إلى المستدعي وتنهي تنفيذ الدالة الحالية.",
+            "ar": "تعيد return نتيجة من الدالة إلى المستدعي وتنهي تنفيذ الدالة الحالية.\n\nمثال:\n```python\ndef square(number):\n    return number * number\nresult = square(4)\n```"
+          },
+          "codeExamples": [
+            "def square(number):\n    return number * number\nresult = square(4)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_beginner_l10",
+            "title": {
+              "en": "اختبار القيم المعادة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_beginner_l10_1",
+                "prompt": {
+                  "en": "ما قيمة result في المثال؟",
+                  "ar": "ما قيمة result في المثال؟"
+                },
+                "options": {
+                  "en": [
+                    "16",
+                    "8",
+                    "4"
+                  ],
+                  "ar": [
+                    "16",
+                    "8",
+                    "4"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "16",
+                  "ar": "الإجابة الصحيحة: 16"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_intermediate",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "قواميس",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "py_q1",
+      "lessons": [
+        {
+          "id": "py_i1",
+          "title": {
+            "en": "Dictionaries",
+            "ar": "القواميس"
+          },
+          "content": {
+            "en": "dict",
+            "ar": "```python\nuser = {\"name\": \"أحمد\"}\n```"
+          },
+          "codeExamples": [
+            "d = {\"a\": 1}"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "qpi1",
+            "title": {
+              "en": "اختبار القواميس",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Access?",
+                  "ar": "الوصول؟"
+                },
+                "options": {
+                  "en": [
+                    "user[\"name\"]",
+                    "user.name"
+                  ],
+                  "ar": [
+                    "user[\"name\"]",
+                    "user.name"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "[]",
+                  "ar": "[]"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l2",
+          "title": {
+            "en": "File Reading",
+            "ar": "قراءة الملفات"
+          },
+          "content": {
+            "en": "افتح الملفات بوضع القراءة واستخدم with لإغلاقها تلقائياً بعد الانتهاء.",
+            "ar": "افتح الملفات بوضع القراءة واستخدم with لإغلاقها تلقائياً بعد الانتهاء.\n\nمثال:\n```python\nwith open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    text = file.read()\nprint(text)\n```"
+          },
+          "codeExamples": [
+            "with open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    text = file.read()\nprint(text)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_intermediate_l2",
+            "title": {
+              "en": "اختبار قراءة الملفات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_intermediate_l2_1",
+                "prompt": {
+                  "en": "لماذا نستخدم with عند فتح الملفات؟",
+                  "ar": "لماذا نستخدم with عند فتح الملفات؟"
+                },
+                "options": {
+                  "en": [
+                    "لضمان إغلاق الملف تلقائياً",
+                    "لتشفير الملف",
+                    "لمنع القراءة"
+                  ],
+                  "ar": [
+                    "لضمان إغلاق الملف تلقائياً",
+                    "لتشفير الملف",
+                    "لمنع القراءة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لضمان إغلاق الملف تلقائياً",
+                  "ar": "الإجابة الصحيحة: لضمان إغلاق الملف تلقائياً"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l3",
+          "title": {
+            "en": "File Writing",
+            "ar": "كتابة الملفات"
+          },
+          "content": {
+            "en": "استخدم الوضع w للكتابة مع استبدال المحتوى، وa للإلحاق. انتبه إلى أن w يمسح المحتوى السابق.",
+            "ar": "استخدم الوضع w للكتابة مع استبدال المحتوى، وa للإلحاق. انتبه إلى أن w يمسح المحتوى السابق.\n\nمثال:\n```python\nwith open(\"notes.txt\", \"a\", encoding=\"utf-8\") as file:\n    file.write(\"سطر جديد\\n\")\n```"
+          },
+          "codeExamples": [
+            "with open(\"notes.txt\", \"a\", encoding=\"utf-8\") as file:\n    file.write(\"سطر جديد\\n\")"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_intermediate_l3",
+            "title": {
+              "en": "اختبار كتابة الملفات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_intermediate_l3_1",
+                "prompt": {
+                  "en": "أي وضع يضيف إلى نهاية الملف؟",
+                  "ar": "أي وضع يضيف إلى نهاية الملف؟"
+                },
+                "options": {
+                  "en": [
+                    "a",
+                    "r",
+                    "x"
+                  ],
+                  "ar": [
+                    "a",
+                    "r",
+                    "x"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "a",
+                  "ar": "الإجابة الصحيحة: a"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l4",
+          "title": {
+            "en": "Exceptions",
+            "ar": "معالجة الاستثناءات"
+          },
+          "content": {
+            "en": "استخدم try وexcept لمعالجة أخطاء متوقعة دون إنهاء البرنامج بصورة مفاجئة.",
+            "ar": "استخدم try وexcept لمعالجة أخطاء متوقعة دون إنهاء البرنامج بصورة مفاجئة.\n\nمثال:\n```python\ntry:\n    value = int(\"abc\")\nexcept ValueError:\n    print(\"المدخل ليس رقماً\")\n```"
+          },
+          "codeExamples": [
+            "try:\n    value = int(\"abc\")\nexcept ValueError:\n    print(\"المدخل ليس رقماً\")"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_intermediate_l4",
+            "title": {
+              "en": "اختبار معالجة الاستثناءات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_intermediate_l4_1",
+                "prompt": {
+                  "en": "أي استثناء يناسب فشل تحويل نص غير رقمي إلى int؟",
+                  "ar": "أي استثناء يناسب فشل تحويل نص غير رقمي إلى int؟"
+                },
+                "options": {
+                  "en": [
+                    "ValueError",
+                    "KeyError",
+                    "IndexError"
+                  ],
+                  "ar": [
+                    "ValueError",
+                    "KeyError",
+                    "IndexError"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ValueError",
+                  "ar": "الإجابة الصحيحة: ValueError"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l5",
+          "title": {
+            "en": "Modules",
+            "ar": "الوحدات البرمجية"
+          },
+          "content": {
+            "en": "الوحدة ملف Python يمكن استيراده لإعادة استخدام الدوال والمتغيرات. استخدم import أو from.",
+            "ar": "الوحدة ملف Python يمكن استيراده لإعادة استخدام الدوال والمتغيرات. استخدم import أو from.\n\nمثال:\n```python\nimport math\nprint(math.sqrt(25))\n```"
+          },
+          "codeExamples": [
+            "import math\nprint(math.sqrt(25))"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_intermediate_l5",
+            "title": {
+              "en": "اختبار الوحدات البرمجية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_intermediate_l5_1",
+                "prompt": {
+                  "en": "ما وظيفة import؟",
+                  "ar": "ما وظيفة import؟"
+                },
+                "options": {
+                  "en": [
+                    "استيراد وحدة",
+                    "حذف وحدة",
+                    "تشغيل حلقة"
+                  ],
+                  "ar": [
+                    "استيراد وحدة",
+                    "حذف وحدة",
+                    "تشغيل حلقة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "استيراد وحدة",
+                  "ar": "الإجابة الصحيحة: استيراد وحدة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l6",
+          "title": {
+            "en": "Packages",
+            "ar": "الحزم"
+          },
+          "content": {
+            "en": "الحزمة تنظّم عدة وحدات في بنية مجلدات، وتسهّل تقسيم المشاريع الكبيرة وإعادة استخدامها.",
+            "ar": "الحزمة تنظّم عدة وحدات في بنية مجلدات، وتسهّل تقسيم المشاريع الكبيرة وإعادة استخدامها.\n\nمثال:\n```python\n# مثال استيراد من حزمة مثبتة\nfrom pathlib import Path\nprint(Path(\".\").resolve())\n```"
+          },
+          "codeExamples": [
+            "# مثال استيراد من حزمة مثبتة\nfrom pathlib import Path\nprint(Path(\".\").resolve())"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_intermediate_l6",
+            "title": {
+              "en": "اختبار الحزم",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_intermediate_l6_1",
+                "prompt": {
+                  "en": "ما الفائدة الأساسية من الحزم؟",
+                  "ar": "ما الفائدة الأساسية من الحزم؟"
+                },
+                "options": {
+                  "en": [
+                    "تنظيم الوحدات وإعادة استخدامها",
+                    "زيادة حجم الصور",
+                    "إيقاف الاستيراد"
+                  ],
+                  "ar": [
+                    "تنظيم الوحدات وإعادة استخدامها",
+                    "زيادة حجم الصور",
+                    "إيقاف الاستيراد"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تنظيم الوحدات وإعادة استخدامها",
+                  "ar": "الإجابة الصحيحة: تنظيم الوحدات وإعادة استخدامها"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l7",
+          "title": {
+            "en": "List Comprehensions",
+            "ar": "إنشاء القوائم المختصر"
+          },
+          "content": {
+            "en": "تسمح list comprehension ببناء قائمة من iterable مع إمكانية تطبيق تحويل أو شرط.",
+            "ar": "تسمح list comprehension ببناء قائمة من iterable مع إمكانية تطبيق تحويل أو شرط.\n\nمثال:\n```python\nsquares = [n * n for n in range(5)]\nprint(squares)\n```"
+          },
+          "codeExamples": [
+            "squares = [n * n for n in range(5)]\nprint(squares)"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_intermediate_l7",
+            "title": {
+              "en": "اختبار إنشاء القوائم المختصر",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_intermediate_l7_1",
+                "prompt": {
+                  "en": "كم عنصراً تنتج range(5) في المثال؟",
+                  "ar": "كم عنصراً تنتج range(5) في المثال؟"
+                },
+                "options": {
+                  "en": [
+                    "5",
+                    "4",
+                    "6"
+                  ],
+                  "ar": [
+                    "5",
+                    "4",
+                    "6"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "5",
+                  "ar": "الإجابة الصحيحة: 5"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l8",
+          "title": {
+            "en": "Lambda",
+            "ar": "الدوال المجهولة"
+          },
+          "content": {
+            "en": "lambda تنشئ دالة صغيرة من تعبير واحد. استخدم def عندما تكون المهمة متعددة الخطوات أو تحتاج توثيقاً.",
+            "ar": "lambda تنشئ دالة صغيرة من تعبير واحد. استخدم def عندما تكون المهمة متعددة الخطوات أو تحتاج توثيقاً.\n\nمثال:\n```python\ndouble = lambda value: value * 2\nprint(double(6))\n```"
+          },
+          "codeExamples": [
+            "double = lambda value: value * 2\nprint(double(6))"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_intermediate_l8",
+            "title": {
+              "en": "اختبار الدوال المجهولة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_intermediate_l8_1",
+                "prompt": {
+                  "en": "ما ناتج double(6)؟",
+                  "ar": "ما ناتج double(6)؟"
+                },
+                "options": {
+                  "en": [
+                    "12",
+                    "8",
+                    "6"
+                  ],
+                  "ar": [
+                    "12",
+                    "8",
+                    "6"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "12",
+                  "ar": "الإجابة الصحيحة: 12"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l9",
+          "title": {
+            "en": "Map and Filter",
+            "ar": "map وfilter"
+          },
+          "content": {
+            "en": "map تطبق دالة على العناصر، بينما filter تختار العناصر التي تحقق شرطاً.",
+            "ar": "map تطبق دالة على العناصر، بينما filter تختار العناصر التي تحقق شرطاً.\n\nمثال:\n```python\nvalues = [1, 2, 3, 4]\nevens = list(filter(lambda n: n % 2 == 0, values))\n```"
+          },
+          "codeExamples": [
+            "values = [1, 2, 3, 4]\nevens = list(filter(lambda n: n % 2 == 0, values))"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_intermediate_l9",
+            "title": {
+              "en": "اختبار map وfilter",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_intermediate_l9_1",
+                "prompt": {
+                  "en": "ما العناصر التي يعيدها filter في المثال؟",
+                  "ar": "ما العناصر التي يعيدها filter في المثال؟"
+                },
+                "options": {
+                  "en": [
+                    "2 و4",
+                    "1 و3",
+                    "كل العناصر"
+                  ],
+                  "ar": [
+                    "2 و4",
+                    "1 و3",
+                    "كل العناصر"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "2 و4",
+                  "ar": "الإجابة الصحيحة: 2 و4"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l10",
+          "title": {
+            "en": "Generators",
+            "ar": "المولدات"
+          },
+          "content": {
+            "en": "تنتج generators القيم عند الطلب باستخدام yield، ما يقلل استهلاك الذاكرة مع البيانات الكبيرة.",
+            "ar": "تنتج generators القيم عند الطلب باستخدام yield، ما يقلل استهلاك الذاكرة مع البيانات الكبيرة.\n\nمثال:\n```python\ndef count_up_to(limit):\n    for n in range(1, limit + 1):\n        yield n\nprint(list(count_up_to(3)))\n```"
+          },
+          "codeExamples": [
+            "def count_up_to(limit):\n    for n in range(1, limit + 1):\n        yield n\nprint(list(count_up_to(3)))"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_intermediate_l10",
+            "title": {
+              "en": "اختبار المولدات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_intermediate_l10_1",
+                "prompt": {
+                  "en": "ما الكلمة التي تنتج قيمة من المولد؟",
+                  "ar": "ما الكلمة التي تنتج قيمة من المولد؟"
+                },
+                "options": {
+                  "en": [
+                    "yield",
+                    "return فقط",
+                    "await"
+                  ],
+                  "ar": [
+                    "yield",
+                    "return فقط",
+                    "await"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "yield",
+                  "ar": "الإجابة الصحيحة: yield"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_advanced",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "OOP",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "py_q2",
+      "lessons": [
+        {
+          "id": "py_a1",
+          "title": {
+            "en": "OOP",
+            "ar": "كائنية"
+          },
+          "content": {
+            "en": "class",
+            "ar": "```python\nclass Person:\n    def __init__(self, name):\n        self.name = name\n```"
+          },
+          "codeExamples": [
+            "class Dog:\n  def __init__(self, n): self.name = n"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "qpa1",
+            "title": {
+              "en": "اختبار OOP",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Constructor?",
+                  "ar": "المُنشئ؟"
+                },
+                "options": {
+                  "en": [
+                    "__init__",
+                    "__new__"
+                  ],
+                  "ar": [
+                    "__init__",
+                    "__new__"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "__init__",
+                  "ar": "__init__"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l2",
+          "title": {
+            "en": "Classes",
+            "ar": "الأصناف"
+          },
+          "content": {
+            "en": "الصنف قالب لإنشاء كائنات تجمع البيانات والسلوك. أنشئ كائناً باستدعاء اسم الصنف.",
+            "ar": "الصنف قالب لإنشاء كائنات تجمع البيانات والسلوك. أنشئ كائناً باستدعاء اسم الصنف.\n\nمثال:\n```python\nclass User:\n    pass\n\nuser = User()\n```"
+          },
+          "codeExamples": [
+            "class User:\n    pass\n\nuser = User()"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_advanced_l2",
+            "title": {
+              "en": "اختبار الأصناف",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_advanced_l2_1",
+                "prompt": {
+                  "en": "ما الذي يصفه class؟",
+                  "ar": "ما الذي يصفه class؟"
+                },
+                "options": {
+                  "en": [
+                    "قالب لإنشاء كائنات",
+                    "حلقة تكرار",
+                    "نوع ملف"
+                  ],
+                  "ar": [
+                    "قالب لإنشاء كائنات",
+                    "حلقة تكرار",
+                    "نوع ملف"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "قالب لإنشاء كائنات",
+                  "ar": "الإجابة الصحيحة: قالب لإنشاء كائنات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l3",
+          "title": {
+            "en": "Constructors",
+            "ar": "المُنشئ"
+          },
+          "content": {
+            "en": "تعمل __init__ عند إنشاء الكائن لتهيئة خصائصه، ويشير self إلى الكائن الحالي.",
+            "ar": "تعمل __init__ عند إنشاء الكائن لتهيئة خصائصه، ويشير self إلى الكائن الحالي.\n\nمثال:\n```python\nclass User:\n    def __init__(self, name):\n        self.name = name\n\nuser = User(\"Lina\")\n```"
+          },
+          "codeExamples": [
+            "class User:\n    def __init__(self, name):\n        self.name = name\n\nuser = User(\"Lina\")"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_advanced_l3",
+            "title": {
+              "en": "اختبار المُنشئ",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_advanced_l3_1",
+                "prompt": {
+                  "en": "ما دور __init__؟",
+                  "ar": "ما دور __init__؟"
+                },
+                "options": {
+                  "en": [
+                    "تهيئة الكائن",
+                    "حذف الصنف",
+                    "استيراد مكتبة"
+                  ],
+                  "ar": [
+                    "تهيئة الكائن",
+                    "حذف الصنف",
+                    "استيراد مكتبة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تهيئة الكائن",
+                  "ar": "الإجابة الصحيحة: تهيئة الكائن"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l4",
+          "title": {
+            "en": "Inheritance",
+            "ar": "الوراثة"
+          },
+          "content": {
+            "en": "تسمح الوراثة لصنف فرعي بإعادة استخدام خصائص وأساليب صنف أساسي مع إضافة سلوك متخصص.",
+            "ar": "تسمح الوراثة لصنف فرعي بإعادة استخدام خصائص وأساليب صنف أساسي مع إضافة سلوك متخصص.\n\nمثال:\n```python\nclass Animal:\n    def speak(self): return \"...\"\nclass Dog(Animal):\n    pass\n```"
+          },
+          "codeExamples": [
+            "class Animal:\n    def speak(self): return \"...\"\nclass Dog(Animal):\n    pass"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_advanced_l4",
+            "title": {
+              "en": "اختبار الوراثة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_advanced_l4_1",
+                "prompt": {
+                  "en": "من أي صنف يرث Dog؟",
+                  "ar": "من أي صنف يرث Dog؟"
+                },
+                "options": {
+                  "en": [
+                    "Animal",
+                    "object فقط مباشرة في هذا المثال",
+                    "لا يرث"
+                  ],
+                  "ar": [
+                    "Animal",
+                    "object فقط مباشرة في هذا المثال",
+                    "لا يرث"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Animal",
+                  "ar": "الإجابة الصحيحة: Animal"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l5",
+          "title": {
+            "en": "Polymorphism",
+            "ar": "تعدد الأشكال"
+          },
+          "content": {
+            "en": "يسمح تعدد الأشكال باستدعاء الواجهة نفسها على كائنات مختلفة، ويقدم كل كائن سلوكه الخاص.",
+            "ar": "يسمح تعدد الأشكال باستدعاء الواجهة نفسها على كائنات مختلفة، ويقدم كل كائن سلوكه الخاص.\n\nمثال:\n```python\nclass Cat:\n    def speak(self): return \"مواء\"\nclass Dog:\n    def speak(self): return \"نباح\"\n```"
+          },
+          "codeExamples": [
+            "class Cat:\n    def speak(self): return \"مواء\"\nclass Dog:\n    def speak(self): return \"نباح\""
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_advanced_l5",
+            "title": {
+              "en": "اختبار تعدد الأشكال",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_advanced_l5_1",
+                "prompt": {
+                  "en": "ما الفكرة في أن لكل كائن speak مختلفة؟",
+                  "ar": "ما الفكرة في أن لكل كائن speak مختلفة؟"
+                },
+                "options": {
+                  "en": [
+                    "تعدد الأشكال",
+                    "تحويل الأنواع",
+                    "التكرار"
+                  ],
+                  "ar": [
+                    "تعدد الأشكال",
+                    "تحويل الأنواع",
+                    "التكرار"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تعدد الأشكال",
+                  "ar": "الإجابة الصحيحة: تعدد الأشكال"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l6",
+          "title": {
+            "en": "Encapsulation",
+            "ar": "التغليف"
+          },
+          "content": {
+            "en": "التغليف يجمع البيانات والسلوك داخل الصنف ويحدد واجهة التعامل معها، مع استخدام اصطلاحات الخصوصية المناسبة.",
+            "ar": "التغليف يجمع البيانات والسلوك داخل الصنف ويحدد واجهة التعامل معها، مع استخدام اصطلاحات الخصوصية المناسبة.\n\nمثال:\n```python\nclass Account:\n    def __init__(self):\n        self._balance = 0\n    def deposit(self, amount):\n        self._balance += amount\n```"
+          },
+          "codeExamples": [
+            "class Account:\n    def __init__(self):\n        self._balance = 0\n    def deposit(self, amount):\n        self._balance += amount"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_advanced_l6",
+            "title": {
+              "en": "اختبار التغليف",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_advanced_l6_1",
+                "prompt": {
+                  "en": "ماذا يحقق التغليف؟",
+                  "ar": "ماذا يحقق التغليف؟"
+                },
+                "options": {
+                  "en": [
+                    "تنظيم الوصول إلى حالة الكائن",
+                    "تشغيل الخادم",
+                    "تحويل النص إلى رقم"
+                  ],
+                  "ar": [
+                    "تنظيم الوصول إلى حالة الكائن",
+                    "تشغيل الخادم",
+                    "تحويل النص إلى رقم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تنظيم الوصول إلى حالة الكائن",
+                  "ar": "الإجابة الصحيحة: تنظيم الوصول إلى حالة الكائن"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l7",
+          "title": {
+            "en": "Dataclasses",
+            "ar": "أصناف البيانات"
+          },
+          "content": {
+            "en": "تقلل dataclass الشيفرة المتكررة في أصناف تخزين البيانات وتولد تلقائياً أساليب شائعة مثل __init__.",
+            "ar": "تقلل dataclass الشيفرة المتكررة في أصناف تخزين البيانات وتولد تلقائياً أساليب شائعة مثل __init__.\n\nمثال:\n```python\nfrom dataclasses import dataclass\n@dataclass\nclass Point:\n    x: int\n    y: int\n```"
+          },
+          "codeExamples": [
+            "from dataclasses import dataclass\n@dataclass\nclass Point:\n    x: int\n    y: int"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_advanced_l7",
+            "title": {
+              "en": "اختبار أصناف البيانات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_advanced_l7_1",
+                "prompt": {
+                  "en": "ما المكتبة التي توفر dataclass؟",
+                  "ar": "ما المكتبة التي توفر dataclass؟"
+                },
+                "options": {
+                  "en": [
+                    "dataclasses",
+                    "asyncio",
+                    "re"
+                  ],
+                  "ar": [
+                    "dataclasses",
+                    "asyncio",
+                    "re"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "dataclasses",
+                  "ar": "الإجابة الصحيحة: dataclasses"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l8",
+          "title": {
+            "en": "Context Managers",
+            "ar": "مديرو السياق"
+          },
+          "content": {
+            "en": "تدير with الموارد وتضمن تنفيذ إجراءات التنظيف، ويمكن إنشاء مدير سياق مخصص عند الحاجة.",
+            "ar": "تدير with الموارد وتضمن تنفيذ إجراءات التنظيف، ويمكن إنشاء مدير سياق مخصص عند الحاجة.\n\nمثال:\n```python\nfrom contextlib import contextmanager\n@contextmanager\ndef managed():\n    print(\"start\")\n    yield\n    print(\"end\")\n```"
+          },
+          "codeExamples": [
+            "from contextlib import contextmanager\n@contextmanager\ndef managed():\n    print(\"start\")\n    yield\n    print(\"end\")"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_advanced_l8",
+            "title": {
+              "en": "اختبار مديرو السياق",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_advanced_l8_1",
+                "prompt": {
+                  "en": "ما الكلمة المستخدمة لتسليم التحكم داخل مدير السياق؟",
+                  "ar": "ما الكلمة المستخدمة لتسليم التحكم داخل مدير السياق؟"
+                },
+                "options": {
+                  "en": [
+                    "yield",
+                    "break",
+                    "global"
+                  ],
+                  "ar": [
+                    "yield",
+                    "break",
+                    "global"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "yield",
+                  "ar": "الإجابة الصحيحة: yield"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l9",
+          "title": {
+            "en": "Regular Expressions",
+            "ar": "التعابير النمطية"
+          },
+          "content": {
+            "en": "تستخدم re للبحث عن أنماط النصوص والتحقق منها واستخراجها. اجعل النمط واضحاً واختبر الحالات الحدية.",
+            "ar": "تستخدم re للبحث عن أنماط النصوص والتحقق منها واستخراجها. اجعل النمط واضحاً واختبر الحالات الحدية.\n\nمثال:\n```python\nimport re\nmatch = re.fullmatch(r\"\\d{4}\", \"2026\")\nprint(bool(match))\n```"
+          },
+          "codeExamples": [
+            "import re\nmatch = re.fullmatch(r\"\\d{4}\", \"2026\")\nprint(bool(match))"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_advanced_l9",
+            "title": {
+              "en": "اختبار التعابير النمطية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_advanced_l9_1",
+                "prompt": {
+                  "en": "ما الذي يطابقه النمط \\d{4}؟",
+                  "ar": "ما الذي يطابقه النمط \\d{4}؟"
+                },
+                "options": {
+                  "en": [
+                    "أربعة أرقام",
+                    "أربعة أحرف",
+                    "أي طول من النص"
+                  ],
+                  "ar": [
+                    "أربعة أرقام",
+                    "أربعة أحرف",
+                    "أي طول من النص"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أربعة أرقام",
+                  "ar": "الإجابة الصحيحة: أربعة أرقام"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l10",
+          "title": {
+            "en": "Unit Testing",
+            "ar": "اختبارات الوحدات"
+          },
+          "content": {
+            "en": "تتحقق اختبارات الوحدات من سلوك أجزاء صغيرة بصورة مستقلة، وتساعد على منع عودة الأخطاء.",
+            "ar": "تتحقق اختبارات الوحدات من سلوك أجزاء صغيرة بصورة مستقلة، وتساعد على منع عودة الأخطاء.\n\nمثال:\n```python\nimport unittest\nclass MathTests(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(2 + 3, 5)\n```"
+          },
+          "codeExamples": [
+            "import unittest\nclass MathTests(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(2 + 3, 5)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_advanced_l10",
+            "title": {
+              "en": "اختبار اختبارات الوحدات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_advanced_l10_1",
+                "prompt": {
+                  "en": "ما وظيفة assertEqual؟",
+                  "ar": "ما وظيفة assertEqual؟"
+                },
+                "options": {
+                  "en": [
+                    "التحقق من تساوي القيمتين",
+                    "إنشاء ملف",
+                    "قياس سرعة التنفيذ"
+                  ],
+                  "ar": [
+                    "التحقق من تساوي القيمتين",
+                    "إنشاء ملف",
+                    "قياس سرعة التنفيذ"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "التحقق من تساوي القيمتين",
+                  "ar": "الإجابة الصحيحة: التحقق من تساوي القيمتين"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py_pro",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "مولدات",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "py_q3",
+      "lessons": [
+        {
+          "id": "py_p1",
+          "title": {
+            "en": "Generators",
+            "ar": "المولدات"
+          },
+          "content": {
+            "en": "yield",
+            "ar": "```python\ndef count(n):\n    yield from range(1, n+1)\n```"
+          },
+          "codeExamples": [
+            "for x in count(5): print(x)"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "qpp1",
+            "title": {
+              "en": "اختبار المولدات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Generator?",
+                  "ar": "مولد؟"
+                },
+                "options": {
+                  "en": [
+                    "yield",
+                    "return"
+                  ],
+                  "ar": [
+                    "yield",
+                    "return"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "yield",
+                  "ar": "yield"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l2",
+          "title": {
+            "en": "Async Basics",
+            "ar": "مبادئ البرمجة غير المتزامنة"
+          },
+          "content": {
+            "en": "تتيح async وawait كتابة مهام تنتظر عمليات الإدخال والإخراج دون حجب حلقة الأحداث.",
+            "ar": "تتيح async وawait كتابة مهام تنتظر عمليات الإدخال والإخراج دون حجب حلقة الأحداث.\n\nمثال:\n```python\nimport asyncio\nasync def main():\n    await asyncio.sleep(1)\n    print(\"Done\")\nasyncio.run(main())\n```"
+          },
+          "codeExamples": [
+            "import asyncio\nasync def main():\n    await asyncio.sleep(1)\n    print(\"Done\")\nasyncio.run(main())"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_pro_l2",
+            "title": {
+              "en": "اختبار مبادئ البرمجة غير المتزامنة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_pro_l2_1",
+                "prompt": {
+                  "en": "ما الكلمة التي تنتظر نتيجة عملية غير متزامنة؟",
+                  "ar": "ما الكلمة التي تنتظر نتيجة عملية غير متزامنة؟"
+                },
+                "options": {
+                  "en": [
+                    "await",
+                    "yield from",
+                    "global"
+                  ],
+                  "ar": [
+                    "await",
+                    "yield from",
+                    "global"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "await",
+                  "ar": "الإجابة الصحيحة: await"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l3",
+          "title": {
+            "en": "Type Hints",
+            "ar": "تلميحات الأنواع"
+          },
+          "content": {
+            "en": "توضح تلميحات الأنواع شكل البيانات المتوقع وتحسن القراءة وأدوات الفحص، لكنها لا تفرض الأنواع وقت التشغيل وحدها.",
+            "ar": "توضح تلميحات الأنواع شكل البيانات المتوقع وتحسن القراءة وأدوات الفحص، لكنها لا تفرض الأنواع وقت التشغيل وحدها.\n\nمثال:\n```python\ndef greet(name: str) -> str:\n    return f\"Hello {name}\"\n```"
+          },
+          "codeExamples": [
+            "def greet(name: str) -> str:\n    return f\"Hello {name}\""
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_pro_l3",
+            "title": {
+              "en": "اختبار تلميحات الأنواع",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_pro_l3_1",
+                "prompt": {
+                  "en": "ماذا يوضح -> str؟",
+                  "ar": "ماذا يوضح -> str؟"
+                },
+                "options": {
+                  "en": [
+                    "أن الدالة تعيد نصاً",
+                    "أن الدالة تستقبل رقماً",
+                    "أن الدالة غير متزامنة"
+                  ],
+                  "ar": [
+                    "أن الدالة تعيد نصاً",
+                    "أن الدالة تستقبل رقماً",
+                    "أن الدالة غير متزامنة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أن الدالة تعيد نصاً",
+                  "ar": "الإجابة الصحيحة: أن الدالة تعيد نصاً"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l4",
+          "title": {
+            "en": "HTTP APIs",
+            "ar": "التعامل مع واجهات HTTP"
+          },
+          "content": {
+            "en": "تتعامل التطبيقات مع APIs عبر طلبات HTTP. افحص رمز الحالة وتحقق من البيانات قبل استخدامها.",
+            "ar": "تتعامل التطبيقات مع APIs عبر طلبات HTTP. افحص رمز الحالة وتحقق من البيانات قبل استخدامها.\n\nمثال:\n```python\nimport urllib.request\nwith urllib.request.urlopen(\"https://example.com\") as response:\n    print(response.status)\n```"
+          },
+          "codeExamples": [
+            "import urllib.request\nwith urllib.request.urlopen(\"https://example.com\") as response:\n    print(response.status)"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_pro_l4",
+            "title": {
+              "en": "اختبار التعامل مع واجهات HTTP",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_pro_l4_1",
+                "prompt": {
+                  "en": "ماذا يعبّر عنه رمز HTTP 200 عادة؟",
+                  "ar": "ماذا يعبّر عنه رمز HTTP 200 عادة؟"
+                },
+                "options": {
+                  "en": [
+                    "نجاح الطلب",
+                    "عدم العثور على المورد",
+                    "خطأ خادم"
+                  ],
+                  "ar": [
+                    "نجاح الطلب",
+                    "عدم العثور على المورد",
+                    "خطأ خادم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "نجاح الطلب",
+                  "ar": "الإجابة الصحيحة: نجاح الطلب"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l5",
+          "title": {
+            "en": "SQLite",
+            "ar": "قواعد بيانات SQLite"
+          },
+          "content": {
+            "en": "توفر sqlite3 قاعدة بيانات محلية خفيفة. استخدم معاملات parameterized queries لتجنب حقن SQL.",
+            "ar": "توفر sqlite3 قاعدة بيانات محلية خفيفة. استخدم معاملات parameterized queries لتجنب حقن SQL.\n\nمثال:\n```python\nimport sqlite3\nwith sqlite3.connect(\"app.db\") as db:\n    db.execute(\"CREATE TABLE IF NOT EXISTS items (id INTEGER)\")\n```"
+          },
+          "codeExamples": [
+            "import sqlite3\nwith sqlite3.connect(\"app.db\") as db:\n    db.execute(\"CREATE TABLE IF NOT EXISTS items (id INTEGER)\")"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_pro_l5",
+            "title": {
+              "en": "اختبار قواعد بيانات SQLite",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_pro_l5_1",
+                "prompt": {
+                  "en": "لماذا نستخدم معاملات الاستعلام؟",
+                  "ar": "لماذا نستخدم معاملات الاستعلام؟"
+                },
+                "options": {
+                  "en": [
+                    "لتجنب حقن SQL",
+                    "لتغيير لون الجدول",
+                    "لتسريع الطباعة فقط"
+                  ],
+                  "ar": [
+                    "لتجنب حقن SQL",
+                    "لتغيير لون الجدول",
+                    "لتسريع الطباعة فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لتجنب حقن SQL",
+                  "ar": "الإجابة الصحيحة: لتجنب حقن SQL"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l6",
+          "title": {
+            "en": "Logging",
+            "ar": "تسجيل الأحداث"
+          },
+          "content": {
+            "en": "تسجل logging رسائل بمستويات مثل DEBUG وINFO وWARNING وERROR، وهي أفضل من print للتطبيقات.",
+            "ar": "تسجل logging رسائل بمستويات مثل DEBUG وINFO وWARNING وERROR، وهي أفضل من print للتطبيقات.\n\nمثال:\n```python\nimport logging\nlogging.basicConfig(level=logging.INFO)\nlogging.info(\"Application started\")\n```"
+          },
+          "codeExamples": [
+            "import logging\nlogging.basicConfig(level=logging.INFO)\nlogging.info(\"Application started\")"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_pro_l6",
+            "title": {
+              "en": "اختبار تسجيل الأحداث",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_pro_l6_1",
+                "prompt": {
+                  "en": "أي مستوى يناسب رسالة تشغيل اعتيادية؟",
+                  "ar": "أي مستوى يناسب رسالة تشغيل اعتيادية؟"
+                },
+                "options": {
+                  "en": [
+                    "INFO",
+                    "CRITICAL دائماً",
+                    "NOTSET فقط"
+                  ],
+                  "ar": [
+                    "INFO",
+                    "CRITICAL دائماً",
+                    "NOTSET فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "INFO",
+                  "ar": "الإجابة الصحيحة: INFO"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l7",
+          "title": {
+            "en": "Environment Variables",
+            "ar": "متغيرات البيئة"
+          },
+          "content": {
+            "en": "تخزن متغيرات البيئة إعدادات التشغيل خارج الشيفرة. لا تضع كلمات المرور أو المفاتيح السرية في المستودع.",
+            "ar": "تخزن متغيرات البيئة إعدادات التشغيل خارج الشيفرة. لا تضع كلمات المرور أو المفاتيح السرية في المستودع.\n\nمثال:\n```python\nimport os\nmode = os.getenv(\"APP_MODE\", \"development\")\nprint(mode)\n```"
+          },
+          "codeExamples": [
+            "import os\nmode = os.getenv(\"APP_MODE\", \"development\")\nprint(mode)"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "q_py_pro_l7",
+            "title": {
+              "en": "اختبار متغيرات البيئة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_pro_l7_1",
+                "prompt": {
+                  "en": "ما الطريقة المناسبة لقراءة متغير بيئة؟",
+                  "ar": "ما الطريقة المناسبة لقراءة متغير بيئة؟"
+                },
+                "options": {
+                  "en": [
+                    "os.getenv()",
+                    "input_file()",
+                    "sys.write()"
+                  ],
+                  "ar": [
+                    "os.getenv()",
+                    "input_file()",
+                    "sys.write()"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "os.getenv()",
+                  "ar": "الإجابة الصحيحة: os.getenv()"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l8",
+          "title": {
+            "en": "Packaging",
+            "ar": "تغليف المشاريع"
+          },
+          "content": {
+            "en": "يساعد pyproject.toml على تعريف بيانات المشروع واعتمادياته وأدوات بنائه وفق معايير Python الحديثة.",
+            "ar": "يساعد pyproject.toml على تعريف بيانات المشروع واعتمادياته وأدوات بنائه وفق معايير Python الحديثة.\n\nمثال:\n```python\n# مثال من pyproject.toml\n[project]\nname = \"sample-app\"\nversion = \"1.0.0\"\n```"
+          },
+          "codeExamples": [
+            "# مثال من pyproject.toml\n[project]\nname = \"sample-app\"\nversion = \"1.0.0\""
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "q_py_pro_l8",
+            "title": {
+              "en": "اختبار تغليف المشاريع",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_pro_l8_1",
+                "prompt": {
+                  "en": "ما الملف الشائع لتعريف إعدادات المشروع الحديثة؟",
+                  "ar": "ما الملف الشائع لتعريف إعدادات المشروع الحديثة؟"
+                },
+                "options": {
+                  "en": [
+                    "pyproject.toml",
+                    "picture.png",
+                    "main.exe"
+                  ],
+                  "ar": [
+                    "pyproject.toml",
+                    "picture.png",
+                    "main.exe"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "pyproject.toml",
+                  "ar": "الإجابة الصحيحة: pyproject.toml"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l9",
+          "title": {
+            "en": "Performance",
+            "ar": "تحسين الأداء"
+          },
+          "content": {
+            "en": "ابدأ بقياس الأداء قبل التحسين. استخدم timeit للمقاطع الصغيرة وcProfile لتحليل البرنامج كاملاً.",
+            "ar": "ابدأ بقياس الأداء قبل التحسين. استخدم timeit للمقاطع الصغيرة وcProfile لتحليل البرنامج كاملاً.\n\nمثال:\n```python\nimport timeit\nseconds = timeit.timeit(\"sum(range(100))\", number=1000)\nprint(seconds)\n```"
+          },
+          "codeExamples": [
+            "import timeit\nseconds = timeit.timeit(\"sum(range(100))\", number=1000)\nprint(seconds)"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "q_py_pro_l9",
+            "title": {
+              "en": "اختبار تحسين الأداء",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_pro_l9_1",
+                "prompt": {
+                  "en": "لماذا نقيس قبل تحسين الأداء؟",
+                  "ar": "لماذا نقيس قبل تحسين الأداء؟"
+                },
+                "options": {
+                  "en": [
+                    "لتحديد مواضع البطء الفعلية",
+                    "لزيادة عدد الأسطر",
+                    "لتغيير أسماء المتغيرات"
+                  ],
+                  "ar": [
+                    "لتحديد مواضع البطء الفعلية",
+                    "لزيادة عدد الأسطر",
+                    "لتغيير أسماء المتغيرات"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لتحديد مواضع البطء الفعلية",
+                  "ar": "الإجابة الصحيحة: لتحديد مواضع البطء الفعلية"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l10",
+          "title": {
+            "en": "Security Practices",
+            "ar": "ممارسات الأمان"
+          },
+          "content": {
+            "en": "تحقق من المدخلات، حدّث الاعتماديات، تجنب eval للمدخلات غير الموثوقة، واحمِ الأسرار خارج المستودع.",
+            "ar": "تحقق من المدخلات، حدّث الاعتماديات، تجنب eval للمدخلات غير الموثوقة، واحمِ الأسرار خارج المستودع.\n\nمثال:\n```python\nimport hashlib\nmessage = b\"example\"\ndigest = hashlib.sha256(message).hexdigest()\nprint(digest)\n```"
+          },
+          "codeExamples": [
+            "import hashlib\nmessage = b\"example\"\ndigest = hashlib.sha256(message).hexdigest()\nprint(digest)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "q_py_pro_l10",
+            "title": {
+              "en": "اختبار ممارسات الأمان",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_py_pro_l10_1",
+                "prompt": {
+                  "en": "أين يجب حفظ مفاتيح API السرية؟",
+                  "ar": "أين يجب حفظ مفاتيح API السرية؟"
+                },
+                "options": {
+                  "en": [
+                    "في متغيرات بيئة أو مخزن أسرار آمن",
+                    "داخل ملف عام بالمستودع",
+                    "داخل رسالة الخطأ"
+                  ],
+                  "ar": [
+                    "في متغيرات بيئة أو مخزن أسرار آمن",
+                    "داخل ملف عام بالمستودع",
+                    "داخل رسالة الخطأ"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "في متغيرات بيئة أو مخزن أسرار آمن",
+                  "ar": "الإجابة الصحيحة: في متغيرات بيئة أو مخزن أسرار آمن"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "py_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "py_foundation"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "print?",
+            "ar": "طباعة؟"
+          },
+          "options": {
+            "en": [
+              "print()",
+              "echo()"
+            ],
+            "ar": [
+              "print()",
+              "echo()"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "print",
+            "ar": "print"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "py_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "py_beginner",
+        "py_intermediate"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "append?",
+            "ar": "إضافة؟"
+          },
+          "options": {
+            "en": [
+              "append()",
+              "add()"
+            ],
+            "ar": [
+              "append()",
+              "add()"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "append",
+            "ar": "append"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "py_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "py_advanced"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "Constructor?",
+            "ar": "منشئ؟"
+          },
+          "options": {
+            "en": [
+              "__init__",
+              "__start__"
+            ],
+            "ar": [
+              "__init__",
+              "__start__"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "__init__",
+            "ar": "__init__"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "py_final",
+      "title": {
+        "en": "Final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "py_pro"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "yield?",
+            "ar": "yield؟"
+          },
+          "options": {
+            "en": [
+              "Generator",
+              "List"
+            ],
+            "ar": [
+              "مولد",
+              "قائمة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Generator",
+            "ar": "مولد"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "commit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "path": "assets/courses/python.json",
+    "blobSha": "830fe7851ad4798002fcf1598c18f16927086475",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "stages": [
+    {
+      "id": "basic-education",
+      "title": {
+        "ar": "التعليم الأساسي",
+        "en": "Basic Education"
+      },
+      "tracks": [
+        {
+          "id": "literacy-foundations",
+          "title": {
+            "ar": "القراءة والكتابة والمهارات الأساسية",
+            "en": "Literacy and Foundations"
+          },
+          "specializations": [
+            "arabic-literacy",
+            "mathematics-foundations",
+            "science-foundations",
+            "digital-literacy",
+            "languages",
+            "arts",
+            "life-skills"
+          ]
+        },
+        {
+          "id": "primary-curriculum",
+          "title": {
+            "ar": "المناهج الأساسية",
+            "en": "Core Curriculum"
+          },
+          "specializations": [
+            "arabic",
+            "mathematics",
+            "science",
+            "social-studies",
+            "english",
+            "second-languages",
+            "technology",
+            "physical-education"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "secondary-education",
+      "title": {
+        "ar": "التعليم الثانوي",
+        "en": "Secondary Education"
+      },
+      "tracks": [
+        {
+          "id": "general-sciences",
+          "title": {
+            "ar": "الفرع العلمي",
+            "en": "Science Track"
+          },
+          "specializations": [
+            "mathematics",
+            "physics",
+            "chemistry",
+            "biology",
+            "computer-science"
+          ]
+        },
+        {
+          "id": "humanities",
+          "title": {
+            "ar": "الفرع الأدبي",
+            "en": "Humanities Track"
+          },
+          "specializations": [
+            "arabic-literature",
+            "history",
+            "geography",
+            "philosophy",
+            "languages",
+            "social-sciences"
+          ]
+        },
+        {
+          "id": "vocational-secondary",
+          "title": {
+            "ar": "الثانوي المهني",
+            "en": "Vocational Secondary"
+          },
+          "specializations": [
+            "industrial",
+            "commercial",
+            "agricultural",
+            "hospitality",
+            "health-foundations",
+            "information-technology"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "university-education",
+      "title": {
+        "ar": "التعليم الجامعي",
+        "en": "University Education"
+      },
+      "tracks": [
+        {
+          "id": "health-medical",
+          "title": {
+            "ar": "العلوم الصحية والطبية",
+            "en": "Health and Medical Sciences"
+          },
+          "specializations": [
+            "medicine",
+            "dentistry",
+            "pharmacy",
+            "nursing",
+            "public-health",
+            "medical-laboratory",
+            "physiotherapy",
+            "nutrition"
+          ]
+        },
+        {
+          "id": "engineering",
+          "title": {
+            "ar": "الهندسة",
+            "en": "Engineering"
+          },
+          "specializations": [
+            "civil-engineering",
+            "architecture",
+            "mechanical-engineering",
+            "electrical-engineering",
+            "electronics",
+            "mechatronics",
+            "chemical-engineering",
+            "renewable-energy"
+          ]
+        },
+        {
+          "id": "computing",
+          "title": {
+            "ar": "الحوسبة وتقنية المعلومات",
+            "en": "Computing and IT"
+          },
+          "specializations": [
+            "computer-science",
+            "software-engineering",
+            "information-systems",
+            "cybersecurity",
+            "artificial-intelligence",
+            "data-science",
+            "networks",
+            "cloud-computing"
+          ]
+        },
+        {
+          "id": "business-economics",
+          "title": {
+            "ar": "الأعمال والاقتصاد",
+            "en": "Business and Economics"
+          },
+          "specializations": [
+            "accounting",
+            "finance",
+            "economics",
+            "business-administration",
+            "marketing",
+            "human-resources",
+            "management-information-systems"
+          ]
+        },
+        {
+          "id": "law-politics",
+          "title": {
+            "ar": "القانون والعلوم السياسية",
+            "en": "Law and Political Science"
+          },
+          "specializations": [
+            "law",
+            "public-administration",
+            "political-science",
+            "international-relations"
+          ]
+        },
+        {
+          "id": "education",
+          "title": {
+            "ar": "التربية والعلوم التعليمية",
+            "en": "Education"
+          },
+          "specializations": [
+            "teacher-education",
+            "curriculum-design",
+            "educational-psychology",
+            "special-education",
+            "educational-technology"
+          ]
+        },
+        {
+          "id": "humanities-social",
+          "title": {
+            "ar": "الآداب والعلوم الإنسانية والاجتماعية",
+            "en": "Humanities and Social Sciences"
+          },
+          "specializations": [
+            "languages",
+            "literature",
+            "history",
+            "geography",
+            "psychology",
+            "sociology",
+            "media",
+            "communication"
+          ]
+        },
+        {
+          "id": "natural-sciences",
+          "title": {
+            "ar": "العلوم الطبيعية",
+            "en": "Natural Sciences"
+          },
+          "specializations": [
+            "mathematics",
+            "physics",
+            "chemistry",
+            "biology",
+            "statistics",
+            "environmental-science",
+            "earth-science"
+          ]
+        },
+        {
+          "id": "agriculture-environment",
+          "title": {
+            "ar": "الزراعة والبيئة",
+            "en": "Agriculture and Environment"
+          },
+          "specializations": [
+            "agriculture",
+            "veterinary-science",
+            "forestry",
+            "food-science",
+            "water-resources"
+          ]
+        },
+        {
+          "id": "arts-design",
+          "title": {
+            "ar": "الفنون والتصميم",
+            "en": "Arts and Design"
+          },
+          "specializations": [
+            "graphic-design",
+            "fine-arts",
+            "architecture-design",
+            "film",
+            "music",
+            "photography"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "professional-continuing",
+      "title": {
+        "ar": "التعليم المهني والتطوير المستمر",
+        "en": "Professional and Continuing Education"
+      },
+      "tracks": [
+        {
+          "id": "professional-skills",
+          "title": {
+            "ar": "المهارات المهنية",
+            "en": "Professional Skills"
+          },
+          "specializations": [
+            "office",
+            "project-management",
+            "digital-marketing",
+            "entrepreneurship",
+            "technical-trades",
+            "languages",
+            "professional-certifications"
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "هذه شجرة تصنيف أولية قابلة للتوسع؛ لا تمثل اعتماداً رسمياً لمناهج أي دولة."
+}

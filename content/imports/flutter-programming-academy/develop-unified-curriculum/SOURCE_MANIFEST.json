@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "ibrahemsy/flutter-programming-academy",
+  "sourceBranch": "develop/unified-curriculum",
+  "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+  "sourceIndexBlobSha": "015ce25986bf93982d6c27baa8ddcffaed3da8af",
+  "progressDocumentBlobSha": "d3878b0846e2e8aa63901b8d624b2419528c3e09",
+  "importedAt": "2026-12-04",
+  "declaredCourseCount": 68,
+  "normalizedCourseCount": 68,
+  "sourceTreeSha": "abc31fc49b111f72b0b522b24ebca3331db692de",
+  "licenseStatus": "No LICENSE/COPYING file was found in the inspected source tree; confirm rights to any third-party material before public redistribution.",
+  "qualityStatus": "imported-as-draft; source maintainer documents automated and editorial work but independent human subject-matter review is still required.",
+  "notes": [
+    "All 68 course files from this branch were normalized under content/catalog/imported/develop-unified-curriculum/.",
+    "The earlier main-branch snapshot remains preserved separately.",
+    "The feature/accounting-alameen-content branch is 197 commits behind this branch and was not selected as the primary snapshot."
+  ]
+}
