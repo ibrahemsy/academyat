@@ -2088,6 +2088,15 @@ String _learningEnrollmentStatusLabel(String? status) => switch (status) {
   _ => status,
 };
 
+/// Quotes CSV cells and neutralizes spreadsheet formula prefixes.
+String safeCsvCell(Object? value) {
+  var text = value?.toString() ?? '';
+  if (RegExp(r'^[\s]*[=+@\-\t\r]').hasMatch(text)) {
+    text = "'$text";
+  }
+  return '"${text.replaceAll('"', '""')}"';
+}
+
 List<Map<String, dynamic>> filterCourseCatalogue(
   Iterable<Map<String, dynamic>> courses, {
   String? stage,
@@ -6718,10 +6727,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
       setState(() => _error = 'لا توجد بيانات لتصديرها.');
       return;
     }
-    String cell(dynamic value) {
-      final text = value?.toString() ?? '';
-      return '"${text.replaceAll('"', '""')}"';
-    }
+    String cell(dynamic value) => safeCsvCell(value);
     final rows = <List<dynamic>>[
       ['record_type', 'record_id', 'currency', 'amount_minor', 'status', 'provider', 'created_at', 'transaction_id'],
       ..._ledger.map((entry) => [
@@ -8828,13 +8834,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   Future<void> _exportInstructorAssignmentsCsv() async {
     try {
       final instructors = _filterInstructorAssignments(await _instructorAssignments);
-      String cell(Object? value) {
-        var text = value?.toString() ?? '';
-        if (RegExp(r'^[\s]*[=+@\-\t\r]').hasMatch(text)) {
-          text = "'$text";
-        }
-        return '"${text.replaceAll('"', '""')}"';
-      }
+      String cell(Object? value) => safeCsvCell(value);
 
       const headers = [
         'user_id', 'email', 'membership_status', 'joined_at',
