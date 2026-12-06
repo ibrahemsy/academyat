@@ -318,3 +318,5 @@ dotnet run --project backend/Academiyat.Api
 - Course instructor assignments store a responsibility of `lead_instructor`, `co_instructor`, or `teaching_assistant`.
 - The course editor can assign or change the responsibility. Existing assignment rows are updated in place when the responsibility changes.
 - Educator affiliation roles constrain the responsibility: `teaching_assistant` maps only to the assistant responsibility; `teacher`, `trainer`, and `lecturer` map to lead/co-instructor. A mismatch is rejected.
+
+- Assignment creation and responsibility changes are committed atomically with their academy audit event; repeating an unchanged assignment is an idempotent no-op without a duplicate audit entry.
