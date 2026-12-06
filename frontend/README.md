@@ -91,3 +91,9 @@ The Flutter application and API have not yet completed a successful automated bu
 
 
 - If a refresh token already consumed by rotation is replayed, the API invalidates the affected device's refresh-token family as a security response, leaving other device sessions intact; the user must sign in again.
+
+
+### Account recovery screens
+- The sign-in screen offers password recovery and email confirmation code requests.
+- Recovery and confirmation codes are entered in-app; a successful password reset clears locally stored tokens because the backend revokes all sessions.
+- Configure the backend email provider and public HTTPS URL before enabling mandatory email confirmation.
