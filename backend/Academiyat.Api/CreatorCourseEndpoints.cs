@@ -282,6 +282,56 @@ public static class CreatorCourseEndpoints
             return Results.Ok(await courses.ListLearnerEnrollmentsAsync(learnerId.Value, ct));
         }).RequireAuthorization();
 
+        app.MapPost("/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts", async (
+            string slug, Guid courseId, string assessmentId, Guid enrollmentId,
+            SubmitCreatorCourseAssessmentRequest request, ClaimsPrincipal principal,
+            CreatorCourseStore courses, AssessmentGradingService grader,
+            IdentityStore identity, CancellationToken ct) =>
+        {
+            var learnerId = ActorId(principal);
+            if (learnerId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable || !identity.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            if (request.Answers is null)
+                return Results.BadRequest(new { code = "invalid_answers" });
+            if (!await courses.HasActiveEnrollmentAsync(learnerId.Value, courseId, ct))
+                return Results.Forbid();
+            var course = await courses.GetPublishedAsync(slug, courseId, ct);
+            if (course is null)
+                return Results.NotFound(new { code = "published_course_not_found" });
+            var (grade, error) = grader.GradeCreatorCourseAssessment(
+                course.CourseDocument, assessmentId, request.Answers);
+            if (error is not null)
+                return error switch
+                {
+                    "assessment_not_found" or "assessment_not_published" =>
+                        Results.NotFound(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            var attemptId = await courses.RecordLearnerAssessmentAttemptAsync(
+                learnerId.Value, enrollmentId, courseId, assessmentId, grade!, ct);
+            if (attemptId is null)
+                return Results.Forbid();
+            await identity.RecordAuditEventAsync(learnerId, null,
+                "creator_course.assessment_submitted", "creator_course_assessment_attempt",
+                attemptId.Value.ToString(),
+                new JsonObject {
+                    ["courseId"] = courseId.ToString(),
+                    ["assessmentId"] = assessmentId,
+                    ["passed"] = grade!.Passed
+                }, ct);
+            return Results.Ok(new
+            {
+                attemptId,
+                assessmentId,
+                assessmentVersion = grade!.AssessmentVersion,
+                score = grade.Score,
+                maxScore = grade.MaxScore,
+                passed = grade.Passed,
+                passThresholdPercent = grade.PassThresholdPercent
+            });
+        }).RequireAuthorization();
+
         app.MapGet("/api/v1/learning/creator-enrollments/{enrollmentId:guid}/progress", async (
             Guid enrollmentId, ClaimsPrincipal principal, CreatorCourseStore courses,
             CancellationToken ct) =>
@@ -360,3 +410,4 @@ public sealed record CreateCreatorLevelRequest(JsonObject? LevelDocument);
 public sealed record UpdateCreatorLevelRequest(int ExpectedVersion, JsonObject? LevelDocument);
 
 public sealed record CreateCreatorAssessmentRequest(JsonObject? Assessment);
+public sealed record SubmitCreatorCourseAssessmentRequest(Dictionary<string, string[]> Answers);
