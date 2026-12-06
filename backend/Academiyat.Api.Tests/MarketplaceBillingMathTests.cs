@@ -61,6 +61,24 @@ public sealed class MarketplaceBillingMathTests
 
 
     [Theory]
+    [InlineData("USD", true)]
+    [InlineData(" usd ", true)]
+    [InlineData("SYP", true)]
+    [InlineData("EUR", true)]
+    [InlineData("US", false)]
+    [InlineData("USDD", false)]
+    [InlineData("", false)]
+    [InlineData("   ", false)]
+    [InlineData("U$D", false)]
+    [InlineData("١٢٣", false)]
+    [InlineData(null, false)]
+    public void IsValidCurrencyCode_RequiresThreeAsciiLetters(
+        string? currencyCode, bool expected)
+    {
+        Assert.Equal(expected, MarketplaceBillingEndpoints.IsValidCurrencyCode(currencyCode));
+    }
+
+    [Theory]
     [InlineData("course", true)]
     [InlineData("subscription", true)]
     [InlineData("live_session", true)]
