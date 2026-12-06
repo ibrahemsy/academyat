@@ -28,7 +28,12 @@ public sealed record AuditEventRecord(
     DateTimeOffset CreatedAt);
 
 public sealed record AuditEventPage(IReadOnlyList<AuditEventRecord> Items, long TotalCount);
-public sealed record AcademyMembershipPage(IReadOnlyList<object> Items, long TotalCount, int Page, int PageSize);
+public sealed record AcademyMembershipDirectoryItem(
+    Guid UserId, string Email, string Role, string Status, DateTime JoinedAt);
+public sealed record AcademyMembershipPage(
+    IReadOnlyList<AcademyMembershipDirectoryItem> Items, long TotalCount, int Page, int PageSize);
+public sealed record AcademyMembershipExportResult(
+    IReadOnlyList<AcademyMembershipDirectoryItem> Items, bool Truncated);
 
 public sealed record RefreshSessionRecord(Guid Id, Guid? AccessTokenId, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
 
@@ -953,7 +958,7 @@ public sealed class IdentityStore : IAsyncDisposable
             totalCount = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken));
         }
 
-        var results = new List<object>();
+        var results = new List<AcademyMembershipDirectoryItem>();
         await using (var command = new NpgsqlCommand($"""
             SELECT u.id, u.email, m.role, m.status, m.joined_at
             FROM academy_memberships m
@@ -968,16 +973,53 @@ public sealed class IdentityStore : IAsyncDisposable
             command.Parameters.Add(new NpgsqlParameter("offset", NpgsqlDbType.Bigint) { Value = offset });
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
-                results.Add(new
-                {
-                    userId = reader.GetGuid(0),
-                    email = reader.GetString(1),
-                    role = reader.GetString(2),
-                    status = reader.GetString(3),
-                    joinedAt = reader.GetDateTime(4)
-                });
+                results.Add(new AcademyMembershipDirectoryItem(
+                    reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+                    reader.GetString(3), reader.GetDateTime(4)));
         }
         return (new AcademyMembershipPage(results, totalCount, page, pageSize), null);
+    }
+
+    public async Task<(AcademyMembershipExportResult? Result, string? Error)> ExportMembershipsAsync(
+        string academyId, string? search, string? role, string? status,
+        CancellationToken cancellationToken)
+    {
+        var validationError = ValidateMembershipDirectoryQuery(search, role, status, 1, 25);
+        if (validationError is not null) return (null, validationError);
+        if (_dataSource is null) return (null, "database_unavailable");
+
+        var normalizedSearch = string.IsNullOrWhiteSpace(search)
+            ? null
+            : "%" + search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+        var normalizedRole = string.IsNullOrWhiteSpace(role) ? null : role.Trim().ToLowerInvariant();
+        var normalizedStatus = string.IsNullOrWhiteSpace(status) ? null : status.Trim().ToLowerInvariant();
+        const string predicate = """
+            WHERE m.academy_id = @academy_id
+              AND (@search IS NULL OR u.email ILIKE @search ESCAPE E'\\')
+              AND (@role IS NULL OR m.role = @role)
+              AND (@status IS NULL OR m.status = @status)
+            """;
+
+        var results = new List<AcademyMembershipDirectoryItem>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand($"""
+            SELECT u.id, u.email, m.role, m.status, m.joined_at
+            FROM academy_memberships m
+            JOIN academy_users u ON u.id = m.user_id
+            {predicate}
+            ORDER BY m.joined_at DESC, u.email, u.id
+            LIMIT 10001;
+            """, connection);
+        AddDirectoryParameters(command, academyId, normalizedSearch, normalizedRole, normalizedStatus);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            results.Add(new AcademyMembershipDirectoryItem(
+                reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+                reader.GetString(3), reader.GetDateTime(4)));
+
+        var truncated = results.Count > 10_000;
+        if (truncated) results.RemoveAt(results.Count - 1);
+        return (new AcademyMembershipExportResult(results, truncated), null);
     }
 
     private static void AddDirectoryParameters(

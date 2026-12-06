@@ -1,4 +1,6 @@
 using Academiyat.Api;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Academiyat.Api.Tests;
 
@@ -49,6 +51,34 @@ public sealed class AcademyMemberDirectoryTests
         Assert.Equal(
             "invalid_filter",
             IdentityStore.ValidateMembershipDirectoryQuery(null, null, new string('s', 33), 1, 25));
+    }
+
+    [Fact]
+    public async Task ExportMemberships_ReturnsDatabaseUnavailableWhenStoreIsNotConfigured()
+    {
+        await using var store = new IdentityStore(
+            new ConfigurationBuilder().Build(),
+            NullLogger<IdentityStore>.Instance);
+
+        var result = await store.ExportMembershipsAsync(
+            "academy-one", null, null, null, CancellationToken.None);
+
+        Assert.Null(result.Result);
+        Assert.Equal("database_unavailable", result.Error);
+    }
+
+    [Fact]
+    public async Task ExportMemberships_RejectsInvalidFiltersBeforeDatabaseAccess()
+    {
+        await using var store = new IdentityStore(
+            new ConfigurationBuilder().Build(),
+            NullLogger<IdentityStore>.Instance);
+
+        var result = await store.ExportMembershipsAsync(
+            "academy-one", new string('x', 201), null, null, CancellationToken.None);
+
+        Assert.Null(result.Result);
+        Assert.Equal("invalid_filter", result.Error);
     }
 
     [Fact]

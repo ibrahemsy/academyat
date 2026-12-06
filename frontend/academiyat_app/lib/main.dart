@@ -8507,6 +8507,38 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     }
   }
 
+  Future<void> _exportMembersCsv() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final uri = Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/members/export')
+        .replace(queryParameters: {
+          if (_memberSearch.text.trim().isNotEmpty) 'search': _memberSearch.text.trim(),
+          if (_memberRoleFilter != null) 'role': _memberRoleFilter!,
+          if (_memberStatusFilter != null) 'status': _memberStatusFilter!,
+        });
+    try {
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200) {
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        throw Exception(decoded is Map
+            ? decoded['code'] ?? decoded['title'] ?? 'تعذر تصدير الأعضاء'
+            : 'تعذر تصدير الأعضاء');
+      }
+      final csv = utf8.decode(response.bodyBytes);
+      await Clipboard.setData(ClipboardData(text: csv));
+      if (mounted) setState(() {
+        _message = response.headers['x-export-truncated'] == 'true'
+            ? 'تم نسخ أول 10000 عضوية مطابقة. قلّص عوامل التصفية للحصول على نتائج أكثر تحديداً.'
+            : 'تم نسخ كشف CSV لجميع العضويات المطابقة إلى الحافظة.';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<void> _setMemberStatus(Map<String, dynamic> member, String status) async {
     if (status == 'suspended') {
       final accepted = await showDialog<bool>(
@@ -8778,10 +8810,20 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                 ),
                               ],
                             ),
-                            TextButton.icon(
-                              onPressed: () => setState(() => _members = _loadMembers(page: _memberPage)),
-                              icon: const Icon(Icons.refresh),
-                              label: const Text('تحديث الأعضاء'),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                TextButton.icon(
+                                  onPressed: () => setState(() => _members = _loadMembers(page: _memberPage)),
+                                  icon: const Icon(Icons.refresh),
+                                  label: const Text('تحديث الأعضاء'),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: _exportMembersCsv,
+                                  icon: const Icon(Icons.file_download_outlined),
+                                  label: const Text('تصدير كل النتائج المطابقة CSV'),
+                                ),
+                              ],
                             ),
                           ],
                         );

@@ -287,3 +287,11 @@ dotnet run --project backend/Academiyat.Api
 - Access remains restricted to an authenticated academy administrator for the requested academy. Count and page queries share the same academy and filter predicates.
 - The Flutter academy management screen includes email search, role/status filters, total result count, and previous/next page navigation.
 - Invalid filters and pagination values are rejected before database access; PostgreSQL connection failures and command timeouts return HTTP 503.
+
+
+### Academy member directory CSV export
+- `GET /api/v1/admin/academies/{academyId}/members/export` applies the same email, role, and status filters as the member directory and exports the matching rows in UTF-8 CSV with a BOM.
+- The export is restricted to the same academy-administrator authorization check as the directory. It returns at most 10,000 rows to bound memory and response size.
+- Response headers `X-Export-Truncated` and `X-Export-Limit` disclose whether the result was capped; narrow the filters when a larger academy must be exported in batches.
+- CSV cells are quoted and escaped, and formula-leading values are neutralized for safer spreadsheet opening.
+- The Flutter academy management screen copies the full filtered CSV export to the clipboard and reports when the 10,000-row cap was reached.
