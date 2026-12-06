@@ -462,7 +462,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                               leading:const CircleAvatar(child:Icon(Icons.person_outline)),
                               title:Text(course['title']?.toString()??'دورة تعليمية'),
                               subtitle:Text(
-                                '${course['levelCount']??0} مستويات • ${course['languageCode']??'—'}\n'
+                                'بواسطة ${course['creatorDisplayName']??'مدرّس مستقل'} • ${course['levelCount']??0} مستويات • ${course['languageCode']??'—'}\n'
                                 '${course['description']??''}',
                                 maxLines:3,overflow:TextOverflow.ellipsis,
                               ),
