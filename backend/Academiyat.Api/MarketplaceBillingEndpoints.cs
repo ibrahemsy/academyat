@@ -197,16 +197,20 @@ public static class MarketplaceBillingEndpoints
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
+            var currency = currencyCode?.Trim().ToUpperInvariant();
+            if (currency is null || currency.Length != 3
+                || !currency.All(c => c is >= 'A' and <= 'Z'))
+                return Results.BadRequest(new { code = "invalid_currency" });
 
             var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
             if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
 
             var balance = await billing.GetAvailableBalanceAsync(
-                workspace.Id, currencyCode, ct);
+                workspace.Id, currency, ct);
             return Results.Ok(new
             {
                 creatorProfileId = workspace.Id,
-                currencyCode = currencyCode.Trim().ToUpperInvariant(),
+                currencyCode = currency,
                 availableMinor = balance
             });
         }).RequireAuthorization();
