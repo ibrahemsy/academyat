@@ -18,3 +18,13 @@ Authenticated creator workspaces can read their own commission entries:
 The endpoint reads the existing `marketplace_commission_entries` table. It does not create duplicate earnings records or alter payout eligibility. The available balance remains authoritative in `GET /api/v1/creator/earnings/balance`; a ledger entry is not a promise that the funds are immediately withdrawable.
 
 A payout request remains a separate workflow and is not a payment transfer. Actual payouts require a configured, verified provider integration and an external transfer confirmation.
+
+## Payout reservation safety
+
+Creating a payout request is a balance reservation, not a transfer. The API serializes reservations with a PostgreSQL transaction-scoped advisory lock keyed by creator profile and currency. It reads available commission entries and all outstanding payout requests, then inserts the new request in the same transaction. If the balance is insufficient, the transaction is rolled back.
+
+The balance queries use dedicated indexes:
+- `ix_creator_payout_requests_reservations` covers creator, currency, and outstanding status while including the reserved amount.
+- `ix_commission_entries_available_balance` is a partial index over available commission entries by creator and currency.
+
+The reservation lock prevents two concurrent payout requests for the same creator/currency from both spending the same available balance. It does not initiate or confirm an external payment.
