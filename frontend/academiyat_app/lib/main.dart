@@ -2535,7 +2535,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إلغاء إسناد المدرب');
       }
       if (mounted) setState(() {
-        _courseEditorMessage = 'تم إلغاء إسناد المدرب من الدورة';
+        _courseEditorMessage = body is Map && body['status'] == 'already_unassigned'
+            ? 'المدرب غير مسند إلى هذه الدورة حالياً؛ لم يتغير شيء.'
+            : 'تم إلغاء إسناد المدرب من الدورة';
         _assignedInstructors = _loadAssignedInstructors();
       });
     } catch (error) {

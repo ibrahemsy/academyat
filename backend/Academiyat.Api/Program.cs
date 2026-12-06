@@ -1769,12 +1769,10 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
     {
         return Results.Problem(title: "Instructor unassignment is temporarily unavailable", statusCode: 503);
     }
+    if (error == "course_instructor_assignment_not_found")
+        return Results.Ok(new { academyId, courseId, instructor = email, status = "already_unassigned" });
     if (error is not null)
-        return error switch
-        {
-            "course_instructor_assignment_not_found" => Results.NotFound(new { code = error }),
-            _ => Results.Problem(title: "Instructor unassignment failed", statusCode: 503)
-        };
+        return Results.Problem(title: "Instructor unassignment failed", statusCode: 503);
     await identity.RecordAuditEventAsync(actorId, academyId, "course.instructor_unassigned", "course", courseId,
         new JsonObject { ["email"] = email }, ct);
     return Results.Ok(new { academyId, courseId, instructor = email, status = "unassigned" });
