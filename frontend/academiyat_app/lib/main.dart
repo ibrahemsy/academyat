@@ -8555,6 +8555,7 @@ class AcademyCoursesPage extends StatefulWidget {
 class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   late Future<Catalogue> _catalogue;
   late Future<Map<String, dynamic>> _members;
+  late Future<List<Map<String, dynamic>>> _instructorAssignments;
   final _memberSearch = TextEditingController();
   String? _memberRoleFilter;
   String? _memberStatusFilter;
@@ -8574,6 +8575,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     super.initState();
     _catalogue = _loadCatalogue();
     _members = widget.role == 'academy_admin' ? _loadMembers(page: 1) : Future.value({'items': <Map<String, dynamic>>[], 'totalCount': 0, 'page': 1, 'pageSize': _memberPageSize});
+    _instructorAssignments = widget.role == 'academy_admin' ? _loadInstructorAssignments() : Future.value(<Map<String, dynamic>>[]);
   }
 
   Future<Map<String, dynamic>> _loadMembers({int? page}) async {
@@ -8604,6 +8606,25 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       _memberTotalCount = (data['totalCount'] as num?)?.toInt() ?? 0;
     }
     return data;
+  }
+
+  Future<List<Map<String, dynamic>>> _loadInstructorAssignments() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/instructors/assignments'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      throw Exception(decoded is Map
+          ? decoded['code'] ?? decoded['title'] ?? 'تعذر تحميل تكليفات المدربين'
+          : 'تعذر تحميل تكليفات المدربين');
+    }
+    return (decoded as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
   }
 
   Future<void> _applyMemberFilters() async {
@@ -8760,6 +8781,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
             ? 'تم تفعيل عضوية ${member['email']}'
             : 'تم تعليق عضوية ${member['email']}';
         _members = _loadMembers();
+        _instructorAssignments = _loadInstructorAssignments();
       });
     } catch (error) {
       if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
@@ -8794,6 +8816,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       if (mounted) setState(() {
         _message = 'تم إسناد دور $_memberRole إلى ${_memberEmail.text.trim()}';
         _members = _loadMembers();
+        _instructorAssignments = _loadInstructorAssignments();
       });
     } catch (error) {
       if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
@@ -9003,6 +9026,69 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                   label: const Text('تصدير كل النتائج المطابقة CSV'),
                                 ),
                               ],
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    const Divider(height: 32),
+                    Text('توزيع المدربين على الدورات', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: _instructorAssignments,
+                      builder: (context, assignmentSnapshot) {
+                        if (assignmentSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        if (assignmentSnapshot.hasError) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(assignmentSnapshot.error.toString()),
+                              TextButton.icon(
+                                onPressed: () => setState(() => _instructorAssignments = _loadInstructorAssignments()),
+                                icon: const Icon(Icons.refresh),
+                                label: const Text('إعادة المحاولة'),
+                              ),
+                            ],
+                          );
+                        }
+                        final instructors = assignmentSnapshot.data!;
+                        final activeCount = instructors.where((item) => item['membershipStatus'] == 'active').length;
+                        final assignedCount = instructors.where((item) => ((item['assignedCourseIds'] as List?) ?? const []).isNotEmpty).length;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('المدربون: ${instructors.length} • النشطون: $activeCount • لديهم تكليفات: $assignedCount'),
+                            if (instructors.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: Text('لا توجد عضويات بصفة مدرب في هذه الأكاديمية.'),
+                              ),
+                            for (final instructor in instructors)
+                              Card(
+                                child: ListTile(
+                                  leading: Icon(instructor['membershipStatus'] == 'active'
+                                      ? Icons.school_outlined
+                                      : Icons.person_off_outlined),
+                                  title: Text(instructor['email'].toString()),
+                                  subtitle: Text(
+                                    '${instructor['membershipStatus']} • ${((instructor['assignedCourseIds'] as List?) ?? const []).length} دورة مكلّف بها'
+                                    '${((instructor['assignedCourseIds'] as List?) ?? const []).isEmpty ? ' • لا توجد تكليفات' : ''}',
+                                  ),
+                                  trailing: const Icon(Icons.assignment_outlined),
+                                ),
+                              ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: () => setState(() => _instructorAssignments = _loadInstructorAssignments()),
+                                icon: const Icon(Icons.refresh),
+                                label: const Text('تحديث توزيع المدربين'),
+                              ),
                             ),
                           ],
                         );

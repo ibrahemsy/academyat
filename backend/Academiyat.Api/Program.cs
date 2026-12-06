@@ -1659,6 +1659,34 @@ app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners
         : Results.Ok(attempts);
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/admin/academies/{academyId}/instructors/assignments", async (
+    string academyId, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    try
+    {
+        var instructors = await identity.ListAcademyInstructorAssignmentsAsync(academyId, ct);
+        return Results.Ok(instructors.Select(item => new
+        {
+            userId = item.UserId,
+            email = item.Email,
+            membershipStatus = item.MembershipStatus,
+            joinedAt = item.JoinedAt,
+            assignedCourseIds = item.AssignedCourseIds,
+            assignedCourseCount = item.AssignedCourseIds.Count
+        }));
+    }
+    catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
+    {
+        return Results.Problem(
+            title: "Academy instructor assignment overview is temporarily unavailable",
+            statusCode: 503);
+    }
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors", async (
     string academyId, string courseId, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>

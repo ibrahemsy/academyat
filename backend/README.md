@@ -295,3 +295,10 @@ dotnet run --project backend/Academiyat.Api
 - Response headers `X-Export-Truncated` and `X-Export-Limit` disclose whether the result was capped; narrow the filters when a larger academy must be exported in batches.
 - CSV cells are quoted and escaped, and formula-leading values are neutralized for safer spreadsheet opening.
 - The Flutter academy management screen copies the full filtered CSV export to the clipboard and reports when the 10,000-row cap was reached.
+
+
+### Academy instructor assignment overview
+- `GET /api/v1/admin/academies/{academyId}/instructors/assignments` returns the academy's instructor roster with membership status, join date, assigned course IDs, and assignment count.
+- The query is scoped to the requested academy and active user accounts, and includes pending, active, suspended, and revoked instructor memberships so administrators can review the roster lifecycle.
+- Assignment records are reported even for suspended or revoked memberships; those assignments do not grant access while the membership is inactive. Reactivating an eligible instructor membership restores the existing course assignments without requiring duplicate assignment records.
+- Access is restricted to an authenticated administrator of the same academy. Database connectivity failures and command timeouts return HTTP 503.
