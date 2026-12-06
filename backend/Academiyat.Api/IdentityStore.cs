@@ -1716,15 +1716,17 @@ public sealed class IdentityStore : IAsyncDisposable
         return token;
     }
 
-    public async Task<(AcademyUser? User, string? RefreshToken)> RotateRefreshTokenAsync(
+    public async Task<(AcademyUser? User, string? RefreshToken, Guid? ReuseDetectedUserId)> RotateRefreshTokenAsync(
         string? presentedToken, Guid accessTokenId, CancellationToken cancellationToken = default)
     {
         if (_dataSource is null || !RefreshTokenCodec.IsWellFormed(presentedToken))
-            return (null, null);
+            return (null, null, null);
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         Guid userId;
+        bool revoked;
+        DateTime expiresAt;
         await using (var lookup = new NpgsqlCommand("""
             SELECT user_id, expires_at, revoked_at
             FROM academy_refresh_tokens
@@ -1734,12 +1736,27 @@ public sealed class IdentityStore : IAsyncDisposable
         {
             lookup.Parameters.AddWithValue("hash", RefreshTokenCodec.Hash(presentedToken!));
             await using var reader = await lookup.ExecuteReaderAsync(cancellationToken);
-            if (!await reader.ReadAsync(cancellationToken)) return (null, null);
+            if (!await reader.ReadAsync(cancellationToken)) return (null, null, null);
             userId = reader.GetGuid(0);
-            var expiresAt = reader.GetDateTime(1);
-            var revoked = !reader.IsDBNull(2);
-            if (revoked || expiresAt <= DateTime.UtcNow) return (null, null);
+            expiresAt = reader.GetDateTime(1);
+            revoked = !reader.IsDBNull(2);
         }
+
+        if (revoked)
+        {
+            // A consumed token being presented again indicates possible theft or
+            // a concurrent replay. Revoke every still-active refresh session.
+            await using var revokeSessions = new NpgsqlCommand("""
+                UPDATE academy_refresh_tokens SET revoked_at = now()
+                WHERE user_id = @user_id AND revoked_at IS NULL;
+                """, connection, transaction);
+            revokeSessions.Parameters.AddWithValue("user_id", userId);
+            await revokeSessions.ExecuteNonQueryAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return (null, null, userId);
+        }
+
+        if (expiresAt <= DateTime.UtcNow) return (null, null, null);
 
         await using (var revoke = new NpgsqlCommand("""
             UPDATE academy_refresh_tokens SET revoked_at = now()
@@ -1747,7 +1764,8 @@ public sealed class IdentityStore : IAsyncDisposable
             """, connection, transaction))
         {
             revoke.Parameters.AddWithValue("hash", RefreshTokenCodec.Hash(presentedToken!));
-            if (await revoke.ExecuteNonQueryAsync(cancellationToken) != 1) return (null, null);
+            if (await revoke.ExecuteNonQueryAsync(cancellationToken) != 1)
+                return (null, null, null);
         }
 
         AcademyUser? user = null;
@@ -1766,7 +1784,7 @@ public sealed class IdentityStore : IAsyncDisposable
                     new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)));
             }
         }
-        if (user is null) return (null, null);
+        if (user is null) return (null, null, null);
 
         var replacement = RefreshTokenCodec.Create();
         await using (var insert = new NpgsqlCommand("""
@@ -1781,7 +1799,7 @@ public sealed class IdentityStore : IAsyncDisposable
             await insert.ExecuteNonQueryAsync(cancellationToken);
         }
         await transaction.CommitAsync(cancellationToken);
-        return (user, replacement);
+        return (user, replacement, null);
     }
 
     public async Task<bool> IsAccessTokenActiveAsync(
