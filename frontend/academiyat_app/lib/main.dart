@@ -4067,6 +4067,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
   bool _busy = false;
   int? _availableMinor;
   List<Map<String, dynamic>> _ledger = [];
+  List<Map<String, dynamic>> _payoutRequests = [];
   String? _message;
   String? _error;
 
@@ -4110,6 +4111,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
       if (mounted) setState(() =>
           _availableMinor = (decoded['availableMinor'] as num?)?.toInt() ?? 0);
       await _loadLedger(token, currency);
+      await _loadPayoutRequests(token);
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -4130,6 +4132,24 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
           : 'HTTP ${response.statusCode}');
     }
     if (mounted) setState(() => _ledger = (decoded as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList());
+  }
+
+  Future<void> _loadPayoutRequests(String token) async {
+    final uri = Uri.parse('$apiBaseUrl/api/v1/creator/payouts')
+        .replace(queryParameters: {'limit': '50'});
+    final response = await http.get(uri, headers: {
+      'Authorization': 'Bearer $token',
+    }).timeout(const Duration(seconds: 20));
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      throw Exception(decoded is Map
+          ? decoded['code'] ?? 'HTTP ${response.statusCode}'
+          : 'HTTP ${response.statusCode}');
+    }
+    if (mounted) setState(() => _payoutRequests = (decoded as List)
         .whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
         .toList());
@@ -4267,7 +4287,32 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
               ),
             ),
           const SizedBox(height: 16),
-          Text('طلب سحب', style: Theme.of(context).textTheme.titleLarge),
+          Text('سجل طلبات السحب', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          if (_payoutRequests.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(14),
+                child: Text('لم ترسل طلبات سحب حتى الآن.'),
+              ),
+            ),
+          for (final payout in _payoutRequests)
+            Card(
+              child: ListTile(
+                title: Text(
+                  '${payout['amountMinor']} ${payout['currencyCode']} • ${payout['status']}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(
+                  'مزود الدفع: ${payout['payoutProvider']}\n'
+                  'تاريخ الطلب: ${payout['createdAt']}'
+                  '${payout['providerPayoutReference'] == null ? '' : '\\nمرجع التحويل: ${payout['providerPayoutReference']}'}',
+                ),
+                isThreeLine: true,
+              ),
+            ),
+          const SizedBox(height: 16),
+          Text('طلب سحب جديد', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
           _field(_currency, 'رمز العملة (مثل USD أو TRY)'),
           _field(_amountMinor, 'المبلغ بأصغر وحدة للعملة', keyboard: TextInputType.number),
