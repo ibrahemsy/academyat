@@ -640,6 +640,26 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         }
     }
 
+    public async Task SaveCheckoutSessionAsync(
+        string idempotencyKey, string providerSessionId, CancellationToken ct)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("database_unavailable");
+        if (string.IsNullOrWhiteSpace(providerSessionId) || providerSessionId.Length > 256)
+            throw new ArgumentException("invalid_provider_session_id", nameof(providerSessionId));
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE marketplace_checkout_intents
+            SET provider_session_id = @session, updated_at = now()
+            WHERE idempotency_key = @key
+              AND status = 'created'
+              AND (provider_session_id IS NULL OR provider_session_id = @session);
+            """, connection);
+        command.Parameters.AddWithValue("key", idempotencyKey.Trim());
+        command.Parameters.AddWithValue("session", providerSessionId.Trim());
+        var changed = await command.ExecuteNonQueryAsync(ct);
+        if (changed != 1) throw new InvalidOperationException("checkout_session_persistence_conflict");
+    }
+
     public async Task<bool> MatchesCheckoutIntentAsync(
         Guid learnerUserId, Guid creatorProfileId, string providerKey,
         string idempotencyKey, string currencyCode, long grossAmountMinor,
@@ -658,7 +678,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                   AND upper(currency_code) = upper(@currency)
                   AND gross_amount_minor = @amount
                   AND product_type = @product
-                  AND country_code IS NOT DISTINCT FROM @country
+                  AND country_code IS NOT DISTINCT FROM @country::char(2)
                   AND status IN ('created','captured')
                   AND (provider_transaction_id IS NULL
                        OR provider_transaction_id = @provider_tx)
