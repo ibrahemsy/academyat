@@ -17,9 +17,12 @@ public static class CreatorCourseEndpoints
             if (request.CourseDocument is null) return Results.BadRequest(new { code = "course_document_required" });
             var (course, error) = await courses.CreateAsync(userId.Value, request.CourseDocument, ct);
             if (error is not null)
-                return error == "active_creator_workspace_required"
-                    ? Results.Conflict(new { code = error })
-                    : Results.BadRequest(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "active_creator_workspace_required" => Results.Conflict(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
             await identity.RecordAuditEventAsync(userId, null, "creator.course_created",
                 "creator_course", course!.Id.ToString(), new JsonObject { ["version"] = course.Version }, ct);
             return Results.Created($"/api/v1/creator/courses/{course.Id}", course);
