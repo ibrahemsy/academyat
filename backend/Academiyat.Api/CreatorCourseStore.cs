@@ -860,11 +860,19 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             return (null, "database_unavailable");
         }
     }
-    public async Task<Guid?> RecordLearnerAssessmentAttemptAsync(
+    public async Task<(Guid? AttemptId, string? Error)> RecordLearnerAssessmentAttemptWithStatusAsync(
         Guid learnerUserId, Guid enrollmentId, Guid courseId, string assessmentId,
         AssessmentGrade grade, CancellationToken ct)
     {
-        if (_dataSource is null) return null;
+        if (learnerUserId == Guid.Empty || enrollmentId == Guid.Empty || courseId == Guid.Empty)
+            return (null, "invalid_identifier");
+        if (string.IsNullOrWhiteSpace(assessmentId) || assessmentId.Length > 160)
+            return (null, "invalid_assessment_id");
+        if (grade is null) return (null, "invalid_grade");
+        if (_dataSource is null) return (null, "database_unavailable");
+
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         var attemptId = Guid.NewGuid();
@@ -912,7 +920,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             command.Parameters.AddWithValue("max_score", grade.MaxScore);
             command.Parameters.AddWithValue("passed", grade.Passed);
             var result = await command.ExecuteScalarAsync(ct);
-            if (result is not Guid) return null;
+            if (result is not Guid) return (null, null);
         }
 
         await using (var audit = new NpgsqlCommand("""
@@ -938,7 +946,12 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         }
 
         await transaction.CommitAsync(ct);
-        return attemptId;
+        return (attemptId, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
     }
 
     public async Task<JsonObject?> GetPublishedLevelAsync(
