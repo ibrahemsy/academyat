@@ -35,6 +35,21 @@ public sealed class CreatorCourseLessonProgressStoreTests
             StringComparison.OrdinalIgnoreCase);
     }
 
+
+    [Fact]
+    public void AssessmentAttemptsMigrationEnablesRowLevelSecurity()
+    {
+        var migrationPath = Path.Combine(
+            AppContext.BaseDirectory, "Migrations",
+            "20261209_creator_course_assessment_attempts.sql");
+        var sql = File.ReadAllText(migrationPath);
+
+        Assert.Contains(
+            "ALTER TABLE creator_course_assessment_attempts ENABLE ROW LEVEL SECURITY",
+            sql,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void StudentLevelProjectionKeepsLessonContentAndDoesNotExposeAssetIds()
     {
