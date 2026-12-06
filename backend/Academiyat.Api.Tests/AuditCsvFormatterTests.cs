@@ -31,8 +31,10 @@ public sealed class AuditCsvFormatterTests
 
         var csv = Encoding.UTF8.GetString(AuditCsvFormatter.CreateUtf8File([item]));
 
-        Assert.Contains("\"admin, \"\"Ops\"\"\nteam@example.com\"", csv);
-        Assert.Contains("\"{\\\"note\\\":\\\"a, \\\\"quoted\\\\" value\\\"}\"", csv);
+        var expectedActor = "\"" + item.ActorEmail!.Replace("\"", "\"\"") + "\"";
+        var expectedMetadata = "\"" + item.MetadataJson.Replace("\"", "\"\"") + "\"";
+        Assert.Contains(expectedActor, csv);
+        Assert.Contains(expectedMetadata, csv);
     }
 
     [Fact]
@@ -44,6 +46,6 @@ public sealed class AuditCsvFormatterTests
 
         var csv = Encoding.UTF8.GetString(AuditCsvFormatter.CreateUtf8File([item]));
 
-        Assert.Contains(",\"\" ,", csv.Replace(",\"\"", ",\"\""));
+        Assert.Contains(",\"\",", csv);
     }
 }
