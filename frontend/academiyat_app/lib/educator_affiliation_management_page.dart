@@ -89,6 +89,56 @@ class _EducatorAffiliationManagementPageState
     }
   }
 
+  Future<void> _provision(Map<String, dynamic> item) async {
+    final id = item['id']?.toString() ?? '';
+    if (id.isEmpty || _busyId != null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تفعيل عضوية المدرّس في الأكاديمية'),
+          content: const Text('سيتم إنشاء عضوية مدرّس فعّالة لتمكين الإسناد إلى الدورات. لن يتم تغيير أي عضوية موجودة بدور آخر أو بحالة غير فعّالة.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('تأكيد')),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() { _busyId = id; _error = null; _message = null; });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$_managementApiBaseUrl/api/v1/admin/educator-affiliations/$id/provision'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final body = response.bodyBytes.isEmpty
+          ? null : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        final code = body is Map ? body['code'] ?? body['title'] : null;
+        final messages = <String, String>{
+          'affiliation_not_active': 'يجب أن يكون الانتساب معتمداً وفعّالاً أولاً.',
+          'affiliation_not_current': 'لم تبدأ فترة الانتساب بعد أو أن تاريخ انتهائه قد مضى.',
+          'academy_not_active': 'الأكاديمية غير فعّالة حالياً.',
+          'educator_account_inactive': 'حساب المدرّس غير فعّال.',
+          'affiliation_role_not_eligible': 'هذا الدور لا يمنح صلاحية التدريس وإسناد الدورات.',
+          'membership_role_conflict': 'للمستخدم عضوية بدور آخر؛ لم يتم تغييرها.',
+          'membership_not_active': 'توجد عضوية مدرّس غير فعّالة؛ لم تتم إعادة تفعيلها تلقائياً.',
+        };
+        throw Exception(messages[code?.toString()] ?? code?.toString() ?? 'تعذر تفعيل عضوية المدرّس.');
+      }
+      if (!mounted) return;
+      setState(() => _message = 'تم ربط الانتساب بعضوية مدرّس فعّالة في الأكاديمية.');
+      await _load();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busyId = null);
+    }
+  }
+
   Future<void> _change(Map<String, dynamic> item, String status) async {
     final id = item['id']?.toString() ?? '';
     if (id.isEmpty || _busyId != null) return;
@@ -141,6 +191,10 @@ class _EducatorAffiliationManagementPageState
     final status = item['status']?.toString() ?? '';
     final id = item['id']?.toString() ?? '';
     final busy = _busyId == id;
+    final membershipRole = item['membershipRole']?.toString();
+    final membershipStatus = item['membershipStatus']?.toString();
+    final withinValidityPeriod = item['withinValidityPeriod'] == true;
+    final hasCourseAccess = status == 'active' && withinValidityPeriod && membershipRole == 'instructor' && membershipStatus == 'active';
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
@@ -153,8 +207,20 @@ class _EducatorAffiliationManagementPageState
           Text('الدور: ${item['role'] ?? '—'}'),
           Text('الحالة: ${status == 'active' ? 'فعّال' : 'موقوف'}'),
           Text('تاريخ الاعتماد: ${item['approvedAt'] ?? '—'}'),
+          Text('عضوية الأكاديمية: ${membershipRole == null ? 'غير منشأة' : '$membershipRole • $membershipStatus'}'),
+          Text('صلاحية الدورات: ${hasCourseAccess ? 'متاحة ضمن فترة الانتساب' : 'غير متاحة حالياً'}'),
           const SizedBox(height: 8),
           Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+            if (status == 'active' &&
+                item['membershipRole'] == null &&
+                const ['teacher', 'trainer', 'lecturer', 'teaching_assistant'].contains(item['role']))
+              FilledButton.icon(
+                onPressed: _busyId != null ? null : () => _provision(item),
+                icon: busy
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.person_add_alt_1_outlined),
+                label: const Text('إنشاء عضوية المدرّس'),
+              ),
             if (status == 'active') ...[
               OutlinedButton.icon(
                 onPressed: _busyId != null ? null : () => _change(item, 'suspended'),
@@ -186,7 +252,7 @@ class _EducatorAffiliationManagementPageState
       body: ListView(padding: const EdgeInsets.all(20), children: [
         Text('الانتسابات الفعّالة والموقوفة', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 8),
-        const Text('يمكن للمدير إيقاف انتساب أو إنهاؤه، أو إعادة تفعيل انتساب موقوف. كل تغيير يسجّل في سجل التدقيق.'),
+        const Text('يمكن للمدير إدارة حالة الانتساب وربطه بعضوية المدرّس داخل الأكاديمية. إنشاء العضوية يتطلب انتساباً فعّالاً ودوراً تعليمياً، ولا يغيّر عضوية موجودة بدور آخر أو حالة موقوفة.'),
         if (_loading) const LinearProgressIndicator(),
         if (_error != null) Card(color: Theme.of(context).colorScheme.errorContainer, child: Padding(padding: const EdgeInsets.all(12), child: Text(_error!))),
         if (_message != null) Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(_message!))),
