@@ -532,6 +532,7 @@ app.MapPost("/api/v1/auth/login", async (
         refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
+        refreshExpiresIn = 2592000,
         user = new { id = user.Id, email = user.Email, role = user.Role }
     });
 }).RequireRateLimiting("auth");
