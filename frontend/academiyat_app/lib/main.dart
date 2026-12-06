@@ -1027,7 +1027,9 @@ class _CreatorMarketplaceLessonPageState
   @override
   void initState() {
     super.initState();
-    _index = widget.initialIndex.clamp(0, widget.lessons.length - 1).toInt();
+    _index = widget.lessons.isEmpty
+        ? 0
+        : widget.initialIndex.clamp(0, widget.lessons.length - 1).toInt();
   }
 
   String _localized(dynamic value) {
