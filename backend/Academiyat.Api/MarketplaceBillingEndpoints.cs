@@ -383,7 +383,12 @@ public static class MarketplaceBillingEndpoints
                 request.Description,
                 successUrl,
                 cancelUrl,
-                request.Metadata), ct);
+                BuildServerOwnedCheckoutMetadata(
+                    request.Metadata,
+                    userId.Value,
+                    request.CreatorProfileId.Value,
+                    request.ProductType ?? "course",
+                    request.CountryCode)), ct);
 
             if (!session.Success)
                 return Results.BadRequest(new { code = session.ErrorCode ?? "checkout_failed" });
@@ -514,6 +519,25 @@ public static class MarketplaceBillingEndpoints
 
         normalizedUrl = uri.AbsoluteUri;
         return true;
+    }
+
+    public static JsonObject BuildServerOwnedCheckoutMetadata(
+        JsonObject? suppliedMetadata,
+        Guid learnerUserId,
+        Guid creatorProfileId,
+        string productType,
+        string? countryCode)
+    {
+        // Copy caller metadata, then overwrite reserved identity/product fields.
+        // Client-supplied values must never decide who receives purchase attribution.
+        var metadata = suppliedMetadata?.DeepClone() as JsonObject ?? new JsonObject();
+        metadata["learner_user_id"] = learnerUserId.ToString();
+        metadata["creator_profile_id"] = creatorProfileId.ToString();
+        metadata["product_type"] = productType.Trim();
+        metadata["country_code"] = string.IsNullOrWhiteSpace(countryCode)
+            ? null
+            : countryCode.Trim().ToUpperInvariant();
+        return metadata;
     }
 
     public static string? NormalizeIdempotencyKey(string? value)
