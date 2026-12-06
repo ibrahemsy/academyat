@@ -1438,11 +1438,36 @@ app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
-    string academyId, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
+    string academyId, IdentityStore store, ClaimsPrincipal principal,
+    string? search, string? role, string? status,
+    int? page, int? pageSize, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
         return Results.Forbid();
-    return Results.Ok(await store.ListMembershipsAsync(academyId, ct));
+    var requestedPage = page ?? 1;
+    var requestedPageSize = pageSize ?? 25;
+    var validationError = IdentityStore.ValidateMembershipDirectoryQuery(
+        search, role, status, requestedPage, requestedPageSize);
+    if (validationError is not null)
+        return Results.BadRequest(new { code = validationError });
+    try
+    {
+        var (result, error) = await store.ListMembershipsAsync(
+            academyId, search, role, status, requestedPage, requestedPageSize, ct);
+        if (error is not null)
+            return error switch
+            {
+                "database_unavailable" => Results.Problem(
+                    title: "Identity database is unavailable", statusCode: 503),
+                _ => Results.BadRequest(new { code = error })
+            };
+        return Results.Ok(result);
+    }
+    catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
+    {
+        return Results.Problem(
+            title: "Academy member directory is temporarily unavailable", statusCode: 503);
+    }
 }).RequireAuthorization();
 
 
