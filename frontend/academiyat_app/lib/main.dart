@@ -6439,6 +6439,29 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     });
   }
 
+  Future<void> _changeLedgerPage(int page) async {
+    if (_busy || page < 1 || page > ((_ledgerTotalCount + _ledgerPageSize - 1) ~/ _ledgerPageSize)) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      await _loadLedger(await _accessToken(), _currency.text.trim().toUpperCase(), page: page);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _applyLedgerDateFilter() async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      await _loadLedger(await _accessToken(), _currency.text.trim().toUpperCase(), page: 1);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _loadPayoutRequests(String token) async {
     final uri = Uri.parse('$apiBaseUrl/api/v1/creator/payouts')
         .replace(queryParameters: {'limit': '50'});
@@ -6610,6 +6633,46 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
           const SizedBox(height: 16),
           Text('سجل الأرباح والعمولات', style: Theme.of(context).textTheme.titleLarge),
           const Text('جميع المبالغ معروضة بأصغر وحدة للعملة، مثل السنت أو القرش.'),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _ledgerFrom,
+            decoration: const InputDecoration(
+              labelText: 'من تاريخ (ISO-8601)',
+              hintText: '2026-01-01T00:00:00Z',
+            ),
+          ),
+          TextField(
+            controller: _ledgerTo,
+            decoration: const InputDecoration(
+              labelText: 'إلى تاريخ (ISO-8601، غير شامل)',
+              hintText: '2026-12-31T00:00:00Z',
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _busy ? null : _applyLedgerDateFilter,
+              icon: const Icon(Icons.filter_alt_outlined),
+              label: const Text('تطبيق فترة كشف الحساب'),
+            ),
+          ),
+          Text('السجلات: $_ledgerTotalCount • الصفحة $_ledgerPage من ${((_ledgerTotalCount + _ledgerPageSize - 1) ~/ _ledgerPageSize).clamp(1, 999999)}'),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton.icon(
+                onPressed: _busy || _ledgerPage <= 1 ? null : () => _changeLedgerPage(_ledgerPage - 1),
+                icon: const Icon(Icons.chevron_right),
+                label: const Text('الأحدث'),
+              ),
+              TextButton.icon(
+                onPressed: _busy || _ledgerPage * _ledgerPageSize >= _ledgerTotalCount
+                    ? null : () => _changeLedgerPage(_ledgerPage + 1),
+                icon: const Icon(Icons.chevron_left),
+                label: const Text('الأقدم'),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
           if (_ledger.isEmpty)
             const Card(
