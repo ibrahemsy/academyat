@@ -181,3 +181,8 @@ Educator profile upsert and submission, credential creation, creator workspace c
 ### Idempotent educator profile submission
 
 Profile submission is retry-safe: once a profile reaches `submitted`, repeated or concurrent submission requests return success without creating duplicate audit events. Missing profiles and other invalid lifecycle states remain rejected.
+
+
+### Educator profile input validation
+
+Educator profile upsert validates the actor identifier and required option collections before opening a database connection. Null biography text is normalized safely; oversized biography and invalid profile options are rejected with client-correctable errors distinct from database outages.

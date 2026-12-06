@@ -360,3 +360,9 @@ dotnet run --project backend/Academiyat.Api
 ### Idempotent educator profile submission
 - Repeating or concurrently retrying submission for a profile already in the `submitted` state returns the same successful outcome without adding a second audit event.
 - Missing profiles and profiles in any other non-draft state retain the existing invalid-state response.
+
+
+### Educator profile input validation
+- Educator profile upsert rejects an empty user identifier and null option collections before database access.
+- A null biography is normalized to an empty string, and oversized biographies remain rejected.
+- Invalid input is distinguished from database unavailability so clients can correct requests instead of retrying them as infrastructure failures.

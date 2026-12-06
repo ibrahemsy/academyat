@@ -101,13 +101,17 @@ public sealed class EducatorStore : IAsyncDisposable
         IReadOnlyList<string> categoryCodes,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return (null, "database_unavailable");
+        if (userId == Guid.Empty) return (null, "invalid_user");
         if (string.IsNullOrWhiteSpace(displayName) || displayName.Length > 200)
             return (null, "invalid_display_name");
-        if (biography.Length > 4000) return (null, "biography_too_long");
+        var safeBiography = biography ?? string.Empty;
+        if (safeBiography.Length > 4000) return (null, "biography_too_long");
         if (countryCode is not null && (countryCode.Length != 2 || !countryCode.All(char.IsLetter)))
             return (null, "invalid_country_code");
         if (experienceYears is < 0 or > 80) return (null, "invalid_experience_years");
+        if (languages is null || teachingModes is null || categoryCodes is null)
+            return (null, "invalid_profile_options");
+        if (_dataSource is null) return (null, "database_unavailable");
 
         var safeLanguages = languages.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim().ToLowerInvariant()).Distinct().Take(20).ToArray();
         var safeModes = teachingModes.Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m.Trim().ToLowerInvariant()).Distinct().Take(10).ToArray();
@@ -164,7 +168,7 @@ public sealed class EducatorStore : IAsyncDisposable
             {
                 upsert.Parameters.AddWithValue("user_id", userId);
                 upsert.Parameters.AddWithValue("display_name", displayName.Trim());
-                upsert.Parameters.AddWithValue("biography", biography ?? "");
+                upsert.Parameters.AddWithValue("biography", safeBiography);
                 upsert.Parameters.AddWithValue("country_code", (object?)countryCode?.ToUpperInvariant() ?? DBNull.Value);
                 upsert.Parameters.AddWithValue("time_zone", (object?)timeZone ?? DBNull.Value);
                 upsert.Parameters.AddWithValue("languages", safeLanguages);
@@ -323,6 +327,7 @@ public sealed class EducatorStore : IAsyncDisposable
 
     public async Task<string?> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty) return "invalid_user";
         if (_dataSource is null) return "database_unavailable";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);

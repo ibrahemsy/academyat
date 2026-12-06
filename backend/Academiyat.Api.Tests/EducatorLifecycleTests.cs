@@ -213,6 +213,63 @@ public sealed class EducatorLifecycleTests
 
 
     [Fact]
+    public async Task EducatorProfileSubmission_RejectsEmptyUserBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new EducatorStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorStore>());
+
+        Assert.Equal("invalid_user",
+            await store.SubmitForReviewAsync(Guid.Empty, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task EducatorProfileUpsert_RejectsInvalidIdentityAndNullOptionsBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new EducatorStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorStore>());
+
+        var validOptions = new[] { "en" };
+        var validModes = new[] { "online" };
+        var validCategories = Array.Empty<string>();
+
+        var invalidIdentity = await store.UpsertProfileAsync(
+            Guid.Empty, "Teacher", "Biography", null, null,
+            validOptions, validModes, 2, true, validCategories, CancellationToken.None);
+        Assert.Null(invalidIdentity.Profile);
+        Assert.Equal("invalid_user", invalidIdentity.Error);
+
+        var nullOptions = await store.UpsertProfileAsync(
+            Guid.NewGuid(), "Teacher", "Biography", null, null,
+            null!, validModes, 2, true, validCategories, CancellationToken.None);
+        Assert.Null(nullOptions.Profile);
+        Assert.Equal("invalid_profile_options", nullOptions.Error);
+    }
+
+    [Fact]
+    public async Task CreatorWorkspaceAndChannelWrites_RejectEmptyUserBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new CreatorWorkspaceStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<CreatorWorkspaceStore>());
+
+        var (workspace, workspaceError) = await store.CreateWorkspaceAsync(
+            Guid.Empty, "teacher-one", new[] { "independent_teacher" }, CancellationToken.None);
+        Assert.Null(workspace);
+        Assert.Equal("invalid_user", workspaceError);
+
+        var (channel, channelError) = await store.LinkYouTubeChannelAsync(
+            Guid.Empty, "UC1234567890123456789012", "Teacher Channel",
+            "https://www.youtube.com/@teacher-one", CancellationToken.None);
+        Assert.Null(channel);
+        Assert.Equal("invalid_user", channelError);
+    }
+
+    [Fact]
     public async Task EducatorAndCreatorOnboardingMutationsFailClosedWithoutDatabaseConfiguration()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
