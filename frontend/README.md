@@ -130,3 +130,7 @@ The Flutter application and API have not yet completed a successful automated bu
 - Role compatibility is enforced again on backend instructor access paths; changing an educator's affiliation role cannot leave an incompatible course responsibility active.
 
 - Removing an instructor from a course and recording the removal audit event are committed atomically; the audit record retains the responsibility that was removed.
+
+
+### Learning workflow feedback
+- Assessment submission and lesson completion are only acknowledged after their records and audit events are committed together by the backend. Repeating completion for the same lesson version does not create duplicate audit history.
