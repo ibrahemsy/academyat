@@ -43,5 +43,8 @@ public sealed class CreatorLearningCollectionsEndpointRouteTests
         Assert.Contains(routes, route =>
             route.Pattern == "/api/v1/admin/creator-playlists/{playlistId:guid}/review"
             && route.Methods.Contains("POST"));
+        Assert.Contains(routes, route =>
+            route.Pattern == "/api/v1/creator/playlists/{playlistId:guid}/import"
+            && route.Methods.Contains("POST"));
     }
 }
