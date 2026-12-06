@@ -220,6 +220,7 @@ public sealed class CourseContentStore(
     private static string FilterPublicCourse(string json)
     {
         var document = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        RemovePrivateMedia(document);
         if (document["levelRefs"] is System.Text.Json.Nodes.JsonArray levels)
         {
             var visible = levels
@@ -239,6 +240,7 @@ public sealed class CourseContentStore(
     private static string FilterPublicLevel(string json)
     {
         var document = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        RemovePrivateMedia(document);
         if (document["units"] is System.Text.Json.Nodes.JsonArray units)
         {
             foreach (var unit in units.OfType<System.Text.Json.Nodes.JsonObject>())
@@ -282,6 +284,43 @@ public sealed class CourseContentStore(
 
         return document.ToJsonString();
     }
+
+
+    private static void RemovePrivateMedia(System.Text.Json.Nodes.JsonObject document)
+    {
+        document.Remove("media");
+        if (document["units"] is not System.Text.Json.Nodes.JsonArray units) return;
+
+        foreach (var unit in units.OfType<System.Text.Json.Nodes.JsonObject>())
+        {
+            unit.Remove("media");
+            if (unit["lessons"] is not System.Text.Json.Nodes.JsonArray lessons) continue;
+
+            foreach (var lesson in lessons.OfType<System.Text.Json.Nodes.JsonObject>())
+            {
+                lesson.Remove("media");
+                if (lesson["content"]?["blocks"] is not System.Text.Json.Nodes.JsonArray blocks) continue;
+
+                var safeBlocks = blocks.OfType<System.Text.Json.Nodes.JsonObject>()
+                    .Where(block => !IsPrivateImageBlock(block))
+                    .Select(block =>
+                    {
+                        var safeBlock = (System.Text.Json.Nodes.JsonObject)block.DeepClone();
+                        safeBlock.Remove("assetId");
+                        safeBlock.Remove("storageKey");
+                        safeBlock.Remove("signedUrl");
+                        safeBlock.Remove("downloadUrl");
+                        return (System.Text.Json.Nodes.JsonNode?)safeBlock;
+                    }).ToArray();
+                lesson["content"]!["blocks"] = new System.Text.Json.Nodes.JsonArray(safeBlocks);
+            }
+        }
+    }
+
+    private static bool IsPrivateImageBlock(System.Text.Json.Nodes.JsonObject block) =>
+        block["type"] is System.Text.Json.Nodes.JsonValue value
+        && value.TryGetValue<string>(out var type)
+        && string.Equals(type, "image", StringComparison.OrdinalIgnoreCase);
 
     private static System.Text.Json.Nodes.JsonArray SanitizeAssessments(
         System.Text.Json.Nodes.JsonArray assessments)
