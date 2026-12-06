@@ -1423,7 +1423,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
     try
     {
         var error = await store.AddMembershipAsync(
-            academyId, request.Email, request.Role, request.Status ?? "active", ct);
+            academyId, request.Email, request.Role, request.Status ?? "active", ct, ActorId(principal));
         if (error == "already_current")
             return Results.Ok(new
             {
@@ -1445,8 +1445,6 @@ app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
                 }),
                 _ => Results.BadRequest(new { code = error })
             };
-        await store.RecordAuditEventAsync(ActorId(principal), academyId, "academy.member_assigned", "membership", request.Email,
-            new JsonObject { ["role"] = request.Role, ["status"] = request.Status ?? "active" }, ct);
         return Results.Ok(new { academyId, email = request.Email, role = request.Role, status = request.Status ?? "active" });
     }
     catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
