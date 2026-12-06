@@ -35,6 +35,8 @@ builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddMarketplaceBilling();
+builder.Services.AddHttpClient<CreatorYouTubeApiClient>(client =>
+    client.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddSingleton<CreatorLearningCollectionsStore>();
 builder.Services.AddSingleton<CreatorCourseStore>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -87,6 +89,17 @@ builder.Services.AddRateLimiter(options =>
             {
                 PermitLimit = 20,
                 Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.AddPolicy("external-api", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 12,
+                Window = TimeSpan.FromHours(1),
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));

@@ -61,6 +61,75 @@ public static class CreatorLearningCollectionsEndpoints
             return Results.Ok(await collections.ListOwnedItemsAsync(userId.Value, playlistId, ct));
         }).RequireAuthorization();
 
+        app.MapPost("/api/v1/creator/playlists/{playlistId:guid}/import", async (
+            Guid playlistId,
+            ClaimsPrincipal principal,
+            CreatorLearningCollectionsStore collections,
+            CreatorYouTubeApiClient youtube,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            if (!collections.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+
+            var playlist = (await collections.ListOwnedPlaylistsAsync(userId.Value, ct))
+                .FirstOrDefault(item => item.Id == playlistId);
+            if (playlist is null) return Results.NotFound(new { code = "playlist_not_found" });
+            if (playlist.Status != "draft")
+                return Results.Conflict(new { code = "playlist_locked" });
+
+            var (videos, importError) = await youtube.GetPublicPlaylistVideosAsync(
+                playlist.SourcePlaylistId, ct);
+            if (importError is not null)
+            {
+                var status = importError switch
+                {
+                    "youtube_import_not_configured" or "youtube_api_unavailable"
+                        or "youtube_api_timeout" => 503,
+                    "youtube_playlist_not_found" => 404,
+                    "youtube_api_access_denied" => 422,
+                    _ => 400
+                };
+                return Results.Problem(statusCode: status, title: importError);
+            }
+
+            var imported = 0;
+            var skipped = 0;
+            foreach (var video in videos!)
+            {
+                var (item, error) = await collections.AddItemAsync(
+                    userId.Value, playlistId,
+                    $"https://www.youtube.com/watch?v={Uri.EscapeDataString(video.VideoId)}",
+                    video.Title, video.Description, ct);
+                if (error == "video_already_added")
+                {
+                    skipped++;
+                    continue;
+                }
+                if (error is not null)
+                    return Results.Problem(
+                        statusCode: error == "database_unavailable" ? 503 : 409,
+                        title: error,
+                        extensions: new Dictionary<string, object?>
+                        {
+                            ["importedCount"] = imported,
+                            ["skippedCount"] = skipped
+                        });
+                if (item is not null) imported++;
+            }
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "creator.playlist_imported", "creator_playlist",
+                playlistId.ToString(), new JsonObject
+                {
+                    ["importedCount"] = imported,
+                    ["skippedCount"] = skipped
+                }, ct);
+            return Results.Ok(new { playlistId, importedCount = imported, skippedCount = skipped });
+        }).RequireAuthorization().RequireRateLimiting("external-api");
+
         app.MapPost("/api/v1/creator/playlists/{playlistId:guid}/items", async (
             Guid playlistId,
             AddCreatorPlaylistItemRequest request,
