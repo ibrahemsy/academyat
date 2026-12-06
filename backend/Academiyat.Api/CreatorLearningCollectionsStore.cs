@@ -51,37 +51,46 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             await _dataSource.DisposeAsync();
     }
 
+    private static bool IsSafeYouTubeUri(Uri uri, params string[] allowedHosts) =>
+        uri.Scheme == Uri.UriSchemeHttps
+        && uri.Port == 443
+        && string.IsNullOrEmpty(uri.UserInfo)
+        && string.IsNullOrEmpty(uri.Fragment)
+        && allowedHosts.Contains(uri.Host, StringComparer.OrdinalIgnoreCase);
+
     public static bool TryNormalizePlaylistUrl(
         string? value, out string canonicalUrl, out string playlistId)
     {
         canonicalUrl = "";
         playlistId = "";
         if (!Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
-            || uri.Scheme != Uri.UriSchemeHttps
-            || !(uri.Host.Equals("youtube.com", StringComparison.OrdinalIgnoreCase)
-                || uri.Host.Equals("www.youtube.com", StringComparison.OrdinalIgnoreCase)
-                || uri.Host.Equals("m.youtube.com", StringComparison.OrdinalIgnoreCase))
+            || !IsSafeYouTubeUri(uri, "youtube.com", "www.youtube.com", "m.youtube.com")
             || !uri.AbsolutePath.Equals("/playlist", StringComparison.OrdinalIgnoreCase))
             return false;
 
+        string? candidate = null;
         foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             var parts = pair.Split('=', 2);
-            if (parts.Length != 2
-                || !Uri.UnescapeDataString(parts[0]).Equals("list", StringComparison.OrdinalIgnoreCase))
+            if (parts.Length != 2)
+                return false;
+            var key = Uri.UnescapeDataString(parts[0]);
+            if (!key.Equals("list", StringComparison.OrdinalIgnoreCase))
                 continue;
-
-            var candidate = Uri.UnescapeDataString(parts[1]);
-            if (candidate.Length is < 1 or > 128
-                || !candidate.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'))
+            if (candidate is not null)
                 return false;
 
-            playlistId = candidate;
-            canonicalUrl = $"https://www.youtube.com/playlist?list={Uri.EscapeDataString(candidate)}";
-            return true;
+            candidate = Uri.UnescapeDataString(parts[1]);
         }
 
-        return false;
+        if (candidate is null
+            || candidate.Length is < 1 or > 128
+            || !candidate.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'))
+            return false;
+
+        playlistId = candidate;
+        canonicalUrl = $"https://www.youtube.com/playlist?list={Uri.EscapeDataString(candidate)}";
+        return true;
     }
 
     public static bool TryNormalizeVideoUrl(
@@ -90,39 +99,37 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
         canonicalUrl = "";
         videoId = "";
         if (!Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
-            || uri.Scheme != Uri.UriSchemeHttps)
+            || !IsSafeYouTubeUri(uri, "youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"))
             return false;
 
         string? candidate = null;
         if (uri.Host.Equals("youtu.be", StringComparison.OrdinalIgnoreCase))
         {
-            candidate = uri.AbsolutePath.Trim('/').Split('/').FirstOrDefault();
+            var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Length == 1)
+                candidate = segments[0];
         }
-        else if (uri.Host.Equals("youtube.com", StringComparison.OrdinalIgnoreCase)
-            || uri.Host.Equals("www.youtube.com", StringComparison.OrdinalIgnoreCase)
-            || uri.Host.Equals("m.youtube.com", StringComparison.OrdinalIgnoreCase))
+        else if (uri.AbsolutePath.Equals("/watch", StringComparison.OrdinalIgnoreCase))
         {
-            if (uri.AbsolutePath.Equals("/watch", StringComparison.OrdinalIgnoreCase))
+            foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
             {
-                foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
-                {
-                    var parts = pair.Split('=', 2);
-                    if (parts.Length == 2
-                        && Uri.UnescapeDataString(parts[0]).Equals("v", StringComparison.OrdinalIgnoreCase))
-                    {
-                        candidate = Uri.UnescapeDataString(parts[1]);
-                        break;
-                    }
-                }
+                var parts = pair.Split('=', 2);
+                if (parts.Length != 2)
+                    return false;
+                if (!Uri.UnescapeDataString(parts[0]).Equals("v", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (candidate is not null)
+                    return false;
+                candidate = Uri.UnescapeDataString(parts[1]);
             }
-            else
-            {
-                var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-                if (segments.Length == 2
-                    && (segments[0].Equals("embed", StringComparison.OrdinalIgnoreCase)
-                        || segments[0].Equals("shorts", StringComparison.OrdinalIgnoreCase)))
-                    candidate = segments[1];
-            }
+        }
+        else
+        {
+            var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Length == 2
+                && (segments[0].Equals("embed", StringComparison.OrdinalIgnoreCase)
+                    || segments[0].Equals("shorts", StringComparison.OrdinalIgnoreCase)))
+                candidate = segments[1];
         }
 
         if (candidate is null || candidate.Length != 11

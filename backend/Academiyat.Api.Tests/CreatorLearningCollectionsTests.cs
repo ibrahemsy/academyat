@@ -77,4 +77,28 @@ public sealed class CreatorLearningCollectionsTests
         Assert.False(CreatorLearningCollectionsStore.TryNormalizeVideoUrl(
             input, out _, out _));
     }
+
+    [Theory]
+    [InlineData("https://youtube.com:8443/playlist?list=PL1234567890")]
+    [InlineData("https://youtube.com@evil.example/playlist?list=PL1234567890")]
+    [InlineData("https://youtube.com/playlist?list=PL1234567890#fragment")]
+    [InlineData("https://youtube.com/playlist?list=PL1234567890&list=PL0987654321")]
+    [InlineData("https://youtube.com/playlist/extra?list=PL1234567890")]
+    public void TryNormalizePlaylistUrl_RejectsAmbiguousOrUnsafeOrigins(string input)
+    {
+        Assert.False(CreatorLearningCollectionsStore.TryNormalizePlaylistUrl(input, out _, out _));
+    }
+
+    [Theory]
+    [InlineData("https://youtu.be:8443/abcdefghijk")]
+    [InlineData("https://youtu.be@evil.example/abcdefghijk")]
+    [InlineData("https://youtu.be/abcdefghijk/extra")]
+    [InlineData("https://www.youtube.com/watch?v=abcdefghijk#fragment")]
+    [InlineData("https://www.youtube.com/watch?v=abcdefghijk&v=12345678901")]
+    [InlineData("https://www.youtube.com.evil.example/watch?v=abcdefghijk")]
+    public void TryNormalizeVideoUrl_RejectsAmbiguousOrUnsafeOrigins(string input)
+    {
+        Assert.False(CreatorLearningCollectionsStore.TryNormalizeVideoUrl(input, out _, out _));
+    }
+
 }
