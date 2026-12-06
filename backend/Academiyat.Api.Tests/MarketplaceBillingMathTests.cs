@@ -40,6 +40,47 @@ public sealed class MarketplaceBillingMathTests
     }
 
     [Fact]
+    public void TryReadCapturedWebhookAttribution_RequiresBothLearnerAndCreator()
+    {
+        var learnerId = Guid.NewGuid();
+        var creatorId = Guid.NewGuid();
+        var valid = new JsonObject
+        {
+            ["learner_user_id"] = learnerId.ToString(),
+            ["creator_profile_id"] = creatorId.ToString(),
+            ["product_type"] = "course",
+            ["country_code"] = "sa"
+        };
+
+        Assert.True(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
+            valid, out var parsedLearner, out var parsedCreator,
+            out var productType, out var country));
+        Assert.Equal(learnerId, parsedLearner);
+        Assert.Equal(creatorId, parsedCreator);
+        Assert.Equal("course", productType);
+        Assert.Equal("SA", country);
+
+        valid.Remove("learner_user_id");
+        Assert.False(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
+            valid, out _, out _, out _, out _));
+    }
+
+    [Fact]
+    public void TryReadCapturedWebhookAttribution_RejectsMalformedCountryAndProductType()
+    {
+        var payload = new JsonObject
+        {
+            ["learner_user_id"] = Guid.NewGuid().ToString(),
+            ["creator_profile_id"] = Guid.NewGuid().ToString(),
+            ["product_type"] = new string('x', 65),
+            ["country_code"] = "Syria"
+        };
+
+        Assert.False(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
+            payload, out _, out _, out _, out _));
+    }
+
+    [Fact]
     public void BuildServerOwnedCheckoutMetadata_OverridesClientIdentityAndPreservesSafeMetadata()
     {
         var authenticatedLearner = Guid.NewGuid();
