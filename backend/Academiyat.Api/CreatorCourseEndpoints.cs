@@ -172,9 +172,11 @@ public static class CreatorCourseEndpoints
         app.MapGet("/api/v1/admin/creator-courses/{courseId:guid}/levels", async (
             Guid courseId, CreatorCourseStore courses, CancellationToken ct) =>
         {
-            if (!courses.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            var levels = await courses.ListSubmittedLevelsAsync(courseId, ct);
+            var (levels, error) = await courses.ListSubmittedLevelsWithStatusAsync(courseId, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
             return levels is null ? Results.NotFound(new { code = "submitted_course_not_found" })
                 : Results.Ok(levels);
         }).RequireAuthorization("SuperAdmin");
