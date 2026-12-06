@@ -536,7 +536,7 @@ public static class MarketplaceBillingEndpoints
             return false;
 
         var rawProductType = payload["product_type"]?.ToString()?.Trim();
-        if (string.IsNullOrWhiteSpace(rawProductType) || rawProductType.Length > 64)
+        if (rawProductType is not ("course" or "subscription" or "live_session" or "digital_resource"))
             return false;
 
         productType = rawProductType;
