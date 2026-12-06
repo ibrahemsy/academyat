@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http_parser/http_parser.dart';
 import 'educator_profile_review_page.dart';
+import 'educator_affiliation_review_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -10842,6 +10843,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   )),
                   icon: const Icon(Icons.verified_user_outlined),
                   label: const Text('مراجعة ملفات المدرّسين'),
+                ),
+              ]),
+              _section('طلبات انتساب المدرّسين إلى الأكاديميات', [
+                const Text('راجع طلبات انضمام المدرّسين إلى الأكاديميات ووافق عليها أو ارفضها مع حفظ سجل المراجعة.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const EducatorAffiliationReviewPage(),
+                  )),
+                  icon: const Icon(Icons.assignment_ind_outlined),
+                  label: const Text('مراجعة طلبات الانتساب'),
                 ),
               ]),
               _section('طلبات المدرسين وصناع المحتوى', [
