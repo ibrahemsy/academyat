@@ -5067,7 +5067,29 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     }
 
     final path = uri.pathSegments.join('/');
-    return RegExp(r'^@[A-Za-z0-9._-]{3,30}
+    bool matchesWholePath(String pattern) {
+      final match = RegExp(pattern).matchAsPrefix(path);
+      return match != null && match.end == path.length;
+    }
+    return matchesWholePath(r'^@[A-Za-z0-9._-]{3,30}') ||
+        matchesWholePath(r'^channel/UC[A-Za-z0-9_-]{22}') ||
+        matchesWholePath(r'^(c|user)/[A-Za-z0-9._-]{1,100}');
+  }
+
+  Future<void> _linkChannel() => _perform(() async {
+    final channelUrl = _channelUrl.text.trim();
+    if (!_isSupportedYouTubeChannelUrl(channelUrl)) {
+      if (mounted) {
+        setState(() => _error =
+            'أدخل رابط قناة YouTube صالحاً بصيغة @handle أو /channel/UC… أو /c/… أو /user/… دون رابط فيديو أو قائمة تشغيل.');
+      }
+      return;
+    }
+    await _request('POST', '/api/v1/creator/channels/youtube', body: {
+      'externalChannelId': _channelId.text.trim(),
+      'channelTitle': _channelTitle.text.trim(),
+      'channelUrl': channelUrl,
+    }, accepted: {201});
     _channelId.clear();
     _channelTitle.clear();
     _channelUrl.clear();
