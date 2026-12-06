@@ -365,6 +365,28 @@ public sealed class EducatorStore : IAsyncDisposable
         return null;
     }
 
+    public async Task<(IReadOnlyList<EducatorProfileRecord> Profiles, string? Error)> ListSubmittedProfilesWithStatusAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            return (Array.Empty<EducatorProfileRecord>(), "database_unavailable");
+
+        try
+        {
+            return (await ListSubmittedProfilesAsync(cancellationToken), null);
+        }
+        catch (NpgsqlException exception)
+        {
+            _logger.LogError(exception, "Submitted educator profiles could not be loaded");
+            return (Array.Empty<EducatorProfileRecord>(), "database_unavailable");
+        }
+        catch (TimeoutException exception)
+        {
+            _logger.LogError(exception, "Submitted educator profile query timed out");
+            return (Array.Empty<EducatorProfileRecord>(), "database_unavailable");
+        }
+    }
+
     public async Task<IReadOnlyList<EducatorProfileRecord>> ListSubmittedProfilesAsync(
         CancellationToken cancellationToken)
     {
