@@ -14,6 +14,8 @@ public sealed class CreatorCourseLessonProgressStoreTests
         await using var store = new CreatorCourseStore(configuration);
 
         Assert.False(store.IsAvailable);
+        Assert.False(await store.HasActiveEnrollmentAsync(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
         Assert.Null(await store.ListLearnerLessonProgressAsync(
             Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
         Assert.Null(await store.MarkLearnerLessonCompletedAsync(
