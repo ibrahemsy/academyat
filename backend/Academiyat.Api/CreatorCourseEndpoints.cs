@@ -20,6 +20,7 @@ public static class CreatorCourseEndpoints
                 return error switch
                 {
                     "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "invalid_user_id" or "invalid_course_document" => Results.BadRequest(new { code = error }),
                     "active_creator_workspace_required" => Results.Conflict(new { code = error }),
                     _ => Results.BadRequest(new { code = error })
                 };
@@ -60,8 +61,12 @@ public static class CreatorCourseEndpoints
             var (course, error) = await courses.UpdateAsync(userId.Value, courseId,
                 request.ExpectedVersion, request.CourseDocument, ct);
             if (error is not null)
-                return error == "database_unavailable" ? Results.Problem(statusCode: 503, title: error)
-                    : Results.Conflict(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "invalid_identifier" or "invalid_course_document" => Results.BadRequest(new { code = error }),
+                    _ => Results.Conflict(new { code = error })
+                };
             return Results.Ok(course);
         }).RequireAuthorization();
 
