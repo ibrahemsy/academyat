@@ -399,8 +399,10 @@ public sealed class EducatorStore : IAsyncDisposable
         Guid reviewerUserId, Guid educatorUserId, string status,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return "database_unavailable";
+        if (reviewerUserId == Guid.Empty) return "invalid_reviewer";
+        if (educatorUserId == Guid.Empty) return "invalid_educator";
         if (status is not ("published" or "suspended")) return "invalid_review_status";
+        if (_dataSource is null) return "database_unavailable";
 
         try
         {
