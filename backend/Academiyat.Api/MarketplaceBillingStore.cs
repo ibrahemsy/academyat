@@ -522,6 +522,23 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         return (platform, creator);
     }
 
+    public static bool IsSameCapturedPaymentIntent(
+        PaymentTransactionRecord existing,
+        Guid? learnerUserId,
+        Guid creatorProfileId,
+        string providerKey,
+        string? providerTransactionId,
+        string currencyCode,
+        long grossAmountMinor)
+    {
+        return existing.LearnerUserId == learnerUserId
+            && existing.CreatorProfileId == creatorProfileId
+            && string.Equals(existing.ProviderKey, providerKey.Trim(), StringComparison.OrdinalIgnoreCase)
+            && string.Equals(existing.ProviderTransactionId, providerTransactionId, StringComparison.Ordinal)
+            && string.Equals(existing.CurrencyCode, currencyCode.Trim(), StringComparison.OrdinalIgnoreCase)
+            && existing.GrossAmountMinor == grossAmountMinor;
+    }
+
     // ---------- Payment transactions & commission ledger ----------
 
     public async Task<(PaymentTransactionRecord? Tx, CommissionEntryRecord? Entry, string? Error)> RecordCapturedPaymentAsync(
@@ -540,7 +557,9 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         if (_dataSource is null) return (null, null, "database_unavailable");
         if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128)
             return (null, null, "invalid_idempotency_key");
-        if (grossAmountMinor < 0) return (null, null, "invalid_amount");
+        if (grossAmountMinor <= 0) return (null, null, "invalid_amount");
+        if (string.IsNullOrWhiteSpace(providerTransactionId) || providerTransactionId.Length > 256)
+            return (null, null, "invalid_provider_transaction_id");
         if (string.IsNullOrWhiteSpace(currencyCode) || currencyCode.Length != 3)
             return (null, null, "invalid_currency");
 
@@ -567,6 +586,14 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 {
                     var existingTx = ReadTransaction(reader);
                     await reader.CloseAsync();
+
+                    if (!IsSameCapturedPaymentIntent(
+                        existingTx, learnerUserId, creatorProfileId, providerKey,
+                        providerTransactionId, currency, grossAmountMinor))
+                    {
+                        await transaction.RollbackAsync(ct);
+                        return (null, null, "idempotency_key_conflict");
+                    }
 
                     CommissionEntryRecord? existingEntry = null;
                     await using (var entryCmd = new NpgsqlCommand("""
