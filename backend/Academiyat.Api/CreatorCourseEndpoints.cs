@@ -323,7 +323,14 @@ public static class CreatorCourseEndpoints
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
             if (request.Answers is null)
                 return Results.BadRequest(new { code = "invalid_answers" });
-            if (!await courses.HasActiveEnrollmentAsync(learnerId.Value, enrollmentId, courseId, ct))
+            var (hasActiveEnrollment, enrollmentError) =
+                await courses.HasActiveEnrollmentWithStatusAsync(
+                    learnerId.Value, enrollmentId, courseId, ct);
+            if (enrollmentError == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: enrollmentError);
+            if (enrollmentError is not null)
+                return Results.BadRequest(new { code = enrollmentError });
+            if (!hasActiveEnrollment)
                 return Results.Forbid();
             var course = await courses.GetPublishedAsync(slug, courseId, ct);
             if (course is null)

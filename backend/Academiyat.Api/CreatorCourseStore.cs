@@ -515,26 +515,35 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await command.ExecuteNonQueryAsync(ct);
     }
 
-    public async Task<bool> HasActiveEnrollmentAsync(
+    public async Task<(bool IsActive, string? Error)> HasActiveEnrollmentWithStatusAsync(
         Guid learnerUserId, Guid enrollmentId, Guid courseId, CancellationToken ct)
     {
-        if (_dataSource is null) return false;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT EXISTS (
-                SELECT 1 FROM creator_course_enrollments
-                WHERE id = @enrollment_id
-                  AND learner_user_id = @learner
-                  AND course_id = @course
-                  AND status = 'active'
-            );
-            """, connection);
-        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
-        command.Parameters.AddWithValue("learner", learnerUserId);
-        command.Parameters.AddWithValue("course", courseId);
-        return (bool)(await command.ExecuteScalarAsync(ct) ?? false);
-    }
+        if (learnerUserId == Guid.Empty || enrollmentId == Guid.Empty || courseId == Guid.Empty)
+            return (false, "invalid_identifier");
+        if (_dataSource is null) return (false, "database_unavailable");
 
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT EXISTS (
+                    SELECT 1 FROM creator_course_enrollments
+                    WHERE id = @enrollment_id
+                      AND learner_user_id = @learner
+                      AND course_id = @course
+                      AND status = 'active'
+                );
+                """, connection);
+            command.Parameters.AddWithValue("enrollment_id", enrollmentId);
+            command.Parameters.AddWithValue("learner", learnerUserId);
+            command.Parameters.AddWithValue("course", courseId);
+            return ((bool)(await command.ExecuteScalarAsync(ct) ?? false), null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (false, "database_unavailable");
+        }
+    }
     public async Task<(IReadOnlyList<JsonObject> Enrollments, string? Error)> ListLearnerEnrollmentsWithStatusAsync(
         Guid learnerUserId, CancellationToken ct)
     {
