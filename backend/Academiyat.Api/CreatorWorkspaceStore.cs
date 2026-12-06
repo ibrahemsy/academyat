@@ -360,6 +360,31 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         {
             await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+            string currentStatus;
+            await using (var read = new NpgsqlCommand("""
+                SELECT status
+                FROM creator_workspaces
+                WHERE id = @id
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                read.Parameters.AddWithValue("id", workspaceId);
+                var value = await read.ExecuteScalarAsync(cancellationToken);
+                if (value is null) return "pending_workspace_not_found";
+                currentStatus = Convert.ToString(value) ?? "";
+            }
+
+            // A retried review with the same decision is successful without a duplicate audit event.
+            if (string.Equals(currentStatus, requestedStatus, StringComparison.Ordinal))
+            {
+                await transaction.CommitAsync(cancellationToken);
+                return null;
+            }
+
+            if (!string.Equals(currentStatus, "pending_review", StringComparison.Ordinal))
+                return "pending_workspace_not_found";
+
             await using (var update = new NpgsqlCommand("""
                 UPDATE creator_workspaces
                 SET status = @status, updated_at = now()
