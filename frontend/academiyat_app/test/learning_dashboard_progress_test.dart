@@ -2,6 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:academiyat_app/main.dart';
 
 void main() {
+  test('only active and completed enrollments can continue learning', () {
+    expect(canContinueEnrollment({'status': 'active'}), isTrue);
+    expect(canContinueEnrollment({'status': 'completed'}), isTrue);
+    expect(canContinueEnrollment({'status': 'pending'}), isFalse);
+    expect(canContinueEnrollment({'status': 'cancelled'}), isFalse);
+    expect(canContinueEnrollment({'status': 'expired'}), isFalse);
+  });
+
+  test('certificate requests are disabled for inactive enrollment states', () {
+    expect(canRequestEnrollmentCertificate({'status': 'active'}), isTrue);
+    expect(canRequestEnrollmentCertificate({'status': 'completed'}), isTrue);
+    expect(canRequestEnrollmentCertificate({'status': 'pending'}), isFalse);
+    expect(canRequestEnrollmentCertificate({'status': 'cancelled'}), isFalse);
+    expect(canRequestEnrollmentCertificate({'status': 'expired'}), isFalse);
+  });
+
   test('weights course progress by the number of tracked lessons', () {
     final progress = calculateWeightedLearningProgress([
       {'trackedLessons': 2, 'averageProgressPercent': 100},
