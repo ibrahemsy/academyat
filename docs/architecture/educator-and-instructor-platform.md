@@ -147,3 +147,10 @@ For educator-linked instructor memberships, course assignment, assigned-course l
 ### Course instructor responsibilities
 
 Course instructor assignments now carry an explicit responsibility: `lead_instructor`, `co_instructor`, or `teaching_assistant`. The academy administrator can set or change the responsibility from the course editor. For educators with an approved affiliation, the requested responsibility must match the affiliation role: teaching assistants can only be assigned as teaching assistants, while teachers, trainers, and lecturers can be lead or co-instructors. Legacy instructor memberships without educator affiliations retain the existing assignment behavior. Changing an existing assignment's responsibility updates the same assignment row rather than creating a duplicate. Assignment creation, responsibility changes, and unassignment are committed together with their audit events in PostgreSQL transactions. Instructor authorization, assigned-course lists, instructor roster visibility, media operations, learner progress, and assessment-attempt reads all enforce the same role-to-responsibility compatibility rule.
+
+
+### Atomic review, assessment, and lesson-progress auditing
+
+Creator-course review now commits the course status, its levels and embedded assessment publication state, and the reviewer audit event in one PostgreSQL transaction. A review cannot publish a course without its audit record, or leave an audit record for a review whose database changes rolled back.
+
+Learner assessment attempts are inserted together with their audit event in one transaction. The audit metadata captures course, assessment, assessment version, and pass result; the answer payload remains in the private attempt record. Lesson completion similarly commits progress and its audit event together. Repeating completion for the same lesson content version is idempotent and does not generate another audit event; a changed lesson content version is recorded as a new completion event. These operations continue to fail closed when the database is unavailable.
