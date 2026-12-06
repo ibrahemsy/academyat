@@ -133,8 +133,17 @@ public sealed class AssessmentGradingService(
     private static (AssessmentGrade? Grade, string? Error) GradeAssessment(
         JsonElement root, string assessmentId, Dictionary<string, string[]> answers)
     {
-        if (answers is null || answers.Any(pair =>
-            string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
+        if (answers is null
+            || answers.Count > 200
+            || answers.Any(pair =>
+                !SafeId.IsMatch(pair.Key)
+                || pair.Value is null
+                || pair.Value.Length is 0 or > 20
+                || pair.Value.Any(value =>
+                    value is null || value.Length > 2048)))
+            return (null, "invalid_answers");
+
+        if (System.Text.Encoding.UTF8.GetByteCount(JsonSerializer.Serialize(answers)) > 64 * 1024)
             return (null, "invalid_answers");
 
         if (!root.TryGetProperty("assessments", out var assessments)
