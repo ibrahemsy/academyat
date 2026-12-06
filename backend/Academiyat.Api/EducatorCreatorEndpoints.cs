@@ -186,7 +186,6 @@ public static class EducatorCreatorEndpoints
             RequestAffiliationRequest request,
             ClaimsPrincipal principal,
             EducatorStore educator,
-            IdentityStore identity,
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -196,16 +195,13 @@ public static class EducatorCreatorEndpoints
                 userId.Value, request.AcademyId ?? "", request.Role ?? "", ct);
 
             if (error is not null)
-                return error == "database_unavailable"
-                    ? Results.Problem(statusCode: 503, title: error)
-                    : Results.BadRequest(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    _ => Results.BadRequest(new { code = error })
+                };
 
-            await identity.RecordAuditEventAsync(
-                userId, request.AcademyId, "educator.affiliation_requested", "educator_affiliation",
-                affiliation!.Id.ToString(),
-                new JsonObject { ["role"] = affiliation.Role, ["academyId"] = affiliation.AcademyId }, ct);
-
-            return Results.Created($"/api/v1/educator/affiliations/{affiliation.Id}", affiliation);
+            return Results.Created($"/api/v1/educator/affiliations/{affiliation!.Id}", affiliation);
         }).RequireAuthorization();
 
         app.MapGet("/api/v1/educator/affiliations", async (
