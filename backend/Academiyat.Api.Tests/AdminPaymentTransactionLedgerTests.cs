@@ -68,4 +68,50 @@ public sealed class AdminPaymentTransactionLedgerTests
             "captured", "USD", null, null, 1, 25, CancellationToken.None);
         Assert.Equal("database_unavailable", result.Error);
     }
+    [Fact]
+    public async Task Webhook_body_reader_accepts_payload_at_limit()
+    {
+        var payload = new string('a', 16);
+        await using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(payload));
+
+        var result = await MarketplaceBillingEndpoints.ReadBoundedWebhookBodyAsync(
+            stream, null, 16, CancellationToken.None);
+
+        Assert.Equal(payload, result);
+    }
+
+    [Fact]
+    public async Task Webhook_body_reader_rejects_oversized_stream_without_content_length()
+    {
+        await using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(new string('a', 17)));
+
+        var result = await MarketplaceBillingEndpoints.ReadBoundedWebhookBodyAsync(
+            stream, null, 16, CancellationToken.None);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task Webhook_body_reader_rejects_oversized_declared_content_length_before_reading()
+    {
+        await using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes("small"));
+
+        var result = await MarketplaceBillingEndpoints.ReadBoundedWebhookBodyAsync(
+            stream, 17, 16, CancellationToken.None);
+
+        Assert.Null(result);
+        Assert.Equal(0, stream.Position);
+    }
+
+    [Fact]
+    public async Task Webhook_body_reader_rejects_invalid_utf8()
+    {
+        await using var stream = new MemoryStream(new byte[] { 0xC3, 0x28 });
+
+        var result = await MarketplaceBillingEndpoints.ReadBoundedWebhookBodyAsync(
+            stream, 2, 16, CancellationToken.None);
+
+        Assert.Null(result);
+    }
+
 }
