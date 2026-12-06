@@ -486,7 +486,12 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             UPDATE creator_playlists
-            SET status = @status, updated_at = now()
+            SET status = @status,
+                verification_status = CASE
+                    WHEN @status = 'published' THEN 'verified'
+                    ELSE 'rejected'
+                END,
+                updated_at = now()
             WHERE id = @id AND status = 'submitted';
             """, connection);
         command.Parameters.AddWithValue("status", requestedStatus);
@@ -507,7 +512,8 @@ public sealed class CreatorLearningCollectionsStore : IAsyncDisposable
             FROM creator_playlists p
             JOIN creator_workspaces w ON w.id = p.creator_workspace_id
             WHERE w.public_slug = @slug AND w.status = 'active'
-              AND p.id = @playlist_id AND p.status = 'published';
+              AND p.id = @playlist_id AND p.status = 'published'
+              AND p.verification_status = 'verified';
             """, connection))
         {
             command.Parameters.AddWithValue("slug", publicSlug.Trim().ToLowerInvariant());
