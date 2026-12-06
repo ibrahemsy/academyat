@@ -418,6 +418,54 @@ public sealed class CreatorCourseDocumentTests
     }
 
     [Fact]
+    public void ToStudentLevelDocument_RemovesPrivateMediaMeetingAndReviewMetadata()
+    {
+        var level = JsonNode.Parse("""
+        {
+          "id":"level-1",
+          "media":{"videos":[{"assetId":"private-video-asset","provider":"private_storage","streamingOnly":true}],"pdfs":[]},
+          "liveSessions":[{"id":"session-1","meetingUrl":"https://meet.google.com/private-room"}],
+          "provenance":{"license":"private-license","sourceRepository":"internal-repo","reviewStatus":"approved"},
+          "units":[
+            {
+              "id":"unit-1",
+              "media":{"pdfs":[{"assetId":"private-unit-pdf","placement":"unit_resource","allowDownload":false}]},
+              "lessons":[
+                {
+                  "id":"lesson-1",
+                  "media":{"videos":[{"assetId":"private-lesson-video","provider":"private_storage","streamingOnly":true}]},
+                  "content":{"blocks":[
+                    {"type":"text","text":{"ar":"نص الدرس"}},
+                    {"type":"image","assetId":"private-inline-image"},
+                    {"type":"code","code":"print('hello')","assetId":"private-code-asset"}
+                  ]}
+                }
+              ]
+            }
+          ],
+          "assessments":[
+            {"id":"published-quiz","status":"published","questions":[{"id":"q1","type":"single_choice","correctOptionIds":["a"],"options":[{"id":"a","text":{"ar":"أ"}}]}]},
+            {"id":"draft-quiz","status":"draft","questions":[]}
+          ]
+        }
+        """)!.AsObject();
+
+        var result = CreatorCourseStore.ToStudentLevelDocument(level);
+        Assert.Null(result["media"]);
+        Assert.Null(result["liveSessions"]);
+        Assert.Null(result["provenance"]);
+        var unit = result["units"]![0]!;
+        Assert.Null(unit["media"]);
+        var lesson = unit["lessons"]![0]!;
+        Assert.Null(lesson["media"]);
+        var blocks = lesson["content"]!["blocks"]!.AsArray();
+        Assert.Equal(2, blocks.Count);
+        Assert.Null(blocks[1]!["assetId"]);
+        Assert.Equal("published-quiz", result["assessments"]![0]!["id"]!.GetValue<string>());
+        Assert.Null(result["assessments"]![0]!["questions"]![0]!["correctOptionIds"]);
+    }
+
+    [Fact]
     public void IsValidCourseDocument_RejectsMissingRightsProvenance()
     {
         var document = ValidDocument();
