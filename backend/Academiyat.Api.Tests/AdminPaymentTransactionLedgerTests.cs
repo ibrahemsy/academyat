@@ -114,4 +114,17 @@ public sealed class AdminPaymentTransactionLedgerTests
         Assert.Null(result);
     }
 
+    [Theory]
+    [InlineData("sandbox", true)]
+    [InlineData("SANDBOX", true)]
+    [InlineData("stripe", false)]
+    [InlineData("adyen", false)]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    public void Local_ledger_refunds_are_restricted_to_sandbox_provider(
+        string? providerKey, bool expected)
+    {
+        Assert.Equal(expected, MarketplaceBillingStore.SupportsLocalLedgerRefund(providerKey));
+    }
+
 }
