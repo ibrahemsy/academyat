@@ -37,5 +37,6 @@ public sealed class CreatorCourseEndpointRouteTests
         Assert.Contains("/api/v1/creator/courses", getRoutes);
         Assert.Contains("/api/v1/creator/courses/{courseId:guid}/price", getRoutes);
         Assert.Contains("/api/v1/creator/catalog/courses", getRoutes);
+        Assert.Contains("/api/v1/learning/creator-enrollments", getRoutes);
     }
 }
