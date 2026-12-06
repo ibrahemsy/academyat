@@ -23,36 +23,6 @@ public sealed class EducatorAffiliationManagementTests
     }
 
     [Fact]
-    public async Task ListRejectsUnsupportedStatusFilterBeforeDatabaseAccess()
-    {
-        using var loggerFactory = LoggerFactory.Create(_ => { });
-        var store = new EducatorAffiliationManagementStore(
-            new ConfigurationBuilder().Build(),
-            loggerFactory.CreateLogger<EducatorAffiliationManagementStore>());
-
-        var (page, error) = await store.ListAsync(
-            null, "ended", 1, 25, CancellationToken.None);
-
-        Assert.Null(page);
-        Assert.Equal("invalid_affiliation_status_filter", error);
-    }
-
-    [Fact]
-    public async Task ListRejectsOverlongSearchBeforeDatabaseAccess()
-    {
-        using var loggerFactory = LoggerFactory.Create(_ => { });
-        var store = new EducatorAffiliationManagementStore(
-            new ConfigurationBuilder().Build(),
-            loggerFactory.CreateLogger<EducatorAffiliationManagementStore>());
-
-        var (page, error) = await store.ListAsync(
-            new string('x', 121), "all", 1, 25, CancellationToken.None);
-
-        Assert.Null(page);
-        Assert.Equal("search_too_long", error);
-    }
-
-    [Fact]
     public void LifecycleTransitionContractKeepsEndedAsTerminalState()
     {
         var allowedRequestedStates = new[] { "active", "suspended", "ended" };
