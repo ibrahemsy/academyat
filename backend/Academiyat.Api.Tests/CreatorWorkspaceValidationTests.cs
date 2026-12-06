@@ -54,7 +54,6 @@ public sealed class CreatorWorkspaceValidationTests
         Assert.Equal("at_least_one_creator_type_required", error);
         Assert.Empty(normalized);
     }
-}
 
     [Theory]
     [InlineData("https://www.youtube.com/@academiyat")]
