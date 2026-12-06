@@ -15,6 +15,20 @@ public sealed class CourseInstructorResponsibilityTests
     public void ResponsibilityAllowlistRejectsUnsupportedValues(string responsibility, bool expected) =>
         Assert.Equal(expected, IdentityStore.IsAllowedInstructorResponsibility(responsibility));
 
+    [Fact]
+    public async Task AssignmentRejectsInvalidResponsibilityBeforeDatabaseAccess()
+    {
+        using var loggerFactory = Microsoft.Extensions.Logging.LoggerFactory.Create(_ => { });
+        var store = new IdentityStore(
+            new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<IdentityStore>());
+
+        Assert.Equal("invalid_instructor_responsibility",
+            await store.AssignCourseInstructorAsync(
+                "academy", "course", "teacher@example.com", Guid.NewGuid(),
+                CancellationToken.None, "academic_reviewer"));
+    }
+
     [Theory]
     [InlineData("teaching_assistant", "teaching_assistant", true)]
     [InlineData("teaching_assistant", "lead_instructor", false)]
