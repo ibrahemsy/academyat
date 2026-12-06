@@ -37,6 +37,17 @@ public sealed class CreatorCourseLessonProgressStoreTests
 
 
     [Fact]
+    public async Task CreatorCourseAnalyticsFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new CreatorCourseStore(configuration);
+
+        Assert.False(store.IsAvailable);
+        Assert.Null(await store.GetOwnedCourseAnalyticsAsync(
+            Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
     public async Task AssessmentAttemptStoreFailsClosedWithoutDatabaseConfiguration()
     {
         var configuration = new ConfigurationBuilder().Build();
