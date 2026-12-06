@@ -1787,7 +1787,7 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
     string? error;
     try
     {
-        error = await identity.UnassignCourseInstructorAsync(academyId, courseId, email, ct);
+        error = await identity.UnassignCourseInstructorAsync(academyId, courseId, email, actorId.Value, ct);
     }
     catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
     {
@@ -1797,8 +1797,6 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
         return Results.Ok(new { academyId, courseId, instructor = email, status = "already_unassigned" });
     if (error is not null)
         return Results.Problem(title: "Instructor unassignment failed", statusCode: 503);
-    await identity.RecordAuditEventAsync(actorId, academyId, "course.instructor_unassigned", "course", courseId,
-        new JsonObject { ["email"] = email }, ct);
     return Results.Ok(new { academyId, courseId, instructor = email, status = "unassigned" });
 }).RequireAuthorization();
 
