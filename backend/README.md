@@ -222,3 +222,9 @@ dotnet run --project backend/Academiyat.Api
 ### Payout review UI safety
 - The Flutter SuperAdmin payout queue does not offer a manual `paid` action while no verified payout-provider adapter exists. It communicates that a manually entered reference is not proof of settlement.
 - Admins can still review, approve, reject, cancel eligible requests, and mark an in-progress transfer as failed. The backend independently rejects `paid` transitions until provider confirmation is implemented.
+
+
+### Payout audit context
+- Creator payout request audit events include the creator workspace, amount in its original currency minor units, payout provider key, and initial status.
+- Super-admin payout review events include the resulting status and the same financial context, plus a boolean indicating whether a provider payout reference was supplied.
+- Payout destination details and provider credentials are deliberately excluded from audit metadata. These events appear in the existing protected administrative audit history.
