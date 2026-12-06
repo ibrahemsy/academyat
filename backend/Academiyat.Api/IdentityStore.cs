@@ -1622,8 +1622,8 @@ public sealed class IdentityStore : IAsyncDisposable
             count.Parameters.Add("academy_id", NpgsqlDbType.Text).Value = (object?)academyId ?? DBNull.Value;
             count.Parameters.Add("action", NpgsqlDbType.Text).Value = (object?)action ?? DBNull.Value;
             count.Parameters.Add("resource_type", NpgsqlDbType.Text).Value = (object?)resourceType ?? DBNull.Value;
-            count.Parameters.Add("created_from", NpgsqlDbType.TimestampTz).Value = (object?)createdFrom ?? DBNull.Value;
-            count.Parameters.Add("created_to", NpgsqlDbType.TimestampTz).Value = (object?)createdTo ?? DBNull.Value;
+            count.Parameters.Add("created_from", NpgsqlDbType.TimestampTz).Value = (object?)createdFrom?.ToUniversalTime() ?? DBNull.Value;
+            count.Parameters.Add("created_to", NpgsqlDbType.TimestampTz).Value = (object?)createdTo?.ToUniversalTime() ?? DBNull.Value;
             var scalar = await count.ExecuteScalarAsync(cancellationToken);
             var totalCount = Convert.ToInt64(scalar, System.Globalization.CultureInfo.InvariantCulture);
 
@@ -1645,8 +1645,8 @@ public sealed class IdentityStore : IAsyncDisposable
             command.Parameters.Add("academy_id", NpgsqlDbType.Text).Value = (object?)academyId ?? DBNull.Value;
             command.Parameters.Add("action", NpgsqlDbType.Text).Value = (object?)action ?? DBNull.Value;
             command.Parameters.Add("resource_type", NpgsqlDbType.Text).Value = (object?)resourceType ?? DBNull.Value;
-            command.Parameters.Add("created_from", NpgsqlDbType.TimestampTz).Value = (object?)createdFrom ?? DBNull.Value;
-            command.Parameters.Add("created_to", NpgsqlDbType.TimestampTz).Value = (object?)createdTo ?? DBNull.Value;
+            command.Parameters.Add("created_from", NpgsqlDbType.TimestampTz).Value = (object?)createdFrom?.ToUniversalTime() ?? DBNull.Value;
+            command.Parameters.Add("created_to", NpgsqlDbType.TimestampTz).Value = (object?)createdTo?.ToUniversalTime() ?? DBNull.Value;
             command.Parameters.AddWithValue("limit", pageSize);
             command.Parameters.AddWithValue("offset", checked((page - 1) * pageSize));
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
