@@ -846,6 +846,34 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 await reader.CloseAsync();
             }
 
+            // Serialize captures that claim the same provider transaction, even when
+            // a webhook is replayed with a different platform idempotency key.
+            var providerTransactionLockKey = BuildProviderTransactionLockKey(
+                providerKey, providerTransactionId);
+            await using (var providerLock = new NpgsqlCommand(
+                "SELECT pg_advisory_xact_lock(hashtextextended(@lock_key, 0));",
+                connection, transaction))
+            {
+                providerLock.Parameters.AddWithValue("lock_key", providerTransactionLockKey);
+                await providerLock.ExecuteNonQueryAsync(ct);
+            }
+
+            await using (var duplicateProviderTransaction = new NpgsqlCommand("""
+                SELECT EXISTS (
+                    SELECT 1 FROM marketplace_payment_transactions
+                    WHERE lower(provider_key) = lower(@provider)
+                      AND provider_transaction_id = @provider_tx);
+                """, connection, transaction))
+            {
+                duplicateProviderTransaction.Parameters.AddWithValue("provider", providerKey.Trim());
+                duplicateProviderTransaction.Parameters.AddWithValue("provider_tx", providerTransactionId.Trim());
+                if ((bool)(await duplicateProviderTransaction.ExecuteScalarAsync(ct) ?? false))
+                {
+                    await transaction.RollbackAsync(ct);
+                    return (null, null, "provider_transaction_reused");
+                }
+            }
+
             var rule = await ResolveCommissionRuleAsync(
                 creatorProfileId, countryCode, productType, DateTimeOffset.UtcNow, ct);
             var bps = rule?.CommissionBasisPoints ?? 2000; // default 20% if no rule
@@ -942,6 +970,16 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
     /// Local ledger-only refunds are safe exclusively for the deterministic sandbox adapter.
     /// Live providers must complete a provider-side refund before the ledger can be updated.
     /// </summary>
+    public static string BuildProviderTransactionLockKey(string providerKey, string providerTransactionId)
+    {
+        if (string.IsNullOrWhiteSpace(providerKey) || providerKey.Length > 80)
+            throw new ArgumentException("A valid provider key is required.", nameof(providerKey));
+        if (string.IsNullOrWhiteSpace(providerTransactionId) || providerTransactionId.Length > 256)
+            throw new ArgumentException("A valid provider transaction ID is required.", nameof(providerTransactionId));
+
+        return $"marketplace-provider-tx:{providerKey.Trim().ToLowerInvariant()}:{providerTransactionId.Trim()}";
+    }
+
     public static bool SupportsLocalLedgerRefund(string? providerKey)
         => string.Equals(providerKey?.Trim(), "sandbox", StringComparison.OrdinalIgnoreCase);
 

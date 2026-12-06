@@ -206,3 +206,8 @@ dotnet run --project backend/Academiyat.Api
 - Admins may review, approve, reject, or move a payout request into processing, but cannot mark it `paid` through a manually supplied reference.
 - The API returns HTTP 409 (`provider_payout_not_supported`) for a paid transition until a payout-provider adapter confirms an actual transfer.
 - Creator commission entries are not marked paid by an administrative status edit. A future provider integration must verify the transfer and reconcile the exact payout allocation before changing ledger entries.
+
+### Provider transaction replay protection
+- Captured-payment persistence serializes claims for the same provider key and provider transaction ID using a transaction-scoped PostgreSQL advisory lock.
+- If a provider transaction ID is already attached to a payment, a webhook using a different platform idempotency key is rejected with `provider_transaction_reused`; it cannot create a second transaction or commission entry.
+- This is a server-side ledger replay guard, not a replacement for provider event-signature verification, provider-side idempotency, or a dedicated unique database constraint in a future migration.

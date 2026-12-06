@@ -114,6 +114,24 @@ public sealed class AdminPaymentTransactionLedgerTests
         Assert.Null(result);
     }
 
+    [Fact]
+    public void Provider_transaction_lock_key_normalizes_provider_and_trims_identifiers()
+    {
+        var key = MarketplaceBillingStore.BuildProviderTransactionLockKey("  Stripe ", "  txn_123  ");
+
+        Assert.Equal("marketplace-provider-tx:stripe:txn_123", key);
+    }
+
+    [Theory]
+    [InlineData("", "txn_123")]
+    [InlineData("stripe", "")]
+    [InlineData("stripe", "   ")]
+    public void Provider_transaction_lock_key_rejects_missing_identity(string provider, string transactionId)
+    {
+        Assert.Throws<ArgumentException>(() =>
+            MarketplaceBillingStore.BuildProviderTransactionLockKey(provider, transactionId));
+    }
+
     [Theory]
     [InlineData("sandbox", true)]
     [InlineData("SANDBOX", true)]
