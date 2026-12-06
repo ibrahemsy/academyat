@@ -3809,9 +3809,12 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
       final token=await _authToken();
       final headers={'Authorization':'Bearer $token'};
       final responses=await Future.wait([
-        http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-courses/submissions'),headers:headers),
-        http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-playlists/submissions'),headers:headers),
-        http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-youtube-channels/submissions'),headers:headers),
+        http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-courses/submissions'),headers:headers)
+            .timeout(const Duration(seconds:20)),
+        http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-playlists/submissions'),headers:headers)
+            .timeout(const Duration(seconds:20)),
+        http.get(Uri.parse('$apiBaseUrl/api/v1/admin/creator-youtube-channels/submissions'),headers:headers)
+            .timeout(const Duration(seconds:20)),
       ]);
       final courseData=jsonDecode(utf8.decode(responses[0].bodyBytes));
       final playlistData=jsonDecode(utf8.decode(responses[1].bodyBytes));
@@ -3832,6 +3835,33 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
 
   Future<void> _review(String kind,Map<String,dynamic> item,String status) async{
     if(_busy)return;
+    final title = item['title']?.toString()
+        ?? item['channelTitle']?.toString()
+        ?? (kind=='course'?'الدورة التعليمية':kind=='playlist'?'قائمة YouTube':'قناة YouTube');
+    final action = status=='published'?'نشر'
+        :status=='suspended'?'رفض أو تعليق'
+        :status=='verified'?'تأكيد ملكية':'رفض التحقق';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext)=>Directionality(
+        textDirection:TextDirection.rtl,
+        child:AlertDialog(
+          title:Text('تأكيد الإجراء: $action'),
+          content:Text('هل تريد تنفيذ "$action" على "$title"؟'),
+          actions:[
+            TextButton(
+              onPressed:()=>Navigator.pop(dialogContext,false),
+              child:const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed:()=>Navigator.pop(dialogContext,true),
+              child:Text('تأكيد $action'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if(confirmed!=true||!mounted)return;
     setState(()=>_busy=true);
     try{
       final token=await _authToken();
