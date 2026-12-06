@@ -982,6 +982,41 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         return requests;
     }
 
+    public async Task<IReadOnlyList<PayoutRequestRecord>> ListCreatorPayoutRequestsAsync(
+        Guid creatorProfileId,
+        int limit,
+        CancellationToken ct)
+    {
+        if (_dataSource is null) return Array.Empty<PayoutRequestRecord>();
+
+        var requests = new List<PayoutRequestRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var cmd = new NpgsqlCommand("""
+            SELECT id, creator_profile_id, currency_code, amount_minor, payout_provider,
+                   destination_reference, status, reviewed_by, provider_payout_reference,
+                   created_at, updated_at
+            FROM creator_payout_requests
+            WHERE creator_profile_id = @creator
+            ORDER BY created_at DESC, id DESC
+            LIMIT @limit;
+            """, connection);
+        cmd.Parameters.AddWithValue("creator", creatorProfileId);
+        cmd.Parameters.AddWithValue("limit", Math.Clamp(limit, 1, 100));
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            requests.Add(new PayoutRequestRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+                reader.GetInt64(3), reader.GetString(4), reader.GetString(5),
+                reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetGuid(7),
+                reader.IsDBNull(8) ? null : reader.GetString(8),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+        }
+        return requests;
+    }
+
     public async Task<(PayoutRequestRecord? Request, string? Error)> ReviewPayoutRequestAsync(
         Guid requestId,
         Guid reviewerUserId,
