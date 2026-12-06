@@ -134,3 +134,8 @@ The Flutter application and API have not yet completed a successful automated bu
 
 ### Learning workflow feedback
 - Assessment submission and lesson completion are only acknowledged after their records and audit events are committed together by the backend. Repeating completion for the same lesson version does not create duplicate audit history.
+
+
+### Creator authoring feedback
+- Course creation and editing, level and assessment authoring, submission for review, and market-specific price changes are acknowledged only after the backend commits the mutation and its audit event together.
+- Audit persistence failures roll back the corresponding authoring change; endpoint-level duplicate audit writes have been removed.
