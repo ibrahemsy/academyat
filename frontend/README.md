@@ -61,3 +61,5 @@ The Flutter application and API have not yet completed a successful automated bu
 - Independent creator marketplace courses expose published course assessments to learners. Enrolled learners submit single-choice, multiple-choice, or short-answer responses to the authenticated API; the server grades against the approved course document's private answer key, persists attempt scores and answers, and rechecks that the same assessment version is still published before storing the attempt. Assessment-attempt records have RLS enabled and are read/written through the application API.
 
 - Enrolled learners can retrieve their own creator-course assessment history (latest five attempts shown in the Flutter card); the history endpoint returns score, pass state, version and timestamp only, never the stored answer payload.
+
+- The learner's creator-course enrollment list now shows a server-calculated progress bar and completed/total lesson count. Only currently published lessons count, and a completion is counted only when its saved content version still matches the published lesson version.
