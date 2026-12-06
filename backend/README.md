@@ -377,3 +377,9 @@ dotnet run --project backend/Academiyat.Api
 - Creator workspace status changes lock the target row, verify ownership/administrator authority, update the status, and write the audit event in one PostgreSQL transaction.
 - Audit metadata records the previous and requested status plus whether the actor used super-administrator authority; it excludes private profile content.
 - Repeating the current status is an idempotent no-op and does not create duplicate audit events. An audit failure rolls back the status change.
+
+
+### Idempotent creator workspace review
+- Administrator review locks the workspace row before reading its current state and applying a decision.
+- Retrying the same approval/suspension decision returns success without another audit event.
+- A conflicting decision or a workspace that is no longer pending review is rejected; the state update and review audit remain in one transaction.
