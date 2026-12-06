@@ -566,12 +566,13 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
 
 app.MapGet("/api/v1/admin/audit-events", async (
     ClaimsPrincipal principal, IdentityStore store, string? academyId,
-    string? action, int page = 1, int pageSize = 50, CancellationToken ct = default) =>
+    string? action, string? resourceType, int page = 1, int pageSize = 50, CancellationToken ct = default) =>
 {
     if (!store.IsAvailable)
         return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
     if (page is < 1 or > 1_000_000 || pageSize is < 1 or > 100
         || (action is not null && (string.IsNullOrWhiteSpace(action) || action.Length > 100))
+        || (resourceType is not null && (string.IsNullOrWhiteSpace(resourceType) || resourceType.Length > 80))
         || (academyId is not null && (string.IsNullOrWhiteSpace(academyId) || academyId.Length > 128)))
         return Results.BadRequest(new { code = "invalid_audit_query", maximumPageSize = 100 });
 
@@ -584,7 +585,7 @@ app.MapGet("/api/v1/admin/audit-events", async (
             return Results.Forbid();
     }
 
-    var result = await store.ListAuditEventsAsync(academyId, action, page, pageSize, ct);
+    var result = await store.ListAuditEventsAsync(academyId, action, resourceType, page, pageSize, ct);
     return Results.Ok(new
     {
         page,
