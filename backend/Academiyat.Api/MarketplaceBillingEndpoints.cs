@@ -330,6 +330,7 @@ public static class MarketplaceBillingEndpoints
             MarketplaceBillingStore billing,
             PaymentProviderResolver resolver,
             CreatorWorkspaceStore creator,
+            CreatorCourseStore courses,
             IConfiguration configuration,
             CancellationToken ct) =>
         {
@@ -342,9 +343,6 @@ public static class MarketplaceBillingEndpoints
             var targetCreator = await creator.GetByIdAsync(request.CreatorProfileId.Value, ct);
             if (targetCreator is null || targetCreator.Status != "active")
                 return Results.NotFound(new { code = "active_creator_not_found" });
-
-            if (request.AmountMinor <= 0)
-                return Results.BadRequest(new { code = "invalid_amount" });
 
             var idempotencyKey = NormalizeIdempotencyKey(request.IdempotencyKey);
             if (idempotencyKey is null)
@@ -359,6 +357,10 @@ public static class MarketplaceBillingEndpoints
                 : request.ProductType.Trim();
             if (!IsSupportedProductType(productType))
                 return Results.BadRequest(new { code = "unsupported_product_type" });
+            if (productType != "course")
+                return Results.BadRequest(new { code = "product_type_not_yet_server_priced" });
+            if (request.CourseId is null || request.CourseId == Guid.Empty)
+                return Results.BadRequest(new { code = "course_id_required" });
 
             string? countryCode = null;
             if (!string.IsNullOrWhiteSpace(request.CountryCode))
@@ -375,8 +377,19 @@ public static class MarketplaceBillingEndpoints
                 || !TryNormalizeCheckoutReturnUrl(request.CancelUrl, out var cancelUrl))
                 return Results.BadRequest(new { code = "valid_https_return_urls_required" });
 
-            // This release exposes only the sandbox adapter. Never accept caller-supplied
-            // prices in a live environment until a server-side product/price lookup exists.
+            if (countryCode is null)
+                return Results.BadRequest(new { code = "country_code_required_for_course_price" });
+
+            var coursePrice = await courses.GetPublishedCoursePriceAsync(
+                request.CourseId.Value, countryCode, currency, ct);
+            if (coursePrice is null)
+                return Results.NotFound(new { code = "published_course_price_not_found_for_market" });
+            if (coursePrice.Value.CreatorWorkspaceId != request.CreatorProfileId.Value)
+                return Results.BadRequest(new { code = "course_creator_mismatch" });
+            var amountMinor = coursePrice.Value.AmountMinor;
+
+            // This release exposes only the sandbox adapter; server-resolved prices are
+            // used even in sandbox so caller-supplied amounts can never set the charge.
             var env = configuration["Payments:Environment"] ?? "sandbox";
             if (!env.Equals("sandbox", StringComparison.OrdinalIgnoreCase))
                 return Results.Problem(
@@ -395,10 +408,11 @@ public static class MarketplaceBillingEndpoints
                 provider.ProviderKey,
                 idempotencyKey,
                 currency,
-                request.AmountMinor,
+                amountMinor,
                 productType,
                 countryCode,
                 request.Description,
+                request.CourseId,
                 ct);
             if (intentError is not null)
                 return intentError switch
@@ -416,7 +430,7 @@ public static class MarketplaceBillingEndpoints
                 request.CreatorProfileId.Value,
                 idempotencyKey,
                 currency,
-                request.AmountMinor,
+                amountMinor,
                 productType,
                 countryCode,
                 request.Description,
@@ -427,7 +441,8 @@ public static class MarketplaceBillingEndpoints
                     userId.Value,
                     request.CreatorProfileId.Value,
                     productType,
-                    countryCode)), ct);
+                    countryCode,
+                    request.CourseId)), ct);
 
             if (!session.Success)
                 return Results.BadRequest(new { code = session.ErrorCode ?? "checkout_failed" });
@@ -480,7 +495,7 @@ public static class MarketplaceBillingEndpoints
 
                 if (!TryReadCapturedWebhookAttribution(
                     payload, out var learnerId, out var creatorId,
-                    out var productType, out var country))
+                    out var productType, out var country, out var courseId))
                     return Results.BadRequest(new { code = "valid_payment_attribution_required" });
 
                 var matchesIntent = await billing.MatchesCheckoutIntentAsync(
@@ -493,6 +508,7 @@ public static class MarketplaceBillingEndpoints
                     productType,
                     country,
                     result.ProviderTransactionId,
+                    courseId,
                     ct);
                 if (!matchesIntent)
                     return Results.Conflict(new { code = "checkout_intent_mismatch" });
@@ -599,12 +615,14 @@ public static class MarketplaceBillingEndpoints
         out Guid learnerUserId,
         out Guid creatorProfileId,
         out string productType,
-        out string? countryCode)
+        out string? countryCode,
+        out Guid? courseId)
     {
         learnerUserId = Guid.Empty;
         creatorProfileId = Guid.Empty;
         productType = "";
         countryCode = null;
+        courseId = null;
 
         if (payload is null
             || !Guid.TryParse(payload["learner_user_id"]?.ToString(), out learnerUserId)
@@ -618,6 +636,13 @@ public static class MarketplaceBillingEndpoints
             return false;
 
         productType = rawProductType;
+        if (productType == "course")
+        {
+            if (!Guid.TryParse(payload["course_id"]?.ToString(), out var parsedCourseId)
+                || parsedCourseId == Guid.Empty)
+                return false;
+            courseId = parsedCourseId;
+        }
         var rawCountry = payload["country_code"]?.ToString()?.Trim();
         if (!string.IsNullOrEmpty(rawCountry))
         {
@@ -634,7 +659,8 @@ public static class MarketplaceBillingEndpoints
         Guid learnerUserId,
         Guid creatorProfileId,
         string productType,
-        string? countryCode)
+        string? countryCode,
+        Guid? courseId)
     {
         // Copy caller metadata, then overwrite reserved identity/product fields.
         // Client-supplied values must never decide who receives purchase attribution.
@@ -642,6 +668,7 @@ public static class MarketplaceBillingEndpoints
         metadata["learner_user_id"] = learnerUserId.ToString();
         metadata["creator_profile_id"] = creatorProfileId.ToString();
         metadata["product_type"] = productType.Trim();
+        metadata["course_id"] = courseId?.ToString();
         metadata["country_code"] = string.IsNullOrWhiteSpace(countryCode)
             ? null
             : countryCode.Trim().ToUpperInvariant();
@@ -704,6 +731,7 @@ public sealed record ReviewPayoutRequest(
 
 public sealed record CheckoutRequest(
     Guid? CreatorProfileId,
+    Guid? CourseId,
     string? IdempotencyKey,
     string? CurrencyCode,
     long AmountMinor,
