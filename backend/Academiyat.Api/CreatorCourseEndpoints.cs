@@ -282,6 +282,24 @@ public static class CreatorCourseEndpoints
             return Results.Ok(await courses.ListLearnerEnrollmentsAsync(learnerId.Value, ct));
         }).RequireAuthorization();
 
+        app.MapGet("/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts", async (
+            string slug, Guid courseId, string assessmentId, Guid enrollmentId,
+            ClaimsPrincipal principal, CreatorCourseStore courses, CancellationToken ct) =>
+        {
+            var learnerId = ActorId(principal);
+            if (learnerId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            var course = await courses.GetPublishedAsync(slug, courseId, ct);
+            if (course is null)
+                return Results.NotFound(new { code = "published_course_not_found" });
+            var attempts = await courses.ListLearnerAssessmentAttemptsAsync(
+                learnerId.Value, enrollmentId, courseId, assessmentId, ct);
+            return attempts is null
+                ? Results.NotFound(new { code = "active_enrollment_not_found" })
+                : Results.Ok(attempts);
+        }).RequireAuthorization();
+
         app.MapPost("/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts", async (
             string slug, Guid courseId, string assessmentId, Guid enrollmentId,
             SubmitCreatorCourseAssessmentRequest request, ClaimsPrincipal principal,
