@@ -581,7 +581,8 @@ public sealed class CreatorCourseStore : IAsyncDisposable
               AND e.learner_user_id = @learner
               AND e.course_id = @course_id
               AND e.status = 'active'
-            ORDER BY a.submitted_at DESC NULLS LAST, a.id;
+            ORDER BY a.submitted_at DESC NULLS LAST, a.id
+            LIMIT 100;
             """, connection);
         command.Parameters.AddWithValue("enrollment_id", enrollmentId);
         command.Parameters.AddWithValue("learner", learnerUserId);
