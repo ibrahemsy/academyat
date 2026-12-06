@@ -29,6 +29,60 @@ const certificatePageBaseUrl = String.fromEnvironment(
   defaultValue: '',
 );
 
+bool isValidCreatorYouTubePlaylistUrl(String value) {
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null ||
+      !uri.isAbsolute ||
+      uri.scheme != 'https' ||
+      uri.port != 443 ||
+      uri.userInfo.isNotEmpty ||
+      uri.fragment.isNotEmpty ||
+      !const {'youtube.com', 'www.youtube.com', 'm.youtube.com'}
+          .contains(uri.host.toLowerCase()) ||
+      uri.path.toLowerCase() != '/playlist') {
+    return false;
+  }
+  final ids = uri.queryParametersAll['list'];
+  if (ids == null || ids.length != 1) return false;
+  final id = ids.single;
+  return id.isNotEmpty &&
+      id.length <= 128 &&
+      RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(id);
+}
+
+bool isValidCreatorYouTubeVideoUrl(String value) {
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null ||
+      !uri.isAbsolute ||
+      uri.scheme != 'https' ||
+      uri.port != 443 ||
+      uri.userInfo.isNotEmpty ||
+      uri.fragment.isNotEmpty ||
+      !const {'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'}
+          .contains(uri.host.toLowerCase())) {
+    return false;
+  }
+
+  String? id;
+  if (uri.host.toLowerCase() == 'youtu.be') {
+    final segments = uri.pathSegments;
+    if (segments.length == 1) id = segments.single;
+  } else if (uri.path.toLowerCase() == '/watch') {
+    final ids = uri.queryParametersAll['v'];
+    if (ids != null && ids.length == 1) id = ids.single;
+  } else {
+    final segments = uri.pathSegments;
+    if (segments.length == 2 &&
+        (segments.first.toLowerCase() == 'embed' ||
+            segments.first.toLowerCase() == 'shorts')) {
+      id = segments.last;
+    }
+  }
+  return id != null &&
+      id.length == 11 &&
+      RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(id);
+}
+
 Uri? buildCreatorReferralShareUri({Uri? baseUri, required String code}) {
   if (!RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(code)) return null;
   final base = baseUri ?? Uri.base;
@@ -8018,10 +8072,18 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   });
 
   Future<void> _createPlaylist() => _perform(() async {
+    final title = _playlistTitle.text.trim();
+    final sourceUrl = _playlistUrl.text.trim();
+    if (title.isEmpty) {
+      throw Exception('أدخل عنوان قائمة الدروس أولاً.');
+    }
+    if (!isValidCreatorYouTubePlaylistUrl(sourceUrl)) {
+      throw Exception('أدخل رابط قائمة YouTube صحيحاً وآمناً بصيغة https.');
+    }
     final created = await _request('POST', '/api/v1/creator/playlists', body: {
-      'title': _playlistTitle.text.trim(),
+      'title': title,
       'description': _playlistDescription.text.trim(),
-      'sourceUrl': _playlistUrl.text.trim(),
+      'sourceUrl': sourceUrl,
     }, accepted: {201});
     _playlistTitle.clear();
     _playlistDescription.clear();
@@ -8049,9 +8111,13 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   Future<void> _addVideo() => _perform(() async {
     final playlistId = _selectedPlaylistId;
     if (playlistId == null) return;
+    final videoUrl = _videoUrl.text.trim();
+    if (!isValidCreatorYouTubeVideoUrl(videoUrl)) {
+      throw Exception('أدخل رابط فيديو YouTube صحيحاً وآمناً بصيغة https.');
+    }
     await _request('POST',
         '/api/v1/creator/playlists/$playlistId/items', body: {
-      'videoUrl': _videoUrl.text.trim(),
+      'videoUrl': videoUrl,
       'title': _videoTitle.text.trim(),
       'description': _videoDescription.text.trim(),
     }, accepted: {201});
