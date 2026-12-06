@@ -428,6 +428,36 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        await using (var courseLock = new NpgsqlCommand("""
+            SELECT status FROM creator_courses
+            WHERE id = @course_id
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            courseLock.Parameters.AddWithValue("course_id", courseId);
+            var currentStatus = await courseLock.ExecuteScalarAsync(ct) as string;
+            if (currentStatus is null)
+            {
+                await transaction.RollbackAsync(ct);
+                return "submitted_course_not_found";
+            }
+
+            // A repeated decision after the first committed review is successful
+            // without writing a second audit event.
+            if (currentStatus == status)
+            {
+                await transaction.CommitAsync(ct);
+                return null;
+            }
+
+            if (currentStatus != "submitted")
+            {
+                await transaction.RollbackAsync(ct);
+                return "submitted_course_not_found";
+            }
+        }
+
         await using var command = new NpgsqlCommand("""
             UPDATE creator_courses SET status = @status, reviewed_at = now(),
                 reviewed_by = @reviewer_id, updated_at = now(),
