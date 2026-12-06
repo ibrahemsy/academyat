@@ -810,6 +810,67 @@ public sealed class EducatorStore : IAsyncDisposable
         }
     }
 
+    public async Task<string?> WithdrawAffiliationAsync(
+        Guid userId, Guid affiliationId, CancellationToken cancellationToken)
+    {
+        if (userId == Guid.Empty) return "invalid_user";
+        if (affiliationId == Guid.Empty) return "invalid_affiliation";
+        if (_dataSource is null) return "database_unavailable";
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+            string academyId;
+            string role;
+            await using (var update = new NpgsqlCommand("""
+                UPDATE educator_affiliations
+                SET status = 'withdrawn'
+                WHERE id = @id AND user_id = @user_id AND status = 'pending'
+                RETURNING academy_id, role;
+                """, connection, transaction))
+            {
+                update.Parameters.AddWithValue("id", affiliationId);
+                update.Parameters.AddWithValue("user_id", userId);
+                await using var reader = await update.ExecuteReaderAsync(cancellationToken);
+                if (!await reader.ReadAsync(cancellationToken))
+                    return "pending_affiliation_not_found";
+                academyId = reader.GetString(0);
+                role = reader.GetString(1);
+            }
+
+            await using (var audit = new NpgsqlCommand("""
+                INSERT INTO academy_audit_events
+                    (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+                VALUES
+                    (@id, @actor, @academy_id, 'educator.affiliation_withdrawn',
+                     'educator_affiliation', @resource_id, @metadata);
+                """, connection, transaction))
+            {
+                audit.Parameters.AddWithValue("id", Guid.NewGuid());
+                audit.Parameters.AddWithValue("actor", userId);
+                audit.Parameters.AddWithValue("academy_id", academyId);
+                audit.Parameters.AddWithValue("resource_id", affiliationId.ToString());
+                audit.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                    new JsonObject { ["role"] = role }.ToJsonString();
+                await audit.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+            return null;
+        }
+        catch (NpgsqlException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation withdrawal failed for {AffiliationId}", affiliationId);
+            return "database_unavailable";
+        }
+        catch (TimeoutException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation withdrawal timed out for {AffiliationId}", affiliationId);
+            return "database_unavailable";
+        }
+    }
+
     public async Task<IReadOnlyList<object>> ListActiveCategoriesAsync(CancellationToken cancellationToken)
     {
         if (_dataSource is null) return Array.Empty<object>();
