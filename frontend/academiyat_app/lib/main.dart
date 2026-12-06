@@ -114,6 +114,25 @@ double calculateWeightedLearningProgress(
   return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
 }
 
+List<Map<String, dynamic>> filterLearningEnrollments(
+  Iterable<Map<String, dynamic>> enrollments, {
+  String query = '',
+  String status = 'all',
+  Map<String, String> courseTitles = const {},
+}) {
+  final normalizedQuery = query.trim().toLowerCase();
+  return enrollments.where((enrollment) {
+    final enrollmentStatus = enrollment['status']?.toString() ?? '';
+    if (status != 'all' && enrollmentStatus != status) return false;
+    if (normalizedQuery.isEmpty) return true;
+    final academyId = enrollment['academyId']?.toString() ?? '';
+    final courseId = enrollment['courseId']?.toString() ?? '';
+    final title = courseTitles['$academyId:$courseId'] ?? courseId;
+    final searchable = '$title $courseId $academyId'.toLowerCase();
+    return searchable.contains(normalizedQuery);
+  }).toList();
+}
+
 void main() {
   runApp(const AcademiyatApp());
 }
@@ -11074,6 +11093,8 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   late Future<List<Map<String, dynamic>>> _enrollments;
   Map<String, String> _courseTitles = {};
   String? _certificateRequestingFor;
+  String _courseQuery = '';
+  String _courseStatusFilter = 'all';
   late Future<List<Map<String, dynamic>>> _certificates;
   bool _recommendationsLoading = false;
   bool _recommendationsLoaded = false;
@@ -11443,6 +11464,12 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                 return (bDate ?? DateTime.fromMillisecondsSinceEpoch(0))
                     .compareTo(aDate ?? DateTime.fromMillisecondsSinceEpoch(0));
               });
+              final filteredItems = filterLearningEnrollments(
+                items,
+                query: _courseQuery,
+                status: _courseStatusFilter,
+                courseTitles: _courseTitles,
+              );
               final completedCourses = items.where((item) => item['status'] == 'completed').length;
               final totalTracked = items.fold<int>(0, (sum, item) =>
                   sum + ((item['trackedLessons'] as num?)?.toInt() ?? 0));
@@ -11453,7 +11480,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                 onRefresh: () async => _refresh(),
                 child: ListView.separated(
                   padding: const EdgeInsets.all(20),
-                  itemCount: items.length + (items.isEmpty ? 4 : 3),
+                  itemCount: filteredItems.length + (filteredItems.isEmpty ? 5 : 4),
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     if (index == 0) {
@@ -11617,13 +11644,68 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                         ),
                       );
                     }
-                    if (items.isEmpty) {
-                      return const Card(child: Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Text('لم تسجل في أي دورة بعد. تصفح الأكاديميات لاختيار دورتك الأولى.'),
+                    if (index == 3) {
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('ابحث في دوراتك', style: Theme.of(context).textTheme.titleMedium),
+                              const SizedBox(height: 12),
+                              TextField(
+                                onChanged: (value) => setState(() => _courseQuery = value),
+                                decoration: InputDecoration(
+                                  labelText: 'اسم الدورة أو الأكاديمية',
+                                  prefixIcon: const Icon(Icons.search),
+                                  suffixIcon: _courseQuery.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          tooltip: 'مسح البحث',
+                                          onPressed: () => setState(() => _courseQuery = ''),
+                                          icon: const Icon(Icons.clear),
+                                        ),
+                                  border: const OutlineInputBorder(),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              DropdownButtonFormField<String>(
+                                value: _courseStatusFilter,
+                                decoration: const InputDecoration(
+                                  labelText: 'حالة التسجيل',
+                                  border: OutlineInputBorder(),
+                                ),
+                                items: const [
+                                  DropdownMenuItem(value: 'all', child: Text('جميع الحالات')),
+                                  DropdownMenuItem(value: 'active', child: Text('نشطة')),
+                                  DropdownMenuItem(value: 'completed', child: Text('مكتملة')),
+                                  DropdownMenuItem(value: 'pending', child: Text('بانتظار الموافقة')),
+                                  DropdownMenuItem(value: 'cancelled', child: Text('ملغاة')),
+                                  DropdownMenuItem(value: 'expired', child: Text('منتهية')),
+                                ],
+                                onChanged: (value) => setState(
+                                  () => _courseStatusFilter = value ?? 'all',
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'النتائج: ${filteredItems.length} من ${items.length}',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    if (filteredItems.isEmpty) {
+                      return Card(child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Text(items.isEmpty
+                            ? 'لم تسجل في أي دورة بعد. تصفح الأكاديميات لاختيار دورتك الأولى.'
+                            : 'لا توجد دورات تطابق البحث أو حالة التسجيل المحددة.'),
                       ));
                     }
-                    final item = items[index - 3];
+                    final item = filteredItems[index - 4];
                     final progress = (item['averageProgressPercent'] as num?)?.toDouble() ?? 0;
                     final completed = item['completedLessons'] ?? 0;
                     final tracked = item['trackedLessons'] ?? 0;
