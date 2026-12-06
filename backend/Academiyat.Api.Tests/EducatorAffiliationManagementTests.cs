@@ -48,6 +48,18 @@ public sealed class EducatorAffiliationManagementTests
     }
 
     [Fact]
+    public async Task ProvisioningReportsUnavailableDatabaseForValidIdentifiers()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        var store = new EducatorAffiliationManagementStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorAffiliationManagementStore>());
+
+        Assert.Equal("database_unavailable",
+            await store.ProvisionMembershipAsync(Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
     public async Task ListRejectsUnsupportedStatusFilterBeforeDatabaseAccess()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
