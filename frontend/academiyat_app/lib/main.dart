@@ -8367,7 +8367,7 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
               Text('صفحة $_page'),
               const SizedBox(width: 12),
               OutlinedButton.icon(
-                onPressed: _busy || _items.length < _pageSize
+                onPressed: _busy || _page * _pageSize >= _totalCount
                     ? null
                     : () { setState(() => _page++); _load(); },
                 icon: const Icon(Icons.chevron_left),
