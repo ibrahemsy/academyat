@@ -99,7 +99,7 @@ The Flutter application and API have not yet completed a successful automated bu
 - Configure the backend email provider endpoint, API key, and sender identity before enabling mandatory email confirmation.
 
 
-- SuperAdmin can open a paginated marketplace transaction ledger, filter by payment status and currency, and inspect learner email, creator workspace, provider transaction reference, gross/refunded amounts and timestamps. This screen is a reporting view and does not itself initiate or confirm money transfers.
+- SuperAdmin can open a paginated marketplace transaction ledger, filter by payment status, currency and a bounded ISO-8601 time window, and inspect learner email, creator workspace, provider transaction reference, gross/refunded amounts and timestamps. This screen is a reporting view and does not itself initiate or confirm money transfers.
 
 
 - The sign-in screen now supports email confirmation and password recovery through one-time codes delivered by the configured transactional email adapter. Mandatory email confirmation remains opt-in through `Auth:RequireEmailConfirmation`.
