@@ -1591,43 +1591,53 @@ public sealed class IdentityStore : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) throw new InvalidOperationException("Identity database is unavailable.");
-        if (page < 1 || pageSize is < 1 or > 100)
-            throw new ArgumentOutOfRangeException(nameof(page), "Page must be positive and page size must be between 1 and 100.");
+        if (page is < 1 or > 1_000_000 || pageSize is < 1 or > 100)
+            throw new ArgumentOutOfRangeException(nameof(page), "Page must be between 1 and 1,000,000 and page size must be between 1 and 100.");
 
-        const string sql = """
-            SELECT e.id, e.actor_user_id, u.email, e.academy_id,
-                   e.action, e.resource_type, e.resource_id, e.metadata::text,
-                   e.created_at, COUNT(*) OVER() AS total_count
-            FROM academy_audit_events e
-            LEFT JOIN academy_users u ON u.id = e.actor_user_id
-            WHERE (@academy_id IS NULL OR e.academy_id = @academy_id)
-              AND (@action IS NULL OR e.action = @action)
-            ORDER BY e.created_at DESC, e.id DESC
-            LIMIT @limit OFFSET @offset;
+        const string filter = """
+            WHERE (@academy_id IS NULL OR academy_id = @academy_id)
+              AND (@action IS NULL OR action = @action)
             """;
         var items = new List<AuditEventRecord>();
-        long totalCount = 0;
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
-        command.Parameters.AddWithValue("academy_id", (object?)academyId ?? DBNull.Value);
-        command.Parameters.AddWithValue("action", (object?)action ?? DBNull.Value);
-        command.Parameters.AddWithValue("limit", pageSize);
-        command.Parameters.AddWithValue("offset", checked((page - 1) * pageSize));
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
+        await using (var count = new NpgsqlCommand($"SELECT COUNT(*) FROM academy_audit_events {filter};", connection))
         {
-            totalCount = reader.GetInt64(9);
-            var actorId = reader.IsDBNull(1) ? (Guid?)null : reader.GetGuid(1);
-            var createdAt = reader.GetDateTime(8);
-            items.Add(new AuditEventRecord(
-                reader.GetGuid(0), actorId,
-                reader.IsDBNull(2) ? null : reader.GetString(2),
-                reader.IsDBNull(3) ? null : reader.GetString(3),
-                reader.GetString(4), reader.GetString(5), reader.GetString(6),
-                reader.GetString(7),
-                new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc))));
+            count.Parameters.AddWithValue("academy_id", (object?)academyId ?? DBNull.Value);
+            count.Parameters.AddWithValue("action", (object?)action ?? DBNull.Value);
+            var scalar = await count.ExecuteScalarAsync(cancellationToken);
+            var totalCount = Convert.ToInt64(scalar, System.Globalization.CultureInfo.InvariantCulture);
+
+            const string sql = """
+                SELECT e.id, e.actor_user_id, u.email, e.academy_id,
+                       e.action, e.resource_type, e.resource_id, e.metadata::text,
+                       e.created_at
+                FROM academy_audit_events e
+                LEFT JOIN academy_users u ON u.id = e.actor_user_id
+                WHERE (@academy_id IS NULL OR e.academy_id = @academy_id)
+                  AND (@action IS NULL OR e.action = @action)
+                ORDER BY e.created_at DESC, e.id DESC
+                LIMIT @limit OFFSET @offset;
+                """;
+            await using var command = new NpgsqlCommand(sql, connection);
+            command.Parameters.AddWithValue("academy_id", (object?)academyId ?? DBNull.Value);
+            command.Parameters.AddWithValue("action", (object?)action ?? DBNull.Value);
+            command.Parameters.AddWithValue("limit", pageSize);
+            command.Parameters.AddWithValue("offset", checked((page - 1) * pageSize));
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var actorId = reader.IsDBNull(1) ? (Guid?)null : reader.GetGuid(1);
+                var createdAt = reader.GetDateTime(8);
+                items.Add(new AuditEventRecord(
+                    reader.GetGuid(0), actorId,
+                    reader.IsDBNull(2) ? null : reader.GetString(2),
+                    reader.IsDBNull(3) ? null : reader.GetString(3),
+                    reader.GetString(4), reader.GetString(5), reader.GetString(6),
+                    reader.GetString(7),
+                    new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc))));
+            }
+            return new AuditEventPage(items, totalCount);
         }
-        return new AuditEventPage(items, totalCount);
     }
 
     private async Task EnsureBootstrapAdminAsync(
