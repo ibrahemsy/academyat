@@ -10633,6 +10633,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   label: const Text('فتح دليل مزودي الدفع'),
                 ),
               ]),
+              _section('إعدادات مزودي الدفع حسب الدولة', [
+                const Text('استعرض مزودي الدفع وإعداداتهم حسب الدولة والعملة والبيئة والحالة. لا تعرض هذه الشاشة أي أسرار أو بيانات اعتماد حساسة.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const AdminPaymentProvidersPage(),
+                  )),
+                  icon: const Icon(Icons.account_balance_outlined),
+                  label: const Text('فتح دليل مزودي الدفع'),
+                ),
+              ]),
               _section('مطابقة دفتر المدفوعات', [
                 const Text('اكتشف حالات عدم الاتساق بين معاملات الدفع وعمولات المدرسين ومراجع مزودي الدفع والاستردادات.'),
                 FilledButton.icon(
@@ -15516,16 +15526,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   onPressed: _busy ? null : _saveBillingPrice,
                   icon: const Icon(Icons.price_change_outlined),
                   label: const Text('حفظ سعر الخطة'),
-                ),
-              ]),
-              _section('إعدادات مزودي الدفع حسب الدولة', [
-                const Text('استعرض مزودي الدفع وإعداداتهم حسب الدولة والعملة والبيئة والحالة. لا تعرض هذه الشاشة أي أسرار أو بيانات اعتماد حساسة.'),
-                FilledButton.icon(
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => const AdminPaymentProvidersPage(),
-                  )),
-                  icon: const Icon(Icons.account_balance_outlined),
-                  label: const Text('فتح دليل مزودي الدفع'),
                 ),
               ]),
               _section('مطابقة دفتر المدفوعات', [
