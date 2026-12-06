@@ -149,3 +149,8 @@ The Flutter application and API have not yet completed a successful automated bu
 ### Creator referral workflow feedback
 - Referral-code creation, status changes, and first-touch attribution are acknowledged only after the corresponding database change and audit event commit together.
 - Repeated first-touch attribution does not create duplicate attribution history.
+
+
+### Educator and creator onboarding feedback
+- Saving an educator profile, submitting it for review, adding credentials, creating a creator workspace, and linking a YouTube channel are acknowledged only after both the mutation and its audit event commit together.
+- Audit metadata is minimized and does not duplicate biographies or credential evidence keys.

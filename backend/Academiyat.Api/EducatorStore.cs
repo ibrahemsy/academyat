@@ -200,6 +200,13 @@ public sealed class EducatorStore : IAsyncDisposable
                     await insertCat.ExecuteNonQueryAsync(cancellationToken);
                 }
 
+                await RecordAuditAsync(connection, transaction, userId,
+                    "educator.profile_upserted", "educator_profile", userId.ToString(),
+                    new JsonObject
+                    {
+                        ["status"] = status,
+                        ["categoryCount"] = safeCategories.Length
+                    }, cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
 
                 return (new EducatorProfileRecord(
@@ -314,20 +321,26 @@ public sealed class EducatorStore : IAsyncDisposable
             profile.Categories);
     }
 
-    public async Task<(string? Error)> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<string?> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             UPDATE educator_profiles
             SET status = 'submitted', updated_at = now()
             WHERE user_id = @user_id AND status = 'draft'
             RETURNING status;
-            """, connection);
+            """, connection, transaction);
         command.Parameters.AddWithValue("user_id", userId);
         var result = await command.ExecuteScalarAsync(cancellationToken);
-        return result is null ? "profile_not_found_or_invalid_state" : null;
+        if (result is null) return "profile_not_found_or_invalid_state";
+        await RecordAuditAsync(connection, transaction, userId,
+            "educator.profile_submitted", "educator_profile", userId.ToString(),
+            new JsonObject { ["status"] = "submitted" }, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
     }
 
     public async Task<IReadOnlyList<EducatorProfileRecord>> ListSubmittedProfilesAsync(
@@ -483,10 +496,11 @@ public sealed class EducatorStore : IAsyncDisposable
 
         var id = Guid.NewGuid();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         // Ensure profile exists
         await using (var check = new NpgsqlCommand(
-            "SELECT 1 FROM educator_profiles WHERE user_id = @user_id;", connection))
+            "SELECT 1 FROM educator_profiles WHERE user_id = @user_id;", connection, transaction))
         {
             check.Parameters.AddWithValue("user_id", userId);
             if (await check.ExecuteScalarAsync(cancellationToken) is null)
@@ -501,7 +515,7 @@ public sealed class EducatorStore : IAsyncDisposable
                 @id, @user_id, @credential_type, @title, @issuing_organization, @issuing_country,
                 @issued_on, @expires_on, 'unsubmitted', @evidence, now(), now())
             RETURNING created_at, updated_at;
-            """, connection);
+            """, connection, transaction);
         command.Parameters.AddWithValue("id", id);
         command.Parameters.AddWithValue("user_id", userId);
         command.Parameters.AddWithValue("credential_type", credentialType);
@@ -512,12 +526,19 @@ public sealed class EducatorStore : IAsyncDisposable
         command.Parameters.AddWithValue("expires_on", (object?)expiresOn ?? DBNull.Value);
         command.Parameters.AddWithValue("evidence", (object?)evidenceStorageKey ?? DBNull.Value);
 
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        if (!await reader.ReadAsync(cancellationToken))
-            return (null, "insert_failed");
-
-        var createdAt = reader.GetDateTime(0);
-        var updatedAt = reader.GetDateTime(1);
+        DateTime createdAt;
+        DateTime updatedAt;
+        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
+        {
+            if (!await reader.ReadAsync(cancellationToken))
+                return (null, "insert_failed");
+            createdAt = reader.GetDateTime(0);
+            updatedAt = reader.GetDateTime(1);
+        }
+        await RecordAuditAsync(connection, transaction, userId,
+            "educator.credential_added", "educator_credential", id.ToString(),
+            new JsonObject { ["type"] = credentialType }, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return (new EducatorCredentialRecord(
             id, userId, credentialType, title.Trim(), issuingOrganization.Trim(),
@@ -908,4 +929,26 @@ public sealed class EducatorStore : IAsyncDisposable
 
         return list;
     }
+    private static async Task RecordAuditAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction, Guid actorUserId,
+        string action, string resourceType, string resourceId, JsonObject metadata,
+        CancellationToken ct)
+    {
+        await using var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES
+                (@id, @actor, NULL, @action, @resource_type, @resource_id, @metadata);
+            """, connection, transaction);
+        audit.Parameters.AddWithValue("id", Guid.NewGuid());
+        audit.Parameters.AddWithValue("actor", actorUserId);
+        audit.Parameters.AddWithValue("action", action);
+        audit.Parameters.AddWithValue("resource_type", resourceType);
+        audit.Parameters.AddWithValue("resource_id", resourceId);
+        audit.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+            metadata.ToJsonString();
+        await audit.ExecuteNonQueryAsync(ct);
+    }
+
+
 }

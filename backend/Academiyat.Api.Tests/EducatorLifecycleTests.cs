@@ -212,4 +212,43 @@ public sealed class EducatorLifecycleTests
     }
 
 
+    [Fact]
+    public async Task EducatorAndCreatorOnboardingMutationsFailClosedWithoutDatabaseConfiguration()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        var configuration = new ConfigurationBuilder().Build();
+        await using var educator = new EducatorStore(
+            configuration, loggerFactory.CreateLogger<EducatorStore>());
+        await using var creator = new CreatorWorkspaceStore(
+            configuration, loggerFactory.CreateLogger<CreatorWorkspaceStore>());
+
+        var userId = Guid.NewGuid();
+        var (profile, profileError) = await educator.UpsertProfileAsync(
+            userId, "Teacher", "Biography", "US", "UTC",
+            new[] { "en" }, new[] { "online" }, 3, true,
+            Array.Empty<string>(), CancellationToken.None);
+        Assert.Null(profile);
+        Assert.Equal("database_unavailable", profileError);
+
+        Assert.Equal("database_unavailable",
+            await educator.SubmitForReviewAsync(userId, CancellationToken.None));
+
+        var (credential, credentialError) = await educator.AddCredentialAsync(
+            userId, "degree", "Degree", "University", "US",
+            null, null, null, CancellationToken.None);
+        Assert.Null(credential);
+        Assert.Equal("database_unavailable", credentialError);
+
+        var (workspace, workspaceError) = await creator.CreateWorkspaceAsync(
+            userId, "teacher-one", new[] { "independent_teacher" }, CancellationToken.None);
+        Assert.Null(workspace);
+        Assert.Equal("database_unavailable", workspaceError);
+
+        var (channel, channelError) = await creator.LinkYouTubeChannelAsync(
+            userId, "UC1234567890123456789012", "Teacher Channel",
+            "https://www.youtube.com/@teacher-one", CancellationToken.None);
+        Assert.Null(channel);
+        Assert.Equal("database_unavailable", channelError);
+    }
+
 }

@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
@@ -70,7 +69,7 @@ public static class EducatorCreatorEndpoints
             UpsertEducatorProfileRequest request,
             ClaimsPrincipal principal,
             EducatorStore educator,
-            IdentityStore identity,
+            
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -94,9 +93,6 @@ public static class EducatorCreatorEndpoints
                     ? Results.Problem(statusCode: 503, title: error)
                     : Results.BadRequest(new { code = error });
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "educator.profile_upserted", "educator_profile",
-                userId.Value.ToString(), new JsonObject { ["status"] = profile!.Status }, ct);
 
             return Results.Ok(ToEducatorDto(profile));
         }).RequireAuthorization();
@@ -123,7 +119,7 @@ public static class EducatorCreatorEndpoints
         app.MapPost("/api/v1/educator/profile/submit", async (
             ClaimsPrincipal principal,
             EducatorStore educator,
-            IdentityStore identity,
+            
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -133,9 +129,6 @@ public static class EducatorCreatorEndpoints
                 return error == "database_unavailable"
                     ? Results.Problem(statusCode: 503, title: error)
                     : Results.BadRequest(new { code = error });
-            await identity.RecordAuditEventAsync(
-                userId, null, "educator.profile_submitted", "educator_profile",
-                userId.Value.ToString(), new JsonObject(), ct);
             return Results.Ok(new { status = "submitted" });
         }).RequireAuthorization();
 
@@ -143,7 +136,7 @@ public static class EducatorCreatorEndpoints
             AddEducatorCredentialRequest request,
             ClaimsPrincipal principal,
             EducatorStore educator,
-            IdentityStore identity,
+            
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -165,9 +158,6 @@ public static class EducatorCreatorEndpoints
                     ? Results.Problem(statusCode: 503, title: error)
                     : Results.BadRequest(new { code = error });
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "educator.credential_added", "educator_credential",
-                credential!.Id.ToString(), new JsonObject { ["type"] = credential.CredentialType }, ct);
 
             return Results.Created($"/api/v1/educator/credentials/{credential.Id}", credential);
         }).RequireAuthorization();
@@ -244,7 +234,7 @@ public static class EducatorCreatorEndpoints
             CreateCreatorWorkspaceRequest request,
             ClaimsPrincipal principal,
             CreatorWorkspaceStore creator,
-            IdentityStore identity,
+            
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -261,10 +251,6 @@ public static class EducatorCreatorEndpoints
                     ? Results.Problem(statusCode: 503, title: error)
                     : Results.BadRequest(new { code = error });
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.workspace_created", "creator_workspace",
-                workspace!.Id.ToString(),
-                new JsonObject { ["slug"] = workspace.PublicSlug }, ct);
 
             return Results.Created($"/api/v1/creator/workspace", ToWorkspaceDto(workspace));
         }).RequireAuthorization();
@@ -318,7 +304,7 @@ public static class EducatorCreatorEndpoints
             LinkYouTubeChannelRequest request,
             ClaimsPrincipal principal,
             CreatorWorkspaceStore creator,
-            IdentityStore identity,
+            
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -336,10 +322,6 @@ public static class EducatorCreatorEndpoints
                     ? Results.Problem(statusCode: 503, title: error)
                     : Results.BadRequest(new { code = error });
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.youtube_channel_linked", "creator_external_channel",
-                channel!.Id.ToString(),
-                new JsonObject { ["externalChannelId"] = channel.ExternalChannelId }, ct);
 
             return Results.Created($"/api/v1/creator/channels/{channel.Id}", channel);
         }).RequireAuthorization();
@@ -368,7 +350,7 @@ public static class EducatorCreatorEndpoints
             ReviewCreatorChannelRequest request,
             ClaimsPrincipal principal,
             CreatorWorkspaceStore creator,
-            IdentityStore identity,
+
             CancellationToken ct) =>
         {
             var reviewerId = ActorId(principal);
@@ -399,7 +381,7 @@ public static class EducatorCreatorEndpoints
             ReviewCreatorWorkspaceRequest request,
             ClaimsPrincipal principal,
             CreatorWorkspaceStore creator,
-            IdentityStore identity,
+
             CancellationToken ct) =>
         {
             var reviewerId = ActorId(principal);
