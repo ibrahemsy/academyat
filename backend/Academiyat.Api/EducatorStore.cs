@@ -323,6 +323,7 @@ public sealed class EducatorStore : IAsyncDisposable
 
     public async Task<string?> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty) return "invalid_user";
         if (_dataSource is null) return "database_unavailable";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
