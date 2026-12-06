@@ -179,3 +179,8 @@ Newly linked YouTube channels remain in `pending` verification state. A SuperAdm
 ## Creator-owned course assessments
 
 Course owners can create a draft assessment containing multiple questions. The authoring interface supports single-choice, multiple-choice and short-answer questions, localized prompts/options, points, and answer keys. The API validates question and answer structure server-side. Draft assessments remain private; public student projections remove all answer keys and only include assessments approved for publication.
+
+
+## Creator referral codes and first-touch attribution
+
+Active creator workspaces can issue server-generated 12-character hexadecimal referral codes, list them with aggregate attribution counts, pause/resume them, or revoke them permanently. Landing paths are restricted to local creator-profile paths; external URLs, query strings, fragments, path traversal and control characters are rejected. New learners may optionally enter a creator code during registration; after account creation the authenticated client records a first-touch attribution with a 90-day attribution window. The first valid code is retained, repeated attribution is idempotent, and self-referrals or inactive creator codes are rejected. The creator UI exposes the code and profile landing path without inventing a public host name.
