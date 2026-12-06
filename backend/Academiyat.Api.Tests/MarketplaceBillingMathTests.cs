@@ -59,6 +59,22 @@ public sealed class MarketplaceBillingMathTests
             transaction, learner, creator, "sandbox", "provider-tx-1", "USD", 2501));
     }
 
+
+    [Theory]
+    [InlineData("course", true)]
+    [InlineData("subscription", true)]
+    [InlineData("live_session", true)]
+    [InlineData("digital_resource", true)]
+    [InlineData("subscription_plan", false)]
+    [InlineData("Course", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void IsSupportedProductType_OnlyAllowsPersistedMarketplaceTypes(
+        string? productType, bool expected)
+    {
+        Assert.Equal(expected, MarketplaceBillingEndpoints.IsSupportedProductType(productType));
+    }
+
     [Fact]
     public void TryReadCapturedWebhookAttribution_RequiresBothLearnerAndCreator()
     {
