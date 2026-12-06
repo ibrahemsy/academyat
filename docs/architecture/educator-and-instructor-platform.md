@@ -103,3 +103,6 @@ Creator workspace activation/suspension and YouTube channel verification/rejecti
 ### Educator affiliation review
 
 Super-admins can review the pending academy affiliation queue through `GET /api/v1/admin/educator-affiliations/submissions` and approve or reject an individual request through `POST /api/v1/admin/educator-affiliations/{affiliationId}/review`. Approval activates the affiliation; rejection records a rejected state. The affiliation transition and its academy-scoped audit event are committed in one PostgreSQL transaction. The queue is bounded to the oldest 500 pending requests. This API foundation does not itself grant academy membership or course access; those permissions remain governed by the existing membership and assignment policies.
+
+
+Educator affiliation requests are also atomic: creating the pending affiliation and writing its academy-scoped audit event occur in one transaction. A duplicate user/academy/role request is returned as a conflict-style domain error, and a failed audit insert cannot leave an unaudited pending affiliation.
