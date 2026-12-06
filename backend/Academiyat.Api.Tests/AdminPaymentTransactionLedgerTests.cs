@@ -68,6 +68,15 @@ public sealed class AdminPaymentTransactionLedgerTests
         Assert.Equal("database_unavailable", result.Error);
     }
 
+    [Fact]
+    public async Task Reconciliation_validation_runs_before_database_access()
+    {
+        await using var store = CreateStore();
+        var result = await store.GetBillingReconciliationReportAsync(501, CancellationToken.None);
+        Assert.Equal("invalid_issue_limit", result.Error);
+        Assert.Null(result.Report);
+    }
+
     [Theory]
     [InlineData(0, 25)]
     [InlineData(1, 0)]
