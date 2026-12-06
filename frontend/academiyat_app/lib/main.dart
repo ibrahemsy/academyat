@@ -4947,6 +4947,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _slug = TextEditingController();
   final _courseTitle = TextEditingController();
   final _courseDescription = TextEditingController();
+  final _priceCountryCode = TextEditingController();
+  final _priceCurrencyCode = TextEditingController();
+  final _coursePriceMinor = TextEditingController();
   final _editCourseTitleAr = TextEditingController();
   final _editCourseTitleEn = TextEditingController();
   final _editCourseDescriptionAr = TextEditingController();
@@ -5003,6 +5006,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       _educatorName, _educatorBio, _educatorCountryCode, _educatorTimeZone,
       _educatorLanguages, _educatorTeachingModes, _educatorExperienceYears,
       _educatorCategories, _slug, _courseTitle, _courseDescription,
+      _priceCountryCode, _priceCurrencyCode, _coursePriceMinor,
       _editCourseTitleAr, _editCourseTitleEn, _editCourseDescriptionAr, _editCourseDescriptionEn,
       _levelTitle, _unitTitle, _unitTitleEn, _editUnitTitleAr, _editUnitTitleEn, _lessonTitle, _lessonTitleEn, _assessmentTitle, _channelId, _channelTitle,
       _channelUrl, _playlistTitle, _playlistDescription, _playlistUrl,
@@ -5257,6 +5261,20 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       setState(() => _courses = (result['_data'] as List? ?? const [])
           .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
     }
+  });
+
+  Future<void> _saveCoursePrice() => _perform(() async {
+    final courseId = _selectedCourseId;
+    if (courseId == null) throw Exception('اختر دورة أولاً.');
+    final country = _priceCountryCode.text.trim().toUpperCase();
+    final currency = _priceCurrencyCode.text.trim().toUpperCase();
+    final amount = int.tryParse(_coursePriceMinor.text.trim());
+    if (!RegExp(r'^[A-Z]{2}$').hasMatch(country)) throw Exception('رمز الدولة يجب أن يكون حرفين.');
+    if (!RegExp(r'^[A-Z]{3}$').hasMatch(currency)) throw Exception('رمز العملة يجب أن يكون ثلاثة أحرف.');
+    if (amount == null || amount <= 0) throw Exception('أدخل سعراً موجباً بالوحدات الصغرى.');
+    await _request('PUT', '/api/v1/creator/courses/$courseId/prices', body: {
+      'countryCode': country, 'currencyCode': currency, 'amountMinor': amount,
+    });
   });
 
   Future<void> _submitCourse(Map<String, dynamic> course) => _perform(() async {
@@ -5916,6 +5934,16 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         : const Icon(Icons.lock_outline),
                   ),
                 ),
+              if (_selectedCourseId != null) ...[
+                const Divider(height: 24),
+                Text('تسعير الدورة حسب الدولة والعملة', style: Theme.of(context).textTheme.titleMedium),
+                _field(_priceCountryCode, 'رمز الدولة (SY أو TR)'),
+                _field(_priceCurrencyCode, 'رمز العملة (SYP أو TRY أو USD)'),
+                _field(_coursePriceMinor, 'السعر بالوحدات الصغرى', keyboard: TextInputType.number),
+                FilledButton.icon(onPressed: _busy ? null : _saveCoursePrice,
+                  icon: const Icon(Icons.price_change_outlined),
+                  label: const Text('حفظ سعر السوق للدورة')),
+              ],
               if (_selectedCourseId != null && _courses.any((course) =>
                   course['id'].toString() == _selectedCourseId && course['status'] == 'draft')) ...[
                 const Divider(height: 24),

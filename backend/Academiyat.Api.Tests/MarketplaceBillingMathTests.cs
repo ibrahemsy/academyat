@@ -80,25 +80,28 @@ public sealed class MarketplaceBillingMathTests
     {
         var learnerId = Guid.NewGuid();
         var creatorId = Guid.NewGuid();
+        var courseId = Guid.NewGuid();
         var valid = new JsonObject
         {
             ["learner_user_id"] = learnerId.ToString(),
             ["creator_profile_id"] = creatorId.ToString(),
             ["product_type"] = "course",
+            ["course_id"] = courseId.ToString(),
             ["country_code"] = "sa"
         };
 
         Assert.True(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
             valid, out var parsedLearner, out var parsedCreator,
-            out var productType, out var country));
+            out var productType, out var country, out var parsedCourseId));
         Assert.Equal(learnerId, parsedLearner);
         Assert.Equal(creatorId, parsedCreator);
         Assert.Equal("course", productType);
         Assert.Equal("SA", country);
+        Assert.Equal(courseId, parsedCourseId);
 
         valid.Remove("learner_user_id");
         Assert.False(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
-            valid, out _, out _, out _, out _));
+            valid, out _, out _, out _, out _, out _));
     }
 
     [Theory]
@@ -112,11 +115,12 @@ public sealed class MarketplaceBillingMathTests
         {
             ["learner_user_id"] = Guid.NewGuid().ToString(),
             ["creator_profile_id"] = Guid.NewGuid().ToString(),
-            ["product_type"] = productType
+            ["product_type"] = productType,
+            ["course_id"] = productType == "course" ? Guid.NewGuid().ToString() : null
         };
 
         Assert.True(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
-            payload, out _, out _, out var parsedProductType, out _));
+            payload, out _, out _, out var parsedProductType, out _, out _));
         Assert.Equal(productType, parsedProductType);
     }
 
@@ -135,7 +139,21 @@ public sealed class MarketplaceBillingMathTests
         };
 
         Assert.False(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
-            payload, out _, out _, out _, out _));
+            payload, out _, out _, out _, out _, out _));
+    }
+
+    [Fact]
+    public void TryReadCapturedWebhookAttribution_RequiresCourseIdForCoursePurchases()
+    {
+        var payload = new JsonObject
+        {
+            ["learner_user_id"] = Guid.NewGuid().ToString(),
+            ["creator_profile_id"] = Guid.NewGuid().ToString(),
+            ["product_type"] = "course"
+        };
+
+        Assert.False(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
+            payload, out _, out _, out _, out _, out _));
     }
 
     [Fact]
@@ -146,11 +164,12 @@ public sealed class MarketplaceBillingMathTests
             ["learner_user_id"] = Guid.NewGuid().ToString(),
             ["creator_profile_id"] = Guid.NewGuid().ToString(),
             ["product_type"] = "course",
+            ["course_id"] = Guid.NewGuid().ToString(),
             ["country_code"] = "Syria"
         };
 
         Assert.False(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
-            payload, out _, out _, out _, out _));
+            payload, out _, out _, out _, out _, out _));
     }
 
     [Fact]
@@ -168,12 +187,13 @@ public sealed class MarketplaceBillingMathTests
         };
 
         var metadata = MarketplaceBillingEndpoints.BuildServerOwnedCheckoutMetadata(
-            supplied, authenticatedLearner, selectedCreator, "course", "sa");
+            supplied, authenticatedLearner, selectedCreator, "course", "sa", Guid.NewGuid());
 
         Assert.Equal(authenticatedLearner.ToString(), metadata["learner_user_id"]?.GetValue<string>());
         Assert.Equal(selectedCreator.ToString(), metadata["creator_profile_id"]?.GetValue<string>());
         Assert.Equal("course", metadata["product_type"]?.GetValue<string>());
         Assert.Equal("SA", metadata["country_code"]?.GetValue<string>());
+        Assert.True(Guid.TryParse(metadata["course_id"]?.ToString(), out _));
         Assert.Equal("spring", metadata["campaign"]?.GetValue<string>());
         Assert.NotEqual(authenticatedLearner.ToString(), supplied["learner_user_id"]?.GetValue<string>());
     }
