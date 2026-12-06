@@ -90,4 +90,4 @@ The Flutter application and API have not yet completed a successful automated bu
 - The API validates the current access-token session against PostgreSQL. Revoking a device or changing the password invalidates its access token on the next protected request, not merely when its JWT expires.
 
 
-- If a refresh token already consumed by rotation is replayed, the API invalidates all remaining refresh sessions for that account as a security response; the user must sign in again.
+- If a refresh token already consumed by rotation is replayed, the API invalidates the affected device's refresh-token family as a security response, leaving other device sessions intact; the user must sign in again.
