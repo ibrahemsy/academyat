@@ -1052,10 +1052,10 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     public async Task<(IReadOnlyList<CreatorCourseCatalogItem> Courses, string? Error)> ListPublishedCatalogByCreatorWithStatusAsync(
         string slug, CancellationToken ct)
     {
-        if (_dataSource is null) return (Array.Empty<CreatorCourseCatalogItem>(), "database_unavailable");
         var normalizedSlug = slug?.Trim().ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(normalizedSlug) || normalizedSlug.Length > 80)
             return (Array.Empty<CreatorCourseCatalogItem>(), "invalid_slug");
+        if (_dataSource is null) return (Array.Empty<CreatorCourseCatalogItem>(), "database_unavailable");
 
         try
         {
