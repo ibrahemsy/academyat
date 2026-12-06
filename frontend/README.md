@@ -59,3 +59,5 @@ The Flutter application and API have not yet completed a successful automated bu
 - Marketplace lesson completion is persisted per active creator-course enrollment. The API only accepts completion for a currently published lesson in a currently published course, returns the learner's own progress, and stores the lesson content version so edited lessons must be completed again.
 
 - Independent creator marketplace courses expose published course assessments to learners. Enrolled learners submit single-choice, multiple-choice, or short-answer responses to the authenticated API; the server grades against the approved course document's private answer key, persists attempt scores and answers, and rechecks that the same assessment version is still published before storing the attempt. Assessment-attempt records have RLS enabled and are read/written through the application API.
+
+- Enrolled learners can retrieve their own creator-course assessment history (latest five attempts shown in the Flutter card); the history endpoint returns score, pass state, version and timestamp only, never the stored answer payload.
