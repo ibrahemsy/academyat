@@ -284,8 +284,12 @@ public static class CreatorCourseEndpoints
                     && item["status"]?.ToString() == "published");
             if (!assessmentIsPublished)
                 return Results.NotFound(new { code = "assessment_not_found" });
-            var attempts = await courses.ListLearnerAssessmentAttemptsAsync(
+            var (attempts, error) = await courses.ListLearnerAssessmentAttemptsWithStatusAsync(
                 learnerId.Value, enrollmentId, courseId, assessmentId, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
             return attempts is null
                 ? Results.NotFound(new { code = "active_enrollment_not_found" })
                 : Results.Ok(attempts);
