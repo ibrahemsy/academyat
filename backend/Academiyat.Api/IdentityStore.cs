@@ -1529,11 +1529,30 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             WITH course_enrollments_scope AS (
-                SELECT id
-                FROM course_enrollments
-                WHERE academy_id = @academy
-                  AND course_id = @course
-                  AND status IN ('active', 'completed')
+                SELECT e.id
+                FROM academy_course_instructors assigned
+                JOIN academy_memberships instructor_membership
+                  ON instructor_membership.academy_id = assigned.academy_id
+                 AND instructor_membership.user_id = assigned.user_id
+                 AND instructor_membership.role = 'instructor'
+                 AND instructor_membership.status = 'active'
+                JOIN academy_users instructor_user
+                  ON instructor_user.id = assigned.user_id
+                 AND instructor_user.is_active = true
+                JOIN course_enrollments e
+                  ON e.academy_id = assigned.academy_id
+                 AND e.course_id = assigned.course_id
+                 AND e.status IN ('active', 'completed')
+                JOIN academy_memberships student_membership
+                  ON student_membership.academy_id = e.academy_id
+                 AND student_membership.user_id = e.user_id
+                 AND student_membership.role = 'student'
+                 AND student_membership.status = 'active'
+                JOIN academy_users student_user
+                  ON student_user.id = e.user_id AND student_user.is_active = true
+                WHERE assigned.user_id = @instructor
+                  AND assigned.academy_id = @academy
+                  AND assigned.course_id = @course
             ),
             learner_progress AS (
                 SELECT p.enrollment_id,
@@ -1565,29 +1584,11 @@ public sealed class IdentityStore : IAsyncDisposable
                        SELECT 1 FROM course_certificates cert
                        WHERE cert.enrollment_id = e.id AND cert.status = 'issued'
                    )
-            FROM academy_course_instructors assigned
-            JOIN academy_memberships instructor_membership
-              ON instructor_membership.academy_id = assigned.academy_id
-             AND instructor_membership.user_id = assigned.user_id
-             AND instructor_membership.role = 'instructor'
-             AND instructor_membership.status = 'active'
-            JOIN academy_users instructor_user
-              ON instructor_user.id = assigned.user_id AND instructor_user.is_active = true
-            JOIN course_enrollments e
-              ON e.academy_id = assigned.academy_id
-             AND e.course_id = assigned.course_id
-             AND e.status IN ('active', 'completed')
-            JOIN academy_memberships student_membership
-              ON student_membership.academy_id = e.academy_id
-             AND student_membership.user_id = e.user_id
-             AND student_membership.role = 'student'
-             AND student_membership.status = 'active'
-            JOIN academy_users u ON u.id = e.user_id AND u.is_active = true
+            FROM course_enrollments_scope scoped
+            JOIN course_enrollments e ON e.id = scoped.id
+            JOIN academy_users u ON u.id = e.user_id
             LEFT JOIN learner_progress p ON p.enrollment_id = e.id
             LEFT JOIN learner_assessments a ON a.enrollment_id = e.id
-            WHERE assigned.user_id = @instructor
-              AND assigned.academy_id = @academy
-              AND assigned.course_id = @course
             ORDER BY COALESCE(p.last_activity_at, e.enrolled_at) DESC, lower(u.email);
             """, connection);
         command.Parameters.AddWithValue("instructor", instructorId);
