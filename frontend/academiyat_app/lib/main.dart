@@ -8195,6 +8195,8 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
   final _academyId = TextEditingController();
   final _action = TextEditingController();
   final _resourceType = TextEditingController();
+  final _createdFrom = TextEditingController();
+  final _createdTo = TextEditingController();
   List<Map<String, dynamic>> _items = [];
   int _page = 1;
   int _pageSize = 50;
@@ -8213,6 +8215,8 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
     _academyId.dispose();
     _action.dispose();
     _resourceType.dispose();
+    _createdFrom.dispose();
+    _createdTo.dispose();
     super.dispose();
   }
 
@@ -8233,6 +8237,10 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
       if (action.isNotEmpty) query['action'] = action;
       final resourceType = _resourceType.text.trim();
       if (resourceType.isNotEmpty) query['resourceType'] = resourceType;
+      final createdFrom = _createdFrom.text.trim();
+      final createdTo = _createdTo.text.trim();
+      if (createdFrom.isNotEmpty) query['createdFrom'] = createdFrom;
+      if (createdTo.isNotEmpty) query['createdTo'] = createdTo;
       final uri = Uri.parse('$apiBaseUrl/api/v1/admin/audit-events')
           .replace(queryParameters: query);
       final response = await http.get(
@@ -8315,6 +8323,26 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
             decoration: const InputDecoration(
               labelText: 'نوع المورد (اختياري)',
               hintText: 'مثال: course أو lesson أو membership',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _load(resetPage: true),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _createdFrom,
+            decoration: const InputDecoration(
+              labelText: 'من تاريخ ووقت (ISO 8601 اختياري)',
+              hintText: '2026-12-01T00:00:00Z',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _load(resetPage: true),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _createdTo,
+            decoration: const InputDecoration(
+              labelText: 'إلى تاريخ ووقت (ISO 8601 اختياري، غير شامل)',
+              hintText: '2026-12-07T00:00:00Z',
               border: OutlineInputBorder(),
             ),
             onSubmitted: (_) => _load(resetPage: true),

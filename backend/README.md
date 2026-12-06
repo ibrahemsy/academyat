@@ -126,3 +126,8 @@ dotnet run --project backend/Academiyat.Api
 - `GET /health/live` — فحص حيوية عملية API؛ لا يعتمد على قاعدة البيانات.
 - `GET /api/v1/health/ready` — فحص الجاهزية الفعلية عبر فتح اتصال PostgreSQL وتنفيذ `SELECT 1`. يعيد HTTP 200 فقط عند نجاح الفحص، وHTTP 503 عندما تكون قاعدة البيانات غير مهيأة أو غير قابلة للوصول.
 - لا يُعدّ وجود Connection String وحده دليلاً على جاهزية الخدمة؛ يجب نجاح الاتصال والاستعلام. تُحترم مهلة الإلغاء أثناء الفحص.
+
+
+### Administrative audit time windows
+- `GET /api/v1/admin/audit-events` accepts optional ISO-8601 `createdFrom` and `createdTo` timestamps. The lower bound is inclusive and the upper bound is exclusive, both applied consistently to the page query and total count.
+- A supplied range must be increasing and no longer than 366 days. Requests outside these bounds are rejected before database access.
