@@ -152,3 +152,14 @@ dotnet run --project backend/Academiyat.Api
 - `POST /api/v1/auth/logout` revokes the presented refresh token for the authenticated account.
 - A successful password change revokes all existing refresh tokens and issues one replacement for the current client.
 - Refresh-token revocation prevents future access-token renewal. Already-issued JWT access tokens remain valid until their 30-minute expiry; immediate JWT revocation is not yet implemented.
+
+
+### Account session management
+- `GET /api/v1/auth/sessions` lists the authenticated user's unexpired, non-revoked refresh-token sessions.
+- `DELETE /api/v1/auth/sessions/{sessionId}` revokes one session owned by the authenticated user.
+- `POST /api/v1/auth/sessions/revoke-others` requires the current active refresh token and revokes every other active refresh session for that account.
+- Session changes are recorded in the administrative audit feed. Revoking a refresh session prevents future renewal; its already-issued access JWT remains valid until its normal expiry.
+
+- `GET /api/v1/auth/sessions` lists active refresh sessions for the authenticated account.
+- `DELETE /api/v1/auth/sessions/{sessionId}` revokes one session belonging to that account.
+- `POST /api/v1/auth/sessions/revoke-others` validates the caller's current refresh token and revokes every other active refresh session in one transaction.

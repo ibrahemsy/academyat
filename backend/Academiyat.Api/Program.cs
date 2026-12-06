@@ -588,6 +588,47 @@ app.MapPost("/api/v1/auth/logout", async (
     return Results.NoContent();
 }).RequireAuthorization();
 
+
+app.MapGet("/api/v1/auth/sessions", async (
+    ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var sessions = await store.ListActiveRefreshSessionsAsync(userId.Value, ct);
+    return Results.Ok(sessions.Select(session => new
+    {
+        id = session.Id,
+        createdAt = session.CreatedAt,
+        expiresAt = session.ExpiresAt
+    }));
+}).RequireAuthorization();
+
+app.MapDelete("/api/v1/auth/sessions/{sessionId:guid}", async (
+    Guid sessionId, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await store.RevokeRefreshSessionAsync(userId.Value, sessionId, ct))
+        return Results.NotFound(new { code = "session_not_found" });
+    await store.RecordAuditEventAsync(
+        userId, null, "account.session_revoked", "auth_session", sessionId.ToString(), null, ct);
+    return Results.NoContent();
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/auth/sessions/revoke-others", async (
+    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var revokedCount = await store.RevokeOtherRefreshSessionsAsync(
+        userId.Value, request.RefreshToken, ct);
+    if (revokedCount < 0) return Results.Unauthorized();
+    await store.RecordAuditEventAsync(
+        userId, null, "account.other_sessions_revoked", "auth_session", "other_sessions",
+        new JsonObject { ["revokedCount"] = revokedCount }, ct);
+    return Results.Ok(new { revokedCount });
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
 {
     var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier);

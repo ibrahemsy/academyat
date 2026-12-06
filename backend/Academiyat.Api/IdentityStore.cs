@@ -29,6 +29,8 @@ public sealed record AuditEventRecord(
 
 public sealed record AuditEventPage(IReadOnlyList<AuditEventRecord> Items, long TotalCount);
 
+public sealed record RefreshSessionRecord(Guid Id, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
+
 public sealed record CourseLearnerProgressRecord(
     Guid EnrollmentId,
     Guid UserId,
@@ -1799,6 +1801,83 @@ public sealed class IdentityStore : IAsyncDisposable
             """, connection);
         command.Parameters.AddWithValue("user_id", userId);
         await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+
+    public async Task<IReadOnlyList<RefreshSessionRecord>> ListActiveRefreshSessionsAsync(
+        Guid userId, CancellationToken cancellationToken = default)
+    {
+        if (_dataSource is null) return [];
+        const string sql = """
+            SELECT id, created_at, expires_at
+            FROM academy_refresh_tokens
+            WHERE user_id = @user_id AND revoked_at IS NULL AND expires_at > now()
+            ORDER BY created_at DESC;
+            """;
+        var sessions = new List<RefreshSessionRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var created = reader.GetDateTime(1);
+            var expires = reader.GetDateTime(2);
+            sessions.Add(new RefreshSessionRecord(
+                reader.GetGuid(0),
+                new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(expires, DateTimeKind.Utc))));
+        }
+        return sessions;
+    }
+
+    public async Task<bool> RevokeRefreshSessionAsync(
+        Guid userId, Guid sessionId, CancellationToken cancellationToken = default)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE academy_refresh_tokens
+            SET revoked_at = now()
+            WHERE id = @id AND user_id = @user_id
+              AND revoked_at IS NULL AND expires_at > now();
+            """, connection);
+        command.Parameters.AddWithValue("id", sessionId);
+        command.Parameters.AddWithValue("user_id", userId);
+        return await command.ExecuteNonQueryAsync(cancellationToken) == 1;
+    }
+
+    public async Task<int> RevokeOtherRefreshSessionsAsync(
+        Guid userId, string? currentRefreshToken, CancellationToken cancellationToken = default)
+    {
+        if (_dataSource is null || !RefreshTokenCodec.IsWellFormed(currentRefreshToken)) return -1;
+        var currentHash = RefreshTokenCodec.Hash(currentRefreshToken!);
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var verify = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM academy_refresh_tokens
+                WHERE user_id = @user_id AND token_hash = @hash
+                  AND revoked_at IS NULL AND expires_at > now()
+            );
+            """, connection, transaction))
+        {
+            verify.Parameters.AddWithValue("user_id", userId);
+            verify.Parameters.AddWithValue("hash", currentHash);
+            var currentSessionIsActive =
+                (bool)(await verify.ExecuteScalarAsync(cancellationToken) ?? false);
+            if (!currentSessionIsActive) return -1;
+        }
+        await using var revoke = new NpgsqlCommand("""
+            UPDATE academy_refresh_tokens SET revoked_at = now()
+            WHERE user_id = @user_id AND token_hash <> @current_hash
+              AND revoked_at IS NULL AND expires_at > now();
+            """, connection, transaction);
+        revoke.Parameters.AddWithValue("user_id", userId);
+        revoke.Parameters.AddWithValue("current_hash", currentHash);
+        var count = await revoke.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return count;
     }
 
     private async Task EnsureBootstrapAdminAsync(
