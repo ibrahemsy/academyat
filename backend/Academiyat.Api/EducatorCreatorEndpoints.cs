@@ -40,9 +40,10 @@ public static class EducatorCreatorEndpoints
         app.MapGet("/api/v1/admin/educator-affiliations/submissions", async (
             EducatorStore educator, CancellationToken ct) =>
         {
-            if (!educator.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await educator.ListPendingAffiliationsAsync(ct));
+            var (items, error) = await educator.ListPendingAffiliationsAsync(ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            return Results.Ok(items);
         }).RequireAuthorization("SuperAdmin");
 
         app.MapPost("/api/v1/admin/educator-affiliations/{affiliationId:guid}/review", async (

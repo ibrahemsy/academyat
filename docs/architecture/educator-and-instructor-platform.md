@@ -106,3 +106,6 @@ Super-admins can review the pending academy affiliation queue through `GET /api/
 
 
 Educator affiliation requests are also atomic: creating the pending affiliation and writing its academy-scoped audit event occur in one transaction. A duplicate user/academy/role request is returned as a conflict-style domain error, and a failed audit insert cannot leave an unaudited pending affiliation.
+
+
+The pending affiliation moderation queue distinguishes an actually empty queue from an unavailable database. Storage connection and command failures are logged and returned as a service-unavailable result rather than being presented to administrators as “no pending requests”.

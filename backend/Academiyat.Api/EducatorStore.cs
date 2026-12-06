@@ -646,33 +646,47 @@ public sealed class EducatorStore : IAsyncDisposable
         }
     }
 
-    public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListPendingAffiliationsAsync(CancellationToken cancellationToken)
+    public async Task<(IReadOnlyList<EducatorAffiliationRecord> Items, string? Error)> ListPendingAffiliationsAsync(CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return Array.Empty<EducatorAffiliationRecord>();
+        if (_dataSource is null)
+            return (Array.Empty<EducatorAffiliationRecord>(), "database_unavailable");
 
-        var list = new List<EducatorAffiliationRecord>();
-        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("""
-            SELECT id, user_id, academy_id, role, status, approved_by, approved_at,
-                   starts_at, ends_at, created_at
-            FROM educator_affiliations
-            WHERE status = 'pending'
-            ORDER BY created_at ASC, id ASC
-            LIMIT 500;
-            """, connection);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
+        try
         {
-            list.Add(new EducatorAffiliationRecord(
-                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
-                reader.GetString(3), reader.GetString(4),
-                reader.IsDBNull(5) ? null : reader.GetGuid(5),
-                reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
-                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
-                reader.IsDBNull(8) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
-                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc))));
+            var list = new List<EducatorAffiliationRecord>();
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var command = new NpgsqlCommand("""
+                SELECT id, user_id, academy_id, role, status, approved_by, approved_at,
+                       starts_at, ends_at, created_at
+                FROM educator_affiliations
+                WHERE status = 'pending'
+                ORDER BY created_at ASC, id ASC
+                LIMIT 500;
+                """, connection);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                list.Add(new EducatorAffiliationRecord(
+                    reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+                    reader.GetString(3), reader.GetString(4),
+                    reader.IsDBNull(5) ? null : reader.GetGuid(5),
+                    reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                    reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                    reader.IsDBNull(8) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc))));
+            }
+            return (list, null);
         }
-        return list;
+        catch (NpgsqlException exception)
+        {
+            _logger.LogError(exception, "Pending educator affiliation queue could not be loaded");
+            return (Array.Empty<EducatorAffiliationRecord>(), "database_unavailable");
+        }
+        catch (TimeoutException exception)
+        {
+            _logger.LogError(exception, "Pending educator affiliation queue timed out");
+            return (Array.Empty<EducatorAffiliationRecord>(), "database_unavailable");
+        }
     }
 
     public async Task<string?> ReviewAffiliationAsync(
