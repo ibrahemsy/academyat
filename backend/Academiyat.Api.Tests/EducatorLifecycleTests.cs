@@ -250,6 +250,26 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task CreatorWorkspaceAndChannelWrites_RejectEmptyUserBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new CreatorWorkspaceStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<CreatorWorkspaceStore>());
+
+        var (workspace, workspaceError) = await store.CreateWorkspaceAsync(
+            Guid.Empty, "teacher-one", new[] { "independent_teacher" }, CancellationToken.None);
+        Assert.Null(workspace);
+        Assert.Equal("invalid_user", workspaceError);
+
+        var (channel, channelError) = await store.LinkYouTubeChannelAsync(
+            Guid.Empty, "UC1234567890123456789012", "Teacher Channel",
+            "https://www.youtube.com/@teacher-one", CancellationToken.None);
+        Assert.Null(channel);
+        Assert.Equal("invalid_user", channelError);
+    }
+
+    [Fact]
     public async Task EducatorAndCreatorOnboardingMutationsFailClosedWithoutDatabaseConfiguration()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
