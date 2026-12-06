@@ -8222,6 +8222,60 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
     super.dispose();
   }
 
+  Future<void> _exportCsv() async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+      final query = <String, String>{};
+      final academyId = _academyId.text.trim();
+      final action = _action.text.trim();
+      final resourceType = _resourceType.text.trim();
+      final actorEmail = _actorEmail.text.trim();
+      final createdFrom = _createdFrom.text.trim();
+      final createdTo = _createdTo.text.trim();
+      if (academyId.isNotEmpty) query['academyId'] = academyId;
+      if (action.isNotEmpty) query['action'] = action;
+      if (resourceType.isNotEmpty) query['resourceType'] = resourceType;
+      if (actorEmail.isNotEmpty) query['actorEmail'] = actorEmail;
+      if (createdFrom.isNotEmpty) query['createdFrom'] = createdFrom;
+      if (createdTo.isNotEmpty) query['createdTo'] = createdTo;
+      final uri = Uri.parse('$apiBaseUrl/api/v1/admin/audit-events/export')
+          .replace(queryParameters: query);
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 60));
+      if (response.statusCode != 200) {
+        String message = 'HTTP ${response.statusCode}';
+        try {
+          final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+          if (decoded is Map) {
+            message = decoded['detail']?.toString() ??
+                decoded['title']?.toString() ??
+                decoded['code']?.toString() ??
+                message;
+          }
+        } catch (_) {}
+        throw Exception(message);
+      }
+      final csv = utf8.decode(response.bodyBytes, allowMalformed: true)
+          .replaceFirst('\uFEFF', '');
+      await Clipboard.setData(ClipboardData(text: csv));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم نسخ ملف CSV إلى الحافظة')),
+        );
+      }
+    } catch (error) {
+      if (mounted) setState(() =>
+          _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _load({bool resetPage = false}) async {
     if (_busy) return;
     if (resetPage) _page = 1;
@@ -8367,6 +8421,12 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
             onPressed: _busy ? null : () => _load(resetPage: true),
             icon: const Icon(Icons.filter_alt_outlined),
             label: const Text('تطبيق التصفية'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _exportCsv,
+            icon: const Icon(Icons.copy_all_outlined),
+            label: const Text('تصدير النتائج إلى CSV ونسخها'),
           ),
           if (_busy) const LinearProgressIndicator(),
           if (_error != null)

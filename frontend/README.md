@@ -71,3 +71,6 @@ The Flutter application and API have not yet completed a successful automated bu
 
 
 - The administrative audit screen can filter events by the exact email address of the actor who performed the operation, in addition to academy, action, resource type, and time window.
+
+
+- The administrative audit screen supports exporting the current filtered result set as CSV. The export is copied to the clipboard for pasting into spreadsheet software and is limited to 5,000 matching events per request.

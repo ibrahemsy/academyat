@@ -137,3 +137,9 @@ dotnet run --project backend/Academiyat.Api
 
 
 - Successful password-based sign-ins emit an `account.login_succeeded` audit event for the authenticated account. Failed sign-ins are not written as user-attributed events because no authenticated actor is established.
+
+
+### Administrative audit CSV export
+- `GET /api/v1/admin/audit-events/export` exports the audit feed using the same academy, action, resource-type, actor-email, and creation-time filters as the JSON endpoint.
+- Export access follows the same authorization rule: super administrators can export the global feed; academy administrators must specify an academy in which they hold the administrator role.
+- Exports are capped at 5,000 matching rows. Narrow filters when the cap is exceeded. CSV fields are quoted and embedded quotes escaped; output is UTF-8 with BOM for spreadsheet compatibility.
