@@ -5827,22 +5827,6 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     }
   }
 
-  Widget _analyticsMetric(String label, Object? value) => Card(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.labelMedium),
-          const SizedBox(height: 4),
-          Text(value?.toString() ?? '0',
-              style: Theme.of(context).textTheme.titleLarge),
-        ],
-      ),
-    ),
-  );
-
   Widget _field(TextEditingController controller, String label,
           {TextInputType keyboard = TextInputType.text}) =>
       Padding(
@@ -6423,6 +6407,10 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       if (mounted && _selectedCourseId == courseId) {
         setState(() => _courseAnalytics = result);
       }
+    } catch (error) {
+      if (mounted && _selectedCourseId == courseId) {
+        setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+      }
     } finally {
       if (mounted) setState(() => _analyticsLoading = false);
     }
@@ -6847,6 +6835,22 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
     }
   });
+
+  Widget _analyticsMetric(String label, Object? value) => Card(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.labelMedium),
+          const SizedBox(height: 4),
+          Text(value?.toString() ?? '0',
+              style: Theme.of(context).textTheme.titleLarge),
+        ],
+      ),
+    ),
+  );
 
   Widget _field(TextEditingController controller, String label,
           {String? hint, int maxLines = 1}) =>
