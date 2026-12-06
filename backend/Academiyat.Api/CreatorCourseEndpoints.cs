@@ -282,6 +282,39 @@ public static class CreatorCourseEndpoints
             return Results.Ok(await courses.ListLearnerEnrollmentsAsync(learnerId.Value, ct));
         }).RequireAuthorization();
 
+        app.MapGet("/api/v1/learning/creator-enrollments/{enrollmentId:guid}/progress", async (
+            Guid enrollmentId, ClaimsPrincipal principal, CreatorCourseStore courses,
+            CancellationToken ct) =>
+        {
+            var learnerId = ActorId(principal);
+            if (learnerId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            var progress = await courses.ListLearnerLessonProgressAsync(
+                learnerId.Value, enrollmentId, ct);
+            return progress is null
+                ? Results.NotFound(new { code = "active_enrollment_not_found" })
+                : Results.Ok(progress);
+        }).RequireAuthorization();
+
+        app.MapPost("/api/v1/learning/creator-enrollments/{enrollmentId:guid}/lessons/{lessonId}/complete", async (
+            Guid enrollmentId, string lessonId, ClaimsPrincipal principal,
+            CreatorCourseStore courses, IdentityStore identity, CancellationToken ct) =>
+        {
+            var learnerId = ActorId(principal);
+            if (learnerId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            var progress = await courses.MarkLearnerLessonCompletedAsync(
+                learnerId.Value, enrollmentId, lessonId, ct);
+            if (progress is null)
+                return Results.NotFound(new { code = "published_lesson_or_active_enrollment_not_found" });
+            await identity.RecordAuditEventAsync(learnerId, null,
+                "creator_course.lesson_completed", "creator_course_enrollment",
+                enrollmentId.ToString(), new JsonObject { ["lessonId"] = lessonId }, ct);
+            return Results.Ok(progress);
+        }).RequireAuthorization();
+
         app.MapGet("/api/v1/creator/{slug}/courses/{courseId:guid}", async (
             string slug, Guid courseId, CreatorCourseStore courses, CancellationToken ct) =>
         {

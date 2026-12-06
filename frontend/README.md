@@ -55,3 +55,5 @@ Shared object storage/CDN migration, malware scanning/transcoding, PDF in-app vi
 The Flutter application and API have not yet completed a successful automated build in GitHub Actions. Do not treat the client as production-ready until Flutter analyze/build and device tests have passed.
 
 - The independent creator marketplace learner course page opens a dedicated Arabic lesson reader for structured lesson content, renders text/quote/heading and selectable code blocks, displays lesson position within the unit, and provides previous/next lesson navigation. Widget tests cover localized content, code rendering, and end-of-unit navigation state.
+
+- Marketplace lesson completion is persisted per active creator-course enrollment. The API only accepts completion for a currently published lesson in a currently published course, returns the learner's own progress, and stores the lesson content version so edited lessons must be completed again.

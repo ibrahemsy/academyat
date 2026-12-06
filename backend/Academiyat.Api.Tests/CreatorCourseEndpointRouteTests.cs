@@ -38,5 +38,16 @@ public sealed class CreatorCourseEndpointRouteTests
         Assert.Contains("/api/v1/creator/courses/{courseId:guid}/price", getRoutes);
         Assert.Contains("/api/v1/creator/catalog/courses", getRoutes);
         Assert.Contains("/api/v1/learning/creator-enrollments", getRoutes);
+        Assert.Contains("/api/v1/learning/creator-enrollments/{enrollmentId:guid}/progress", getRoutes);
+        var postRoutes = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.Metadata
+                .GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("POST") == true)
+            .Select(endpoint => endpoint.RoutePattern.RawText)
+            .ToArray();
+        Assert.Contains(
+            "/api/v1/learning/creator-enrollments/{enrollmentId:guid}/lessons/{lessonId}/complete",
+            postRoutes);
     }
 }

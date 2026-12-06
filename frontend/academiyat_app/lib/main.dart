@@ -799,8 +799,31 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
     }else if(profileResponse.statusCode!=404){
       throw Exception('تعذر تحميل ملف المدرّس العام (HTTP ${profileResponse.statusCode})');
     }
+    String? enrollmentId;
+    if(token!=null&&token.isNotEmpty){
+      try{
+        final enrollmentsResponse=await http.get(
+          Uri.parse('$apiBaseUrl/api/v1/learning/creator-enrollments'),
+          headers:headers,
+        ).timeout(const Duration(seconds:12));
+        if(enrollmentsResponse.statusCode==200){
+          final enrollmentJson=jsonDecode(utf8.decode(enrollmentsResponse.bodyBytes));
+          if(enrollmentJson is List){
+            for(final item in enrollmentJson.whereType<Map>()){
+              if(item['courseId']?.toString()==widget.courseId&&item['status']=='active'){
+                enrollmentId=item['enrollmentId']?.toString();
+                break;
+              }
+            }
+          }
+        }
+      }catch(_){
+        // Course previews remain usable if the optional enrollment lookup is unavailable.
+      }
+    }
     return {
       'course':course,
+      'enrollmentId':enrollmentId,
       'levels':levels.where((level)=>level.isNotEmpty&&level['_locked']!=true).toList(),
       'levelCount':refs.length,
       'requiresEnrollment':requiresEnrollment,
@@ -982,6 +1005,7 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
                                 unitTitle: _localized(unit['title']),
                                 lessons: lessonItems,
                                 initialIndex: lessonIndex < 0 ? 0 : lessonIndex,
+                                enrollmentId: data['enrollmentId']?.toString(),
                               ),
                             ));
                           },
@@ -1007,8 +1031,10 @@ class CreatorMarketplaceLessonPage extends StatefulWidget {
     required this.unitTitle,
     required this.lessons,
     required this.initialIndex,
+    this.enrollmentId,
   });
 
+  final String? enrollmentId;
   final String courseTitle;
   final String levelTitle;
   final String unitTitle;
@@ -1023,6 +1049,10 @@ class CreatorMarketplaceLessonPage extends StatefulWidget {
 class _CreatorMarketplaceLessonPageState
     extends State<CreatorMarketplaceLessonPage> {
   late int _index;
+  final Set<String> _completedLessonIds = {};
+  bool _progressLoading = false;
+  bool _completing = false;
+  String? _progressMessage;
 
   @override
   void initState() {
@@ -1030,6 +1060,87 @@ class _CreatorMarketplaceLessonPageState
     _index = widget.lessons.isEmpty
         ? 0
         : widget.initialIndex.clamp(0, widget.lessons.length - 1).toInt();
+    _loadProgress();
+  }
+
+  Future<void> _loadProgress() async {
+    final enrollmentId = widget.enrollmentId;
+    if (enrollmentId == null || enrollmentId.isEmpty) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) return;
+    if (mounted) setState(() => _progressLoading = true);
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/learning/creator-enrollments/$enrollmentId/progress'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل تقدمك (HTTP ${response.statusCode}).');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! List) throw const FormatException('بيانات التقدم غير صحيحة.');
+      final currentVersions = <String, int>{
+        for (final lesson in widget.lessons)
+          if (lesson['id'] != null)
+            lesson['id'].toString():
+                (lesson['contentVersion'] as num?)?.toInt() ?? 1,
+      };
+      final completed = decoded.whereType<Map>().where((item) {
+        final id = item['lessonId']?.toString() ?? '';
+        final version = (item['contentVersion'] as num?)?.toInt() ?? 1;
+        return id.isNotEmpty && currentVersions[id] == version;
+      }).map((item) => item['lessonId'].toString()).toSet();
+      if (mounted) setState(() {
+        _completedLessonIds
+          ..clear()
+          ..addAll(completed);
+        _progressMessage = null;
+      });
+    } catch (error) {
+      if (mounted) setState(() =>
+          _progressMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _progressLoading = false);
+    }
+  }
+
+  Future<void> _completeCurrentLesson() async {
+    final enrollmentId = widget.enrollmentId;
+    final lessonId = widget.lessons.isEmpty
+        ? '' : widget.lessons[_index]['id']?.toString() ?? '';
+    if (enrollmentId == null || enrollmentId.isEmpty || lessonId.isEmpty) {
+      setState(() => _progressMessage = 'حفظ التقدم متاح بعد التسجيل في الدورة.');
+      return;
+    }
+    if (_completedLessonIds.contains(lessonId) || _completing) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      if (mounted) setState(() => _progressMessage = 'انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      return;
+    }
+    setState(() { _completing = true; _progressMessage = null; });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/learning/creator-enrollments/$enrollmentId/lessons/${Uri.encodeComponent(lessonId)}/complete'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        final decoded = response.body.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = decoded is Map ? decoded['code']?.toString() ?? decoded['title']?.toString() : null;
+        throw Exception(code == 'published_lesson_or_active_enrollment_not_found'
+            ? 'لم يعد هذا الدرس منشوراً أو أن تسجيلك غير نشط.'
+            : 'تعذر حفظ إكمال الدرس (HTTP ${response.statusCode}).');
+      }
+      if (mounted) setState(() {
+        _completedLessonIds.add(lessonId);
+        _progressMessage = 'تم حفظ إكمال الدرس في حسابك.';
+      });
+    } catch (error) {
+      if (mounted) setState(() =>
+          _progressMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _completing = false);
+    }
   }
 
   String _localized(dynamic value) {
@@ -1079,6 +1190,38 @@ class _CreatorMarketplaceLessonPageState
             const SizedBox(height: 6),
             Text('الدرس ${_index + 1} من ${widget.lessons.length}',
                 style: Theme.of(context).textTheme.labelMedium),
+            if (_progressLoading) const LinearProgressIndicator(),
+            if (widget.enrollmentId == null)
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text('أنت تشاهد معاينة الدرس. يتاح حفظ تقدم التعلم بعد التسجيل في الدورة.'),
+                ),
+              ),
+            if (widget.enrollmentId != null) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    _completedLessonIds.contains(lesson['id']?.toString())
+                        ? Icons.check_circle : Icons.radio_button_unchecked,
+                    color: _completedLessonIds.contains(lesson['id']?.toString())
+                        ? Theme.of(context).colorScheme.primary : null,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(
+                    _completedLessonIds.contains(lesson['id']?.toString())
+                        ? 'تم إكمال هذا الدرس وحفظ تقدمك.'
+                        : 'لم يتم تسجيل إكمال هذا الدرس بعد.',
+                  )),
+                ],
+              ),
+            ],
+            if (_progressMessage != null) ...[
+              const SizedBox(height: 8),
+              Text(_progressMessage!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ],
             const SizedBox(height: 20),
             Text(title, style: Theme.of(context).textTheme.headlineSmall),
             if (_localized(lesson['description']).trim().isNotEmpty) ...[
@@ -1096,6 +1239,17 @@ class _CreatorMarketplaceLessonPageState
             for (var i = 0; i < blocks.length; i++)
               _buildBlock(context, blocks[i], i),
             const SizedBox(height: 24),
+            if (widget.enrollmentId != null)
+              FilledButton.icon(
+                onPressed: _completing || _completedLessonIds.contains(lesson['id']?.toString())
+                    ? null : _completeCurrentLesson,
+                icon: _completing
+                    ? const SizedBox(width: 18, height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.task_alt),
+                label: Text(_completedLessonIds.contains(lesson['id']?.toString())
+                    ? 'تم إكمال الدرس' : 'تحديد الدرس كمكتمل'),
+              ),
             Row(
               children: [
                 Expanded(
