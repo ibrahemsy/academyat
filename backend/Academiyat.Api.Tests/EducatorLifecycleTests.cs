@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Xunit;
@@ -431,6 +432,56 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task CreatorCourseCreate_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (course, error) = await store.CreateAsync(
+            Guid.NewGuid(), ValidCreatorCourseDocument(), CancellationToken.None);
+
+        Assert.Null(course);
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task CreatorCourseCreate_RejectsEmptyUserId()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (course, error) = await store.CreateAsync(
+            Guid.Empty, ValidCreatorCourseDocument(), CancellationToken.None);
+
+        Assert.Null(course);
+        Assert.Equal("invalid_user_id", error);
+    }
+
+    [Fact]
+    public async Task CreatorCourseUpdate_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (course, error) = await store.UpdateAsync(
+            Guid.NewGuid(), Guid.NewGuid(), 1,
+            ValidCreatorCourseDocument(), CancellationToken.None);
+
+        Assert.Null(course);
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task CreatorCourseUpdate_RejectsEmptyIdentifiers()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (course, error) = await store.UpdateAsync(
+            Guid.NewGuid(), Guid.Empty, 1,
+            ValidCreatorCourseDocument(), CancellationToken.None);
+
+        Assert.Null(course);
+        Assert.Equal("invalid_identifier", error);
+    }
+
+    [Fact]
     public async Task CreatorCourseSubmission_FailsClosedWhenDatabaseIsUnavailable()
     {
         await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
@@ -833,4 +884,20 @@ public sealed class EducatorLifecycleTests
         Assert.Empty(profiles);
         Assert.Equal("database_unavailable", error);
     }
+    private static JsonObject ValidCreatorCourseDocument() => new()
+    {
+        ["documentType"] = "course",
+        ["id"] = "sample-course",
+        ["slug"] = "sample-course",
+        ["title"] = new JsonObject { ["ar"] = "دورة تجريبية", ["en"] = "Sample course" },
+        ["description"] = new JsonObject { ["ar"] = "وصف", ["en"] = "Description" },
+        ["language"] = "ar",
+        ["academic"] = new JsonObject { ["stage"] = "professional", ["subjectId"] = "general" },
+        ["delivery"] = new JsonObject { ["mode"] = "self_paced" },
+        ["visibility"] = "private",
+        ["levelRefs"] = new JsonArray(),
+        ["contentVersion"] = 1,
+        ["provenance"] = new JsonObject { ["license"] = "original", ["reviewStatus"] = "needs_review" },
+    };
+
 }
