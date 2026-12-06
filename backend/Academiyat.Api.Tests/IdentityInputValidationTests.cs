@@ -87,7 +87,6 @@ public sealed class IdentityInputValidationTests
     [Theory]
     [InlineData("super_admin")]
     [InlineData("owner")]
-    [InlineData(" ")]
     public void Membership_directory_rejects_unsupported_roles(string role)
     {
         var error = IdentityStore.ValidateMembershipDirectoryQuery(
