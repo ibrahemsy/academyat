@@ -1438,9 +1438,12 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         string? providerPayoutReference,
         CancellationToken ct)
     {
-        if (_dataSource is null) return (null, "database_unavailable");
-        if (newStatus is not ("under_review" or "approved" or "processing" or "paid" or "rejected" or "failed" or "cancelled"))
+        // Do not mark creator funds as paid until a real payout adapter confirms transfer.
+        if (newStatus == "paid")
+            return (null, "provider_payout_not_supported");
+        if (newStatus is not ("under_review" or "approved" or "processing" or "rejected" or "failed" or "cancelled"))
             return (null, "invalid_status");
+        if (_dataSource is null) return (null, "database_unavailable");
 
         var referenceError = ValidatePayoutTransferReference(newStatus, providerPayoutReference);
         if (referenceError is not null) return (null, referenceError);
@@ -1464,7 +1467,6 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                     OR (@status = 'approved' AND status IN ('requested', 'under_review'))
                     OR (@status = 'rejected' AND status IN ('requested', 'under_review', 'approved'))
                     OR (@status = 'processing' AND status = 'approved')
-                    OR (@status = 'paid' AND status = 'processing')
                     OR (@status = 'failed' AND status = 'processing')
                     OR (@status = 'cancelled' AND status IN ('requested', 'under_review', 'approved'))
                   )
@@ -1498,30 +1500,6 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
                 new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)));
             await reader.CloseAsync();
-
-            // When paid, mark matching available commission entries as paid (FIFO by created_at)
-            if (newStatus == "paid")
-            {
-                await using var markPaid = new NpgsqlCommand("""
-                    WITH to_pay AS (
-                        SELECT id, creator_amount_minor,
-                               SUM(creator_amount_minor) OVER (ORDER BY created_at) AS running
-                        FROM marketplace_commission_entries
-                        WHERE creator_profile_id = @creator
-                          AND currency_code = @currency
-                          AND status = 'available'
-                        ORDER BY created_at
-                    )
-                    UPDATE marketplace_commission_entries e
-                    SET status = 'paid'
-                    FROM to_pay t
-                    WHERE e.id = t.id AND t.running <= @amount;
-                    """, connection, transaction);
-                markPaid.Parameters.AddWithValue("creator", record.CreatorProfileId);
-                markPaid.Parameters.AddWithValue("currency", record.CurrencyCode);
-                markPaid.Parameters.AddWithValue("amount", record.AmountMinor);
-                await markPaid.ExecuteNonQueryAsync(ct);
-            }
 
             await transaction.CommitAsync(ct);
             return (record, null);

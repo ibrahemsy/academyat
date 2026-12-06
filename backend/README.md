@@ -200,3 +200,9 @@ dotnet run --project backend/Academiyat.Api
 - Ledger-only refunds are accepted only for the deterministic `sandbox` provider.
 - Refund attempts for any other provider return HTTP 409 (`provider_refund_not_supported`) and leave the payment ledger unchanged.
 - A live-provider refund must first be implemented as a provider-side operation with idempotency and verified provider outcome; only then may the corresponding ledger and commission entries be updated.
+
+
+### Creator payout safety boundary
+- Admins may review, approve, reject, or move a payout request into processing, but cannot mark it `paid` through a manually supplied reference.
+- The API returns HTTP 409 (`provider_payout_not_supported`) for a paid transition until a payout-provider adapter confirms an actual transfer.
+- Creator commission entries are not marked paid by an administrative status edit. A future provider integration must verify the transfer and reconcile the exact payout allocation before changing ledger entries.
