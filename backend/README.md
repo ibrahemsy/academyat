@@ -285,9 +285,9 @@ dotnet run --project backend/Academiyat.Api
 - `GET /api/v1/admin/academies/{academyId}/members` returns a paginated object with `items`, `totalCount`, `page`, and `pageSize`; the default page size is 25 and the maximum is 100.
 - Optional `search` matches email addresses case-insensitively. Wildcard characters supplied by users are escaped and treated literally.
 - Optional `role` and `status` filters narrow the academy membership list; supported roles are `student`, `instructor`, and `academy_admin`, while supported statuses are `pending`, `active`, `suspended`, and `revoked`.
-- Access remains restricted to an authenticated academy administrator for the requested academy. Count and page queries share the same academy and filter predicates.
+- Access remains restricted to an authenticated academy administrator for the requested academy. Count and page queries share the same academy and filter predicates. Repeating an update with the same role and status is an idempotent no-op (`result: already_current`) and does not create a duplicate membership audit event.
 - The Flutter academy management screen includes email search, role/status filters, total result count, and previous/next page navigation.
-- Invalid role/status filters and pagination values are rejected before database access. Membership activation, suspension, role changes, and audit persistence map PostgreSQL connection failures and command timeouts to HTTP 503 rather than leaking an unhandled server error.
+- Invalid role/status filters and pagination values are rejected before database access. Membership activation, suspension, role changes, and audit persistence map PostgreSQL connection failures and command timeouts to HTTP 503 rather than leaking an unhandled server error. The Flutter workspace distinguishes a real change from a repeated no-op update.
 
 
 ### Academy member directory CSV export
