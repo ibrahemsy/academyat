@@ -5158,7 +5158,7 @@ class _AuthPageState extends State<AuthPage> {
     final refreshToken = await _tokenStorage.read(key: 'refresh_token');
     if (token != null && refreshToken != null) {
       try {
-        await http.post(
+        var response = await http.post(
           Uri.parse('$apiBaseUrl/api/v1/auth/logout'),
           headers: {
             'Content-Type': 'application/json',
@@ -5166,6 +5166,20 @@ class _AuthPageState extends State<AuthPage> {
           },
           body: jsonEncode({'refreshToken': refreshToken}),
         ).timeout(const Duration(seconds: 10));
+        if (response.statusCode == 401) {
+          final renewedAccessToken = await _refreshAccessToken();
+          final renewedRefreshToken = await _tokenStorage.read(key: 'refresh_token');
+          if (renewedAccessToken != null && renewedRefreshToken != null) {
+            response = await http.post(
+              Uri.parse('$apiBaseUrl/api/v1/auth/logout'),
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer $renewedAccessToken',
+              },
+              body: jsonEncode({'refreshToken': renewedRefreshToken}),
+            ).timeout(const Duration(seconds: 10));
+          }
+        }
       } catch (_) {
         // Clear local credentials even when the API cannot be reached.
       }
