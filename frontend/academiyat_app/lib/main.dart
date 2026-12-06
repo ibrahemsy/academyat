@@ -4066,6 +4066,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
   final _destinationReference = TextEditingController();
   bool _busy = false;
   int? _availableMinor;
+  List<Map<String, dynamic>> _ledger = [];
   String? _message;
   String? _error;
 
@@ -4108,11 +4109,30 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
       }
       if (mounted) setState(() =>
           _availableMinor = (decoded['availableMinor'] as num?)?.toInt() ?? 0);
+      await _loadLedger(token, currency);
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _loadLedger(String token, String currency) async {
+    final uri = Uri.parse('$apiBaseUrl/api/v1/creator/earnings/ledger')
+        .replace(queryParameters: {'currencyCode': currency, 'limit': '50'});
+    final response = await http.get(uri, headers: {
+      'Authorization': 'Bearer $token',
+    }).timeout(const Duration(seconds: 20));
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      throw Exception(decoded is Map
+          ? decoded['code'] ?? 'HTTP ${response.statusCode}'
+          : 'HTTP ${response.statusCode}');
+    }
+    if (mounted) setState(() => _ledger = (decoded as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList());
   }
 
   Future<void> _requestPayout() async {
@@ -4221,6 +4241,30 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          Text('سجل الأرباح والعمولات', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          if (_ledger.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(14),
+                child: Text('لا توجد قيود أرباح مسجلة بهذه العملة حتى الآن.'),
+              ),
+            ),
+          for (final entry in _ledger)
+            Card(
+              child: ListTile(
+                title: Text(
+                  '+${entry['creatorAmountMinor']} ${entry['currencyCode']}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(
+                  'الإجمالي: ${entry['grossAmountMinor']} • عمولة المنصة: ${entry['platformAmountMinor']} • الحالة: ${entry['status']}\n'
+                  'تاريخ التسجيل: ${entry['createdAt']}',
+                ),
+                isThreeLine: true,
+              ),
+            ),
           const SizedBox(height: 16),
           Text('طلب سحب', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
