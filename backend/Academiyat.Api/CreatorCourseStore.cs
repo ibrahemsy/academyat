@@ -1004,10 +1004,12 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return level;
     }
 
-    public async Task<IReadOnlyList<CreatorCourseCatalogItem>> ListPublishedCatalogAsync(
+    public async Task<(IReadOnlyList<CreatorCourseCatalogItem> Courses, string? Error)> ListPublishedCatalogWithStatusAsync(
         CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<CreatorCourseCatalogItem>();
+        if (_dataSource is null) return (Array.Empty<CreatorCourseCatalogItem>(), "database_unavailable");
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT c.id, w.public_slug, ep.display_name, c.title, c.description, c.language_code,
@@ -1039,17 +1041,24 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 reader.GetInt32(6),
                 new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))));
         }
-        return courses;
+        return (courses, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<CreatorCourseCatalogItem>(), "database_unavailable");
+        }
     }
 
-    public async Task<IReadOnlyList<CreatorCourseCatalogItem>> ListPublishedCatalogByCreatorAsync(
+    public async Task<(IReadOnlyList<CreatorCourseCatalogItem> Courses, string? Error)> ListPublishedCatalogByCreatorWithStatusAsync(
         string slug, CancellationToken ct)
     {
-        if (_dataSource is null) return Array.Empty<CreatorCourseCatalogItem>();
+        if (_dataSource is null) return (Array.Empty<CreatorCourseCatalogItem>(), "database_unavailable");
         var normalizedSlug = slug?.Trim().ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(normalizedSlug) || normalizedSlug.Length > 80)
-            return Array.Empty<CreatorCourseCatalogItem>();
+            return (Array.Empty<CreatorCourseCatalogItem>(), "invalid_slug");
 
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT c.id, w.public_slug, ep.display_name, c.title, c.description, c.language_code,
@@ -1083,7 +1092,12 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 reader.GetInt32(6),
                 new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc))));
         }
-        return courses;
+        return (courses, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<CreatorCourseCatalogItem>(), "database_unavailable");
+        }
     }
 
     public async Task<CreatorCourseRecord?> GetPublishedAsync(string slug, Guid courseId, CancellationToken ct)
