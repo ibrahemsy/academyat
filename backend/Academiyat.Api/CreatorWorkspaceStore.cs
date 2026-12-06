@@ -416,31 +416,62 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         if (_dataSource is null) return "database_unavailable";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
-        // Ownership or super_admin
+        // Lock the workspace while checking ownership and recording its transition.
+        Guid ownerUserId;
+        string currentStatus;
         await using (var ownerCheck = new NpgsqlCommand("""
-            SELECT user_id FROM creator_workspaces WHERE id = @id;
-            """, connection))
+            SELECT user_id, status
+            FROM creator_workspaces
+            WHERE id = @id
+            FOR UPDATE;
+            """, connection, transaction))
         {
             ownerCheck.Parameters.AddWithValue("id", workspaceId);
-            var owner = await ownerCheck.ExecuteScalarAsync(cancellationToken);
-            if (owner is null) return "workspace_not_found";
-            if (!isSuperAdmin && (Guid)owner != actorUserId)
-                return "forbidden";
+            await using var reader = await ownerCheck.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+                return "workspace_not_found";
+            ownerUserId = reader.GetGuid(0);
+            currentStatus = reader.GetString(1);
         }
 
-        // Only super_admin can set active/suspended/closed from pending_review
+        if (!isSuperAdmin && ownerUserId != actorUserId)
+            return "forbidden";
+
+        // Only super_admin can activate, suspend, or close a creator workspace.
         if (newStatus is "active" or "suspended" or "closed" && !isSuperAdmin)
             return "forbidden_status_change";
 
-        await using var update = new NpgsqlCommand("""
+        // A repeated status request is an idempotent no-op.
+        if (string.Equals(currentStatus, newStatus, StringComparison.Ordinal))
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return null;
+        }
+
+        await using (var update = new NpgsqlCommand("""
             UPDATE creator_workspaces
             SET status = @status, updated_at = now()
             WHERE id = @id;
-            """, connection);
-        update.Parameters.AddWithValue("id", workspaceId);
-        update.Parameters.AddWithValue("status", newStatus);
-        await update.ExecuteNonQueryAsync(cancellationToken);
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("id", workspaceId);
+            update.Parameters.AddWithValue("status", newStatus);
+            if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
+                return "workspace_not_found";
+        }
+
+        await RecordAuditAsync(connection, transaction, actorUserId,
+            "creator.workspace_status_changed", "creator_workspace", workspaceId.ToString(),
+            new JsonObject
+            {
+                ["previousStatus"] = currentStatus,
+                ["newStatus"] = newStatus,
+                ["performedBySuperAdmin"] = isSuperAdmin
+            }, cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
         return null;
     }
 

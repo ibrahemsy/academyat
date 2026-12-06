@@ -271,6 +271,8 @@ public sealed class EducatorLifecycleTests
             await store.UpdateStatusAsync(Guid.NewGuid(), Guid.Empty, "draft", false, CancellationToken.None));
         Assert.Equal("invalid_status",
             await store.UpdateStatusAsync(Guid.NewGuid(), Guid.NewGuid(), "published", false, CancellationToken.None));
+        Assert.Equal("database_unavailable",
+            await store.UpdateStatusAsync(Guid.NewGuid(), Guid.NewGuid(), "draft", false, CancellationToken.None));
     }
 
     [Fact]
