@@ -8726,6 +8726,11 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                               alignment: Alignment.centerRight,
                               child: Text('إجمالي النتائج: ${directory['totalCount']} • الصفحة ${directory['page']}'),
                             ),
+                            if (members.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Text('لا توجد عضويات تطابق معايير البحث الحالية.'),
+                              ),
                             for (final member in members)
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
