@@ -28,7 +28,7 @@ public sealed class CreatorReferralStore : IAsyncDisposable
     }
 
     public static bool IsValidReferralCode(string? code) =>
-        code is { Length: 12 }
+        code is { Length: 32 }
         && code.All(Uri.IsHexDigit);
 
     public static bool TryNormalizeLandingPath(
@@ -80,7 +80,7 @@ public sealed class CreatorReferralStore : IAsyncDisposable
 
         for (var attempt = 0; attempt < 5; attempt++)
         {
-            var code = Convert.ToHexString(RandomNumberGenerator.GetBytes(6)).ToLowerInvariant();
+            var code = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
             try
             {
                 await using var command = new NpgsqlCommand("""
