@@ -278,10 +278,14 @@ public sealed class EducatorStore : IAsyncDisposable
     {
         if (_dataSource is null) return Array.Empty<EducatorProfileRecord>();
 
+        var profiles = new List<EducatorProfileRecord>();
         var userIds = new List<Guid>();
-        await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using (var command = new NpgsqlCommand("""
-            SELECT user_id
+            SELECT user_id, display_name, biography, country_code, time_zone,
+                   languages, teaching_modes, experience_years, public_profile,
+                   status, created_at, updated_at
             FROM educator_profiles
             WHERE status = 'submitted'
             ORDER BY updated_at, user_id
@@ -290,17 +294,57 @@ public sealed class EducatorStore : IAsyncDisposable
         await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
         {
             while (await reader.ReadAsync(cancellationToken))
-                userIds.Add(reader.GetGuid(0));
+            {
+                var userId = reader.GetGuid(0);
+                userIds.Add(userId);
+                profiles.Add(new EducatorProfileRecord(
+                    userId,
+                    reader.GetString(1),
+                    reader.GetString(2),
+                    reader.IsDBNull(3) ? null : reader.GetString(3),
+                    reader.IsDBNull(4) ? null : reader.GetString(4),
+                    reader.GetFieldValue<string[]>(5),
+                    reader.GetFieldValue<string[]>(6),
+                    reader.IsDBNull(7) ? null : reader.GetInt16(7),
+                    reader.GetBoolean(8),
+                    reader.GetString(9),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(11), DateTimeKind.Utc)),
+                    Array.Empty<string>()));
+            }
         }
 
-        var profiles = new List<EducatorProfileRecord>(userIds.Count);
-        foreach (var userId in userIds)
+        if (userIds.Count == 0) return profiles;
+
+        var categoriesByUser = new Dictionary<Guid, List<string>>();
+        await using (var categoriesCommand = new NpgsqlCommand("""
+            SELECT user_id, category_code
+            FROM educator_profile_categories
+            WHERE user_id = ANY(@user_ids)
+            ORDER BY user_id, category_code;
+            """, connection))
         {
-            var profile = await GetProfileAsync(userId, cancellationToken);
-            if (profile is not null && profile.Status == "submitted")
-                profiles.Add(profile);
+            categoriesCommand.Parameters.AddWithValue(
+                "user_ids", NpgsqlDbType.Array | NpgsqlDbType.Uuid, userIds.ToArray());
+            await using var categoriesReader = await categoriesCommand.ExecuteReaderAsync(cancellationToken);
+            while (await categoriesReader.ReadAsync(cancellationToken))
+            {
+                var userId = categoriesReader.GetGuid(0);
+                if (!categoriesByUser.TryGetValue(userId, out var categories))
+                {
+                    categories = new List<string>();
+                    categoriesByUser.Add(userId, categories);
+                }
+                categories.Add(categoriesReader.GetString(1));
+            }
         }
-        return profiles;
+
+        return profiles.Select(profile => profile with
+        {
+            Categories = categoriesByUser.TryGetValue(profile.UserId, out var categories)
+                ? categories
+                : Array.Empty<string>()
+        }).ToArray();
     }
 
     public async Task<string?> ReviewProfileAsync(
