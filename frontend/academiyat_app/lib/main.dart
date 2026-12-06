@@ -26,6 +26,18 @@ const certificatePageBaseUrl = String.fromEnvironment(
   defaultValue: '',
 );
 
+Uri? buildCreatorReferralShareUri({Uri? baseUri, required String code}) {
+  if (!RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(code)) return null;
+  final base = baseUri ?? Uri.base;
+  if (!base.hasAuthority || (base.scheme != 'https' && base.scheme != 'http')) {
+    return null;
+  }
+  return base.replace(
+    queryParameters: {...base.queryParameters, 'ref': code.toLowerCase()},
+    fragment: '',
+  );
+}
+
 Uri buildCertificatePageUri({
   required String apiUrl,
   required String certificateNumber,
@@ -4827,6 +4839,11 @@ class _AuthPageState extends State<AuthPage> {
   @override
   void initState() {
     super.initState();
+    final referral = Uri.base.queryParameters['ref']?.trim();
+    if (referral != null && RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(referral)) {
+      _referralCode.text = referral.toLowerCase();
+      _registerMode = true;
+    }
     _loadProfile();
   }
 
@@ -6258,10 +6275,16 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   });
 
   Future<void> _copyReferralCode(String code) async {
-    await Clipboard.setData(ClipboardData(text: code));
+    final shareUri = buildCreatorReferralShareUri(code: code);
+    final value = shareUri?.toString() ?? code;
+    await Clipboard.setData(ClipboardData(text: value));
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم نسخ رمز الإحالة.')),
+        SnackBar(content: Text(
+          shareUri == null
+              ? 'تم نسخ الرمز. افتح التطبيق من رابط الموقع لإعداد رابط مشاركة.'
+              : 'تم نسخ رابط الإحالة. سيفتح التسجيل مع تعبئة الرمز تلقائياً.',
+        )),
       );
     }
   }
@@ -7023,7 +7046,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     spacing: 0,
                     children: [
                       IconButton(
-                        tooltip: 'نسخ الرمز',
+                        tooltip: 'نسخ رابط الإحالة',
                         onPressed: _busy ? null : () => _copyReferralCode(referral['code'].toString()),
                         icon: const Icon(Icons.copy_outlined),
                       ),
