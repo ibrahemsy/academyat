@@ -565,54 +565,84 @@ public sealed class EducatorStore : IAsyncDisposable
         string role,
         CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty) return (null, "invalid_user");
         if (_dataSource is null) return (null, "database_unavailable");
         if (role is not ("teacher" or "trainer" or "lecturer" or "teaching_assistant" or "academic_reviewer" or "department_head"))
             return (null, "invalid_affiliation_role");
         if (string.IsNullOrWhiteSpace(academyId)) return (null, "invalid_academy_id");
 
         var id = Guid.NewGuid();
-        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-
-        // Profile required
-        await using (var check = new NpgsqlCommand(
-            "SELECT 1 FROM educator_profiles WHERE user_id = @user_id;", connection))
-        {
-            check.Parameters.AddWithValue("user_id", userId);
-            if (await check.ExecuteScalarAsync(cancellationToken) is null)
-                return (null, "educator_profile_required");
-        }
-
-        // Academy must exist and be active
-        await using (var academyCheck = new NpgsqlCommand(
-            "SELECT 1 FROM academies WHERE id = @id AND status = 'active';", connection))
-        {
-            academyCheck.Parameters.AddWithValue("id", academyId);
-            if (await academyCheck.ExecuteScalarAsync(cancellationToken) is null)
-                return (null, "academy_not_found");
-        }
-
         try
         {
-            await using var command = new NpgsqlCommand("""
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+            await using (var check = new NpgsqlCommand(
+                "SELECT 1 FROM educator_profiles WHERE user_id = @user_id;", connection, transaction))
+            {
+                check.Parameters.AddWithValue("user_id", userId);
+                if (await check.ExecuteScalarAsync(cancellationToken) is null)
+                    return (null, "educator_profile_required");
+            }
+
+            await using (var academyCheck = new NpgsqlCommand(
+                "SELECT 1 FROM academies WHERE id = @id AND status = 'active';", connection, transaction))
+            {
+                academyCheck.Parameters.AddWithValue("id", academyId);
+                if (await academyCheck.ExecuteScalarAsync(cancellationToken) is null)
+                    return (null, "academy_not_found");
+            }
+
+            DateTime created;
+            await using (var command = new NpgsqlCommand("""
                 INSERT INTO educator_affiliations (
                     id, user_id, academy_id, role, status, created_at)
                 VALUES (@id, @user_id, @academy_id, @role, 'pending', now())
                 RETURNING created_at;
-                """, connection);
-            command.Parameters.AddWithValue("id", id);
-            command.Parameters.AddWithValue("user_id", userId);
-            command.Parameters.AddWithValue("academy_id", academyId);
-            command.Parameters.AddWithValue("role", role);
+                """, connection, transaction))
+            {
+                command.Parameters.AddWithValue("id", id);
+                command.Parameters.AddWithValue("user_id", userId);
+                command.Parameters.AddWithValue("academy_id", academyId);
+                command.Parameters.AddWithValue("role", role);
+                created = (DateTime)(await command.ExecuteScalarAsync(cancellationToken) ?? DateTime.UtcNow);
+            }
 
-            var created = (DateTime)(await command.ExecuteScalarAsync(cancellationToken) ?? DateTime.UtcNow);
+            await using (var audit = new NpgsqlCommand("""
+                INSERT INTO academy_audit_events
+                    (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+                VALUES
+                    (@id, @actor, @academy_id, 'educator.affiliation_requested',
+                     'educator_affiliation', @resource_id, @metadata);
+                """, connection, transaction))
+            {
+                audit.Parameters.AddWithValue("id", Guid.NewGuid());
+                audit.Parameters.AddWithValue("actor", userId);
+                audit.Parameters.AddWithValue("academy_id", academyId);
+                audit.Parameters.AddWithValue("resource_id", id.ToString());
+                audit.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                    new JsonObject { ["role"] = role, ["academyId"] = academyId }.ToJsonString();
+                await audit.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
             return (new EducatorAffiliationRecord(
-                id, userId, academyId, role, "pending",
-                null, null, null, null,
+                id, userId, academyId, role, "pending", null, null, null, null,
                 new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc))), null);
         }
-        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UniqueViolation)
         {
             return (null, "affiliation_already_exists");
+        }
+        catch (NpgsqlException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation request failed for {UserId} and {AcademyId}", userId, academyId);
+            return (null, "database_unavailable");
+        }
+        catch (TimeoutException exception)
+        {
+            _logger.LogError(exception, "Educator affiliation request timed out for {UserId} and {AcademyId}", userId, academyId);
+            return (null, "database_unavailable");
         }
     }
 
