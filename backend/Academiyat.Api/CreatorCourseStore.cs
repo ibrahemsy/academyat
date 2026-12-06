@@ -640,11 +640,16 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         }
     }
 
-    public async Task<JsonObject?> MarkLearnerLessonCompletedAsync(
+    public async Task<(JsonObject? Progress, string? Error)> MarkLearnerLessonCompletedWithStatusAsync(
         Guid learnerUserId, Guid enrollmentId, string lessonId, CancellationToken ct)
     {
-        if (_dataSource is null) return null;
-        if (string.IsNullOrWhiteSpace(lessonId) || lessonId.Length > 160) return null;
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (learnerUserId == Guid.Empty || enrollmentId == Guid.Empty
+            || string.IsNullOrWhiteSpace(lessonId) || lessonId.Length > 160)
+            return (null, "invalid_input");
+
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         string completedLessonId;
@@ -749,13 +754,18 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         }
 
         await transaction.CommitAsync(ct);
-        return new JsonObject
+        return (new JsonObject
         {
             ["lessonId"] = completedLessonId,
             ["contentVersion"] = contentVersion,
             ["completedAt"] = new DateTimeOffset(DateTime.SpecifyKind(
                 completedAt, DateTimeKind.Utc)).ToString("O")
-        };
+        }, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
     }
 
     public async Task<(IReadOnlyList<JsonObject>? Attempts, string? Error)> ListLearnerAssessmentAttemptsWithStatusAsync(
