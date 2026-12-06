@@ -28,6 +28,7 @@ public sealed record AuditEventRecord(
     DateTimeOffset CreatedAt);
 
 public sealed record AuditEventPage(IReadOnlyList<AuditEventRecord> Items, long TotalCount);
+public sealed record AcademyMembershipPage(IReadOnlyList<object> Items, long TotalCount, int Page, int PageSize);
 
 public sealed record RefreshSessionRecord(Guid Id, Guid? AccessTokenId, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
 
@@ -908,31 +909,84 @@ public sealed class IdentityStore : IAsyncDisposable
         return null;
     }
 
-    public async Task<IReadOnlyList<object>> ListMembershipsAsync(
-        string academyId, CancellationToken cancellationToken)
+    public static string? ValidateMembershipDirectoryQuery(
+        string? search, string? role, string? status, int page, int pageSize)
     {
-        if (_dataSource is null) return Array.Empty<object>();
-        var results = new List<object>();
+        if (page < 1 || page > 1_000_000 || pageSize is < 1 or > 100)
+            return "invalid_pagination";
+        if (search is { Length: > 200 } || role is { Length: > 64 } || status is { Length: > 32 })
+            return "invalid_filter";
+        if (!string.IsNullOrWhiteSpace(status)
+            && status.Trim().ToLowerInvariant() is not ("pending" or "active" or "suspended"))
+            return "invalid_status";
+        return null;
+    }
+
+    public async Task<(AcademyMembershipPage? Page, string? Error)> ListMembershipsAsync(
+        string academyId, string? search, string? role, string? status,
+        int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var validationError = ValidateMembershipDirectoryQuery(search, role, status, page, pageSize);
+        if (validationError is not null) return (null, validationError);
+        if (_dataSource is null) return (null, "database_unavailable");
+
+        var normalizedSearch = string.IsNullOrWhiteSpace(search)
+            ? null
+            : "%" + search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+        var normalizedRole = string.IsNullOrWhiteSpace(role) ? null : role.Trim().ToLowerInvariant();
+        var normalizedStatus = string.IsNullOrWhiteSpace(status) ? null : status.Trim().ToLowerInvariant();
+        var offset = (long)(page - 1) * pageSize;
+        const string predicate = """
+            WHERE m.academy_id = @academy_id
+              AND (@search IS NULL OR u.email ILIKE @search ESCAPE E'\\')
+              AND (@role IS NULL OR m.role = @role)
+              AND (@status IS NULL OR m.status = @status)
+            """;
+
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("""
+        long totalCount;
+        await using (var count = new NpgsqlCommand(
+            $"SELECT COUNT(*) FROM academy_memberships m JOIN academy_users u ON u.id = m.user_id {predicate};",
+            connection))
+        {
+            AddDirectoryParameters(count, academyId, normalizedSearch, normalizedRole, normalizedStatus);
+            totalCount = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken));
+        }
+
+        var results = new List<object>();
+        await using (var command = new NpgsqlCommand($"""
             SELECT u.id, u.email, m.role, m.status, m.joined_at
             FROM academy_memberships m
             JOIN academy_users u ON u.id = m.user_id
-            WHERE m.academy_id = @academy_id
-            ORDER BY m.joined_at, u.email;
-            """, connection);
+            {predicate}
+            ORDER BY m.joined_at DESC, u.email, u.id
+            LIMIT @limit OFFSET @offset;
+            """, connection))
+        {
+            AddDirectoryParameters(command, academyId, normalizedSearch, normalizedRole, normalizedStatus);
+            command.Parameters.AddWithValue("limit", pageSize);
+            command.Parameters.Add(new NpgsqlParameter("offset", NpgsqlDbType.Bigint) { Value = offset });
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                results.Add(new
+                {
+                    userId = reader.GetGuid(0),
+                    email = reader.GetString(1),
+                    role = reader.GetString(2),
+                    status = reader.GetString(3),
+                    joinedAt = reader.GetDateTime(4)
+                });
+        }
+        return (new AcademyMembershipPage(results, totalCount, page, pageSize), null);
+    }
+
+    private static void AddDirectoryParameters(
+        NpgsqlCommand command, string academyId, string? search, string? role, string? status)
+    {
         command.Parameters.AddWithValue("academy_id", academyId);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
-            results.Add(new
-            {
-                userId = reader.GetGuid(0),
-                email = reader.GetString(1),
-                role = reader.GetString(2),
-                status = reader.GetString(3),
-                joinedAt = reader.GetDateTime(4)
-            });
-        return results;
+        command.Parameters.AddWithValue("search", (object?)search ?? DBNull.Value);
+        command.Parameters.AddWithValue("role", (object?)role ?? DBNull.Value);
+        command.Parameters.AddWithValue("status", (object?)status ?? DBNull.Value);
     }
 
     public async Task<Guid?> CreateMediaAssetAsync(
