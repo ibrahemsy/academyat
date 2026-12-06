@@ -142,18 +142,84 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     {
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            UPDATE creator_courses c SET status = 'submitted', submitted_at = now(), updated_at = now(),
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        // Lock the draft course first so lesson creation cannot race the publication check.
+        await using (var courseLock = new NpgsqlCommand("""
+            SELECT c.id
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE w.user_id = @user_id AND w.status = 'active'
+              AND c.id = @course_id AND c.status = 'draft'
+            FOR UPDATE OF c;
+            """, connection, transaction))
+        {
+            courseLock.Parameters.AddWithValue("user_id", userId);
+            courseLock.Parameters.AddWithValue("course_id", courseId);
+            if (await courseLock.ExecuteScalarAsync(ct) is null)
+            {
+                await transaction.RollbackAsync(ct);
+                return "draft_course_not_found";
+            }
+        }
+
+        var levels = new List<JsonObject>();
+        await using (var levelQuery = new NpgsqlCommand("""
+            SELECT level_document::text
+            FROM creator_course_levels
+            WHERE creator_course_id = @course_id
+            ORDER BY sort_order, id
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            levelQuery.Parameters.AddWithValue("course_id", courseId);
+            await using var reader = await levelQuery.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                if (JsonNode.Parse(reader.GetString(0)) is JsonObject level)
+                    levels.Add(level);
+            }
+        }
+
+        if (!levels.Any(HasAtLeastOneAuthoredLesson))
+        {
+            await transaction.RollbackAsync(ct);
+            return "course_requires_at_least_one_lesson";
+        }
+
+        await using (var command = new NpgsqlCommand("""
+            UPDATE creator_courses
+            SET status = 'submitted', submitted_at = now(), updated_at = now(),
                 course_document = jsonb_set(
                     jsonb_set(course_document, '{status}', to_jsonb('review'::text), true),
                     '{provenance,reviewStatus}', to_jsonb('in_review'::text), true)
-            FROM creator_workspaces w
-            WHERE c.creator_workspace_id = w.id AND w.user_id = @user_id
-              AND w.status = 'active' AND c.id = @course_id AND c.status = 'draft';
-            """, connection);
-        command.Parameters.AddWithValue("user_id", userId);
-        command.Parameters.AddWithValue("course_id", courseId);
-        return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "draft_course_not_found";
+            WHERE id = @course_id AND status = 'draft';
+            """, connection, transaction))
+        {
+            command.Parameters.AddWithValue("course_id", courseId);
+            if (await command.ExecuteNonQueryAsync(ct) != 1)
+            {
+                await transaction.RollbackAsync(ct);
+                return "draft_course_not_found";
+            }
+        }
+
+        await transaction.CommitAsync(ct);
+        return null;
+    }
+
+    public static bool HasAtLeastOneAuthoredLesson(JsonObject levelDocument)
+    {
+        if (levelDocument["units"] is not JsonArray units)
+            return false;
+
+        return units.OfType<JsonObject>().Any(unit =>
+            unit["lessons"] is JsonArray lessons
+            && lessons.OfType<JsonObject>().Any(lesson =>
+                lesson["content"] is JsonObject content
+                && content["blocks"] is JsonArray blocks
+                && blocks.Count > 0
+                && blocks.Count == blocks.OfType<JsonObject>().Count()));
     }
 
     public async Task<string?> ReviewAsync(Guid reviewerId, Guid courseId, string status, CancellationToken ct)
