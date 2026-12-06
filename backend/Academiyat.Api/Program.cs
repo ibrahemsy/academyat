@@ -35,6 +35,8 @@ builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddMarketplaceBilling();
+builder.Services.AddHttpClient<CreatorYouTubeApiClient>(client =>
+    client.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddSingleton<CreatorLearningCollectionsStore>();
 builder.Services.AddSingleton<CreatorCourseStore>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
