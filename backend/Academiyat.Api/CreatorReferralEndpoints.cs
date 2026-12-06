@@ -48,7 +48,7 @@ public static class CreatorReferralEndpoints
                     code.CreatedAt,
                     code.AttributionCount
                 });
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("creator-referral-management");
 
         app.MapPut("/api/v1/creator/referral-codes/{codeId:guid}/status", async (
             Guid codeId, UpdateCreatorReferralCodeStatusRequest request,
@@ -72,7 +72,7 @@ public static class CreatorReferralEndpoints
                 "creator_referral_code", codeId.ToString(),
                 new JsonObject { ["status"] = status }, ct);
             return Results.Ok(new { codeId, status });
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("creator-referral-management");
 
         app.MapPost("/api/v1/referrals/attribute", async (
             AttributeCreatorReferralRequest request,
@@ -91,7 +91,7 @@ public static class CreatorReferralEndpoints
             return error == "database_unavailable"
                 ? Results.Problem(statusCode: 503, title: error)
                 : Results.BadRequest(new { code = error });
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("referral-attribution");
     }
 
     private static Guid? ActorId(ClaimsPrincipal principal)
