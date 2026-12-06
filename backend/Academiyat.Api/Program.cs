@@ -1463,7 +1463,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
             };
         return Results.Ok(result);
     }
-    catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
+    catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
     {
         return Results.Problem(
             title: "Academy member directory is temporarily unavailable", statusCode: 503);
