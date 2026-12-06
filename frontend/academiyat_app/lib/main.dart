@@ -2006,6 +2006,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   String _learnerStatusFilter = 'all';
   String _learnerCertificateFilter = 'all';
   String _learnerProgressFilter = 'all';
+  String _learnerSortOrder = 'recent';
   final _instructorEmail = TextEditingController();
   String? _enrollmentId;
   bool _enrolling = false;
@@ -2782,6 +2783,24 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                               progressStage != _learnerProgressFilter) return false;
                           return true;
                         }).toList();
+                        visibleLearners.sort((a, b) {
+                          switch (_learnerSortOrder) {
+                            case 'progress_low':
+                              return ((a['averageProgressPercent'] as num?)?.toDouble() ?? 0)
+                                  .compareTo((b['averageProgressPercent'] as num?)?.toDouble() ?? 0);
+                            case 'progress_high':
+                              return ((b['averageProgressPercent'] as num?)?.toDouble() ?? 0)
+                                  .compareTo((a['averageProgressPercent'] as num?)?.toDouble() ?? 0);
+                            case 'email':
+                              return (a['email']?.toString() ?? '')
+                                  .toLowerCase().compareTo((b['email']?.toString() ?? '').toLowerCase());
+                            default:
+                              final aDate = DateTime.tryParse(a['lastActivityAt']?.toString() ?? '');
+                              final bDate = DateTime.tryParse(b['lastActivityAt']?.toString() ?? '');
+                              return (bDate?.millisecondsSinceEpoch ?? 0)
+                                  .compareTo(aDate?.millisecondsSinceEpoch ?? 0);
+                          }
+                        });
                         if (learners.isEmpty) {
                           return const _StatusCard(
                             icon: Icons.people_outline,
@@ -2847,6 +2866,24 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                     ],
                                     onChanged: (value) => setState(() =>
                                         _learnerStatusFilter = value ?? 'all'),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 220,
+                                  child: DropdownButtonFormField<String>(
+                                    value: _learnerSortOrder,
+                                    decoration: const InputDecoration(
+                                      labelText: 'ترتيب الطلاب',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                    items: const [
+                                      DropdownMenuItem(value: 'recent', child: Text('الأحدث نشاطاً')),
+                                      DropdownMenuItem(value: 'progress_low', child: Text('الأقل تقدماً أولاً')),
+                                      DropdownMenuItem(value: 'progress_high', child: Text('الأعلى تقدماً أولاً')),
+                                      DropdownMenuItem(value: 'email', child: Text('حسب البريد الإلكتروني')),
+                                    ],
+                                    onChanged: (value) => setState(() =>
+                                        _learnerSortOrder = value ?? 'recent'),
                                   ),
                                 ),
                                 SizedBox(
