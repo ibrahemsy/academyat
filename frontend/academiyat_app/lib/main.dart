@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:video_player/video_player.dart';
@@ -4816,6 +4817,7 @@ class _AuthPageState extends State<AuthPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _academyId = TextEditingController();
+  final _referralCode = TextEditingController();
   bool _registerMode = false;
   bool _busy = false;
   String? _error;
@@ -4833,6 +4835,7 @@ class _AuthPageState extends State<AuthPage> {
     _email.dispose();
     _password.dispose();
     _academyId.dispose();
+    _referralCode.dispose();
     super.dispose();
   }
 
@@ -4921,13 +4924,37 @@ class _AuthPageState extends State<AuthPage> {
         headers: {'Authorization': 'Bearer $accessToken'},
       ).timeout(const Duration(seconds: 12));
       if (profileResponse.statusCode != 200) throw Exception('تم إنشاء الحساب لكن تعذر تحميل الملف الشخصي.');
+      var referralMessage = '';
+      final referralCode = _referralCode.text.trim().toLowerCase();
+      if (referralCode.isNotEmpty) {
+        try {
+          final attributionResponse = await http.post(
+            Uri.parse('$apiBaseUrl/api/v1/referrals/attribute'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $accessToken',
+            },
+            body: jsonEncode({'code': referralCode}),
+          ).timeout(const Duration(seconds: 10));
+          if (attributionResponse.statusCode == 201) {
+            referralMessage = ' وتم تسجيل إحالة صاحب الرمز.';
+          } else if (attributionResponse.statusCode == 200) {
+            referralMessage = ' والحساب لديه إحالة مسجلة مسبقاً.';
+          } else {
+            referralMessage = ' لكن رمز الإحالة غير صالح أو غير متاح.';
+          }
+        } catch (_) {
+          referralMessage = ' وتعذر التحقق من رمز الإحالة حالياً.';
+        }
+      }
       if (mounted) {
         setState(() {
           _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map);
           _error = null;
-          _notice = data['membershipStatus'] == 'pending'
+          _notice = (data['membershipStatus'] == 'pending'
               ? 'تم إنشاء الحساب. طلب الانضمام ينتظر موافقة إدارة الأكاديمية.'
-              : 'تم إنشاء الحساب والانضمام إلى الأكاديمية بنجاح.';
+              : 'تم إنشاء الحساب والانضمام إلى الأكاديمية بنجاح.') + referralMessage;
+          _referralCode.clear();
           _registerMode = false;
         });
       }
@@ -5126,6 +5153,17 @@ class _AuthPageState extends State<AuthPage> {
                                 labelText: 'معرّف الأكاديمية',
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.school_outlined),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            TextField(
+                              controller: _referralCode,
+                              textCapitalization: TextCapitalization.none,
+                              decoration: const InputDecoration(
+                                labelText: 'رمز إحالة المدرس أو صانع المحتوى (اختياري)',
+                                helperText: 'أدخل الرمز الذي شاركه معك المدرس.',
+                                border: OutlineInputBorder(),
+                                prefixIcon: Icon(Icons.card_giftcard_outlined),
                               ),
                             ),
                             const SizedBox(height: 16),
