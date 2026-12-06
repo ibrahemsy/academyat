@@ -1,5 +1,8 @@
 BEGIN;
 
+ALTER TABLE marketplace_checkout_intents
+    ADD COLUMN IF NOT EXISTS course_id uuid REFERENCES creator_courses(id) ON DELETE RESTRICT;
+
 CREATE TABLE IF NOT EXISTS creator_course_prices (
     id uuid PRIMARY KEY,
     course_id uuid NOT NULL REFERENCES creator_courses(id) ON DELETE CASCADE,
