@@ -1424,6 +1424,15 @@ app.MapPut("/api/v1/admin/academies/{academyId}/members", async (
     {
         var error = await store.AddMembershipAsync(
             academyId, request.Email, request.Role, request.Status ?? "active", ct);
+        if (error == "already_current")
+            return Results.Ok(new
+            {
+                academyId,
+                email = request.Email,
+                role = request.Role,
+                status = request.Status ?? "active",
+                result = "already_current"
+            });
         if (error is not null)
             return error switch
             {
