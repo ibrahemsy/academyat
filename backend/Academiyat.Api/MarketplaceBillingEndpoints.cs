@@ -309,7 +309,7 @@ public static class MarketplaceBillingEndpoints
             if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
 
             var (payout, error) = await billing.CancelCreatorPayoutRequestAsync(
-                requestId, workspace.Id, userId.Value, ct);
+                requestId, workspace.Id, ct);
             if (error == "request_not_found_or_not_cancellable")
                 return Results.Conflict(new { code = error });
             if (error is not null)
