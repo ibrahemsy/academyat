@@ -15,6 +15,17 @@ void main() {
     'language:english-a1': 'اللغة الإنجليزية للمبتدئين',
   };
 
+  test('allows learners to reopen active and completed courses', () {
+    expect(canContinueEnrollment({'status': 'active'}), isTrue);
+    expect(canContinueEnrollment({'status': 'completed'}), isTrue);
+  });
+
+  test('does not allow learners to open pending or cancelled courses', () {
+    expect(canContinueEnrollment({'status': 'pending'}), isFalse);
+    expect(canContinueEnrollment({'status': 'cancelled'}), isFalse);
+    expect(canContinueEnrollment({'status': 'expired'}), isFalse);
+  });
+
   test('shows every enrollment when no filters are selected', () {
     expect(
       filterLearningEnrollments(enrollments, courseTitles: titles),
