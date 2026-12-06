@@ -491,11 +491,14 @@ app.MapPost("/api/v1/auth/register", async (
         };
     await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
         user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
+    var refreshToken = await store.CreateRefreshTokenAsync(user.Id, ct);
     return Results.Ok(new
     {
         accessToken = tokens.Create(user),
+        refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
+        refreshExpiresIn = 2592000,
         membershipStatus,
         user = new { id = user.Id, email = user.Email, role = user.Role }
     });
@@ -522,15 +525,37 @@ app.MapPost("/api/v1/auth/login", async (
     await store.RecordAuditEventAsync(
         user!.Id, null, "account.login_succeeded", "user", user.Id.ToString(),
         new JsonObject { ["authentication"] = "password" }, ct);
+    var refreshToken = await store.CreateRefreshTokenAsync(user.Id, ct);
     return Results.Ok(new
     {
         accessToken = tokens.Create(user),
+        refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
+        refreshExpiresIn = 2592000,
         user = new { id = user.Id, email = user.Email, role = user.Role }
     });
 }).RequireRateLimiting("auth");
 
+
+
+app.MapPost("/api/v1/auth/refresh", async (
+    RefreshTokenRequest request, IdentityStore store, AuthTokenService tokens, CancellationToken ct) =>
+{
+    var (user, refreshToken) = await store.RotateRefreshTokenAsync(request.RefreshToken, ct);
+    if (user is null || refreshToken is null) return Results.Unauthorized();
+    await store.RecordAuditEventAsync(
+        user.Id, null, "account.token_refreshed", "user", user.Id.ToString(), null, ct);
+    return Results.Ok(new
+    {
+        accessToken = tokens.Create(user),
+        refreshToken,
+        tokenType = "Bearer",
+        expiresIn = 1800,
+        refreshExpiresIn = 2592000,
+        user = new { id = user.Id, email = user.Email, role = user.Role }
+    });
+}).RequireRateLimiting("auth");
 
 app.MapPost("/api/v1/auth/change-password", async (
     ChangePasswordRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
@@ -546,7 +571,20 @@ app.MapPost("/api/v1/auth/change-password", async (
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             _ => Results.NotFound(new { code = error })
         };
+    await store.RevokeAllRefreshTokensAsync(userId.Value, ct);
+    var replacementRefreshToken = await store.CreateRefreshTokenAsync(userId.Value, ct);
     await store.RecordAuditEventAsync(userId, null, "account.password_changed", "user", userId.Value.ToString(), null, ct);
+    return Results.Ok(new { refreshToken = replacementRefreshToken });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/auth/logout", async (
+    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    await store.RevokeRefreshTokenAsync(userId.Value, request.RefreshToken, ct);
+    await store.RecordAuditEventAsync(
+        userId, null, "account.logout", "user", userId.Value.ToString(), null, ct);
     return Results.NoContent();
 }).RequireAuthorization();
 
@@ -1574,7 +1612,7 @@ public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVers
 
 
 public sealed record RegisterRequest(string Email, string Password, string AcademyId);
-public sealed record LoginRequest(string Email, string Password);
+public sealed record LoginRequest(string Email, string Password);\npublic sealed record RefreshTokenRequest(string RefreshToken);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);

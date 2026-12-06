@@ -143,3 +143,12 @@ dotnet run --project backend/Academiyat.Api
 - `GET /api/v1/admin/audit-events/export` exports the audit feed using the same academy, action, resource-type, actor-email, and creation-time filters as the JSON endpoint.
 - Export access follows the same authorization rule: super administrators can export the global feed; academy administrators must specify an academy in which they hold the administrator role.
 - Exports are capped at 5,000 matching rows. Narrow filters when the cap is exceeded. CSV fields are quoted and embedded quotes escaped; output is UTF-8 with BOM for spreadsheet compatibility.
+
+
+### Refresh-token lifecycle
+- Successful registration and password login issue a 30-minute JWT access token and a cryptographically random refresh token valid for 30 days.
+- Refresh tokens are stored only as SHA-256 hashes in `academy_refresh_tokens`; the raw value is returned once to the client.
+- `POST /api/v1/auth/refresh` rotates a refresh token atomically and returns a replacement access/refresh pair. A consumed token cannot be used again.
+- `POST /api/v1/auth/logout` revokes the presented refresh token for the authenticated account.
+- A successful password change revokes all existing refresh tokens and issues one replacement for the current client.
+- Refresh-token revocation prevents future access-token renewal. Already-issued JWT access tokens remain valid until their 30-minute expiry; immediate JWT revocation is not yet implemented.

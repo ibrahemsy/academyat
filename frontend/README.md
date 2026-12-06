@@ -74,3 +74,8 @@ The Flutter application and API have not yet completed a successful automated bu
 
 
 - The administrative audit screen supports exporting the current filtered result set as CSV. The export is copied to the clipboard for pasting into spreadsheet software and is limited to 5,000 matching events per request.
+
+
+- Authentication stores both the short-lived access token and the rotating refresh token in secure storage.
+- When restoring a saved session, the app attempts one refresh after an expired/invalid access token, then retries loading the profile.
+- Logout revokes the current refresh token where the API is reachable and always clears local credentials.
