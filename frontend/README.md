@@ -63,3 +63,5 @@ The Flutter application and API have not yet completed a successful automated bu
 - Enrolled learners can retrieve their own creator-course assessment history (latest five attempts shown in the Flutter card); the history endpoint returns score, pass state, version and timestamp only, never the stored answer payload.
 
 - The learner's creator-course enrollment list now shows a server-calculated progress bar and completed/total lesson count. Only currently published lessons count, and a completion is counted only when its saved content version still matches the published lesson version.
+
+- SuperAdmin dashboard includes an administrative audit-log screen backed by `GET /api/v1/admin/audit-events`. It supports academy/action filters, newest-first paging, event actor/resource details, and expandable event metadata. Academy-admin API access is restricted to their own academy; the current Flutter entry point is in the SuperAdmin dashboard.
