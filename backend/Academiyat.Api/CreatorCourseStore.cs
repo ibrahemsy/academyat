@@ -438,18 +438,20 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     }
 
     public async Task<bool> HasActiveEnrollmentAsync(
-        Guid learnerUserId, Guid courseId, CancellationToken ct)
+        Guid learnerUserId, Guid enrollmentId, Guid courseId, CancellationToken ct)
     {
         if (_dataSource is null) return false;
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT EXISTS (
                 SELECT 1 FROM creator_course_enrollments
-                WHERE learner_user_id = @learner
+                WHERE id = @enrollment_id
+                  AND learner_user_id = @learner
                   AND course_id = @course
                   AND status = 'active'
             );
             """, connection);
+        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
         command.Parameters.AddWithValue("learner", learnerUserId);
         command.Parameters.AddWithValue("course", courseId);
         return (bool)(await command.ExecuteScalarAsync(ct) ?? false);
