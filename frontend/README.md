@@ -121,3 +121,6 @@ The Flutter application and API have not yet completed a successful automated bu
 
 
 - The academy instructor roster cards can be expanded to inspect each assigned course by its localized title and course ID. Missing course metadata falls back to the stable course ID, and instructors with no assignments receive an explicit empty-state message.
+
+
+- The course editor lets academy administrators assign each instructor as lead instructor, co-instructor, or teaching assistant. The backend validates the responsibility against an educator's active affiliation role and updates an existing assignment in place when the responsibility changes.
