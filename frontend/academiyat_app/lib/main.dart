@@ -144,7 +144,7 @@ class Catalogue {
 
 class CreatorMarketplaceCatalogService {
   Future<List<Map<String,dynamic>>> load() async {
-    final response=await http.get(Uri.parse('$apiBaseUrl/api/v1/creator/courses'))
+    final response=await http.get(Uri.parse('$apiBaseUrl/api/v1/creator/catalog/courses'))
         .timeout(const Duration(seconds:15));
     if(response.statusCode!=200){
       throw Exception('تعذر تحميل دورات المدرّسين المستقلين (HTTP ${response.statusCode})');

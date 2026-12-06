@@ -198,7 +198,9 @@ public static class CreatorCourseEndpoints
             return Results.Ok(new { courseId, status });
         }).RequireAuthorization("SuperAdmin");
 
-        app.MapGet("/api/v1/creator/courses", async (
+        // Public marketplace catalogue uses a distinct route from the authenticated
+        // creator workspace route above (GET /api/v1/creator/courses).
+        app.MapGet("/api/v1/creator/catalog/courses", async (
             CreatorCourseStore courses, CancellationToken ct) =>
         {
             if (!courses.IsAvailable)

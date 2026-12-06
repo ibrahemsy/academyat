@@ -1,0 +1,40 @@
+using Academiyat.Api;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class CreatorCourseEndpointRouteTests
+{
+    [Fact]
+    public async Task Creator_course_endpoints_register_unique_get_routes()
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            EnvironmentName = "Development"
+        });
+        await using var app = builder.Build();
+
+        app.MapCreatorCourseEndpoints();
+
+        var getRoutes = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.Metadata
+                .GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("GET") == true)
+            .Select(endpoint => endpoint.RoutePattern.RawText)
+            .Where(pattern => !string.IsNullOrWhiteSpace(pattern))
+            .ToArray();
+
+        var duplicateRoutes = getRoutes
+            .GroupBy(pattern => pattern, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToArray();
+
+        Assert.Empty(duplicateRoutes);
+        Assert.Contains("/api/v1/creator/courses", getRoutes);
+        Assert.Contains("/api/v1/creator/catalog/courses", getRoutes);
+    }
+}
