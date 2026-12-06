@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Text.Json.Nodes;
 using Xunit;
 using Academiyat.Api;
@@ -265,6 +267,21 @@ public sealed class MarketplaceBillingMathTests
         Assert.Equal(
             "invalid_provider_payout_reference",
             MarketplaceBillingStore.ValidatePayoutTransferReference("paid", reference));
+    }
+
+    [Fact]
+    public async Task AdminPayoutQueue_ReportsDatabaseUnavailableInsteadOfEmptyQueue()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new MarketplaceBillingStore(
+            configuration,
+            NullLogger<MarketplaceBillingStore>.Instance);
+
+        var (requests, error) = await store.ListOpenPayoutRequestsWithStatusAsync(
+            CancellationToken.None);
+
+        Assert.Empty(requests);
+        Assert.Equal("database_unavailable", error);
     }
 
     [Fact]
