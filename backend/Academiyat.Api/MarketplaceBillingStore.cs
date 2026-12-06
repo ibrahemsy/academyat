@@ -1125,7 +1125,6 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         string? status, string? currencyCode, DateTimeOffset? createdFrom,
         DateTimeOffset? createdTo, int page, int pageSize, CancellationToken ct)
     {
-        if (_dataSource is null) return (null, "database_unavailable");
         var normalizedStatus = string.IsNullOrWhiteSpace(status) ? null : status.Trim().ToLowerInvariant();
         if (normalizedStatus is not null
             && normalizedStatus is not ("created" or "pending" or "authorized" or "captured"
@@ -1142,6 +1141,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             return (null, "invalid_date_range");
         if (page < 1 || pageSize is < 1 or > 100)
             return (null, "invalid_pagination");
+        if (_dataSource is null) return (null, "database_unavailable");
 
         var offset = (long)(page - 1) * pageSize;
         var fromUtc = createdFrom?.ToUniversalTime();
