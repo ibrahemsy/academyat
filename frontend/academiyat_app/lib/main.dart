@@ -8434,12 +8434,6 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     });
   }
 
-  Future<void> _changeMemberPage(int page) async {
-    final pages = (_memberTotalCount + _memberPageSize - 1) ~/ _memberPageSize;
-    if (page < 1 || page > pages) return;
-    setState(() => _members = _loadMembers(page: page));
-  }
-
   @override
   void dispose() {
     _memberEmail.dispose();
