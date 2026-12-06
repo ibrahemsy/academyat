@@ -49,6 +49,26 @@ public sealed class AdminPaymentTransactionLedgerTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(501)]
+    public async Task Reconciliation_rejects_out_of_range_issue_limit_before_database_access(int limit)
+    {
+        await using var store = CreateStore();
+        var result = await store.GetBillingReconciliationReportAsync(limit, CancellationToken.None);
+        Assert.Null(result.Report);
+        Assert.Equal("invalid_issue_limit", result.Error);
+    }
+
+    [Fact]
+    public async Task Reconciliation_reports_database_unavailable_without_a_connection()
+    {
+        await using var store = CreateStore();
+        var result = await store.GetBillingReconciliationReportAsync(100, CancellationToken.None);
+        Assert.Null(result.Report);
+        Assert.Equal("database_unavailable", result.Error);
+    }
+
+    [Theory]
     [InlineData(0, 25)]
     [InlineData(1, 0)]
     [InlineData(1, 101)]

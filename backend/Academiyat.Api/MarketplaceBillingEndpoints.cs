@@ -583,6 +583,24 @@ public static class MarketplaceBillingEndpoints
         }).DisableAntiforgery();
 
         // ---------- Super-admin: financial transaction ledger ----------
+        app.MapGet("/api/v1/admin/billing/reconciliation", async (
+            ClaimsPrincipal principal, MarketplaceBillingStore billing, int? limit, CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var issueLimit = limit ?? 100;
+            if (issueLimit is < 1 or > 500)
+                return Results.BadRequest(new { code = "invalid_issue_limit" });
+            var (report, error) = await billing.GetBillingReconciliationReportAsync(issueLimit, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(title: "Billing database is unavailable", statusCode: 503),
+                    "invalid_issue_limit" => Results.BadRequest(new { code = error }),
+                    _ => Results.Problem(title: "Unable to reconcile billing ledger", statusCode: 500)
+                };
+            return Results.Ok(report);
+        }).RequireAuthorization("SuperAdmin");
+
         app.MapGet("/api/v1/admin/billing/transactions", async (
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
