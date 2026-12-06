@@ -189,3 +189,8 @@ dotnet run --project backend/Academiyat.Api
 - Optional filters: `status`, `currencyCode`, `createdFrom` (inclusive), and `createdTo` (exclusive). Date windows must be ordered and no longer than 366 days. Page size is limited to 100.
 - The endpoint exposes transaction metadata only through the transaction's existing API response contract; the Flutter admin ledger deliberately avoids rendering raw metadata or payment credentials.
 - This ledger is operational visibility for the existing sandbox payment flow; it does not enable live card processing or real payouts.
+
+
+### Payment webhook request limits
+- The sandbox webhook endpoint rejects request bodies larger than 64 KiB with HTTP 413 before attempting signature processing.
+- The limit is enforced while streaming the body, including requests without a declared Content-Length, and malformed UTF-8 payloads are rejected. This bounds memory consumption before the provider-specific signature and event validation run.

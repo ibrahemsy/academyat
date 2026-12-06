@@ -1,10 +1,13 @@
 using System.Security.Claims;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
 public static class MarketplaceBillingEndpoints
 {
+    private const int MaxWebhookBodyBytes = 64 * 1024;
+
     public static void MapMarketplaceBillingEndpoints(this WebApplication app)
     {
         // ---------- Super-admin: platform plans ----------
@@ -477,8 +480,10 @@ public static class MarketplaceBillingEndpoints
             CreatorCourseStore courses,
             CancellationToken ct) =>
         {
-            using var reader = new StreamReader(httpRequest.Body);
-            var rawBody = await reader.ReadToEndAsync(ct);
+            var rawBody = await ReadBoundedWebhookBodyAsync(
+                httpRequest.Body, httpRequest.ContentLength, MaxWebhookBodyBytes, ct);
+            if (rawBody is null)
+                return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
 
             var headers = httpRequest.Headers.ToDictionary(
                 h => h.Key, h => h.Value.ToString(), StringComparer.OrdinalIgnoreCase);
@@ -637,6 +642,49 @@ public static class MarketplaceBillingEndpoints
 
             return Results.Ok(tx);
         }).RequireAuthorization("SuperAdmin");
+    }
+
+    /// <summary>
+    /// Reads a webhook body with a strict byte limit, including requests that omit Content-Length.
+    /// Returns null when the declared or streamed body exceeds the limit or is not valid UTF-8.
+    /// </summary>
+    public static async Task<string?> ReadBoundedWebhookBodyAsync(
+        Stream body,
+        long? contentLength,
+        int maxBytes,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        if (maxBytes < 1) throw new ArgumentOutOfRangeException(nameof(maxBytes));
+        if (contentLength is > 0 && contentLength.Value > maxBytes)
+            return null;
+
+        using var buffer = new MemoryStream(Math.Min(maxBytes, 8192));
+        var chunk = new byte[Math.Min(8192, maxBytes + 1)];
+        var total = 0;
+        while (true)
+        {
+            var remainingWithOverflowProbe = maxBytes + 1 - total;
+            if (remainingWithOverflowProbe <= 0)
+                return null;
+
+            var read = await body.ReadAsync(
+                chunk.AsMemory(0, Math.Min(chunk.Length, remainingWithOverflowProbe)),
+                cancellationToken);
+            if (read == 0) break;
+            total += read;
+            if (total > maxBytes) return null;
+            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
+        }
+
+        try
+        {
+            return new UTF8Encoding(false, true).GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
+        }
+        catch (DecoderFallbackException)
+        {
+            return null;
+        }
     }
 
     public static bool IsSupportedProductType(string? productType)
