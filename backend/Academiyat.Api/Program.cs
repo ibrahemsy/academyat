@@ -526,7 +526,7 @@ app.MapPost("/api/v1/auth/register", async (
     }
     if (configuration.GetValue("Auth:RequireEmailConfirmation", false))
     {
-        if (!emailDelivery.IsConfigured || !verificationEmailSent)
+        if (!emailDelivery.IsConfigured || !IsPublicAccountUrlConfigured(configuration) || !verificationEmailSent)
             return Results.Problem(title: "Email delivery is not configured or unavailable", statusCode: 503);
         return Results.Accepted(value: new {
             code = "email_confirmation_required",
@@ -631,7 +631,7 @@ app.MapPost("/api/v1/auth/email-verification/request", async (
     EmailAddressRequest request, IdentityStore store, EmailDeliveryService emailDelivery,
     IConfiguration configuration, CancellationToken ct) =>
 {
-    if (!emailDelivery.IsConfigured)
+    if (!emailDelivery.IsConfigured || !IsPublicAccountUrlConfigured(configuration))
         return Results.Problem(title: "Email delivery is not configured", statusCode: 503);
     if (!string.IsNullOrWhiteSpace(request.Email))
     {
@@ -1725,6 +1725,10 @@ static string LocalizedCatalogText(JsonElement course, string propertyName, stri
         .Select(item => item.Value.ValueKind == JsonValueKind.String ? item.Value.GetString() : null)
         .FirstOrDefault(text => !string.IsNullOrWhiteSpace(text))?.Trim() ?? string.Empty;
 }
+
+static bool IsPublicAccountUrlConfigured(IConfiguration configuration) =>
+    Uri.TryCreate(configuration["App:PublicUrl"], UriKind.Absolute, out var uri)
+    && uri.Scheme == Uri.UriSchemeHttps;
 
 static async Task<bool> SendAccountEmailAsync(
     EmailDeliveryService delivery, IConfiguration configuration, string recipient,
