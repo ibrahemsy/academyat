@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
@@ -351,7 +350,7 @@ public static class EducatorCreatorEndpoints
             ReviewCreatorChannelRequest request,
             ClaimsPrincipal principal,
             CreatorWorkspaceStore creator,
-            IdentityStore identity,
+
             CancellationToken ct) =>
         {
             var reviewerId = ActorId(principal);
@@ -382,7 +381,7 @@ public static class EducatorCreatorEndpoints
             ReviewCreatorWorkspaceRequest request,
             ClaimsPrincipal principal,
             CreatorWorkspaceStore creator,
-            IdentityStore identity,
+
             CancellationToken ct) =>
         {
             var reviewerId = ActorId(principal);
