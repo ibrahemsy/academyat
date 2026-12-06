@@ -36,7 +36,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         Guid userId, Guid courseId, string countryCode, string currencyCode,
         long amountMinor, CancellationToken ct)
     {
-        if (_dataSource is null) return "database_unavailable";
+        if (userId == Guid.Empty || courseId == Guid.Empty) return "invalid_identifier";
+        if (string.IsNullOrWhiteSpace(countryCode)) return "invalid_country_code";
+        if (string.IsNullOrWhiteSpace(currencyCode)) return "invalid_currency_code";
         var country = countryCode.Trim().ToUpperInvariant();
         var currency = currencyCode.Trim().ToUpperInvariant();
         if (country.Length != 2 || !country.All(char.IsAsciiLetter))
@@ -44,7 +46,10 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (currency.Length != 3 || !currency.All(char.IsAsciiLetter))
             return "invalid_currency_code";
         if (amountMinor <= 0) return "invalid_amount";
+        if (_dataSource is null) return "database_unavailable";
 
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
@@ -80,6 +85,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             }, ct);
         await transaction.CommitAsync(ct);
         return null;
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return "database_unavailable";
+        }
     }
 
     public async Task<((Guid CreatorWorkspaceId, long AmountMinor)? Price, string? Error)> GetPublishedCoursePriceWithStatusAsync(
