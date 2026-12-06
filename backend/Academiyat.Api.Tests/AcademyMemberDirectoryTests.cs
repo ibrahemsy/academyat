@@ -28,7 +28,7 @@ public sealed class AcademyMemberDirectoryTests
 
     [Theory]
     [InlineData("deleted")]
-    [InlineData("ACTIVE ")]
+    [InlineData("archived")]
     public void ValidateMembershipDirectoryQuery_RejectsUnknownStatuses(string status)
     {
         Assert.Equal(
