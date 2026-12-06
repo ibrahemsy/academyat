@@ -2539,7 +2539,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       final body = jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إسناد المدرب');
       if (mounted) setState(() {
-        _courseEditorMessage = 'تم إسناد المدرب إلى الدورة';
+        _courseEditorMessage = body is Map && body['status'] == 'already_assigned'
+            ? 'المدرب مسند إلى هذه الدورة مسبقاً؛ لم يتم تغيير تاريخ الإسناد.'
+            : 'تم إسناد المدرب إلى الدورة';
         _assignedInstructors = _loadAssignedInstructors();
       });
     } catch (error) {
