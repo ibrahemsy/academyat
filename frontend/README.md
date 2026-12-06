@@ -10,6 +10,7 @@ The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigati
 - SuperAdmin console: create academies, accounts, courses and levels; browse private and draft curriculum.
 - Academy admin workspace: browse its own curriculum, create courses, assign instructors, add members and approve pending student memberships.
 - Instructor workspace: only assigned courses are visible; lessons and assessments are editable using versioned JSON documents.
+- Instructor course progress view can copy the currently visible (search-filtered) learner roster to UTF-8 CSV, including enrollment, lesson progress, assessment summary and certificate status. CSV cells are quoted and formula-like values are neutralized; export scope is explicitly limited to the visible loaded roster.
 - Course and level editors support publication status and review metadata.
 - Lesson editor supports full lesson JSON, including content blocks and media references.
 - Add lesson before an existing lesson, after it, or at the end of a unit.
