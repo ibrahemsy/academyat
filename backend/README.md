@@ -312,3 +312,9 @@ dotnet run --project backend/Academiyat.Api
 - For accounts that have an educator affiliation, instructor course assignment and access require that affiliation to remain active. Suspension/ending blocks access while preserving assignment records; reactivation restores access only if the instructor membership is still active.
 
 - Provisioning and instructor access also enforce optional affiliation start/end timestamps; an active status outside its validity window does not grant course or private-media access.
+
+
+### Course instructor responsibilities
+- Course instructor assignments store a responsibility of `lead_instructor`, `co_instructor`, or `teaching_assistant`.
+- The course editor can assign or change the responsibility. Existing assignment rows are updated in place when the responsibility changes.
+- Educator affiliation roles constrain the responsibility: `teaching_assistant` maps only to the assistant responsibility; `teacher`, `trainer`, and `lecturer` map to lead/co-instructor. A mismatch is rejected.
