@@ -8658,7 +8658,60 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   if (widget.role == 'academy_admin') ...[
                     const Divider(height: 32),
                     Text('أعضاء الأكاديمية وطلبات الانضمام', style: Theme.of(context).textTheme.titleLarge),
-                    FutureBuilder<List<Map<String, dynamic>>>(
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _memberSearch,
+                      decoration: InputDecoration(
+                        labelText: 'البحث بالبريد الإلكتروني',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: IconButton(
+                          tooltip: 'تطبيق البحث',
+                          onPressed: _applyMemberFilters,
+                          icon: const Icon(Icons.filter_alt_outlined),
+                        ),
+                        border: const OutlineInputBorder(),
+                      ),
+                      onSubmitted: (_) => _applyMemberFilters(),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String?>(
+                            value: _memberRoleFilter,
+                            decoration: const InputDecoration(labelText: 'الدور', border: OutlineInputBorder()),
+                            items: const [
+                              DropdownMenuItem<String?>(value: null, child: Text('كل الأدوار')),
+                              DropdownMenuItem<String?>(value: 'student', child: Text('طالب')),
+                              DropdownMenuItem<String?>(value: 'instructor', child: Text('مدرب')),
+                              DropdownMenuItem<String?>(value: 'academy_admin', child: Text('مدير أكاديمية')),
+                            ],
+                            onChanged: (value) {
+                              setState(() => _memberRoleFilter = value);
+                              _applyMemberFilters();
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: DropdownButtonFormField<String?>(
+                            value: _memberStatusFilter,
+                            decoration: const InputDecoration(labelText: 'الحالة', border: OutlineInputBorder()),
+                            items: const [
+                              DropdownMenuItem<String?>(value: null, child: Text('كل الحالات')),
+                              DropdownMenuItem<String?>(value: 'pending', child: Text('بانتظار الموافقة')),
+                              DropdownMenuItem<String?>(value: 'active', child: Text('نشط')),
+                              DropdownMenuItem<String?>(value: 'suspended', child: Text('معلّق')),
+                            ],
+                            onChanged: (value) {
+                              setState(() => _memberStatusFilter = value);
+                              _applyMemberFilters();
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    FutureBuilder<Map<String, dynamic>>(
                       future: _members,
                       builder: (context, memberSnapshot) {
                         if (memberSnapshot.connectionState == ConnectionState.waiting) {
@@ -8668,9 +8721,17 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                           );
                         }
                         if (memberSnapshot.hasError) return Text(memberSnapshot.error.toString());
-                        final members = memberSnapshot.data!;
+                        final directory = memberSnapshot.data!;
+                        final members = (directory['items'] as List)
+                            .whereType<Map>()
+                            .map((item) => Map<String, dynamic>.from(item))
+                            .toList();
                         return Column(
                           children: [
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Text('إجمالي النتائج: ${directory['totalCount']} • الصفحة ${directory['page']}'),
+                            ),
                             for (final member in members)
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
@@ -8698,8 +8759,27 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                             ),
                                           ),
                               ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                TextButton.icon(
+                                  onPressed: _memberPage <= 1
+                                      ? null
+                                      : () => setState(() => _members = _loadMembers(page: _memberPage - 1)),
+                                  icon: const Icon(Icons.chevron_right),
+                                  label: const Text('السابق'),
+                                ),
+                                TextButton.icon(
+                                  onPressed: _memberPage * _memberPageSize >= _memberTotalCount
+                                      ? null
+                                      : () => setState(() => _members = _loadMembers(page: _memberPage + 1)),
+                                  icon: const Icon(Icons.chevron_left),
+                                  label: const Text('التالي'),
+                                ),
+                              ],
+                            ),
                             TextButton.icon(
-                              onPressed: () => setState(() => _members = _loadMembers()),
+                              onPressed: () => setState(() => _members = _loadMembers(page: _memberPage)),
                               icon: const Icon(Icons.refresh),
                               label: const Text('تحديث الأعضاء'),
                             ),
