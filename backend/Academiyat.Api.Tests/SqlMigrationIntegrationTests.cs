@@ -33,12 +33,13 @@ public sealed class SqlMigrationIntegrationTests
             WHERE version IN (
                 '20261206_educator_lifecycle',
                 '20261206_z_creator_marketplace_billing',
-                '20261206_zzzz_creator_payout_reservation_indexes'
+                '20261206_zzzz_creator_payout_reservation_indexes',
+                '20261207_educator_profile_review_queue'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(3L, appliedCount);
+            Assert.Equal(4L, appliedCount);
         }
 
         await using (var payoutIndexes = new NpgsqlCommand("""
@@ -47,6 +48,13 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await payoutIndexes.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var educatorQueueIndex = new NpgsqlCommand("""
+            SELECT to_regclass('public.ix_educator_profiles_review_queue') IS NOT NULL;
+            """, connection))
+        {
+            Assert.True((bool)(await educatorQueueIndex.ExecuteScalarAsync() ?? false));
         }
 
         await using (var workspace = new NpgsqlCommand("""
