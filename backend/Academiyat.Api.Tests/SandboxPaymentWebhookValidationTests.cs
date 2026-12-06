@@ -85,6 +85,42 @@ public sealed class SandboxPaymentWebhookValidationTests
     }
 
 
+
+    [Theory]
+    [InlineData(0, "USD", "checkout-1", "invalid_amount")]
+    [InlineData(-1, "USD", "checkout-1", "invalid_amount")]
+    [InlineData(100, "US1", "checkout-1", "invalid_currency")]
+    [InlineData(100, "US", "checkout-1", "invalid_currency")]
+    [InlineData(100, "USD", "", "invalid_idempotency_key")]
+    public async Task Checkout_RejectsInvalidAmountCurrencyOrIdempotency(
+        long amount, string currency, string idempotencyKey, string expectedError)
+    {
+        var request = new PaymentCheckoutRequest(
+            Guid.NewGuid(), Guid.NewGuid(), idempotencyKey, currency, amount,
+            "course", "US", "Course", "https://example.com/success",
+            "https://example.com/cancel", new System.Text.Json.Nodes.JsonObject());
+
+        var result = await CreateProvider().CreateCheckoutSessionAsync(request, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal(expectedError, result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task Checkout_CreatesDeterministicSessionForValidRequest()
+    {
+        var request = new PaymentCheckoutRequest(
+            Guid.NewGuid(), Guid.NewGuid(), " checkout-123 ", "usd", 2500,
+            "course", "US", "Course", "https://example.com/success",
+            "https://example.com/cancel", new System.Text.Json.Nodes.JsonObject());
+
+        var result = await CreateProvider().CreateCheckoutSessionAsync(request, CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.NotNull(result.ProviderSessionId);
+        Assert.Contains("sandbox_session=", result.CheckoutUrl);
+    }
+
     [Fact]
     public async Task Webhook_IsRejectedWhenSecretIsNotConfigured()
     {
