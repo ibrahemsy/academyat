@@ -4960,6 +4960,141 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+  Future<void> _requestEmailAction(String endpoint) async {
+    final email = _email.text.trim();
+    if (email.isEmpty) {
+      setState(() => _error = 'أدخل بريدك الإلكتروني أولاً.');
+      return;
+    }
+    setState(() { _busy = true; _error = null; _notice = null; });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/$endpoint'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email}),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 202) {
+        final reason = decoded is Map ? decoded['title'] ?? decoded['code'] : null;
+        throw Exception(reason?.toString() ?? 'تعذر إرسال رسالة البريد الإلكتروني.');
+      }
+      if (mounted) setState(() => _notice =
+          'إذا كان البريد مرتبطاً بحساب ويحتاج إلى هذه العملية، فستصلك رسالة تحتوي على رمز صالح لفترة محدودة.');
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _confirmEmail() async {
+    await _requestEmailAction('email-verification/request');
+    if (!mounted || _error != null || _notice == null) return;
+    final tokenController = TextEditingController();
+    try {
+      final token = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('تأكيد البريد الإلكتروني'),
+          content: TextField(
+            controller: tokenController,
+            decoration: const InputDecoration(
+              labelText: 'رمز التأكيد المرسل إلى بريدك',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, tokenController.text.trim()),
+              child: const Text('تأكيد'),
+            ),
+          ],
+        ),
+      );
+      if (token == null || token.isEmpty) return;
+      setState(() { _busy = true; _error = null; });
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/email-verification/confirm'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'token': token}),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) throw Exception('رمز التأكيد غير صالح أو انتهت صلاحيته.');
+      if (mounted) setState(() => _notice = 'تم تأكيد بريدك الإلكتروني بنجاح.');
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      tokenController.dispose();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _forgotPassword() async {
+    await _requestEmailAction('password/forgot');
+    if (!mounted || _error != null || _notice == null) return;
+    final tokenController = TextEditingController();
+    final passwordController = TextEditingController();
+    try {
+      final values = await showDialog<(String, String)>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('إعادة تعيين كلمة المرور'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('أدخل الرمز الذي وصلك بالبريد وكلمة مرور جديدة لا تقل عن 12 محرفاً.'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: tokenController,
+                decoration: const InputDecoration(labelText: 'رمز إعادة التعيين', border: OutlineInputBorder()),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'كلمة المرور الجديدة', border: OutlineInputBorder()),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () => Navigator.pop(
+                dialogContext, (tokenController.text.trim(), passwordController.text),
+              ),
+              child: const Text('تغيير كلمة المرور'),
+            ),
+          ],
+        ),
+      );
+      if (values == null) return;
+      setState(() { _busy = true; _error = null; });
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/password/reset'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'token': values.$1, 'newPassword': values.$2}),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final reason = decoded is Map ? decoded['code'] ?? decoded['title'] : null;
+        throw Exception(reason?.toString() ?? 'تعذرت إعادة تعيين كلمة المرور.');
+      }
+      await _tokenStorage.delete(key: 'access_token');
+      await _tokenStorage.delete(key: 'refresh_token');
+      if (mounted) setState(() {
+        _profile = null;
+        _password.clear();
+        _notice = 'تم تغيير كلمة المرور وإنهاء جميع الجلسات. يمكنك تسجيل الدخول الآن.';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      tokenController.dispose();
+      passwordController.dispose();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _login() async {
     if (_busy) return;
     setState(() {
@@ -5019,6 +5154,15 @@ class _AuthPageState extends State<AuthPage> {
         }),
       ).timeout(const Duration(seconds: 15));
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 202) {
+        if (mounted) setState(() {
+          _notice = decoded is Map
+              ? (decoded['message']?.toString() ?? 'تحقق من بريدك الإلكتروني لإكمال إنشاء الحساب.')
+              : 'تحقق من بريدك الإلكتروني لإكمال إنشاء الحساب.';
+          _registerMode = false;
+        });
+        return;
+      }
       if (response.statusCode != 200) {
         final reason = decoded is Map ? decoded['title'] ?? decoded['code'] : null;
         throw Exception(reason?.toString() ?? 'تعذر إنشاء الحساب (HTTP ${response.statusCode})');
@@ -5368,6 +5512,16 @@ class _AuthPageState extends State<AuthPage> {
                                   )
                                 : Text(_registerMode ? 'إنشاء الحساب' : 'دخول'),
                           ),
+                          if (!_registerMode) ...[
+                            TextButton(
+                              onPressed: _busy ? null : _forgotPassword,
+                              child: const Text('نسيت كلمة المرور؟ إعادة تعيينها'),
+                            ),
+                            TextButton(
+                              onPressed: _busy ? null : _confirmEmail,
+                              child: const Text('تأكيد البريد الإلكتروني أو إعادة إرسال الرمز'),
+                            ),
+                          ],
                           TextButton(
                             onPressed: _busy ? null : () => setState(() {
                               _registerMode = !_registerMode;
