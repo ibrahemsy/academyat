@@ -5078,7 +5078,29 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
 
   Future<void> _linkChannel() => _perform(() async {
     final channelId = _channelId.text.trim();
-    if (!RegExp(r'^UC[A-Za-z0-9_-]{22}
+    final channelIdBody = channelId.startsWith('UC') ? channelId.substring(2) : '';
+    final idCharactersValid = channelIdBody.isNotEmpty &&
+        RegExp(r'^[A-Za-z0-9_-]+').matchAsPrefix(channelIdBody)?.end == channelIdBody.length;
+    if (channelId.length != 24 || !idCharactersValid) {
+      if (mounted) {
+        setState(() => _error =
+            'معرّف القناة يجب أن يبدأ بـ UC ويتكون من 24 محرفاً صالحاً.');
+      }
+      return;
+    }
+    final channelUrl = _channelUrl.text.trim();
+    if (!_isSupportedYouTubeChannelUrl(channelUrl)) {
+      if (mounted) {
+        setState(() => _error =
+            'أدخل رابط قناة YouTube صالحاً بصيغة @handle أو /channel/UC… أو /c/… أو /user/… دون رابط فيديو أو قائمة تشغيل.');
+      }
+      return;
+    }
+    await _request('POST', '/api/v1/creator/channels/youtube', body: {
+      'externalChannelId': channelId,
+      'channelTitle': _channelTitle.text.trim(),
+      'channelUrl': channelUrl,
+    }, accepted: {201});
     _channelId.clear();
     _channelTitle.clear();
     _channelUrl.clear();
