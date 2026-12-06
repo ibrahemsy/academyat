@@ -93,8 +93,13 @@ public static class CreatorCourseEndpoints
                 return Results.BadRequest(new { code = "level_document_required" });
             var error = await courses.CreateLevelAsync(userId.Value, courseId, request.LevelDocument, ct);
             if (error is not null)
-                return error == "database_unavailable" ? Results.Problem(statusCode: 503, title: error)
-                    : Results.Conflict(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "invalid_identifier" or "invalid_assessment_document" or "invalid_level_document" =>
+                        Results.BadRequest(new { code = error }),
+                    _ => Results.Conflict(new { code = error })
+                };
             return Results.Created($"/api/v1/creator/courses/{courseId}/levels",
                 new { courseId, levelId = request.LevelDocument["id"]?.ToString(), status = "draft" });
         }).RequireAuthorization();
@@ -138,8 +143,13 @@ public static class CreatorCourseEndpoints
                 return Results.BadRequest(new { code = "assessment_document_required" });
             var error = await courses.CreateAssessmentAsync(userId.Value, courseId, request.Assessment, ct);
             if (error is not null)
-                return error == "database_unavailable" ? Results.Problem(statusCode: 503, title: error)
-                    : Results.Conflict(new { code = error });
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "invalid_identifier" or "invalid_assessment_document" or "invalid_level_document" =>
+                        Results.BadRequest(new { code = error }),
+                    _ => Results.Conflict(new { code = error })
+                };
             return Results.Created($"/api/v1/creator/courses/{courseId}/assessments",
                 new { courseId, assessmentId = request.Assessment["id"]?.ToString(), status = "draft" });
         }).RequireAuthorization();
