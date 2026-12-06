@@ -8861,10 +8861,14 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
             ? 'لا يمكن تعليق آخر مدير نشط أو تغيير دوره. عيّن مديراً نشطاً آخر أولاً.'
             : 'تعذر تحديث حالة العضوية');
       }
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      final alreadyCurrent = body is Map && body['result'] == 'already_current';
       if (mounted) setState(() {
-        _message = status == 'active'
-            ? 'تم تفعيل عضوية ${member['email']}'
-            : 'تم تعليق عضوية ${member['email']}';
+        _message = alreadyCurrent
+            ? 'حالة عضوية ${member['email']} مطابقة بالفعل؛ لم يُنشأ تعديل أو سجل تدقيق مكرر.'
+            : status == 'active'
+                ? 'تم تفعيل عضوية ${member['email']}'
+                : 'تم تعليق عضوية ${member['email']}';
         _members = _loadMembers();
         _instructorAssignments = _loadInstructorAssignments();
       });
@@ -8898,8 +8902,11 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
             ? 'لا يمكن تغيير دور آخر مدير نشط. عيّن مديراً نشطاً آخر أولاً.'
             : body is Map ? body['code'] ?? body['title'] : 'تعذر إضافة العضو');
       }
+      final alreadyCurrent = body is Map && body['result'] == 'already_current';
       if (mounted) setState(() {
-        _message = 'تم إسناد دور $_memberRole إلى ${_memberEmail.text.trim()}';
+        _message = alreadyCurrent
+            ? 'الدور وحالة العضوية مطابقان بالفعل؛ لم يُنشأ تعديل أو سجل تدقيق مكرر.'
+            : 'تم إسناد دور $_memberRole إلى ${_memberEmail.text.trim()}';
         _members = _loadMembers();
         _instructorAssignments = _loadInstructorAssignments();
       });
