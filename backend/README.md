@@ -324,3 +324,10 @@ dotnet run --project backend/Academiyat.Api
 - The same educator-role/responsibility compatibility check is enforced on instructor authorization, course lists, private media operations, learner progress, and assessment-attempt reads—not only when an assignment is written.
 
 - Instructor unassignment is also transactional with its audit record and captures the previous responsibility; a repeated unassignment is an idempotent no-op without a duplicate audit event.
+
+
+### Learning workflow audit consistency
+- Creator-course review, including level/assessment publication changes, is atomic with its reviewer audit event.
+- Learner assessment attempt creation is atomic with an audit event that records course, assessment, version, and pass status without duplicating the private answers.
+- Lesson completion and its audit event are atomic. Repeated completion of the same content version is a no-op; a new content version creates a new completion event.
+- These mutations fail closed when PostgreSQL is unavailable.
