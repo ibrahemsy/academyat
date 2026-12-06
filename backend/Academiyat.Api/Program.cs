@@ -651,11 +651,7 @@ app.MapGet("/api/v1/admin/audit-events/export", async (
             detail: "Narrow the filters to export no more than 5,000 events.",
             statusCode: StatusCodes.Status413PayloadTooLarge);
 
-    static string Csv(string? value) =>
-        "\"" + (value ?? string.Empty).Replace("\"", "\"\"") + "\"";
-
-    var csv = new StringBuilder();
-    csv.AppendLine("id,created_at,actor_email,academy_id,action,resource_type,resource_id,metadata_json");
+    var rows = new List<AuditEventRecord>();
     var pageCount = (int)Math.Ceiling(firstPage.TotalCount / (double)exportPageSize);
     for (var page = 1; page <= pageCount; page++)
     {
@@ -664,21 +660,13 @@ app.MapGet("/api/v1/admin/audit-events/export", async (
             : await store.ListAuditEventsAsync(
                 academyId, action, resourceType, actorEmail, createdFrom, createdTo,
                 page, exportPageSize, ct);
-        foreach (var item in result.Items)
-        {
-            csv.Append(Csv(item.Id.ToString())).Append(',')
-                .Append(Csv(item.CreatedAt.ToString("O"))).Append(',')
-                .Append(Csv(item.ActorEmail)).Append(',')
-                .Append(Csv(item.AcademyId)).Append(',')
-                .Append(Csv(item.Action)).Append(',')
-                .Append(Csv(item.ResourceType)).Append(',')
-                .Append(Csv(item.ResourceId)).Append(',')
-                .Append(Csv(item.MetadataJson)).AppendLine();
-        }
+        rows.AddRange(result.Items);
     }
 
-    var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
-    return Results.File(bytes, "text/csv; charset=utf-8", "academiyat-audit-events.csv");
+    return Results.File(
+        AuditCsvFormatter.CreateUtf8File(rows),
+        "text/csv; charset=utf-8",
+        "academiyat-audit-events.csv");
 }).RequireAuthorization();
 
 
