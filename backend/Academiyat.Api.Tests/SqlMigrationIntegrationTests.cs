@@ -39,7 +39,7 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(3L, appliedCount);
+            Assert.Equal(4L, appliedCount);
         }
 
         await using (var payoutIndexes = new NpgsqlCommand("""
