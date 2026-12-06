@@ -11,7 +11,7 @@ public static class CreatorLearningCollectionsEndpoints
             CreateCreatorPlaylistRequest request,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
-            IdentityStore identity,
+
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -30,9 +30,6 @@ public static class CreatorLearningCollectionsEndpoints
                     _ => Results.BadRequest(new { code = error })
                 };
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.playlist_created", "creator_playlist",
-                playlist!.Id.ToString(), new JsonObject { ["verificationStatus"] = playlist.VerificationStatus }, ct);
             return Results.Created($"/api/v1/creator/playlists/{playlist.Id}", playlist);
         }).RequireAuthorization();
 
@@ -66,7 +63,7 @@ public static class CreatorLearningCollectionsEndpoints
             AddCreatorPlaylistItemRequest request,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
-            IdentityStore identity,
+
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -86,9 +83,6 @@ public static class CreatorLearningCollectionsEndpoints
                     _ => Results.BadRequest(new { code = error })
                 };
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.playlist_item_added", "creator_playlist_item",
-                item!.Id.ToString(), new JsonObject { ["playlistId"] = playlistId.ToString(), ["videoId"] = item.ExternalVideoId }, ct);
             return Results.Created(
                 $"/api/v1/creator/playlists/{playlistId}/items/{item.Id}", item);
         }).RequireAuthorization();
@@ -98,7 +92,7 @@ public static class CreatorLearningCollectionsEndpoints
             ReorderCreatorPlaylistItemsRequest request,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
-            IdentityStore identity,
+
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -117,9 +111,6 @@ public static class CreatorLearningCollectionsEndpoints
                     _ => Results.BadRequest(new { code = error })
                 };
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.playlist_reordered", "creator_playlist",
-                playlistId.ToString(), new JsonObject { ["itemCount"] = request.ItemIds?.Length ?? 0 }, ct);
             return Results.NoContent();
         }).RequireAuthorization();
 
@@ -127,7 +118,7 @@ public static class CreatorLearningCollectionsEndpoints
             Guid playlistId,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
-            IdentityStore identity,
+
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -140,9 +131,6 @@ public static class CreatorLearningCollectionsEndpoints
                 return error == "database_unavailable"
                     ? Results.Problem(statusCode: 503, title: error)
                     : Results.Conflict(new { code = error });
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.playlist_submitted", "creator_playlist",
-                playlistId.ToString(), new JsonObject(), ct);
             return Results.Ok(new { status = "submitted" });
         }).RequireAuthorization();
 
@@ -173,7 +161,7 @@ public static class CreatorLearningCollectionsEndpoints
             ReviewCreatorPlaylistRequest request,
             ClaimsPrincipal principal,
             CreatorLearningCollectionsStore collections,
-            IdentityStore identity,
+
             CancellationToken ct) =>
         {
             var userId = ActorId(principal);
@@ -182,7 +170,7 @@ public static class CreatorLearningCollectionsEndpoints
             if (!collections.IsAvailable)
                 return Results.Problem(statusCode: 503, title: "database_unavailable");
             var status = request.Status ?? "";
-            var error = await collections.ReviewPlaylistAsync(playlistId, status, ct);
+            var error = await collections.ReviewPlaylistAsync(userId.Value, playlistId, status, ct);
             if (error is not null)
                 return error switch
                 {
@@ -191,9 +179,6 @@ public static class CreatorLearningCollectionsEndpoints
                     _ => Results.BadRequest(new { code = error })
                 };
 
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.playlist_reviewed", "creator_playlist",
-                playlistId.ToString(), new JsonObject { ["status"] = status }, ct);
             return Results.Ok(new { playlistId, status });
         }).RequireAuthorization("SuperAdmin");
 
