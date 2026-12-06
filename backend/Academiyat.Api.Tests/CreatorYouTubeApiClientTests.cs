@@ -59,6 +59,9 @@ public sealed class CreatorYouTubeApiClientTests
         var handler = new StubHandler((request, _) =>
         {
             Assert.EndsWith("/youtube/v3/playlists", request.RequestUri!.AbsolutePath);
+            Assert.Contains("part=snippet", request.RequestUri.Query);
+            Assert.Contains("id=PL1234567890", request.RequestUri.Query);
+            Assert.DoesNotContain("key=", request.RequestUri.Query);
             Assert.Equal("test-api-key", request.Headers.GetValues("X-Goog-Api-Key").Single());
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -187,6 +190,46 @@ public sealed class CreatorYouTubeApiClientTests
 
         Assert.Null(channelId);
         Assert.Equal("youtube_api_timeout", error);
+    }
+
+
+    [Fact]
+    public async Task GetPublicPlaylistOwnerChannelId_RequiresConfiguredApiKey()
+    {
+        var called = false;
+        var client = new CreatorYouTubeApiClient(
+            new HttpClient(new StubHandler((_, _) =>
+            {
+                called = true;
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+            })),
+            new ConfigurationBuilder().Build());
+
+        var (channelId, error) = await client.GetPublicPlaylistOwnerChannelIdAsync(
+            "PL1234567890", CancellationToken.None);
+
+        Assert.Null(channelId);
+        Assert.Equal("youtube_import_not_configured", error);
+        Assert.False(called);
+    }
+
+    [Fact]
+    public async Task GetPublicPlaylistOwnerChannelId_MapsEmptyPlaylistToNotFound()
+    {
+        var client = new CreatorYouTubeApiClient(
+            new HttpClient(new StubHandler((_, _) =>
+                Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""{ "items": [] }""")
+                }))),
+            new ConfigurationBuilder().AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Google:YouTube:ApiKey"] = "test-api-key" }).Build());
+
+        var (channelId, error) = await client.GetPublicPlaylistOwnerChannelIdAsync(
+            "PL1234567890", CancellationToken.None);
+
+        Assert.Null(channelId);
+        Assert.Equal("youtube_playlist_not_found", error);
     }
 
     private sealed class StubHandler(
