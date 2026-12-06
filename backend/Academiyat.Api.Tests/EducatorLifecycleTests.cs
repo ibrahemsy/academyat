@@ -462,7 +462,7 @@ public sealed class EducatorLifecycleTests
             " ", CancellationToken.None);
 
         Assert.Empty(courses);
-        Assert.Equal("database_unavailable", error);
+        Assert.Equal("invalid_slug", error);
     }
 
     [Fact]
