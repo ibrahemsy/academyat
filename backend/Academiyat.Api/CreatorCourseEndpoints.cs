@@ -36,6 +36,21 @@ public static class CreatorCourseEndpoints
             return Results.Ok(await courses.ListPublishedCatalogByCreatorAsync(slug, ct));
         });
 
+        app.MapGet("/api/v1/creator/courses/{courseId:guid}/analytics", async (
+            Guid courseId, ClaimsPrincipal principal,
+            CreatorCourseStore courses, CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+
+            var analytics = await courses.GetOwnedCourseAnalyticsAsync(userId.Value, courseId, ct);
+            return analytics is null
+                ? Results.NotFound(new { code = "creator_course_not_found" })
+                : Results.Ok(analytics);
+        }).RequireAuthorization();
+
         app.MapGet("/api/v1/creator/courses", async (
             ClaimsPrincipal principal, CreatorCourseStore courses, CancellationToken ct) =>
         {
