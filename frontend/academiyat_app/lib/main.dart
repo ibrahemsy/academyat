@@ -2091,7 +2091,7 @@ String _learningEnrollmentStatusLabel(String? status) => switch (status) {
 /// Quotes CSV cells and neutralizes spreadsheet formula prefixes.
 String safeCsvCell(Object? value) {
   var text = value?.toString() ?? '';
-  if (RegExp(r'^[\\s]*[=+@\\-\\t\\r]').hasMatch(text)) {
+  if (RegExp(r'^[\s]*[=+@\-\t\r]').hasMatch(text)) {
     text = "'$text";
   }
   return '"${text.replaceAll('"', '""')}"';
