@@ -8,7 +8,8 @@ namespace Academiyat.Api;
 public sealed record ManagedEducatorAffiliation(
     Guid Id, Guid UserId, string EducatorDisplayName, string AcademyId,
     string AcademyName, string Role, string Status, DateTimeOffset CreatedAt,
-    DateTimeOffset? ApprovedAt, string? MembershipRole, string? MembershipStatus);
+    DateTimeOffset? ApprovedAt, string? MembershipRole, string? MembershipStatus,
+    bool WithinValidityPeriod);
 
 public sealed record ManagedEducatorAffiliationPage(
     IReadOnlyList<ManagedEducatorAffiliation> Items, int TotalCount, int Page,
@@ -81,7 +82,9 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
                        ea.academy_id,
                        COALESCE(a.display_name->>'ar', a.display_name->>'en', a.id),
                        ea.role, ea.status, ea.created_at, ea.approved_at,
-                       membership.role, membership.status
+                       membership.role, membership.status,
+                       (ea.starts_at IS NULL OR ea.starts_at <= now())
+                       AND (ea.ends_at IS NULL OR ea.ends_at > now()) AS within_validity_period
                 FROM educator_affiliations ea
                 INNER JOIN educator_profiles ep ON ep.user_id = ea.user_id
                 INNER JOIN academies a ON a.id = ea.academy_id
@@ -108,7 +111,8 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
                         reader.IsDBNull(8) ? null :
                             new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
                         reader.IsDBNull(9) ? null : reader.GetString(9),
-                        reader.IsDBNull(10) ? null : reader.GetString(10)));
+                        reader.IsDBNull(10) ? null : reader.GetString(10),
+                        reader.GetBoolean(11)));
                 }
             }
             return (new ManagedEducatorAffiliationPage(items, totalCount, page, pageSize,
