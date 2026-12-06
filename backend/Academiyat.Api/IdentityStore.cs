@@ -921,6 +921,9 @@ public sealed class IdentityStore : IAsyncDisposable
             return "invalid_pagination";
         if (search is { Length: > 200 } || role is { Length: > 64 } || status is { Length: > 32 })
             return "invalid_filter";
+        if (!string.IsNullOrWhiteSpace(role)
+            && role.Trim().ToLowerInvariant() is not ("student" or "instructor" or "academy_admin"))
+            return "invalid_role";
         if (!string.IsNullOrWhiteSpace(status)
             && status.Trim().ToLowerInvariant() is not ("pending" or "active" or "suspended" or "revoked"))
             return "invalid_status";
