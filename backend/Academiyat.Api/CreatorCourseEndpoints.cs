@@ -354,7 +354,7 @@ public static class CreatorCourseEndpoints
                 passed = grade.Passed,
                 passThresholdPercent = grade.PassThresholdPercent
             });
-        }).RequireAuthorization();
+        }).RequireAuthorization().WithRequestSizeLimit(64 * 1024);
 
         app.MapGet("/api/v1/learning/creator-enrollments/{enrollmentId:guid}/progress", async (
             Guid enrollmentId, ClaimsPrincipal principal, CreatorCourseStore courses,
