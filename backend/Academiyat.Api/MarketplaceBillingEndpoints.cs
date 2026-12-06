@@ -142,19 +142,25 @@ public static class MarketplaceBillingEndpoints
             UpsertProviderConfigRequest request,
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
+            PaymentProviderResolver resolver,
             IdentityStore identity,
             CancellationToken ct) =>
         {
             if (!IsSuperAdmin(principal)) return Results.Forbid();
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
+            var environment = request.Environment ?? "sandbox";
+            var status = request.Status ?? "disabled";
+            if (status == "active"
+                && !resolver.IsAdapterRegistered(request.ProviderKey, environment))
+                return Results.Conflict(new { code = "provider_adapter_not_registered" });
 
             var (config, error) = await billing.UpsertProviderConfigAsync(
                 request.ProviderKey ?? "",
                 request.CountryCode,
                 request.CurrencyCode,
-                request.Environment ?? "sandbox",
-                request.Status ?? "disabled",
+                environment,
+                status,
                 request.CredentialsSecretReference,
                 request.Capabilities,
                 ct);
