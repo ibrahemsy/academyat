@@ -529,10 +529,16 @@ public static class MarketplaceBillingEndpoints
             }
 
             if (result.Status is "failed" or "cancelled"
-                && result.ProviderTransactionId is not null)
+                && result.ProviderTransactionId is not null
+                && result.IdempotencyKey is not null)
             {
-                // Best-effort status update by provider transaction id would need a lookup;
-                // sandbox webhooks for failure include transaction_id when available.
+                var updated = await billing.MarkCheckoutIntentTerminalAsync(
+                    result.IdempotencyKey,
+                    result.ProviderTransactionId,
+                    result.Status,
+                    ct);
+                if (!updated)
+                    return Results.Conflict(new { code = "checkout_intent_terminal_conflict" });
                 return Results.Ok(new { accepted = true, status = result.Status });
             }
 
