@@ -938,6 +938,13 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Local ledger-only refunds are safe exclusively for the deterministic sandbox adapter.
+    /// Live providers must complete a provider-side refund before the ledger can be updated.
+    /// </summary>
+    public static bool SupportsLocalLedgerRefund(string? providerKey)
+        => string.Equals(providerKey?.Trim(), "sandbox", StringComparison.OrdinalIgnoreCase);
+
     public async Task<(PaymentTransactionRecord? Tx, string? Error)> ApplyRefundAsync(
         Guid transactionId,
         long refundAmountMinor,
@@ -974,6 +981,20 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             }
 
             if (tx.Status is "failed" or "cancelled")
+            {
+                await transaction.RollbackAsync(ct);
+                return (null, "transaction_not_refundable");
+            }
+
+            // Never mark a live payment as refunded without executing a refund at its provider.
+            // A provider-specific refund workflow must be implemented before enabling live refunds.
+            if (!SupportsLocalLedgerRefund(tx.ProviderKey))
+            {
+                await transaction.RollbackAsync(ct);
+                return (null, "provider_refund_not_supported");
+            }
+            if (string.IsNullOrWhiteSpace(tx.ProviderTransactionId)
+                || tx.Status is not ("captured" or "partially_refunded"))
             {
                 await transaction.RollbackAsync(ct);
                 return (null, "transaction_not_refundable");
