@@ -79,3 +79,7 @@ The Flutter application and API have not yet completed a successful automated bu
 - Authentication stores both the short-lived access token and the rotating refresh token in secure storage.
 - When restoring a saved session, the app attempts one refresh after an expired/invalid access token, then retries loading the profile.
 - Logout revokes the current refresh token where the API is reachable and always clears local credentials.
+
+
+- The account profile links to a session-management screen showing active refresh sessions and their creation/expiry times.
+- Users can revoke an individual session or revoke all other sessions while retaining the current one. Expired access tokens are refreshed before session-management actions.
