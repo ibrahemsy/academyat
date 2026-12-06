@@ -22,7 +22,7 @@ public static class EducatorCreatorEndpoints
             if (reviewerId is null) return Results.Unauthorized();
             var status = request.Status ?? "";
             var error = await educator.ReviewProfileAsync(
-                reviewerId.Value, educatorUserId, status, ct);
+                educatorUserId, status, ct);
             if (error is not null)
                 return error switch
                 {
