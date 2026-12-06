@@ -38,6 +38,31 @@ public sealed class MarketplaceBillingMathTests
             () => MarketplaceBillingStore.CalculateSplit(1000, bps));
     }
 
+    [Fact]
+    public void BuildServerOwnedCheckoutMetadata_OverridesClientIdentityAndPreservesSafeMetadata()
+    {
+        var authenticatedLearner = Guid.NewGuid();
+        var selectedCreator = Guid.NewGuid();
+        var supplied = new JsonObject
+        {
+            ["learner_user_id"] = Guid.NewGuid().ToString(),
+            ["creator_profile_id"] = Guid.NewGuid().ToString(),
+            ["product_type"] = "subscription",
+            ["country_code"] = "XX",
+            ["campaign"] = "spring"
+        };
+
+        var metadata = MarketplaceBillingEndpoints.BuildServerOwnedCheckoutMetadata(
+            supplied, authenticatedLearner, selectedCreator, "course", "sa");
+
+        Assert.Equal(authenticatedLearner.ToString(), metadata["learner_user_id"]?.GetValue<string>());
+        Assert.Equal(selectedCreator.ToString(), metadata["creator_profile_id"]?.GetValue<string>());
+        Assert.Equal("course", metadata["product_type"]?.GetValue<string>());
+        Assert.Equal("SA", metadata["country_code"]?.GetValue<string>());
+        Assert.Equal("spring", metadata["campaign"]?.GetValue<string>());
+        Assert.NotEqual(authenticatedLearner.ToString(), supplied["learner_user_id"]?.GetValue<string>());
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData("", null)]
