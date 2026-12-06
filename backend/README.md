@@ -170,3 +170,6 @@ dotnet run --project backend/Academiyat.Api
 - JWT bearer validation checks that the user/session/token ID still exists as an unexpired, non-revoked session in PostgreSQL. Logging out, revoking a device session, ending other sessions, or changing the password therefore invalidates the corresponding access JWTs on subsequent requests instead of waiting for the 30-minute JWT expiry.
 - This check is fail-closed: protected requests require the identity database to be reachable. It adds one indexed session lookup to bearer-token validation.
 - Existing refresh sessions created before the `access_token_id` column was introduced have no bound access JWT. Their refresh token can still be rotated into a bound session; clients without a refresh token must sign in again.
+
+
+- Refresh-token replay detection: if a previously consumed refresh token is presented again, the API treats it as possible token theft/concurrent replay, revokes all remaining active refresh sessions for that account, and records `account.refresh_token_reuse_detected` without logging the token value.
