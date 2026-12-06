@@ -114,6 +114,81 @@ public sealed class CreatorYouTubeApiClientTests
         Assert.Equal("youtube_playlist_not_found", error);
     }
 
+
+    [Fact]
+    public async Task GetPublicPlaylistOwnerChannelId_RejectsInvalidPlaylistIdBeforeNetworkCall()
+    {
+        var called = false;
+        var client = new CreatorYouTubeApiClient(
+            new HttpClient(new StubHandler((_, _) =>
+            {
+                called = true;
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+            })),
+            new ConfigurationBuilder().AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Google:YouTube:ApiKey"] = "test-api-key" }).Build());
+
+        var (channelId, error) = await client.GetPublicPlaylistOwnerChannelIdAsync(
+            "https://attacker.example/list", CancellationToken.None);
+
+        Assert.Null(channelId);
+        Assert.Equal("invalid_youtube_playlist_id", error);
+        Assert.False(called);
+    }
+
+    [Fact]
+    public async Task GetPublicPlaylistOwnerChannelId_RejectsMalformedChannelId()
+    {
+        var client = new CreatorYouTubeApiClient(
+            new HttpClient(new StubHandler((_, _) =>
+                Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""
+                        { "items": [{ "snippet": { "channelId": "not-a-channel" } }] }
+                        """)
+                }))),
+            new ConfigurationBuilder().AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Google:YouTube:ApiKey"] = "test-api-key" }).Build());
+
+        var (channelId, error) = await client.GetPublicPlaylistOwnerChannelIdAsync(
+            "PL1234567890", CancellationToken.None);
+
+        Assert.Null(channelId);
+        Assert.Equal("youtube_api_invalid_response", error);
+    }
+
+    [Fact]
+    public async Task GetPublicPlaylistOwnerChannelId_MapsForbiddenResponse()
+    {
+        var client = new CreatorYouTubeApiClient(
+            new HttpClient(new StubHandler((_, _) =>
+                Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden)))),
+            new ConfigurationBuilder().AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Google:YouTube:ApiKey"] = "test-api-key" }).Build());
+
+        var (channelId, error) = await client.GetPublicPlaylistOwnerChannelIdAsync(
+            "PL1234567890", CancellationToken.None);
+
+        Assert.Null(channelId);
+        Assert.Equal("youtube_api_access_denied", error);
+    }
+
+    [Fact]
+    public async Task GetPublicPlaylistOwnerChannelId_MapsTimeout()
+    {
+        var client = new CreatorYouTubeApiClient(
+            new HttpClient(new StubHandler((_, _) =>
+                throw new TaskCanceledException("provider timeout"))),
+            new ConfigurationBuilder().AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Google:YouTube:ApiKey"] = "test-api-key" }).Build());
+
+        var (channelId, error) = await client.GetPublicPlaylistOwnerChannelIdAsync(
+            "PL1234567890", CancellationToken.None);
+
+        Assert.Null(channelId);
+        Assert.Equal("youtube_api_timeout", error);
+    }
+
     private sealed class StubHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> response)
         : HttpMessageHandler
