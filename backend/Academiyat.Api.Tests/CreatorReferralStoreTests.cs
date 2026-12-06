@@ -7,13 +7,13 @@ namespace Academiyat.Api.Tests;
 public sealed class CreatorReferralStoreTests
 {
     [Theory]
-    [InlineData("0123456789ab", true)]
-    [InlineData("ABCDEF012345", true)]
+    [InlineData("0123456789abcdef0123456789abcdef", true)]
+    [InlineData("ABCDEF0123456789ABCDEF0123456789", true)]
     [InlineData("short", false)]
-    [InlineData("0123456789az", false)]
-    [InlineData("../01234567", false)]
+    [InlineData("0123456789abcdef0123456789abcdeg", false)]
+    [InlineData("../0123456789abcdef0123456789abcd", false)]
     [InlineData("", false)]
-    public void IsValidReferralCode_RequiresTwelveHexCharacters(string code, bool expected)
+    public void IsValidReferralCode_RequiresThirtyTwoHexCharacters(string code, bool expected)
     {
         Assert.Equal(expected, CreatorReferralStore.IsValidReferralCode(code));
     }
@@ -68,6 +68,6 @@ public sealed class CreatorReferralStoreTests
         Assert.Equal("database_unavailable", await store.UpdateStatusAsync(
             Guid.NewGuid(), Guid.NewGuid(), "paused", CancellationToken.None));
         Assert.Equal("database_unavailable", await store.AttributeFirstTouchAsync(
-            Guid.NewGuid(), "0123456789ab", CancellationToken.None));
+            Guid.NewGuid(), "0123456789abcdef0123456789abcdef", CancellationToken.None));
     }
 }
