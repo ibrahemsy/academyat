@@ -1674,44 +1674,6 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         };
     }
 
-    public async Task<JsonObject?> GetPublishedLevelAsync(
-        string slug, Guid courseId, string levelId, Guid? learnerUserId, CancellationToken ct)
-    {
-        if (_dataSource is null) return null;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT l.level_document::text
-            FROM creator_course_levels l
-            JOIN creator_courses c ON c.id = l.creator_course_id
-            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            JOIN educator_profiles ep ON ep.user_id = w.user_id
-            JOIN academy_users u ON u.id = w.user_id
-            WHERE w.public_slug = @slug AND w.status = 'active' AND u.is_active = true
-              AND ep.status = 'published' AND ep.public_profile = true
-              AND c.id = @course_id AND c.status = 'published'
-              AND c.course_document->>'visibility' = 'public'
-              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
-              AND (
-                  NOT EXISTS (
-                      SELECT 1 FROM creator_course_prices p
-                      WHERE p.course_id = c.id AND p.is_active = true
-                  )
-                  OR EXISTS (
-                      SELECT 1 FROM creator_course_enrollments e
-                      WHERE e.course_id = c.id
-                        AND e.learner_user_id = @learner_user_id
-                        AND e.status = 'active'
-                  )
-              )
-              AND l.id = @level_id AND l.status = 'published';
-            """, connection);
-        command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
-        command.Parameters.AddWithValue("course_id", courseId);
-        command.Parameters.AddWithValue("level_id", levelId);
-        command.Parameters.AddWithValue("learner_user_id", (object?)learnerUserId ?? DBNull.Value);
-        var json = await command.ExecuteScalarAsync(ct) as string;
-        return json is null ? null : JsonNode.Parse(json)!.AsObject();
-    }
 
     public static JsonObject ToStudentAssessment(JsonObject source)
     {
@@ -1852,65 +1814,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return courses;
     }
 
-    public async Task<CreatorCourseRecord?> GetPublishedAsync(string slug, Guid courseId, CancellationToken ct)
-    {
-        if (_dataSource is null) return null;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT c.id, c.creator_workspace_id, c.title, c.description, c.language_code,
-                   c.course_document::text, c.status, c.version, c.created_at, c.updated_at
-            FROM creator_courses c
-            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            JOIN educator_profiles ep ON ep.user_id = w.user_id
-            JOIN academy_users u ON u.id = w.user_id
-            WHERE w.public_slug = @slug AND w.status = 'active' AND u.is_active = true
-              AND ep.status = 'published' AND ep.public_profile = true
-              AND c.id = @course_id AND c.status = 'published'
-              AND c.course_document->>'visibility' = 'public'
-              AND c.course_document#>>'{provenance,reviewStatus}' = 'approved';
-            """, connection);
-        command.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
-        command.Parameters.AddWithValue("course_id", courseId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        return await reader.ReadAsync(ct) ? Read(reader) : null;
-    }
 
-    public async Task<string?> CreateAssessmentAsync(
-        Guid userId, Guid courseId, JsonObject assessment, CancellationToken ct)
-    {
-        if (_dataSource is null) return "database_unavailable";
-        if (!IsValidAssessmentDocument(assessment)) return "invalid_assessment_document";
-        assessment["scope"] = "course";
-        assessment["status"] = "draft";
-        assessment["version"] = 1;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            UPDATE creator_courses c
-            SET course_document = jsonb_set(
-                    jsonb_set(
-                        course_document,
-                        '{assessments}',
-                        COALESCE(course_document->'assessments', '[]'::jsonb) ||
-                            jsonb_build_array(@assessment::jsonb),
-                        true),
-                    '{contentVersion}',
-                    to_jsonb(COALESCE((course_document->>'contentVersion')::int, 1) + 1), true),
-                version = version + 1, updated_at = now()
-            FROM creator_workspaces w
-            WHERE c.creator_workspace_id = w.id AND w.user_id = @user_id
-              AND w.status = 'active' AND c.id = @course_id AND c.status = 'draft'
-              AND NOT EXISTS (
-                  SELECT 1 FROM jsonb_array_elements(
-                      COALESCE(c.course_document->'assessments', '[]'::jsonb)) existing
-                  WHERE existing->>'id' = @assessment_id);
-            """, connection);
-        command.Parameters.Add(new NpgsqlParameter("assessment", NpgsqlDbType.Text)
-            { Value = assessment.ToJsonString() });
-        command.Parameters.AddWithValue("assessment_id", assessment["id"]!.GetValue<string>());
-        command.Parameters.AddWithValue("course_id", courseId);
-        command.Parameters.AddWithValue("user_id", userId);
-        return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "course_not_found_locked_or_assessment_exists";
-    }
 
     public async Task<IReadOnlyList<JsonObject>> ListAssessmentsAsync(
         Guid userId, Guid courseId, CancellationToken ct)
@@ -1931,79 +1835,6 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             .Select(item => (JsonObject)item.DeepClone()).ToArray();
     }
 
-    public async Task<string?> CreateLevelAsync(
-        Guid userId, Guid courseId, JsonObject document, CancellationToken ct)
-    {
-        if (_dataSource is null) return "database_unavailable";
-        if (!IsValidLevelDocument(document)) return "invalid_level_document";
-        var levelId = ReadString(document["id"])!;
-        var title = document["title"]!;
-        document["documentType"] = "level";
-        document["status"] = "draft";
-        document["version"] = 1;
-        if (document["units"] is not JsonArray) document["units"] = new JsonArray();
-
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var transaction = await connection.BeginTransactionAsync(ct);
-        // Use the same parent-first lock order as SubmitAsync to serialize edits with review submission.
-        await using (var courseLock = new NpgsqlCommand("""
-            SELECT c.id
-            FROM creator_courses c
-            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            WHERE c.id = @course_id AND w.user_id = @user_id
-              AND w.status = 'active' AND c.status = 'draft'
-            FOR UPDATE OF c;
-            """, connection, transaction))
-        {
-            courseLock.Parameters.AddWithValue("course_id", courseId);
-            courseLock.Parameters.AddWithValue("user_id", userId);
-            if (await courseLock.ExecuteScalarAsync(ct) is null)
-                return "course_not_found_locked_or_level_exists";
-        }
-        await using var insert = new NpgsqlCommand("""
-            INSERT INTO creator_course_levels
-                (id, creator_course_id, title, level_document, sort_order)
-            SELECT @level_id, c.id, @title::jsonb, @document::jsonb,
-                   COALESCE((SELECT max(sort_order) + 1 FROM creator_course_levels
-                             WHERE creator_course_id = c.id), 0)
-            FROM creator_courses c
-            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            WHERE c.id = @course_id AND w.user_id = @user_id
-              AND w.status = 'active' AND c.status = 'draft'
-            RETURNING sort_order;
-            """, connection, transaction);
-        insert.Parameters.AddWithValue("level_id", levelId);
-        insert.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Text) { Value = title.ToJsonString() });
-        insert.Parameters.Add(new NpgsqlParameter("document", NpgsqlDbType.Text) { Value = document.ToJsonString() });
-        insert.Parameters.AddWithValue("course_id", courseId);
-        insert.Parameters.AddWithValue("user_id", userId);
-        var orderValue = await insert.ExecuteScalarAsync(ct);
-        if (orderValue is null) return "course_not_found_locked_or_level_exists";
-        var order = Convert.ToInt32(orderValue);
-        await using var update = new NpgsqlCommand("""
-            UPDATE creator_courses
-            SET course_document = jsonb_set(
-                jsonb_set(
-                    course_document, '{levelRefs}',
-                    COALESCE(course_document->'levelRefs', '[]'::jsonb) ||
-                    jsonb_build_array(jsonb_build_object(
-                        'id', @level_id, 'path', 'levels/' || @level_id || '.json',
-                        'title', @title::jsonb, 'order', @sort_order,
-                        'status', 'draft', 'reviewStatus', 'needs_review', 'version', 1)),
-                    true),
-                '{contentVersion}',
-                to_jsonb(COALESCE((course_document->>'contentVersion')::int, 1) + 1), true),
-                version = version + 1, updated_at = now()
-            WHERE id = @course_id;
-            """, connection, transaction);
-        update.Parameters.AddWithValue("level_id", levelId);
-        update.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Text) { Value = title.ToJsonString() });
-        update.Parameters.AddWithValue("sort_order", order);
-        update.Parameters.AddWithValue("course_id", courseId);
-        await update.ExecuteNonQueryAsync(ct);
-        await transaction.CommitAsync(ct);
-        return null;
-    }
 
     public async Task<IReadOnlyList<JsonObject>> ListLevelsAsync(
         Guid userId, Guid courseId, CancellationToken ct)
@@ -2027,107 +1858,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         return result;
     }
 
-    public async Task<IReadOnlyList<JsonObject>?> ListSubmittedLevelsAsync(
-        Guid courseId, CancellationToken ct)
-    {
-        if (_dataSource is null) return null;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using (var courseCheck = new NpgsqlCommand("""
-            SELECT EXISTS(
-                SELECT 1 FROM creator_courses
-                WHERE id = @course_id AND status = 'submitted');
-            """, connection))
-        {
-            courseCheck.Parameters.AddWithValue("course_id", courseId);
-            if (await courseCheck.ExecuteScalarAsync(ct) is not true)
-                return null;
-        }
 
-        await using var command = new NpgsqlCommand("""
-            SELECT l.level_document::text
-            FROM creator_course_levels l
-            WHERE l.creator_course_id = @course_id
-            ORDER BY l.sort_order, l.id;
-            """, connection);
-        command.Parameters.AddWithValue("course_id", courseId);
-        var levels = new List<JsonObject>();
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
-            levels.Add(JsonNode.Parse(reader.GetString(0))!.AsObject());
-        return levels;
-    }
-
-    public async Task<string?> UpdateLevelAsync(
-        Guid userId, Guid courseId, string levelId, int expectedVersion,
-        JsonObject document, CancellationToken ct)
-    {
-        if (_dataSource is null) return "database_unavailable";
-        var title = document["title"];
-        if (expectedVersion < 1 || ReadString(document["id"]) != levelId
-            || !IsValidLevelDocument(document))
-            return "invalid_level_document";
-        document["documentType"] = "level";
-        document["status"] = "draft";
-        document["version"] = expectedVersion + 1;
-        if (document["units"] is not JsonArray) document["units"] = new JsonArray();
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var transaction = await connection.BeginTransactionAsync(ct);
-        // Lock the parent before the level row; SubmitAsync follows the same order.
-        await using (var courseLock = new NpgsqlCommand("""
-            SELECT c.id
-            FROM creator_courses c
-            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            WHERE c.id = @course_id AND w.user_id = @user_id
-              AND w.status = 'active' AND c.status = 'draft'
-            FOR UPDATE OF c;
-            """, connection, transaction))
-        {
-            courseLock.Parameters.AddWithValue("course_id", courseId);
-            courseLock.Parameters.AddWithValue("user_id", userId);
-            if (await courseLock.ExecuteScalarAsync(ct) is null)
-                return "level_not_found_locked_or_version_conflict";
-        }
-        await using var command = new NpgsqlCommand("""
-            UPDATE creator_course_levels l
-            SET title = @title::jsonb, level_document = @document::jsonb,
-                version = version + 1, updated_at = now()
-            FROM creator_courses c
-            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
-            WHERE l.creator_course_id = c.id AND c.id = @course_id
-              AND w.user_id = @user_id AND w.status = 'active'
-              AND c.status = 'draft' AND l.id = @level_id AND l.status = 'draft'
-              AND l.version = @expected_version;
-            """, connection, transaction);
-        command.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Text) { Value = title.ToJsonString() });
-        command.Parameters.Add(new NpgsqlParameter("document", NpgsqlDbType.Text) { Value = document.ToJsonString() });
-        command.Parameters.AddWithValue("course_id", courseId);
-        command.Parameters.AddWithValue("user_id", userId);
-        command.Parameters.AddWithValue("level_id", levelId);
-        command.Parameters.AddWithValue("expected_version", expectedVersion);
-        if (await command.ExecuteNonQueryAsync(ct) != 1) return "level_not_found_locked_or_version_conflict";
-        await using var sync = new NpgsqlCommand("""
-            UPDATE creator_courses
-            SET course_document = jsonb_set(
-                jsonb_set(course_document, '{levelRefs}',
-                    (SELECT jsonb_agg(
-                        CASE WHEN item->>'id' = @level_id
-                             THEN jsonb_set(jsonb_set(item, '{version}', to_jsonb(@version), true),
-                                            '{title}', @title::jsonb, true)
-                             ELSE item END ORDER BY (item->>'order')::int)
-                     FROM jsonb_array_elements(course_document->'levelRefs') item), true),
-                '{contentVersion}',
-                to_jsonb(COALESCE((course_document->>'contentVersion')::int, 1) + 1), true),
-                version = version + 1, updated_at = now()
-            WHERE id = @course_id;
-            """, connection, transaction);
-        sync.Parameters.AddWithValue("level_id", levelId);
-        sync.Parameters.AddWithValue("version", expectedVersion + 1);
-        sync.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Text) { Value = title.ToJsonString() });
-        sync.Parameters.AddWithValue("course_id", courseId);
-        await sync.ExecuteNonQueryAsync(ct);
-        await transaction.CommitAsync(ct);
-        return null;
-    }
 
     private static async Task<List<CreatorCourseRecord>> ReadManyAsync(NpgsqlCommand command, CancellationToken ct)
     {
