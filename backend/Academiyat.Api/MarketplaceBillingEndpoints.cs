@@ -569,6 +569,42 @@ public static class MarketplaceBillingEndpoints
             return Results.Ok(new { accepted = true, eventType = result.EventType });
         }).DisableAntiforgery();
 
+        // ---------- Super-admin: financial transaction ledger ----------
+        app.MapGet("/api/v1/admin/billing/transactions", async (
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            string? status,
+            string? currencyCode,
+            DateTimeOffset? createdFrom,
+            DateTimeOffset? createdTo,
+            int? page,
+            int? pageSize,
+            CancellationToken ct) =>
+        {
+            if (!IsSuperAdmin(principal)) return Results.Forbid();
+            var currentPage = page ?? 1;
+            var currentPageSize = pageSize ?? 25;
+            if (currentPage < 1 || currentPageSize is < 1 or > 100)
+                return Results.BadRequest(new { code = "invalid_pagination" });
+            if (createdFrom is not null && createdTo is not null
+                && (createdFrom.Value >= createdTo.Value
+                    || createdTo.Value - createdFrom.Value > TimeSpan.FromDays(366)))
+                return Results.BadRequest(new { code = "invalid_date_range" });
+            var (result, error) = await billing.ListAdminPaymentTransactionsAsync(
+                status, currencyCode, createdFrom, createdTo,
+                currentPage, currentPageSize, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(
+                        title: "Billing database is unavailable", statusCode: 503),
+                    "invalid_status" or "invalid_currency" or "invalid_date_range" or "invalid_pagination"
+                        => Results.BadRequest(new { code = error }),
+                    _ => Results.Problem(title: "Unable to load billing transactions", statusCode: 500)
+                };
+            return Results.Ok(result);
+        }).RequireAuthorization("SuperAdmin");
+
         // ---------- Refund (admin) ----------
         app.MapPost("/api/v1/admin/billing/transactions/{transactionId:guid}/refund", async (
             Guid transactionId,
