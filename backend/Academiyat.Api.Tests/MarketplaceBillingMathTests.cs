@@ -38,6 +38,30 @@ public sealed class MarketplaceBillingMathTests
             () => MarketplaceBillingStore.CalculateSplit(1000, bps));
     }
 
+    [Theory]
+    [InlineData("paid", null, "provider_payout_reference_required")]
+    [InlineData("paid", "", "provider_payout_reference_required")]
+    [InlineData("paid", "   ", "provider_payout_reference_required")]
+    [InlineData("processing", null, null)]
+    [InlineData("approved", "transfer-123", null)]
+    public void ValidatePayoutTransferReference_EnforcesReferenceForPaidStatus(
+        string status, string? reference, string? expectedError)
+    {
+        Assert.Equal(
+            expectedError,
+            MarketplaceBillingStore.ValidatePayoutTransferReference(status, reference));
+    }
+
+    [Fact]
+    public void ValidatePayoutTransferReference_RejectsOversizedReference()
+    {
+        var reference = new string('x', 257);
+
+        Assert.Equal(
+            "invalid_provider_payout_reference",
+            MarketplaceBillingStore.ValidatePayoutTransferReference("paid", reference));
+    }
+
     [Fact]
     public void CalculateSplit_NoFloatingPointDrift_OnLargeAmounts()
     {
