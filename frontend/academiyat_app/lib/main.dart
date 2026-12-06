@@ -2041,6 +2041,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   String _learnerProgressFilter = 'all';
   String _learnerSortOrder = 'recent';
   final _instructorEmail = TextEditingController();
+  String _instructorResponsibility = 'lead_instructor';
   String? _enrollmentId;
   bool _enrolling = false;
   String? _enrollmentMessage;
@@ -2569,10 +2570,18 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       final response = await http.put(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
-        body: jsonEncode({'email': _instructorEmail.text.trim()}),
+        body: jsonEncode({'email': _instructorEmail.text.trim(), 'responsibility': _instructorResponsibility}),
       ).timeout(const Duration(seconds: 15));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode != 200) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إسناد المدرب');
+      if (response.statusCode != 200) {
+        final code = body is Map ? body['code'] ?? body['title'] : null;
+        final messages = <String, String>{
+          'active_instructor_membership_required': 'يجب أن يمتلك المستخدم عضوية مدرّس فعّالة في الأكاديمية.',
+          'invalid_instructor_responsibility': 'نوع مسؤولية التدريس غير صالح.',
+          'educator_responsibility_mismatch': 'مسؤولية الدورة لا تتوافق مع دور انتساب المدرّس.',
+        };
+        throw Exception(messages[code?.toString()] ?? code?.toString() ?? 'تعذر إسناد المدرب');
+      }
       if (mounted) setState(() {
         _courseEditorMessage = body is Map && body['status'] == 'already_assigned'
             ? 'المدرب مسند إلى هذه الدورة مسبقاً؛ لم يتم تغيير تاريخ الإسناد.'
@@ -3079,6 +3088,22 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      value: _instructorResponsibility,
+                      decoration: const InputDecoration(
+                        labelText: 'مسؤولية المدرب في الدورة',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'lead_instructor', child: Text('مدرّس رئيسي')),
+                        DropdownMenuItem(value: 'co_instructor', child: Text('مدرّس مشارك')),
+                        DropdownMenuItem(value: 'teaching_assistant', child: Text('مساعد تدريس')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) setState(() => _instructorResponsibility = value);
+                      },
+                    ),
+                    const SizedBox(height: 8),
                     OutlinedButton.icon(
                       onPressed: _assignInstructor,
                       icon: const Icon(Icons.person_add_alt_1),
@@ -3113,7 +3138,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                 contentPadding: EdgeInsets.zero,
                                 leading: const Icon(Icons.person_outline),
                                 title: Text(instructor['email'].toString()),
-                                subtitle: Text('تاريخ الإسناد: ${instructor['assignedAt']}'),
+                                subtitle: Text('المسؤولية: ${instructor['responsibility'] == 'lead_instructor' ? 'مدرّس رئيسي' : instructor['responsibility'] == 'co_instructor' ? 'مدرّس مشارك' : 'مساعد تدريس'} • تاريخ الإسناد: ${instructor['assignedAt']}'),
                                 trailing: IconButton(
                                   tooltip: 'إلغاء إسناد هذا المدرب',
                                   icon: const Icon(Icons.person_remove_alt_1),
