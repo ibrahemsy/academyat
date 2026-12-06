@@ -520,7 +520,8 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             INSERT INTO creator_course_lesson_progress (
                 id, enrollment_id, lesson_id, content_version, completed_at, updated_at)
             SELECT @id, e.id, @lesson_id,
-                   CASE WHEN COALESCE(lesson->>'contentVersion', '') ~ '^[1-9][0-9]*
+                   CASE WHEN jsonb_typeof(lesson->'contentVersion') = 'number'
+                        THEN (lesson->>'contentVersion')::integer ELSE 1 END,
                    now(), now()
             FROM creator_course_enrollments e
             JOIN creator_courses c ON c.id = e.course_id
