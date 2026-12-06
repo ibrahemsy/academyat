@@ -9330,6 +9330,162 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       );
 }
 
+
+class AdminPaymentProvidersPage extends StatefulWidget {
+  const AdminPaymentProvidersPage({super.key});
+  @override
+  State<AdminPaymentProvidersPage> createState() => _AdminPaymentProvidersPageState();
+}
+
+class _AdminPaymentProvidersPageState extends State<AdminPaymentProvidersPage> {
+  final _provider = TextEditingController();
+  final _country = TextEditingController();
+  final _currency = TextEditingController();
+  String? _environment;
+  String? _status;
+  List<Map<String, dynamic>> _items = [];
+  int _page = 1, _total = 0;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  @override
+  void dispose() {
+    _provider.dispose();
+    _country.dispose();
+    _currency.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({int? page}) async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+      final country = _country.text.trim().toUpperCase();
+      final currency = _currency.text.trim().toUpperCase();
+      if (country.isNotEmpty && !RegExp(r'^[A-Z]{2}$').hasMatch(country)) {
+        throw Exception('رمز الدولة يجب أن يتكون من حرفين.');
+      }
+      if (currency.isNotEmpty && !RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
+        throw Exception('رمز العملة يجب أن يتكون من ثلاثة أحرف.');
+      }
+      final nextPage = page ?? _page;
+      final query = <String, String>{
+        'page': '$nextPage', 'pageSize': '25',
+        if (_provider.text.trim().isNotEmpty) 'providerKey': _provider.text.trim(),
+        if (country.isNotEmpty) 'countryCode': country,
+        if (currency.isNotEmpty) 'currencyCode': currency,
+        if (_environment != null) 'environment': _environment!,
+        if (_status != null) 'status': _status!,
+      };
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/billing/providers').replace(queryParameters: query),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}' : 'HTTP ${response.statusCode}');
+      }
+      final data = Map<String, dynamic>.from(decoded as Map);
+      if (mounted) setState(() {
+        _items = (data['items'] as List? ?? const [])
+            .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+        _page = (data['page'] as num?)?.toInt() ?? nextPage;
+        _total = (data['totalCount'] as num?)?.toInt() ?? 0;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _statusLabel(String value) => switch (value) {
+    'disabled' => 'معطّل',
+    'pending_setup' => 'بانتظار الإعداد',
+    'testing' => 'قيد الاختبار',
+    'active' => 'مفعّل',
+    'suspended' => 'موقوف',
+    _ => value,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = (_total / 25).ceil();
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('دليل مزودي الدفع')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          const Text('إعدادات الأهلية المسجلة. الإعداد النشط لا يثبت اكتمال التعاقد أو تشغيل التحصيل الحقيقي.'),
+          const SizedBox(height: 10),
+          TextField(controller: _provider, decoration: const InputDecoration(labelText: 'مفتاح المزود', border: OutlineInputBorder())),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: TextField(controller: _country, decoration: const InputDecoration(labelText: 'الدولة', border: OutlineInputBorder()))),
+            const SizedBox(width: 8),
+            Expanded(child: TextField(controller: _currency, decoration: const InputDecoration(labelText: 'العملة', border: OutlineInputBorder()))),
+          ]),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: _environment,
+            decoration: const InputDecoration(labelText: 'البيئة'),
+            items: const [
+              DropdownMenuItem<String>(value: null, child: Text('كل البيئات')),
+              DropdownMenuItem(value: 'sandbox', child: Text('Sandbox')),
+              DropdownMenuItem(value: 'production', child: Text('Production')),
+            ],
+            onChanged: _busy ? null : (value) => setState(() => _environment = value),
+          ),
+          DropdownButtonFormField<String>(
+            value: _status,
+            decoration: const InputDecoration(labelText: 'الحالة'),
+            items: const [
+              DropdownMenuItem<String>(value: null, child: Text('كل الحالات')),
+              DropdownMenuItem(value: 'disabled', child: Text('معطّل')),
+              DropdownMenuItem(value: 'pending_setup', child: Text('بانتظار الإعداد')),
+              DropdownMenuItem(value: 'testing', child: Text('قيد الاختبار')),
+              DropdownMenuItem(value: 'active', child: Text('مفعّل')),
+              DropdownMenuItem(value: 'suspended', child: Text('موقوف')),
+            ],
+            onChanged: _busy ? null : (value) => setState(() => _status = value),
+          ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            onPressed: _busy ? null : () => _load(page: 1),
+            icon: const Icon(Icons.search), label: const Text('تطبيق التصفية'),
+          ),
+          if (_busy && _items.isEmpty) const Center(child: CircularProgressIndicator()),
+          if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          Text('عدد الإعدادات: $_total'),
+          if (_items.isEmpty && !_busy && _error == null) const ListTile(title: Text('لا توجد إعدادات مطابقة.')),
+          ..._items.map((item) => Card(child: ListTile(
+            leading: const Icon(Icons.account_balance_outlined),
+            title: Text('${item['providerKey'] ?? '—'} • ${item['countryCode'] ?? 'عام'} • ${item['currencyCode'] ?? 'كل العملات'}'),
+            subtitle: Text([
+              'البيئة: ${item['environment'] ?? '—'}',
+              'الحالة: ${_statusLabel('${item['status'] ?? ''}')}',
+              'مرجع بيانات الاعتماد: ${item['hasCredentialsReference'] == true ? 'موجود' : 'غير موجود'}',
+            ].join(' • ')),
+          ))),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text('الصفحة $_page من ${pages == 0 ? 1 : pages}'),
+            Row(children: [
+              IconButton(onPressed: _busy || _page <= 1 ? null : () => _load(page: _page - 1), icon: const Icon(Icons.chevron_right)),
+              IconButton(onPressed: _busy || _page >= pages ? null : () => _load(page: _page + 1), icon: const Icon(Icons.chevron_left)),
+              IconButton(onPressed: _busy ? null : () => _load(), icon: const Icon(Icons.refresh)),
+            ]),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
 class AdminBillingReconciliationPage extends StatefulWidget {
   const AdminBillingReconciliationPage({super.key});
   @override
@@ -10578,6 +10734,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   onPressed: _busy ? null : _saveBillingPrice,
                   icon: const Icon(Icons.price_change_outlined),
                   label: const Text('حفظ سعر الخطة'),
+                ),
+              ]),
+              _section('إعدادات مزودي الدفع حسب الدولة', [
+                const Text('استعرض إعدادات المزودين حسب الدولة والعملة وبيئة التشغيل والحالة.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const AdminPaymentProvidersPage(),
+                  )),
+                  icon: const Icon(Icons.account_balance_outlined),
+                  label: const Text('فتح دليل مزودي الدفع'),
                 ),
               ]),
               _section('مطابقة دفتر المدفوعات', [
