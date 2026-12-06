@@ -5,6 +5,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 const _reviewTokenStorage = FlutterSecureStorage();
+const _educatorReviewApiBaseUrl = String.fromEnvironment(
+  'ACADEMIYAT_API_URL',
+  defaultValue: 'http://localhost:8080',
+);
 
 class EducatorProfileReviewPage extends StatefulWidget {
   const EducatorProfileReviewPage({super.key});
@@ -44,7 +48,7 @@ class _EducatorProfileReviewPageState extends State<EducatorProfileReviewPage> {
     try {
       final token = await _token();
       final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/admin/educator-profiles/submissions'),
+        Uri.parse('$_educatorReviewApiBaseUrl/api/v1/admin/educator-profiles/submissions'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
       final decoded = response.bodyBytes.isEmpty
@@ -110,7 +114,7 @@ class _EducatorProfileReviewPageState extends State<EducatorProfileReviewPage> {
     try {
       final token = await _token();
       final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/admin/educator-profiles/$userId/review'),
+        Uri.parse('$_educatorReviewApiBaseUrl/api/v1/admin/educator-profiles/$userId/review'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
