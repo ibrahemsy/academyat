@@ -1429,6 +1429,42 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
 
     // ---------- Provider configs (eligibility by country) ----------
 
+    public static string? ValidateProviderConfigInput(
+        string? providerKey, string? countryCode, string? currencyCode,
+        string? environment, string? status, string? credentialsSecretReference,
+        JsonObject? capabilities)
+    {
+        var key = providerKey?.Trim();
+        if (string.IsNullOrWhiteSpace(key) || key.Length > 64
+            || !char.IsAsciiLetterOrDigit(key[0])
+            || key.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-')))
+            return "invalid_provider_key";
+        if (environment is not ("sandbox" or "production"))
+            return "invalid_environment";
+        if (status is not ("disabled" or "pending_setup" or "testing" or "active" or "suspended"))
+            return "invalid_status";
+
+        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim();
+        if (country is not null && (country.Length != 2 || !country.All(char.IsAsciiLetter)))
+            return "invalid_country_code";
+        var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim();
+        if (currency is not null && (currency.Length != 3 || !currency.All(char.IsAsciiLetter)))
+            return "invalid_currency_code";
+
+        var secretReference = credentialsSecretReference?.Trim();
+        if (secretReference is { Length: > 256 }
+            || (secretReference is not null && secretReference.Any(char.IsControl)))
+            return "invalid_credentials_secret_reference";
+        if (environment == "production" && status == "active"
+            && string.IsNullOrWhiteSpace(secretReference))
+            return "production_credentials_reference_required";
+
+        if (capabilities is not null
+            && System.Text.Encoding.UTF8.GetByteCount(capabilities.ToJsonString()) > 16 * 1024)
+            return "provider_capabilities_too_large";
+        return null;
+    }
+
     public async Task<(ProviderConfigRecord? Config, string? Error)> UpsertProviderConfigAsync(
         string providerKey,
         string? countryCode,
@@ -1440,10 +1476,10 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         CancellationToken ct)
     {
         if (_dataSource is null) return (null, "database_unavailable");
-        if (environment is not ("sandbox" or "production"))
-            return (null, "invalid_environment");
-        if (status is not ("disabled" or "pending_setup" or "testing" or "active" or "suspended"))
-            return (null, "invalid_status");
+        var validationError = ValidateProviderConfigInput(
+            providerKey, countryCode, currencyCode, environment, status,
+            credentialsSecretReference, capabilities);
+        if (validationError is not null) return (null, validationError);
 
         var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
         var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim().ToUpperInvariant();
