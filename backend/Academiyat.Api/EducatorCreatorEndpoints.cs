@@ -36,6 +36,34 @@ public static class EducatorCreatorEndpoints
             return Results.Ok(new { educatorUserId, status });
         }).RequireAuthorization("SuperAdmin");
 
+        // ---------- Super-admin educator affiliation review ----------
+        app.MapGet("/api/v1/admin/educator-affiliations/submissions", async (
+            EducatorStore educator, CancellationToken ct) =>
+        {
+            if (!educator.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            return Results.Ok(await educator.ListPendingAffiliationsAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapPost("/api/v1/admin/educator-affiliations/{affiliationId:guid}/review", async (
+            Guid affiliationId, ReviewEducatorAffiliationRequest request,
+            ClaimsPrincipal principal, EducatorStore educator, CancellationToken ct) =>
+        {
+            var reviewerId = ActorId(principal);
+            if (reviewerId is null) return Results.Unauthorized();
+            var status = request.Status ?? "";
+            var error = await educator.ReviewAffiliationAsync(
+                reviewerId.Value, affiliationId, status, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "database_unavailable" => Results.Problem(statusCode: 503, title: error),
+                    "pending_affiliation_not_found" => Results.NotFound(new { code = error }),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            return Results.Ok(new { affiliationId, status });
+        }).RequireAuthorization("SuperAdmin");
+
         // ---------- Educator profile ----------
         app.MapPost("/api/v1/educator/profile", async (
             UpsertEducatorProfileRequest request,
@@ -440,3 +468,5 @@ public sealed record ReviewCreatorWorkspaceRequest(string? Status);
 public sealed record ReviewCreatorChannelRequest(string? Status);
 
 public sealed record ReviewEducatorProfileRequest(string? Status);
+
+public sealed record ReviewEducatorAffiliationRequest(string? Status);
