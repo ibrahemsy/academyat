@@ -5534,7 +5534,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'الرصيد المعروض قابل للسحب بعد خصم طلبات السحب التي ما زالت قيد المراجعة أو الموافقة أو المعالجة.',
+                    'الرصيد المعروض قابل للسحب بعد خصم طلبات السحب قيد المراجعة أو الموافقة أو المعالجة، وأي جزء مدفوع لم يُسوَّ بالكامل في سجل الأرباح.',
                   ),
                   if (_busy) const LinearProgressIndicator(),
                 ],
