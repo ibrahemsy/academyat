@@ -130,45 +130,66 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
         if (payload is null
             || !TryReadString(payload, "event_type", out var eventType)
             || !TryReadString(payload, "status", out var status)
-            || !TryReadString(payload, "provider_transaction_id", out var providerTxId)
-            || !TryReadString(payload, "idempotency_key", out var idempotencyKey)
-            || !TryReadInt64(payload, "amount_minor", out var amount)
-            || !TryReadString(payload, "currency_code", out var currency))
+            || !TryReadOptionalString(payload, "provider_transaction_id", out var providerTxId)
+            || !TryReadOptionalString(payload, "idempotency_key", out var idempotencyKey)
+            || !TryReadOptionalInt64(payload, "amount_minor", out var amount)
+            || !TryReadOptionalString(payload, "currency_code", out var currency))
             return Task.FromResult(Rejected("invalid_payload"));
 
-        var validEventStatus = (eventType, status) is
-            ("payment.captured", "captured")
-            or ("payment.failed", "failed")
-            or ("payment.cancelled", "cancelled");
-        if (!validEventStatus
-            || providerTxId.Length is 0 or > 256
-            || idempotencyKey.Length is 0 or > 128
-            || amount <= 0
-            || currency.Length != 3
-            || !currency.All(char.IsAsciiLetter))
+        var isCaptured = (eventType, status) == ("payment.captured", "captured");
+        var isTerminalWithoutCapture = (eventType, status) is
+            ("payment.failed", "failed") or ("payment.cancelled", "cancelled");
+        if ((!isCaptured && !isTerminalWithoutCapture)
+            || (providerTxId is not null && providerTxId.Length > 256))
+            return Task.FromResult(Rejected("invalid_payload"));
+
+        if (isCaptured
+            && (string.IsNullOrWhiteSpace(providerTxId)
+                || string.IsNullOrWhiteSpace(idempotencyKey)
+                || idempotencyKey.Length > 128
+                || amount is null or <= 0
+                || currency is null
+                || currency.Length != 3
+                || !currency.All(char.IsAsciiLetter)))
             return Task.FromResult(Rejected("invalid_payload"));
 
         return Task.FromResult(new WebhookProcessResult(
             true, eventType, providerTxId, idempotencyKey, status,
-            amount, currency.ToUpperInvariant(), null));
+            amount, currency?.ToUpperInvariant(), null));
     }
 
     private static bool TryReadString(JsonObject payload, string key, out string value)
     {
-        value = "";
-        if (payload[key] is not JsonValue jsonValue
-            || !jsonValue.TryGetValue<string>(out var parsed)
+        if (!TryReadOptionalString(payload, key, out var parsed)
             || string.IsNullOrWhiteSpace(parsed))
+        {
+            value = "";
+            return false;
+        }
+        value = parsed;
+        return true;
+    }
+
+    private static bool TryReadOptionalString(JsonObject payload, string key, out string? value)
+    {
+        value = null;
+        if (payload[key] is null) return true;
+        if (payload[key] is not JsonValue jsonValue
+            || !jsonValue.TryGetValue<string>(out var parsed))
             return false;
         value = parsed.Trim();
         return true;
     }
 
-    private static bool TryReadInt64(JsonObject payload, string key, out long value)
+    private static bool TryReadOptionalInt64(JsonObject payload, string key, out long? value)
     {
-        value = 0;
-        return payload[key] is JsonValue jsonValue
-            && jsonValue.TryGetValue<long>(out value);
+        value = null;
+        if (payload[key] is null) return true;
+        if (payload[key] is not JsonValue jsonValue
+            || !jsonValue.TryGetValue<long>(out var parsed))
+            return false;
+        value = parsed;
+        return true;
     }
 
     private static WebhookProcessResult Rejected(string errorCode) =>
