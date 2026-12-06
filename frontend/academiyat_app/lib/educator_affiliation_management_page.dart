@@ -120,6 +120,7 @@ class _EducatorAffiliationManagementPageState
         final code = body is Map ? body['code'] ?? body['title'] : null;
         final messages = <String, String>{
           'affiliation_not_active': 'يجب أن يكون الانتساب معتمداً وفعّالاً أولاً.',
+          'affiliation_not_current': 'لم تبدأ فترة الانتساب بعد أو أن تاريخ انتهائه قد مضى.',
           'academy_not_active': 'الأكاديمية غير فعّالة حالياً.',
           'educator_account_inactive': 'حساب المدرّس غير فعّال.',
           'affiliation_role_not_eligible': 'هذا الدور لا يمنح صلاحية التدريس وإسناد الدورات.',
@@ -190,6 +191,9 @@ class _EducatorAffiliationManagementPageState
     final status = item['status']?.toString() ?? '';
     final id = item['id']?.toString() ?? '';
     final busy = _busyId == id;
+    final membershipRole = item['membershipRole']?.toString();
+    final membershipStatus = item['membershipStatus']?.toString();
+    final hasCourseAccess = status == 'active' && membershipRole == 'instructor' && membershipStatus == 'active';
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
@@ -202,7 +206,8 @@ class _EducatorAffiliationManagementPageState
           Text('الدور: ${item['role'] ?? '—'}'),
           Text('الحالة: ${status == 'active' ? 'فعّال' : 'موقوف'}'),
           Text('تاريخ الاعتماد: ${item['approvedAt'] ?? '—'}'),
-          Text('عضوية الأكاديمية: ${item['membershipRole'] == null ? 'غير منشأة' : '${item['membershipRole']} • ${item['membershipStatus']}'}'),
+          Text('عضوية الأكاديمية: ${membershipRole == null ? 'غير منشأة' : '$membershipRole • $membershipStatus'}'),
+          Text('صلاحية الدورات: ${hasCourseAccess ? 'متاحة ضمن فترة الانتساب' : 'غير متاحة حالياً'}'),
           const SizedBox(height: 8),
           Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
             if (status == 'active' &&
