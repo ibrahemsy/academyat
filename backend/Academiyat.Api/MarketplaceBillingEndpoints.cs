@@ -46,7 +46,11 @@ public static class MarketplaceBillingEndpoints
             CancellationToken ct) =>
         {
             if (!IsSuperAdmin(principal)) return Results.Forbid();
-            var plans = await billing.ListPlansAsync(activeOnly ?? true, ct);
+            var (plans, error) = await billing.ListPlansWithStatusAsync(activeOnly ?? true, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "billing_plans_unavailable");
             return Results.Ok(plans);
         }).RequireAuthorization("SuperAdmin");
 
