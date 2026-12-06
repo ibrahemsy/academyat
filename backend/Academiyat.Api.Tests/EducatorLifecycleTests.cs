@@ -108,4 +108,33 @@ public sealed class EducatorLifecycleTests
     }
 
 
+
+    [Fact]
+    public async Task CreatorReviews_RejectInvalidActorsAndStatesBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new CreatorWorkspaceStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<CreatorWorkspaceStore>());
+
+        var reviewer = Guid.NewGuid();
+        var workspace = Guid.NewGuid();
+        var channel = Guid.NewGuid();
+
+        Assert.Equal("invalid_reviewer",
+            await store.ReviewWorkspaceAsync(Guid.Empty, workspace, "active", CancellationToken.None));
+        Assert.Equal("invalid_workspace",
+            await store.ReviewWorkspaceAsync(reviewer, Guid.Empty, "active", CancellationToken.None));
+        Assert.Equal("invalid_review_status",
+            await store.ReviewWorkspaceAsync(reviewer, workspace, "draft", CancellationToken.None));
+
+        Assert.Equal("invalid_reviewer",
+            await store.ReviewChannelAsync(Guid.Empty, channel, "verified", CancellationToken.None));
+        Assert.Equal("invalid_channel",
+            await store.ReviewChannelAsync(reviewer, Guid.Empty, "verified", CancellationToken.None));
+        Assert.Equal("invalid_channel_review_status",
+            await store.ReviewChannelAsync(reviewer, channel, "active", CancellationToken.None));
+    }
+
+
 }
