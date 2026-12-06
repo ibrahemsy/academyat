@@ -281,27 +281,15 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         );
                       }
                       if (snapshot.hasError) {
-                        return Column(
-                          crossAxisAlignment:CrossAxisAlignment.start,
-                          children:[
-                            _StatusCard(
-                              icon: Icons.cloud_off_outlined,
-                              title: 'تعذر الاتصال بفهرس الأكاديميات',
-                              message: '${snapshot.error}\nعنوان API: $apiBaseUrl',
-                              action: FilledButton.icon(
-                                onPressed: _reloadCatalogue,
-                                icon: const Icon(Icons.refresh),
-                                label: const Text('إعادة المحاولة'),
-                              ),
-                            ),
-                            const SizedBox(height:28),
-                            _CreatorMarketplaceSection(
-                              future:_creatorCoursesFuture,
-                              searchQuery:_searchQuery,
-                              onRetry:_reloadCreatorCourses,
-                              onCourseTap:_openCreatorCourse,
-                            ),
-                          ],
+                        return _StatusCard(
+                          icon: Icons.cloud_off_outlined,
+                          title: 'تعذر الاتصال بفهرس الأكاديميات',
+                          message: '${snapshot.error}\nعنوان API: $apiBaseUrl',
+                          action: FilledButton.icon(
+                            onPressed: _reloadCatalogue,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('إعادة المحاولة'),
+                          ),
                         );
                       }
 
