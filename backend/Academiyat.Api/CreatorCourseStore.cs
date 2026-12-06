@@ -356,6 +356,24 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         levels.Parameters.AddWithValue("assessment_status", status == "published" ? "published" : "archived");
         levels.Parameters.AddWithValue("course_id", courseId);
         await levels.ExecuteNonQueryAsync(ct);
+
+        await using var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES
+                (@id, @actor, NULL, 'creator.course_reviewed',
+                 'creator_course', @course, @metadata);
+            """, connection, transaction);
+        audit.Parameters.AddWithValue("id", Guid.NewGuid());
+        audit.Parameters.AddWithValue("actor", reviewerId);
+        audit.Parameters.AddWithValue("course", courseId.ToString());
+        audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+            new JsonObject
+            {
+                ["status"] = status,
+                ["reviewedAt"] = DateTimeOffset.UtcNow.ToString("O")
+            }.ToJsonString();
+        await audit.ExecuteNonQueryAsync(ct);
         await transaction.CommitAsync(ct);
         return null;
     }
@@ -550,7 +568,12 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (_dataSource is null) return null;
         if (string.IsNullOrWhiteSpace(lessonId) || lessonId.Length > 160) return null;
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        string completedLessonId;
+        int contentVersion;
+        DateTime completedAt;
+        var changed = false;
+        await using (var command = new NpgsqlCommand("""
             INSERT INTO creator_course_lesson_progress (
                 id, enrollment_id, lesson_id, content_version, completed_at, updated_at)
             SELECT @id, e.id, @lesson_id,
@@ -578,19 +601,80 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 completed_at = COALESCE(
                     creator_course_lesson_progress.completed_at, now()),
                 updated_at = now()
+            WHERE creator_course_lesson_progress.content_version IS DISTINCT FROM EXCLUDED.content_version
+               OR creator_course_lesson_progress.completed_at IS NULL
             RETURNING lesson_id, content_version, completed_at;
-            """, connection);
-        command.Parameters.AddWithValue("id", Guid.NewGuid());
-        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
-        command.Parameters.AddWithValue("learner", learnerUserId);
-        command.Parameters.AddWithValue("lesson_id", lessonId.Trim());
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        if (!await reader.ReadAsync(ct)) return null;
-        var completedAt = reader.GetDateTime(2);
+            """, connection, transaction))
+        {
+            command.Parameters.AddWithValue("id", Guid.NewGuid());
+            command.Parameters.AddWithValue("enrollment_id", enrollmentId);
+            command.Parameters.AddWithValue("learner", learnerUserId);
+            command.Parameters.AddWithValue("lesson_id", lessonId.Trim());
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            if (await reader.ReadAsync(ct))
+            {
+                changed = true;
+                completedLessonId = reader.GetString(0);
+                contentVersion = reader.GetInt32(1);
+                completedAt = reader.GetDateTime(2);
+            }
+            else
+            {
+                await reader.DisposeAsync();
+                await using var existing = new NpgsqlCommand("""
+                    SELECT p.lesson_id, p.content_version, p.completed_at
+                    FROM creator_course_lesson_progress p
+                    JOIN creator_course_enrollments e ON e.id = p.enrollment_id
+                    JOIN creator_courses c ON c.id = e.course_id
+                    JOIN creator_course_levels l ON l.creator_course_id = c.id
+                    CROSS JOIN LATERAL jsonb_array_elements(
+                        CASE WHEN jsonb_typeof(l.level_document->'units') = 'array'
+                             THEN l.level_document->'units' ELSE '[]'::jsonb END) AS unit_rows(unit)
+                    CROSS JOIN LATERAL jsonb_array_elements(
+                        CASE WHEN jsonb_typeof(unit->'lessons') = 'array'
+                             THEN unit->'lessons' ELSE '[]'::jsonb END) AS lesson_rows(lesson)
+                    WHERE p.enrollment_id = @enrollment_id
+                      AND e.learner_user_id = @learner
+                      AND e.status = 'active' AND c.status = 'published' AND l.status = 'published'
+                      AND p.lesson_id = @lesson_id AND lesson->>'id' = @lesson_id;
+                    """, connection, transaction);
+                existing.Parameters.AddWithValue("enrollment_id", enrollmentId);
+                existing.Parameters.AddWithValue("learner", learnerUserId);
+                existing.Parameters.AddWithValue("lesson_id", lessonId.Trim());
+                await using var existingReader = await existing.ExecuteReaderAsync(ct);
+                if (!await existingReader.ReadAsync(ct)) return null;
+                completedLessonId = existingReader.GetString(0);
+                contentVersion = existingReader.GetInt32(1);
+                completedAt = existingReader.GetDateTime(2);
+            }
+        }
+
+        if (changed)
+        {
+            await using var audit = new NpgsqlCommand("""
+                INSERT INTO academy_audit_events
+                    (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+                VALUES
+                    (@id, @actor, NULL, 'creator_course.lesson_completed',
+                     'creator_course_enrollment', @enrollment, @metadata);
+                """, connection, transaction);
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", learnerUserId);
+            audit.Parameters.AddWithValue("enrollment", enrollmentId.ToString());
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                new JsonObject
+                {
+                    ["lessonId"] = completedLessonId,
+                    ["contentVersion"] = contentVersion
+                }.ToJsonString();
+            await audit.ExecuteNonQueryAsync(ct);
+        }
+
+        await transaction.CommitAsync(ct);
         return new JsonObject
         {
-            ["lessonId"] = reader.GetString(0),
-            ["contentVersion"] = reader.GetInt32(1),
+            ["lessonId"] = completedLessonId,
+            ["contentVersion"] = contentVersion,
             ["completedAt"] = new DateTimeOffset(DateTime.SpecifyKind(
                 completedAt, DateTimeKind.Utc)).ToString("O")
         };
@@ -650,7 +734,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     {
         if (_dataSource is null) return null;
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        var attemptId = Guid.NewGuid();
+        await using (var command = new NpgsqlCommand("""
             INSERT INTO creator_course_assessment_attempts (
                 id, enrollment_id, learner_user_id, course_id, assessment_id,
                 assessment_version, answers, score, max_score, passed, submitted_at)
@@ -680,20 +766,47 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                     END = @assessment_version
               )
             RETURNING id;
-            """, connection);
-        command.Parameters.AddWithValue("id", Guid.NewGuid());
-        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
-        command.Parameters.AddWithValue("learner", learnerUserId);
-        command.Parameters.AddWithValue("course_id", courseId);
-        command.Parameters.AddWithValue("assessment_id", assessmentId);
-        command.Parameters.AddWithValue("assessment_version", grade.AssessmentVersion);
-        command.Parameters.Add(new NpgsqlParameter("answers", NpgsqlDbType.Text)
-            { Value = grade.AnswersJson });
-        command.Parameters.AddWithValue("score", grade.Score);
-        command.Parameters.AddWithValue("max_score", grade.MaxScore);
-        command.Parameters.AddWithValue("passed", grade.Passed);
-        var result = await command.ExecuteScalarAsync(ct);
-        return result is Guid attemptId ? attemptId : null;
+            """, connection, transaction))
+        {
+            command.Parameters.AddWithValue("id", attemptId);
+            command.Parameters.AddWithValue("enrollment_id", enrollmentId);
+            command.Parameters.AddWithValue("learner", learnerUserId);
+            command.Parameters.AddWithValue("course_id", courseId);
+            command.Parameters.AddWithValue("assessment_id", assessmentId);
+            command.Parameters.AddWithValue("assessment_version", grade.AssessmentVersion);
+            command.Parameters.Add(new NpgsqlParameter("answers", NpgsqlDbType.Text)
+                { Value = grade.AnswersJson });
+            command.Parameters.AddWithValue("score", grade.Score);
+            command.Parameters.AddWithValue("max_score", grade.MaxScore);
+            command.Parameters.AddWithValue("passed", grade.Passed);
+            var result = await command.ExecuteScalarAsync(ct);
+            if (result is not Guid) return null;
+        }
+
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES
+                (@id, @actor, NULL, 'creator_course.assessment_submitted',
+                 'creator_course_assessment_attempt', @attempt, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", learnerUserId);
+            audit.Parameters.AddWithValue("attempt", attemptId.ToString());
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                new JsonObject
+                {
+                    ["courseId"] = courseId.ToString(),
+                    ["assessmentId"] = assessmentId,
+                    ["assessmentVersion"] = grade.AssessmentVersion,
+                    ["passed"] = grade.Passed
+                }.ToJsonString();
+            await audit.ExecuteNonQueryAsync(ct);
+        }
+
+        await transaction.CommitAsync(ct);
+        return attemptId;
     }
 
     public async Task<JsonObject?> GetPublishedLevelAsync(
