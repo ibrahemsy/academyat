@@ -79,6 +79,12 @@ List<String> missingAssessmentQuestionIds(
   return missing;
 }
 
+double enrollmentProgressPercent(Map<String, dynamic> enrollment) {
+  final value = enrollment['averageProgressPercent'];
+  if (value is! num) return 0;
+  return value.toDouble().clamp(0.0, 100.0).toDouble();
+}
+
 bool canContinueEnrollment(Map<String, dynamic> enrollment) {
   final status = enrollment['status']?.toString();
   return status == 'active' || status == 'completed';
@@ -1869,32 +1875,71 @@ class _CreatorMarketplaceEnrollmentsPageState
             padding: const EdgeInsets.all(16),
             children: [
               for (final item in enrollments)
-                Card(
-                  child: ListTile(
-                    leading: Icon(item['status'] == 'active'
-                        ? Icons.menu_book_outlined
-                        : Icons.lock_outline),
-                    title: Text(item['title']?.toString() ?? 'دورة تعليمية'),
-                    subtitle: Text(
-                      'المدرّس: ${item['creatorDisplayName'] ?? '—'} • الحالة: ${item['status'] ?? '—'}',
+                Builder(builder: (context) {
+                  final tracked = (item['trackedLessons'] as num?)?.toInt() ?? 0;
+                  final completed = (item['completedLessons'] as num?)?.toInt() ?? 0;
+                  final progress = enrollmentProgressPercent(item);
+                  final isActive = item['status'] == 'active';
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: Icon(isActive
+                                ? Icons.menu_book_outlined
+                                : Icons.lock_outline),
+                            title: Text(item['title']?.toString() ?? 'دورة تعليمية'),
+                            subtitle: Text(
+                              'المدرّس: ${item['creatorDisplayName'] ?? '—'} • الحالة: ${item['status'] ?? '—'}',
+                            ),
+                            trailing: Icon(isActive
+                                ? Icons.chevron_left
+                                : Icons.lock_outline),
+                            enabled: isActive,
+                            onTap: !isActive
+                                ? null
+                                : () {
+                                    final courseId = item['courseId']?.toString() ?? '';
+                                    final slug = item['publicSlug']?.toString() ?? '';
+                                    if (courseId.isEmpty || slug.isEmpty) return;
+                                    Navigator.of(context).push(MaterialPageRoute<void>(
+                                      builder: (_) => CreatorMarketplaceCoursePage(
+                                        courseId: courseId,
+                                        publicSlug: slug,
+                                      ),
+                                    ));
+                                  },
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                            child: tracked == 0
+                                ? const Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Text('لا توجد دروس منشورة لاحتساب التقدم بعد.'),
+                                  )
+                                : Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          const Text('تقدمك في الدورة'),
+                                          Text(
+                                            '${progress.toStringAsFixed(0)}% • ${completed.clamp(0, tracked)} من $tracked درس',
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      LinearProgressIndicator(value: progress / 100),
+                                    ],
+                                  ),
+                          ),
+                        ],
+                      ),
                     ),
-                    trailing: const Icon(Icons.chevron_left),
-                    enabled: item['status'] == 'active',
-                    onTap: item['status'] != 'active'
-                        ? null
-                        : () {
-                            final courseId = item['courseId']?.toString() ?? '';
-                            final slug = item['publicSlug']?.toString() ?? '';
-                            if (courseId.isEmpty || slug.isEmpty) return;
-                            Navigator.of(context).push(MaterialPageRoute<void>(
-                              builder: (_) => CreatorMarketplaceCoursePage(
-                                courseId: courseId,
-                                publicSlug: slug,
-                              ),
-                            ));
-                          },
-                  ),
-                ),
+                  );
+                }),
             ],
           );
         },
