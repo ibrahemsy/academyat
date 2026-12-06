@@ -514,19 +514,20 @@ app.MapPost("/api/v1/auth/register", async (
         };
     await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
         user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
+    var verificationEmailSent = false;
     if (emailDelivery.IsConfigured)
     {
         var (recipient, verificationToken) = await store.CreateAccountActionTokenAsync(
             user.Email, "email_verification", ct);
         if (recipient is not null && verificationToken is not null)
-            await SendAccountEmailAsync(emailDelivery, configuration, recipient,
+            verificationEmailSent = await SendAccountEmailAsync(emailDelivery, configuration, recipient,
                 "تأكيد البريد الإلكتروني - الأكاديمية العالمية للتعليم",
                 "email-verification", verificationToken, ct);
     }
     if (configuration.GetValue("Auth:RequireEmailConfirmation", false))
     {
-        if (!emailDelivery.IsConfigured)
-            return Results.Problem(title: "Email delivery is not configured", statusCode: 503);
+        if (!emailDelivery.IsConfigured || !verificationEmailSent)
+            return Results.Problem(title: "Email delivery is not configured or unavailable", statusCode: 503);
         return Results.Accepted(value: new {
             code = "email_confirmation_required",
             membershipStatus,
