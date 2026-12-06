@@ -61,18 +61,23 @@ public sealed class MarketplaceBillingMathTests
 
 
     [Theory]
-    [InlineData(10000, 0, 10000)]
-    [InlineData(10000, 2500, 7500)]
-    [InlineData(10000, 10000, 0)]
-    [InlineData(10000, 12000, 0)]
-    [InlineData(0, 500, 0)]
-    [InlineData(-100, 0, 0)]
-    [InlineData(100, -50, 100)]
-    public void CalculateNetAvailableBalance_ExcludesReservedPayoutsAndNeverGoesNegative(
-        long ledgerAvailable, long reservedPayouts, long expected)
+    [InlineData(10000, 0, 0, 0, 10000)]
+    [InlineData(10000, 2500, 0, 0, 7500)]
+    [InlineData(10000, 10000, 0, 0, 0)]
+    [InlineData(10000, 12000, 0, 0, 0)]
+    [InlineData(0, 500, 0, 0, 0)]
+    [InlineData(-100, 0, 0, 0, 0)]
+    [InlineData(100, -50, 0, 0, 100)]
+    [InlineData(10000, 0, 2500, 0, 7500)]
+    [InlineData(7000, 0, 5000, 3000, 5000)]
+    [InlineData(0, 0, 10000, 10000, 0)]
+    [InlineData(10000, 1000, 10000, 3000, 2000)]
+    public void CalculateNetAvailableBalance_ExcludesPendingAndUnrepresentedPaidPayouts(
+        long ledgerAvailable, long reservedPayouts, long paidPayouts,
+        long alreadyPaidLedger, long expected)
     {
-        Assert.Equal(expected,
-            MarketplaceBillingStore.CalculateNetAvailableBalance(ledgerAvailable, reservedPayouts));
+        Assert.Equal(expected, MarketplaceBillingStore.CalculateNetAvailableBalance(
+            ledgerAvailable, reservedPayouts, paidPayouts, alreadyPaidLedger));
     }
 
     [Theory]
