@@ -31,12 +31,14 @@ public sealed class CreatorYouTubeApiClient
         var apiKey = _configuration["Google:YouTube:ApiKey"]!;
         var uri = new UriBuilder("https://www.googleapis.com/youtube/v3/playlistItems")
         {
-            Query = $"part=snippet,contentDetails&maxResults=50&playlistId={Uri.EscapeDataString(playlistId)}&key={Uri.EscapeDataString(apiKey)}"
+            Query = $"part=snippet,contentDetails&maxResults=50&playlistId={Uri.EscapeDataString(playlistId)}"
         };
+        using var request = new HttpRequestMessage(HttpMethod.Get, uri.Uri);
+        request.Headers.TryAddWithoutValidation("X-Goog-Api-Key", apiKey);
         HttpResponseMessage response;
         try
         {
-            response = await _http.GetAsync(uri.Uri, ct);
+            response = await _http.SendAsync(request, ct);
         }
         catch (HttpRequestException)
         {
