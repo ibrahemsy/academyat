@@ -8825,17 +8825,23 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   }
 
   Future<void> _setMemberStatus(Map<String, dynamic> member, String status) async {
-    if (status == 'suspended') {
+    if (status == 'suspended' || status == 'revoked') {
+      final isRevocation = status == 'revoked';
       final accepted = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => Directionality(
           textDirection: TextDirection.rtl,
           child: AlertDialog(
-            title: const Text('تأكيد تعليق العضوية'),
-            content: Text('سيُمنع ${member['email']} من استخدام مساحة الأكاديمية. هل تريد المتابعة؟'),
+            title: Text(isRevocation ? 'تأكيد إلغاء العضوية' : 'تأكيد تعليق العضوية'),
+            content: Text(isRevocation
+                ? 'سيُلغى انضمام ${member['email']} إلى الأكاديمية. يمكن للمدير إعادة تفعيل العضوية لاحقاً. هل تريد المتابعة؟'
+                : 'سيُمنع ${member['email']} من استخدام مساحة الأكاديمية مؤقتاً. هل تريد المتابعة؟'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('تعليق العضوية')),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(isRevocation ? 'إلغاء العضوية' : 'تعليق العضوية'),
+              ),
             ],
           ),
         ),
@@ -9064,26 +9070,41 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                 leading: Icon(member['status'] == 'pending' ? Icons.pending_outlined : Icons.person_outline),
                                 title: Text(member['email'].toString()),
                                 subtitle: Text('${member['role']} • ${member['status']}'),
-                                trailing: member['status'] == 'pending'
-                                    ? IconButton(
-                                        tooltip: 'الموافقة على الانضمام',
-                                        icon: const Icon(Icons.check_circle_outline),
-                                        onPressed: () => _setMemberStatus(member, 'active'),
-                                      )
-                                    : member['role'] == 'academy_admin'
-                                        ? null
-                                        : IconButton(
-                                            tooltip: member['status'] == 'suspended'
-                                                ? 'إعادة تفعيل العضوية'
-                                                : 'تعليق العضوية',
-                                            icon: Icon(member['status'] == 'suspended'
-                                                ? Icons.play_circle_outline
-                                                : Icons.pause_circle_outline),
-                                            onPressed: () => _setMemberStatus(
-                                              member,
-                                              member['status'] == 'suspended' ? 'active' : 'suspended',
+                                trailing: member['role'] == 'academy_admin'
+                                    ? null
+                                    : PopupMenuButton<String>(
+                                        tooltip: 'إجراءات العضوية',
+                                        onSelected: (status) => _setMemberStatus(member, status),
+                                        itemBuilder: (context) => [
+                                          if (member['status'] != 'active')
+                                            const PopupMenuItem(
+                                              value: 'active',
+                                              child: ListTile(
+                                                dense: true,
+                                                leading: Icon(Icons.check_circle_outline),
+                                                title: Text('تفعيل العضوية'),
+                                              ),
                                             ),
-                                          ),
+                                          if (member['status'] != 'suspended')
+                                            const PopupMenuItem(
+                                              value: 'suspended',
+                                              child: ListTile(
+                                                dense: true,
+                                                leading: Icon(Icons.pause_circle_outline),
+                                                title: Text('تعليق مؤقت'),
+                                              ),
+                                            ),
+                                          if (member['status'] != 'revoked')
+                                            const PopupMenuItem(
+                                              value: 'revoked',
+                                              child: ListTile(
+                                                dense: true,
+                                                leading: Icon(Icons.person_off_outlined),
+                                                title: Text('إلغاء العضوية'),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                               ),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
