@@ -523,7 +523,14 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
   }
 
   String _localized(dynamic value){
-    if(value is Map)return (value['ar']??value['en']??value.values.firstOrNull??'').toString();
+    if(value is Map){
+      final preferred=value['ar']??value['en'];
+      if(preferred!=null)return preferred.toString();
+      for(final entry in value.values){
+        if(entry!=null&&entry.toString().trim().isNotEmpty)return entry.toString();
+      }
+      return '';
+    }
     return value?.toString()??'';
   }
 
