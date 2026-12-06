@@ -166,8 +166,3 @@ Course creation and updates, level creation and updates, assessment creation, su
 ### Atomic creator playlist lifecycle
 
 Creator playlist creation, adding a video, reordering items, submitting a playlist for review, and administrator approval/suspension now commit their audit event with the associated database mutation in one PostgreSQL transaction. Reordering to the already persisted order is an idempotent no-op. The reviewer identity is passed into the store so the audit actor is the actual administrator performing the decision.
-
-
-### Atomic creator referral lifecycle
-
-Referral-code creation, activation/pause/revocation, and learner first-touch attribution now persist their audit events within the same PostgreSQL transaction as the referral state change. The first-touch conflict remains idempotent: an existing attribution is returned without a duplicate audit record. Random referral-code collisions are handled with conflict-safe inserts so retrying does not poison the surrounding transaction.
