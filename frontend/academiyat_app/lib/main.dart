@@ -1638,6 +1638,8 @@ class _CreatorMarketplaceAssessmentCardState
               padding: const EdgeInsets.only(top: 8),
               child: TextField(
                 controller: _shortAnswers[id],
+                maxLength: 2048,
+                maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: 'إجابتك',
                   border: OutlineInputBorder(),
