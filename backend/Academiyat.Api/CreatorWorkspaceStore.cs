@@ -378,19 +378,22 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         canonicalUrl = "";
         if (!Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
             || uri.Scheme != Uri.UriSchemeHttps
+            || uri.Port != 443
+            || !string.IsNullOrEmpty(uri.UserInfo)
+            || !string.IsNullOrEmpty(uri.Query)
+            || !string.IsNullOrEmpty(uri.Fragment)
             || !(uri.Host.Equals("youtube.com", StringComparison.OrdinalIgnoreCase)
                 || uri.Host.Equals("www.youtube.com", StringComparison.OrdinalIgnoreCase)
                 || uri.Host.Equals("m.youtube.com", StringComparison.OrdinalIgnoreCase)))
             return false;
 
+        // Accept only canonical channel address forms, not arbitrary YouTube pages
+        // such as videos, playlists, search results, redirects, or account pages.
         var path = uri.AbsolutePath.Trim('/');
-        if (string.IsNullOrWhiteSpace(path)
-            || path.Equals("watch", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("playlist", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("results", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("feed", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("shorts/", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("embed/", StringComparison.OrdinalIgnoreCase))
+        var isHandle = Regex.IsMatch(path, @"^@[A-Za-z0-9._-]{3,30}$", RegexOptions.CultureInvariant);
+        var isChannelId = Regex.IsMatch(path, @"^channel/UC[A-Za-z0-9_-]{22}$", RegexOptions.CultureInvariant);
+        var isLegacyChannel = Regex.IsMatch(path, @"^(c|user)/[A-Za-z0-9._-]{1,100}$", RegexOptions.CultureInvariant);
+        if (!isHandle && !isChannelId && !isLegacyChannel)
             return false;
 
         canonicalUrl = "https://www.youtube.com/" + path;
