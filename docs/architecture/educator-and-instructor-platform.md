@@ -135,3 +135,10 @@ These endpoints require the `SuperAdmin` policy. The existing educator self-serv
 ### Affiliation management search and pagination
 
 The super-admin managed-affiliations endpoint accepts `search`, `status`, `page`, and `pageSize` query parameters. Search covers educator display name, academy identifier and localized academy names, and educator user ID. Status can be `all`, `active`, or `suspended`; page size is bounded to 100 and search input to 120 characters. The response is an envelope containing `items`, `totalCount`, `page`, `pageSize`, `status`, and `search`. The Flutter screen exposes these filters and page navigation so administrators do not have to load an unbounded affiliation list.
+
+
+### Linking approved educator affiliations to academy teaching permissions
+
+An active affiliation is not by itself a course permission. A super-admin can explicitly provision an active educator affiliation into an active `academy_memberships` instructor membership through `POST /api/v1/admin/educator-affiliations/{affiliationId}/provision`. Only teaching roles (`teacher`, `trainer`, `lecturer`, `teaching_assistant`) are eligible. Provisioning is transactional with its audit event and checks that the educator account and academy are active. Existing memberships with another role, or instructor memberships that are pending/suspended/revoked, are never overwritten or silently reactivated.
+
+For educator-linked instructor memberships, course assignment, assigned-course listings, instructor authorization, and private media access additionally require an active educator affiliation. Suspending or ending the affiliation therefore removes instructor access without deleting assignments or rewriting a separate academy membership. Reactivating the affiliation restores access only when the instructor membership itself remains active. Legacy instructor memberships without an educator affiliation continue to use the existing academy-membership rules.
