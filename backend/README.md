@@ -303,3 +303,10 @@ dotnet run --project backend/Academiyat.Api
 - The query is scoped to the requested academy and active user accounts, and includes pending, active, suspended, and revoked instructor memberships so administrators can review the roster lifecycle.
 - Assignment records are reported even for suspended or revoked memberships; those assignments do not grant access while the membership is inactive. Reactivating an eligible instructor membership restores the existing course assignments without requiring duplicate assignment records.
 - Access is restricted to an authenticated administrator of the same academy. Database connectivity failures and command timeouts return HTTP 503.
+
+
+### Educator affiliation provisioning
+- Super-admins can explicitly provision an active educator affiliation into an active instructor academy membership using `POST /api/v1/admin/educator-affiliations/{affiliationId}/provision`.
+- Provisioning is limited to teaching roles and commits the membership plus the academy audit event in one transaction.
+- Existing memberships are not overwritten: another role returns a conflict, and an inactive instructor membership is not silently reactivated.
+- For accounts that have an educator affiliation, instructor course assignment and access require that affiliation to remain active. Suspension/ending blocks access while preserving assignment records; reactivation restores access only if the instructor membership is still active.
