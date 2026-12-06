@@ -179,3 +179,23 @@ Newly linked YouTube channels remain in `pending` verification state. A SuperAdm
 ## Creator-owned course assessments
 
 Course owners can create a draft assessment containing multiple questions. The authoring interface supports single-choice, multiple-choice and short-answer questions, localized prompts/options, points, and answer keys. The API validates question and answer structure server-side. Draft assessments remain private; public student projections remove all answer keys and only include assessments approved for publication.
+
+
+## Implementation snapshot — 2026-12-06
+
+The repository currently contains an initial marketplace billing foundation: server-priced creator-course checkout intents, provider adapter resolution, a sandbox adapter with signed webhook verification, idempotent captured-payment recording, commission ledger entries, refund handling, creator balance/ledger endpoints, payout requests and super-admin payout review. These capabilities are not equivalent to a live payment launch: the registered provider in this branch is sandbox-only, and real provider adapters, country-by-country legal/provider onboarding, reconciliation and production secret-vault integration remain prerequisites.
+
+Recent hardening:
+- Creator available balance now subtracts payout reservations in requested, under-review, approved and processing states; it cannot display funds already reserved for a pending payout as spendable.
+- Currency codes are validated as three ASCII letters at the balance and ledger API boundary.
+- Provider configuration validates provider keys, optional country/currency scopes, secret-reference length/control characters, and capability document size.
+- A production provider cannot be marked active unless an adapter for that provider/environment is actually registered. The sandbox adapter cannot be activated as a production processor.
+- Production activation requires a secret-manager reference; secret values are never accepted as provider configuration or returned to the client.
+
+The learner-facing creator-course assessment path now includes server-side grading, persisted attempts, assessment-version revalidation and private attempt-history responses. The student UI displays the latest five attempts and does not expose answer payloads in history.
+
+Still outstanding before release:
+- Google Drive OAuth connection, secure token storage, file picker/import pipeline and revocation lifecycle.
+- Real production payment adapters and secret-vault integration; sandbox simulation is not real money movement.
+- Payout provider execution, KYC/AML, tax and country-specific legal checks.
+- End-to-end CI/build execution and production deployment verification.
