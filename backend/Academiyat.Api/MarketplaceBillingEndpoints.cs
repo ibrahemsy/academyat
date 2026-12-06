@@ -541,6 +541,8 @@ public static class MarketplaceBillingEndpoints
                     payload,
                     ct);
 
+                if (error == "provider_transaction_reused")
+                    return Results.Conflict(new { code = error });
                 if (error is not null)
                     return Results.BadRequest(new { code = error });
 
