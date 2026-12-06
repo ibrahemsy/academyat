@@ -1500,7 +1500,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members/export", async (
         }
 
         var csv = new StringBuilder();
-        csv.Append("user_id,email,role,status,joined_at_utc\\r\\n");
+        csv.Append("user_id,email,role,status,joined_at_utc\r\n");
         foreach (var item in result.Items)
         {
             csv.Append(CsvCell(item.UserId.ToString())).Append(',')
