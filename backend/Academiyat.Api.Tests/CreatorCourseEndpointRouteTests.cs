@@ -2,6 +2,7 @@ using Academiyat.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.RateLimiting;
 using Xunit;
 
 namespace Academiyat.Api.Tests;
@@ -76,5 +77,9 @@ public sealed class CreatorCourseEndpointRouteTests
             .Single(endpoint => endpoint.RoutePattern.RawText == "/api/v1/creator/referral-codes"
                 && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("POST") == true);
         Assert.NotNull(creatorReferralCreateEndpoint.Metadata.GetMetadata<IAuthorizeData>());
+        Assert.Equal("creator-referral-management",
+            creatorReferralCreateEndpoint.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName);
+        Assert.Equal("referral-attribution",
+            referralPostEndpoint.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName);
     }
 }
