@@ -1157,8 +1157,7 @@ class _CreatorMarketplaceLessonPageState
         ),
       );
     }
-    final localized = block['text'] is Map
-        ? block['text'] : block['text'];
+    final localized = block['text'];
     final text = _localized(localized);
     final heading = switch (type) {
       'heading' => true,
