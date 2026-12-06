@@ -8816,6 +8816,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       if (mounted) setState(() {
         _message = 'تم إسناد دور $_memberRole إلى ${_memberEmail.text.trim()}';
         _members = _loadMembers();
+        _instructorAssignments = _loadInstructorAssignments();
       });
     } catch (error) {
       if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
