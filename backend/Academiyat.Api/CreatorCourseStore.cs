@@ -444,7 +444,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT e.id, e.course_id, c.title, c.description, c.language_code,
-                   ep.display_name, e.status, e.enrolled_at
+                   w.public_slug, ep.display_name, e.status, e.enrolled_at
             FROM creator_course_enrollments e
             JOIN creator_courses c ON c.id = e.course_id
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
@@ -457,7 +457,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         var rows = new List<JsonObject>();
         while (await reader.ReadAsync(ct))
         {
-            var enrolledAt = reader.GetDateTime(7);
+            var enrolledAt = reader.GetDateTime(8);
             rows.Add(new JsonObject
             {
                 ["enrollmentId"] = reader.GetGuid(0).ToString(),
@@ -465,8 +465,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 ["title"] = reader.GetString(2),
                 ["description"] = reader.GetString(3),
                 ["languageCode"] = reader.GetString(4),
-                ["creatorDisplayName"] = reader.GetString(5),
-                ["status"] = reader.GetString(6),
+                ["publicSlug"] = reader.GetString(5),
+                ["creatorDisplayName"] = reader.GetString(6),
+                ["status"] = reader.GetString(7),
                 ["enrolledAt"] = new DateTimeOffset(DateTime.SpecifyKind(
                     enrolledAt, DateTimeKind.Utc)).ToString("O")
             });
