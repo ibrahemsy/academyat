@@ -2,6 +2,7 @@ using Academiyat.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.RateLimiting;
 using Xunit;
 
 namespace Academiyat.Api.Tests;
@@ -63,5 +64,13 @@ public sealed class CreatorCourseEndpointRouteTests
         Assert.Contains(
             "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts",
             postRoutes);
+        var assessmentSubmissionEndpoint = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Single(endpoint => endpoint.RoutePattern.RawText ==
+                "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts"
+                && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("POST") == true);
+        Assert.Equal("assessment-submission",
+            assessmentSubmissionEndpoint.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName);
     }
 }
