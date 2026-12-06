@@ -101,24 +101,21 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
     public Task<WebhookProcessResult> ProcessWebhookAsync(
         string rawBody, IReadOnlyDictionary<string, string> headers, CancellationToken ct)
     {
+        if (string.IsNullOrEmpty(rawBody) || rawBody.Length > 64 * 1024)
+            return Task.FromResult(Rejected("invalid_payload"));
+
         if (!headers.TryGetValue("X-Sandbox-Signature", out var signature)
             && !headers.TryGetValue("x-sandbox-signature", out signature))
-        {
-            return Task.FromResult(new WebhookProcessResult(
-                false, null, null, null, null, null, null, "missing_signature"));
-        }
+            return Task.FromResult(Rejected("missing_signature"));
 
         var expected = Convert.ToHexString(
             HMACSHA256.HashData(Encoding.UTF8.GetBytes(_webhookSecret), Encoding.UTF8.GetBytes(rawBody)))
             .ToLowerInvariant();
-
-        if (!CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(expected),
-            Encoding.UTF8.GetBytes(signature.Trim().ToLowerInvariant())))
-        {
-            return Task.FromResult(new WebhookProcessResult(
-                false, null, null, null, null, null, null, "invalid_signature"));
-        }
+        var supplied = signature.Trim().ToLowerInvariant();
+        if (supplied.Length != expected.Length
+            || !CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(supplied)))
+            return Task.FromResult(Rejected("invalid_signature"));
 
         JsonObject? payload;
         try
@@ -127,24 +124,55 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
         }
         catch
         {
-            return Task.FromResult(new WebhookProcessResult(
-                false, null, null, null, null, null, null, "invalid_payload"));
+            return Task.FromResult(Rejected("invalid_payload"));
         }
 
-        if (payload is null)
-            return Task.FromResult(new WebhookProcessResult(
-                false, null, null, null, null, null, null, "invalid_payload"));
+        if (payload is null
+            || !TryReadString(payload, "event_type", out var eventType)
+            || !TryReadString(payload, "status", out var status)
+            || !TryReadString(payload, "provider_transaction_id", out var providerTxId)
+            || !TryReadString(payload, "idempotency_key", out var idempotencyKey)
+            || !TryReadInt64(payload, "amount_minor", out var amount)
+            || !TryReadString(payload, "currency_code", out var currency))
+            return Task.FromResult(Rejected("invalid_payload"));
 
-        var eventType = payload["event_type"]?.GetValue<string>() ?? "payment.captured";
-        var providerTxId = payload["provider_transaction_id"]?.GetValue<string>();
-        var idempotencyKey = payload["idempotency_key"]?.GetValue<string>();
-        var status = payload["status"]?.GetValue<string>() ?? "captured";
-        long? amount = payload["amount_minor"]?.GetValue<long>();
-        var currency = payload["currency_code"]?.GetValue<string>();
+        var validEventStatus = (eventType, status) is
+            ("payment.captured", "captured")
+            or ("payment.failed", "failed")
+            or ("payment.cancelled", "cancelled");
+        if (!validEventStatus
+            || providerTxId.Length is 0 or > 256
+            || idempotencyKey.Length is 0 or > 128
+            || amount <= 0
+            || currency.Length != 3
+            || !currency.All(char.IsAsciiLetter))
+            return Task.FromResult(Rejected("invalid_payload"));
 
         return Task.FromResult(new WebhookProcessResult(
-            true, eventType, providerTxId, idempotencyKey, status, amount, currency, null));
+            true, eventType, providerTxId, idempotencyKey, status,
+            amount, currency.ToUpperInvariant(), null));
     }
+
+    private static bool TryReadString(JsonObject payload, string key, out string value)
+    {
+        value = "";
+        if (payload[key] is not JsonValue jsonValue
+            || !jsonValue.TryGetValue<string>(out var parsed)
+            || string.IsNullOrWhiteSpace(parsed))
+            return false;
+        value = parsed.Trim();
+        return true;
+    }
+
+    private static bool TryReadInt64(JsonObject payload, string key, out long value)
+    {
+        value = 0;
+        return payload[key] is JsonValue jsonValue
+            && jsonValue.TryGetValue<long>(out value);
+    }
+
+    private static WebhookProcessResult Rejected(string errorCode) =>
+        new(false, null, null, null, null, null, null, errorCode);
 
     public Task<RefundResult> RefundAsync(
         string providerTransactionId, long amountMinor, string currencyCode, string reason, CancellationToken ct)
