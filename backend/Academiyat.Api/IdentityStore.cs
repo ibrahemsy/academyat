@@ -16,7 +16,11 @@ public sealed record InstructorAssessmentAttemptRecord(
     Guid AttemptId, string AssessmentId, int AssessmentVersion,
     decimal? Score, decimal? MaxScore, bool? Passed, DateTimeOffset SubmittedAt);
 
-public sealed record AssessmentAttemptRecord(\n    Guid AttemptId, int AssessmentVersion, decimal? Score, decimal? MaxScore, bool? Passed,\n    DateTimeOffset StartedAt, DateTimeOffset? SubmittedAt);\n\npublic sealed record AuditEventRecord(
+public sealed record AssessmentAttemptRecord(
+    Guid AttemptId, int AssessmentVersion, decimal? Score, decimal? MaxScore, bool? Passed,
+    DateTimeOffset StartedAt, DateTimeOffset? SubmittedAt);
+
+public sealed record AuditEventRecord(
     Guid Id, Guid? ActorUserId, string? ActorEmail, string? AcademyId,
     string Action, string ResourceType, string ResourceId, string MetadataJson,
     DateTimeOffset CreatedAt);
