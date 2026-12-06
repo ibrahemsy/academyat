@@ -1,4 +1,5 @@
 using Academiyat.Api;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Xunit;
@@ -35,6 +36,13 @@ public sealed class CreatorCourseEndpointRouteTests
 
         Assert.Empty(duplicateRoutes);
         Assert.Contains("/api/v1/creator/courses", getRoutes);
+        Assert.Contains("/api/v1/creator/courses/{courseId:guid}/analytics", getRoutes);
+        var analyticsEndpoint = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Single(endpoint => endpoint.RoutePattern.RawText ==
+                "/api/v1/creator/courses/{courseId:guid}/analytics");
+        Assert.NotNull(analyticsEndpoint.Metadata.GetMetadata<IAuthorizeData>());
         Assert.Contains("/api/v1/creator/courses/{courseId:guid}/price", getRoutes);
         Assert.Contains("/api/v1/creator/catalog/courses", getRoutes);
         Assert.Contains("/api/v1/learning/creator-enrollments", getRoutes);

@@ -179,3 +179,8 @@ Newly linked YouTube channels remain in `pending` verification state. A SuperAdm
 ## Creator-owned course assessments
 
 Course owners can create a draft assessment containing multiple questions. The authoring interface supports single-choice, multiple-choice and short-answer questions, localized prompts/options, points, and answer keys. The API validates question and answer structure server-side. Draft assessments remain private; public student projections remove all answer keys and only include assessments approved for publication.
+
+
+## Creator course performance analytics
+
+The authenticated creator workspace exposes an owner-scoped course analytics endpoint. It reports aggregate enrollment totals, active enrollments, completed lesson records, assessment attempt totals, distinct learners who attempted assessments, average percentage score, passed attempt totals, latest assessment activity, and per-assessment aggregates. It deliberately omits learner names/IDs, individual scores, and submitted answer payloads. Average-score and pass-count values are suppressed until at least five distinct learners have attempted the course or assessment, so a small cohort cannot expose one learner's result through an aggregate. Course ownership is enforced in the database query and the route requires authentication. The Flutter creator workspace loads the summary when a course is selected and supports manual refresh.
