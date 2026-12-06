@@ -41,6 +41,7 @@ builder.Services.AddMarketplaceBilling();
 builder.Services.AddSingleton<CreatorLearningCollectionsStore>();
 builder.Services.AddSingleton<CreatorCourseStore>();
 builder.Services.AddSingleton<CreatorReferralStore>();
+builder.Services.AddSingleton<EducatorAffiliationManagementStore>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -171,6 +172,7 @@ app.MapHealthChecks("/health/live");
 
 // Independent educator profiles, affiliations, and creator workspaces.
 app.MapEducatorCreatorEndpoints();
+app.MapEducatorAffiliationManagementEndpoints();
 app.MapMarketplaceBillingEndpoints();
 app.MapCreatorLearningCollectionsEndpoints();
 app.MapCreatorCourseEndpoints();
