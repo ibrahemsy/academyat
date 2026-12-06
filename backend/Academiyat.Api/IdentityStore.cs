@@ -984,9 +984,12 @@ public sealed class IdentityStore : IAsyncDisposable
         NpgsqlCommand command, string academyId, string? search, string? role, string? status)
     {
         command.Parameters.AddWithValue("academy_id", academyId);
-        command.Parameters.AddWithValue("search", (object?)search ?? DBNull.Value);
-        command.Parameters.AddWithValue("role", (object?)role ?? DBNull.Value);
-        command.Parameters.AddWithValue("status", (object?)status ?? DBNull.Value);
+        command.Parameters.Add(new NpgsqlParameter("search", NpgsqlDbType.Text)
+            { Value = (object?)search ?? DBNull.Value });
+        command.Parameters.Add(new NpgsqlParameter("role", NpgsqlDbType.Text)
+            { Value = (object?)role ?? DBNull.Value });
+        command.Parameters.Add(new NpgsqlParameter("status", NpgsqlDbType.Text)
+            { Value = (object?)status ?? DBNull.Value });
     }
 
     public async Task<Guid?> CreateMediaAssetAsync(
