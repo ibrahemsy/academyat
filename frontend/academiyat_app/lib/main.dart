@@ -5532,6 +5532,10 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                         : '${_availableMinor} ${_currency.text.trim().toUpperCase()} (بوحدات العملة الصغرى)',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'الرصيد المعروض قابل للسحب بعد خصم طلبات السحب التي ما زالت قيد المراجعة أو الموافقة أو المعالجة.',
+                  ),
                   if (_busy) const LinearProgressIndicator(),
                 ],
               ),
