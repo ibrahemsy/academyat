@@ -437,7 +437,7 @@ public sealed class EducatorLifecycleTests
 
         var (attemptId, error) = await store.RecordLearnerAssessmentAttemptWithStatusAsync(
             Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "assessment-1",
-            new AssessmentGrade(1, "{}", 5, 10, false, 50), CancellationToken.None);
+            new AssessmentGrade(1, 5, 10, false, 50, "{}"), CancellationToken.None);
 
         Assert.Null(attemptId);
         Assert.Equal("database_unavailable", error);
