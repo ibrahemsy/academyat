@@ -564,11 +564,27 @@ app.MapPost("/api/v1/auth/login", async (
 
 
 app.MapPost("/api/v1/auth/refresh", async (
-    RefreshTokenRequest request, IdentityStore store, AuthTokenService tokens, CancellationToken ct) =>
+    RefreshTokenRequest request, IdentityStore store, AuthTokenService tokens,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     var accessTokenId = Guid.NewGuid();
-    var (user, refreshToken) = await store.RotateRefreshTokenAsync(
+    var (user, refreshToken, reuseDetectedUserId) = await store.RotateRefreshTokenAsync(
         request.RefreshToken, accessTokenId, ct);
+    if (reuseDetectedUserId is Guid compromisedUserId)
+    {
+        try
+        {
+            await store.RecordAuditEventAsync(
+                compromisedUserId, null, "account.refresh_token_reuse_detected",
+                "user", compromisedUserId.ToString(), null, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Could not record refresh-token reuse for user {UserId}.",
+                compromisedUserId);
+        }
+        return Results.Unauthorized();
+    }
     if (user is null || refreshToken is null) return Results.Unauthorized();
     var accessToken = tokens.Create(user, accessTokenId);
     await store.RecordAuditEventAsync(
