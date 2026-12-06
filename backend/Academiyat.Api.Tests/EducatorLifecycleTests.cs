@@ -431,6 +431,30 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task PublishedCreatorLevelRead_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (level, error) = await store.GetPublishedLevelWithStatusAsync(
+            "sample-creator", Guid.NewGuid(), "level-1", null, CancellationToken.None);
+
+        Assert.Null(level);
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task PublishedCreatorLevelRead_RejectsInvalidLevelId()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (level, error) = await store.GetPublishedLevelWithStatusAsync(
+            "sample-creator", Guid.NewGuid(), " ", null, CancellationToken.None);
+
+        Assert.Null(level);
+        Assert.Equal("invalid_level_id", error);
+    }
+
+    [Fact]
     public async Task PublishedCreatorCourseRead_FailsClosedWhenDatabaseIsUnavailable()
     {
         await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
