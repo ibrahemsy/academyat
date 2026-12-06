@@ -143,15 +143,18 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     public async Task<(CreatorCourseRecord? Course, string? Error)> CreateAsync(
         Guid userId, JsonObject document, CancellationToken ct)
     {
-        if (_dataSource is null) return (null, "database_unavailable");
+        if (userId == Guid.Empty) return (null, "invalid_user_id");
         if (!TryReadMetadata(document, out var title, out var description, out var language))
             return (null, "invalid_course_document");
+        if (_dataSource is null) return (null, "database_unavailable");
         document["status"] = "draft";
         document["visibility"] = "private";
         document["contentVersion"] = 1;
         if (document["provenance"] is JsonObject createProvenance)
             createProvenance["reviewStatus"] = "needs_review";
 
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         Guid workspaceId;
@@ -193,20 +196,29 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             new JsonObject { ["version"] = course.Version }, ct);
         await transaction.CommitAsync(ct);
         return (course, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
     }
 
     public async Task<(CreatorCourseRecord? Course, string? Error)> UpdateAsync(
         Guid userId, Guid courseId, int expectedVersion, JsonObject document, CancellationToken ct)
     {
-        if (_dataSource is null) return (null, "database_unavailable");
+        if (userId == Guid.Empty || courseId == Guid.Empty)
+            return (null, "invalid_identifier");
         if (expectedVersion < 1 || !TryReadMetadata(document, out var title, out var description, out var language))
             return (null, "invalid_course_document");
+        if (_dataSource is null) return (null, "database_unavailable");
         document["status"] = "draft";
         document["visibility"] = "private";
         document["contentVersion"] = expectedVersion + 1;
         if (document["provenance"] is JsonObject updateProvenance)
             updateProvenance["reviewStatus"] = "needs_review";
 
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
@@ -241,6 +253,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             new JsonObject { ["version"] = course.Version }, ct);
         await transaction.CommitAsync(ct);
         return (course, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
     }
 
     public async Task<(IReadOnlyList<CreatorCourseRecord> Courses, string? Error)> ListOwnedWithStatusAsync(
