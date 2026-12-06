@@ -370,5 +370,18 @@ public sealed class EducatorLifecycleTests
         Assert.Empty(workspaces);
         Assert.Equal("database_unavailable", error);
     }
+\n
+    [Fact]
+    public async Task SubmittedEducatorProfileQueue_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new EducatorStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorStore>());
 
+        var (profiles, error) = await store.ListSubmittedProfilesWithStatusAsync(CancellationToken.None);
+
+        Assert.Empty(profiles);
+        Assert.Equal("database_unavailable", error);
+    }
 }

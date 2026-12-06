@@ -10,9 +10,10 @@ public static class EducatorCreatorEndpoints
         app.MapGet("/api/v1/admin/educator-profiles/submissions", async (
             EducatorStore educator, CancellationToken ct) =>
         {
-            if (!educator.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await educator.ListSubmittedProfilesAsync(ct));
+            var (profiles, error) = await educator.ListSubmittedProfilesWithStatusAsync(ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            return Results.Ok(profiles);
         }).RequireAuthorization("SuperAdmin");
 
         app.MapPost("/api/v1/admin/educator-profiles/{educatorUserId:guid}/review", async (
