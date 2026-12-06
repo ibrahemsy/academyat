@@ -96,6 +96,8 @@ public static class CreatorLearningCollectionsEndpoints
                 return Results.Problem(statusCode: ownerStatus, title: ownerError);
             }
 
+            if (!creator.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
             var verifiedChannels = await creator.ListVerifiedYouTubeChannelIdsAsync(userId.Value, ct);
             if (!verifiedChannels.Contains(ownerChannelId!, StringComparer.Ordinal))
                 return Results.Conflict(new
