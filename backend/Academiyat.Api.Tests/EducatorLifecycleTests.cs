@@ -431,6 +431,39 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task SetCreatorCoursePrice_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.SetCoursePriceAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "GB", "GBP", 1250, CancellationToken.None);
+
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task SetCreatorCoursePrice_RejectsEmptyIdentifiers()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.SetCoursePriceAsync(
+            Guid.Empty, Guid.NewGuid(), "GB", "GBP", 1250, CancellationToken.None);
+
+        Assert.Equal("invalid_identifier", error);
+    }
+
+    [Fact]
+    public async Task SetCreatorCoursePrice_RejectsInvalidAmount()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.SetCoursePriceAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "GB", "GBP", 0, CancellationToken.None);
+
+        Assert.Equal("invalid_amount", error);
+    }
+
+    [Fact]
     public async Task PublishedCoursePrice_FailsClosedWhenDatabaseIsUnavailable()
     {
         await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
