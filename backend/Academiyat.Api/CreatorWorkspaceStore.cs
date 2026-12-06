@@ -32,8 +32,6 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
     private readonly NpgsqlDataSource? _dataSource;
     private readonly ILogger<CreatorWorkspaceStore> _logger;
 
-    public bool IsAvailable => _dataSource is not null;
-
     public CreatorWorkspaceStore(IConfiguration configuration, ILogger<CreatorWorkspaceStore> logger)
     {
         _logger = logger;
