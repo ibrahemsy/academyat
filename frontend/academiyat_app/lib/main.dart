@@ -8471,6 +8471,102 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       );
 }
 
+class AdminBillingReconciliationPage extends StatefulWidget {
+  const AdminBillingReconciliationPage({super.key});
+  @override
+  State<AdminBillingReconciliationPage> createState() => _AdminBillingReconciliationPageState();
+}
+
+class _AdminBillingReconciliationPageState extends State<AdminBillingReconciliationPage> {
+  Map<String, dynamic>? _report;
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  Future<void> _load() async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/billing/reconciliation?limit=100'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 30));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}' : 'HTTP ${response.statusCode}');
+      }
+      if (mounted) setState(() => _report = Map<String, dynamic>.from(decoded as Map));
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _metric(String title, dynamic value, IconData icon) => Card(
+    child: ListTile(leading: Icon(icon), title: Text(title),
+      trailing: Text('${value ?? 0}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+  );
+
+  String _issueTitle(String type) => switch (type) {
+    'captured_without_commission' => 'دفعة مسجلة دون قيد عمولة',
+    'commission_without_payment' => 'قيد عمولة دون معاملة دفع',
+    'duplicate_provider_transaction' => 'رقم معاملة مزود مكرر',
+    'refund_over_gross' => 'المبلغ المسترد يتجاوز الإجمالي',
+    _ => type,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final issues = (_report?['issues'] as List? ?? const [])
+        .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+    return Scaffold(
+      appBar: AppBar(title: const Text('مطابقة دفتر المدفوعات'), actions: [
+        IconButton(onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh), tooltip: 'تحديث'),
+      ]),
+      body: _busy && _report == null
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(padding: const EdgeInsets.all(16), children: [
+                const Text('فحوصات داخلية للاتساق بين معاملات الدفع ودفتر عمولات المدرسين. لا تمثل هذه النتائج تأكيداً من مزود الدفع أو البنك.',
+                  style: TextStyle(color: Colors.grey)),
+                if (_error != null) Card(color: Theme.of(context).colorScheme.errorContainer,
+                  child: Padding(padding: const EdgeInsets.all(12), child: Text(_error!))),
+                if (_report != null) ...[
+                  _metric('دفعات دون قيد عمولة', _report!['capturedWithoutCommissionCount'], Icons.receipt_long),
+                  _metric('عمولات دون معاملة دفع', _report!['commissionWithoutPaymentCount'], Icons.account_balance_wallet_outlined),
+                  _metric('مراجع مزود مكررة', _report!['duplicateProviderTransactionCount'], Icons.content_copy),
+                  _metric('استردادات أعلى من الإجمالي', _report!['refundOverGrossCount'], Icons.warning_amber),
+                  const SizedBox(height: 12),
+                  Text('الحالات التي تحتاج مراجعة (${issues.length})', style: Theme.of(context).textTheme.titleMedium),
+                  if (issues.isEmpty) const Card(child: ListTile(leading: Icon(Icons.check_circle_outline),
+                    title: Text('لم تُكتشف حالات ضمن الفحوصات الحالية.'))),
+                  ...issues.map((issue) => Card(child: ListTile(
+                    leading: const Icon(Icons.report_gmailerrorred_outlined),
+                    title: Text(_issueTitle('${issue['type'] ?? ''}')),
+                    subtitle: Text([
+                      if (issue['transactionId'] != null) 'المعاملة: ${issue['transactionId']}',
+                      if (issue['providerKey'] != null) 'المزود: ${issue['providerKey']}',
+                      if (issue['providerTransactionId'] != null) 'مرجع المزود: ${issue['providerTransactionId']}',
+                      if (issue['currencyCode'] != null) 'العملة: ${issue['currencyCode']}',
+                      if (issue['amountMinor'] != null) 'المبلغ بأصغر وحدة: ${issue['amountMinor']}',
+                      if (issue['relatedCount'] != null) 'عدد السجلات: ${issue['relatedCount']}',
+                    ].join(' • ')),
+                  ))),
+                  if (_report!['truncated'] == true)
+                    const Padding(padding: EdgeInsets.all(8), child: Text('تم عرض أول 100 حالة فقط؛ استخدم واجهة API لرفع حد العرض حتى 500.')),
+                ],
+              ]),
+            ),
+    );
+  }
+}
+
 class AdminPaymentTransactionsPage extends StatefulWidget {
   const AdminPaymentTransactionsPage({super.key});
   @override
@@ -9612,6 +9708,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   onPressed: _busy ? null : _saveBillingPrice,
                   icon: const Icon(Icons.price_change_outlined),
                   label: const Text('حفظ سعر الخطة'),
+                ),
+              ]),
+              _section('مطابقة دفتر المدفوعات', [
+                const Text('اكتشف حالات عدم الاتساق بين معاملات الدفع وعمولات المدرسين ومراجع مزودي الدفع والاستردادات.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const AdminBillingReconciliationPage(),
+                  )),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('فتح تقرير المطابقة'),
                 ),
               ]),
               _section('المعاملات المالية', [
