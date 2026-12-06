@@ -53,3 +53,5 @@ No Supabase client dependency is included. The Flutter app never connects direct
 Shared object storage/CDN migration, malware scanning/transcoding, PDF in-app viewer and watermarking, Google Meet OAuth and session provisioning, password reset and email verification UI, refresh-token rotation, offline sync, live payment-provider integration, automatic sandbox webhook simulation, accessibility review and production performance testing.
 
 The Flutter application and API have not yet completed a successful automated build in GitHub Actions. Do not treat the client as production-ready until Flutter analyze/build and device tests have passed.
+
+- The independent creator marketplace learner course page opens a dedicated Arabic lesson reader for structured lesson content, renders text/quote/heading and selectable code blocks, displays lesson position within the unit, and provides previous/next lesson navigation. Widget tests cover localized content, code rendering, and end-of-unit navigation state.
