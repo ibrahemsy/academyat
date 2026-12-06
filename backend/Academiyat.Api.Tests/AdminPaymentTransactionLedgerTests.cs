@@ -11,6 +11,18 @@ public sealed class AdminPaymentTransactionLedgerTests
         new(new ConfigurationBuilder().Build(), NullLogger<MarketplaceBillingStore>.Instance);
 
     [Theory]
+    [InlineData(-10, 0)]
+    [InlineData(0, 0)]
+    [InlineData(12.9, 12)]
+    [InlineData(12.1, 12)]
+    [InlineData(9223372036854775807, 9223372036854775807)]
+    public void Minor_amounts_are_clamped_to_non_negative_long_range(
+        decimal amount, long expected)
+    {
+        Assert.Equal(expected, MarketplaceBillingStore.ClampMinorAmount(amount));
+    }
+
+    [Theory]
     [InlineData(1000, 0, 1000)]
     [InlineData(1000, 250, 750)]
     [InlineData(1000, 1000, 0)]
