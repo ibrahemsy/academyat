@@ -7032,8 +7032,16 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                       _analyticsMetric('سجلات إكمال الدروس', _courseAnalytics!['completedLessonRecords']),
                       _analyticsMetric('محاولات الاختبارات', _courseAnalytics!['assessmentAttempts']),
                       _analyticsMetric('طلاب أدّوا اختباراً', _courseAnalytics!['assessedLearners']),
-                      _analyticsMetric('المعدل العام', '${((_courseAnalytics!['averageScorePercent'] as num?) ?? 0).toStringAsFixed(1)}%'),
-                      _analyticsMetric('محاولات ناجحة', _courseAnalytics!['passedAttempts']),
+                      _analyticsMetric(
+                        'المعدل العام',
+                        _courseAnalytics!['averageScorePercent'] == null
+                            ? 'يظهر بعد 5 طلاب'
+                            : '${(_courseAnalytics!['averageScorePercent'] as num).toStringAsFixed(1)}%',
+                      ),
+                      _analyticsMetric(
+                        'محاولات ناجحة',
+                        _courseAnalytics!['passedAttempts'] ?? 'يظهر بعد 5 طلاب',
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -7044,7 +7052,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         leading: const Icon(Icons.quiz_outlined),
                         title: Text('الاختبار: ${assessment['assessmentId'] ?? '—'}'),
                         subtitle: Text(
-                          'المحاولات: ${assessment['attempts'] ?? 0} • الطلاب: ${assessment['learners'] ?? 0} • متوسط الدرجات: ${((assessment['averageScorePercent'] as num?) ?? 0).toStringAsFixed(1)}% • الناجحون: ${assessment['passedAttempts'] ?? 0}',
+                          'المحاولات: ${assessment['attempts'] ?? 0} • الطلاب: ${assessment['learners'] ?? 0} • متوسط الدرجات: ${assessment['averageScorePercent'] == null ? 'يظهر بعد 5 طلاب' : (assessment['averageScorePercent'] as num).toStringAsFixed(1) + '%'} • الناجحون: ${assessment['passedAttempts'] ?? 'يظهر بعد 5 طلاب'}',
                         ),
                       ),
                     ),
