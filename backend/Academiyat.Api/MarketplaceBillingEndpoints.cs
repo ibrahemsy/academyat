@@ -294,6 +294,42 @@ public static class MarketplaceBillingEndpoints
             return Results.Created($"/api/v1/creator/payouts/{payout.Id}", payout);
         }).RequireAuthorization();
 
+        app.MapPost("/api/v1/creator/payouts/{requestId:guid}/cancel", async (
+            Guid requestId,
+            ClaimsPrincipal principal,
+            CreatorWorkspaceStore creator,
+            MarketplaceBillingStore billing,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
+            if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
+
+            var (payout, error) = await billing.CancelCreatorPayoutRequestAsync(
+                requestId, workspace.Id, userId.Value, ct);
+            if (error == "request_not_found_or_not_cancellable")
+                return Results.Conflict(new { code = error });
+            if (error is not null)
+                return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: error);
+
+            await identity.RecordAuditEventAsync(
+                userId, null, "billing.payout_cancelled_by_creator", "creator_payout_request",
+                payout!.Id.ToString(),
+                new JsonObject
+                {
+                    ["creatorProfileId"] = payout.CreatorProfileId.ToString(),
+                    ["amountMinor"] = payout.AmountMinor,
+                    ["currency"] = payout.CurrencyCode,
+                    ["status"] = payout.Status
+                }, ct);
+
+            return Results.Ok(payout);
+        }).RequireAuthorization();
+
         app.MapGet("/api/v1/admin/billing/payouts", async (
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
