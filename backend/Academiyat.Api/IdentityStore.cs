@@ -901,14 +901,34 @@ public sealed class IdentityStore : IAsyncDisposable
             FROM academy_users u
             WHERE u.normalized_email = @email AND u.is_active = true
             ON CONFLICT (academy_id, user_id)
-            DO UPDATE SET role = EXCLUDED.role, status = EXCLUDED.status;
+            DO UPDATE SET role = EXCLUDED.role, status = EXCLUDED.status
+            WHERE academy_memberships.role IS DISTINCT FROM EXCLUDED.role
+               OR academy_memberships.status IS DISTINCT FROM EXCLUDED.status;
             """, connection, transaction);
         command.Parameters.AddWithValue("academy_id", academyId);
         command.Parameters.AddWithValue("role", role);
         command.Parameters.AddWithValue("status", status);
         command.Parameters.AddWithValue("email", NormalizeEmail(email));
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
-        if (changed != 1) return "academy_or_user_not_found";
+        if (changed == 0)
+        {
+            await using var existing = new NpgsqlCommand("""
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM academy_memberships m
+                    JOIN academy_users u ON u.id = m.user_id
+                    WHERE m.academy_id = @academy_id
+                      AND u.normalized_email = @email
+                      AND u.is_active = true
+                );
+                """, connection, transaction);
+            existing.Parameters.AddWithValue("academy_id", academyId);
+            existing.Parameters.AddWithValue("email", NormalizeEmail(email));
+            var membershipExists = (bool)(await existing.ExecuteScalarAsync(cancellationToken) ?? false);
+            if (!membershipExists) return "academy_or_user_not_found";
+            await transaction.CommitAsync(cancellationToken);
+            return "already_current";
+        }
 
         await transaction.CommitAsync(cancellationToken);
         return null;
