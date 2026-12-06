@@ -331,6 +331,36 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     public static JsonObject ToStudentLevelDocument(JsonObject source)
     {
         var level = (JsonObject)source.DeepClone();
+
+        // Public previews must never disclose private storage identifiers, signed-media
+        // references, live meeting URLs, or internal review/source metadata.
+        level.Remove("media");
+        level.Remove("liveSessions");
+        level.Remove("provenance");
+
+        if (level["units"] is JsonArray units)
+        {
+            foreach (var unit in units.OfType<JsonObject>())
+            {
+                unit.Remove("media");
+                if (unit["lessons"] is not JsonArray lessons) continue;
+                foreach (var lesson in lessons.OfType<JsonObject>())
+                {
+                    lesson.Remove("media");
+                    if (lesson["content"]?["blocks"] is not JsonArray blocks) continue;
+                    var safeBlocks = blocks.OfType<JsonObject>()
+                        .Where(block => ReadString(block["type"]) != "image")
+                        .Select(block =>
+                        {
+                            var safeBlock = (JsonObject)block.DeepClone();
+                            safeBlock.Remove("assetId");
+                            return (JsonNode?)safeBlock;
+                        }).ToArray();
+                    lesson["content"]!["blocks"] = new JsonArray(safeBlocks);
+                }
+            }
+        }
+
         if (level["assessments"] is JsonArray assessments)
         {
             level["assessments"] = new JsonArray(assessments.OfType<JsonObject>()
