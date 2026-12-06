@@ -29,9 +29,12 @@ public static class CreatorCourseEndpoints
         app.MapGet("/api/v1/creator/{slug}/courses", async (
             string slug, CreatorCourseStore courses, CancellationToken ct) =>
         {
-            if (!courses.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await courses.ListPublishedCatalogByCreatorAsync(slug, ct));
+            var (catalog, error) = await courses.ListPublishedCatalogByCreatorWithStatusAsync(slug, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+            return Results.Ok(catalog);
         });
 
         app.MapGet("/api/v1/creator/courses", async (
@@ -236,9 +239,10 @@ public static class CreatorCourseEndpoints
         app.MapGet("/api/v1/creator/catalog/courses", async (
             CreatorCourseStore courses, CancellationToken ct) =>
         {
-            if (!courses.IsAvailable)
-                return Results.Problem(statusCode: 503, title: "database_unavailable");
-            return Results.Ok(await courses.ListPublishedCatalogAsync(ct));
+            var (catalog, error) = await courses.ListPublishedCatalogWithStatusAsync(ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            return Results.Ok(catalog);
         });
 
         app.MapGet("/api/v1/creator/{slug}/courses/{courseId:guid}/levels/{levelId}", async (
