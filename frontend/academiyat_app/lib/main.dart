@@ -8194,6 +8194,7 @@ class AdminAuditLogPage extends StatefulWidget {
 class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
   final _academyId = TextEditingController();
   final _action = TextEditingController();
+  final _resourceType = TextEditingController();
   List<Map<String, dynamic>> _items = [];
   int _page = 1;
   int _pageSize = 50;
@@ -8211,6 +8212,7 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
   void dispose() {
     _academyId.dispose();
     _action.dispose();
+    _resourceType.dispose();
     super.dispose();
   }
 
@@ -8229,6 +8231,8 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
       final action = _action.text.trim();
       if (academyId.isNotEmpty) query['academyId'] = academyId;
       if (action.isNotEmpty) query['action'] = action;
+      final resourceType = _resourceType.text.trim();
+      if (resourceType.isNotEmpty) query['resourceType'] = resourceType;
       final uri = Uri.parse('$apiBaseUrl/api/v1/admin/audit-events')
           .replace(queryParameters: query);
       final response = await http.get(
@@ -8301,6 +8305,16 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
             decoration: const InputDecoration(
               labelText: 'تصفية حسب نوع العملية (اختياري)',
               hintText: 'مثال: course.updated',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _load(resetPage: true),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _resourceType,
+            decoration: const InputDecoration(
+              labelText: 'نوع المورد (اختياري)',
+              hintText: 'مثال: course أو lesson أو membership',
               border: OutlineInputBorder(),
             ),
             onSubmitted: (_) => _load(resetPage: true),
