@@ -83,6 +83,9 @@ bool isValidCreatorYouTubeVideoUrl(String value) {
       RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(id);
 }
 
+bool isCurrentCreatorPlaylistResponse(String? selectedPlaylistId, String responsePlaylistId) =>
+    selectedPlaylistId == responsePlaylistId;
+
 Uri? buildCreatorReferralShareUri({Uri? baseUri, required String code}) {
   if (!RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(code)) return null;
   final base = baseUri ?? Uri.base;
@@ -8112,12 +8115,12 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     try {
       final result = await _request(
           'GET', '/api/v1/creator/playlists/$playlistId/items');
-      if (mounted && _selectedPlaylistId == playlistId) {
+      if (mounted && isCurrentCreatorPlaylistResponse(_selectedPlaylistId, playlistId)) {
         setState(() => _playlistItems = (result['_data'] as List? ?? const [])
             .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList());
       }
     } catch (error) {
-      if (mounted && _selectedPlaylistId == playlistId) {
+      if (mounted && isCurrentCreatorPlaylistResponse(_selectedPlaylistId, playlistId)) {
         setState(() {
           _playlistItems = [];
           _error = error.toString().replaceFirst('Exception: ', '');

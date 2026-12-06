@@ -1,9 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-
-bool isCurrentCreatorPlaylistResponse(
-  String? selectedPlaylistId,
-  String responsePlaylistId,
-) => selectedPlaylistId == responsePlaylistId;
+import 'package:academiyat_app/main.dart';
 
 void main() {
   group('creator playlist response selection', () {
