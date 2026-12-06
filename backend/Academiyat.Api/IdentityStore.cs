@@ -87,6 +87,18 @@ public sealed class IdentityStore : IAsyncDisposable
                 created_at timestamptz NOT NULL DEFAULT now(),
                 last_login_at timestamptz NULL
             );
+            CREATE TABLE IF NOT EXISTS academy_account_action_tokens (
+                id uuid PRIMARY KEY,
+                user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE CASCADE,
+                purpose text NOT NULL CHECK (purpose IN ('email_verification','password_reset')),
+                token_hash text NOT NULL UNIQUE,
+                created_at timestamptz NOT NULL DEFAULT now(),
+                expires_at timestamptz NOT NULL,
+                consumed_at timestamptz NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_account_action_tokens_active
+                ON academy_account_action_tokens(user_id, purpose, expires_at)
+                WHERE consumed_at IS NULL;
             CREATE TABLE IF NOT EXISTS academies (
                 id text PRIMARY KEY,
                 display_name jsonb NOT NULL,
@@ -367,6 +379,187 @@ public sealed class IdentityStore : IAsyncDisposable
         }
 
         return (user, null);
+    }
+
+    public async Task<(string? Email, string? Token)> CreateAccountActionTokenAsync(
+        string email, string purpose, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || purpose is not ("email_verification" or "password_reset"))
+            return (null, null);
+        var rawBytes = RandomNumberGenerator.GetBytes(32);
+        var token = Convert.ToBase64String(rawBytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var tokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        Guid? userId = null;
+        string? storedEmail = null;
+        await using (var find = new NpgsqlCommand("""
+            SELECT id, email FROM academy_users
+            WHERE normalized_email = @email AND is_active = true
+              AND (@purpose <> 'email_verification' OR email_confirmed = false);
+            """, connection, transaction))
+        {
+            find.Parameters.AddWithValue("email", NormalizeEmail(email));
+            find.Parameters.AddWithValue("purpose", purpose);
+            await using var reader = await find.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                userId = reader.GetGuid(0);
+                storedEmail = reader.GetString(1);
+            }
+        }
+        if (userId is null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return (null, null);
+        }
+
+        await using (var invalidate = new NpgsqlCommand("""
+            UPDATE academy_account_action_tokens SET consumed_at = now()
+            WHERE user_id = @user_id AND purpose = @purpose AND consumed_at IS NULL;
+            """, connection, transaction))
+        {
+            invalidate.Parameters.AddWithValue("user_id", userId.Value);
+            invalidate.Parameters.AddWithValue("purpose", purpose);
+            await invalidate.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await using (var insert = new NpgsqlCommand("""
+            INSERT INTO academy_account_action_tokens
+                (id, user_id, purpose, token_hash, expires_at)
+            VALUES (@id, @user_id, @purpose, @hash,
+                now() + CASE WHEN @purpose = 'email_verification'
+                    THEN interval '24 hours' ELSE interval '30 minutes' END);
+            """, connection, transaction))
+        {
+            insert.Parameters.AddWithValue("id", Guid.NewGuid());
+            insert.Parameters.AddWithValue("user_id", userId.Value);
+            insert.Parameters.AddWithValue("purpose", purpose);
+            insert.Parameters.AddWithValue("hash", tokenHash);
+            await insert.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
+        return (storedEmail, token);
+    }
+
+    public async Task<bool> ConfirmEmailAsync(string? token, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || string.IsNullOrWhiteSpace(token) || token.Length > 128)
+            return false;
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        Guid userId;
+        await using (var consume = new NpgsqlCommand("""
+            UPDATE academy_account_action_tokens
+            SET consumed_at = now()
+            WHERE token_hash = @hash AND purpose = 'email_verification'
+              AND consumed_at IS NULL AND expires_at > now()
+            RETURNING user_id;
+            """, connection, transaction))
+        {
+            consume.Parameters.AddWithValue("hash", hash);
+            var result = await consume.ExecuteScalarAsync(cancellationToken);
+            if (result is not Guid id) return false;
+            userId = id;
+        }
+        await using (var update = new NpgsqlCommand("""
+            UPDATE academy_users SET email_confirmed = true
+            WHERE id = @id AND is_active = true;
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("id", userId);
+            if (await update.ExecuteNonQueryAsync(cancellationToken) != 1) return false;
+        }
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @user_id, 'account.email_confirmed', 'user', @resource_id, '{}'::jsonb);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("user_id", userId);
+            audit.Parameters.AddWithValue("resource_id", userId.ToString());
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<string?> ResetPasswordWithTokenAsync(
+        string? token, string newPassword, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 12 || newPassword.Length > 256)
+            return "password_policy";
+        if (_dataSource is null) return "database_unavailable";
+        if (string.IsNullOrWhiteSpace(token) || token.Length > 128) return "invalid_or_expired_token";
+        var tokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        Guid userId;
+        string email;
+        string role;
+        bool confirmed;
+        DateTime created;
+        await using (var lookup = new NpgsqlCommand("""
+            SELECT t.user_id, u.email, u.global_role, u.email_confirmed, u.created_at
+            FROM academy_account_action_tokens t
+            JOIN academy_users u ON u.id = t.user_id
+            WHERE t.token_hash = @hash AND t.purpose = 'password_reset'
+              AND t.consumed_at IS NULL AND t.expires_at > now() AND u.is_active = true
+            FOR UPDATE OF t, u;
+            """, connection, transaction))
+        {
+            lookup.Parameters.AddWithValue("hash", tokenHash);
+            await using var reader = await lookup.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken)) return "invalid_or_expired_token";
+            userId = reader.GetGuid(0);
+            email = reader.GetString(1);
+            role = reader.GetString(2);
+            confirmed = reader.GetBoolean(3);
+            created = reader.GetDateTime(4);
+        }
+        var user = new AcademyUser(userId, email, role, confirmed,
+            new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)));
+        var passwordHash = _passwordHasher.HashPassword(user, newPassword);
+        await using (var update = new NpgsqlCommand("""
+            UPDATE academy_users SET password_hash = @hash,
+                failed_login_count = 0, lockout_until = NULL
+            WHERE id = @id;
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("hash", passwordHash);
+            update.Parameters.AddWithValue("id", userId);
+            await update.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await using (var consume = new NpgsqlCommand("""
+            UPDATE academy_account_action_tokens SET consumed_at = now()
+            WHERE user_id = @id AND purpose = 'password_reset' AND consumed_at IS NULL;
+            """, connection, transaction))
+        {
+            consume.Parameters.AddWithValue("id", userId);
+            await consume.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await using (var revokeSessions = new NpgsqlCommand("""
+            UPDATE academy_refresh_tokens SET revoked_at = now()
+            WHERE user_id = @id AND revoked_at IS NULL;
+            """, connection, transaction))
+        {
+            revokeSessions.Parameters.AddWithValue("id", userId);
+            await revokeSessions.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @user_id, 'account.password_reset_completed', 'user', @resource_id, '{}'::jsonb);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("user_id", userId);
+            audit.Parameters.AddWithValue("resource_id", userId.ToString());
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
+        return null;
     }
 
     public async Task<string?> ChangePasswordAsync(

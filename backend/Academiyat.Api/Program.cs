@@ -29,6 +29,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
+builder.Services.AddHttpClient(nameof(EmailDeliveryService), client =>
+    client.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddTransient<EmailDeliveryService>();
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
@@ -485,6 +488,7 @@ app.MapPost("/api/v1/auth/register", async (
     IdentityStore store,
     AuthTokenService tokens,
     IConfiguration configuration,
+    EmailDeliveryService emailDelivery,
     CancellationToken ct) =>
 {
     if (!configuration.GetValue("Auth:AllowPublicRegistration", false))
@@ -511,6 +515,26 @@ app.MapPost("/api/v1/auth/register", async (
         };
     await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
         user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
+    var verificationEmailSent = false;
+    if (!user.EmailConfirmed && emailDelivery.IsConfigured)
+    {
+        var (recipient, verificationToken) = await store.CreateAccountActionTokenAsync(
+            user.Email, "email_verification", ct);
+        if (recipient is not null && verificationToken is not null)
+            verificationEmailSent = await SendAccountEmailAsync(emailDelivery, recipient,
+                "تأكيد البريد الإلكتروني - الأكاديمية العالمية للتعليم",
+                "email-verification", verificationToken, ct);
+    }
+    if (configuration.GetValue("Auth:RequireEmailConfirmation", false) && !user.EmailConfirmed)
+    {
+        if (!emailDelivery.IsConfigured || !verificationEmailSent)
+            return Results.Problem(title: "Email delivery is not configured or unavailable", statusCode: 503);
+        return Results.Accepted(value: new {
+            code = "email_confirmation_required",
+            membershipStatus,
+            message = "تحقق من بريدك الإلكتروني لتفعيل الحساب."
+        });
+    }
     var accessTokenId = Guid.NewGuid();
     var accessToken = tokens.Create(user, accessTokenId);
     var refreshToken = await store.CreateRefreshTokenAsync(user.Id, accessTokenId, ct);
@@ -530,6 +554,7 @@ app.MapPost("/api/v1/auth/login", async (
     LoginRequest request,
     IdentityStore store,
     AuthTokenService tokens,
+    IConfiguration configuration,
     CancellationToken ct) =>
 {
     if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
@@ -544,6 +569,9 @@ app.MapPost("/api/v1/auth/login", async (
             "account_temporarily_locked" => Results.Problem(title: "Account temporarily locked", statusCode: 429),
             _ => Results.Unauthorized()
         };
+    if (configuration.GetValue("Auth:RequireEmailConfirmation", false)
+        && !user!.EmailConfirmed)
+        return Results.Problem(title: "Email confirmation is required", statusCode: 403);
     await store.RecordAuditEventAsync(
         user!.Id, null, "account.login_succeeded", "user", user.Id.ToString(),
         new JsonObject { ["authentication"] = "password" }, ct);
@@ -598,6 +626,63 @@ app.MapPost("/api/v1/auth/refresh", async (
         refreshExpiresIn = 2592000,
         user = new { id = user.Id, email = user.Email, role = user.Role }
     });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/email-verification/request", async (
+    EmailAddressRequest request, IdentityStore store, EmailDeliveryService emailDelivery,
+    IConfiguration configuration, CancellationToken ct) =>
+{
+    if (!emailDelivery.IsConfigured)
+        return Results.Problem(title: "Email delivery is not configured", statusCode: 503);
+    if (!string.IsNullOrWhiteSpace(request.Email))
+    {
+        var (recipient, token) = await store.CreateAccountActionTokenAsync(
+            request.Email, "email_verification", ct);
+        if (recipient is not null && token is not null)
+            await SendAccountEmailAsync(emailDelivery, recipient,
+                "تأكيد البريد الإلكتروني - الأكاديمية العالمية للتعليم",
+                "email-verification", token, ct);
+    }
+    return Results.Accepted(value: new { message = "إذا كان الحساب يحتاج إلى تأكيد، فسيتم إرسال رسالة إلى البريد المسجل." });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/email-verification/confirm", async (
+    AccountTokenRequest request, IdentityStore store, CancellationToken ct) =>
+{
+    if (!await store.ConfirmEmailAsync(request.Token, ct))
+        return Results.BadRequest(new { code = "invalid_or_expired_token" });
+    return Results.Ok(new { emailConfirmed = true });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/password/forgot", async (
+    EmailAddressRequest request, IdentityStore store, EmailDeliveryService emailDelivery,
+    IConfiguration configuration, CancellationToken ct) =>
+{
+    if (!emailDelivery.IsConfigured)
+        return Results.Problem(title: "Email delivery is not configured", statusCode: 503);
+    if (!string.IsNullOrWhiteSpace(request.Email))
+    {
+        var (recipient, token) = await store.CreateAccountActionTokenAsync(
+            request.Email, "password_reset", ct);
+        if (recipient is not null && token is not null)
+            await SendAccountEmailAsync(emailDelivery, recipient,
+                "إعادة تعيين كلمة المرور - الأكاديمية العالمية للتعليم",
+                "password-reset", token, ct);
+    }
+    return Results.Accepted(value: new { message = "إذا كان البريد مرتبطاً بحساب، فستصلك رسالة لإعادة تعيين كلمة المرور." });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/password/reset", async (
+    PasswordResetRequest request, IdentityStore store, CancellationToken ct) =>
+{
+    var error = await store.ResetPasswordWithTokenAsync(request.Token, request.NewPassword, ct);
+    if (error is not null)
+        return error == "password_policy"
+            ? Results.BadRequest(new { code = error, minimumLength = 12 })
+            : error == "database_unavailable"
+                ? Results.Problem(title: "Identity database is unavailable", statusCode: 503)
+                : Results.BadRequest(new { code = error });
+    return Results.Ok(new { passwordChanged = true, sessionsRevoked = true });
 }).RequireRateLimiting("auth");
 
 app.MapPost("/api/v1/auth/change-password", async (
@@ -1642,6 +1727,16 @@ static string LocalizedCatalogText(JsonElement course, string propertyName, stri
         .FirstOrDefault(text => !string.IsNullOrWhiteSpace(text))?.Trim() ?? string.Empty;
 }
 
+static async Task<bool> SendAccountEmailAsync(
+    EmailDeliveryService delivery, string recipient,
+    string subject, string action, string token, CancellationToken cancellationToken)
+{
+    var operation = action == "password-reset" ? "إعادة تعيين كلمة المرور" : "تأكيد البريد الإلكتروني";
+    var text = $"{operation}. أدخل الرمز التالي داخل تطبيق الأكاديمية. الرمز صالح لفترة محدودة ويستخدم مرة واحدة:\\n{token}";
+    var html = $"<p>{operation}. أدخل الرمز التالي داخل تطبيق الأكاديمية. الرمز صالح لفترة محدودة ويستخدم مرة واحدة:</p><p><strong>{System.Net.WebUtility.HtmlEncode(token)}</strong></p>";
+    return await delivery.SendAsync(recipient, subject, text, html, cancellationToken);
+}
+
 static Guid? ActorId(ClaimsPrincipal principal) =>
     Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
@@ -1705,6 +1800,10 @@ public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVers
 
 
 public sealed record RegisterRequest(string Email, string Password, string AcademyId);
+public sealed record EmailAddressRequest(string Email);
+public sealed record AccountTokenRequest(string Token);
+public sealed record PasswordResetRequest(string Token, string NewPassword);
+
 public sealed record LoginRequest(string Email, string Password);\npublic sealed record RefreshTokenRequest(string RefreshToken);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
