@@ -209,16 +209,24 @@ public sealed class IdentityStore : IAsyncDisposable
                 id uuid PRIMARY KEY,
                 user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE CASCADE,
                 token_hash text NOT NULL UNIQUE,
+                family_id uuid NOT NULL,
                 access_token_id uuid NULL,
                 created_at timestamptz NOT NULL DEFAULT now(),
                 expires_at timestamptz NOT NULL,
                 revoked_at timestamptz NULL
             );
             ALTER TABLE academy_refresh_tokens
+                ADD COLUMN IF NOT EXISTS family_id uuid NULL;
+            UPDATE academy_refresh_tokens SET family_id = id WHERE family_id IS NULL;
+            ALTER TABLE academy_refresh_tokens ALTER COLUMN family_id SET NOT NULL;
+            ALTER TABLE academy_refresh_tokens
                 ADD COLUMN IF NOT EXISTS access_token_id uuid NULL;
             CREATE UNIQUE INDEX IF NOT EXISTS ix_academy_refresh_tokens_access_token
                 ON academy_refresh_tokens(access_token_id)
                 WHERE access_token_id IS NOT NULL;
+            CREATE INDEX IF NOT EXISTS ix_academy_refresh_tokens_family_active
+                ON academy_refresh_tokens(family_id)
+                WHERE revoked_at IS NULL;
             CREATE INDEX IF NOT EXISTS ix_academy_refresh_tokens_user_active
                 ON academy_refresh_tokens(user_id, expires_at)
                 WHERE revoked_at IS NULL;
@@ -1701,15 +1709,17 @@ public sealed class IdentityStore : IAsyncDisposable
     {
         if (_dataSource is null) throw new InvalidOperationException("Identity database is unavailable.");
         var token = RefreshTokenCodec.Create();
+        var familyId = Guid.NewGuid();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            INSERT INTO academy_refresh_tokens (id, user_id, token_hash, access_token_id, expires_at)
-            SELECT @id, id, @hash, @access_token_id, now() + interval '30 days'
+            INSERT INTO academy_refresh_tokens (id, user_id, token_hash, family_id, access_token_id, expires_at)
+            SELECT @id, id, @hash, @family_id, @access_token_id, now() + interval '30 days'
             FROM academy_users WHERE id = @user_id AND is_active = true;
             """, connection);
         command.Parameters.AddWithValue("id", Guid.NewGuid());
         command.Parameters.AddWithValue("user_id", userId);
         command.Parameters.AddWithValue("hash", RefreshTokenCodec.Hash(token));
+        command.Parameters.AddWithValue("family_id", familyId);
         command.Parameters.AddWithValue("access_token_id", accessTokenId);
         if (await command.ExecuteNonQueryAsync(cancellationToken) != 1)
             throw new InvalidOperationException("Cannot issue a refresh token for an inactive account.");
@@ -1725,10 +1735,11 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         Guid userId;
+        Guid familyId;
         bool revoked;
         DateTime expiresAt;
         await using (var lookup = new NpgsqlCommand("""
-            SELECT user_id, expires_at, revoked_at
+            SELECT user_id, family_id, expires_at, revoked_at
             FROM academy_refresh_tokens
             WHERE token_hash = @hash
             FOR UPDATE;
@@ -1738,8 +1749,9 @@ public sealed class IdentityStore : IAsyncDisposable
             await using var reader = await lookup.ExecuteReaderAsync(cancellationToken);
             if (!await reader.ReadAsync(cancellationToken)) return (null, null, null);
             userId = reader.GetGuid(0);
-            expiresAt = reader.GetDateTime(1);
-            revoked = !reader.IsDBNull(2);
+            familyId = reader.GetGuid(1);
+            expiresAt = reader.GetDateTime(2);
+            revoked = !reader.IsDBNull(3);
         }
 
         if (revoked)
@@ -1788,13 +1800,14 @@ public sealed class IdentityStore : IAsyncDisposable
 
         var replacement = RefreshTokenCodec.Create();
         await using (var insert = new NpgsqlCommand("""
-            INSERT INTO academy_refresh_tokens (id, user_id, token_hash, access_token_id, expires_at)
-            VALUES (@id, @user_id, @hash, @access_token_id, now() + interval '30 days');
+            INSERT INTO academy_refresh_tokens (id, user_id, token_hash, family_id, access_token_id, expires_at)
+            VALUES (@id, @user_id, @hash, @family_id, @access_token_id, now() + interval '30 days');
             """, connection, transaction))
         {
             insert.Parameters.AddWithValue("id", Guid.NewGuid());
             insert.Parameters.AddWithValue("user_id", userId);
             insert.Parameters.AddWithValue("hash", RefreshTokenCodec.Hash(replacement));
+            insert.Parameters.AddWithValue("family_id", familyId);
             insert.Parameters.AddWithValue("access_token_id", accessTokenId);
             await insert.ExecuteNonQueryAsync(cancellationToken);
         }
@@ -1909,27 +1922,26 @@ public sealed class IdentityStore : IAsyncDisposable
         var currentHash = RefreshTokenCodec.Hash(currentRefreshToken!);
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        Guid currentFamilyId;
         await using (var verify = new NpgsqlCommand("""
-            SELECT EXISTS (
-                SELECT 1 FROM academy_refresh_tokens
-                WHERE user_id = @user_id AND token_hash = @hash
-                  AND revoked_at IS NULL AND expires_at > now()
-            );
+            SELECT family_id FROM academy_refresh_tokens
+            WHERE user_id = @user_id AND token_hash = @hash
+              AND revoked_at IS NULL AND expires_at > now();
             """, connection, transaction))
         {
             verify.Parameters.AddWithValue("user_id", userId);
             verify.Parameters.AddWithValue("hash", currentHash);
-            var currentSessionIsActive =
-                (bool)(await verify.ExecuteScalarAsync(cancellationToken) ?? false);
-            if (!currentSessionIsActive) return -1;
+            var family = await verify.ExecuteScalarAsync(cancellationToken);
+            if (family is not Guid activeFamilyId) return -1;
+            currentFamilyId = activeFamilyId;
         }
         await using var revoke = new NpgsqlCommand("""
             UPDATE academy_refresh_tokens SET revoked_at = now()
-            WHERE user_id = @user_id AND token_hash <> @current_hash
+            WHERE user_id = @user_id AND family_id <> @current_family_id
               AND revoked_at IS NULL AND expires_at > now();
             """, connection, transaction);
         revoke.Parameters.AddWithValue("user_id", userId);
-        revoke.Parameters.AddWithValue("current_hash", currentHash);
+        revoke.Parameters.AddWithValue("current_family_id", currentFamilyId);
         var count = await revoke.ExecuteNonQueryAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return count;
