@@ -120,3 +120,13 @@ Educators may withdraw only their own pending affiliation request using `DELETE 
 
 
 The super-admin affiliation queue includes educator display names and localized academy names through read-only joins to the educator profile and academy directory. It continues to expose the educator's user ID for unambiguous review while avoiding a separate lookup round trip per request.
+
+
+## Educator affiliation lifecycle management
+
+The super-admin affiliation management screen lists approved active and suspended educator affiliations with localized educator/academy context. Super-admins can suspend an active affiliation, reactivate a suspended affiliation, or end either state. Ended affiliations are terminal and are not returned to the managed queue. The API enforces the transition rules in the database update itself and writes the state change plus its `academy_audit_events` record in one PostgreSQL transaction. The API is exposed at:
+
+- `GET /api/v1/admin/educator-affiliations/managed`
+- `PATCH /api/v1/admin/educator-affiliations/{affiliationId}/status` with `active`, `suspended`, or `ended`
+
+These endpoints require the `SuperAdmin` policy. The existing educator self-service withdrawal and pending-review workflow remains separate.
