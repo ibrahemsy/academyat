@@ -4306,7 +4306,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                 subtitle: Text(
                   'مزود الدفع: ${payout['payoutProvider']}\n'
                   'تاريخ الطلب: ${payout['createdAt']}'
-                  '${payout['providerPayoutReference'] == null ? '' : '\\nمرجع التحويل: ${payout['providerPayoutReference']}'}',
+                  '${payout['providerPayoutReference'] == null ? '' : '\nمرجع التحويل: ${payout['providerPayoutReference']}'}',
                 ),
                 isThreeLine: true,
               ),
