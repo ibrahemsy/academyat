@@ -211,3 +211,9 @@ dotnet run --project backend/Academiyat.Api
 - Captured-payment persistence serializes claims for the same provider key and provider transaction ID using a transaction-scoped PostgreSQL advisory lock.
 - If a provider transaction ID is already attached to a payment, a webhook using a different platform idempotency key is rejected with `provider_transaction_reused`; it cannot create a second transaction or commission entry.
 - This is a server-side ledger replay guard, not a replacement for provider event-signature verification, provider-side idempotency, or a dedicated unique database constraint in a future migration.
+
+### Administrative billing reconciliation
+- `GET /api/v1/admin/billing/reconciliation?limit=100` is restricted to `super_admin` and runs read-only checks across payment transactions and creator commission entries.
+- It counts captured/partially-refunded/refunded transactions without a commission entry, commission entries without a payment transaction, duplicate provider transaction references, and refunds exceeding gross amounts.
+- The response includes up to 500 recent issue samples and a `truncated` flag. Amounts are reported in their original currency's minor units; do not aggregate different currencies without conversion.
+- This is an internal-ledger consistency report. It does not contact payment providers or prove settlement, chargeback, bank-transfer, or payout completion.
