@@ -959,11 +959,34 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
                     return ExpansionTile(
                       title:Text(_localized(unit['title']).isEmpty?'وحدة تعليمية':_localized(unit['title'])),
                       subtitle:Text('الدروس: ${lessons.length}'),
-                      children:lessons.whereType<Map>().map((lesson)=>ListTile(
-                        leading:const Icon(Icons.play_lesson_outlined),
-                        title:Text(_localized(lesson['title']).isEmpty?'درس':_localized(lesson['title'])),
-                        subtitle:Text(_localized(lesson['description'])),
-                      )).toList(),
+                      children:lessons.whereType<Map>().map((lesson) {
+                        final lessonItems = lessons.whereType<Map>()
+                            .map((item) => Map<String, dynamic>.from(item)).toList();
+                        final lessonIndex = lessonItems.indexWhere(
+                            (item) => item['id']?.toString() == lesson['id']?.toString());
+                        final blocks = ((lesson['content'] as Map?)?['blocks'] as List? ?? const []);
+                        return ListTile(
+                          leading: const Icon(Icons.play_lesson_outlined),
+                          title: Text(_localized(lesson['title']).isEmpty
+                              ? 'درس' : _localized(lesson['title'])),
+                          subtitle: Text(
+                            '${_localized(lesson['description'])}'
+                            '${blocks.isEmpty ? ' • لا يوجد محتوى' : ' • ${blocks.length} عناصر تعليمية'}',
+                          ),
+                          trailing: const Icon(Icons.chevron_left),
+                          onTap: () {
+                            Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => CreatorMarketplaceLessonPage(
+                                courseTitle: course['title']?.toString() ?? 'دورة تعليمية',
+                                levelTitle: _localized(level['title']),
+                                unitTitle: _localized(unit['title']),
+                                lessons: lessonItems,
+                                initialIndex: lessonIndex < 0 ? 0 : lessonIndex,
+                              ),
+                            ));
+                          },
+                        );
+                      }).toList(),
                     );
                   }).toList(),
                 ));
@@ -974,6 +997,194 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
       ),
     ),
   );
+}
+
+class CreatorMarketplaceLessonPage extends StatefulWidget {
+  const CreatorMarketplaceLessonPage({
+    super.key,
+    required this.courseTitle,
+    required this.levelTitle,
+    required this.unitTitle,
+    required this.lessons,
+    required this.initialIndex,
+  });
+
+  final String courseTitle;
+  final String levelTitle;
+  final String unitTitle;
+  final List<Map<String, dynamic>> lessons;
+  final int initialIndex;
+
+  @override
+  State<CreatorMarketplaceLessonPage> createState() =>
+      _CreatorMarketplaceLessonPageState();
+}
+
+class _CreatorMarketplaceLessonPageState
+    extends State<CreatorMarketplaceLessonPage> {
+  late int _index;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.lessons.isEmpty
+        ? 0
+        : widget.initialIndex.clamp(0, widget.lessons.length - 1).toInt();
+  }
+
+  String _localized(dynamic value) {
+    if (value is Map) {
+      final arabic = value['ar']?.toString().trim() ?? '';
+      final english = value['en']?.toString().trim() ?? '';
+      return arabic.isNotEmpty ? arabic : english;
+    }
+    return value?.toString() ?? '';
+  }
+
+  void _move(int delta) {
+    final next = _index + delta;
+    if (next < 0 || next >= widget.lessons.length) return;
+    setState(() => _index = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.lessons.isEmpty) {
+      return const Scaffold(body: Center(child: Text('لا يوجد درس لعرضه.')));
+    }
+    final lesson = widget.lessons[_index];
+    final title = _localized(lesson['title']).isEmpty
+        ? 'درس تعليمي' : _localized(lesson['title']);
+    final content = lesson['content'] is Map
+        ? lesson['content'] as Map : const {};
+    final blocks = content['blocks'] is List
+        ? (content['blocks'] as List).whereType<Map>().toList()
+        : const <Map>[];
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text(widget.courseTitle,
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text('${widget.levelTitle} • ${widget.unitTitle}',
+                style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(value: (_index + 1) / widget.lessons.length),
+            const SizedBox(height: 6),
+            Text('الدرس ${_index + 1} من ${widget.lessons.length}',
+                style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: 20),
+            Text(title, style: Theme.of(context).textTheme.headlineSmall),
+            if (_localized(lesson['description']).trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(_localized(lesson['description'])),
+            ],
+            const SizedBox(height: 20),
+            if (blocks.isEmpty)
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('لم يضف المدرّس محتوى لهذا الدرس بعد.'),
+                ),
+              ),
+            for (var i = 0; i < blocks.length; i++)
+              _buildBlock(context, blocks[i], i),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _index > 0 ? () => _move(-1) : null,
+                    icon: const Icon(Icons.arrow_forward),
+                    label: const Text('الدرس السابق'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _index + 1 < widget.lessons.length
+                        ? () => _move(1) : null,
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('الدرس التالي'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBlock(BuildContext context, Map block, int index) {
+    final type = block['type']?.toString() ?? 'text';
+    if (type == 'code') {
+      final code = block['code']?.toString() ?? '';
+      return Card(
+        key: ValueKey('lesson-code-$index'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(children: [
+                Icon(Icons.code),
+                SizedBox(width: 8),
+                Text('مثال برمجي'),
+              ]),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: SelectableText(
+                  code,
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(fontFamily: 'monospace'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final localized = block['text'];
+    final text = _localized(localized);
+    final heading = switch (type) {
+      'heading' => true,
+      'quote' => false,
+      _ => false,
+    };
+    return Card(
+      key: ValueKey('lesson-block-$index'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: type == 'quote'
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.format_quote),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(text,
+                      style: Theme.of(context).textTheme.bodyLarge)),
+                ],
+              )
+            : Text(text,
+                style: heading
+                    ? Theme.of(context).textTheme.titleLarge
+                    : Theme.of(context).textTheme.bodyLarge),
+      ),
+    );
+  }
 }
 
 class _StatusCard extends StatelessWidget {
