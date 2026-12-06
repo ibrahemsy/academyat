@@ -374,6 +374,13 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 status, enrolled_at, updated_at)
             SELECT @id, @learner, c.id, @payment, 'active', now(), now()
             FROM creator_courses c
+            JOIN marketplace_payment_transactions t
+              ON t.id = @payment
+             AND t.learner_user_id = @learner
+             AND t.creator_profile_id = c.creator_workspace_id
+             AND t.status = 'captured'
+             AND t.product_type = 'course'
+             AND t.metadata->>'course_id' = c.id::text
             WHERE c.id = @course_id AND c.status = 'published'
               AND c.course_document->>'visibility' = 'public'
               AND c.course_document#>>'{provenance,reviewStatus}' = 'approved'
