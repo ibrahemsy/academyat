@@ -217,3 +217,8 @@ dotnet run --project backend/Academiyat.Api
 - It counts captured/partially-refunded/refunded transactions without a commission entry, commission entries without a payment transaction, duplicate provider transaction references, duplicate commission entries per transaction, commission splits whose creator/platform amounts do not reconcile to gross, and refunds exceeding gross amounts.
 - The response includes up to 500 recent issue samples and a `truncated` flag. Amounts are reported in their original currency's minor units; do not aggregate different currencies without conversion.
 - This is an internal-ledger consistency report. It does not contact payment providers or prove settlement, chargeback, bank-transfer, or payout completion.
+
+
+### Payout review UI safety
+- The Flutter SuperAdmin payout queue does not offer a manual `paid` action while no verified payout-provider adapter exists. It communicates that a manually entered reference is not proof of settlement.
+- Admins can still review, approve, reject, cancel eligible requests, and mark an in-progress transfer as failed. The backend independently rejects `paid` transitions until provider confirmation is implemented.

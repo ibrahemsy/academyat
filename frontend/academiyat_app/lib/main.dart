@@ -8858,11 +8858,11 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
 
   Future<void> _review(String id, String status) async {
     if (_busy) return;
-    final reference = _providerReference.text.trim();
-    if (status == 'paid' && reference.isEmpty) {
-      setState(() => _error = 'أدخل مرجع التحويل الصادر عن مزود الدفع قبل تأكيد الدفع.');
+    if (status == 'paid') {
+      setState(() => _error = 'تأكيد الدفع غير متاح حتى ربط مزود تحويل فعلي والتحقق من نتيجة التحويل.');
       return;
     }
+    final reference = _providerReference.text.trim();
     setState(() { _busy = true; _error = null; _message = null; });
     try {
       final token = await _token();
@@ -8929,10 +8929,10 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
         padding: const EdgeInsets.all(20),
         children: [
           const Text(
-            'هذه الطلبات لا تعني أن الأموال حُوّلت. لا تؤكد حالة «مدفوع» إلا بعد تنفيذ التحويل فعلياً خارج المنصة والتحقق من مرجع المزود.',
+            'يمكن مراجعة الطلبات والموافقة عليها أو رفضها وبدء معالجتها. تأكيد حالة «مدفوع» معطّل حالياً حتى يتوفر تكامل تحويل فعلي يتحقق من نتيجة المزود؛ إدخال مرجع يدوي لا يثبت وصول الأموال.',
           ),
           const SizedBox(height: 12),
-          _field(_providerReference, 'مرجع التحويل لدى المزود (مطلوب عند تأكيد الدفع)'),
+          _field(_providerReference, 'مرجع متابعة اختياري لدى مزود التحويل'),
           if (_busy) const LinearProgressIndicator(),
           if (_error != null)
             Card(
@@ -8984,11 +8984,20 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
                                 ? null : () => _review(item['id'].toString(), 'processing'),
                             child: const Text('بدء تنفيذ التحويل'),
                           ),
-                        if (item['status'] == 'processing')
-                          FilledButton.tonal(
-                            onPressed: _busy
-                                ? null : () => _review(item['id'].toString(), 'paid'),
-                            child: const Text('تأكيد التحويل كمدفوع'),
+                        if (item['status'] == 'processing') ...[
+                          OutlinedButton(
+                            onPressed: _busy ? null : () => _review(item['id'].toString(), 'failed'),
+                            child: const Text('تعذّر التحويل'),
+                          ),
+                          const Chip(
+                            avatar: Icon(Icons.lock_outline, size: 16),
+                            label: Text('تأكيد الدفع غير متاح قبل تكامل المزود'),
+                          ),
+                        ],
+                        if (['requested', 'under_review', 'approved'].contains(item['status']))
+                          OutlinedButton(
+                            onPressed: _busy ? null : () => _review(item['id'].toString(), 'cancelled'),
+                            child: const Text('إلغاء الطلب'),
                           ),
                       ],
                     ),
