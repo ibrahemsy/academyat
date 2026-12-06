@@ -310,3 +310,5 @@ dotnet run --project backend/Academiyat.Api
 - Provisioning is limited to teaching roles and commits the membership plus the academy audit event in one transaction.
 - Existing memberships are not overwritten: another role returns a conflict, and an inactive instructor membership is not silently reactivated.
 - For accounts that have an educator affiliation, instructor course assignment and access require that affiliation to remain active. Suspension/ending blocks access while preserving assignment records; reactivation restores access only if the instructor membership is still active.
+
+- Provisioning and instructor access also enforce optional affiliation start/end timestamps; an active status outside its validity window does not grant course or private-media access.
