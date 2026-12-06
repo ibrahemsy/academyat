@@ -1757,7 +1757,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
         return Results.Problem(title: "Instructor assignment is temporarily unavailable", statusCode: 503);
     }
     if (error == "already_assigned")
-        return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "already_assigned" });
+        return Results.Ok(new { academyId, courseId, instructor = request.Email, responsibility = request.Responsibility ?? "lead_instructor", status = "already_assigned" });
     if (error is not null)
         return error switch
         {
@@ -1767,7 +1767,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
                 => Results.Conflict(new { code = error }),
             _ => Results.Problem(title: "Instructor assignment failed", statusCode: 503)
         };
-    return Results.Ok(new { academyId, courseId, instructor = request.Email, status = "active" });
+    return Results.Ok(new { academyId, courseId, instructor = request.Email, responsibility = request.Responsibility ?? "lead_instructor", status = "active" });
 }).RequireAuthorization();
 
 app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors/{email}", async (
