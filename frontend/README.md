@@ -20,13 +20,16 @@ The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigati
 - Instructor upload controls for MP4/WebM and PDF at course, level, unit and lesson scope.
 - Students open authorized course files; videos play inside the app with a visible Academiyat watermark, while PDFs open through the device/browser handler.
 - Student learning dashboard accepts a learning goal and optional interests, then displays ranked public-course suggestions from the protected .NET-to-Python recommendation flow. The feature remains disabled by default and requires published, public, approved catalogue entries.
+- Independent creator marketplace: public educator/course catalogues, creator workspace course authoring, market-specific course prices, and a learner page for enrolled creator courses.
+- Creator marketplace course pages can look up authoritative prices by country/currency and open sandbox checkout after login; paid lesson levels require an active server-side enrollment.
+- Sandbox checkout does not collect real money or automatically issue a signed capture webhook; enrollment is granted only after a valid signed webhook is processed by the API.
 
 ## Run Web
 
 ```sh
 cd frontend/academiyat_app
 flutter pub get
-flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://localhost:8080 --dart-define=ACADEMIYAT_PAYMENT_RETURN_URL=https://YOUR_APP_HOST/
 ```
 
 For `dotnet run` outside Docker, use the API URL printed by ASP.NET Core (typically `http://localhost:5000` or `https://localhost:7000`). Public signup remains disabled unless `Auth__AllowPublicRegistration=true` is configured on the API.
@@ -38,7 +41,7 @@ The Android Gradle scaffold is generated reproducibly (it is not hand-maintained
 ```sh
 bash tools/flutter/prepare_android.sh
 cd frontend/academiyat_app
-flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://YOUR_API_HOST
+flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://YOUR_API_HOST --dart-define=ACADEMIYAT_PAYMENT_RETURN_URL=https://YOUR_APP_HOST/
 ```
 
 CI also generates the Android scaffold and publishes a debug QA APK when a GitHub Actions runner is available. The QA APK is for installation/testing, not Play Store publication; a release signing key and Play Console checks are still required.
@@ -47,6 +50,6 @@ No Supabase client dependency is included. The Flutter app never connects direct
 
 ## Not implemented yet
 
-Shared object storage/CDN migration, malware scanning/transcoding, PDF in-app viewer and watermarking, Google Meet OAuth and session provisioning, password reset and email verification UI, refresh-token rotation, offline sync, payment flows, accessibility review and production performance testing.
+Shared object storage/CDN migration, malware scanning/transcoding, PDF in-app viewer and watermarking, Google Meet OAuth and session provisioning, password reset and email verification UI, refresh-token rotation, offline sync, live payment-provider integration, automatic sandbox webhook simulation, accessibility review and production performance testing.
 
 The Flutter application and API have not yet completed a successful automated build in GitHub Actions. Do not treat the client as production-ready until Flutter analyze/build and device tests have passed.

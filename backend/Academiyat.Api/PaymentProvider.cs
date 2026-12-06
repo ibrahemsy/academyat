@@ -95,7 +95,13 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
         var sessionId = "sandbox_sess_" + Convert.ToHexString(
             SHA256.HashData(Encoding.UTF8.GetBytes(request.IdempotencyKey.Trim()))).ToLowerInvariant()[..24];
 
-        var checkoutUrl = $"{request.SuccessUrl}?sandbox_session={sessionId}&status=simulated_success";
+        var returnUri = new UriBuilder(request.SuccessUrl);
+        var existingQuery = returnUri.Query.TrimStart('?');
+        var sessionQuery = $"sandbox_session={sessionId}&status=simulated_success";
+        returnUri.Query = string.IsNullOrEmpty(existingQuery)
+            ? sessionQuery
+            : $"{existingQuery}&{sessionQuery}";
+        var checkoutUrl = returnUri.Uri.AbsoluteUri;
 
         _logger.LogInformation(
             "Sandbox checkout created for creator {Creator} amount {Amount} {Currency} session {Session}",

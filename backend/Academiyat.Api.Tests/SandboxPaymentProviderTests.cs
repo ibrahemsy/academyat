@@ -38,6 +38,26 @@ public sealed class SandboxPaymentProviderTests
     }
 
     [Fact]
+    public async Task CreateCheckoutSession_PreservesExistingReturnUrlQueryAndFragment()
+    {
+        var provider = CreateProvider();
+        var request = new PaymentCheckoutRequest(
+            Guid.NewGuid(), Guid.NewGuid(), "idem-query", "USD", 5000,
+            "course", "SA", "Test",
+            "https://ok.example/return?source=app#completed",
+            "https://ok.example/cancel", null);
+
+        var result = await provider.CreateCheckoutSessionAsync(request, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var uri = new Uri(result.CheckoutUrl!);
+        Assert.Contains("source=app", uri.Query);
+        Assert.Contains("sandbox_session=", uri.Query);
+        Assert.Contains("status=simulated_success", uri.Query);
+        Assert.Equal("#completed", uri.Fragment);
+    }
+
+    [Fact]
     public async Task ProcessWebhook_RejectsMissingSignature()
     {
         var provider = CreateProvider();
