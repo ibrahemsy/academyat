@@ -335,7 +335,24 @@ public sealed class EducatorStore : IAsyncDisposable
             """, connection, transaction);
         command.Parameters.AddWithValue("user_id", userId);
         var result = await command.ExecuteScalarAsync(cancellationToken);
-        if (result is null) return "profile_not_found_or_invalid_state";
+        if (result is null)
+        {
+            // A retried request (including a concurrent request waiting on the same row)
+            // must not fail after the first request has already submitted the profile.
+            await using var current = new NpgsqlCommand(
+                "SELECT status FROM educator_profiles WHERE user_id = @user_id;",
+                connection, transaction);
+            current.Parameters.AddWithValue("user_id", userId);
+            var currentStatus = await current.ExecuteScalarAsync(cancellationToken) as string;
+            if (currentStatus == "submitted")
+            {
+                await transaction.CommitAsync(cancellationToken);
+                return null;
+            }
+
+            return "profile_not_found_or_invalid_state";
+        }
+
         await RecordAuditAsync(connection, transaction, userId,
             "educator.profile_submitted", "educator_profile", userId.ToString(),
             new JsonObject { ["status"] = "submitted" }, cancellationToken);
