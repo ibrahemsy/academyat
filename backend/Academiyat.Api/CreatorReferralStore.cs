@@ -27,6 +27,10 @@ public sealed class CreatorReferralStore : IAsyncDisposable
             await _dataSource.DisposeAsync();
     }
 
+    public static bool IsValidReferralCode(string? code) =>
+        code is { Length: 12 }
+        && code.All(Uri.IsHexDigit);
+
     public static bool TryNormalizeLandingPath(
         string? value, string creatorSlug, out string landingPath)
     {
@@ -165,9 +169,7 @@ public sealed class CreatorReferralStore : IAsyncDisposable
         Guid learnerUserId, string code, CancellationToken ct)
     {
         if (_dataSource is null) return "database_unavailable";
-        if (string.IsNullOrWhiteSpace(code)
-            || code.Length != 12
-            || code.Any(character => !Uri.IsHexDigit(character)))
+        if (!IsValidReferralCode(code))
             return "invalid_referral_code";
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
