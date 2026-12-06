@@ -1950,19 +1950,19 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         const string predicate = """
             WHERE (@key IS NULL OR provider_key = @key)
-              AND (@country IS NULL OR country_code = @country)
-              AND (@currency IS NULL OR currency_code = @currency)
+              AND (@country IS NULL OR country_code::text = @country)
+              AND (@currency IS NULL OR currency_code::text = @currency)
               AND (@environment IS NULL OR environment = @environment)
               AND (@status IS NULL OR status = @status)
             """;
         long total;
         await using (var count = new NpgsqlCommand($"SELECT count(*) FROM payment_provider_configs {predicate};", connection))
         {
-            count.Parameters.AddWithValue("key", (object?)key ?? DBNull.Value);
-            count.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
-            count.Parameters.AddWithValue("currency", (object?)currency ?? DBNull.Value);
-            count.Parameters.AddWithValue("environment", (object?)environment ?? DBNull.Value);
-            count.Parameters.AddWithValue("status", (object?)status ?? DBNull.Value);
+            count.Parameters.Add("key", NpgsqlDbType.Text).Value = (object?)key ?? DBNull.Value;
+            count.Parameters.Add("country", NpgsqlDbType.Text).Value = (object?)country ?? DBNull.Value;
+            count.Parameters.Add("currency", NpgsqlDbType.Text).Value = (object?)currency ?? DBNull.Value;
+            count.Parameters.Add("environment", NpgsqlDbType.Text).Value = (object?)environment ?? DBNull.Value;
+            count.Parameters.Add("status", NpgsqlDbType.Text).Value = (object?)status ?? DBNull.Value;
             total = (long)(await count.ExecuteScalarAsync(ct) ?? 0L);
         }
 
@@ -1976,11 +1976,11 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             LIMIT @limit OFFSET @offset;
             """, connection))
         {
-            command.Parameters.AddWithValue("key", (object?)key ?? DBNull.Value);
-            command.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
-            command.Parameters.AddWithValue("currency", (object?)currency ?? DBNull.Value);
-            command.Parameters.AddWithValue("environment", (object?)environment ?? DBNull.Value);
-            command.Parameters.AddWithValue("status", (object?)status ?? DBNull.Value);
+            command.Parameters.Add("key", NpgsqlDbType.Text).Value = (object?)key ?? DBNull.Value;
+            command.Parameters.Add("country", NpgsqlDbType.Text).Value = (object?)country ?? DBNull.Value;
+            command.Parameters.Add("currency", NpgsqlDbType.Text).Value = (object?)currency ?? DBNull.Value;
+            command.Parameters.Add("environment", NpgsqlDbType.Text).Value = (object?)environment ?? DBNull.Value;
+            command.Parameters.Add("status", NpgsqlDbType.Text).Value = (object?)status ?? DBNull.Value;
             command.Parameters.AddWithValue("limit", pageSize);
             command.Parameters.AddWithValue("offset", (long)(page - 1) * pageSize);
             await using var reader = await command.ExecuteReaderAsync(ct);
