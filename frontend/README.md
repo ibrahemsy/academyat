@@ -118,3 +118,6 @@ The Flutter application and API have not yet completed a successful automated bu
 
 
 - Academy administrators can manage the full non-admin membership lifecycle from the member directory: approve pending requests, activate suspended/revoked members, temporarily suspend access, or revoke academy membership. Suspension and revocation require explicit confirmation; revocation is distinct from temporary suspension and can be reversed by reactivating the membership. Academy-admin rows remain protected from these quick actions.
+
+
+- The academy instructor roster cards can be expanded to inspect each assigned course by its localized title and course ID. Missing course metadata falls back to the stable course ID, and instructors with no assignments receive an explicit empty-state message.

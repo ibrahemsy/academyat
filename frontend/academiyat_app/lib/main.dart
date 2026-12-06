@@ -9231,19 +9231,48 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                     : 'لا توجد نتائج تطابق البحث أو الفلاتر الحالية.'),
                               ),
                             for (final instructor in instructors)
-                              Card(
-                                child: ListTile(
-                                  leading: Icon(instructor['membershipStatus'] == 'active'
-                                      ? Icons.school_outlined
-                                      : Icons.person_off_outlined),
-                                  title: Text(instructor['email'].toString()),
-                                  subtitle: Text(
-                                    '${instructor['membershipStatus']} • ${((instructor['assignedCourseIds'] as List?) ?? const []).length} دورة مكلّف بها'
-                                    '${((instructor['assignedCourseIds'] as List?) ?? const []).isEmpty ? ' • لا توجد تكليفات' : ''}',
+                              Builder(builder: (context) {
+                                final assignedCourseIds = ((instructor['assignedCourseIds'] as List?) ?? const [])
+                                    .map((id) => id.toString())
+                                    .toList();
+                                String courseTitle(String courseId) {
+                                  for (final course in courses) {
+                                    if (course['id'].toString() == courseId) {
+                                      return _localizedText(course['title']) ?? courseId;
+                                    }
+                                  }
+                                  return courseId;
+                                }
+
+                                return Card(
+                                  child: ExpansionTile(
+                                    leading: Icon(instructor['membershipStatus'] == 'active'
+                                        ? Icons.school_outlined
+                                        : Icons.person_off_outlined),
+                                    title: Text(instructor['email'].toString()),
+                                    subtitle: Text(
+                                      '${instructor['membershipStatus']} • ${assignedCourseIds.length} دورة مكلّف بها'
+                                      '${assignedCourseIds.isEmpty ? ' • لا توجد تكليفات' : ''}',
+                                    ),
+                                    trailing: const Icon(Icons.expand_more),
+                                    children: [
+                                      if (assignedCourseIds.isEmpty)
+                                        const ListTile(
+                                          dense: true,
+                                          leading: Icon(Icons.info_outline),
+                                          title: Text('لا توجد دورات مسندة لهذا المدرب.'),
+                                        ),
+                                      for (final courseId in assignedCourseIds)
+                                        ListTile(
+                                          dense: true,
+                                          leading: const Icon(Icons.menu_book_outlined),
+                                          title: Text(courseTitle(courseId)),
+                                          subtitle: Text('معرّف الدورة: $courseId'),
+                                        ),
+                                    ],
                                   ),
-                                  trailing: const Icon(Icons.assignment_outlined),
-                                ),
-                              ),
+                                );
+                              }),
                             Wrap(
                               spacing: 8,
                               runSpacing: 4,
