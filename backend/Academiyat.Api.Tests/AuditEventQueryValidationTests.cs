@@ -21,6 +21,30 @@ public sealed class AuditEventQueryValidationTests
             configuration, NullLogger<IdentityStore>.Instance);
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-            () => store.ListAuditEventsAsync(null, null, page, pageSize, CancellationToken.None));
+            () => store.ListAuditEventsAsync(null, null, null, page, pageSize, CancellationToken.None));
     }
+    [Theory]
+    [InlineData("")]
+    [InlineData("                                                                                                                                                                     ")]
+    public async Task Audit_query_rejects_invalid_action_filters_before_database_access(string action)
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new IdentityStore(
+            configuration, NullLogger<IdentityStore>.Instance);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => store.ListAuditEventsAsync(null, action, null, 1, 50, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Audit_query_rejects_oversized_resource_type_before_database_access()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new IdentityStore(
+            configuration, NullLogger<IdentityStore>.Instance);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => store.ListAuditEventsAsync(null, null, new string('x', 81), 1, 50, CancellationToken.None));
+    }
+
 }
