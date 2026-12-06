@@ -184,3 +184,5 @@ Course owners can create a draft assessment containing multiple questions. The a
 ## Creator referral codes and first-touch attribution
 
 Active creator workspaces can issue server-generated 12-character hexadecimal referral codes, list them with aggregate attribution counts, pause/resume them, or revoke them permanently. Landing paths are restricted to local creator-profile paths; external URLs, query strings, fragments, path traversal and control characters are rejected. New learners may optionally enter a creator code during registration; after account creation the authenticated client records a first-touch attribution with a 90-day attribution window. The first valid code is retained, repeated attribution is idempotent, and self-referrals or inactive creator codes are rejected. The creator UI exposes the code and profile landing path without inventing a public host name.
+
+Referral code issuance/status changes are rate-limited to five operations per creator per hour; authenticated first-touch attribution is limited to ten requests per learner per minute.
