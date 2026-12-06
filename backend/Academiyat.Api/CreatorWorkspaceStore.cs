@@ -43,6 +43,50 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
 
     public bool IsAvailable => _dataSource is not null;
 
+    public static bool TryNormalizeCreatorTypes(
+        IReadOnlyList<string>? creatorTypes,
+        out string[] normalizedTypes,
+        out string? error)
+    {
+        normalizedTypes = [];
+        error = null;
+        if (creatorTypes is null || creatorTypes.Count == 0)
+        {
+            error = "at_least_one_creator_type_required";
+            return false;
+        }
+
+        var allowedTypes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "independent_teacher", "professional_trainer", "private_tutor",
+            "university_lecturer", "youtube_educator"
+        };
+        var normalized = new List<string>();
+        foreach (var supplied in creatorTypes)
+        {
+            if (string.IsNullOrWhiteSpace(supplied))
+                continue;
+
+            var value = supplied.Trim().ToLowerInvariant();
+            if (!allowedTypes.Contains(value))
+            {
+                error = "invalid_creator_type";
+                return false;
+            }
+            if (!normalized.Contains(value, StringComparer.Ordinal))
+                normalized.Add(value);
+        }
+
+        if (normalized.Count == 0)
+        {
+            error = "at_least_one_creator_type_required";
+            return false;
+        }
+
+        normalizedTypes = normalized.ToArray();
+        return true;
+    }
+
     public async ValueTask DisposeAsync()
     {
         if (_dataSource is not null)
@@ -63,20 +107,8 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         if (!SlugPattern.IsMatch(slug))
             return (null, "invalid_slug_format");
 
-        var allowedTypes = new HashSet<string>
-        {
-            "independent_teacher", "professional_trainer", "private_tutor",
-            "university_lecturer", "youtube_educator"
-        };
-        var types = creatorTypes
-            .Where(t => !string.IsNullOrWhiteSpace(t))
-            .Select(t => t.Trim().ToLowerInvariant())
-            .Distinct()
-            .Where(allowedTypes.Contains)
-            .ToArray();
-
-        if (types.Length == 0)
-            return (null, "at_least_one_creator_type_required");
+        if (!TryNormalizeCreatorTypes(creatorTypes, out var types, out var typeError))
+            return (null, typeError);
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);

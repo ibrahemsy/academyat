@@ -877,49 +877,72 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
     {
         if (_dataSource is null) return (null, "database_unavailable");
         if (amountMinor <= 0) return (null, "invalid_amount");
-        if (string.IsNullOrWhiteSpace(currencyCode) || currencyCode.Length != 3)
+
+        var currency = currencyCode?.Trim().ToUpperInvariant();
+        if (currency is null || currency.Length != 3
+            || !currency.All(c => c is >= 'A' and <= 'Z'))
             return (null, "invalid_currency");
-        if (string.IsNullOrWhiteSpace(destinationReference) || destinationReference.Length > 256)
+
+        var provider = payoutProvider?.Trim();
+        if (string.IsNullOrWhiteSpace(provider) || provider.Length > 64)
+            return (null, "invalid_provider");
+
+        var destination = destinationReference?.Trim();
+        if (string.IsNullOrWhiteSpace(destination) || destination.Length > 256)
             return (null, "invalid_destination");
 
-        var currency = currencyCode.Trim().ToUpperInvariant();
-
-        // Available balance check
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        // Serialize reservations for this creator/currency pair. The transaction-scoped
+        // advisory lock prevents two concurrent requests from spending the same balance.
+        await using (var reservationLock = new NpgsqlCommand("""
+            SELECT pg_advisory_xact_lock(hashtextextended(@lock_key, 0));
+            """, connection, transaction))
+        {
+            reservationLock.Parameters.AddWithValue(
+                "lock_key", $"{creatorProfileId:N}:{currency}");
+            await reservationLock.ExecuteNonQueryAsync(ct);
+        }
+
         long available;
-        await using (var bal = new NpgsqlCommand("""
-            SELECT COALESCE(SUM(creator_amount_minor), 0)
+        await using (var balanceCommand = new NpgsqlCommand("""
+            SELECT COALESCE(SUM(creator_amount_minor), 0)::bigint
             FROM marketplace_commission_entries
             WHERE creator_profile_id = @creator
               AND currency_code = @currency
               AND status = 'available';
-            """, connection))
+            """, connection, transaction))
         {
-            bal.Parameters.AddWithValue("creator", creatorProfileId);
-            bal.Parameters.AddWithValue("currency", currency);
-            available = (long)(await bal.ExecuteScalarAsync(ct) ?? 0L);
+            balanceCommand.Parameters.AddWithValue("creator", creatorProfileId);
+            balanceCommand.Parameters.AddWithValue("currency", currency);
+            available = Convert.ToInt64(await balanceCommand.ExecuteScalarAsync(ct));
         }
 
-        // Subtract pending/processing payouts
         long pending;
-        await using (var pend = new NpgsqlCommand("""
-            SELECT COALESCE(SUM(amount_minor), 0)
+        await using (var pendingCommand = new NpgsqlCommand("""
+            SELECT COALESCE(SUM(amount_minor), 0)::bigint
             FROM creator_payout_requests
             WHERE creator_profile_id = @creator
               AND currency_code = @currency
               AND status IN ('requested', 'under_review', 'approved', 'processing');
-            """, connection))
+            """, connection, transaction))
         {
-            pend.Parameters.AddWithValue("creator", creatorProfileId);
-            pend.Parameters.AddWithValue("currency", currency);
-            pending = (long)(await pend.ExecuteScalarAsync(ct) ?? 0L);
+            pendingCommand.Parameters.AddWithValue("creator", creatorProfileId);
+            pendingCommand.Parameters.AddWithValue("currency", currency);
+            pending = Convert.ToInt64(await pendingCommand.ExecuteScalarAsync(ct));
         }
 
-        if (amountMinor > available - pending)
+        if (pending >= available || amountMinor > available - pending)
+        {
+            await transaction.RollbackAsync(ct);
             return (null, "insufficient_available_balance");
+        }
 
         var id = Guid.NewGuid();
-        await using var insert = new NpgsqlCommand("""
+        DateTime created;
+        DateTime updated;
+        await using (var insert = new NpgsqlCommand("""
             INSERT INTO creator_payout_requests (
                 id, creator_profile_id, currency_code, amount_minor,
                 payout_provider, destination_reference, status, created_at, updated_at)
@@ -927,22 +950,28 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 @id, @creator, @currency, @amount,
                 @provider, @dest, 'requested', now(), now())
             RETURNING created_at, updated_at;
-            """, connection);
-        insert.Parameters.AddWithValue("id", id);
-        insert.Parameters.AddWithValue("creator", creatorProfileId);
-        insert.Parameters.AddWithValue("currency", currency);
-        insert.Parameters.AddWithValue("amount", amountMinor);
-        insert.Parameters.AddWithValue("provider", payoutProvider.Trim());
-        insert.Parameters.AddWithValue("dest", destinationReference.Trim());
+            """, connection, transaction))
+        {
+            insert.Parameters.AddWithValue("id", id);
+            insert.Parameters.AddWithValue("creator", creatorProfileId);
+            insert.Parameters.AddWithValue("currency", currency);
+            insert.Parameters.AddWithValue("amount", amountMinor);
+            insert.Parameters.AddWithValue("provider", provider);
+            insert.Parameters.AddWithValue("dest", destination);
 
-        await using var reader = await insert.ExecuteReaderAsync(ct);
-        await reader.ReadAsync(ct);
-        var created = reader.GetDateTime(0);
-        var updated = reader.GetDateTime(1);
+            await using var reader = await insert.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct))
+                throw new InvalidOperationException("Payout request insert returned no row.");
+
+            created = reader.GetDateTime(0);
+            updated = reader.GetDateTime(1);
+        }
+
+        await transaction.CommitAsync(ct);
 
         return (new PayoutRequestRecord(
-            id, creatorProfileId, currency, amountMinor, payoutProvider.Trim(),
-            destinationReference.Trim(), "requested", null, null,
+            id, creatorProfileId, currency, amountMinor, provider,
+            destination, "requested", null, null,
             new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)),
             new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc))), null);
     }
@@ -1017,6 +1046,19 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         return requests;
     }
 
+    public static string? ValidatePayoutTransferReference(string status, string? providerPayoutReference)
+    {
+        var reference = providerPayoutReference?.Trim();
+        if (string.Equals(status, "paid", StringComparison.Ordinal)
+            && string.IsNullOrWhiteSpace(reference))
+            return "provider_payout_reference_required";
+
+        if (reference is { Length: > 256 })
+            return "invalid_provider_payout_reference";
+
+        return null;
+    }
+
     public async Task<(PayoutRequestRecord? Request, string? Error)> ReviewPayoutRequestAsync(
         Guid requestId,
         Guid reviewerUserId,
@@ -1027,6 +1069,12 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         if (_dataSource is null) return (null, "database_unavailable");
         if (newStatus is not ("under_review" or "approved" or "processing" or "paid" or "rejected" or "failed" or "cancelled"))
             return (null, "invalid_status");
+
+        var referenceError = ValidatePayoutTransferReference(newStatus, providerPayoutReference);
+        if (referenceError is not null) return (null, referenceError);
+        var normalizedReference = string.IsNullOrWhiteSpace(providerPayoutReference)
+            ? null
+            : providerPayoutReference.Trim();
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
@@ -1055,7 +1103,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             cmd.Parameters.AddWithValue("id", requestId);
             cmd.Parameters.AddWithValue("status", newStatus);
             cmd.Parameters.AddWithValue("reviewer", reviewerUserId);
-            cmd.Parameters.AddWithValue("ref", (object?)providerPayoutReference ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("ref", (object?)normalizedReference ?? DBNull.Value);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             if (!await reader.ReadAsync(ct))
@@ -1121,7 +1169,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = new NpgsqlCommand("""
-            SELECT COALESCE(SUM(creator_amount_minor), 0)
+            SELECT COALESCE(SUM(creator_amount_minor), 0)::bigint
             FROM marketplace_commission_entries
             WHERE creator_profile_id = @creator
               AND currency_code = @currency
@@ -1129,7 +1177,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             """, connection);
         cmd.Parameters.AddWithValue("creator", creatorProfileId);
         cmd.Parameters.AddWithValue("currency", currency);
-        return (long)(await cmd.ExecuteScalarAsync(ct) ?? 0L);
+        return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
     }
 
     // ---------- Provider configs (eligibility by country) ----------

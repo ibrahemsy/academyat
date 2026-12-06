@@ -38,6 +38,75 @@ public sealed class MarketplaceBillingMathTests
             () => MarketplaceBillingStore.CalculateSplit(1000, bps));
     }
 
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("", null)]
+    [InlineData("   ", null)]
+    [InlineData("x", "x")]
+    [InlineData("  checkout-123  ", "checkout-123")]
+    [InlineData("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz", null)]
+    public void NormalizeIdempotencyKey_RequiresAndNormalizesStableKey(
+        string? input, string? expected)
+    {
+        Assert.Equal(expected, MarketplaceBillingEndpoints.NormalizeIdempotencyKey(input));
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData("   ", false)]
+    [InlineData("http://example.com/return", false)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("https://user:password@example.com/return", false)]
+    [InlineData("https://example.com/return", true)]
+    [InlineData("  https://example.com/return  ", true)]
+    public void TryNormalizeCheckoutReturnUrl_RequiresExplicitSafeHttpsUrl(
+        string? input, bool expectedValid)
+    {
+        var valid = MarketplaceBillingEndpoints.TryNormalizeCheckoutReturnUrl(
+            input, out var normalized);
+
+        Assert.Equal(expectedValid, valid);
+        if (expectedValid)
+            Assert.Equal("https://example.com/return", normalized);
+        else
+            Assert.Equal("", normalized);
+    }
+
+    [Fact]
+    public void TryNormalizeCheckoutReturnUrl_RejectsOversizedUrl()
+    {
+        var input = "https://example.com/" + new string('a', 2048);
+
+        Assert.False(MarketplaceBillingEndpoints.TryNormalizeCheckoutReturnUrl(
+            input, out var normalized));
+        Assert.Equal("", normalized);
+    }
+
+    [Theory]
+    [InlineData("paid", null, "provider_payout_reference_required")]
+    [InlineData("paid", "", "provider_payout_reference_required")]
+    [InlineData("paid", "   ", "provider_payout_reference_required")]
+    [InlineData("processing", null, null)]
+    [InlineData("approved", "transfer-123", null)]
+    public void ValidatePayoutTransferReference_EnforcesReferenceForPaidStatus(
+        string status, string? reference, string? expectedError)
+    {
+        Assert.Equal(
+            expectedError,
+            MarketplaceBillingStore.ValidatePayoutTransferReference(status, reference));
+    }
+
+    [Fact]
+    public void ValidatePayoutTransferReference_RejectsOversizedReference()
+    {
+        var reference = new string('x', 257);
+
+        Assert.Equal(
+            "invalid_provider_payout_reference",
+            MarketplaceBillingStore.ValidatePayoutTransferReference("paid", reference));
+    }
+
     [Fact]
     public void CalculateSplit_NoFloatingPointDrift_OnLargeAmounts()
     {

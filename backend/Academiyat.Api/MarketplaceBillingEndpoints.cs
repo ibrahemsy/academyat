@@ -346,17 +346,17 @@ public static class MarketplaceBillingEndpoints
             if (request.AmountMinor <= 0)
                 return Results.BadRequest(new { code = "invalid_amount" });
 
+            var idempotencyKey = NormalizeIdempotencyKey(request.IdempotencyKey);
+            if (idempotencyKey is null)
+                return Results.BadRequest(new { code = "valid_idempotency_key_required" });
+
             var currency = request.CurrencyCode?.Trim().ToUpperInvariant();
             if (currency is null || currency.Length != 3 || !currency.All(c => c is >= 'A' and <= 'Z'))
                 return Results.BadRequest(new { code = "invalid_currency_code" });
 
-            var successUrl = request.SuccessUrl ?? "https://localhost/success";
-            var cancelUrl = request.CancelUrl ?? "https://localhost/cancel";
-            if (!Uri.TryCreate(successUrl, UriKind.Absolute, out var successUri)
-                || successUri.Scheme != Uri.UriSchemeHttps
-                || !Uri.TryCreate(cancelUrl, UriKind.Absolute, out var cancelUri)
-                || cancelUri.Scheme != Uri.UriSchemeHttps)
-                return Results.BadRequest(new { code = "https_return_urls_required" });
+            if (!TryNormalizeCheckoutReturnUrl(request.SuccessUrl, out var successUrl)
+                || !TryNormalizeCheckoutReturnUrl(request.CancelUrl, out var cancelUrl))
+                return Results.BadRequest(new { code = "valid_https_return_urls_required" });
 
             // This release exposes only the sandbox adapter. Never accept caller-supplied
             // prices in a live environment until a server-side product/price lookup exists.
@@ -375,7 +375,7 @@ public static class MarketplaceBillingEndpoints
             var session = await provider.CreateCheckoutSessionAsync(new PaymentCheckoutRequest(
                 userId,
                 request.CreatorProfileId.Value,
-                request.IdempotencyKey ?? Guid.NewGuid().ToString("N"),
+                idempotencyKey,
                 currency,
                 request.AmountMinor,
                 request.ProductType ?? "course",
@@ -499,6 +499,27 @@ public static class MarketplaceBillingEndpoints
 
             return Results.Ok(tx);
         }).RequireAuthorization("SuperAdmin");
+    }
+
+    public static bool TryNormalizeCheckoutReturnUrl(string? value, out string normalizedUrl)
+    {
+        normalizedUrl = "";
+        var candidate = value?.Trim();
+        if (string.IsNullOrEmpty(candidate) || candidate.Length > 2048
+            || !Uri.TryCreate(candidate, UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps
+            || string.IsNullOrWhiteSpace(uri.Host)
+            || !string.IsNullOrEmpty(uri.UserInfo))
+            return false;
+
+        normalizedUrl = uri.AbsoluteUri;
+        return true;
+    }
+
+    public static string? NormalizeIdempotencyKey(string? value)
+    {
+        var key = value?.Trim();
+        return string.IsNullOrEmpty(key) || key.Length > 128 ? null : key;
     }
 
     private static Guid? ActorId(ClaimsPrincipal principal)

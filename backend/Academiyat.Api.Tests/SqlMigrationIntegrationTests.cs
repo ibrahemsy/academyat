@@ -32,12 +32,21 @@ public sealed class SqlMigrationIntegrationTests
             FROM public.academiyat_schema_migrations
             WHERE version IN (
                 '20261206_educator_lifecycle',
-                '20261206_z_creator_marketplace_billing'
+                '20261206_z_creator_marketplace_billing',
+                '20261206_zzzz_creator_payout_reservation_indexes'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(2L, appliedCount);
+            Assert.Equal(3L, appliedCount);
+        }
+
+        await using (var payoutIndexes = new NpgsqlCommand("""
+            SELECT to_regclass('public.ix_creator_payout_requests_reservations') IS NOT NULL
+               AND to_regclass('public.ix_commission_entries_available_balance') IS NOT NULL;
+            """, connection))
+        {
+            Assert.True((bool)(await payoutIndexes.ExecuteScalarAsync() ?? false));
         }
 
         await using (var workspace = new NpgsqlCommand("""

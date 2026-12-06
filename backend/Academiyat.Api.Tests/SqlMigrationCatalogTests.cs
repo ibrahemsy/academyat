@@ -64,6 +64,15 @@ public sealed class SqlMigrationCatalogTests
         Assert.NotEmpty(migrations);
         Assert.Contains(migrations, migration =>
             migration.Version == "20261206_z_creator_learning_collections");
+        Assert.Contains(migrations, migration =>
+            migration.Version == "20261206_zz_creator_drive_connections");
+        Assert.Contains(migrations, migration =>
+            migration.Version == "20261206_zzzz_creator_payout_reservation_indexes");
+        var driveIndex = migrations.ToList().FindIndex(migration =>
+            migration.Version == "20261206_zz_creator_drive_connections");
+        var payoutIndex = migrations.ToList().FindIndex(migration =>
+            migration.Version == "20261206_zzzz_creator_payout_reservation_indexes");
+        Assert.True(payoutIndex > driveIndex);
         Assert.Equal(
             migrations.Count,
             migrations.Select(migration => migration.Version).Distinct(StringComparer.Ordinal).Count());
