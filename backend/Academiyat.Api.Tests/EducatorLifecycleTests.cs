@@ -225,6 +225,31 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task EducatorProfileUpsert_RejectsInvalidIdentityAndNullOptionsBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        await using var store = new EducatorStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorStore>());
+
+        var validOptions = new[] { "en" };
+        var validModes = new[] { "online" };
+        var validCategories = Array.Empty<string>();
+
+        var invalidIdentity = await store.UpsertProfileAsync(
+            Guid.Empty, "Teacher", "Biography", null, null,
+            validOptions, validModes, 2, true, validCategories, CancellationToken.None);
+        Assert.Null(invalidIdentity.Profile);
+        Assert.Equal("invalid_user", invalidIdentity.Error);
+
+        var nullOptions = await store.UpsertProfileAsync(
+            Guid.NewGuid(), "Teacher", "Biography", null, null,
+            null!, validModes, 2, true, validCategories, CancellationToken.None);
+        Assert.Null(nullOptions.Profile);
+        Assert.Equal("invalid_profile_options", nullOptions.Error);
+    }
+
+    [Fact]
     public async Task EducatorAndCreatorOnboardingMutationsFailClosedWithoutDatabaseConfiguration()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
