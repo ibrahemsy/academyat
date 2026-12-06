@@ -8834,13 +8834,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   Future<void> _exportInstructorAssignmentsCsv() async {
     try {
       final instructors = _filterInstructorAssignments(await _instructorAssignments);
-      String cell(Object? value) {
-        var text = value?.toString() ?? '';
-        if (RegExp(r'^[\s]*[=+@\-\t\r]').hasMatch(text)) {
-          text = "'$text";
-        }
-        return '"${text.replaceAll('"', '""')}"';
-      }
+      String cell(Object? value) => safeCsvCell(value);
 
       const headers = [
         'user_id', 'email', 'membership_status', 'joined_at',
