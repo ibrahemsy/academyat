@@ -5402,6 +5402,24 @@ class _AccountSessionsPageState extends State<AccountSessionsPage> {
 
   Future<String> _accessToken() async {
     var token = await _tokenStorage.read(key: 'access_token');
+    if (token != null && token.isNotEmpty) {
+      try {
+        final parts = token.split('.');
+        if (parts.length == 3) {
+          final payload = jsonDecode(
+            utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+          ) as Map;
+          final expiry = payload['exp'];
+          if (expiry is num
+              && DateTime.fromMillisecondsSinceEpoch(expiry.toInt() * 1000)
+                  .isBefore(DateTime.now().add(const Duration(seconds: 30)))) {
+            token = null;
+          }
+        }
+      } catch (_) {
+        token = null;
+      }
+    }
     if (token == null || token.isEmpty) {
       token = await _refreshAccessToken();
     }
@@ -5558,7 +5576,7 @@ class _AccountSessionsPageState extends State<AccountSessionsPage> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              const Text('تظهر هنا الجلسات التي ما زالت تملك رمز تجديد صالحاً. يمكنك إلغاء أي جلسة أو إنهاء الجلسات الأخرى مع إبقاء الحالية.'),
+              const Text('تظهر الجلسات التي ما زالت تملك رمز تجديد صالحاً. قد تكون الجلسة الحالية ضمن القائمة؛ إلغاؤها يمنع تجديدها لاحقاً، مع بقاء رمز الدخول الحالي صالحاً حتى انتهاء مدته.'),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: _busy || _sessions.length < 2 ? null : _revokeOthers,
@@ -5572,7 +5590,7 @@ class _AccountSessionsPageState extends State<AccountSessionsPage> {
               ],
               if (!_busy && _sessions.isEmpty) ...[
                 const SizedBox(height: 24),
-                const Center(child: Text('لا توجد جلسات نشطة أخرى مسجلة.')),
+                const Center(child: Text('لا توجد جلسات نشطة مسجلة.')),
               ],
               ..._sessions.map((session) {
                 final id = session['id']?.toString() ?? '';
