@@ -3,31 +3,22 @@ import 'package:academiyat_app/main.dart';
 
 void main() {
   group('canRequestEnrollmentCertificate', () {
-    test('allows a completed enrollment', () {
-      expect(
-        canRequestEnrollmentCertificate({'status': 'completed'}),
-        isTrue,
-      );
+    test('allows active and completed enrollments to request server validation', () {
+      expect(canRequestEnrollmentCertificate({'status': 'active'}), isTrue);
+      expect(canRequestEnrollmentCertificate({'status': 'completed'}), isTrue);
     });
 
-    test('does not allow an active enrollment', () {
-      expect(
-        canRequestEnrollmentCertificate({'status': 'active'}),
-        isFalse,
-      );
-    });
-
-    test('does not allow pending, cancelled, or unknown states', () {
+    test('rejects pending, cancelled, expired, and unknown states', () {
       for (final status in ['pending', 'cancelled', 'expired', 'unknown']) {
         expect(
           canRequestEnrollmentCertificate({'status': status}),
           isFalse,
-          reason: 'status=$status must not qualify for a completion certificate',
+          reason: 'status=$status must not qualify for certificate issuance',
         );
       }
     });
 
-    test('fails closed when status is missing or malformed', () {
+    test('fails closed when status is missing or null', () {
       expect(canRequestEnrollmentCertificate({}), isFalse);
       expect(canRequestEnrollmentCertificate({'status': null}), isFalse);
     });
