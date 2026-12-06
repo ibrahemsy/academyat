@@ -160,6 +160,16 @@ public static class CreatorCourseEndpoints
             return Results.Ok(await courses.ListSubmittedAsync(ct));
         }).RequireAuthorization("SuperAdmin");
 
+        app.MapGet("/api/v1/admin/creator-courses/{courseId:guid}/levels", async (
+            Guid courseId, CreatorCourseStore courses, CancellationToken ct) =>
+        {
+            if (!courses.IsAvailable)
+                return Results.Problem(statusCode: 503, title: "database_unavailable");
+            var levels = await courses.ListSubmittedLevelsAsync(courseId, ct);
+            return levels is null ? Results.NotFound(new { code = "submitted_course_not_found" })
+                : Results.Ok(levels);
+        }).RequireAuthorization("SuperAdmin");
+
         app.MapPost("/api/v1/admin/creator-courses/{courseId:guid}/review", async (
             Guid courseId, ReviewCreatorCourseRequest request, ClaimsPrincipal principal,
             CreatorCourseStore courses, IdentityStore identity, CancellationToken ct) =>

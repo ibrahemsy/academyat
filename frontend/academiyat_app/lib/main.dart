@@ -3833,6 +3833,116 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
     finally{if(mounted)setState(()=>_busy=false);}
   }
 
+  Future<void> _showCourseContent(Map<String,dynamic> course) async{
+    if(_busy)return;
+    setState(()=>_busy=true);
+    List<Map<String,dynamic>> levels=[];
+    try{
+      final token=await _authToken();
+      final id=course['id']?.toString()??'';
+      if(id.isEmpty)throw Exception('معرّف الدورة غير صالح.');
+      final response=await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/creator-courses/$id/levels'),
+        headers:{'Authorization':'Bearer $token'},
+      ).timeout(const Duration(seconds:20));
+      final decoded=response.bodyBytes.isEmpty?null:jsonDecode(utf8.decode(response.bodyBytes));
+      if(response.statusCode!=200){
+        throw Exception(decoded is Map?decoded['code']??decoded['title']:'تعذر تحميل محتوى الدورة');
+      }
+      if(decoded is! List)throw Exception('استجابة مستويات الدورة غير صحيحة.');
+      levels=decoded.whereType<Map>().map((item)=>Map<String,dynamic>.from(item)).toList();
+    }catch(error){
+      if(mounted)setState(()=>_error=error.toString().replaceFirst('Exception: ',''));
+      return;
+    }finally{
+      if(mounted)setState(()=>_busy=false);
+    }
+    if(!mounted)return;
+
+    String localized(dynamic value){
+      if(value is Map){
+        final preferred=value['ar']??value['en'];
+        if(preferred!=null)return preferred.toString();
+        for(final entry in value.values){
+          if(entry!=null&&entry.toString().trim().isNotEmpty)return entry.toString();
+        }
+        return '';
+      }
+      return value?.toString()??'';
+    }
+
+    Widget lessonTile(Map<String,dynamic> lesson){
+      final content=lesson['content'] is Map
+          ? Map<String,dynamic>.from(lesson['content'] as Map)
+          : <String,dynamic>{};
+      final blocks=content['blocks'] is List?content['blocks'] as List:[];
+      return ExpansionTile(
+        title:Text(localized(lesson['title']).isEmpty?'درس':localized(lesson['title'])),
+        subtitle:Text('الكتل التعليمية: ${blocks.length} • الحالة: ${lesson['status']??'—'}'),
+        children:blocks.whereType<Map>().map((raw){
+          final block=Map<String,dynamic>.from(raw);
+          final type=block['type']?.toString()??'content';
+          final body=localized(block['text']).isNotEmpty
+              ?localized(block['text'])
+              :block['code']?.toString()??block['assetId']?.toString()??'';
+          return ListTile(
+            dense:true,
+            leading:const Icon(Icons.article_outlined),
+            title:Text(type),
+            subtitle:body.isEmpty?null:Text(body,maxLines:5,overflow:TextOverflow.ellipsis),
+          );
+        }).toList(),
+      );
+    }
+
+    Widget unitTile(Map<String,dynamic> unit){
+      final lessons=unit['lessons'] is List?unit['lessons'] as List:[];
+      return ExpansionTile(
+        title:Text(localized(unit['title']).isEmpty?'وحدة تعليمية':localized(unit['title'])),
+        subtitle:Text('الدروس: ${lessons.length}'),
+        children:lessons.whereType<Map>()
+            .map((lesson)=>lessonTile(Map<String,dynamic>.from(lesson))).toList(),
+      );
+    }
+
+    await showDialog<void>(
+      context:context,
+      builder:(dialogContext)=>Directionality(
+        textDirection:TextDirection.rtl,
+        child:AlertDialog(
+          title:Text('محتوى الدورة: ${course['title']??'دورة تعليمية'}'),
+          content:SizedBox(
+            width:640,
+            child:SingleChildScrollView(
+              child:levels.isEmpty
+                  ?const Text('لا توجد مستويات مرفقة بهذه الدورة.')
+                  :Column(
+                      mainAxisSize:MainAxisSize.min,
+                      children:levels.map((level){
+                        final units=level['units'] is List?level['units'] as List:[];
+                        return Card(
+                          child:ExpansionTile(
+                            title:Text(localized(level['title']).isEmpty?'مستوى تعليمي':localized(level['title'])),
+                            subtitle:Text('الوحدات: ${units.length} • الحالة: ${level['status']??'—'}'),
+                            children:units.whereType<Map>()
+                                .map((unit)=>unitTile(Map<String,dynamic>.from(unit))).toList(),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+            ),
+          ),
+          actions:[
+            TextButton(
+              onPressed:()=>Navigator.pop(dialogContext),
+              child:const Text('إغلاق'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _review(String kind,Map<String,dynamic> item,String status) async{
     if(_busy)return;
     final title = item['title']?.toString()
@@ -3962,6 +4072,11 @@ class _CreatorContentReviewPageState extends State<CreatorContentReviewPage>{
             Text('اللغة: '+(course['languageCode']?.toString()??'—')+
               ' • الإصدار: '+(course['version']?.toString()??'1')),
             const SizedBox(height:8),
+            OutlinedButton.icon(
+              onPressed:_busy?null:()=>_showCourseContent(course),
+              icon:const Icon(Icons.menu_book_outlined),
+              label:const Text('معاينة المستويات والدروس'),
+            ),
             _reviewActions('course',course),
           ]),
         )),
