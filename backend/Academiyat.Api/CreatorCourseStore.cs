@@ -594,39 +594,50 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         }
     }
 
-    public async Task<IReadOnlyList<JsonObject>?> ListLearnerLessonProgressAsync(
+    public async Task<(IReadOnlyList<JsonObject>? Progress, string? Error)> ListLearnerLessonProgressWithStatusAsync(
         Guid learnerUserId, Guid enrollmentId, CancellationToken ct)
     {
-        if (_dataSource is null) return null;
-        await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT p.lesson_id, p.content_version, p.completed_at
-            FROM creator_course_enrollments e
-            LEFT JOIN creator_course_lesson_progress p ON p.enrollment_id = e.id
-            WHERE e.id = @enrollment_id
-              AND e.learner_user_id = @learner
-              AND e.status = 'active'
-            ORDER BY p.completed_at, p.lesson_id;
-            """, connection);
-        command.Parameters.AddWithValue("enrollment_id", enrollmentId);
-        command.Parameters.AddWithValue("learner", learnerUserId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        var rows = new List<JsonObject>();
-        var foundEnrollment = false;
-        while (await reader.ReadAsync(ct))
+        if (_dataSource is null)
+            return (null, "database_unavailable");
+        if (learnerUserId == Guid.Empty || enrollmentId == Guid.Empty)
+            return (null, "invalid_identifier");
+
+        try
         {
-            foundEnrollment = true;
-            if (reader.IsDBNull(0)) continue;
-            var completedAt = reader.GetDateTime(2);
-            rows.Add(new JsonObject
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT p.lesson_id, p.content_version, p.completed_at
+                FROM creator_course_enrollments e
+                LEFT JOIN creator_course_lesson_progress p ON p.enrollment_id = e.id
+                WHERE e.id = @enrollment_id
+                  AND e.learner_user_id = @learner
+                  AND e.status = 'active'
+                ORDER BY p.completed_at, p.lesson_id;
+                """, connection);
+            command.Parameters.AddWithValue("enrollment_id", enrollmentId);
+            command.Parameters.AddWithValue("learner", learnerUserId);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            var rows = new List<JsonObject>();
+            var foundEnrollment = false;
+            while (await reader.ReadAsync(ct))
             {
-                ["lessonId"] = reader.GetString(0),
-                ["contentVersion"] = reader.GetInt32(1),
-                ["completedAt"] = new DateTimeOffset(DateTime.SpecifyKind(
-                    completedAt, DateTimeKind.Utc)).ToString("O")
-            });
+                foundEnrollment = true;
+                if (reader.IsDBNull(0)) continue;
+                var completedAt = reader.GetDateTime(2);
+                rows.Add(new JsonObject
+                {
+                    ["lessonId"] = reader.GetString(0),
+                    ["contentVersion"] = reader.GetInt32(1),
+                    ["completedAt"] = new DateTimeOffset(DateTime.SpecifyKind(
+                        completedAt, DateTimeKind.Utc)).ToString("O")
+                });
+            }
+            return foundEnrollment ? (rows, null) : (null, null);
         }
-        return foundEnrollment ? rows : null;
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (null, "database_unavailable");
+        }
     }
 
     public async Task<JsonObject?> MarkLearnerLessonCompletedAsync(
