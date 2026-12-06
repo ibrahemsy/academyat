@@ -527,10 +527,10 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             JOIN creator_course_levels l ON l.creator_course_id = c.id
             CROSS JOIN LATERAL jsonb_array_elements(
                 CASE WHEN jsonb_typeof(l.level_document->'units') = 'array'
-                     THEN l.level_document->'units' ELSE '[]'::jsonb END) AS unit
+                     THEN l.level_document->'units' ELSE '[]'::jsonb END) AS unit_rows(unit)
             CROSS JOIN LATERAL jsonb_array_elements(
                 CASE WHEN jsonb_typeof(unit->'lessons') = 'array'
-                     THEN unit->'lessons' ELSE '[]'::jsonb END) AS lesson
+                     THEN unit->'lessons' ELSE '[]'::jsonb END) AS lesson_rows(lesson)
             WHERE e.id = @enrollment_id
               AND e.learner_user_id = @learner
               AND e.status = 'active'
