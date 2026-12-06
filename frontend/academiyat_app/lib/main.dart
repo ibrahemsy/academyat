@@ -5370,8 +5370,23 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         : jsonDecode(utf8.decode(response.bodyBytes));
     if (!accepted.contains(response.statusCode)) {
       final code = decoded is Map ? decoded['code'] ?? decoded['title'] : null;
-      throw Exception(code?.toString() ??
-          ('تعذر تنفيذ الطلب (HTTP ' + response.statusCode.toString() + ')'));
+      final message = switch (code?.toString()) {
+        'verified_youtube_channel_required' =>
+          'يجب إضافة قناة YouTube إلى حسابك واعتمادها من إدارة الأكاديمية قبل استيراد قوائمها.',
+        'playlist_must_belong_to_verified_channel' =>
+          'هذه القائمة لا تنتمي إلى إحدى قنوات YouTube المعتمدة المرتبطة بحسابك.',
+        'youtube_import_not_configured' =>
+          'استيراد YouTube غير مفعّل حالياً. يرجى التواصل مع إدارة المنصة.',
+        'youtube_api_access_denied' =>
+          'رفضت YouTube الوصول إلى القائمة. تحقق من إعدادات القائمة أو إعدادات الخدمة.',
+        'youtube_playlist_not_found' =>
+          'لم يتم العثور على قائمة YouTube أو أنها غير متاحة للعامة.',
+        'database_unavailable' =>
+          'قاعدة البيانات غير متاحة مؤقتاً. حاول مجدداً لاحقاً.',
+        _ => code?.toString() ??
+            ('تعذر تنفيذ الطلب (HTTP ' + response.statusCode.toString() + ')'),
+      };
+      throw Exception(message);
     }
     return decoded is Map
         ? Map<String, dynamic>.from(decoded)
@@ -6628,6 +6643,12 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
               onPressed: _busy ? null : _createPlaylist,
               icon: const Icon(Icons.playlist_add),
               label: const Text('إضافة قائمة دروس'),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 8, bottom: 4),
+              child: Text(
+                'لاستيراد قائمة YouTube تلقائياً، يجب ربط القناة بحسابك واعتمادها من إدارة الأكاديمية، وأن تكون القائمة منشورة على القناة المعتمدة.',
+              ),
             ),
             if (_playlists.isEmpty) const Text('لم تضف أي قائمة بعد.'),
             for (final playlist in _playlists)
