@@ -250,6 +250,15 @@ public sealed class PaymentProviderResolver
         _logger = logger;
     }
 
+    public bool IsAdapterRegistered(string? providerKey, string? environment)
+    {
+        if (string.IsNullOrWhiteSpace(providerKey) || string.IsNullOrWhiteSpace(environment))
+            return false;
+        return _providers.Any(provider =>
+            provider.ProviderKey.Equals(providerKey.Trim(), StringComparison.OrdinalIgnoreCase)
+            && provider.Environment.Equals(environment.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
     public async Task<IPaymentProvider?> ResolveAsync(
         string? countryCode,
         string? currencyCode,
