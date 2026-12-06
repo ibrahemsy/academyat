@@ -368,7 +368,7 @@ public static class MarketplaceBillingEndpoints
                     return Results.BadRequest(new { code = "invalid_country_code" });
             }
 
-            if (request.Description?.Length > 200)
+            if (request.Description is { Length: > 200 })
                 return Results.BadRequest(new { code = "description_too_long" });
 
             if (!TryNormalizeCheckoutReturnUrl(request.SuccessUrl, out var successUrl)
