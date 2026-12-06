@@ -22,6 +22,31 @@ public sealed class EducatorAffiliationManagementTests
             await store.ChangeStatusAsync(Guid.NewGuid(), Guid.NewGuid(), "deleted", CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData("teacher", true)]
+    [InlineData("trainer", true)]
+    [InlineData("lecturer", true)]
+    [InlineData("teaching_assistant", true)]
+    [InlineData("academic_reviewer", false)]
+    [InlineData("department_head", false)]
+    [InlineData("student", false)]
+    public void ProvisioningAllowsOnlyTeachingAffiliationRoles(string role, bool expected) =>
+        Assert.Equal(expected, EducatorAffiliationManagementStore.IsProvisionableTeachingRole(role));
+
+    [Fact]
+    public async Task ProvisioningRejectsInvalidActorAndAffiliationBeforeDatabaseAccess()
+    {
+        using var loggerFactory = LoggerFactory.Create(_ => { });
+        var store = new EducatorAffiliationManagementStore(
+            new ConfigurationBuilder().Build(),
+            loggerFactory.CreateLogger<EducatorAffiliationManagementStore>());
+
+        Assert.Equal("invalid_actor",
+            await store.ProvisionMembershipAsync(Guid.Empty, Guid.NewGuid(), CancellationToken.None));
+        Assert.Equal("invalid_affiliation",
+            await store.ProvisionMembershipAsync(Guid.NewGuid(), Guid.Empty, CancellationToken.None));
+    }
+
     [Fact]
     public async Task ListRejectsUnsupportedStatusFilterBeforeDatabaseAccess()
     {
