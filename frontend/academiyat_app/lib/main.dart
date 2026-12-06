@@ -2003,6 +2003,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   late Future<List<Map<String, dynamic>>> _instructorLearners;
   bool _isAssignedInstructor = false;
   final _learnerSearchController = TextEditingController();
+  String _learnerStatusFilter = 'all';
+  String _learnerCertificateFilter = 'all';
   final _instructorEmail = TextEditingController();
   String? _enrollmentId;
   bool _enrolling = false;
@@ -2034,6 +2036,45 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         .whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
         .toList();
+  }
+
+  Future<void> _copyLearnerProgressCsv(List<Map<String, dynamic>> learners) async {
+    String cell(dynamic raw) {
+      var value = raw?.toString() ?? '';
+      if (value.isNotEmpty && ' =+-@\\t\\r'.contains(value[0])) {
+        value = "'$value";
+      }
+      return '"${value.replaceAll('"', '""')}"';
+    }
+
+    const headers = [
+      'enrollment_id', 'student_email', 'enrollment_status', 'enrolled_at',
+      'tracked_lessons', 'completed_lessons', 'average_progress_percent',
+      'last_activity_at', 'assessment_attempts', 'average_assessment_score',
+      'certificate_issued',
+    ];
+    final rows = <String>[headers.map(cell).join(',')];
+    for (final learner in learners) {
+      rows.add([
+        learner['enrollmentId'],
+        learner['email'],
+        learner['enrollmentStatus'],
+        learner['enrolledAt'],
+        learner['trackedLessons'],
+        learner['completedLessons'],
+        learner['averageProgressPercent'],
+        learner['lastActivityAt'],
+        learner['assessmentAttempts'],
+        learner['averageAssessmentScore'],
+        learner['hasIssuedCertificate'] == true ? 'true' : 'false',
+      ].map(cell).join(','));
+    }
+    final csv = '\\uFEFF${rows.join('\\r\\n')}';
+    await Clipboard.setData(ClipboardData(text: csv));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('تم نسخ كشف تقدم ${learners.length} طالباً إلى الحافظة (CSV)')),
+    );
   }
 
   Future<void> _showLearnerAssessmentAttempts(String enrollmentId) async {
@@ -2719,10 +2760,18 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                         }
                         final learners = learnerSnapshot.data ?? const <Map<String, dynamic>>[];
                         final search = _learnerSearchController.text.trim().toLowerCase();
-                        final visibleLearners = search.isEmpty
-                            ? learners
-                            : learners.where((learner) =>
-                                (learner['email']?.toString().toLowerCase() ?? '').contains(search)).toList();
+                        final visibleLearners = learners.where((learner) {
+                          final email = learner['email']?.toString().toLowerCase() ?? '';
+                          if (search.isNotEmpty && !email.contains(search)) return false;
+                          if (_learnerStatusFilter != 'all' &&
+                              learner['enrollmentStatus']?.toString() != _learnerStatusFilter) {
+                            return false;
+                          }
+                          final hasCertificate = learner['hasIssuedCertificate'] == true;
+                          if (_learnerCertificateFilter == 'issued' && !hasCertificate) return false;
+                          if (_learnerCertificateFilter == 'not_issued' && hasCertificate) return false;
+                          return true;
+                        }).toList();
                         if (learners.isEmpty) {
                           return const _StatusCard(
                             icon: Icons.people_outline,
@@ -2758,13 +2807,63 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                             ),
                             const SizedBox(height: 8),
                             Wrap(
+                              spacing: 12,
+                              runSpacing: 8,
+                              children: [
+                                SizedBox(
+                                  width: 220,
+                                  child: DropdownButtonFormField<String>(
+                                    value: _learnerStatusFilter,
+                                    decoration: const InputDecoration(
+                                      labelText: 'حالة الالتحاق',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                    items: const [
+                                      DropdownMenuItem(value: 'all', child: Text('كل الحالات')),
+                                      DropdownMenuItem(value: 'active', child: Text('نشط')),
+                                      DropdownMenuItem(value: 'completed', child: Text('مكتمل')),
+                                    ],
+                                    onChanged: (value) => setState(() =>
+                                        _learnerStatusFilter = value ?? 'all'),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 220,
+                                  child: DropdownButtonFormField<String>(
+                                    value: _learnerCertificateFilter,
+                                    decoration: const InputDecoration(
+                                      labelText: 'حالة الشهادة',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                    items: const [
+                                      DropdownMenuItem(value: 'all', child: Text('كل الشهادات')),
+                                      DropdownMenuItem(value: 'issued', child: Text('صدرت الشهادة')),
+                                      DropdownMenuItem(value: 'not_issued', child: Text('لم تصدر')),
+                                    ],
+                                    onChanged: (value) => setState(() =>
+                                        _learnerCertificateFilter = value ?? 'all'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
                               spacing: 8,
                               runSpacing: 8,
                               children: [
                                 Chip(label: Text('الطلاب: ${learners.length}')),
+                                Chip(label: Text('المعروضون: ${visibleLearners.length}')),
                                 Chip(label: Text('مكتملة: $completed')),
                                 Chip(label: Text('شهادات صادرة: $certificates')),
                               ],
+                            ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: OutlinedButton.icon(
+                                onPressed: () => _copyLearnerProgressCsv(visibleLearners),
+                                icon: const Icon(Icons.file_download_outlined),
+                                label: Text('تصدير الطلاب الظاهرين CSV (${visibleLearners.length})'),
+                              ),
                             ),
                             if (visibleLearners.isEmpty)
                               const Padding(
