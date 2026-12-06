@@ -50,7 +50,7 @@ No Supabase client dependency is included. The Flutter app never connects direct
 
 ## Not implemented yet
 
-Shared object storage/CDN migration, malware scanning/transcoding, PDF in-app viewer and watermarking, Google Meet OAuth and session provisioning, password reset and email verification UI, refresh-token rotation, offline sync, live payment-provider integration, automatic sandbox webhook simulation, accessibility review and production performance testing.
+Shared object storage/CDN migration, malware scanning/transcoding, PDF in-app viewer and watermarking, Google Meet OAuth and session provisioning, offline sync, live payment-provider integration, automatic sandbox webhook simulation, accessibility review and production performance testing.
 
 The Flutter application and API have not yet completed a successful automated build in GitHub Actions. Do not treat the client as production-ready until Flutter analyze/build and device tests have passed.
 
@@ -96,7 +96,11 @@ The Flutter application and API have not yet completed a successful automated bu
 ### Account recovery screens
 - The sign-in screen offers password recovery and email confirmation code requests.
 - Recovery and confirmation codes are entered in-app; a successful password reset clears locally stored tokens because the backend revokes all sessions.
-- Configure the backend email provider and public HTTPS URL before enabling mandatory email confirmation.
+- Configure the backend email provider endpoint, API key, and sender identity before enabling mandatory email confirmation.
 
 
 - SuperAdmin can open a paginated marketplace transaction ledger, filter by payment status and currency, and inspect learner email, creator workspace, provider transaction reference, gross/refunded amounts and timestamps. This screen is a reporting view and does not itself initiate or confirm money transfers.
+
+
+- The sign-in screen now supports email confirmation and password recovery through one-time codes delivered by the configured transactional email adapter. Mandatory email confirmation remains opt-in through `Auth:RequireEmailConfirmation`.
+- The authentication backend rotates refresh tokens, tracks per-device session families, detects replay, and supports immediate access-token revocation. These changes are in the current stacked draft PR sequence and require CI validation before production use.
