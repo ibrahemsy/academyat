@@ -432,6 +432,50 @@ public sealed class EducatorLifecycleTests
     }
 
     [Fact]
+    public async Task CreatorCourseAssessmentCreate_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.CreateAssessmentAsync(
+            Guid.NewGuid(), Guid.NewGuid(), ValidCreatorAssessmentDocument(), CancellationToken.None);
+
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task CreatorCourseAssessmentCreate_RejectsEmptyIdentifiers()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.CreateAssessmentAsync(
+            Guid.Empty, Guid.NewGuid(), ValidCreatorAssessmentDocument(), CancellationToken.None);
+
+        Assert.Equal("invalid_identifier", error);
+    }
+
+    [Fact]
+    public async Task CreatorCourseLevelCreate_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.CreateLevelAsync(
+            Guid.NewGuid(), Guid.NewGuid(), ValidCreatorLevelDocument(), CancellationToken.None);
+
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
+    public async Task CreatorCourseLevelCreate_RejectsEmptyIdentifiers()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var error = await store.CreateLevelAsync(
+            Guid.NewGuid(), Guid.Empty, ValidCreatorLevelDocument(), CancellationToken.None);
+
+        Assert.Equal("invalid_identifier", error);
+    }
+
+    [Fact]
     public async Task CreatorCourseCreate_FailsClosedWhenDatabaseIsUnavailable()
     {
         await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
@@ -884,6 +928,39 @@ public sealed class EducatorLifecycleTests
         Assert.Empty(profiles);
         Assert.Equal("database_unavailable", error);
     }
+    private static JsonObject ValidCreatorAssessmentDocument() => new()
+    {
+        ["id"] = "assessment-1",
+        ["title"] = new JsonObject { ["ar"] = "اختبار تجريبي" },
+        ["passThresholdPercent"] = 60,
+        ["questions"] = new JsonArray
+        {
+            new JsonObject
+            {
+                ["id"] = "question-1",
+                ["type"] = "single_choice",
+                ["prompt"] = new JsonObject { ["ar"] = "اختر الإجابة الصحيحة" },
+                ["points"] = 1,
+                ["options"] = new JsonArray
+                {
+                    new JsonObject { ["id"] = "option-a", ["text"] = new JsonObject { ["ar"] = "أ" } },
+                    new JsonObject { ["id"] = "option-b", ["text"] = new JsonObject { ["ar"] = "ب" } },
+                },
+                ["correctOptionIds"] = new JsonArray("option-a"),
+            },
+        },
+    };
+
+    private static JsonObject ValidCreatorLevelDocument() => new()
+    {
+        ["id"] = "level-1",
+        ["courseId"] = "sample-course",
+        ["title"] = new JsonObject { ["ar"] = "المستوى الأول" },
+        ["documentType"] = "level",
+        ["units"] = new JsonArray(),
+        ["assessments"] = new JsonArray(),
+    };
+
     private static JsonObject ValidCreatorCourseDocument() => new()
     {
         ["documentType"] = "course",
