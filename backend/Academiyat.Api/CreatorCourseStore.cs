@@ -444,12 +444,38 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var command = new NpgsqlCommand("""
             SELECT e.id, e.course_id, c.title, c.description, c.language_code,
-                   w.public_slug, ep.display_name, e.status, e.enrolled_at
+                   w.public_slug, ep.display_name, e.status, e.enrolled_at,
+                   (COUNT(DISTINCT lesson_rows.lesson->>'id')
+                       FILTER (WHERE lesson_rows.lesson->>'id' IS NOT NULL))::int
+                       AS tracked_lessons,
+                   (COUNT(DISTINCT p.lesson_id))::int AS completed_lessons
             FROM creator_course_enrollments e
             JOIN creator_courses c ON c.id = e.course_id
             JOIN creator_workspaces w ON w.id = c.creator_workspace_id
             JOIN educator_profiles ep ON ep.user_id = w.user_id
+            LEFT JOIN creator_course_levels l
+              ON l.creator_course_id = c.id
+             AND l.status = 'published'
+             AND c.status = 'published'
+            LEFT JOIN LATERAL jsonb_array_elements(
+                CASE WHEN jsonb_typeof(l.level_document->'units') = 'array'
+                     THEN l.level_document->'units' ELSE '[]'::jsonb END
+            ) AS unit_rows(unit) ON TRUE
+            LEFT JOIN LATERAL jsonb_array_elements(
+                CASE WHEN jsonb_typeof(unit_rows.unit->'lessons') = 'array'
+                     THEN unit_rows.unit->'lessons' ELSE '[]'::jsonb END
+            ) AS lesson_rows(lesson) ON TRUE
+            LEFT JOIN creator_course_lesson_progress p
+              ON p.enrollment_id = e.id
+             AND p.lesson_id = lesson_rows.lesson->>'id'
+             AND p.content_version = CASE
+                 WHEN jsonb_typeof(lesson_rows.lesson->'contentVersion') = 'number'
+                 THEN (lesson_rows.lesson->>'contentVersion')::integer
+                 ELSE 1
+             END
             WHERE e.learner_user_id = @learner
+            GROUP BY e.id, e.course_id, c.title, c.description, c.language_code,
+                     w.public_slug, ep.display_name, e.status, e.enrolled_at
             ORDER BY e.enrolled_at DESC, e.id;
             """, connection);
         command.Parameters.AddWithValue("learner", learnerUserId);
@@ -458,6 +484,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         while (await reader.ReadAsync(ct))
         {
             var enrolledAt = reader.GetDateTime(8);
+            var trackedLessons = reader.GetInt32(9);
+            var completedLessons = reader.GetInt32(10);
+            var progressPercent = trackedLessons == 0
+                ? 0d
+                : Math.Round(completedLessons * 100d / trackedLessons, 1);
             rows.Add(new JsonObject
             {
                 ["enrollmentId"] = reader.GetGuid(0).ToString(),
@@ -469,7 +500,10 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 ["creatorDisplayName"] = reader.GetString(6),
                 ["status"] = reader.GetString(7),
                 ["enrolledAt"] = new DateTimeOffset(DateTime.SpecifyKind(
-                    enrolledAt, DateTimeKind.Utc)).ToString("O")
+                    enrolledAt, DateTimeKind.Utc)).ToString("O"),
+                ["trackedLessons"] = trackedLessons,
+                ["completedLessons"] = completedLessons,
+                ["averageProgressPercent"] = progressPercent
             });
         }
         return rows;
