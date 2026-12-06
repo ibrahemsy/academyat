@@ -49,5 +49,8 @@ public sealed class CreatorCourseEndpointRouteTests
         Assert.Contains(
             "/api/v1/learning/creator-enrollments/{enrollmentId:guid}/lessons/{lessonId}/complete",
             postRoutes);
+        Assert.Contains(
+            "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts",
+            postRoutes);
     }
 }
