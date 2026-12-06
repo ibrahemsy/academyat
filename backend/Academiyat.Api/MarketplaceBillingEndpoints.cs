@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Nodes;
+using Npgsql;
 
 namespace Academiyat.Api;
 
@@ -231,6 +232,12 @@ public static class MarketplaceBillingEndpoints
                 return Results.Problem(
                     statusCode: StatusCodes.Status503ServiceUnavailable,
                     title: "database_unavailable");
+            }
+            catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
+            {
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "earnings_summary_unavailable");
             }
         }).RequireAuthorization();
 
