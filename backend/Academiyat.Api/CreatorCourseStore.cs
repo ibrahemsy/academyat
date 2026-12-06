@@ -46,6 +46,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         if (amountMinor <= 0) return "invalid_amount";
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
             INSERT INTO creator_course_prices (
                 id, course_id, creator_workspace_id, country_code, currency_code,
@@ -60,7 +61,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                           is_active = true,
                           updated_at = now()
             RETURNING id;
-            """, connection);
+            """, connection, transaction);
         command.Parameters.AddWithValue("id", Guid.NewGuid());
         command.Parameters.AddWithValue("course_id", courseId);
         command.Parameters.AddWithValue("user_id", userId);
@@ -68,7 +69,17 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         command.Parameters.AddWithValue("currency", currency);
         command.Parameters.AddWithValue("amount", amountMinor);
         var result = await command.ExecuteScalarAsync(ct);
-        return result is Guid ? null : "owned_course_not_found";
+        if (result is not Guid) return "owned_course_not_found";
+        await RecordAuditAsync(connection, transaction, userId,
+            "creator.course_price_updated", "creator_course", courseId.ToString(),
+            new JsonObject
+            {
+                ["countryCode"] = country,
+                ["currencyCode"] = currency,
+                ["amountMinor"] = amountMinor
+            }, ct);
+        await transaction.CommitAsync(ct);
+        return null;
     }
 
     public async Task<(Guid CreatorWorkspaceId, long AmountMinor)?> GetPublishedCoursePriceAsync(
@@ -118,11 +129,12 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             createProvenance["reviewStatus"] = "needs_review";
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         Guid workspaceId;
         await using (var workspace = new NpgsqlCommand("""
             SELECT id FROM creator_workspaces
             WHERE user_id = @user_id AND status = 'active';
-            """, connection))
+            """, connection, transaction))
         {
             workspace.Parameters.AddWithValue("user_id", userId);
             var result = await workspace.ExecuteScalarAsync(ct);
@@ -136,7 +148,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                 (id, creator_workspace_id, title, description, language_code, course_document)
             VALUES (@id, @workspace_id, @title, @description, @language, @document::jsonb)
             RETURNING status, version, created_at, updated_at;
-            """, connection);
+            """, connection, transaction);
         insert.Parameters.AddWithValue("id", id);
         insert.Parameters.AddWithValue("workspace_id", workspaceId);
         insert.Parameters.AddWithValue("title", title);
@@ -144,11 +156,18 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         insert.Parameters.AddWithValue("language", language);
         insert.Parameters.Add(new NpgsqlParameter("document", NpgsqlDbType.Text)
             { Value = document.ToJsonString() });
-        await using var reader = await insert.ExecuteReaderAsync(ct);
-        if (!await reader.ReadAsync(ct)) return (null, "course_create_failed");
-        var course = new CreatorCourseRecord(id, workspaceId, title, description, language,
-            (JsonObject)document.DeepClone(), reader.GetString(0), reader.GetInt32(1),
-            Utc(reader.GetDateTime(2)), Utc(reader.GetDateTime(3)));
+        CreatorCourseRecord course;
+        await using (var reader = await insert.ExecuteReaderAsync(ct))
+        {
+            if (!await reader.ReadAsync(ct)) return (null, "course_create_failed");
+            course = new CreatorCourseRecord(id, workspaceId, title, description, language,
+                (JsonObject)document.DeepClone(), reader.GetString(0), reader.GetInt32(1),
+                Utc(reader.GetDateTime(2)), Utc(reader.GetDateTime(3)));
+        }
+        await RecordAuditAsync(connection, transaction, userId,
+            "creator.course_created", "creator_course", id.ToString(),
+            new JsonObject { ["version"] = course.Version }, ct);
+        await transaction.CommitAsync(ct);
         return (course, null);
     }
 
@@ -165,6 +184,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             updateProvenance["reviewStatus"] = "needs_review";
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
             UPDATE creator_courses c
             SET title = @title, description = @description, language_code = @language,
@@ -174,7 +194,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
               AND w.status = 'active' AND c.id = @course_id
               AND c.status = 'draft' AND c.version = @expected_version
             RETURNING c.creator_workspace_id, c.status, c.version, c.created_at, c.updated_at;
-            """, connection);
+            """, connection, transaction);
         command.Parameters.AddWithValue("title", title);
         command.Parameters.AddWithValue("description", description);
         command.Parameters.AddWithValue("language", language);
@@ -183,11 +203,20 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         command.Parameters.AddWithValue("user_id", userId);
         command.Parameters.AddWithValue("course_id", courseId);
         command.Parameters.AddWithValue("expected_version", expectedVersion);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        if (!await reader.ReadAsync(ct)) return (null, "course_not_found_locked_or_version_conflict");
-        return (new CreatorCourseRecord(courseId, reader.GetGuid(0), title, description, language,
-            (JsonObject)document.DeepClone(), reader.GetString(1), reader.GetInt32(2),
-            Utc(reader.GetDateTime(3)), Utc(reader.GetDateTime(4))), null);
+        CreatorCourseRecord course;
+        await using (var reader = await command.ExecuteReaderAsync(ct))
+        {
+            if (!await reader.ReadAsync(ct))
+                return (null, "course_not_found_locked_or_version_conflict");
+            course = new CreatorCourseRecord(courseId, reader.GetGuid(0), title, description, language,
+                (JsonObject)document.DeepClone(), reader.GetString(1), reader.GetInt32(2),
+                Utc(reader.GetDateTime(3)), Utc(reader.GetDateTime(4)));
+        }
+        await RecordAuditAsync(connection, transaction, userId,
+            "creator.course_updated", "creator_course", courseId.ToString(),
+            new JsonObject { ["version"] = course.Version }, ct);
+        await transaction.CommitAsync(ct);
+        return (course, null);
     }
 
     public async Task<IReadOnlyList<CreatorCourseRecord>> ListOwnedAsync(Guid userId, CancellationToken ct)
@@ -283,6 +312,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             }
         }
 
+        await RecordAuditAsync(connection, transaction, userId,
+            "creator.course_submitted", "creator_course", courseId.ToString(),
+            new JsonObject { ["status"] = "submitted" }, ct);
         await transaction.CommitAsync(ct);
         return null;
     }
@@ -1021,6 +1053,7 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         assessment["status"] = "draft";
         assessment["version"] = 1;
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
             UPDATE creator_courses c
             SET course_document = jsonb_set(
@@ -1040,13 +1073,19 @@ public sealed class CreatorCourseStore : IAsyncDisposable
                   SELECT 1 FROM jsonb_array_elements(
                       COALESCE(c.course_document->'assessments', '[]'::jsonb)) existing
                   WHERE existing->>'id' = @assessment_id);
-            """, connection);
+            """, connection, transaction);
         command.Parameters.Add(new NpgsqlParameter("assessment", NpgsqlDbType.Text)
             { Value = assessment.ToJsonString() });
         command.Parameters.AddWithValue("assessment_id", assessment["id"]!.GetValue<string>());
         command.Parameters.AddWithValue("course_id", courseId);
         command.Parameters.AddWithValue("user_id", userId);
-        return await command.ExecuteNonQueryAsync(ct) == 1 ? null : "course_not_found_locked_or_assessment_exists";
+        if (await command.ExecuteNonQueryAsync(ct) != 1)
+            return "course_not_found_locked_or_assessment_exists";
+        await RecordAuditAsync(connection, transaction, userId,
+            "creator.course_assessment_created", "creator_course", courseId.ToString(),
+            new JsonObject { ["assessmentId"] = assessment["id"]!.GetValue<string>() }, ct);
+        await transaction.CommitAsync(ct);
+        return null;
     }
 
     public async Task<IReadOnlyList<JsonObject>> ListAssessmentsAsync(
@@ -1138,6 +1177,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         update.Parameters.AddWithValue("sort_order", order);
         update.Parameters.AddWithValue("course_id", courseId);
         await update.ExecuteNonQueryAsync(ct);
+        await RecordAuditAsync(connection, transaction, userId,
+            "creator.course_level_created", "creator_course", courseId.ToString(),
+            new JsonObject { ["levelId"] = levelId, ["version"] = 1 }, ct);
         await transaction.CommitAsync(ct);
         return null;
     }
@@ -1262,8 +1304,32 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         sync.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Text) { Value = title.ToJsonString() });
         sync.Parameters.AddWithValue("course_id", courseId);
         await sync.ExecuteNonQueryAsync(ct);
+        await RecordAuditAsync(connection, transaction, userId,
+            "creator.course_level_updated", "creator_course", courseId.ToString(),
+            new JsonObject { ["levelId"] = levelId, ["version"] = expectedVersion + 1 }, ct);
         await transaction.CommitAsync(ct);
         return null;
+    }
+
+    private static async Task RecordAuditAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction, Guid actorUserId,
+        string action, string resourceType, string resourceId, JsonObject metadata,
+        CancellationToken ct)
+    {
+        await using var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES
+                (@id, @actor, NULL, @action, @resource_type, @resource_id, @metadata);
+            """, connection, transaction);
+        audit.Parameters.AddWithValue("id", Guid.NewGuid());
+        audit.Parameters.AddWithValue("actor", actorUserId);
+        audit.Parameters.AddWithValue("action", action);
+        audit.Parameters.AddWithValue("resource_type", resourceType);
+        audit.Parameters.AddWithValue("resource_id", resourceId);
+        audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+            metadata.ToJsonString();
+        await audit.ExecuteNonQueryAsync(ct);
     }
 
     private static async Task<List<CreatorCourseRecord>> ReadManyAsync(NpgsqlCommand command, CancellationToken ct)
