@@ -1046,6 +1046,19 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         return requests;
     }
 
+    public static string? ValidatePayoutTransferReference(string status, string? providerPayoutReference)
+    {
+        var reference = providerPayoutReference?.Trim();
+        if (string.Equals(status, "paid", StringComparison.Ordinal)
+            && string.IsNullOrWhiteSpace(reference))
+            return "provider_payout_reference_required";
+
+        if (reference is { Length: > 256 })
+            return "invalid_provider_payout_reference";
+
+        return null;
+    }
+
     public async Task<(PayoutRequestRecord? Request, string? Error)> ReviewPayoutRequestAsync(
         Guid requestId,
         Guid reviewerUserId,
@@ -1056,6 +1069,12 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         if (_dataSource is null) return (null, "database_unavailable");
         if (newStatus is not ("under_review" or "approved" or "processing" or "paid" or "rejected" or "failed" or "cancelled"))
             return (null, "invalid_status");
+
+        var referenceError = ValidatePayoutTransferReference(newStatus, providerPayoutReference);
+        if (referenceError is not null) return (null, referenceError);
+        var normalizedReference = string.IsNullOrWhiteSpace(providerPayoutReference)
+            ? null
+            : providerPayoutReference.Trim();
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
@@ -1084,7 +1103,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             cmd.Parameters.AddWithValue("id", requestId);
             cmd.Parameters.AddWithValue("status", newStatus);
             cmd.Parameters.AddWithValue("reviewer", reviewerUserId);
-            cmd.Parameters.AddWithValue("ref", (object?)providerPayoutReference ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("ref", (object?)normalizedReference ?? DBNull.Value);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             if (!await reader.ReadAsync(ct))
