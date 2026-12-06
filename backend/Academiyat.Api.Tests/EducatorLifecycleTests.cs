@@ -372,6 +372,17 @@ public sealed class EducatorLifecycleTests
     }
 \n
     [Fact]
+    public async Task SubmittedCreatorCourseQueue_FailsClosedWhenDatabaseIsUnavailable()
+    {
+        await using var store = new CreatorCourseStore(new ConfigurationBuilder().Build());
+
+        var (courses, error) = await store.ListSubmittedWithStatusAsync(CancellationToken.None);
+
+        Assert.Empty(courses);
+        Assert.Equal("database_unavailable", error);
+    }
+
+    [Fact]
     public async Task SubmittedEducatorProfileQueue_FailsClosedWhenDatabaseIsUnavailable()
     {
         using var loggerFactory = LoggerFactory.Create(_ => { });
