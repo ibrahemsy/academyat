@@ -5267,6 +5267,16 @@ class _AuthPageState extends State<AuthPage> {
                             icon: const Icon(Icons.password_outlined),
                             label: const Text('تغيير كلمة المرور'),
                           ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: _busy ? null : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const AccountSessionsPage(),
+                              ),
+                            ),
+                            icon: const Icon(Icons.devices_outlined),
+                            label: const Text('إدارة جلسات وأجهزة الحساب'),
+                          ),
                           if (_notice != null) ...[
                             const SizedBox(height: 12),
                             Text(_notice!),
@@ -5369,6 +5379,226 @@ class _AuthPageState extends State<AuthPage> {
           ),
         ),
       );
+}
+
+
+class AccountSessionsPage extends StatefulWidget {
+  const AccountSessionsPage({super.key});
+
+  @override
+  State<AccountSessionsPage> createState() => _AccountSessionsPageState();
+}
+
+class _AccountSessionsPageState extends State<AccountSessionsPage> {
+  bool _busy = false;
+  String? _error;
+  List<Map<String, dynamic>> _sessions = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<String> _accessToken() async {
+    var token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      token = await _refreshAccessToken();
+    }
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
+    return token;
+  }
+
+  Future<String?> _refreshAccessToken() async {
+    final refresh = await _tokenStorage.read(key: 'refresh_token');
+    if (refresh == null || refresh.isEmpty) return null;
+    final response = await http.post(
+      Uri.parse('$apiBaseUrl/api/v1/auth/refresh'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'refreshToken': refresh}),
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) return null;
+    final data = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
+    final access = data['accessToken'] as String?;
+    final replacement = data['refreshToken'] as String?;
+    if (access == null || replacement == null) return null;
+    await _tokenStorage.write(key: 'access_token', value: access);
+    await _tokenStorage.write(key: 'refresh_token', value: replacement);
+    return access;
+  }
+
+  Future<void> _load() async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _accessToken();
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/auth/sessions'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل الجلسات (HTTP ${response.statusCode})');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes)) as List;
+      if (mounted) {
+        setState(() => _sessions = decoded
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList());
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _revoke(String id) async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _accessToken();
+      final response = await http.delete(
+        Uri.parse('$apiBaseUrl/api/v1/auth/sessions/$id'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 204) {
+        throw Exception('تعذر إلغاء الجلسة (HTTP ${response.statusCode})');
+      }
+      await _loadAfterAction();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _revokeOthers() async {
+    if (_busy) return;
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('إنهاء الجلسات الأخرى؟'),
+        content: const Text('سيتم تسجيل الخروج من بقية الأجهزة مع الإبقاء على هذه الجلسة الحالية.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('إنهاء الجلسات الأخرى')),
+        ],
+      ),
+    );
+    if (accepted != true) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final token = await _accessToken();
+      final refresh = await _tokenStorage.read(key: 'refresh_token');
+      if (refresh == null) throw Exception('رمز الجلسة الحالية غير متاح.');
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/sessions/revoke-others'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'refreshToken': refresh}),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر إنهاء الجلسات الأخرى (HTTP ${response.statusCode})');
+      }
+      await _loadAfterAction();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم إنهاء الجلسات الأخرى بنجاح')),
+        );
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _loadAfterAction() async {
+    final token = await _accessToken();
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/auth/sessions'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('تعذر تحديث قائمة الجلسات.');
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes)) as List;
+    if (mounted) {
+      setState(() => _sessions = decoded
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList());
+    }
+  }
+
+  String _dateLabel(dynamic value) {
+    final parsed = DateTime.tryParse(value?.toString() ?? '');
+    if (parsed == null) return 'غير معروف';
+    final local = parsed.toLocal();
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')} '
+        '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('جلسات وأجهزة الحساب'),
+        actions: [
+          IconButton(onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh)),
+        ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              const Text('تظهر هنا الجلسات التي ما زالت تملك رمز تجديد صالحاً. يمكنك إلغاء أي جلسة أو إنهاء الجلسات الأخرى مع إبقاء الحالية.'),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _busy || _sessions.length < 2 ? null : _revokeOthers,
+                icon: const Icon(Icons.logout),
+                label: const Text('إنهاء جميع الجلسات الأخرى'),
+              ),
+              if (_busy) const LinearProgressIndicator(),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ],
+              if (!_busy && _sessions.isEmpty) ...[
+                const SizedBox(height: 24),
+                const Center(child: Text('لا توجد جلسات نشطة أخرى مسجلة.')),
+              ],
+              ..._sessions.map((session) {
+                final id = session['id']?.toString() ?? '';
+                return Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.devices_outlined),
+                    title: const Text('جلسة دخول نشطة'),
+                    subtitle: Text(
+                      'بدأت: ${_dateLabel(session['createdAt'])}\n'
+                      'تنتهي: ${_dateLabel(session['expiresAt'])}',
+                    ),
+                    isThreeLine: true,
+                    trailing: IconButton(
+                      tooltip: 'إلغاء هذه الجلسة',
+                      onPressed: _busy || id.isEmpty ? null : () => _revoke(id),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 
