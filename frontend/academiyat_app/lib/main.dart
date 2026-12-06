@@ -4493,6 +4493,12 @@ class CreatorWorkspacePage extends StatefulWidget {
 class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _educatorName = TextEditingController();
   final _educatorBio = TextEditingController();
+  final _educatorCountryCode = TextEditingController();
+  final _educatorTimeZone = TextEditingController();
+  final _educatorLanguages = TextEditingController(text: 'ar,en');
+  final _educatorTeachingModes = TextEditingController(text: 'online');
+  final _educatorExperienceYears = TextEditingController();
+  final _educatorCategories = TextEditingController();
   final _slug = TextEditingController();
   final _courseTitle = TextEditingController();
   final _courseDescription = TextEditingController();
@@ -4549,7 +4555,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   @override
   void dispose() {
     for (final controller in [
-      _educatorName, _educatorBio, _slug, _courseTitle, _courseDescription,
+      _educatorName, _educatorBio, _educatorCountryCode, _educatorTimeZone,
+      _educatorLanguages, _educatorTeachingModes, _educatorExperienceYears,
+      _educatorCategories, _slug, _courseTitle, _courseDescription,
       _editCourseTitleAr, _editCourseTitleEn, _editCourseDescriptionAr, _editCourseDescriptionEn,
       _levelTitle, _unitTitle, _unitTitleEn, _editUnitTitleAr, _editUnitTitleEn, _lessonTitle, _lessonTitleEn, _assessmentTitle, _channelId, _channelTitle,
       _channelUrl, _playlistTitle, _playlistDescription, _playlistUrl,
@@ -4656,20 +4664,48 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     }
   }
 
+  List<String> _profileCsvValues(String value) => value
+      .split(',')
+      .map((item) => item.trim())
+      .where((item) => item.isNotEmpty)
+      .toSet()
+      .toList();
+
   Future<void> _saveEducatorProfile() => _perform(() async {
+    final countryCode = _educatorCountryCode.text.trim().toUpperCase();
+    if (countryCode.isNotEmpty &&
+        (countryCode.length != 2 || countryCode.codeUnits.any((unit) => unit < 65 || unit > 90))) {
+      throw Exception('رمز الدولة يجب أن يتكون من حرفين مثل SY أو TR.');
+    }
+    final experienceText = _educatorExperienceYears.text.trim();
+    int? experienceYears;
+    if (experienceText.isNotEmpty) {
+      experienceYears = int.tryParse(experienceText);
+      if (experienceYears == null || experienceYears < 0 || experienceYears > 80) {
+        throw Exception('أدخل سنوات خبرة صحيحة بين 0 و80.');
+      }
+    }
+    final languages = _profileCsvValues(_educatorLanguages.text)
+        .map((value) => value.toLowerCase()).toList();
+    final teachingModes = _profileCsvValues(_educatorTeachingModes.text)
+        .map((value) => value.toLowerCase()).toList();
+    final categoryCodes = _profileCsvValues(_educatorCategories.text)
+        .map((value) => value.toLowerCase()).toList();
+    if (languages.isEmpty) throw Exception('أدخل لغة واحدة على الأقل.');
+    if (teachingModes.isEmpty) throw Exception('أدخل نمط تدريس واحداً على الأقل.');
     await _request('POST', '/api/v1/educator/profile', body: {
       'displayName': _educatorName.text.trim(),
       'biography': _educatorBio.text.trim(),
-      'countryCode': null,
-      'timeZone': null,
-      'languages': ['ar'],
-      'teachingModes': ['online'],
-      'experienceYears': null,
+      'countryCode': countryCode.isEmpty ? null : countryCode,
+      'timeZone': _educatorTimeZone.text.trim().isEmpty
+          ? null : _educatorTimeZone.text.trim(),
+      'languages': languages,
+      'teachingModes': teachingModes,
+      'experienceYears': experienceYears,
       'publicProfile': true,
-      'categoryCodes': [],
+      'categoryCodes': categoryCodes,
     }, accepted: {200});
   });
-
   Future<void> _createWorkspace() => _perform(() async {
     final result = await _request('POST', '/api/v1/creator/workspace', body: {
       'publicSlug': _slug.text.trim(),
@@ -5336,6 +5372,13 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
             const Text('الخطوة الأولى: إنشاء ملفك التعريفي كمدرس أو صانع محتوى.'),
             _field(_educatorName, 'الاسم الذي سيظهر للطلاب'),
             _field(_educatorBio, 'نبذة تعريفية'),
+            _field(_educatorCountryCode, 'رمز الدولة (اختياري)', hint: 'SY أو TR أو US'),
+            _field(_educatorTimeZone, 'المنطقة الزمنية (اختياري)', hint: 'Asia/Damascus'),
+            _field(_educatorLanguages, 'لغات التدريس', hint: 'ar,en,fr'),
+            _field(_educatorTeachingModes, 'أنماط التدريس', hint: 'online,in_person,hybrid'),
+            _field(_educatorExperienceYears, 'سنوات الخبرة (اختياري)'),
+            _field(_educatorCategories, 'رموز التصنيفات المهنية (اختياري)', hint: 'school_teacher,tutor,professional_trainer,lecturer'),
+            const Text('افصل القيم بفواصل. يجب أن تكون رموز التصنيفات مفعلة في المنصة.'),
             FilledButton.icon(
               onPressed: _busy ? null : _saveEducatorProfile,
               icon: const Icon(Icons.person_add_alt_1),
