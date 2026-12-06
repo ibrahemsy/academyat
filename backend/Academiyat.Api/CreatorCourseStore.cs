@@ -1230,11 +1230,14 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     public async Task<string?> CreateAssessmentAsync(
         Guid userId, Guid courseId, JsonObject assessment, CancellationToken ct)
     {
-        if (_dataSource is null) return "database_unavailable";
+        if (userId == Guid.Empty || courseId == Guid.Empty) return "invalid_identifier";
         if (!IsValidAssessmentDocument(assessment)) return "invalid_assessment_document";
+        if (_dataSource is null) return "database_unavailable";
         assessment["scope"] = "course";
         assessment["status"] = "draft";
         assessment["version"] = 1;
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = new NpgsqlCommand("""
@@ -1269,6 +1272,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             new JsonObject { ["assessmentId"] = assessment["id"]!.GetValue<string>() }, ct);
         await transaction.CommitAsync(ct);
         return null;
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return "database_unavailable";
+        }
     }
 
     public async Task<(IReadOnlyList<JsonObject> Items, string? Error)> ListAssessmentsWithStatusAsync(
@@ -1298,8 +1306,9 @@ public sealed class CreatorCourseStore : IAsyncDisposable
     public async Task<string?> CreateLevelAsync(
         Guid userId, Guid courseId, JsonObject document, CancellationToken ct)
     {
-        if (_dataSource is null) return "database_unavailable";
+        if (userId == Guid.Empty || courseId == Guid.Empty) return "invalid_identifier";
         if (!IsValidLevelDocument(document)) return "invalid_level_document";
+        if (_dataSource is null) return "database_unavailable";
         var levelId = ReadString(document["id"])!;
         var title = document["title"]!;
         document["documentType"] = "level";
@@ -1307,6 +1316,8 @@ public sealed class CreatorCourseStore : IAsyncDisposable
         document["version"] = 1;
         if (document["units"] is not JsonArray) document["units"] = new JsonArray();
 
+        try
+        {
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         // Use the same parent-first lock order as SubmitAsync to serialize edits with review submission.
@@ -1370,6 +1381,11 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             new JsonObject { ["levelId"] = levelId, ["version"] = 1 }, ct);
         await transaction.CommitAsync(ct);
         return null;
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return "database_unavailable";
+        }
     }
 
     public async Task<(IReadOnlyList<JsonObject> Items, string? Error)> ListLevelsWithStatusAsync(
