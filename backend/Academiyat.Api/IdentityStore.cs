@@ -209,10 +209,16 @@ public sealed class IdentityStore : IAsyncDisposable
                 id uuid PRIMARY KEY,
                 user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE CASCADE,
                 token_hash text NOT NULL UNIQUE,
+                access_token_id uuid NULL,
                 created_at timestamptz NOT NULL DEFAULT now(),
                 expires_at timestamptz NOT NULL,
                 revoked_at timestamptz NULL
             );
+            ALTER TABLE academy_refresh_tokens
+                ADD COLUMN IF NOT EXISTS access_token_id uuid NULL;
+            CREATE UNIQUE INDEX IF NOT EXISTS ix_academy_refresh_tokens_access_token
+                ON academy_refresh_tokens(access_token_id)
+                WHERE access_token_id IS NOT NULL;
             CREATE INDEX IF NOT EXISTS ix_academy_refresh_tokens_user_active
                 ON academy_refresh_tokens(user_id, expires_at)
                 WHERE revoked_at IS NULL;
@@ -1691,26 +1697,27 @@ public sealed class IdentityStore : IAsyncDisposable
 
 
     public async Task<string> CreateRefreshTokenAsync(
-        Guid userId, CancellationToken cancellationToken = default)
+        Guid userId, Guid accessTokenId, CancellationToken cancellationToken = default)
     {
         if (_dataSource is null) throw new InvalidOperationException("Identity database is unavailable.");
         var token = RefreshTokenCodec.Create();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            INSERT INTO academy_refresh_tokens (id, user_id, token_hash, expires_at)
-            SELECT @id, id, @hash, now() + interval '30 days'
+            INSERT INTO academy_refresh_tokens (id, user_id, token_hash, access_token_id, expires_at)
+            SELECT @id, id, @hash, @access_token_id, now() + interval '30 days'
             FROM academy_users WHERE id = @user_id AND is_active = true;
             """, connection);
         command.Parameters.AddWithValue("id", Guid.NewGuid());
         command.Parameters.AddWithValue("user_id", userId);
         command.Parameters.AddWithValue("hash", RefreshTokenCodec.Hash(token));
+        command.Parameters.AddWithValue("access_token_id", accessTokenId);
         if (await command.ExecuteNonQueryAsync(cancellationToken) != 1)
             throw new InvalidOperationException("Cannot issue a refresh token for an inactive account.");
         return token;
     }
 
     public async Task<(AcademyUser? User, string? RefreshToken)> RotateRefreshTokenAsync(
-        string? presentedToken, CancellationToken cancellationToken = default)
+        string? presentedToken, Guid accessTokenId, CancellationToken cancellationToken = default)
     {
         if (_dataSource is null || !RefreshTokenCodec.IsWellFormed(presentedToken))
             return (null, null);
@@ -1763,17 +1770,35 @@ public sealed class IdentityStore : IAsyncDisposable
 
         var replacement = RefreshTokenCodec.Create();
         await using (var insert = new NpgsqlCommand("""
-            INSERT INTO academy_refresh_tokens (id, user_id, token_hash, expires_at)
-            VALUES (@id, @user_id, @hash, now() + interval '30 days');
+            INSERT INTO academy_refresh_tokens (id, user_id, token_hash, access_token_id, expires_at)
+            VALUES (@id, @user_id, @hash, @access_token_id, now() + interval '30 days');
             """, connection, transaction))
         {
             insert.Parameters.AddWithValue("id", Guid.NewGuid());
             insert.Parameters.AddWithValue("user_id", userId);
             insert.Parameters.AddWithValue("hash", RefreshTokenCodec.Hash(replacement));
+            insert.Parameters.AddWithValue("access_token_id", accessTokenId);
             await insert.ExecuteNonQueryAsync(cancellationToken);
         }
         await transaction.CommitAsync(cancellationToken);
         return (user, replacement);
+    }
+
+    public async Task<bool> IsAccessTokenActiveAsync(
+        Guid userId, Guid accessTokenId, CancellationToken cancellationToken = default)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM academy_refresh_tokens
+                WHERE user_id = @user_id AND access_token_id = @access_token_id
+                  AND revoked_at IS NULL AND expires_at > now()
+            );
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("access_token_id", accessTokenId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
     public async Task RevokeRefreshTokenAsync(
