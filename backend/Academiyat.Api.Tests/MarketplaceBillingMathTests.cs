@@ -143,6 +143,20 @@ public sealed class MarketplaceBillingMathTests
     }
 
     [Fact]
+    public void TryReadCapturedWebhookAttribution_RequiresCourseIdForCoursePurchases()
+    {
+        var payload = new JsonObject
+        {
+            ["learner_user_id"] = Guid.NewGuid().ToString(),
+            ["creator_profile_id"] = Guid.NewGuid().ToString(),
+            ["product_type"] = "course"
+        };
+
+        Assert.False(MarketplaceBillingEndpoints.TryReadCapturedWebhookAttribution(
+            payload, out _, out _, out _, out _, out _));
+    }
+
+    [Fact]
     public void TryReadCapturedWebhookAttribution_RejectsMalformedCountry()
     {
         var payload = new JsonObject
