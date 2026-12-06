@@ -835,7 +835,7 @@ public sealed class IdentityStore : IAsyncDisposable
 
     public async Task<string?> AddMembershipAsync(
         string academyId, string email, string role, string status,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, Guid? actorUserId = null)
     {
         if (_dataSource is null) return "database_unavailable";
         if (string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(email))
@@ -928,6 +928,21 @@ public sealed class IdentityStore : IAsyncDisposable
             if (!membershipExists) return "academy_or_user_not_found";
             await transaction.CommitAsync(cancellationToken);
             return "already_current";
+        }
+
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @actor, @academy, 'academy.member_assigned', 'membership', @resource_id, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", (object?)actorUserId ?? DBNull.Value);
+            audit.Parameters.AddWithValue("academy", academyId);
+            audit.Parameters.AddWithValue("resource_id", NormalizeEmail(email));
+            audit.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                new JsonObject { ["role"] = role, ["status"] = status }.ToJsonString();
+            await audit.ExecuteNonQueryAsync(cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
