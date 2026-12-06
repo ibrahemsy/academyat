@@ -251,3 +251,10 @@ dotnet run --project backend/Academiyat.Api
 - Each total is scoped to the authenticated creator workspace and one normalized currency. No amounts from different currencies are combined.
 - Aggregate totals use PostgreSQL `numeric` and are clamped to the non-negative `bigint` range before serialization.
 - The Flutter earnings page presents the breakdown alongside the withdrawable balance so creators can distinguish unsettled, held, reserved, reversed, and paid-status amounts.
+
+
+### Creator statement CSV export
+- The Flutter creator earnings page can copy a CSV statement containing the currently loaded earnings ledger entries and payout requests.
+- The export uses separate `earning` and `payout` record types, preserves original currency codes and minor-unit amounts, and includes status and creation time.
+- The UI explicitly labels the export as the loaded data; it does not imply that the first 50 records represent the creator's complete historical statement.
+- CSV fields are quoted and embedded quotes are escaped; a UTF-8 BOM is included for spreadsheet compatibility.
