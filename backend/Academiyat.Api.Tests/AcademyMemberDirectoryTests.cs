@@ -20,6 +20,7 @@ public sealed class AcademyMemberDirectoryTests
     [InlineData("pending")]
     [InlineData("active")]
     [InlineData("suspended")]
+    [InlineData("revoked")]
     public void ValidateMembershipDirectoryQuery_AcceptsSupportedStatuses(string status)
     {
         Assert.Null(
