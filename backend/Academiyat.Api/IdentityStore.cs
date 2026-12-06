@@ -1277,9 +1277,9 @@ AND (
         string academyId, string courseId, string email, Guid assignedBy,
         CancellationToken cancellationToken, string responsibility = "lead_instructor")
     {
-        if (_dataSource is null) return "database_unavailable";
         if (!IsAllowedInstructorResponsibility(responsibility))
             return "invalid_instructor_responsibility";
+        if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
