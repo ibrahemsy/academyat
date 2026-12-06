@@ -85,3 +85,6 @@ The Flutter application and API have not yet completed a successful automated bu
 - Users can revoke an individual session or revoke all other sessions while retaining the current one. Expired access tokens are refreshed before session-management actions.
 
 - The account screen includes a session/device management page with active session dates, individual session revocation, and a control to end all other sessions while retaining the current one.
+
+
+- The API validates the current access-token session against PostgreSQL. Revoking a device or changing the password invalidates its access token on the next protected request, not merely when its JWT expires.
