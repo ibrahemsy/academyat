@@ -21,6 +21,7 @@ The Flutter application is in `academiyat_app/`. It provides Arabic RTL navigati
 - Students open authorized course files; videos play inside the app with a visible Academiyat watermark, while PDFs open through the device/browser handler.
 - Student learning dashboard accepts a learning goal and optional interests, then displays ranked public-course suggestions from the protected .NET-to-Python recommendation flow. The feature remains disabled by default and requires published, public, approved catalogue entries.
 - Independent creator marketplace: public educator/course catalogues, creator workspace course authoring, market-specific course prices, and a learner page for enrolled creator courses.
+- Creator YouTube playlist submissions remain private until an administrator explicitly approves them; publishing marks the playlist verified, and the public playlist endpoint independently requires both published and verified states. This is manual content review, not OAuth-based proof of channel ownership.
 - Creator marketplace course pages can look up authoritative prices by country/currency and open sandbox checkout after login; paid lesson levels require an active server-side enrollment.
 - Sandbox checkout does not collect real money or automatically issue a signed capture webhook; enrollment is granted only after a valid signed webhook is processed by the API.
 
