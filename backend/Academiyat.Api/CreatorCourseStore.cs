@@ -190,6 +190,113 @@ public sealed class CreatorCourseStore : IAsyncDisposable
             Utc(reader.GetDateTime(3)), Utc(reader.GetDateTime(4))), null);
     }
 
+    /// <summary>
+    /// Returns privacy-preserving, aggregated performance metrics for a course owned by the caller.
+    /// No learner identifiers, answers, or individual scores are returned.
+    /// </summary>
+    public async Task<JsonObject?> GetOwnedCourseAnalyticsAsync(
+        Guid userId, Guid courseId, CancellationToken ct)
+    {
+        if (_dataSource is null) return null;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT
+                c.id,
+                c.title,
+                c.status,
+                (SELECT COUNT(*) FROM creator_course_enrollments e
+                 WHERE e.course_id = c.id)::bigint AS total_enrollments,
+                (SELECT COUNT(*) FROM creator_course_enrollments e
+                 WHERE e.course_id = c.id AND e.status = 'active')::bigint AS active_enrollments,
+                (SELECT COUNT(*) FROM creator_course_lesson_progress lp
+                 JOIN creator_course_enrollments e ON e.id = lp.enrollment_id
+                 WHERE e.course_id = c.id)::bigint AS completed_lesson_records,
+                (SELECT COUNT(*) FROM creator_course_assessment_attempts a
+                 WHERE a.course_id = c.id)::bigint AS assessment_attempts,
+                (SELECT COUNT(DISTINCT a.learner_user_id)
+                 FROM creator_course_assessment_attempts a
+                 WHERE a.course_id = c.id)::bigint AS assessed_learners,
+                COALESCE((SELECT AVG(a.score * 100.0 / NULLIF(a.max_score, 0))
+                 FROM creator_course_assessment_attempts a
+                 WHERE a.course_id = c.id), 0)::numeric AS average_score_percent,
+                (SELECT COUNT(*) FROM creator_course_assessment_attempts a
+                 WHERE a.course_id = c.id AND a.passed)::bigint AS passed_attempts,
+                (SELECT MAX(a.submitted_at) FROM creator_course_assessment_attempts a
+                 WHERE a.course_id = c.id) AS last_assessment_at
+            FROM creator_courses c
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE w.user_id = @user_id AND c.id = @course_id
+            LIMIT 1;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("course_id", courseId);
+
+        JsonObject summary;
+        await using (var reader = await command.ExecuteReaderAsync(ct))
+        {
+            if (!await reader.ReadAsync(ct)) return null;
+            summary = new JsonObject
+            {
+                ["courseId"] = reader.GetGuid(0).ToString(),
+                ["title"] = reader.GetString(1),
+                ["status"] = reader.GetString(2),
+                ["totalEnrollments"] = reader.GetInt64(3),
+                ["activeEnrollments"] = reader.GetInt64(4),
+                ["completedLessonRecords"] = reader.GetInt64(5),
+                ["assessmentAttempts"] = reader.GetInt64(6),
+                ["assessedLearners"] = reader.GetInt64(7),
+                ["averageScorePercent"] = reader.GetDecimal(8),
+                ["passedAttempts"] = reader.GetInt64(9),
+                ["lastAssessmentAt"] = reader.IsDBNull(10)
+                    ? null
+                    : DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)
+                        .ToString("O")
+            };
+        }
+
+        var assessments = new JsonArray();
+        await using (var assessmentCommand = new NpgsqlCommand("""
+            SELECT
+                a.assessment_id,
+                COUNT(*)::bigint AS attempts,
+                COUNT(DISTINCT a.learner_user_id)::bigint AS learners,
+                COALESCE(AVG(a.score * 100.0 / NULLIF(a.max_score, 0)), 0)::numeric AS average_percent,
+                COUNT(*) FILTER (WHERE a.passed)::bigint AS passed_attempts,
+                MAX(a.submitted_at) AS last_submitted_at
+            FROM creator_course_assessment_attempts a
+            JOIN creator_courses c ON c.id = a.course_id
+            JOIN creator_workspaces w ON w.id = c.creator_workspace_id
+            WHERE w.user_id = @user_id AND c.id = @course_id
+            GROUP BY a.assessment_id
+            ORDER BY a.assessment_id
+            LIMIT 100;
+            """, connection))
+        {
+            assessmentCommand.Parameters.AddWithValue("user_id", userId);
+            assessmentCommand.Parameters.AddWithValue("course_id", courseId);
+            await using var reader = await assessmentCommand.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                assessments.Add(new JsonObject
+                {
+                    ["assessmentId"] = reader.GetString(0),
+                    ["attempts"] = reader.GetInt64(1),
+                    ["learners"] = reader.GetInt64(2),
+                    ["averageScorePercent"] = reader.GetDecimal(3),
+                    ["passedAttempts"] = reader.GetInt64(4),
+                    ["lastSubmittedAt"] = reader.IsDBNull(5)
+                        ? null
+                        : DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)
+                            .ToString("O")
+                });
+            }
+        }
+
+        summary["assessments"] = assessments;
+        return summary;
+    }
+
     public async Task<IReadOnlyList<CreatorCourseRecord>> ListOwnedAsync(Guid userId, CancellationToken ct)
     {
         if (_dataSource is null) return Array.Empty<CreatorCourseRecord>();
