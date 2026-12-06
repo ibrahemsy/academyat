@@ -105,3 +105,6 @@ The Flutter application and API have not yet completed a successful automated bu
 
 - The sign-in screen now supports email confirmation and password recovery through one-time codes delivered by the configured transactional email adapter. Mandatory email confirmation remains opt-in through `Auth:RequireEmailConfirmation`.
 - The authentication backend rotates refresh tokens, tracks per-device session families, detects replay, and supports immediate access-token revocation. These changes are in the current stacked draft PR sequence and require CI validation before production use.
+
+
+- Instructor learner-progress aggregation is scoped to the authenticated instructor's active course assignment and eligible active student enrollments before lesson and assessment summaries are calculated, avoiding course-wide aggregation for unrelated rosters.
