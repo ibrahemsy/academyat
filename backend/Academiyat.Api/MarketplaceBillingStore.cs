@@ -1403,73 +1403,18 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = new NpgsqlCommand("""
-            SELECT
-                COALESCE((
-                    SELECT SUM(creator_amount_minor)
-                    FROM marketplace_commission_entries
-                    WHERE creator_profile_id = @creator
-                      AND currency_code = @currency
-                      AND status = 'available'
-                ), 0)::bigint AS available_ledger_minor,
-                COALESCE((
-                    SELECT SUM(amount_minor)
-                    FROM creator_payout_requests
-                    WHERE creator_profile_id = @creator
-                      AND currency_code = @currency
-                      AND status IN ('requested', 'under_review', 'approved', 'processing')
-                ), 0)::bigint AS reserved_payout_minor;
+            SELECT COALESCE(SUM(creator_amount_minor), 0)::bigint
+            FROM marketplace_commission_entries
+            WHERE creator_profile_id = @creator
+              AND currency_code = @currency
+              AND status = 'available';
             """, connection);
         cmd.Parameters.AddWithValue("creator", creatorProfileId);
         cmd.Parameters.AddWithValue("currency", currency);
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
-        if (!await reader.ReadAsync(ct)) return 0;
-        return CalculateNetAvailableBalance(reader.GetInt64(0), reader.GetInt64(1));
-    }
-
-    public static long CalculateNetAvailableBalance(long availableLedgerMinor, long reservedPayoutMinor)
-    {
-        var available = Math.Max(0L, availableLedgerMinor);
-        var reserved = Math.Max(0L, reservedPayoutMinor);
-        return Math.Max(0L, available - reserved);
+        return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
     }
 
     // ---------- Provider configs (eligibility by country) ----------
-
-    public static string? ValidateProviderConfigInput(
-        string? providerKey, string? countryCode, string? currencyCode,
-        string? environment, string? status, string? credentialsSecretReference,
-        JsonObject? capabilities)
-    {
-        var key = providerKey?.Trim();
-        if (string.IsNullOrWhiteSpace(key) || key.Length > 64
-            || !char.IsAsciiLetterOrDigit(key[0])
-            || key.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-')))
-            return "invalid_provider_key";
-        if (environment is not ("sandbox" or "production"))
-            return "invalid_environment";
-        if (status is not ("disabled" or "pending_setup" or "testing" or "active" or "suspended"))
-            return "invalid_status";
-
-        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim();
-        if (country is not null && (country.Length != 2 || !country.All(char.IsAsciiLetter)))
-            return "invalid_country_code";
-        var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim();
-        if (currency is not null && (currency.Length != 3 || !currency.All(char.IsAsciiLetter)))
-            return "invalid_currency_code";
-
-        var secretReference = credentialsSecretReference?.Trim();
-        if (secretReference is { Length: > 256 }
-            || (secretReference is not null && secretReference.Any(char.IsControl)))
-            return "invalid_credentials_secret_reference";
-        if (environment == "production" && status == "active"
-            && string.IsNullOrWhiteSpace(secretReference))
-            return "production_credentials_reference_required";
-
-        if (capabilities is not null
-            && System.Text.Encoding.UTF8.GetByteCount(capabilities.ToJsonString()) > 16 * 1024)
-            return "provider_capabilities_too_large";
-        return null;
-    }
 
     public async Task<(ProviderConfigRecord? Config, string? Error)> UpsertProviderConfigAsync(
         string providerKey,
@@ -1482,10 +1427,10 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         CancellationToken ct)
     {
         if (_dataSource is null) return (null, "database_unavailable");
-        var validationError = ValidateProviderConfigInput(
-            providerKey, countryCode, currencyCode, environment, status,
-            credentialsSecretReference, capabilities);
-        if (validationError is not null) return (null, validationError);
+        if (environment is not ("sandbox" or "production"))
+            return (null, "invalid_environment");
+        if (status is not ("disabled" or "pending_setup" or "testing" or "active" or "suspended"))
+            return (null, "invalid_status");
 
         var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
         var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim().ToUpperInvariant();
