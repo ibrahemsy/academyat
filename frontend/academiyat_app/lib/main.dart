@@ -8,6 +8,7 @@ import 'package:video_player/video_player.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http_parser/http_parser.dart';
+import 'educator_profile_review_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -6735,6 +6736,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   onPressed: _busy ? null : _saveSandboxProvider,
                   icon: const Icon(Icons.science_outlined),
                   label: const Text('حفظ إعداد الدفع التجريبي'),
+                ),
+              ]),
+              _section('اعتماد ملفات المدرّسين المستقلين', [
+                const Text('راجع الملفات التعريفية للمدرّسين المستقلين واعتمدها قبل ظهورها للطلاب.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const EducatorProfileReviewPage(),
+                  )),
+                  icon: const Icon(Icons.verified_user_outlined),
+                  label: const Text('مراجعة ملفات المدرّسين'),
                 ),
               ]),
               _section('طلبات المدرسين وصناع المحتوى', [
