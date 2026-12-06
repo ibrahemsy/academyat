@@ -1,4 +1,5 @@
 using Academiyat.Api;
+using Microsoft.Extensions.Configuration;
 using Xunit;
 
 namespace Academiyat.Api.Tests;
@@ -99,6 +100,15 @@ public sealed class CreatorLearningCollectionsTests
     public void TryNormalizeVideoUrl_RejectsAmbiguousOrUnsafeOrigins(string input)
     {
         Assert.False(CreatorLearningCollectionsStore.TryNormalizeVideoUrl(input, out _, out _));
+    }
+
+    [Fact]
+    public void Store_ReportsDatabaseUnavailableWhenConnectionIsNotConfigured()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        var store = new CreatorLearningCollectionsStore(configuration);
+
+        Assert.False(store.IsAvailable);
     }
 
 }
