@@ -56,8 +56,9 @@ public sealed class AuthTokenService(IConfiguration configuration)
         return expires >= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     }
 
-    public string Create(AcademyUser user)
+    public string Create(AcademyUser user, out Guid tokenId)
     {
+        tokenId = Guid.NewGuid();
         var claims = new[]
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
@@ -65,7 +66,7 @@ public sealed class AuthTokenService(IConfiguration configuration)
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Email, user.Email),
             new Claim(ClaimTypes.Role, user.Role),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new Claim(JwtRegisteredClaimNames.Jti, tokenId.ToString())
         };
         var credentials = new SigningCredentials(_key, SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(
