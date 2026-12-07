@@ -1623,12 +1623,15 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc))), null);
     }
 
+    public static bool IsValidAdminPayoutPagination(int page, int pageSize)
+        => page >= 1 && pageSize is >= 1 and <= 100;
+
     public async Task<(AdminPayoutRequestPage? Page, string? Error)> ListOpenPayoutRequestsWithStatusAsync(
         int page,
         int pageSize,
         CancellationToken ct)
     {
-        if (page < 1 || pageSize is < 1 or > 100)
+        if (!IsValidAdminPayoutPagination(page, pageSize))
             return (null, "invalid_pagination");
         if (_dataSource is null)
             return (null, "database_unavailable");
