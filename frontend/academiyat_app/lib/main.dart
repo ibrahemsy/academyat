@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -64,7 +65,9 @@ Uri buildCertificatePageUri({
   final normalizedApi = apiUrl.replaceFirst(RegExp(r'/+$'), '');
   final configuredPage = (pageUrl ?? '').trim();
   final page = configuredPage.isEmpty
-      ? '$normalizedApi/certificate.html'
+      ? (kIsWeb
+          ? Uri.base.resolve('/certificate.html').toString()
+          : '$normalizedApi/certificate.html')
       : configuredPage;
   return Uri.parse(page).replace(queryParameters: {
     'api': normalizedApi,
