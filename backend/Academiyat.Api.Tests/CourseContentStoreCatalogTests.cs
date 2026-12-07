@@ -74,6 +74,42 @@ public sealed class CourseContentStoreCatalogTests : IDisposable
             () => store.ReadCatalogAsync(CancellationToken.None));
     }
 
+
+    [Fact]
+    public async Task Empty_course_identifier_is_rejected()
+    {
+        WriteCatalog("""{"academies":[],"courses":[{"id":"  " }]}""");
+
+        var store = CreateStore();
+        await Assert.ThrowsAsync<JsonException>(
+            () => store.ReadCatalogAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Malformed_academy_entry_is_rejected()
+    {
+        WriteCatalog("""{"academies":[{"id":""}],"courses":[]}""");
+
+        var store = CreateStore();
+        await Assert.ThrowsAsync<JsonException>(
+            () => store.ReadCatalogAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Legacy_catalogue_without_academies_remains_supported()
+    {
+        WriteCatalog("""{"courses":[{"id":"legacy-course"}]}""");
+
+        var store = CreateStore();
+        var json = await store.ReadCatalogAsync(CancellationToken.None, includeDrafts: true);
+
+        Assert.NotNull(json);
+        using var document = JsonDocument.Parse(json);
+        Assert.Empty(document.RootElement.GetProperty("academies").EnumerateArray());
+        Assert.Equal("legacy-course",
+            document.RootElement.GetProperty("courses")[0].GetProperty("id").GetString());
+    }
+
     private void WriteCatalog(string json) =>
         File.WriteAllText(Path.Combine(_root, "catalog", "courses-index.json"), json);
 
