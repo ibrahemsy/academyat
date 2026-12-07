@@ -180,9 +180,40 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  curriculum:
+    name: Validate curriculum content and references
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild split curriculum from checked-in source
+        run: python tools/content/import_legacy_curriculum.py
+
+      - name: Test curriculum importer
+        run: python -m unittest discover -s tools/content -p 'test_*.py'
+
+      - name: Validate all curriculum documents and references
+        run: python tools/content/validate_curriculum.py --expected-programming-courses 68 --expected-programming-levels 340
+
+      - name: Ensure generated curriculum is committed
+        run: |
+          git diff --exit-code -- content/academies/programming/courses content/catalog/courses-index.json
+          untracked="$(git ls-files --others --exclude-standard -- content/academies/programming/courses content/catalog/courses-index.json)"
+          if [ -n "$untracked" ]; then
+            echo "Generated curriculum files are missing from version control:"
+            echo "$untracked"
+            exit 1
+          fi
+
   release-bundle:
     name: Assemble runnable Flutter and API release bundle
-    needs: [flutter, api]
+    needs: [flutter, api, curriculum]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source and curriculum
