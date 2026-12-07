@@ -590,9 +590,17 @@ public sealed class ContentAuthoringStore(
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken)
     {
         if (!Safe(lessonId)) return Fail("invalid_identifier");
-        if (replacement["title"] is not JsonObject
+        if (replacement["title"] is not JsonObject title
+            || !title.Any(pair => pair.Value is JsonValue titleValue
+                && titleValue.TryGetValue<string>(out var titleText)
+                && !string.IsNullOrWhiteSpace(titleText))
             || replacement["content"] is not JsonObject content
-            || content["blocks"] is not JsonArray)
+            || content["blocks"] is not JsonArray submittedBlocks
+            || !submittedBlocks.OfType<JsonObject>().Any(block =>
+                block["text"] is JsonObject text
+                && text.Any(pair => pair.Value is JsonValue textValue
+                    && textValue.TryGetValue<string>(out var textContent)
+                    && !string.IsNullOrWhiteSpace(textContent))))
             return Fail("lesson_content_required");
         var path = LevelPath(academyId, courseId, levelId);
         return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
@@ -610,10 +618,44 @@ public sealed class ContentAuthoringStore(
                 // structure and learning references from the stored document rather than
                 // trusting a client payload to replace media, quizzes, prerequisites or status.
                 var updated = (JsonObject)old.DeepClone();
-                if (replacement["title"] is JsonObject title)
-                    updated["title"] = title.DeepClone();
-                if (replacement["content"] is JsonObject content)
-                    updated["content"] = content.DeepClone();
+                updated["title"] = title.DeepClone();
+
+                // Only the Arabic text value is editable in this screen. Preserve every
+                // other content block (code, media, embeds, etc.) from the stored lesson.
+                var submittedTextBlock = submittedBlocks.OfType<JsonObject>()
+                    .First(block => block["text"] is JsonObject text
+                        && text.Any(pair => pair.Value is JsonValue textValue
+                            && textValue.TryGetValue<string>(out var textContent)
+                            && !string.IsNullOrWhiteSpace(textContent)));
+                var submittedText = (JsonObject)submittedTextBlock["text"]!;
+                var submittedArabicText = submittedText["ar"]?.GetValue<string>();
+                if (string.IsNullOrWhiteSpace(submittedArabicText))
+                    return "lesson_content_required";
+
+                if (updated["content"] is not JsonObject storedContent)
+                {
+                    storedContent = new JsonObject { ["blocks"] = new JsonArray() };
+                    updated["content"] = storedContent;
+                }
+                if (storedContent["blocks"] is not JsonArray storedBlocks)
+                {
+                    storedBlocks = new JsonArray();
+                    storedContent["blocks"] = storedBlocks;
+                }
+                var storedTextBlock = storedBlocks.OfType<JsonObject>()
+                    .FirstOrDefault(block => block["text"] is JsonObject);
+                if (storedTextBlock?["text"] is JsonObject storedText)
+                {
+                    storedText["ar"] = submittedArabicText;
+                }
+                else
+                {
+                    storedBlocks.Add(new JsonObject
+                    {
+                        ["type"] = "text",
+                        ["text"] = new JsonObject { ["ar"] = submittedArabicText }
+                    });
+                }
                 updated["reviewStatus"] = "needs_review";
                 updated["contentVersion"] = (old["contentVersion"]?.GetValue<int>() ?? 1) + 1;
                 lessons[index] = updated;
