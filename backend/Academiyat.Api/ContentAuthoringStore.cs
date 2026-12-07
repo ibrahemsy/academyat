@@ -590,6 +590,10 @@ public sealed class ContentAuthoringStore(
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken)
     {
         if (!Safe(lessonId)) return Fail("invalid_identifier");
+        if (replacement["title"] is not JsonObject
+            || replacement["content"] is not JsonObject content
+            || content["blocks"] is not JsonArray)
+            return Fail("lesson_content_required");
         var path = LevelPath(academyId, courseId, levelId);
         return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
