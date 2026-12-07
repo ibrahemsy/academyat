@@ -64,6 +64,12 @@ public sealed class CreatorCourseEndpointRouteTests
         Assert.Contains(
             "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts",
             getRoutes);
+        var learnerAssessmentAttemptsGetEndpoint = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Single(endpoint => endpoint.RoutePattern.RawText == "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts"
+                && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("GET") == true);
+        Assert.NotNull(learnerAssessmentAttemptsGetEndpoint.Metadata.GetMetadata<IAuthorizeData>());
         var postRoutes = app.DataSources
             .SelectMany(source => source.Endpoints)
             .OfType<RouteEndpoint>()
@@ -83,6 +89,12 @@ public sealed class CreatorCourseEndpointRouteTests
         Assert.Contains(
             "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts",
             postRoutes);
+        var learnerAssessmentAttemptsPostEndpoint = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Single(endpoint => endpoint.RoutePattern.RawText == "/api/v1/learning/creator/{slug}/courses/{courseId:guid}/assessments/{assessmentId}/attempts"
+                && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("POST") == true);
+        Assert.NotNull(learnerAssessmentAttemptsPostEndpoint.Metadata.GetMetadata<IAuthorizeData>());
         var referralPostEndpoint = app.DataSources
             .SelectMany(source => source.Endpoints)
             .OfType<RouteEndpoint>()
