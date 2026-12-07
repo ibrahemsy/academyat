@@ -42,7 +42,7 @@ public static class PlatformEntitlementEndpointExtensions
                 if (result is IStatusCodeHttpResult { StatusCode: >= 400 })
                 {
                     await subscriptions.ReleaseEntitlementQuotaAsync(
-                        userId, normalizedKey!, 1, context.HttpContext.RequestAborted);
+                        userId, normalizedKey!, 1, CancellationToken.None);
                 }
                 return result;
             }
