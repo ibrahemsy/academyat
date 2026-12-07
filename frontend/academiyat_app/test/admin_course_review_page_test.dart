@@ -2,6 +2,26 @@ import 'package:academiyat_app/admin_course_review_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('adminCourseSearchText', () {
+    test('searches both locales, descriptions and academy names', () {
+      final text = adminCourseSearchText(
+        {
+          'id': 'flutter',
+          'academyId': 'programming',
+          'title': {'ar': 'فلاتر', 'en': 'Flutter Development'},
+          'description': {'ar': 'تطبيقات الهاتف', 'en': 'Mobile apps'},
+        },
+        academyTitle: 'أكاديمية البرمجة',
+      );
+
+      expect(text, contains('flutter development'));
+      expect(text, contains('فلاتر'));
+      expect(text, contains('mobile apps'));
+      expect(text, contains('أكاديمية البرمجة'));
+      expect(text, contains('programming'));
+    });
+  });
+
   group('parseAdminAcademyTitles', () {
     test('parses academy names and supports a missing legacy list', () {
       expect(parseAdminAcademyTitles(null), isEmpty);
