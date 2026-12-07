@@ -90,7 +90,7 @@ jobs:
           name: academiyat-flutter-web
           path: frontend/academiyat_app/build/web/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
       - name: Generate Android project scaffolding
         working-directory: frontend/academiyat_app
@@ -110,7 +110,7 @@ jobs:
           name: academiyat-android-qa
           path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
   windows:
     name: Build native Windows Flutter desktop client
@@ -143,7 +143,7 @@ jobs:
           name: academiyat-windows-desktop
           path: frontend/academiyat_app/build/windows/x64/runner/Release/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
   api:
     name: .NET API build, tests and publish
@@ -222,7 +222,7 @@ jobs:
           name: academiyat-dotnet-api-linux
           path: artifacts/api/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
   curriculum:
     name: Validate curriculum content and references
@@ -332,4 +332,4 @@ jobs:
           name: academiyat-runnable-release-bundle
           path: academiyat-runnable-release-bundle.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
