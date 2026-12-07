@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:academiyat_app/api_diagnostics_page.dart';
 import 'package:academiyat_app/api_health_service.dart';
@@ -61,6 +62,28 @@ void main() {
     expect(find.byWidgetPredicate((widget) =>
         widget is SelectableText && widget.data!.contains('HTTP 503')),
         findsOneWidget);
+  });
+
+  testWidgets('shows a clear message when the API cannot be reached', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: ApiDiagnosticsPage(
+        apiBaseUrl: 'http://localhost:8080',
+        healthService: ApiHealthService(
+          client: MockClient((_) async => throw const SocketException('offline')),
+        ),
+      ),
+    ));
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('تعذر الوصول إلى الخادم'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is SelectableText &&
+            widget.data!.contains('SocketException'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('refresh button repeats the readiness request', (tester) async {
