@@ -4,12 +4,12 @@ namespace Academiyat.Api.Tests;
 
 public sealed class PlatformSubscriptionSchemaTests
 {
-    private static string ReadMigration()
+    private static string ReadMigration(string fileName = "20261211_platform_subscription_entitlements.sql")
     {
         var path = Path.Combine(
             AppContext.BaseDirectory,
             "Migrations",
-            "20261211_platform_subscription_entitlements.sql");
+            fileName);
         return File.ReadAllText(path);
     }
 
@@ -66,6 +66,30 @@ public sealed class PlatformSubscriptionSchemaTests
             StringComparison.OrdinalIgnoreCase);
         Assert.Contains("processed_at timestamptz", sql,
             StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void SubscriptionTablesAreProtectedFromDirectSupabaseClientAccess()
+    {
+        var sql = ReadMigration("20261212_platform_subscription_rls.sql");
+
+        Assert.StartsWith("BEGIN;", sql.Trim(), StringComparison.OrdinalIgnoreCase);
+        Assert.EndsWith("COMMIT;", sql.Trim(), StringComparison.OrdinalIgnoreCase);
+        foreach (var table in new[]
+        {
+            "platform_subscription_entitlements",
+            "platform_user_subscriptions",
+            "platform_subscription_event_receipts"
+        })
+        {
+            Assert.Contains(
+                $"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;",
+                sql,
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        Assert.DoesNotContain("CREATE POLICY", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("FORCE ROW LEVEL SECURITY", sql, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
