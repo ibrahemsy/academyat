@@ -111,6 +111,18 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
         return Task.FromResult(new PaymentSessionResult(true, checkoutUrl, sessionId, null));
     }
 
+    private static bool TryNormalizeCurrencyCode(string? value, out string normalized)
+    {
+        normalized = "";
+        var candidate = value?.Trim();
+        if (string.IsNullOrEmpty(candidate) || candidate.Length != 3
+            || !candidate.All(char.IsAsciiLetter))
+            return false;
+
+        normalized = candidate.ToUpperInvariant();
+        return true;
+    }
+
     private static bool IsSafeReturnUrl(string? value)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > 2048)
@@ -163,6 +175,9 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
             || !TryReadOptionalString(payload, "currency_code", out var currency))
             return Task.FromResult(Rejected("invalid_payload"));
 
+        if (currency is not null && !TryNormalizeCurrencyCode(currency, out _))
+            return Task.FromResult(Rejected("invalid_payload"));
+
         var isCaptured = (eventType, status) == ("payment.captured", "captured");
         var isTerminalWithoutCapture = (eventType, status) is
             ("payment.failed", "failed") or ("payment.cancelled", "cancelled");
@@ -180,7 +195,7 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
 
         return Task.FromResult(new WebhookProcessResult(
             true, eventType, providerTxId, idempotencyKey, status,
-            amount, NormalizeOptionalCurrencyCode(currency), null));
+            amount, currency is null ? null : currency.ToUpperInvariant(), null));
     }
 
     private static bool TryReadString(JsonObject payload, string key, out string value)
