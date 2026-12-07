@@ -26,7 +26,7 @@ The `android/academiyat-android-qa.apk` file is a debug APK for QA only. It is n
 ## 4. Production checklist
 
 This package is a self-hosted single-machine deployment, not a managed global production service. Before public launch:
-- Build Flutter Web with the final public HTTPS API origin.
+- Build Flutter Web with the final public HTTPS API origin; the certificate page resolves from the same web origin automatically.
 - Configure the exact public web origin in `ACADEMIYAT_WEB_ORIGIN`.
 - Terminate TLS at a trusted reverse proxy and publish only HTTPS externally.
 - Set secure, unique database, JWT signing, and administrator credentials.
