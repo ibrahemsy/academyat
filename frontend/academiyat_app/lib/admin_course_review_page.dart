@@ -26,6 +26,34 @@ List<Map<String, dynamic>> parseAdminCourseCatalog(Object? value) {
   return List.unmodifiable(result);
 }
 
+List<Map<String, dynamic>> parseAdminLevelLessons(Object? value) {
+  if (value is! Map<String, dynamic> || value['units'] is! List) {
+    throw const FormatException('صيغة مستوى الدورة غير صحيحة.');
+  }
+  final lessons = <Map<String, dynamic>>[];
+  final ids = <String>{};
+  for (final unit in value['units'] as List) {
+    if (unit is! Map || unit['lessons'] is! List) {
+      throw const FormatException('تحتوي الوحدة على بنية دروس غير صحيحة.');
+    }
+    for (final item in unit['lessons'] as List) {
+      if (item is! Map) {
+        throw const FormatException('يحتوي المستوى على درس غير صالح.');
+      }
+      final lesson = Map<String, dynamic>.from(item);
+      final id = lesson['id'];
+      if (id is! String || id.trim().isEmpty || !ids.add(id)) {
+        throw const FormatException('يوجد درس بمعرّف فارغ أو مكرر.');
+      }
+      lessons.add(Map.unmodifiable({
+        ...lesson,
+        '_unitTitle': unit['title'],
+      }));
+    }
+  }
+  return List.unmodifiable(lessons);
+}
+
 class AdminCourseReviewPage extends StatefulWidget {
   const AdminCourseReviewPage({super.key, required this.baseUrl});
 
@@ -152,6 +180,120 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
           academyId.toLowerCase().contains(query);
       return matchesFilter && matchesQuery;
     }).toList(growable: false);
+  }
+
+  Future<void> _showLevelDetails(
+    Map<String, dynamic> course,
+    Map levelRef,
+  ) async {
+    final academyId = course['academyId']?.toString() ?? '';
+    final courseId = course['id']?.toString() ?? '';
+    final levelId = levelRef['id']?.toString() ?? '';
+    if (academyId.isEmpty || courseId.isEmpty || levelId.isEmpty) return;
+    try {
+      final token = await _token();
+      final response = await http.get(
+        Uri.parse('${widget.baseUrl}/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses/${Uri.encodeComponent(courseId)}/levels/${Uri.encodeComponent(levelId)}'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty
+          ? null
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic>) {
+        final detail = decoded is Map
+            ? decoded['code'] ?? decoded['title']
+            : null;
+        throw Exception(detail?.toString() ??
+            'تعذر تحميل المستوى (HTTP ${response.statusCode}).');
+      }
+      final lessons = parseAdminLevelLessons(decoded);
+      if (!mounted) return;
+      final pending = lessons.where((lesson) =>
+          (lesson['reviewStatus']?.toString() ?? 'needs_review') != 'approved').length;
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * .82,
+                ),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    Text(_localized(decoded['title']) ??
+                        _localized(levelRef['title']) ?? levelId,
+                        style: Theme.of(context).textTheme.titleLarge),
+                    Text('الحالة: ${_stateLabel(decoded['status'])} · الإصدار: ${decoded['version'] ?? 1}'),
+                    Text('الدروس: ${lessons.length} · بانتظار المراجعة: $pending'),
+                    const Divider(height: 28),
+                    if (lessons.isEmpty)
+                      const Text('لا توجد دروس في هذا المستوى.'),
+                    for (final lesson in lessons)
+                      Card(
+                        child: ExpansionTile(
+                          leading: Icon(
+                            lesson['reviewStatus'] == 'approved'
+                                ? Icons.verified_outlined
+                                : Icons.pending_actions_outlined,
+                          ),
+                          title: Text(_localized(lesson['title']) ??
+                              lesson['id'].toString()),
+                          subtitle: Text(
+                            '${_localized(lesson['_unitTitle']) ?? 'وحدة'} · ${_stateLabel(lesson['status'])} · ${_stateLabel(lesson['reviewStatus'])}',
+                          ),
+                          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          children: [
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                'المدة التقديرية: ${lesson['estimatedMinutes'] ?? 'غير محددة'} دقيقة',
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(_lessonPreview(lesson) ??
+                                'لا يوجد محتوى نصي للمعاينة.'),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'المعاينة لا تغيّر حالة الدرس ولا تنشره. يجب مراجعة النص والوسائط والاختبارات قبل الاعتماد.',
+                      style: TextStyle(color: Colors.black54),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(
+            error.toString().replaceFirst('Exception: ', ''),
+          )),
+        );
+      }
+    }
+  }
+
+  String? _lessonPreview(Map<String, dynamic> lesson) {
+    final content = lesson['content'];
+    if (content is! Map || content['blocks'] is! List) return null;
+    for (final block in content['blocks'] as List) {
+      if (block is! Map) continue;
+      final value = block['text'];
+      final text = _localized(value);
+      if (text != null && text.trim().isNotEmpty) return text;
+    }
+    return null;
   }
 
   Future<void> _showCourseDetails(Map<String, dynamic> course) async {
