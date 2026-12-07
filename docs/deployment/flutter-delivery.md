@@ -40,7 +40,7 @@ A successful run publishes artifacts named:
 For a manually dispatched build, supply separate API origins:
 - Web: use `http://localhost:8080` when opening the Web bundle on the same computer as the local Compose API, or your deployed HTTPS API origin.
 - Android emulator: use `http://10.0.2.2:8080` to reach the host computer's port 8080, or your deployed HTTPS API origin. The certificate page defaults to `http://10.0.2.2:8081/certificate.html`.
-- A physical Android device needs API and certificate-page hosts reachable over the network (normally the computer's LAN address for local QA, or deployed HTTPS origins). Set both Android API and certificate page workflow inputs accordingly.
+- A physical Android device needs API and certificate-page hosts reachable over the network (normally the computer's LAN address for local QA, or deployed HTTPS origins). The release Compose file binds to loopback by default; temporarily change its port bindings to `8080:8080` and `8081:80`, allow them through the trusted LAN firewall, and set both Android workflow inputs to the computer's LAN IP. Restore loopback-only bindings after testing.
 
 The Windows video player uses Windows Media Foundation and depends on codecs installed on the PC; HLS and less common formats should be validated against the actual course media set. The Windows executable must be distributed with its full Release directory, not by itself.
 
