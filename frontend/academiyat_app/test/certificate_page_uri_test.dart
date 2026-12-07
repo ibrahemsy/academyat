@@ -3,7 +3,7 @@ import 'package:academiyat_app/main.dart';
 
 void main() {
   group('buildCertificatePageUri', () {
-    test('uses the API host by default and encodes the certificate number', () {
+    test('uses the API host as the non-web fallback and encodes the certificate number', () {
       final uri = buildCertificatePageUri(
         apiUrl: 'https://academy.example/api-root/',
         certificateNumber: 'ACA-20261205-0123456789abcdef0123456789abcdef',
