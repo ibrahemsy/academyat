@@ -147,6 +147,17 @@ void main() {
       expect(() => parseAdminCourseCatalog({'courses': [{'id': ' course-1 '}]}), throwsFormatException);
     });
 
+    test('rejects unsafe academy identifiers in course records', () {
+      expect(
+        () => parseAdminCourseCatalog({
+          'courses': [
+            {'id': 'course-1', 'academyId': '../academy'},
+          ],
+        }),
+        throwsFormatException,
+      );
+    });
+
     test('rejects duplicate course identifiers', () {
       expect(
         () => parseAdminCourseCatalog({
