@@ -440,6 +440,27 @@ public sealed class MarketplaceBillingMathTests
         Assert.Equal("database_unavailable", normalizedWhitespaceIsGlobal.Error);
     }
 
+    [Theory]
+    [InlineData("sandbox", true, "sandbox")]
+    [InlineData(" Stripe-Live_2 ", true, "stripe-live_2")]
+    [InlineData("A", true, "a")]
+    [InlineData(null, false, "")]
+    [InlineData("", false, "")]
+    [InlineData("   ", false, "")]
+    [InlineData("provider key", false, "")]
+    [InlineData("provider/key", false, "")]
+    [InlineData("provider.key", false, "")]
+    [InlineData("مزود", false, "")]
+    [InlineData("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklm", false, "")]
+    public void TryNormalizeProviderKey_RequiresBoundedAsciiIdentifier(
+        string? input, bool expectedValid, string expected)
+    {
+        Assert.Equal(
+            expectedValid,
+            MarketplaceBillingStore.TryNormalizeProviderKey(input, out var normalized));
+        Assert.Equal(expected, normalized);
+    }
+
     [Fact]
     public void CalculateSplit_NoFloatingPointDrift_OnLargeAmounts()
     {
