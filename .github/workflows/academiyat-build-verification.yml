@@ -212,6 +212,26 @@ jobs:
           cp Dockerfile.release docker-compose.release.yml .env.example release/
           cp nginx/default.conf release/nginx/default.conf
           cp docs/deployment/release-bundle.md release/README.md
+          cp release/.env.example release/.env
+          docker compose -f release/docker-compose.release.yml --project-name academiyat-ci config --quiet
+          docker compose -f release/docker-compose.release.yml --project-name academiyat-ci up -d --build
+          api_ready=false
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:8080/api/v1/health/ready; then
+              api_ready=true
+              echo
+              break
+            fi
+            sleep 2
+          done
+          if [ "$api_ready" != true ]; then
+            docker compose -f release/docker-compose.release.yml --project-name academiyat-ci logs
+            exit 1
+          fi
+          curl --fail --silent http://127.0.0.1:8081/ > /dev/null
+          curl --fail --silent http://127.0.0.1:8081/certificate.html > /dev/null
+          docker compose -f release/docker-compose.release.yml --project-name academiyat-ci down -v
+          rm release/.env
           cd release
           zip -qr ../academiyat-runnable-release-bundle.zip .
 
