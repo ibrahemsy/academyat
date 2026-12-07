@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:http/http.dart' as http;
+import 'package:http/http.dart' as http;\nimport 'admin_entitlement_usage_page.dart';
 
 const _adminEntitlementStorage = FlutterSecureStorage();
 const _adminEntitlementApiUrl = String.fromEnvironment(
@@ -162,7 +162,17 @@ class _AdminPlanEntitlementsPageState extends State<AdminPlanEntitlementsPage> {
         padding: const EdgeInsets.all(20),
         children: [
           const Text(
-            'عرّف مزايا كل خطة وحدودها. استخدم مفتاحاً تقنياً ثابتاً مثل courses.create أو storage.gb. ترك الحد فارغاً يعني عدم تحديد سقف رقمي لهذه الميزة.',
+            'عرّف مزايا كل خطة وحدودها. استخدم مفتاحاً تقنياً ثابتاً مثل course.create أو storage.gb. ترك الحد فارغاً يعني عدم تحديد سقف رقمي لهذه الميزة.',
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AdminEntitlementUsagePage(),
+              ),
+            ),
+            icon: const Icon(Icons.query_stats_outlined),
+            label: const Text('متابعة استهلاك الحصص'),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -185,7 +195,7 @@ class _AdminPlanEntitlementsPageState extends State<AdminPlanEntitlementsPage> {
             controller: _key,
             decoration: const InputDecoration(
               labelText: 'مفتاح الميزة',
-              hintText: 'courses.create',
+              hintText: 'course.create',
               border: OutlineInputBorder(),
             ),
           ),

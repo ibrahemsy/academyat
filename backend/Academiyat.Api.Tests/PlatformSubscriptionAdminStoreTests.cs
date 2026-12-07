@@ -136,4 +136,34 @@ public sealed class PlatformSubscriptionAdminStoreTests
         Assert.Equal("invalid_subscription_provider", error);
     }
 
+
+    [Theory]
+    [InlineData(0, 25)]
+    [InlineData(1, 0)]
+    [InlineData(1, 101)]
+    public async Task EntitlementUsageListingRejectsInvalidPagination(
+        int page, int pageSize)
+    {
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionAdminStore(configuration);
+
+        var (items, error) = await store.ListEntitlementUsageAsync(
+            page, pageSize, CancellationToken.None);
+
+        Assert.Empty(items);
+        Assert.Equal("invalid_pagination", error);
+    }
+
+    [Fact]
+    public async Task EntitlementUsageListingFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionAdminStore(configuration);
+
+        var (items, error) = await store.ListEntitlementUsageAsync(
+            1, 25, CancellationToken.None);
+
+        Assert.Empty(items);
+        Assert.Equal("database_unavailable", error);
+    }
 }

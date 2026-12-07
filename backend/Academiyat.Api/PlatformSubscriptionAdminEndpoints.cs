@@ -88,5 +88,29 @@ public static class PlatformSubscriptionAdminEndpoints
                 hasMore = items.Count == requestedPageSize
             });
         }).RequireAuthorization("SuperAdmin");
+
+        app.MapGet("/api/v1/admin/billing/entitlement-usage", async (
+            PlatformSubscriptionAdminStore store,
+            int? page,
+            int? pageSize,
+            CancellationToken ct) =>
+        {
+            var requestedPage = page ?? 1;
+            var requestedPageSize = pageSize ?? 25;
+            var (items, error) = await store.ListEntitlementUsageAsync(
+                requestedPage, requestedPageSize, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: "admin_entitlement_usage_unavailable");
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+
+            return Results.Ok(new
+            {
+                items,
+                page = requestedPage,
+                pageSize = requestedPageSize,
+                hasMore = items.Count == requestedPageSize
+            });
+        }).RequireAuthorization("SuperAdmin");
     }
 }
