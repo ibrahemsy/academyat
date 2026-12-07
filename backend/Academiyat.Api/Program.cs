@@ -1970,7 +1970,8 @@ public sealed record EmailAddressRequest(string Email);
 public sealed record AccountTokenRequest(string Token);
 public sealed record PasswordResetRequest(string Token, string NewPassword);
 
-public sealed record LoginRequest(string Email, string Password);\npublic sealed record RefreshTokenRequest(string RefreshToken);
+public sealed record LoginRequest(string Email, string Password);
+public sealed record RefreshTokenRequest(string RefreshToken);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
