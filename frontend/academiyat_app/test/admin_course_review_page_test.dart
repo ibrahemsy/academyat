@@ -19,6 +19,39 @@ void main() {
     });
   });
 
+  group('adminLessonArabicPreview', () {
+    test('prefers the existing Arabic block over an earlier English-only block', () {
+      expect(
+        adminLessonArabicPreview({
+          'content': {
+            'blocks': [
+              {'type': 'text', 'text': {'en': 'English introduction'}},
+              {'type': 'text', 'text': {'en': 'English body', 'ar': 'المحتوى العربي'}},
+            ],
+          },
+        }),
+        'المحتوى العربي',
+      );
+    });
+
+    test('falls back to English when no Arabic text exists', () {
+      expect(
+        adminLessonArabicPreview({
+          'content': {
+            'blocks': [
+              {'type': 'text', 'text': {'en': 'English lesson'}},
+            ],
+          },
+        }),
+        'English lesson',
+      );
+    });
+
+    test('returns null when no readable text block exists', () {
+      expect(adminLessonArabicPreview({'content': {'blocks': []}}), isNull);
+    });
+  });
+
   group('adminCourseReviewStatus', () {
     test('reads the canonical provenance field and honors explicit overrides', () {
       expect(
