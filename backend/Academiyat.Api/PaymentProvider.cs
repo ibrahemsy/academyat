@@ -50,7 +50,8 @@ public sealed record WebhookProcessResult(
     string? Status,
     long? AmountMinor,
     string? CurrencyCode,
-    string? ErrorCode);
+    string? ErrorCode,
+    string? ProviderEventId = null);
 
 public sealed record RefundResult(
     bool Success,
@@ -172,6 +173,7 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
             || !TryReadString(payload, "status", out var status)
             || !TryReadOptionalString(payload, "provider_transaction_id", out var providerTxId)
             || !TryReadOptionalString(payload, "idempotency_key", out var idempotencyKey)
+            || !TryReadOptionalString(payload, "event_id", out var providerEventId)
             || !TryReadOptionalInt64(payload, "amount_minor", out var amount)
             || !TryReadOptionalString(payload, "currency_code", out var currency))
             return Task.FromResult(Rejected("invalid_payload"));
@@ -196,7 +198,7 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
 
         return Task.FromResult(new WebhookProcessResult(
             true, eventType, providerTxId, idempotencyKey, status,
-            amount, currency is null ? null : currency.ToUpperInvariant(), null));
+            amount, currency is null ? null : currency.ToUpperInvariant(), null, providerEventId));
     }
 
     private static bool TryReadString(JsonObject payload, string key, out string value)
