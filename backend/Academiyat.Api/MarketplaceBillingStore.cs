@@ -1237,8 +1237,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         int pageSize,
         CancellationToken ct)
     {
-        var currency = currencyCode.Trim().ToUpperInvariant();
-        if (currency.Length != 3 || !currency.All(char.IsAsciiLetter))
+        if (!TryNormalizeCurrencyCode(currencyCode, out var currency) || currency is null)
             return (null, "invalid_currency");
         if (createdFrom is not null && createdTo is not null
             && (createdFrom.Value >= createdTo.Value
