@@ -29,6 +29,18 @@ const certificatePageBaseUrl = String.fromEnvironment(
   defaultValue: '',
 );
 
+bool isSafePaymentCheckoutUrl(String? value) {
+  final candidate = value?.trim() ?? '';
+  if (candidate.isEmpty || candidate.length > 2048) return false;
+  final uri = Uri.tryParse(candidate);
+  return uri != null &&
+      uri.isAbsolute &&
+      uri.scheme.toLowerCase() == 'https' &&
+      uri.hasAuthority &&
+      uri.host.isNotEmpty &&
+      uri.userInfo.isEmpty;
+}
+
 Uri? buildCreatorReferralShareUri({Uri? baseUri, required String code}) {
   if (!RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(code)) return null;
   final base = baseUri ?? Uri.base;
@@ -791,7 +803,9 @@ class _CreatorMarketplaceCoursePageState extends State<CreatorMarketplaceCourseP
         throw Exception(code?.toString() ?? 'تعذر إنشاء جلسة الدفع (HTTP ${response.statusCode}).');
       }
       final checkoutUrl = decoded['checkoutUrl']?.toString() ?? '';
-      if (checkoutUrl.isEmpty) throw Exception('لم تُرجع بوابة الدفع رابطاً صالحاً.');
+      if (!isSafePaymentCheckoutUrl(checkoutUrl)) {
+        throw Exception('أعادت بوابة الدفع رابطاً غير آمن؛ يجب أن يكون رابط HTTPS صالحاً دون بيانات اعتماد مضمّنة.');
+      }
       final launched = await launchUrl(
         Uri.parse(checkoutUrl),
         mode: LaunchMode.externalApplication,
