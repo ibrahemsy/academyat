@@ -9,6 +9,7 @@ on:
       - "content/**"
       - "tools/content/**"
       - "tools/flutter/**"
+      - "scripts/**"
       - "certificate.html"
       - "Dockerfile.release"
       - "docker-compose.release.yml"
@@ -105,6 +106,39 @@ jobs:
         with:
           name: academiyat-android-qa
           path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Build native Windows Flutter desktop client
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Windows desktop project scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=windows --project-name academiyat_app --org com.academiyat .
+
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+
+      - name: Build native Windows desktop client
+        working-directory: frontend/academiyat_app
+        run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=http://localhost:8080 --dart-define=ACADEMIYAT_CERTIFICATE_PAGE_URL=http://localhost:8081/certificate.html
+
+      - name: Upload complete Windows application directory
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-windows-desktop
+          path: frontend/academiyat_app/build/windows/x64/runner/Release/
           if-no-files-found: error
           retention-days: 14
 
@@ -220,7 +254,7 @@ jobs:
 
   release-bundle:
     name: Assemble runnable Flutter and API release bundle
-    needs: [flutter, api, curriculum]
+    needs: [flutter, windows, api, curriculum]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source and curriculum
@@ -244,6 +278,12 @@ jobs:
           name: academiyat-dotnet-api-linux
           path: release/api
 
+      - name: Download native Windows desktop client
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-windows-desktop
+          path: release/windows
+
       - name: Assemble deployment files and curriculum
         run: |
           mkdir -p release/content release/nginx
@@ -251,6 +291,8 @@ jobs:
           cp Dockerfile.release docker-compose.release.yml .env.example release/
           cp nginx/default.conf release/nginx/default.conf
           cp docs/deployment/release-bundle.md release/README.md
+          cp scripts/start-academiyat-windows.ps1 release/start-academiyat-windows.ps1
+          printf 'commit=%s\nworkflow_run=%s\nworkflow_attempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > release/BUILD-MANIFEST.txt
           cp release/.env.example release/.env
           docker compose --env-file release/.env -f release/docker-compose.release.yml --project-name academiyat-ci config --quiet
           docker compose --env-file release/.env -f release/docker-compose.release.yml --project-name academiyat-ci up -d --build
