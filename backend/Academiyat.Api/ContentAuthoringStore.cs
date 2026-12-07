@@ -685,7 +685,8 @@ public sealed class ContentAuthoringStore(
         string path, string academyId, string courseId, string levelId, int expectedVersion,
         Func<JsonObject, string?> mutation, CancellationToken cancellationToken)
     {
-        if (!Safe(courseId) || !Safe(levelId)) return Fail("invalid_identifier");
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId))
+            return Fail("invalid_identifier");
         var gate = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(cancellationToken);
         try
