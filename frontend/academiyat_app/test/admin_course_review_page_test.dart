@@ -19,6 +19,25 @@ void main() {
     });
   });
 
+  group('adminCourseReviewStatus', () {
+    test('reads the canonical provenance field and honors explicit overrides', () {
+      expect(
+        adminCourseReviewStatus({
+          'provenance': {'reviewStatus': 'approved'},
+        }),
+        'approved',
+      );
+      expect(
+        adminCourseReviewStatus({
+          'reviewStatus': 'needs_review',
+          'provenance': {'reviewStatus': 'approved'},
+        }),
+        'needs_review',
+      );
+      expect(adminCourseReviewStatus({'status': 'draft'}), 'needs_review');
+    });
+  });
+
   group('adminCourseSearchText', () {
     test('searches both locales, descriptions and academy names', () {
       final text = adminCourseSearchText(
