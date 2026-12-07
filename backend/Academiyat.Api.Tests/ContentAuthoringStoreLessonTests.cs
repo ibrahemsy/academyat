@@ -113,6 +113,28 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
         Assert.Equal("lesson_id_mismatch", result.Error);
     }
 
+    [Theory]
+    [InlineData("../academy", "course-a", "level-a")]
+    [InlineData("academy-a", "../course", "level-a")]
+    [InlineData("academy-a", "course-a", "../level")]
+    [InlineData(" academy-a", "course-a", "level-a")]
+    public async Task Update_lesson_rejects_unsafe_parent_identifiers_without_writing(
+        string academyId, string courseId, string levelId)
+    {
+        WriteLevel(4);
+        var replacement = JsonNode.Parse(
+            """{"id":"lesson-a","title":{"ar":"تعديل"},"content":{"blocks":[{"type":"text","text":{"ar":"نص صالح"}}]}}""")!.AsObject();
+
+        var result = await CreateStore().UpdateLessonAsync(
+            academyId, courseId, levelId, "lesson-a", replacement, 4, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_identifier", result.Error);
+        var saved = JsonNode.Parse(File.ReadAllText(LevelPath()))!;
+        Assert.Equal(4, saved["version"]!.GetValue<int>());
+        Assert.Equal("العنوان القديم", saved["units"]![0]!["lessons"]![0]!["title"]!["ar"]!.GetValue<string>());
+    }
+
     private void WriteLevel(int version)
     {
         var lesson = new JsonObject
