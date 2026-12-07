@@ -17,7 +17,7 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
     public async Task Update_lesson_preserves_order_and_increments_content_and_level_versions()
     {
         WriteLevel(4);
-        var replacement = JsonNode.Parse("""{"id":"lesson-a","title":{"ar":"عنوان جديد"},"content":{"blocks":[{"type":"text","text":{"ar":"محتوى جديد"}},{"type":"code","code":"injected-code"}]},"media":{"videos":["attacker-video"]},"assessmentRefs":["attacker-quiz"],"prerequisites":["attacker-prerequisite"],"status":"published","reviewStatus":"approved"}""")!.AsObject();
+        var replacement = JsonNode.Parse("""{"id":"lesson-a","title":{"ar":"عنوان جديد","en":"attacker-title"},"content":{"blocks":[{"type":"text","text":{"ar":"محتوى جديد"}},{"type":"code","code":"injected-code"}]},"media":{"videos":["attacker-video"]},"assessmentRefs":["attacker-quiz"],"prerequisites":["attacker-prerequisite"],"status":"published","reviewStatus":"approved"}""")!.AsObject();
 
         var result = await CreateStore().UpdateLessonAsync("academy-a", "course-a", "level-a", "lesson-a", replacement, 4, CancellationToken.None);
 
@@ -27,6 +27,7 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
         Assert.Equal(2000, savedLesson["order"]!.GetValue<int>());
         Assert.Equal(3, savedLesson["contentVersion"]!.GetValue<int>());
         Assert.Equal("needs_review", savedLesson["reviewStatus"]!.GetValue<string>());
+        Assert.Equal("Original English title", savedLesson["title"]!["en"]!.GetValue<string>());
         Assert.Equal("video-original", savedLesson["media"]!["videos"]![0]!.GetValue<string>());
         Assert.Equal("pdf-original", savedLesson["media"]!["pdfs"]![0]!.GetValue<string>());
         Assert.Equal("quiz-original", savedLesson["assessmentRefs"]![0]!.GetValue<string>());
@@ -118,7 +119,7 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
             ["id"] = "lesson-a",
             ["order"] = 2000,
             ["contentVersion"] = 2,
-            ["title"] = new JsonObject { ["ar"] = "العنوان القديم" },
+            ["title"] = new JsonObject { ["ar"] = "العنوان القديم", ["en"] = "Original English title" },
             ["content"] = new JsonObject
             {
                 ["blocks"] = new JsonArray(
