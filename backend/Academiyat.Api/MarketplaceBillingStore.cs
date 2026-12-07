@@ -1994,6 +1994,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         JsonObject? capabilities,
         CancellationToken ct)
     {
+        if (!TryNormalizeProviderKey(providerKey, out var normalizedProviderKey))
+            return (null, "invalid_provider_key");
         if (_dataSource is null) return (null, "database_unavailable");
         if (environment is not ("sandbox" or "production"))
             return (null, "invalid_environment");
@@ -2025,7 +2027,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 RETURNING id, created_at;
                 """, connection);
             cmd.Parameters.AddWithValue("id", id);
-            cmd.Parameters.AddWithValue("key", providerKey.Trim().ToLowerInvariant());
+            cmd.Parameters.AddWithValue("key", normalizedProviderKey);
             cmd.Parameters.AddWithValue("country", (object?)country ?? DBNull.Value);
             cmd.Parameters.AddWithValue("currency", (object?)currency ?? DBNull.Value);
             cmd.Parameters.AddWithValue("env", environment);
@@ -2039,7 +2041,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             var created = reader.GetDateTime(1);
 
             return (new ProviderConfigRecord(
-                returnedId, providerKey.Trim().ToLowerInvariant(), country, currency,
+                returnedId, normalizedProviderKey, country, currency,
                 environment, status, credentialsSecretReference, caps,
                 new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc))), null);
         }
@@ -2061,7 +2063,13 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         if (status is not null && status is not ("disabled" or "pending_setup" or "testing" or "active" or "suspended"))
             return (null, 0, "invalid_status");
 
-        var key = string.IsNullOrWhiteSpace(providerKey) ? null : providerKey.Trim().ToLowerInvariant();
+        string? key = null;
+        if (!string.IsNullOrWhiteSpace(providerKey))
+        {
+            if (!TryNormalizeProviderKey(providerKey, out var normalizedKey))
+                return (null, 0, "invalid_provider_key");
+            key = normalizedKey;
+        }
         if (!TryNormalizeCountryCode(countryCode, out var country))
             return (null, 0, "invalid_country_code");
         if (!TryNormalizeCurrencyCode(currencyCode, out var currency))
@@ -2172,6 +2180,19 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             reader.IsDBNull(6) ? null : reader.GetString(6),
             caps,
             new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)));
+    }
+
+    // Provider keys are stable machine identifiers, not display names or secrets.
+    public static bool TryNormalizeProviderKey(string? value, out string normalized)
+    {
+        normalized = "";
+        var candidate = value?.Trim();
+        if (string.IsNullOrEmpty(candidate) || candidate.Length > 64 ||
+            !candidate.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'))
+            return false;
+
+        normalized = candidate.ToLowerInvariant();
+        return true;
     }
 
     // ---------- Helpers ----------
