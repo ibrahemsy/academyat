@@ -158,6 +158,28 @@ void main() {
       );
     });
 
+    test('allows the same course identifier in different academies', () {
+      final courses = parseAdminCourseCatalog({
+        'courses': [
+          {'id': 'intro', 'academyId': 'programming'},
+          {'id': 'intro', 'academyId': 'languages'},
+        ],
+      });
+      expect(courses, hasLength(2));
+    });
+
+    test('rejects duplicate course identifiers inside one academy', () {
+      expect(
+        () => parseAdminCourseCatalog({
+          'courses': [
+            {'id': 'intro', 'academyId': 'programming'},
+            {'id': 'intro', 'academyId': 'programming'},
+          ],
+        }),
+        throwsFormatException,
+      );
+    });
+
     test('rejects duplicate course identifiers', () {
       expect(
         () => parseAdminCourseCatalog({
@@ -187,6 +209,8 @@ void main() {
         throwsFormatException,
       );
       expect(() => parseAdminLevelLessons({'units': [{'lessons': [{'id': ' lesson-1 '}]}]}), throwsFormatException);
+      expect(() => parseAdminLevelLessons({'units': [{'lessons': [{'id': '../lesson'}]}]}), throwsFormatException);
+      expect(() => parseAdminLevelLessons({'units': [{'lessons': [{'id': 'lesson/1'}]}]}), throwsFormatException);
     });
 
     test('builds a safe lesson revision while preserving media and quiz refs', () {
