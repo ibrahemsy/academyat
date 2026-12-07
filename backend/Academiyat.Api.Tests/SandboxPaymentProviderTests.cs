@@ -128,7 +128,7 @@ public sealed class SandboxPaymentProviderTests
             ["idempotency_key"] = "idem-abc",
             ["status"] = "captured",
             ["amount_minor"] = 2500,
-            ["currency_code"] = "USD"
+            ["currency_code"] = "usd"
         }.ToJsonString();
 
         var signature = Convert.ToHexString(
@@ -145,6 +145,76 @@ public sealed class SandboxPaymentProviderTests
         Assert.Equal(2500, result.AmountMinor);
         Assert.Equal("USD", result.CurrencyCode);
         Assert.Equal("idem-abc", result.IdempotencyKey);
+    }
+
+    [Fact]
+    public async Task ProcessWebhook_RejectsMalformedCurrencyOnNonCaptureEvent()
+    {
+        const string secret = "test-webhook-secret";
+        var provider = CreateProvider(secret);
+        var body = new JsonObject
+        {
+            ["event_type"] = "payment.failed",
+            ["status"] = "failed",
+            ["provider_transaction_id"] = "sandbox_tx_failed",
+            ["currency_code"] = "US1"
+        }.ToJsonString();
+        var signature = Convert.ToHexString(
+            HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(body)))
+            .ToLowerInvariant();
+
+        var result = await provider.ProcessWebhookAsync(
+            body,
+            new Dictionary<string, string> { ["X-Sandbox-Signature"] = signature },
+            CancellationToken.None);
+
+        Assert.False(result.Accepted);
+        Assert.Equal("invalid_payload", result.ErrorCode);
+    }
+
+    [Theory]
+    [InlineData("", "invalid_currency")]
+    [InlineData("US", "invalid_currency")]
+    [InlineData("USDD", "invalid_currency")]
+    [InlineData("1SD", "invalid_currency")]
+    [InlineData("€UR", "invalid_currency")]
+    public async Task Refund_RejectsInvalidCurrency(string currency, string expectedError)
+    {
+        var provider = CreateProvider();
+
+        var result = await provider.RefundAsync(
+            "tx_currency", 1000, currency, "test", CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal(expectedError, result.ErrorCode);
+        Assert.Null(result.ProviderRefundId);
+    }
+
+    [Fact]
+    public async Task Refund_AcceptsLowercaseCurrencyCode()
+    {
+        var provider = CreateProvider();
+
+        var result = await provider.RefundAsync(
+            "tx_currency_lower", 1000, " usd ", "test", CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.NotNull(result.ProviderRefundId);
+    }
+
+    [Fact]
+    public async Task Refund_UsesCurrencyAsPartOfDeterministicReference()
+    {
+        var provider = CreateProvider();
+
+        var usd = await provider.RefundAsync(
+            "tx_multi_currency", 1000, "USD", "test", CancellationToken.None);
+        var eur = await provider.RefundAsync(
+            "tx_multi_currency", 1000, "EUR", "test", CancellationToken.None);
+
+        Assert.True(usd.Success);
+        Assert.True(eur.Success);
+        Assert.NotEqual(usd.ProviderRefundId, eur.ProviderRefundId);
     }
 
     [Fact]
