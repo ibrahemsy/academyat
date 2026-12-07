@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Npgsql;
 using NpgsqlTypes;
+using NpgsqlTypes;
 
 namespace Academiyat.Api;
 
@@ -12,6 +13,21 @@ public sealed record PlatformPlanEntitlementRecord(
     bool Enabled,
     long? Quota,
     JsonObject Metadata,
+    DateTimeOffset UpdatedAt);
+
+public sealed record AdminPlatformSubscriptionRecord(
+    Guid Id,
+    Guid UserId,
+    Guid PlanId,
+    string PlanKey,
+    string Status,
+    string Provider,
+    string CurrencyCode,
+    long AmountMinor,
+    DateTimeOffset? CurrentPeriodStart,
+    DateTimeOffset? CurrentPeriodEnd,
+    bool CancelAtPeriodEnd,
+    DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
 
 public sealed class PlatformSubscriptionAdminStore : IAsyncDisposable
@@ -144,4 +160,68 @@ public sealed class PlatformSubscriptionAdminStore : IAsyncDisposable
             return (null, "database_unavailable");
         }
     }
+    public async Task<(IReadOnlyList<AdminPlatformSubscriptionRecord> Items, string? Error)>
+        ListSubscriptionsAsync(string? status, string? provider, int page, int pageSize, CancellationToken ct)
+    {
+        if (page is < 1 or > 1_000_000 || pageSize is < 1 or > 100)
+            return (Array.Empty<AdminPlatformSubscriptionRecord>(), "invalid_pagination");
+        if (status is not null && status is not (
+            "pending" or "trialing" or "active" or "past_due" or "paused" or
+            "cancelled" or "expired" or "incomplete"))
+            return (Array.Empty<AdminPlatformSubscriptionRecord>(), "invalid_subscription_status");
+        if (provider is not null && provider is not (
+            "web" or "google_play" or "apple_app_store" or "local_provider"))
+            return (Array.Empty<AdminPlatformSubscriptionRecord>(), "invalid_subscription_provider");
+        if (_dataSource is null)
+            return (Array.Empty<AdminPlatformSubscriptionRecord>(), "database_unavailable");
+
+        try
+        {
+            var items = new List<AdminPlatformSubscriptionRecord>();
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT s.id, s.user_id, s.plan_id, p.plan_key, s.status, s.provider,
+                       s.currency_code, s.amount_minor, s.current_period_start,
+                       s.current_period_end, s.cancel_at_period_end,
+                       s.created_at, s.updated_at
+                FROM platform_user_subscriptions s
+                JOIN platform_subscription_plans p ON p.id = s.plan_id
+                WHERE (@status IS NULL OR s.status = @status)
+                  AND (@provider IS NULL OR s.provider = @provider)
+                ORDER BY s.created_at DESC, s.id DESC
+                LIMIT @limit OFFSET @offset;
+                """, connection);
+            command.Parameters.Add("status", NpgsqlDbType.Text).Value =
+                (object?)status ?? DBNull.Value;
+            command.Parameters.Add("provider", NpgsqlDbType.Text).Value =
+                (object?)provider ?? DBNull.Value;
+            command.Parameters.AddWithValue("limit", pageSize);
+            command.Parameters.AddWithValue("offset", (page - 1) * pageSize);
+
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                items.Add(new AdminPlatformSubscriptionRecord(
+                    reader.GetGuid(0),
+                    reader.GetGuid(1),
+                    reader.GetGuid(2),
+                    reader.GetString(3),
+                    reader.GetString(4),
+                    reader.GetString(5),
+                    reader.GetString(6).Trim(),
+                    reader.GetInt64(7),
+                    reader.IsDBNull(8) ? null : reader.GetFieldValue<DateTimeOffset>(8),
+                    reader.IsDBNull(9) ? null : reader.GetFieldValue<DateTimeOffset>(9),
+                    reader.GetBoolean(10),
+                    reader.GetFieldValue<DateTimeOffset>(11),
+                    reader.GetFieldValue<DateTimeOffset>(12)));
+            }
+            return (items, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<AdminPlatformSubscriptionRecord>(), "database_unavailable");
+        }
+    }
+
 }

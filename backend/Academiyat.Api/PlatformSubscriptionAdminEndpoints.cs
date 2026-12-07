@@ -56,5 +56,37 @@ public static class PlatformSubscriptionAdminEndpoints
 
             return Results.Ok(item);
         }).RequireAuthorization("SuperAdmin");
+
+        app.MapGet("/api/v1/admin/billing/subscriptions", async (
+            PlatformSubscriptionAdminStore store,
+            string? status,
+            string? provider,
+            int? page,
+            int? pageSize,
+            CancellationToken ct) =>
+        {
+            var requestedPage = page ?? 1;
+            var requestedPageSize = pageSize ?? 25;
+            var normalizedStatus = string.IsNullOrWhiteSpace(status)
+                ? null : status.Trim().ToLowerInvariant();
+            var normalizedProvider = string.IsNullOrWhiteSpace(provider)
+                ? null : provider.Trim().ToLowerInvariant();
+
+            var (items, error) = await store.ListSubscriptionsAsync(
+                normalizedStatus, normalizedProvider,
+                requestedPage, requestedPageSize, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: "admin_subscriptions_unavailable");
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+
+            return Results.Ok(new
+            {
+                items,
+                page = requestedPage,
+                pageSize = requestedPageSize,
+                hasMore = items.Count == requestedPageSize
+            });
+        }).RequireAuthorization("SuperAdmin");
     }
 }

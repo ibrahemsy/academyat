@@ -14,6 +14,7 @@ import 'educator_affiliation_review_page.dart';
 import 'educator_self_affiliations_page.dart';
 import 'educator_affiliation_management_page.dart';
 import 'admin_plan_entitlements_page.dart';
+import 'admin_subscription_monitoring_page.dart';
 import 'platform_subscription_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
@@ -11020,6 +11021,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   )),
                   icon: const Icon(Icons.tune_outlined),
                   label: const Text('إدارة مزايا وحدود الخطط'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const AdminSubscriptionMonitoringPage(),
+                  )),
+                  icon: const Icon(Icons.manage_search_outlined),
+                  label: const Text('متابعة اشتراكات المستخدمين'),
                 ),
               ]),
               _section('إعدادات مزودي الدفع حسب الدولة', [

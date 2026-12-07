@@ -49,4 +49,53 @@ public sealed class PlatformSubscriptionAdminStoreTests
         Assert.Null(item);
         Assert.Equal("database_unavailable", writeError);
     }
+    [Theory]
+    [InlineData(0, 25)]
+    [InlineData(1, 0)]
+    [InlineData(1, 101)]
+    public async Task AdminSubscriptionListingRejectsInvalidPagination(
+        int page, int pageSize)
+    {
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionAdminStore(configuration);
+
+        var (items, error) = await store.ListSubscriptionsAsync(
+            null, null, page, pageSize, CancellationToken.None);
+
+        Assert.Empty(items);
+        Assert.Equal("invalid_pagination", error);
+    }
+
+    [Theory]
+    [InlineData("deleted")]
+    [InlineData("processing")]
+    [InlineData("")]
+    public async Task AdminSubscriptionListingRejectsUnknownStatus(string status)
+    {
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionAdminStore(configuration);
+
+        var (items, error) = await store.ListSubscriptionsAsync(
+            status, null, 1, 25, CancellationToken.None);
+
+        Assert.Empty(items);
+        Assert.Equal("invalid_subscription_status", error);
+    }
+
+    [Theory]
+    [InlineData("stripe")]
+    [InlineData("paypal")]
+    [InlineData("")]
+    public async Task AdminSubscriptionListingRejectsUnknownProvider(string provider)
+    {
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionAdminStore(configuration);
+
+        var (items, error) = await store.ListSubscriptionsAsync(
+            null, provider, 1, 25, CancellationToken.None);
+
+        Assert.Empty(items);
+        Assert.Equal("invalid_subscription_provider", error);
+    }
+
 }
