@@ -240,9 +240,8 @@ public static class MarketplaceBillingEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
 
-            var currency = currencyCode?.Trim().ToUpperInvariant();
-            if (currency is null || currency.Length != 3
-                || !currency.All(char.IsAsciiLetter))
+            if (!MarketplaceBillingStore.TryNormalizeCurrencyCode(
+                    currencyCode, out var currency) || currency is null)
                 return Results.BadRequest(new { code = "invalid_currency" });
 
             var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
