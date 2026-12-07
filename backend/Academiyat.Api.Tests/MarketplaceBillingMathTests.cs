@@ -420,6 +420,27 @@ public sealed class MarketplaceBillingMathTests
     }
 
     [Fact]
+    public async Task ProviderConfigList_RejectsMalformedMarketCodesBeforeDatabaseAccess()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new MarketplaceBillingStore(
+            configuration,
+            NullLogger<MarketplaceBillingStore>.Instance);
+
+        var invalidCountry = await store.ListProviderConfigsAsync(
+            null, "S1", null, null, null, 1, 25, CancellationToken.None);
+        Assert.Equal("invalid_country_code", invalidCountry.Error);
+
+        var invalidCurrency = await store.ListProviderConfigsAsync(
+            null, null, "US1", null, null, 1, 25, CancellationToken.None);
+        Assert.Equal("invalid_currency", invalidCurrency.Error);
+
+        var normalizedWhitespaceIsGlobal = await store.ListProviderConfigsAsync(
+            null, "   ", "  ", null, null, 1, 25, CancellationToken.None);
+        Assert.Equal("database_unavailable", normalizedWhitespaceIsGlobal.Error);
+    }
+
+    [Fact]
     public void CalculateSplit_NoFloatingPointDrift_OnLargeAmounts()
     {
         // 1_000_000.00 in minor units with 17.5%
