@@ -22,7 +22,7 @@ public static class PlatformSubscriptionAdminEndpoints
             if (error == "database_unavailable")
                 return Results.Problem(statusCode: 503, title: "subscription_entitlements_unavailable");
             if (error is not null) return Results.BadRequest(new { code = error });
-            return Results.Ok(items);
+            return Results.Ok(new { items });
         }).RequireAuthorization("SuperAdmin");
 
         app.MapPut("/api/v1/admin/billing/plans/{planId:guid}/entitlements", async (
