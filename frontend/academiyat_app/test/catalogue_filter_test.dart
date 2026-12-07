@@ -141,6 +141,43 @@ void main() {
       );
     });
 
+
+    test('rejects duplicate identifiers and unknown academy references', () {
+      expect(
+        () => Catalogue.fromJson({
+          'academies': [
+            {'id': 'programming', 'title': {'ar': 'البرمجة'}},
+            {'id': 'programming', 'title': {'ar': 'مكرر'}},
+          ],
+          'courses': [],
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => Catalogue.fromJson({
+          'academies': [
+            {'id': 'programming', 'title': {'ar': 'البرمجة'}},
+          ],
+          'courses': [
+            {'id': 'duplicate'},
+            {'id': 'duplicate'},
+          ],
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => Catalogue.fromJson({
+          'academies': [
+            {'id': 'programming', 'title': {'ar': 'البرمجة'}},
+          ],
+          'courses': [
+            {'id': 'course', 'academyId': 'missing-academy'},
+          ],
+        }),
+        throwsFormatException,
+      );
+    });
+
     test('returns immutable academy and course collections', () {
       final catalogue = Catalogue.fromJson({
         'academies': [
