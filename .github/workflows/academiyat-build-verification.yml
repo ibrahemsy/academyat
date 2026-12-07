@@ -8,6 +8,7 @@ on:
       - "backend/Academiyat.Api.Tests/**"
       - "content/**"
       - "tools/content/**"
+      - "tools/flutter/**"
       - "certificate.html"
       - "Dockerfile.release"
       - "docker-compose.release.yml"
@@ -90,6 +91,10 @@ jobs:
       - name: Generate Android project scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
+
+      - name: Allow local HTTP only for the debug QA variant
+        working-directory: frontend/academiyat_app
+        run: bash ../../tools/flutter/prepare_android_qa.sh
 
       - name: Build Android QA APK
         working-directory: frontend/academiyat_app
