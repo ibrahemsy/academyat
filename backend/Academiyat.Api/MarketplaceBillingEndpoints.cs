@@ -1,5 +1,6 @@
 using System.Security.Claims;
-using System.Text;\nusing System.Security.Cryptography;
+using System.Text;
+using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Npgsql;
 
