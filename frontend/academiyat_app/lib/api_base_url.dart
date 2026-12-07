@@ -19,6 +19,8 @@ String resolveAcademiyatApiBaseUrl({
         !uri.hasAuthority ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
         !const {'http', 'https'}.contains(uri.scheme.toLowerCase())) {
       throw ArgumentError.value(
         configuredUrl,
