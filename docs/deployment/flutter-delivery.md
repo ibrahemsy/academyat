@@ -42,6 +42,8 @@ For a manually dispatched build, supply separate API origins:
 - Android emulator: use `http://10.0.2.2:8080` to reach the host computer's port 8080, or your deployed HTTPS API origin. The certificate page defaults to `http://10.0.2.2:8081/certificate.html`.
 - A physical Android device needs API and certificate-page hosts reachable over the network (normally the computer's LAN address for local QA, or deployed HTTPS origins). Set both Android API and certificate page workflow inputs accordingly.
 
+The Windows video player uses Windows Media Foundation and depends on codecs installed on the PC; HLS and less common formats should be validated against the actual course media set. The Windows executable must be distributed with its full Release directory, not by itself.
+
 The Android artifact is not release-signed. The workflow enables cleartext HTTP only in the generated Android debug manifest so the emulator can reach the local Compose API; release variants retain Android's HTTPS-only default. A production Android release requires a private signing keystore and protected GitHub secrets; never commit a keystore or signing password.
 
 ## Operational limitations
