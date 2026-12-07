@@ -279,6 +279,14 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     _creatorCoursesFuture = CreatorMarketplaceCatalogService().load();
   }
 
+  void _selectSection(int index) {
+    if (index < 0 || index >= _sections.length) return;
+    setState(() {
+      _selectedIndex = index;
+      _selectedAcademyId = null;
+    });
+  }
+
   void _reloadCatalogue() {
     setState(() {
       _catalogueFuture = CatalogueService().load();
@@ -353,7 +361,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                   child: _Navigation(
                     selectedIndex: _selectedIndex,
                     onSelected: (index) {
-                      setState(() => _selectedIndex = index);
+                      _selectSection(index);
                       Navigator.pop(context);
                     },
                   ),
@@ -367,7 +375,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 width: 260,
                 child: _Navigation(
                   selectedIndex: _selectedIndex,
-                  onSelected: (index) => setState(() => _selectedIndex = index),
+                  onSelected: _selectSection,
                 ),
               ),
             Expanded(
@@ -410,6 +418,9 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         4 => 'professional',
                         _ => null,
                       };
+                      final visibleAcademies = catalogue.academies.where((academy) =>
+                        selectedStage == null || academy.stage == selectedStage,
+                      ).toList();
                       final visibleCourses = filterCourseCatalogue(
                         catalogue.courses,
                         stage: selectedStage,
@@ -427,8 +438,8 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                           const SizedBox(height: 20),
                           Text('الأكاديميات', style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 12),
-                          if (catalogue.academies.isEmpty)
-                            const Text('لا توجد أكاديميات منشورة في الفهرس حالياً.')
+                          if (visibleAcademies.isEmpty)
+                            const Text('لا توجد أكاديميات منشورة لهذه المرحلة حالياً.')
                           else
                             LayoutBuilder(
                               builder: (context, constraints) {
@@ -440,7 +451,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                 return GridView.builder(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: catalogue.academies.length,
+                                  itemCount: visibleAcademies.length,
                                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: columns,
                                     crossAxisSpacing: 12,
@@ -448,12 +459,22 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                     childAspectRatio: 2.5,
                                   ),
                                   itemBuilder: (context, index) {
-                                    final academy = catalogue.academies[index];
+                                    final academy = visibleAcademies[index];
+                                    final isSelected = _selectedAcademyId == academy.id;
                                     return Card(
+                                      color: isSelected
+                                          ? Theme.of(context).colorScheme.secondaryContainer
+                                          : null,
                                       child: ListTile(
                                         leading: const CircleAvatar(child: Icon(Icons.school_outlined)),
                                         title: Text(academy.arabicTitle),
                                         subtitle: Text(academy.id),
+                                        trailing: isSelected
+                                            ? const Icon(Icons.check_circle)
+                                            : const Icon(Icons.chevron_left),
+                                        onTap: () => setState(() {
+                                          _selectedAcademyId = isSelected ? null : academy.id;
+                                        }),
                                       ),
                                     );
                                   },
@@ -473,7 +494,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                 value: null,
                                 child: Text('جميع الأكاديميات'),
                               ),
-                              ...catalogue.academies.map((academy) =>
+                              ...visibleAcademies.map((academy) =>
                                 DropdownMenuItem<String?>(
                                   value: academy.id,
                                   child: Text(academy.arabicTitle),
