@@ -58,7 +58,7 @@ flutter pub get
 flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
 ```
 
-التفاصيل في [دليل التشغيل المحلي](docs/deployment/local-compose.md) و[قرار البنية الهجينة .NET وPython](docs/architecture/hybrid-dotnet-python-platform.md).
+التفاصيل في [دليل التشغيل المحلي](docs/deployment/local-compose.md)، و[بناء وتسليم Flutter والـAPI](docs/deployment/flutter-delivery.md)، و[حزمة التشغيل المتكاملة](docs/deployment/release-bundle.md)، و[قرار البنية الهجينة .NET وPython](docs/architecture/hybrid-dotnet-python-platform.md).
 
 ## سوق المدرسين المستقلين وصنّاع المحتوى
 

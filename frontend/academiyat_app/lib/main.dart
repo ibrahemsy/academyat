@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -60,11 +61,15 @@ Uri buildCertificatePageUri({
   required String apiUrl,
   required String certificateNumber,
   String? pageUrl,
+  bool isWeb = kIsWeb,
+  Uri? webBaseUri,
 }) {
   final normalizedApi = apiUrl.replaceFirst(RegExp(r'/+$'), '');
   final configuredPage = (pageUrl ?? '').trim();
   final page = configuredPage.isEmpty
-      ? '$normalizedApi/certificate.html'
+      ? (isWeb
+          ? (webBaseUri ?? Uri.base).resolve('/certificate.html').toString()
+          : '$normalizedApi/certificate.html')
       : configuredPage;
   return Uri.parse(page).replace(queryParameters: {
     'api': normalizedApi,
@@ -116,7 +121,8 @@ bool canContinueEnrollment(Map<String, dynamic> enrollment) {
 
 bool canRequestEnrollmentCertificate(Map<String, dynamic> enrollment) {
   final status = enrollment['status']?.toString();
-  return status == 'active' || status == 'completed';
+  return (status == 'active' || status == 'completed') &&
+      isLearningEnrollmentProgressComplete(enrollment);
 }
 
 double calculateWeightedLearningProgress(

@@ -1,0 +1,81 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: academiyat
+      POSTGRES_USER: academiyat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - academiyat-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academiyat -d academiyat"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  content-seed:
+    image: alpine:3.20
+    restart: "no"
+    volumes:
+      - ./content:/seed:ro
+      - academiyat-content:/data
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ -z "$(ls -A /data)" ]; then
+          cp -a /seed/. /data/
+          echo "Initial curriculum copied into persistent content volume."
+        else
+          echo "Persistent curriculum volume already contains data; preserving it."
+        fi
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.release
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      content-seed:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Content__Root: /app/content
+      Media__Root: /app/private-media
+      Media__PublicBaseUrl: ${ACADEMIYAT_PUBLIC_API_ORIGIN:-http://localhost:8080}
+      ConnectionStrings__Academiyat: Host=db;Port=5432;Database=academiyat;Username=academiyat;Password=${POSTGRES_PASSWORD}
+      Auth__SigningKey: ${ACADEMIYAT_SIGNING_KEY:?Set ACADEMIYAT_SIGNING_KEY in .env}
+      Auth__Issuer: academiyat
+      Auth__Audience: academiyat-clients
+      Auth__AllowPublicRegistration: ${ALLOW_PUBLIC_REGISTRATION:-false}
+      BootstrapAdmin__Email: ${BOOTSTRAP_ADMIN_EMAIL:?Set BOOTSTRAP_ADMIN_EMAIL in .env}
+      BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:?Set BOOTSTRAP_ADMIN_PASSWORD in .env}
+      Cors__AllowedOrigins__0: ${ACADEMIYAT_WEB_ORIGIN:-http://localhost:8081}
+      LearningIntelligence__BaseUrl: ${ACADEMIYAT_AI_SERVICE_BASE_URL:-}
+      LearningIntelligence__ServiceToken: ${ACADEMIYAT_AI_SERVICE_TOKEN:-}
+      LearningIntelligence__RecommendationsEnabled: ${ACADEMIYAT_AI_RECOMMENDATIONS_ENABLED:-false}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - academiyat-content:/app/content
+      - academiyat-private-media:/app/private-media
+
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  academiyat-postgres:
+  academiyat-content:
+  academiyat-private-media:
