@@ -18,6 +18,7 @@ void main() {
       expect(() => parseAdminAcademyTitles({}), throwsFormatException);
       expect(() => parseAdminAcademyTitles([null]), throwsFormatException);
       expect(() => parseAdminAcademyTitles([{'id': ' '}]), throwsFormatException);
+      expect(() => parseAdminAcademyTitles([{'id': ' academy-1 '}]), throwsFormatException);
       expect(
         () => parseAdminAcademyTitles([{'id': 'same'}, {'id': 'same'}]),
         throwsFormatException,
@@ -106,6 +107,7 @@ void main() {
         }),
         throwsFormatException,
       );
+      expect(() => parseAdminCourseCatalog({'courses': [{'id': ' course-1 '}]}), throwsFormatException);
     });
 
     test('rejects duplicate course identifiers', () {
@@ -136,6 +138,7 @@ void main() {
         () => parseAdminLevelLessons({'units': [{'lessons': [{'id': '  '}]}]}),
         throwsFormatException,
       );
+      expect(() => parseAdminLevelLessons({'units': [{'lessons': [{'id': ' lesson-1 '}]}]}), throwsFormatException);
     });
 
     test('builds a safe lesson revision while preserving media and quiz refs', () {
