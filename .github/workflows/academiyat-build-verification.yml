@@ -96,7 +96,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_DB: academiyat_test
           POSTGRES_USER: postgres
@@ -127,6 +127,37 @@ jobs:
 
       - name: Run API tests
         run: dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release
+
+      - name: Start API against CI PostgreSQL and verify readiness
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
+          ASPNETCORE_URLS: http://127.0.0.1:8080
+          ConnectionStrings__Academiyat: ${{ env.ACADEMIYAT_TEST_CONNECTION_STRING }}
+          Auth__SigningKey: academiyat-ci-only-signing-key-never-use-outside-ci-2026
+          BootstrapAdmin__Email: ci-admin@academiyat.invalid
+          BootstrapAdmin__Password: CiOnly-Admin-Password-2026-Not-For-Production
+          Content__Root: ${{ github.workspace }}/content
+          Media__Root: ${{ runner.temp }}/academiyat-private-media
+        run: |
+          mkdir -p "$Media__Root"
+          dotnet backend/Academiyat.Api/bin/Release/net10.0/Academiyat.Api.dll > "$RUNNER_TEMP/academiyat-api.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/academiyat-api.pid"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/api/v1/health/ready; then
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/academiyat-api.log"
+          exit 1
+
+      - name: Stop API process
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/academiyat-api.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/academiyat-api.pid")" || true
+          fi
 
       - name: Publish API
         run: dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --no-restore --output artifacts/api
