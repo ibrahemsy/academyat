@@ -50,7 +50,7 @@ services:
       ConnectionStrings__Academiyat: Host=db;Port=5432;Database=academiyat;Username=academiyat;Password=${POSTGRES_PASSWORD}
       Auth__SigningKey: ${ACADEMIYAT_SIGNING_KEY:?Set ACADEMIYAT_SIGNING_KEY in .env}
       Auth__Issuer: academiyat
-      Auth__Audience: academiat-clients
+      Auth__Audience: academiyat-clients
       Auth__AllowPublicRegistration: ${ALLOW_PUBLIC_REGISTRATION:-false}
       BootstrapAdmin__Email: ${BOOTSTRAP_ADMIN_EMAIL:?Set BOOTSTRAP_ADMIN_EMAIL in .env}
       BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:?Set BOOTSTRAP_ADMIN_PASSWORD in .env}
