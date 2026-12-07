@@ -132,8 +132,16 @@ class _AdminPlanEntitlementsPageState extends State<AdminPlanEntitlementsPage> {
     });
     _key.clear();
     _quota.clear();
-    if (mounted) setState(() => _message = 'تم حفظ الميزة. حدّث القائمة لمراجعة النتيجة.');
-    await _load();
+    final result = await _request('GET', _path());
+    if (mounted) {
+      setState(() {
+        _items = (result['items'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+        _message = 'تم حفظ الميزة وتحديث القائمة.';
+      });
+    }
   });
 
   @override
