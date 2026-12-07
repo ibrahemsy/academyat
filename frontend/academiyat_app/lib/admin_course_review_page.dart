@@ -7,7 +7,9 @@ import 'package:http/http.dart' as http;
 const _adminCourseReviewStorage = FlutterSecureStorage();
 
 bool isSafeAdminContentIdentifier(String value) =>
-    RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}
+    RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$').hasMatch(value);
+
+Object? _deepFreezeJson(Object? value) {
   if (value is Map) {
     return Map<String, dynamic>.unmodifiable({
       for (final entry in value.entries)
