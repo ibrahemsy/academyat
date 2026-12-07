@@ -277,6 +277,9 @@ jobs:
       - name: Checkout source and curriculum
         uses: actions/checkout@v4
 
+      - name: Test release bundle validator
+        run: bash scripts/test-validate-release-bundle.sh
+
       - name: Download Flutter Web build
         uses: actions/download-artifact@v4
         with:
@@ -309,7 +312,9 @@ jobs:
           cp nginx/default.conf release/nginx/default.conf
           cp docs/deployment/release-bundle.md release/README.md
           cp scripts/start-academiyat-windows.ps1 release/start-academiyat-windows.ps1
+          cp scripts/validate-release-bundle.sh release/validate-release-bundle.sh
           printf 'commit=%s\nworkflow_run=%s\nworkflow_attempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > release/BUILD-MANIFEST.txt
+          bash release/validate-release-bundle.sh release
           cp release/.env.example release/.env
           docker compose --env-file release/.env -f release/docker-compose.release.yml --project-name academiyat-ci config --quiet
           docker compose --env-file release/.env -f release/docker-compose.release.yml --project-name academiyat-ci up -d --build

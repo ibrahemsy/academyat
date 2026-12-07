@@ -4,6 +4,20 @@ $envFile = Join-Path $PSScriptRoot ".env"
 $composeFile = Join-Path $PSScriptRoot "docker-compose.release.yml"
 $appExe = Join-Path $PSScriptRoot "windows\academiyat_app.exe"
 
+if (-not (Test-Path $appExe)) {
+    throw "Missing Windows app files. Extract the complete release bundle; do not move the EXE by itself."
+}
+if (-not (Test-Path $composeFile)) {
+    throw "Missing docker-compose.release.yml. Extract the complete release bundle."
+}
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+    throw "Docker was not found. Install Docker Desktop with the Compose plugin, then retry."
+}
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+    throw "Docker Engine is not running. Start Docker Desktop, wait until it is ready, then retry."
+}
+
 function New-RandomHex([int]$byteCount) {
     $bytes = New-Object byte[] $byteCount
     $generator = New-Object System.Security.Cryptography.RNGCryptoServiceProvider
@@ -84,12 +98,21 @@ if (-not (Test-Path $envFile)) {
     $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
     [System.IO.File]::WriteAllLines($envFile, [string[]]$configuredLines, $utf8NoBom)
 
+    # The generated .env contains the bootstrap administrator password.
+    # Restrict it to the current Windows user and SYSTEM before continuing.
+    $currentIdentity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+    if (-not (Get-Command icacls.exe -ErrorAction SilentlyContinue)) {
+        Remove-Item $envFile -Force
+        throw "Windows ACL utility icacls.exe is unavailable; refusing to keep an unprotected .env file."
+    }
+    & icacls.exe $envFile /inheritance:r /grant:r ("{0}:(F)" -f $currentIdentity) "SYSTEM:(F)" *> $null
+    if ($LASTEXITCODE -ne 0) {
+        Remove-Item $envFile -Force
+        throw "Could not restrict .env permissions to your Windows account. The generated file was deleted."
+    }
+
     Write-Host ""
     Write-Host "Created .env with unique secrets. Keep this file private." -ForegroundColor Green
-}
-
-if (-not (Test-Path $appExe)) {
-    throw "Missing Windows app files. Extract the complete release bundle; do not move the EXE by itself."
 }
 
 # Fail before starting containers if sample or weak bootstrap secrets remain.
@@ -126,14 +149,6 @@ if ($settings["BOOTSTRAP_ADMIN_PASSWORD"].Length -lt 12) {
 }
 if ($settings["POSTGRES_PASSWORD"].Contains(";")) {
     throw "POSTGRES_PASSWORD must not contain semicolons because it is used in the database connection string."
-}
-
-if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    throw "Docker was not found. Install and start Docker Desktop with the Compose plugin, then retry."
-}
-docker info *> $null
-if ($LASTEXITCODE -ne 0) {
-    throw "Docker Engine is not running. Start Docker Desktop, wait until it is ready, then retry."
 }
 
 Write-Host "Starting Academiyat API and PostgreSQL..."
