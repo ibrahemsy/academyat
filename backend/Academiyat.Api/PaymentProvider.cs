@@ -25,7 +25,7 @@ public interface IPaymentProvider
 
 public sealed record PaymentCheckoutRequest(
     Guid? LearnerUserId,
-    Guid CreatorProfileId,
+    Guid? CreatorProfileId,
     string IdempotencyKey,
     string CurrencyCode,
     long AmountMinor,
@@ -88,7 +88,8 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_currency"));
         if (!IsSafeReturnUrl(request.SuccessUrl) || !IsSafeReturnUrl(request.CancelUrl))
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_return_url"));
-        if (request.CreatorProfileId == Guid.Empty)
+        if (request.ProductType == "course"
+            && (request.CreatorProfileId is null || request.CreatorProfileId == Guid.Empty))
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_creator"));
 
 

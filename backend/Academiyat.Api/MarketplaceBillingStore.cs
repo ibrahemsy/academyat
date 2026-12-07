@@ -15,6 +15,18 @@ public sealed record PlatformPlanRecord(
     bool IsActive,
     DateTimeOffset CreatedAt);
 
+public sealed record PlatformSubscriptionCheckoutIntentRecord(
+    Guid Id,
+    Guid UserId,
+    Guid PlanId,
+    Guid PriceId,
+    string ProviderKey,
+    string IdempotencyKey,
+    string CurrencyCode,
+    long AmountMinor,
+    string Status,
+    string? ProviderSessionId);
+
 public sealed record PlatformPriceRecord(
     Guid Id,
     Guid PlanId,
@@ -644,6 +656,140 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             && string.Equals(existing.ProviderTransactionId, providerTransactionId, StringComparison.Ordinal)
             && string.Equals(existing.CurrencyCode, currencyCode.Trim(), StringComparison.OrdinalIgnoreCase)
             && existing.GrossAmountMinor == grossAmountMinor;
+    }
+
+
+    public async Task<(Guid? IntentId, string? Error)> CreatePlatformSubscriptionCheckoutIntentAsync(
+        Guid userId, Guid planId, PlatformPriceRecord price, string idempotencyKey,
+        string providerKey, CancellationToken ct)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (userId == Guid.Empty || planId == Guid.Empty) return (null, "invalid_checkout_identity");
+        if (price.PlanId != planId || price.AmountMinor <= 0)
+            return (null, "invalid_server_price");
+        if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Trim().Length > 128)
+            return (null, "invalid_idempotency_key");
+        if (providerKey is not ("web" or "google_play" or "apple_app_store" or "local_provider"))
+            return (null, "invalid_provider");
+
+        var key = idempotencyKey.Trim();
+        var id = Guid.NewGuid();
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var transaction = await connection.BeginTransactionAsync(ct);
+            await using (var userLock = new NpgsqlCommand(
+                "SELECT pg_advisory_xact_lock(hashtextextended(@user_id::text, 0));",
+                connection, transaction))
+            {
+                userLock.Parameters.AddWithValue("user_id", userId);
+                await userLock.ExecuteNonQueryAsync(ct);
+            }
+            await using (var pending = new NpgsqlCommand("""
+                SELECT idempotency_key
+                FROM platform_subscription_checkout_intents
+                WHERE user_id = @user_id AND status = 'created'
+                ORDER BY created_at DESC
+                LIMIT 1
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                pending.Parameters.AddWithValue("user_id", userId);
+                var pendingKey = await pending.ExecuteScalarAsync(ct) as string;
+                if (pendingKey is not null
+                    && !string.Equals(pendingKey, key, StringComparison.Ordinal))
+                {
+                    await transaction.RollbackAsync(ct);
+                    return (null, "checkout_already_in_progress");
+                }
+            }
+            await using (var insert = new NpgsqlCommand("""
+                INSERT INTO platform_subscription_checkout_intents (
+                    id, user_id, plan_id, price_id, provider_key, idempotency_key,
+                    country_code, currency_code, amount_minor, status, created_at, updated_at)
+                SELECT @id, @user_id, @plan_id, @price_id, @provider, @key,
+                       @country, @currency, @amount, 'created', now(), now()
+                WHERE EXISTS (
+                    SELECT 1 FROM platform_subscription_plans
+                    WHERE id = @plan_id AND is_active = true)
+                ON CONFLICT (idempotency_key) DO NOTHING;
+                """, connection, transaction))
+            {
+                insert.Parameters.AddWithValue("id", id);
+                insert.Parameters.AddWithValue("user_id", userId);
+                insert.Parameters.AddWithValue("plan_id", planId);
+                insert.Parameters.AddWithValue("price_id", price.Id);
+                insert.Parameters.AddWithValue("provider", providerKey);
+                insert.Parameters.AddWithValue("key", key);
+                insert.Parameters.AddWithValue("country", (object?)price.CountryCode ?? DBNull.Value);
+                insert.Parameters.AddWithValue("currency", price.CurrencyCode);
+                insert.Parameters.AddWithValue("amount", price.AmountMinor);
+                await insert.ExecuteNonQueryAsync(ct);
+            }
+
+            await using var read = new NpgsqlCommand("""
+                SELECT id, user_id, plan_id, price_id, provider_key, currency_code,
+                       amount_minor, status
+                FROM platform_subscription_checkout_intents
+                WHERE idempotency_key = @key
+                FOR UPDATE;
+                """, connection, transaction);
+            read.Parameters.AddWithValue("key", key);
+            await using var reader = await read.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct))
+            {
+                await transaction.RollbackAsync(ct);
+                return (null, "active_plan_not_found");
+            }
+
+            var existingId = reader.GetGuid(0);
+            var matches = reader.GetGuid(1) == userId
+                && reader.GetGuid(2) == planId
+                && reader.GetGuid(3) == price.Id
+                && string.Equals(reader.GetString(4), providerKey, StringComparison.Ordinal)
+                && string.Equals(reader.GetString(5).Trim(), price.CurrencyCode, StringComparison.Ordinal)
+                && reader.GetInt64(6) == price.AmountMinor;
+            var status = reader.GetString(7);
+            await reader.CloseAsync();
+
+            if (!matches)
+            {
+                await transaction.RollbackAsync(ct);
+                return (null, "idempotency_key_conflict");
+            }
+            if (status is "captured" or "failed" or "cancelled" or "expired")
+            {
+                await transaction.RollbackAsync(ct);
+                return (null, "checkout_intent_terminal");
+            }
+            await transaction.CommitAsync(ct);
+            return (existingId, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            _logger.LogError(exception, "Unable to create platform subscription checkout intent");
+            return (null, "database_unavailable");
+        }
+    }
+
+    public async Task SavePlatformSubscriptionCheckoutSessionAsync(
+        Guid intentId, string providerSessionId, CancellationToken ct)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("database_unavailable");
+        if (intentId == Guid.Empty || string.IsNullOrWhiteSpace(providerSessionId)
+            || providerSessionId.Length > 256)
+            throw new ArgumentException("invalid_checkout_session");
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE platform_subscription_checkout_intents
+            SET provider_session_id = @session, updated_at = now()
+            WHERE id = @id AND status = 'created'
+              AND (provider_session_id IS NULL OR provider_session_id = @session);
+            """, connection);
+        command.Parameters.AddWithValue("id", intentId);
+        command.Parameters.AddWithValue("session", providerSessionId.Trim());
+        if (await command.ExecuteNonQueryAsync(ct) != 1)
+            throw new InvalidOperationException("subscription_checkout_session_conflict");
     }
 
     // ---------- Server-owned checkout intents ----------
