@@ -18,18 +18,20 @@ class ApiDiagnosticsPage extends StatefulWidget {
 
 class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
   late final ApiHealthService _service;
+  late final bool _ownsService;
   late Future<ApiHealthSnapshot> _health;
 
   @override
   void initState() {
     super.initState();
+    _ownsService = widget.healthService == null;
     _service = widget.healthService ?? ApiHealthService();
     _health = _service.check(widget.apiBaseUrl);
   }
 
   @override
   void dispose() {
-    _service.dispose();
+    if (_ownsService) _service.dispose();
     super.dispose();
   }
 
