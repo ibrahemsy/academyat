@@ -435,9 +435,29 @@ public sealed class MarketplaceBillingMathTests
             null, null, "US1", null, null, 1, 25, CancellationToken.None);
         Assert.Equal("invalid_currency", invalidCurrency.Error);
 
+        var invalidProviderKey = await store.ListProviderConfigsAsync(
+            "stripe/live", null, null, null, null, 1, 25, CancellationToken.None);
+        Assert.Equal("invalid_provider_key", invalidProviderKey.Error);
+
         var normalizedWhitespaceIsGlobal = await store.ListProviderConfigsAsync(
             null, "   ", "  ", null, null, 1, 25, CancellationToken.None);
         Assert.Equal("database_unavailable", normalizedWhitespaceIsGlobal.Error);
+    }
+
+    [Fact]
+    public async Task ProviderConfigUpsert_RejectsInvalidProviderKeyBeforeDatabaseAccess()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new MarketplaceBillingStore(
+            configuration,
+            NullLogger<MarketplaceBillingStore>.Instance);
+
+        var (config, error) = await store.UpsertProviderConfigAsync(
+            "invalid/provider", null, null, "sandbox", "disabled",
+            null, new JsonObject(), CancellationToken.None);
+
+        Assert.Null(config);
+        Assert.Equal("invalid_provider_key", error);
     }
 
     [Theory]
