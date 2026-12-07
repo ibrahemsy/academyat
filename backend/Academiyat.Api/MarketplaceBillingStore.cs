@@ -792,6 +792,31 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             throw new InvalidOperationException("subscription_checkout_session_conflict");
     }
 
+
+    public async Task<bool> MarkPlatformSubscriptionCheckoutTerminalAsync(
+        string idempotencyKey, string? providerTransactionId, string status, CancellationToken ct)
+    {
+        if (_dataSource is null || string.IsNullOrWhiteSpace(idempotencyKey)
+            || idempotencyKey.Length > 128 || status is not ("failed" or "cancelled"))
+            return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            UPDATE platform_subscription_checkout_intents
+            SET status = @status,
+                provider_transaction_id = COALESCE(@provider_tx, provider_transaction_id),
+                updated_at = now()
+            WHERE idempotency_key = @key
+              AND status IN ('created', @status)
+              AND (provider_transaction_id IS NULL
+                   OR @provider_tx IS NULL
+                   OR provider_transaction_id = @provider_tx);
+            """, connection);
+        command.Parameters.AddWithValue("status", status);
+        command.Parameters.AddWithValue("key", idempotencyKey.Trim());
+        command.Parameters.AddWithValue("provider_tx", (object?)providerTransactionId ?? DBNull.Value);
+        return await command.ExecuteNonQueryAsync(ct) == 1;
+    }
+
     // ---------- Server-owned checkout intents ----------
 
     public async Task<string?> CreateCheckoutIntentAsync(
