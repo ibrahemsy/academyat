@@ -124,6 +124,7 @@ public sealed class SandboxPaymentProviderTests
         var body = new JsonObject
         {
             ["event_type"] = "payment.captured",
+            ["event_id"] = "sandbox_event_1",
             ["provider_transaction_id"] = "sandbox_tx_1",
             ["idempotency_key"] = "idem-abc",
             ["status"] = "captured",
@@ -145,6 +146,7 @@ public sealed class SandboxPaymentProviderTests
         Assert.Equal(2500, result.AmountMinor);
         Assert.Equal("USD", result.CurrencyCode);
         Assert.Equal("idem-abc", result.IdempotencyKey);
+        Assert.Equal("sandbox_event_1", result.ProviderEventId);
     }
 
     [Fact]
