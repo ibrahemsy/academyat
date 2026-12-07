@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:http/http.dart' as http;
+import 'package:http/http.dart' as http;\nimport 'platform_subscription_purchase_page.dart';
 
 const _subscriptionTokenStorage = FlutterSecureStorage();
 const _subscriptionApiBaseUrl = String.fromEnvironment(
@@ -231,9 +231,22 @@ class _PlatformSubscriptionPageState extends State<PlatformSubscriptionPage> {
                         padding: const EdgeInsets.all(20),
                         children: [
                           if (!_hasSubscription || _subscription == null)
-                            const _MessageState(
+                            _MessageState(
                               icon: Icons.workspace_premium_outlined,
                               message: 'لا يوجد اشتراك منصة فعال مرتبط بحسابك حالياً.',
+                              action: FilledButton.icon(
+                                onPressed: () async {
+                                  await Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          const PlatformSubscriptionPurchasePage(),
+                                    ),
+                                  );
+                                  if (mounted) _load();
+                                },
+                                icon: const Icon(Icons.shopping_bag_outlined),
+                                label: const Text('استعراض الباقات والاشتراك'),
+                              ),
                             )
                           else ...[
                           Card(
