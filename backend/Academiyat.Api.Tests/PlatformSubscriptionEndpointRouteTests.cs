@@ -65,6 +65,7 @@ public sealed class PlatformSubscriptionEndpointRouteTests
             ("/api/v1/admin/billing/plans/{planId:guid}/entitlements", "GET"),
             ("/api/v1/admin/billing/plans/{planId:guid}/entitlements", "PUT"),
             ("/api/v1/admin/billing/subscriptions", "GET"),
+            ("/api/v1/admin/billing/subscriptions/expire", "POST"),
             ("/api/v1/admin/billing/entitlement-usage", "GET")
         };
 
