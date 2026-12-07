@@ -71,6 +71,39 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_lesson_updates_existing_arabic_block_after_english_only_block()
+    {
+        WriteLevel(4);
+        var path = LevelPath();
+        var level = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var blocks = level["units"]![0]!["lessons"]![0]!["content"]!["blocks"]!.AsArray();
+        blocks.Clear();
+        blocks.Add(new JsonObject
+        {
+            ["type"] = "text",
+            ["text"] = new JsonObject { ["en"] = "English-only introduction" }
+        });
+        blocks.Add(new JsonObject
+        {
+            ["type"] = "text",
+            ["text"] = new JsonObject { ["ar"] = "النص العربي السابق", ["en"] = "Original English paragraph" }
+        });
+        File.WriteAllText(path, level.ToJsonString());
+
+        var replacement = JsonNode.Parse(
+            """{"id":"lesson-a","title":{"ar":"عنوان جديد"},"content":{"blocks":[{"type":"text","text":{"ar":"النص العربي المحدّث"}}]}}""")!.AsObject();
+        var result = await CreateStore().UpdateLessonAsync(
+            "academy-a", "course-a", "level-a", "lesson-a", replacement, 4, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var savedBlocks = result.Document!["units"]![0]!["lessons"]![0]!["content"]!["blocks"]!.AsArray();
+        Assert.Null(savedBlocks[0]!["text"]!["ar"]);
+        Assert.Equal("English-only introduction", savedBlocks[0]!["text"]!["en"]!.GetValue<string>());
+        Assert.Equal("النص العربي المحدّث", savedBlocks[1]!["text"]!["ar"]!.GetValue<string>());
+        Assert.Equal("Original English paragraph", savedBlocks[1]!["text"]!["en"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Update_lesson_rejects_missing_content_without_writing()
     {
         WriteLevel(4);
