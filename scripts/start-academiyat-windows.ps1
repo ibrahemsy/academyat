@@ -4,16 +4,97 @@ $envFile = Join-Path $PSScriptRoot ".env"
 $composeFile = Join-Path $PSScriptRoot "docker-compose.release.yml"
 $appExe = Join-Path $PSScriptRoot "windows\academiyat_app.exe"
 
-if (-not (Test-Path $envFile)) {
-    throw "Missing .env. Copy .env.example to .env and replace every CHANGE_ME value first."
+function New-RandomHex([int]$byteCount) {
+    $bytes = New-Object byte[] $byteCount
+    $generator = New-Object System.Security.Cryptography.RNGCryptoServiceProvider
+    try {
+        $generator.GetBytes($bytes)
+    }
+    finally {
+        $generator.Dispose()
+    }
+    return [BitConverter]::ToString($bytes).Replace("-", "")
 }
+
+function Convert-SecureStringToPlainText([System.Security.SecureString]$value) {
+    $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($value)
+    try {
+        return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+    }
+    finally {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+    }
+}
+
+if (-not (Test-Path $envFile)) {
+    $templateFile = Join-Path $PSScriptRoot ".env.example"
+    if (-not (Test-Path $templateFile)) {
+        throw "Missing .env.example. Extract the complete Academiyat release bundle."
+    }
+
+    Write-Host ""
+    Write-Host "First-time Academiyat setup" -ForegroundColor Cyan
+    Write-Host "Unique database and signing secrets will be generated automatically."
+    Write-Host "You will create the first SuperAdmin account now."
+    Write-Host "Password rules: 12-256 characters using letters, numbers, dot, underscore, !, @ or hyphen."
+    Write-Host ""
+
+    do {
+        $adminEmail = (Read-Host "SuperAdmin email address").Trim().ToLowerInvariant()
+        $validEmail = $adminEmail -match '^[^@ ]+@[^@ ]+\.[^@ ]+$'
+        if (-not $validEmail) {
+            Write-Host "Enter a valid email address." -ForegroundColor Yellow
+        }
+    } while (-not $validEmail)
+
+    do {
+        $securePassword = Read-Host "Choose the initial SuperAdmin password" -AsSecureString
+        $adminPassword = Convert-SecureStringToPlainText $securePassword
+        $validPassword = $adminPassword -match '^[A-Za-z0-9._!@-]{12,256}$'
+        if (-not $validPassword) {
+            Write-Host "The password does not meet the required length or character rules." -ForegroundColor Yellow
+            continue
+        }
+
+        $secureConfirmation = Read-Host "Confirm the SuperAdmin password" -AsSecureString
+        $confirmation = Convert-SecureStringToPlainText $secureConfirmation
+        $validPassword = $adminPassword -ceq $confirmation
+        if (-not $validPassword) {
+            Write-Host "Passwords did not match. Try again." -ForegroundColor Yellow
+        }
+    } while (-not $validPassword)
+
+    $generatedSettings = @{
+        POSTGRES_PASSWORD = New-RandomHex 32
+        ACADEMIYAT_SIGNING_KEY = New-RandomHex 48
+        BOOTSTRAP_ADMIN_EMAIL = $adminEmail
+        BOOTSTRAP_ADMIN_PASSWORD = $adminPassword
+        ACADEMIYAT_AI_SERVICE_TOKEN = New-RandomHex 32
+    }
+
+    $configuredLines = foreach ($line in Get-Content $templateFile -Encoding UTF8) {
+        $key = ($line -split '=', 2)[0]
+        if ($generatedSettings.ContainsKey($key)) {
+            "$key=$($generatedSettings[$key])"
+        }
+        else {
+            $line
+        }
+    }
+    $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+    [System.IO.File]::WriteAllLines($envFile, [string[]]$configuredLines, $utf8NoBom)
+
+    Write-Host ""
+    Write-Host "Created .env with unique secrets. Keep this file private." -ForegroundColor Green
+}
+
 if (-not (Test-Path $appExe)) {
     throw "Missing Windows app files. Extract the complete release bundle; do not move the EXE by itself."
 }
 
 # Fail before starting containers if sample or weak bootstrap secrets remain.
 $settings = @{}
-Get-Content $envFile | ForEach-Object {
+Get-Content $envFile -Encoding UTF8 | ForEach-Object {
     $line = $_.Trim()
     if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
         $parts = $line.Split("=", 2)
@@ -33,7 +114,7 @@ foreach ($key in $requiredSecrets) {
     }
 }
 if (-not $settings.ContainsKey("BOOTSTRAP_ADMIN_EMAIL") -or
-    $settings["BOOTSTRAP_ADMIN_EMAIL"] -notmatch "^[^\s@]+@[^\s@]+\.[^\s@]+$" -or
+    $settings["BOOTSTRAP_ADMIN_EMAIL"] -notmatch "^[^@ ]+@[^@ ]+\.[^@ ]+$" -or
     $settings["BOOTSTRAP_ADMIN_EMAIL"] -match "example\.org$") {
     throw "Set BOOTSTRAP_ADMIN_EMAIL to a real administrator mailbox in .env."
 }

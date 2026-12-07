@@ -5,10 +5,12 @@ import 'api_health_service.dart';
 class ApiDiagnosticsPage extends StatefulWidget {
   const ApiDiagnosticsPage({
     required this.apiBaseUrl,
+    this.healthService,
     super.key,
   });
 
   final String apiBaseUrl;
+  final ApiHealthService? healthService;
 
   @override
   State<ApiDiagnosticsPage> createState() => _ApiDiagnosticsPageState();
@@ -21,7 +23,7 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
   @override
   void initState() {
     super.initState();
-    _service = ApiHealthService();
+    _service = widget.healthService ?? ApiHealthService();
     _health = _service.check(widget.apiBaseUrl);
   }
 
@@ -32,12 +34,15 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
   }
 
   void _refresh() {
-    setState(() => _health = _service.check(widget.apiBaseUrl));
+    setState(() {
+      _health = _service.check(widget.apiBaseUrl);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -60,7 +65,10 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('عنوان الخادم', style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'عنوان الخادم',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 8),
                     SelectableText(widget.apiBaseUrl),
                     const SizedBox(height: 16),
@@ -69,13 +77,16 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
                     FutureBuilder<ApiHealthSnapshot>(
                       future: _health,
                       builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
                           return const Row(
                             children: [
                               SizedBox(
                                 width: 20,
                                 height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               ),
                               SizedBox(width: 12),
                               Text('جارٍ فحص الاتصال...'),
@@ -93,15 +104,25 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
                         }
 
                         final result = snapshot.data!;
+                        final detail = 'HTTP ' +
+                            result.httpStatus.toString() +
+                            ' • الخدمة: ' +
+                            result.service +
+                            ' • قاعدة البيانات: ' +
+                            result.database +
+                            ' • الإصدار: ' +
+                            result.version;
+
                         return _DiagnosticStatus(
                           icon: result.isReady
                               ? Icons.cloud_done_outlined
                               : Icons.warning_amber_rounded,
-                          color: result.isReady ? colors.primary : colors.error,
+                          color:
+                              result.isReady ? colors.primary : colors.error,
                           title: result.isReady
                               ? 'الخادم وقاعدة البيانات يعملان'
                               : 'الخادم غير جاهز',
-                          detail: 'HTTP ${result.httpStatus} • الخدمة: ${result.service} • قاعدة البيانات: ${result.database} • الإصدار: ${result.version}',
+                          detail: detail,
                         );
                       },
                     ),
@@ -116,12 +137,22 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ملاحظات استكشاف الأخطاء', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text(
+                      'ملاحظات استكشاف الأخطاء',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     SizedBox(height: 10),
                     Text('• تأكد من تشغيل خدمة API وقاعدة PostgreSQL.'),
-                    Text('• في نسخة Windows المحلية استخدم http://localhost:8080.'),
-                    Text('• في محاكي Android استخدم عنوان المضيف 10.0.2.2 بدلاً من localhost.'),
-                    Text('• في النشر العام يجب استخدام عنوان HTTPS الصحيح للخادم.'),
+                    Text(
+                      '• في نسخة Windows المحلية استخدم http://localhost:8080.',
+                    ),
+                    Text(
+                      '• في محاكي Android استخدم عنوان المضيف 10.0.2.2 '
+                      'بدلاً من localhost.',
+                    ),
+                    Text(
+                      '• في النشر العام يجب استخدام عنوان HTTPS الصحيح للخادم.',
+                    ),
                   ],
                 ),
               ),
@@ -147,21 +178,29 @@ class _DiagnosticStatus extends StatelessWidget {
   final String detail;
 
   @override
-  Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                SelectableText(detail),
-              ],
-            ),
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, color: color),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              SelectableText(detail),
+            ],
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 }

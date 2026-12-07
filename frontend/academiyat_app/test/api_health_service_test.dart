@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:academiyat_app/api_health_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +24,7 @@ void main() {
       });
       final service = ApiHealthService(client: client);
 
-      final result = await service.check('https://api.example.test/');
+      final result = await service.check('https://api.example.test/?token=must-not-leak#private');
 
       expect(result.isReady, isTrue);
       expect(result.service, 'academiyat-api');
@@ -62,6 +63,17 @@ void main() {
         throwsA(isA<FormatException>()),
       );
       expect(requested, isFalse);
+    });
+
+    test('preserves network transport failures for the diagnostics UI', () async {
+      final service = ApiHealthService(
+        client: MockClient((_) async => throw const SocketException('offline')),
+      );
+
+      await expectLater(
+        service.check('http://localhost:8080'),
+        throwsA(isA<SocketException>()),
+      );
     });
 
     test('rejects malformed health response JSON', () async {

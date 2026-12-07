@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -39,8 +38,10 @@ class ApiHealthSnapshot {
 }
 
 class ApiHealthService {
-  ApiHealthService({http.Client? client, this.timeout = const Duration(seconds: 8)})
-      : _client = client ?? http.Client(),
+  ApiHealthService({
+    http.Client? client,
+    this.timeout = const Duration(seconds: 8),
+  })  : _client = client ?? http.Client(),
         _ownsClient = client == null;
 
   final http.Client _client;
@@ -52,19 +53,25 @@ class ApiHealthService {
     if (!base.hasAuthority ||
         (base.scheme != 'http' && base.scheme != 'https') ||
         base.userInfo.isNotEmpty) {
-      throw const FormatException('API address must be an HTTP or HTTPS origin.');
+      throw const FormatException(
+        'API address must be an HTTP or HTTPS origin.',
+      );
     }
 
-    final endpoint = base.replace(
-      path: '${base.path.replaceFirst(RegExp(r'/+$'), '')}/api/v1/health/ready',
-      query: null,
-      fragment: null,
+    final endpoint = Uri(
+      scheme: base.scheme,
+      host: base.host,
+      port: base.hasPort ? base.port : null,
+      path: base.path.replaceFirst(RegExp(r'/+$'), '') +
+          '/api/v1/health/ready',
     );
 
-    final response = await _client.get(
-      endpoint,
-      headers: const {'Accept': 'application/json'},
-    ).timeout(timeout);
+    final response = await _client
+        .get(
+          endpoint,
+          headers: const {'Accept': 'application/json'},
+        )
+        .timeout(timeout);
 
     return ApiHealthSnapshot.fromResponse(response);
   }

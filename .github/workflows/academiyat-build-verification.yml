@@ -119,6 +119,20 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Validate Windows first-run launcher syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "$env:GITHUB_WORKSPACE/scripts/start-academiyat-windows.ps1",
+            [ref]$tokens,
+            [ref]$parseErrors
+          ) | Out-Null
+          if ($parseErrors.Count -gt 0) {
+            $parseErrors | Format-List | Out-String | Write-Error
+          }
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
