@@ -54,6 +54,55 @@ List<Map<String, dynamic>> parseAdminLevelLessons(Object? value) {
   return List.unmodifiable(lessons);
 }
 
+Map<String, dynamic> buildAdminLessonRevision(
+  Map<String, dynamic> source, {
+  required String arabicTitle,
+  required String arabicContent,
+}) {
+  if (arabicTitle.trim().isEmpty || arabicContent.trim().isEmpty) {
+    throw const FormatException('عنوان الدرس ومحتواه مطلوبان.');
+  }
+  final lesson = Map<String, dynamic>.from(
+    jsonDecode(jsonEncode(source)) as Map,
+  );
+  final title = Map<String, dynamic>.from(
+    lesson['title'] is Map
+        ? lesson['title'] as Map
+        : <String, dynamic>{},
+  )..['ar'] = arabicTitle.trim();
+  final content = Map<String, dynamic>.from(
+    lesson['content'] is Map
+        ? lesson['content'] as Map
+        : <String, dynamic>{},
+  );
+  final blocks = (content['blocks'] is List
+          ? content['blocks'] as List
+          : <dynamic>[])
+      .map((item) => item is Map
+          ? Map<String, dynamic>.from(item)
+          : <String, dynamic>{})
+      .toList();
+  final textIndex = blocks.indexWhere(
+    (block) => block['text'] is Map,
+  );
+  if (textIndex < 0) {
+    blocks.add({
+      'type': 'text',
+      'text': {'ar': arabicContent.trim()},
+    });
+  } else {
+    final block = blocks[textIndex];
+    final text = Map<String, dynamic>.from(block['text'] as Map)
+      ..['ar'] = arabicContent.trim();
+    block['text'] = text;
+  }
+  content['blocks'] = blocks;
+  lesson['title'] = title;
+  lesson['content'] = content;
+  lesson['reviewStatus'] = 'needs_review';
+  return lesson;
+}
+
 class AdminCourseReviewPage extends StatefulWidget {
   const AdminCourseReviewPage({super.key, required this.baseUrl});
 
@@ -193,33 +242,11 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     final lessonId = lesson['id']?.toString() ?? '';
     if (academyId.isEmpty || courseId.isEmpty || lessonId.isEmpty) return;
 
-    final title = Map<String, dynamic>.from(
-      lesson['title'] is Map ? lesson['title'] as Map : <String, dynamic>{},
-    );
     final titleController = TextEditingController(
-      text: title['ar']?.toString() ?? title['en']?.toString() ?? '',
+      text: _localized(lesson['title']) ?? '',
     );
-    final content = Map<String, dynamic>.from(
-      lesson['content'] is Map
-          ? lesson['content'] as Map
-          : <String, dynamic>{},
-    );
-    final blocks = (content['blocks'] is List
-            ? (content['blocks'] as List)
-            : <dynamic>[])
-        .map((item) => item is Map
-            ? Map<String, dynamic>.from(item)
-            : <String, dynamic>{})
-        .toList();
-    var textBlock = blocks.cast<Map<String, dynamic>?>().firstWhere(
-      (block) => block != null && block['text'] is Map,
-      orElse: () => null,
-    );
-    final textValue = textBlock?['text'];
     final bodyController = TextEditingController(
-      text: textValue is Map
-          ? (textValue['ar']?.toString() ?? textValue['en']?.toString() ?? '')
-          : '',
+      text: _lessonPreview(lesson) ?? '',
     );
 
     final confirmed = await showDialog<bool>(
@@ -294,23 +321,11 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     }
 
     try {
-      title['ar'] = titleController.text.trim();
-      final replacement = Map<String, dynamic>.from(lesson)
-        ..['title'] = title
-        ..['reviewStatus'] = 'needs_review';
-      if (textBlock == null) {
-        blocks.add({
-          'type': 'text',
-          'text': {'ar': bodyController.text.trim()},
-        });
-      } else {
-        final updatedText = Map<String, dynamic>.from(
-          textBlock['text'] as Map,
-        )..['ar'] = bodyController.text.trim();
-        textBlock['text'] = updatedText;
-      }
-      content['blocks'] = blocks;
-      replacement['content'] = content;
+      final replacement = buildAdminLessonRevision(
+        lesson,
+        arabicTitle: titleController.text,
+        arabicContent: bodyController.text,
+      );
       final token = await _token();
       final response = await http.put(
         Uri.parse('${widget.baseUrl}/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses/${Uri.encodeComponent(courseId)}/levels/${Uri.encodeComponent(levelId)}/lessons/${Uri.encodeComponent(lessonId)}'),
