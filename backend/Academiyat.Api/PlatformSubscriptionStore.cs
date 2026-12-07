@@ -354,10 +354,6 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
             await using var command = new NpgsqlCommand("""
                 UPDATE platform_user_subscriptions
                 SET cancel_at_period_end = @cancel,
-                    cancelled_at = CASE
-                        WHEN @cancel THEN COALESCE(cancelled_at, now())
-                        ELSE NULL
-                    END,
                     updated_at = now()
                 WHERE id = (
                     SELECT id
