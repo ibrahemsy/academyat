@@ -1,0 +1,91 @@
+import 'dart:convert';
+
+import 'package:academiyat_app/api_diagnostics_page.dart';
+import 'package:academiyat_app/api_health_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+void main() {
+  testWidgets('shows API and database ready state', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: ApiDiagnosticsPage(
+        apiBaseUrl: 'http://localhost:8080',
+        healthService: ApiHealthService(
+          client: MockClient((_) async => http.Response(
+                jsonEncode({
+                  'status': 'ready',
+                  'service': 'academiyat-api',
+                  'database': 'reachable',
+                  'version': 'v1',
+                }),
+                200,
+              )),
+        ),
+      ),
+    ));
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('الخادم وقاعدة البيانات يعملان'), findsOneWidget);
+    expect(find.textContaining('قاعدة البيانات: reachable'), findsOneWidget);
+    expect(find.text('http://localhost:8080'), findsOneWidget);
+  });
+
+  testWidgets('shows database unavailable state from HTTP 503', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: ApiDiagnosticsPage(
+        apiBaseUrl: 'http://localhost:8080',
+        healthService: ApiHealthService(
+          client: MockClient((_) async => http.Response(
+                jsonEncode({
+                  'status': 'not_ready',
+                  'service': 'academiyat-api',
+                  'database': 'unavailable',
+                  'version': 'v1',
+                }),
+                503,
+              )),
+        ),
+      ),
+    ));
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('الخادم غير جاهز'), findsOneWidget);
+    expect(find.textContaining('HTTP 503'), findsOneWidget);
+  });
+
+  testWidgets('refresh button repeats the readiness request', (tester) async {
+    var requests = 0;
+    final service = ApiHealthService(
+      client: MockClient((_) async {
+        requests++;
+        return http.Response(
+          jsonEncode({
+            'status': 'ready',
+            'service': 'academiyat-api',
+            'database': 'reachable',
+            'version': 'v1',
+          }),
+          200,
+        );
+      }),
+    );
+
+    await tester.pumpWidget(MaterialApp(
+      home: ApiDiagnosticsPage(
+        apiBaseUrl: 'http://localhost:8080',
+        healthService: service,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(requests, 1);
+    await tester.tap(find.byTooltip('إعادة الفحص'));
+    await tester.pumpAndSettle();
+
+    expect(requests, 2);
+  });
+}
