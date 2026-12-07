@@ -245,8 +245,10 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
         if (!TryNormalizeCurrencyCode(currencyCode, out var normalizedCurrency))
             return Task.FromResult(new RefundResult(false, null, "invalid_currency"));
 
+        var refundFingerprint = string.Join(
+            ":", providerTransactionId.Trim(), amountMinor, normalizedCurrency);
         var refundId = "sandbox_ref_" + Convert.ToHexString(
-            SHA256.HashData(Encoding.UTF8.GetBytes(providerTransactionId + amountMinor)))
+            SHA256.HashData(Encoding.UTF8.GetBytes(refundFingerprint)))
             .ToLowerInvariant()[..16];
 
         _logger.LogInformation(
