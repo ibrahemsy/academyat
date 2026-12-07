@@ -34,6 +34,44 @@ public sealed class PlatformSubscriptionAdminStoreTests
     }
 
     [Fact]
+    public async Task EntitlementUpsertRejectsEmptyPlanIdentifierBeforeDatabaseAccess()
+    {
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionAdminStore(configuration);
+
+        var (item, error) = await store.UpsertAsync(
+            Guid.Empty, "course.create", true, null, null, CancellationToken.None);
+
+        Assert.Null(item);
+        Assert.Equal("invalid_plan_id", error);
+    }
+
+    [Fact]
+    public async Task EntitlementUpsertRejectsNegativeQuotaBeforeDatabaseAccess()
+    {
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionAdminStore(configuration);
+
+        var (item, error) = await store.UpsertAsync(
+            Guid.NewGuid(), "course.create", true, -1, null, CancellationToken.None);
+
+        Assert.Null(item);
+        Assert.Equal("invalid_entitlement_quota", error);
+    }
+
+    [Fact]
+    public async Task EntitlementListingRejectsEmptyPlanIdentifierBeforeDatabaseAccess()
+    {
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionAdminStore(configuration);
+
+        var (items, error) = await store.ListForPlanAsync(Guid.Empty, CancellationToken.None);
+
+        Assert.Empty(items);
+        Assert.Equal("invalid_plan_id", error);
+    }
+
+    [Fact]
     public async Task MissingDatabaseConfigurationFailsClosed()
     {
         var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
