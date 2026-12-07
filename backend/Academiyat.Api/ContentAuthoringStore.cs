@@ -602,8 +602,15 @@ public sealed class ContentAuthoringStore(
                     item is JsonObject lesson && lesson["id"]?.GetValue<string>() == lessonId);
                 if (index < 0) continue;
                 var old = (JsonObject)lessons[index]!;
-                var updated = (JsonObject)replacement.DeepClone();
-                updated["order"] = old["order"]?.DeepClone();
+                // This endpoint currently edits lesson title and body only. Keep server-owned
+                // structure and learning references from the stored document rather than
+                // trusting a client payload to replace media, quizzes, prerequisites or status.
+                var updated = (JsonObject)old.DeepClone();
+                if (replacement["title"] is JsonObject title)
+                    updated["title"] = title.DeepClone();
+                if (replacement["content"] is JsonObject content)
+                    updated["content"] = content.DeepClone();
+                updated["reviewStatus"] = "needs_review";
                 updated["contentVersion"] = (old["contentVersion"]?.GetValue<int>() ?? 1) + 1;
                 lessons[index] = updated;
                 return null;
