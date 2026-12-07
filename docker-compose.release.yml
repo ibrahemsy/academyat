@@ -14,6 +14,23 @@ services:
       timeout: 5s
       retries: 20
 
+  content-seed:
+    image: alpine:3.20
+    restart: "no"
+    volumes:
+      - ./content:/seed:ro
+      - academiyat-content:/data
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ -z "$(ls -A /data)" ]; then
+          cp -a /seed/. /data/
+          echo "Initial curriculum copied into persistent content volume."
+        else
+          echo "Persistent curriculum volume already contains data; preserving it."
+        fi
+
   api:
     build:
       context: .
@@ -22,6 +39,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      content-seed:
+        condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
@@ -31,7 +50,7 @@ services:
       ConnectionStrings__Academiyat: Host=db;Port=5432;Database=academiyat;Username=academiyat;Password=${POSTGRES_PASSWORD}
       Auth__SigningKey: ${ACADEMIYAT_SIGNING_KEY:?Set ACADEMIYAT_SIGNING_KEY in .env}
       Auth__Issuer: academiyat
-      Auth__Audience: academiyat-clients
+      Auth__Audience: academiat-clients
       Auth__AllowPublicRegistration: ${ALLOW_PUBLIC_REGISTRATION:-false}
       BootstrapAdmin__Email: ${BOOTSTRAP_ADMIN_EMAIL:?Set BOOTSTRAP_ADMIN_EMAIL in .env}
       BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:?Set BOOTSTRAP_ADMIN_PASSWORD in .env}
