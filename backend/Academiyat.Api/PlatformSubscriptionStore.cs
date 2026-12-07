@@ -360,7 +360,7 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
                     FROM platform_user_subscriptions
                     WHERE user_id = @user_id
                       AND status IN ('trialing','active','past_due')
-                      AND (current_period_end IS NULL OR current_period_end > now())
+                      AND current_period_end IS NOT NULL AND current_period_end > now()
                     ORDER BY created_at DESC, id DESC
                     LIMIT 1
                     FOR UPDATE
@@ -378,7 +378,7 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
                 FROM platform_user_subscriptions
                 WHERE user_id = @user_id
                   AND status IN ('trialing','active','past_due')
-                  AND (current_period_end IS NULL OR current_period_end > now())
+                  AND current_period_end IS NOT NULL AND current_period_end > now()
                 ORDER BY created_at DESC, id DESC
                 LIMIT 1;
                 """, connection);
