@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 const _purchaseStorage = FlutterSecureStorage();
-const _purchaseApiUrl = String.fromEnvironment(
+const _subscriptionSuccessUrl = String.fromEnvironment(\n  'ACADEMIYAT_SUBSCRIPTION_SUCCESS_URL',\n);\nconst _subscriptionCancelUrl = String.fromEnvironment(\n  'ACADEMIYAT_SUBSCRIPTION_CANCEL_URL',\n);\nconst _purchaseApiUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
   defaultValue: 'http://localhost:8080',
 );
@@ -114,6 +114,11 @@ class _PlatformSubscriptionPurchasePageState
       final token = await _purchaseStorage.read(key: 'access_token');
       if (token == null || token.isEmpty) {
         throw Exception('سجّل الدخول أولاً لشراء الاشتراك.');
+      }
+      if (_subscriptionSuccessUrl.isEmpty || _subscriptionCancelUrl.isEmpty) {
+        throw Exception(
+          'يجب ضبط رابطَي نجاح الدفع والإلغاء HTTPS عند بناء التطبيق.',
+        );
       }
       final idempotency = _idempotencyKeys.putIfAbsent(
         planId,
