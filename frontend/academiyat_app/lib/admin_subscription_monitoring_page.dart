@@ -77,6 +77,79 @@ class _AdminSubscriptionMonitoringPageState
     }
   }
 
+
+  Future<void> _runExpirySweep() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تشغيل معالجة الاشتراكات المنتهية؟'),
+        content: const Text(
+          'سيتم إنهاء الاشتراكات التي انتهت فترتها، وإغلاق طلبات الشراء المعلقة الأقدم من 30 دقيقة. لا يمكن عكس انتهاء الفترة تلقائياً.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('رجوع'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('تشغيل المعالجة'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted || _busy) return;
+
+    var completed = false;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final token = await _adminSubscriptionsStorage.read(key: 'access_token');
+      if (token == null || token.isEmpty) {
+        throw Exception('سجّل الدخول بحساب المدير العام.');
+      }
+      final response = await http.post(
+        Uri.parse('$_adminSubscriptionsApiUrl/api/v1/admin/billing/subscriptions/expire'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'batchSize': 100}),
+      ).timeout(const Duration(seconds: 30));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        final code = decoded is Map
+            ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}'
+            : 'HTTP ${response.statusCode}';
+        throw Exception(code.toString());
+      }
+      completed = true;
+      if (mounted) {
+        final expired = decoded['expiredSubscriptions'] ?? 0;
+        final abandoned = decoded['expiredCheckoutIntents'] ?? 0;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'انتهى التنفيذ: اشتراكات منتهية $expired، وطلبات شراء مغلقة $abandoned',
+            ),
+          ),
+        );
+        _page = 1;
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        if (completed) await _load(page: 1);
+      }
+    }
+  }
+
   String _statusLabel(String status) => switch (status) {
     'pending' => 'قيد الانتظار',
     'trialing' => 'تجريبي',
@@ -120,7 +193,13 @@ class _AdminSubscriptionMonitoringPageState
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          const Text('عرض سجلات الاشتراك مع التصفية حسب الحالة ومزود الدفع. هذه الشاشة للقراءة والمتابعة ولا تغيّر حالة دفع أي مستخدم.'),
+          const Text('عرض سجلات الاشتراك مع التصفية حسب الحالة ومزود الدفع، مع أداة إدارية لمعالجة الفترات المنتهية وطلبات الشراء المهجورة.'),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _busy ? null : _runExpirySweep,
+            icon: const Icon(Icons.schedule_outlined),
+            label: const Text('تشغيل معالجة انتهاء الاشتراكات'),
+          ),
           const SizedBox(height: 14),
           DropdownButtonFormField<String?>(
             value: _status,
