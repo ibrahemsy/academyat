@@ -10,8 +10,8 @@ void main() {
     expect(canContinueEnrollment({'status': 'expired'}), isFalse);
   });
 
-  test('certificate requests are disabled for inactive enrollment states', () {
-    expect(canRequestEnrollmentCertificate({'status': 'active'}), isTrue);
+  test('certificate requests are available only after the course is completed', () {
+    expect(canRequestEnrollmentCertificate({'status': 'active'}), isFalse);
     expect(canRequestEnrollmentCertificate({'status': 'completed'}), isTrue);
     expect(canRequestEnrollmentCertificate({'status': 'pending'}), isFalse);
     expect(canRequestEnrollmentCertificate({'status': 'cancelled'}), isFalse);
