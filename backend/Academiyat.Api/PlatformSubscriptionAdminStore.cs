@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Npgsql;
 using NpgsqlTypes;
+using NpgsqlTypes;
 
 namespace Academiyat.Api;
 
@@ -190,8 +191,10 @@ public sealed class PlatformSubscriptionAdminStore : IAsyncDisposable
                 ORDER BY s.created_at DESC, s.id DESC
                 LIMIT @limit OFFSET @offset;
                 """, connection);
-            command.Parameters.AddWithValue("status", (object?)status ?? DBNull.Value);
-            command.Parameters.AddWithValue("provider", (object?)provider ?? DBNull.Value);
+            command.Parameters.Add("status", NpgsqlDbType.Text).Value =
+                (object?)status ?? DBNull.Value;
+            command.Parameters.Add("provider", NpgsqlDbType.Text).Value =
+                (object?)provider ?? DBNull.Value;
             command.Parameters.AddWithValue("limit", pageSize);
             command.Parameters.AddWithValue("offset", (page - 1) * pageSize);
 
