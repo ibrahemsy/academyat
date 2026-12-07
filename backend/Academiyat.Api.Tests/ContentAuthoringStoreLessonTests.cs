@@ -42,7 +42,7 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
     public async Task Update_lesson_rejects_stale_level_version_without_writing()
     {
         WriteLevel(4);
-        var replacement = JsonNode.Parse("""{"id":"lesson-a","title":{"ar":"تعديل"},"content":{"blocks":[]}}""")!.AsObject();
+        var replacement = JsonNode.Parse("""{"id":"lesson-a","title":{"ar":"تعديل"},"content":{"blocks":[{"type":"text","text":{"ar":"نص صالح"}}]}}""")!.AsObject();
 
         var result = await CreateStore().UpdateLessonAsync("academy-a", "course-a", "level-a", "lesson-a", replacement, 3, CancellationToken.None);
 
@@ -73,7 +73,7 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
     public async Task Update_lesson_rejects_unknown_lesson_without_writing()
     {
         WriteLevel(4);
-        var replacement = JsonNode.Parse("""{"id":"lesson-missing","title":{"ar":"تعديل"},"content":{"blocks":[]}}""")!.AsObject();
+        var replacement = JsonNode.Parse("""{"id":"lesson-missing","title":{"ar":"تعديل"},"content":{"blocks":[{"type":"text","text":{"ar":"نص صالح"}}]}}""")!.AsObject();
 
         var result = await CreateStore().UpdateLessonAsync(
             "academy-a", "course-a", "level-a", "lesson-missing", replacement, 4, CancellationToken.None);
@@ -89,7 +89,7 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
     public async Task Update_lesson_rejects_unsafe_identifier_without_writing()
     {
         WriteLevel(4);
-        var replacement = JsonNode.Parse("""{"id":"../outside","title":{"ar":"تعديل"},"content":{"blocks":[]}}""")!.AsObject();
+        var replacement = JsonNode.Parse("""{"id":"../outside","title":{"ar":"تعديل"},"content":{"blocks":[{"type":"text","text":{"ar":"نص صالح"}}]}}""")!.AsObject();
 
         var result = await CreateStore().UpdateLessonAsync(
             "academy-a", "course-a", "level-a", "../outside", replacement, 4, CancellationToken.None);
@@ -104,7 +104,7 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
     public async Task Update_lesson_rejects_replacement_with_a_different_identifier()
     {
         WriteLevel(4);
-        var replacement = JsonNode.Parse("""{"id":"lesson-other","title":{"ar":"تعديل"},"content":{"blocks":[]}}""")!.AsObject();
+        var replacement = JsonNode.Parse("""{"id":"lesson-other","title":{"ar":"تعديل"},"content":{"blocks":[{"type":"text","text":{"ar":"نص صالح"}}]}}""")!.AsObject();
 
         var result = await CreateStore().UpdateLessonAsync("academy-a", "course-a", "level-a", "lesson-a", replacement, 4, CancellationToken.None);
 
