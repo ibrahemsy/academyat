@@ -12282,10 +12282,7 @@ bool canContinueEnrollment(Map<String, dynamic> enrollment) {
 
 bool canRequestEnrollmentCertificate(Map<String, dynamic> enrollment) {
   final status = enrollment['status']?.toString();
-  if (status != 'active' && status != 'completed') return false;
-  final tracked = (enrollment['trackedLessons'] as num?)?.toInt() ?? 0;
-  final completed = (enrollment['completedLessons'] as num?)?.toInt() ?? 0;
-  return tracked > 0 && completed >= tracked;
+  return status == 'active' || status == 'completed';
 }
 
 double calculateWeightedLearningProgress(
