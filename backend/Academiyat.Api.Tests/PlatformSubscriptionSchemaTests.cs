@@ -175,6 +175,12 @@ public sealed class PlatformSubscriptionSchemaTests
             sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("idempotency_key varchar(128) NOT NULL UNIQUE",
             sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ux_platform_subscription_checkout_provider_session",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ux_platform_subscription_checkout_provider_tx",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("CHECK (status IN ('created', 'captured', 'failed', 'cancelled', 'expired'))",
+            sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("amount_minor bigint NOT NULL CHECK (amount_minor > 0)",
             sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("ALTER TABLE platform_subscription_checkout_intents ENABLE ROW LEVEL SECURITY",
