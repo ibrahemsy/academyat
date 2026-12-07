@@ -38,6 +38,16 @@ void main() {
     });
   });
 
+  group('isPendingAdminCourseReview', () {
+    test('counts only items awaiting review and excludes rejected or approved items', () {
+      expect(isPendingAdminCourseReview({'reviewStatus': 'needs_review'}), isTrue);
+      expect(isPendingAdminCourseReview({'reviewStatus': 'in_review'}), isTrue);
+      expect(isPendingAdminCourseReview({'reviewStatus': 'approved'}), isFalse);
+      expect(isPendingAdminCourseReview({'reviewStatus': 'rejected'}), isFalse);
+      expect(isPendingAdminCourseReview({'status': 'draft'}), isTrue);
+    });
+  });
+
   group('adminCourseSearchText', () {
     test('searches both locales, descriptions and academy names', () {
       final text = adminCourseSearchText(
