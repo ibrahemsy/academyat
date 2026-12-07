@@ -132,12 +132,12 @@ public sealed class PlatformSubscriptionStoreTests
         await using var store = new PlatformSubscriptionStore(configuration);
 
         var missingEvent = await store.ActivateFromVerifiedCheckoutAsync(
-            Guid.NewGuid(), "idem-sub-1", "", "payment.captured",
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "idem-sub-1", "", "payment.captured",
             "provider-tx-1", 1200, "USD", new string('a', 64), CancellationToken.None);
         Assert.Equal("invalid_provider_event", missingEvent.Error);
 
         var invalidHash = await store.ActivateFromVerifiedCheckoutAsync(
-            Guid.NewGuid(), "idem-sub-1", "event-1", "payment.captured",
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "idem-sub-1", "event-1", "payment.captured",
             "provider-tx-1", 1200, "USD", "not-a-hash", CancellationToken.None);
         Assert.Equal("invalid_payload_hash", invalidHash.Error);
     }
@@ -149,7 +149,7 @@ public sealed class PlatformSubscriptionStoreTests
         await using var store = new PlatformSubscriptionStore(configuration);
 
         var result = await store.ActivateFromVerifiedCheckoutAsync(
-            Guid.NewGuid(), "idem-sub-1", "event-1", "payment.captured",
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "idem-sub-1", "event-1", "payment.captured",
             "provider-tx-1", 1200, "USD", new string('a', 64), CancellationToken.None);
 
         Assert.Null(result.SubscriptionId);
