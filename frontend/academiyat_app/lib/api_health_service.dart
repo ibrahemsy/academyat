@@ -56,8 +56,8 @@ class ApiHealthService {
 
     final endpoint = base.replace(
       path: '${base.path.replaceFirst(RegExp(r'/+$'), '')}/api/v1/health/ready',
-      query: null,
-      fragment: null,
+      query: '',
+      fragment: '',
     );
 
     final response = await _client.get(
