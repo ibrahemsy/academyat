@@ -128,7 +128,7 @@ public sealed class SandboxPaymentProviderTests
             ["idempotency_key"] = "idem-abc",
             ["status"] = "captured",
             ["amount_minor"] = 2500,
-            ["currency_code"] = "USD"
+            ["currency_code"] = "usd"
         }.ToJsonString();
 
         var signature = Convert.ToHexString(
@@ -145,6 +145,31 @@ public sealed class SandboxPaymentProviderTests
         Assert.Equal(2500, result.AmountMinor);
         Assert.Equal("USD", result.CurrencyCode);
         Assert.Equal("idem-abc", result.IdempotencyKey);
+    }
+
+    [Fact]
+    public async Task ProcessWebhook_RejectsMalformedCurrencyOnNonCaptureEvent()
+    {
+        const string secret = "test-webhook-secret";
+        var provider = CreateProvider(secret);
+        var body = new JsonObject
+        {
+            ["event_type"] = "payment.failed",
+            ["status"] = "failed",
+            ["provider_transaction_id"] = "sandbox_tx_failed",
+            ["currency_code"] = "US1"
+        }.ToJsonString();
+        var signature = Convert.ToHexString(
+            HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(body)))
+            .ToLowerInvariant();
+
+        var result = await provider.ProcessWebhookAsync(
+            body,
+            new Dictionary<string, string> { ["X-Sandbox-Signature"] = signature },
+            CancellationToken.None);
+
+        Assert.False(result.Accepted);
+        Assert.Equal("invalid_payload", result.ErrorCode);
     }
 
     [Theory]
