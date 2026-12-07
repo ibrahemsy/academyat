@@ -829,10 +829,11 @@ public static class MarketplaceBillingEndpoints
             try { webhookPayload = JsonNode.Parse(rawBody) as JsonObject; }
             catch { /* provider parser already rejects malformed payloads */ }
 
-            if (string.Equals(
-                webhookPayload?["purchase_kind"]?.ToString(),
-                "platform_subscription",
-                StringComparison.Ordinal))
+            if (webhookPayload is not null
+                && string.Equals(
+                    webhookPayload["purchase_kind"]?.ToString(),
+                    "platform_subscription",
+                    StringComparison.Ordinal))
             {
                 if (result.Status is "failed" or "cancelled")
                 {
