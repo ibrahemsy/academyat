@@ -300,6 +300,25 @@ public sealed class MarketplaceBillingMathTests
         Assert.Equal("database_unavailable", error);
     }
 
+    [Theory]
+    [InlineData(null, true, null)]
+    [InlineData("", true, null)]
+    [InlineData("   ", true, null)]
+    [InlineData("us", true, "US")]
+    [InlineData(" Sa ", true, "SA")]
+    [InlineData("S", false, null)]
+    [InlineData("USA", false, null)]
+    [InlineData("1A", false, null)]
+    [InlineData("ÄA", false, null)]
+    public void TryNormalizeCountryCode_RequiresTwoAsciiLettersOrNull(
+        string? input, bool expectedValid, string? expected)
+    {
+        var valid = MarketplaceBillingStore.TryNormalizeCountryCode(input, out var normalized);
+
+        Assert.Equal(expectedValid, valid);
+        Assert.Equal(expected, normalized);
+    }
+
     [Fact]
     public void CalculateSplit_NoFloatingPointDrift_OnLargeAmounts()
     {
