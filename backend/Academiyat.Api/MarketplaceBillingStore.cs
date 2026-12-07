@@ -289,8 +289,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             return (null, "reason_required");
 
         var currency = currencyCode.Trim().ToUpperInvariant();
-        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
-        if (country is not null && country.Length != 2) return (null, "invalid_country_code");
+        if (!TryNormalizeCountryCode(countryCode, out var country))
+            return (null, "invalid_country_code");
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
@@ -472,7 +472,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         if (commissionBasisPoints is < 0 or > 10000)
             return (null, "invalid_basis_points");
 
-        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+        if (!TryNormalizeCountryCode(countryCode, out var country))
+            return (null, "invalid_country_code");
         var id = Guid.NewGuid();
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
@@ -579,6 +580,20 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)));
     }
 
+    public static bool TryNormalizeCountryCode(string? value, out string? normalized)
+    {
+        normalized = null;
+        if (string.IsNullOrWhiteSpace(value))
+            return true;
+
+        var candidate = value.Trim();
+        if (candidate.Length != 2 || !candidate.All(char.IsAsciiLetter))
+            return false;
+
+        normalized = candidate.ToUpperInvariant();
+        return true;
+    }
+
     /// <summary>
     /// Pure calculation: platform share from basis points. Always balances.
     /// </summary>
@@ -636,7 +651,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         var currency = currencyCode.Trim().ToUpperInvariant();
         var key = idempotencyKey.Trim();
         var provider = providerKey.Trim();
-        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+        if (!TryNormalizeCountryCode(countryCode, out var country))
+            return "invalid_country_code";
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
