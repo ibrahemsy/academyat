@@ -237,13 +237,13 @@ class _PlatformSubscriptionPageState extends State<PlatformSubscriptionPage> {
                               message: 'لا يوجد اشتراك منصة فعال مرتبط بحسابك حالياً.',
                               action: FilledButton.icon(
                                 onPressed: () async {
-                                  await Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
+                                  final activated = await Navigator.of(context).push<bool>(
+                                    MaterialPageRoute<bool>(
                                       builder: (_) =>
                                           const PlatformSubscriptionPurchasePage(),
                                     ),
                                   );
-                                  if (mounted) _load();
+                                  if (mounted && activated == true) _load();
                                 },
                                 icon: const Icon(Icons.shopping_bag_outlined),
                                 label: const Text('استعراض الباقات والاشتراك'),
