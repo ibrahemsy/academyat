@@ -544,7 +544,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
                     Text(_localized(decoded['title']) ??
                         _localized(levelRef['title']) ?? levelId,
                         style: Theme.of(context).textTheme.titleLarge),
-                    Text('الحالة: ${_stateLabel(decoded['status'])} · الإصدار: ${decoded['version'] ?? 1}'),
+                    Text('الحالة: ${_stateLabel(decoded['status'])} · المراجعة: ${_stateLabel(adminCourseReviewStatus(decoded))} · الإصدار: ${decoded['version'] ?? 1}'),
                     Text('الدروس: ${lessons.length} · بانتظار المراجعة: $pending'),
                     const Divider(height: 28),
                     if (lessons.isEmpty)
