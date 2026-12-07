@@ -110,6 +110,37 @@ public sealed class CourseContentStoreCatalogTests : IDisposable
             document.RootElement.GetProperty("courses")[0].GetProperty("id").GetString());
     }
 
+
+    [Fact]
+    public async Task Duplicate_course_identifiers_are_rejected()
+    {
+        WriteCatalog("""{"academies":[],"courses":[{"id":"same"},{"id":"same"}]}""");
+
+        var store = CreateStore();
+        await Assert.ThrowsAsync<JsonException>(
+            () => store.ReadCatalogAsync(CancellationToken.None, includeDrafts: true));
+    }
+
+    [Fact]
+    public async Task Duplicate_academy_identifiers_are_rejected()
+    {
+        WriteCatalog("""{"academies":[{"id":"programming"},{"id":"programming"}],"courses":[]}""");
+
+        var store = CreateStore();
+        await Assert.ThrowsAsync<JsonException>(
+            () => store.ReadCatalogAsync(CancellationToken.None, includeDrafts: true));
+    }
+
+    [Fact]
+    public async Task Course_with_unknown_academy_reference_is_rejected()
+    {
+        WriteCatalog("""{"academies":[{"id":"programming"}],"courses":[{"id":"course","academyId":"unknown"}]}""");
+
+        var store = CreateStore();
+        await Assert.ThrowsAsync<JsonException>(
+            () => store.ReadCatalogAsync(CancellationToken.None, includeDrafts: true));
+    }
+
     private void WriteCatalog(string json) =>
         File.WriteAllText(Path.Combine(_root, "catalog", "courses-index.json"), json);
 
