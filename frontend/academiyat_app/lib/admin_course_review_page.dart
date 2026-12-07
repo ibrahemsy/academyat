@@ -39,6 +39,37 @@ List<Map<String, dynamic>> parseAdminCourseCatalog(Object? value) {
   return List.unmodifiable(result);
 }
 
+Map<String, String> parseAdminAcademyTitles(Object? value) {
+  if (value == null) return const {};
+  if (value is! List) {
+    throw const FormatException('صيغة قائمة الأكاديميات غير صحيحة.');
+  }
+  final result = <String, String>{};
+  for (final item in value) {
+    if (item is! Map) {
+      throw const FormatException('تحتوي قائمة الأكاديميات على سجل غير صالح.');
+    }
+    final id = item['id'];
+    if (id is! String || id.trim().isEmpty || result.containsKey(id)) {
+      throw const FormatException('يوجد معرّف أكاديمية فارغ أو مكرر.');
+    }
+    final title = item['title'];
+    var label = id;
+    if (title is String && title.trim().isNotEmpty) {
+      label = title.trim();
+    } else if (title is Map) {
+      final ar = title['ar'];
+      final en = title['en'];
+      if (ar is String && ar.trim().isNotEmpty) {
+        label = ar.trim();
+      } else if (en is String && en.trim().isNotEmpty) {
+        label = en.trim();
+      }
+    }
+    result[id] = label;
+  }
+  return Map.unmodifiable(result);
+}
 List<Map<String, dynamic>> parseAdminLevelLessons(Object? value) {
   if (value is! Map<String, dynamic> || value['units'] is! List) {
     throw const FormatException('صيغة مستوى الدورة غير صحيحة.');
@@ -173,16 +204,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
         throw const FormatException('استجابة فهرس المقررات غير صحيحة.');
       }
       final courses = parseAdminCourseCatalog(decoded);
-      final academies = <String, String>{};
-      final academyItems = decoded['academies'];
-      if (academyItems is List) {
-        for (final item in academyItems.whereType<Map>()) {
-          final id = item['id'];
-          if (id is String && id.isNotEmpty) {
-            academies[id] = _localized(item['title']) ?? id;
-          }
-        }
-      }
+      final academies = parseAdminAcademyTitles(decoded['academies']);
       if (!mounted) return;
       setState(() {
         _courses = courses;
