@@ -35,5 +35,36 @@ public static class PlatformSubscriptionEndpoints
                 subscription
             });
         }).RequireAuthorization();
+
+        app.MapGet("/api/v1/account/subscription/history", async (
+            ClaimsPrincipal principal,
+            PlatformSubscriptionStore subscriptions,
+            int? page,
+            int? pageSize,
+            CancellationToken ct) =>
+        {
+            var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(subject, out var userId))
+                return Results.Unauthorized();
+
+            var requestedPage = page ?? 1;
+            var requestedPageSize = pageSize ?? 20;
+            var (items, error) = await subscriptions.GetHistoryForUserAsync(
+                userId, requestedPage, requestedPageSize, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "subscription_history_unavailable");
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+
+            return Results.Ok(new
+            {
+                items,
+                page = requestedPage,
+                pageSize = requestedPageSize,
+                hasMore = items.Count == requestedPageSize
+            });
+        }).RequireAuthorization();
     }
 }
