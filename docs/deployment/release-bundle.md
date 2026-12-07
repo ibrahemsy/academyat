@@ -21,7 +21,7 @@ On Windows, after configuring `.env`, double-click `start-academiyat-windows.ps1
 
 Open the Flutter Web client at `http://localhost:8081`. The API readiness endpoint is `http://localhost:8080/api/v1/health/ready`.
 
-The first API startup initializes the PostgreSQL schema, applies versioned migrations, and creates the bootstrap SuperAdmin from the environment. Later restarts do not reset that account. The platform stores PostgreSQL, edited curriculum content, and private uploaded media in persistent Docker volumes.
+The first API startup initializes the PostgreSQL schema, applies versioned migrations, and creates the bootstrap SuperAdmin from the environment. Later restarts do not reset that account. The platform stores PostgreSQL, edited curriculum content, and private uploaded media in persistent Docker volumes. `BUILD-MANIFEST.txt` identifies the source commit and CI run; `SHA256SUMS.txt` contains checksums for the packaged files.
 
 ## 3. Windows desktop
 
