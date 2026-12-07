@@ -202,6 +202,14 @@ class Academy {
   String get arabicTitle => title['ar'] as String? ?? id;
 }
 
+List<Academy> filterAcademiesByStage(
+  Iterable<Academy> academies, {
+  String? stage,
+}) {
+  if (stage == null || stage.isEmpty) return academies.toList();
+  return academies.where((academy) => academy.stage == stage).toList();
+}
+
 class Catalogue {
   const Catalogue({required this.academies, required this.courses});
 
@@ -418,9 +426,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         4 => 'professional',
                         _ => null,
                       };
-                      final visibleAcademies = catalogue.academies.where((academy) =>
-                        selectedStage == null || academy.stage == selectedStage,
-                      ).toList();
+                      final visibleAcademies = filterAcademiesByStage(
+                        catalogue.academies,
+                        stage: selectedStage,
+                      );
                       final visibleCourses = filterCourseCatalogue(
                         catalogue.courses,
                         stage: selectedStage,
