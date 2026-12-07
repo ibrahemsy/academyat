@@ -13,6 +13,7 @@ import 'educator_profile_review_page.dart';
 import 'educator_affiliation_review_page.dart';
 import 'educator_self_affiliations_page.dart';
 import 'educator_affiliation_management_page.dart';
+import 'admin_plan_entitlements_page.dart';
 import 'platform_subscription_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
@@ -11011,6 +11012,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   onPressed: _busy ? null : _saveBillingPrice,
                   icon: const Icon(Icons.price_change_outlined),
                   label: const Text('حفظ سعر الخطة'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const AdminPlanEntitlementsPage(),
+                  )),
+                  icon: const Icon(Icons.tune_outlined),
+                  label: const Text('إدارة مزايا وحدود الخطط'),
                 ),
               ]),
               _section('إعدادات مزودي الدفع حسب الدولة', [
