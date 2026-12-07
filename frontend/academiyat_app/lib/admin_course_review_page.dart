@@ -339,6 +339,12 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
         arabicTitle: titleController.text,
         arabicContent: bodyController.text,
       );
+      final expectedVersion = levelDocument['version'];
+      if (expectedVersion is! int || expectedVersion < 1) {
+        throw const FormatException(
+          'تعذر تحديد إصدار المستوى الحالي؛ أعد تحميل المستوى قبل الحفظ.',
+        );
+      }
       final token = await _token();
       final response = await http.put(
         Uri.parse('${widget.baseUrl}/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses/${Uri.encodeComponent(courseId)}/levels/${Uri.encodeComponent(levelId)}/lessons/${Uri.encodeComponent(lessonId)}'),
@@ -348,9 +354,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
         },
         body: jsonEncode({
           'document': replacement,
-          'expectedVersion': levelDocument['version'] is int
-              ? levelDocument['version']
-              : 1,
+          'expectedVersion': expectedVersion,
         }),
       ).timeout(const Duration(seconds: 25));
       final decoded = response.bodyBytes.isEmpty
