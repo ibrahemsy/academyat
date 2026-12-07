@@ -45,6 +45,12 @@ public sealed class CreatorCourseEndpointRouteTests
             .Single(endpoint => endpoint.RoutePattern.RawText == "/api/v1/creator/referral-codes"
                 && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("GET") == true);
         Assert.NotNull(creatorReferralListEndpoint.Metadata.GetMetadata<IAuthorizeData>());
+        var learnerEnrollmentListEndpoint = app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Single(endpoint => endpoint.RoutePattern.RawText == "/api/v1/learning/creator-enrollments"
+                && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains("GET") == true);
+        Assert.NotNull(learnerEnrollmentListEndpoint.Metadata.GetMetadata<IAuthorizeData>());
         Assert.Contains("/api/v1/creator/courses/{courseId:guid}/price", getRoutes);
         Assert.Contains("/api/v1/creator/catalog/courses", getRoutes);
         Assert.Contains("/api/v1/learning/creator-enrollments", getRoutes);
