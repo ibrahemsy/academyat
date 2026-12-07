@@ -618,7 +618,7 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(assessmentId)) return Fail("invalid_identifier");
         var path = LevelPath(academyId, courseId, levelId);
-        return await MutateLevelAsync(path, courseId, levelId, expectedVersion, root =>
+        return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
             if (replacement["id"]?.GetValue<string>() != assessmentId) return "assessment_id_mismatch";
             if (replacement["questions"] is not JsonArray questions) return "questions_required";
