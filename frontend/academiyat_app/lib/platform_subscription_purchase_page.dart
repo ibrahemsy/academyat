@@ -7,7 +7,13 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 const _purchaseStorage = FlutterSecureStorage();
-const _subscriptionSuccessUrl = String.fromEnvironment(\n  'ACADEMIYAT_SUBSCRIPTION_SUCCESS_URL',\n);\nconst _subscriptionCancelUrl = String.fromEnvironment(\n  'ACADEMIYAT_SUBSCRIPTION_CANCEL_URL',\n);\nconst _purchaseApiUrl = String.fromEnvironment(
+const _subscriptionSuccessUrl = String.fromEnvironment(
+  'ACADEMIYAT_SUBSCRIPTION_SUCCESS_URL',
+);
+const _subscriptionCancelUrl = String.fromEnvironment(
+  'ACADEMIYAT_SUBSCRIPTION_CANCEL_URL',
+);
+const _purchaseApiUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
   defaultValue: 'http://localhost:8080',
 );
