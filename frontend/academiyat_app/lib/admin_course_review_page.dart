@@ -171,6 +171,31 @@ Map<String, dynamic> buildAdminLessonRevision(
   return lesson;
 }
 
+String? adminLessonArabicPreview(Map<String, dynamic> lesson) {
+  final content = lesson['content'];
+  if (content is! Map || content['blocks'] is! List) return null;
+  final blocks = (content['blocks'] as List).whereType<Map>();
+  for (final block in blocks) {
+    final value = block['text'];
+    if (value is! Map) continue;
+    final arabic = value['ar'];
+    if (arabic is String && arabic.trim().isNotEmpty) return arabic.trim();
+  }
+  for (final block in blocks) {
+    final value = block['text'];
+    if (value is! Map) continue;
+    final english = value['en'];
+    if (english is String && english.trim().isNotEmpty) return english.trim();
+    if (value.values.any((item) => item is String && item.trim().isNotEmpty)) {
+      final first = value.values.firstWhere(
+        (item) => item is String && item.trim().isNotEmpty,
+      );
+      return (first as String).trim();
+    }
+  }
+  return null;
+}
+
 String adminCourseReviewStatus(Map<String, dynamic> course) {
   final direct = course['reviewStatus'];
   if (direct is String && direct.trim().isNotEmpty) return direct.trim();
@@ -528,14 +553,14 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
                       Card(
                         child: ExpansionTile(
                           leading: Icon(
-                            lesson['reviewStatus'] == 'approved'
+                            adminCourseReviewStatus(lesson) == 'approved'
                                 ? Icons.verified_outlined
                                 : Icons.pending_actions_outlined,
                           ),
                           title: Text(_localized(lesson['title']) ??
                               lesson['id'].toString()),
                           subtitle: Text(
-                            '${_localized(lesson['_unitTitle']) ?? 'وحدة'} · ${_stateLabel(lesson['status'])} · ${_stateLabel(lesson['reviewStatus'])}',
+                            '${_localized(lesson['_unitTitle']) ?? 'وحدة'} · ${_stateLabel(lesson['status'])} · ${_stateLabel(adminCourseReviewStatus(lesson))}',
                           ),
                           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           children: [
@@ -592,17 +617,8 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     }
   }
 
-  String? _lessonPreview(Map<String, dynamic> lesson) {
-    final content = lesson['content'];
-    if (content is! Map || content['blocks'] is! List) return null;
-    for (final block in content['blocks'] as List) {
-      if (block is! Map) continue;
-      final value = block['text'];
-      final text = _localized(value);
-      if (text != null && text.trim().isNotEmpty) return text;
-    }
-    return null;
-  }
+  String? _lessonPreview(Map<String, dynamic> lesson) =>
+      adminLessonArabicPreview(lesson);
 
   Future<void> _showCourseDetails(Map<String, dynamic> course) async {
     final academyId = course['academyId']?.toString() ?? '';
