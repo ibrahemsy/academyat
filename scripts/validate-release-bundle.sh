@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-bundle_root="\${1:-release}"
+bundle_root="${1:-release}"
 fail() {
   printf 'Release bundle validation failed: %s\n' "$1" >&2
   exit 1
