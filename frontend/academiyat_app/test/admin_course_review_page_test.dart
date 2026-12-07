@@ -25,6 +25,41 @@ void main() {
       );
     });
 
+    test('deep-freezes nested catalogue and lesson JSON', () {
+      final courses = parseAdminCourseCatalog({
+        'courses': [
+          {'id': 'course-1', 'title': {'ar': 'عنوان'}, 'tags': ['one']},
+        ],
+      });
+      expect(
+        () => (courses.single['title'] as Map)['ar'] = 'تغيير',
+        throwsUnsupportedError,
+      );
+      expect(
+        () => (courses.single['tags'] as List).add('two'),
+        throwsUnsupportedError,
+      );
+
+      final lessons = parseAdminLevelLessons({
+        'units': [
+          {
+            'title': {'ar': 'الوحدة'},
+            'lessons': [
+              {'id': 'lesson-1', 'content': {'blocks': [{'text': {'ar': 'نص'}}]}},
+            ],
+          },
+        ],
+      });
+      expect(
+        () => ((lessons.single['content'] as Map)['blocks'] as List).add({}),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => (((lessons.single['content'] as Map)['blocks'] as List).first['text'] as Map)['ar'] = 'تغيير',
+        throwsUnsupportedError,
+      );
+    });
+
     test('rejects a missing or non-array courses collection', () {
       expect(
         () => parseAdminCourseCatalog({'academies': []}),
