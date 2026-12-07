@@ -97,6 +97,25 @@ void main() {
         throwsFormatException,
       );
     });
+    test('rejects malformed level units and invalid lesson identifiers', () {
+      expect(
+        () => parseAdminLevelLessons({'units': [null]}),
+        throwsFormatException,
+      );
+      expect(
+        () => parseAdminLevelLessons({'units': [{'lessons': null}]}),
+        throwsFormatException,
+      );
+      expect(
+        () => parseAdminLevelLessons({'units': [{'lessons': [null]}]}),
+        throwsFormatException,
+      );
+      expect(
+        () => parseAdminLevelLessons({'units': [{'lessons': [{'id': '  '}]}]}),
+        throwsFormatException,
+      );
+    });
+
     test('builds a safe lesson revision while preserving media and quiz refs', () {
       final source = {
         'id': 'lesson-1',
