@@ -1950,7 +1950,9 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
     JsonObject storedDocument;
     try
     {
-        storedDocument = JsonNode.Parse(storedJson)?.AsObject() ?? return false;
+        var parsedDocument = JsonNode.Parse(storedJson);
+        if (parsedDocument is not JsonObject parsedObject) return false;
+        storedDocument = parsedObject;
     }
     catch (JsonException)
     {
