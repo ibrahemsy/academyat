@@ -29,6 +29,18 @@ public sealed record AdminPlatformSubscriptionRecord(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
 
+
+public sealed record AdminPlatformEntitlementUsageRecord(
+    Guid SubscriptionId,
+    Guid UserId,
+    string PlanKey,
+    string EntitlementKey,
+    long UsedUnits,
+    long? Quota,
+    DateTimeOffset PeriodStart,
+    DateTimeOffset PeriodEnd,
+    DateTimeOffset UpdatedAt);
+
 public sealed class PlatformSubscriptionAdminStore : IAsyncDisposable
 {
     private static readonly Regex EntitlementKeyPattern =
@@ -220,6 +232,55 @@ public sealed class PlatformSubscriptionAdminStore : IAsyncDisposable
         catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
         {
             return (Array.Empty<AdminPlatformSubscriptionRecord>(), "database_unavailable");
+        }
+    }
+
+
+    public async Task<(IReadOnlyList<AdminPlatformEntitlementUsageRecord> Items, string? Error)>
+        ListEntitlementUsageAsync(int page, int pageSize, CancellationToken ct)
+    {
+        if (page is < 1 or > 1_000_000 || pageSize is < 1 or > 100)
+            return (Array.Empty<AdminPlatformEntitlementUsageRecord>(), "invalid_pagination");
+        if (_dataSource is null)
+            return (Array.Empty<AdminPlatformEntitlementUsageRecord>(), "database_unavailable");
+
+        try
+        {
+            var items = new List<AdminPlatformEntitlementUsageRecord>();
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                SELECT u.subscription_id, s.user_id, p.plan_key, u.entitlement_key,
+                       u.used_units, e.quota_value, u.period_start, u.period_end, u.updated_at
+                FROM platform_subscription_entitlement_usage u
+                JOIN platform_user_subscriptions s ON s.id = u.subscription_id
+                JOIN platform_subscription_plans p ON p.id = s.plan_id
+                LEFT JOIN platform_subscription_entitlements e
+                  ON e.plan_id = s.plan_id AND e.entitlement_key = u.entitlement_key
+                ORDER BY u.updated_at DESC, u.subscription_id, u.entitlement_key
+                LIMIT @limit OFFSET @offset;
+                """, connection);
+            command.Parameters.AddWithValue("limit", pageSize);
+            command.Parameters.AddWithValue("offset", (page - 1) * pageSize);
+
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                items.Add(new AdminPlatformEntitlementUsageRecord(
+                    reader.GetGuid(0),
+                    reader.GetGuid(1),
+                    reader.GetString(2),
+                    reader.GetString(3),
+                    reader.GetInt64(4),
+                    reader.IsDBNull(5) ? null : reader.GetInt64(5),
+                    reader.GetFieldValue<DateTimeOffset>(6),
+                    reader.GetFieldValue<DateTimeOffset>(7),
+                    reader.GetFieldValue<DateTimeOffset>(8)));
+            }
+            return (items, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (Array.Empty<AdminPlatformEntitlementUsageRecord>(), "database_unavailable");
         }
     }
 
