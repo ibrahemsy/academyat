@@ -157,4 +157,28 @@ public sealed class PlatformSubscriptionSchemaTests
             sql, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("DROP TABLE", sql, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void PlatformSubscriptionCheckoutIntentIsServerPricedIdempotentAndRlsProtected()
+    {
+        var sql = ReadMigration("20261214_platform_subscription_checkout_intents.sql");
+
+        Assert.StartsWith("BEGIN;", sql.Trim(), StringComparison.OrdinalIgnoreCase);
+        Assert.EndsWith("COMMIT;", sql.Trim(), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("CREATE TABLE IF NOT EXISTS platform_subscription_checkout_intents",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("REFERENCES academy_users(id) ON DELETE RESTRICT",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("REFERENCES platform_subscription_plans(id) ON DELETE RESTRICT",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("REFERENCES platform_prices(id) ON DELETE RESTRICT",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("idempotency_key varchar(128) NOT NULL UNIQUE",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("amount_minor bigint NOT NULL CHECK (amount_minor > 0)",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ALTER TABLE platform_subscription_checkout_intents ENABLE ROW LEVEL SECURITY",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("DROP TABLE", sql, StringComparison.OrdinalIgnoreCase);
+    }
 }
