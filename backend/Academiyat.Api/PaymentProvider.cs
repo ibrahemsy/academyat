@@ -88,8 +88,12 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
             || request.CurrencyCode.Trim().Length != 3
             || !request.CurrencyCode.Trim().All(char.IsAsciiLetter))
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_currency"));
+        if (!IsSafeReturnUrl(request.SuccessUrl) || !IsSafeReturnUrl(request.CancelUrl))
+            return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_return_url"));
         if (request.CreatorProfileId == Guid.Empty)
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_creator"));
+
+        var currency = request.CurrencyCode.Trim().ToUpperInvariant();
 
         // Deterministic session id from idempotency key (prevents accidental double sessions in tests)
         var sessionId = "sandbox_sess_" + Convert.ToHexString(
@@ -105,9 +109,20 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
 
         _logger.LogInformation(
             "Sandbox checkout created for creator {Creator} amount {Amount} {Currency} session {Session}",
-            request.CreatorProfileId, request.AmountMinor, request.CurrencyCode, sessionId);
+            request.CreatorProfileId, request.AmountMinor, currency, sessionId);
 
         return Task.FromResult(new PaymentSessionResult(true, checkoutUrl, sessionId, null));
+    }
+
+    private static bool IsSafeReturnUrl(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Length > 2048)
+            return false;
+
+        return Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri)
+            && uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(uri.Host)
+            && string.IsNullOrEmpty(uri.UserInfo);
     }
 
     public Task<WebhookProcessResult> ProcessWebhookAsync(
