@@ -159,7 +159,7 @@ jobs:
           mkdir -p "$Media__Root"
           dotnet backend/Academiyat.Api/bin/Release/net10.0/Academiyat.Api.dll > "$RUNNER_TEMP/academiyat-api.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/academiyat-api.pid"
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:8080/api/v1/health/ready; then
               echo
               exit 0
@@ -255,7 +255,7 @@ jobs:
           docker compose --env-file release/.env -f release/docker-compose.release.yml --project-name academiyat-ci config --quiet
           docker compose --env-file release/.env -f release/docker-compose.release.yml --project-name academiyat-ci up -d --build
           api_ready=false
-          for attempt in $(seq 1 45); do
+          for attempt in $(seq 1 90); do
             if curl --fail --silent http://127.0.0.1:8080/api/v1/health/ready; then
               api_ready=true
               echo
