@@ -62,5 +62,34 @@ void main() {
         throwsFormatException,
       );
     });
+    test('flattens lessons from level units and rejects duplicate IDs', () {
+      final lessons = parseAdminLevelLessons({
+        'units': [
+          {
+            'title': {'ar': 'الوحدة الأولى'},
+            'lessons': [
+              {'id': 'lesson-1', 'title': {'ar': 'الدرس الأول'}},
+              {'id': 'lesson-2', 'title': {'ar': 'الدرس الثاني'}},
+            ],
+          },
+        ],
+      });
+      expect(lessons, hasLength(2));
+      expect(lessons.first['_unitTitle'], {'ar': 'الوحدة الأولى'});
+      expect(
+        () => lessons.add({'id': 'lesson-3'}),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => parseAdminLevelLessons({
+          'units': [
+            {'lessons': [{'id': 'same'}]},
+            {'lessons': [{'id': 'same'}]},
+          ],
+        }),
+        throwsFormatException,
+      );
+    });
+
   });
 }
