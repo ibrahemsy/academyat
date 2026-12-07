@@ -292,4 +292,51 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
             return (false, "database_unavailable");
         }
     }
+
+    public async Task ReleaseEntitlementQuotaAsync(
+        Guid userId,
+        string entitlementKey,
+        long units,
+        CancellationToken ct)
+    {
+        if (userId == Guid.Empty || units <= 0
+            || !PlatformSubscriptionAdminStore.TryNormalizeEntitlementKey(entitlementKey, out var key)
+            || _dataSource is null)
+            return;
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var transaction = await connection.BeginTransactionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                WITH current_subscription AS (
+                    SELECT s.id, s.current_period_start, s.current_period_end
+                    FROM platform_user_subscriptions s
+                    WHERE s.user_id = @user_id
+                      AND s.status IN ('trialing','active')
+                      AND (s.current_period_end IS NULL OR s.current_period_end > now())
+                    ORDER BY s.created_at DESC, s.id DESC
+                    LIMIT 1
+                    FOR UPDATE
+                )
+                UPDATE platform_subscription_entitlement_usage u
+                SET used_units = GREATEST(0, u.used_units - @units),
+                    updated_at = now()
+                FROM current_subscription s
+                WHERE u.subscription_id = s.id
+                  AND u.entitlement_key = @key
+                  AND u.period_start = s.current_period_start
+                  AND u.period_end = s.current_period_end;
+                """, connection, transaction);
+            command.Parameters.AddWithValue("user_id", userId);
+            command.Parameters.AddWithValue("key", key!);
+            command.Parameters.AddWithValue("units", units);
+            await command.ExecuteNonQueryAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            // A failed compensation must not hide the original endpoint result.
+        }
+    }
 }
