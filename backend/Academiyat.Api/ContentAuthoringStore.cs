@@ -598,9 +598,9 @@ public sealed class ContentAuthoringStore(
             || content["blocks"] is not JsonArray submittedBlocks
             || !submittedBlocks.OfType<JsonObject>().Any(block =>
                 block["text"] is JsonObject text
-                && text.Any(pair => pair.Value is JsonValue textValue
-                    && textValue.TryGetValue<string>(out var textContent)
-                    && !string.IsNullOrWhiteSpace(textContent))))
+                && text["ar"] is JsonValue arabicTextValue
+                && arabicTextValue.TryGetValue<string>(out var textContent)
+                && !string.IsNullOrWhiteSpace(textContent)))
             return Fail("lesson_content_required");
         var path = LevelPath(academyId, courseId, levelId);
         return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
