@@ -66,6 +66,37 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_lesson_rejects_unknown_lesson_without_writing()
+    {
+        WriteLevel(4);
+        var replacement = JsonNode.Parse("""{"id":"lesson-missing","title":{"ar":"تعديل"},"content":{"blocks":[]}}""")!.AsObject();
+
+        var result = await CreateStore().UpdateLessonAsync(
+            "academy-a", "course-a", "level-a", "lesson-missing", replacement, 4, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("lesson_not_found", result.Error);
+        var saved = JsonNode.Parse(File.ReadAllText(LevelPath()))!;
+        Assert.Equal(4, saved["version"]!.GetValue<int>());
+        Assert.Equal("العنوان القديم", saved["units"]![0]!["lessons"]![0]!["title"]!["ar"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task Update_lesson_rejects_unsafe_identifier_without_writing()
+    {
+        WriteLevel(4);
+        var replacement = JsonNode.Parse("""{"id":"../outside","title":{"ar":"تعديل"},"content":{"blocks":[]}}""")!.AsObject();
+
+        var result = await CreateStore().UpdateLessonAsync(
+            "academy-a", "course-a", "level-a", "../outside", replacement, 4, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_identifier", result.Error);
+        var saved = JsonNode.Parse(File.ReadAllText(LevelPath()))!;
+        Assert.Equal(4, saved["version"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task Update_lesson_rejects_replacement_with_a_different_identifier()
     {
         WriteLevel(4);
