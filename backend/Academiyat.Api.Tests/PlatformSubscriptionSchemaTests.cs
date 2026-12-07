@@ -187,4 +187,18 @@ public sealed class PlatformSubscriptionSchemaTests
             sql, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("DROP TABLE", sql, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void CheckoutExpiryMigrationAddsOnlyThePendingIntentIndex()
+    {
+        var sql = ReadMigration("20261215_platform_subscription_expiry_index.sql");
+
+        Assert.StartsWith("BEGIN;", sql.Trim(), StringComparison.OrdinalIgnoreCase);
+        Assert.EndsWith("COMMIT;", sql.Trim(), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ix_platform_subscription_checkout_created_expiry",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("WHERE status = 'created'", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("DROP TABLE", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("DELETE FROM", sql, StringComparison.OrdinalIgnoreCase);
+    }
 }

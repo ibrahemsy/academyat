@@ -645,4 +645,78 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
         }
     }
 
+
+    public async Task<(int ExpiredSubscriptions, int ExpiredCheckoutIntents, string? Error)>
+        ExpireDueAsync(int batchSize, CancellationToken ct)
+    {
+        if (batchSize is < 1 or > 500)
+            return (0, 0, "invalid_batch_size");
+        if (_dataSource is null)
+            return (0, 0, "database_unavailable");
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var transaction = await connection.BeginTransactionAsync(ct);
+
+            int expiredSubscriptions;
+            await using (var expireSubscriptions = new NpgsqlCommand("""
+                WITH due AS (
+                    SELECT id
+                    FROM platform_user_subscriptions
+                    WHERE status IN ('trialing','active','past_due')
+                      AND current_period_end IS NOT NULL
+                      AND current_period_end <= now()
+                    ORDER BY current_period_end, id
+                    LIMIT @batch_size
+                    FOR UPDATE SKIP LOCKED
+                )
+                UPDATE platform_user_subscriptions AS subscription
+                SET status = 'expired',
+                    cancel_at_period_end = false,
+                    cancelled_at = CASE
+                        WHEN subscription.cancel_at_period_end
+                            THEN COALESCE(subscription.cancelled_at, now())
+                        ELSE subscription.cancelled_at
+                    END,
+                    ended_at = COALESCE(subscription.ended_at, now()),
+                    updated_at = now()
+                FROM due
+                WHERE subscription.id = due.id;
+                """, connection, transaction))
+            {
+                expireSubscriptions.Parameters.AddWithValue("batch_size", batchSize);
+                expiredSubscriptions = await expireSubscriptions.ExecuteNonQueryAsync(ct);
+            }
+
+            int expiredCheckoutIntents;
+            await using (var expireIntents = new NpgsqlCommand("""
+                WITH stale AS (
+                    SELECT id
+                    FROM platform_subscription_checkout_intents
+                    WHERE status = 'created'
+                      AND created_at <= now() - interval '30 minutes'
+                    ORDER BY created_at, id
+                    LIMIT @batch_size
+                    FOR UPDATE SKIP LOCKED
+                )
+                UPDATE platform_subscription_checkout_intents AS intent
+                SET status = 'expired', updated_at = now()
+                FROM stale
+                WHERE intent.id = stale.id;
+                """, connection, transaction))
+            {
+                expireIntents.Parameters.AddWithValue("batch_size", batchSize);
+                expiredCheckoutIntents = await expireIntents.ExecuteNonQueryAsync(ct);
+            }
+
+            await transaction.CommitAsync(ct);
+            return (expiredSubscriptions, expiredCheckoutIntents, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (0, 0, "database_unavailable");
+        }
+    }
+
 }

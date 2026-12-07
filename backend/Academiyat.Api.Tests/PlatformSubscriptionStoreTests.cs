@@ -156,4 +156,32 @@ public sealed class PlatformSubscriptionStoreTests
         Assert.False(result.AlreadyProcessed);
         Assert.Equal("database_unavailable", result.Error);
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(501)]
+    public async Task ExpirySweepRejectsInvalidBatchSizeBeforeDatabaseAccess(int batchSize)
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionStore(configuration);
+
+        var result = await store.ExpireDueAsync(batchSize, CancellationToken.None);
+
+        Assert.Equal(0, result.ExpiredSubscriptions);
+        Assert.Equal(0, result.ExpiredCheckoutIntents);
+        Assert.Equal("invalid_batch_size", result.Error);
+    }
+
+    [Fact]
+    public async Task ExpirySweepFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionStore(configuration);
+
+        var result = await store.ExpireDueAsync(100, CancellationToken.None);
+
+        Assert.Equal(0, result.ExpiredSubscriptions);
+        Assert.Equal(0, result.ExpiredCheckoutIntents);
+        Assert.Equal("database_unavailable", result.Error);
+    }
 }

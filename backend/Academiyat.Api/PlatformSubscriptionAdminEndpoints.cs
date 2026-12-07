@@ -3,6 +3,8 @@ using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
+public sealed record RunSubscriptionExpiryRequest(int BatchSize = 100);
+
 public sealed record UpsertPlatformEntitlementRequest(
     string? Key,
     bool Enabled,
@@ -55,6 +57,40 @@ public static class PlatformSubscriptionAdminEndpoints
                 }, ct);
 
             return Results.Ok(item);
+        }).RequireAuthorization("SuperAdmin");
+
+
+        app.MapPost("/api/v1/admin/billing/subscriptions/expire", async (
+            RunSubscriptionExpiryRequest request,
+            ClaimsPrincipal principal,
+            PlatformSubscriptionStore subscriptions,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var actor = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(actor, out var actorId)) return Results.Unauthorized();
+
+            var result = await subscriptions.ExpireDueAsync(request.BatchSize, ct);
+            if (result.Error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: "subscription_expiry_unavailable");
+            if (result.Error is not null)
+                return Results.BadRequest(new { code = result.Error });
+
+            await identity.RecordAuditEventAsync(
+                actorId, null, "billing.subscription_expiry_sweep",
+                "platform_subscription", null,
+                new JsonObject
+                {
+                    ["expiredSubscriptions"] = result.ExpiredSubscriptions,
+                    ["expiredCheckoutIntents"] = result.ExpiredCheckoutIntents,
+                    ["batchSize"] = request.BatchSize
+                }, ct);
+
+            return Results.Ok(new
+            {
+                expiredSubscriptions = result.ExpiredSubscriptions,
+                expiredCheckoutIntents = result.ExpiredCheckoutIntents
+            });
         }).RequireAuthorization("SuperAdmin");
 
         app.MapGet("/api/v1/admin/billing/subscriptions", async (
