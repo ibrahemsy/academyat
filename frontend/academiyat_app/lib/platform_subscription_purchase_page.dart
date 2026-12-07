@@ -32,7 +32,8 @@ class _PlatformSubscriptionPurchasePageState
   final _country = TextEditingController();
   final Map<String, String> _idempotencyKeys = {};
   List<Map<String, dynamic>> _plans = [];
-  bool _loading = false;\n  bool _checkoutStarted = false;
+  bool _loading = false;
+  bool _checkoutStarted = false;
   String? _error;
   String? _buyingPlan;
 
