@@ -2,6 +2,23 @@ import 'package:academiyat_app/admin_course_review_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('isSafeAdminContentIdentifier', () {
+    test('matches the backend identifier policy', () {
+      expect(isSafeAdminContentIdentifier('course-2026_a'), isTrue);
+      for (final value in [
+        '',
+        ' course-a',
+        'course-a ',
+        '../course',
+        'course/a',
+        'course.a',
+        'a' * 81,
+      ]) {
+        expect(isSafeAdminContentIdentifier(value), isFalse, reason: value);
+      }
+    });
+  });
+
   group('adminCourseSearchText', () {
     test('searches both locales, descriptions and academy names', () {
       final text = adminCourseSearchText(
