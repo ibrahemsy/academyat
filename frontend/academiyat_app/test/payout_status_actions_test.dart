@@ -50,4 +50,23 @@ void main() {
       expect(allowedAdminPayoutActions(null), isEmpty);
     });
   });
+  group('localizedPayoutStatusLabel', () {
+    test('translates all payout lifecycle states', () {
+      expect(localizedPayoutStatusLabel('requested'), 'بانتظار المراجعة');
+      expect(localizedPayoutStatusLabel('under_review'), 'قيد المراجعة');
+      expect(localizedPayoutStatusLabel('approved'), 'تمت الموافقة');
+      expect(localizedPayoutStatusLabel('processing'), 'قيد تنفيذ التحويل');
+      expect(localizedPayoutStatusLabel('paid'), 'مدفوع');
+      expect(localizedPayoutStatusLabel('rejected'), 'مرفوض');
+      expect(localizedPayoutStatusLabel('failed'), 'تعذّر التحويل');
+      expect(localizedPayoutStatusLabel('cancelled'), 'ملغى');
+    });
+
+    test('handles normalized and unknown states safely', () {
+      expect(localizedPayoutStatusLabel(' Approved '), 'تمت الموافقة');
+      expect(localizedPayoutStatusLabel(null), 'حالة غير معروفة');
+      expect(localizedPayoutStatusLabel('unexpected'), 'حالة غير معروفة');
+    });
+  });
+
 }
