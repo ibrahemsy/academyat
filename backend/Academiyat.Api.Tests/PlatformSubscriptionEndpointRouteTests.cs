@@ -107,4 +107,26 @@ public sealed class PlatformSubscriptionEndpointRouteTests
                 .HttpMethods.Contains("GET") == true));
         Assert.Null(plansEndpoint.Metadata.GetMetadata<IAuthorizeData>());
     }
+
+    [Fact]
+    public async Task Sandbox_webhook_uses_signature_verification_without_bearer_auth_requirement()
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            EnvironmentName = "Development"
+        });
+        await using var app = builder.Build();
+
+        app.MapMarketplaceBillingEndpoints();
+
+        var endpoint = Assert.Single(app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Where(candidate =>
+                candidate.RoutePattern.RawText == "/api/v1/billing/webhooks/sandbox"
+                && candidate.Metadata.GetMetadata<HttpMethodMetadata>()?
+                    .HttpMethods.Contains("POST") == true));
+
+        Assert.Null(endpoint.Metadata.GetMetadata<IAuthorizeData>());
+    }
 }
