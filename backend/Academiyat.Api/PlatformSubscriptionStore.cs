@@ -196,6 +196,7 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
                 JOIN platform_subscription_entitlements e ON e.plan_id = s.plan_id
                 WHERE s.user_id = @user_id
                   AND s.status IN ('trialing','active')
+                  AND (s.current_period_start IS NULL OR s.current_period_start <= now())
                   AND (s.current_period_end IS NULL OR s.current_period_end > now())
                   AND e.entitlement_key = @key
                   AND e.enabled = true
@@ -314,6 +315,7 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
                     FROM platform_user_subscriptions s
                     WHERE s.user_id = @user_id
                       AND s.status IN ('trialing','active')
+                      AND (s.current_period_start IS NULL OR s.current_period_start <= now())
                       AND (s.current_period_end IS NULL OR s.current_period_end > now())
                     ORDER BY s.created_at DESC, s.id DESC
                     LIMIT 1
