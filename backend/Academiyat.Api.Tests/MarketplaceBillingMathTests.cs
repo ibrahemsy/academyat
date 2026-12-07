@@ -246,6 +246,46 @@ public sealed class MarketplaceBillingMathTests
     }
 
     [Theory]
+    [InlineData("requested", "under_review", true)]
+    [InlineData("requested", "approved", true)]
+    [InlineData("requested", "rejected", true)]
+    [InlineData("requested", "cancelled", true)]
+    [InlineData("under_review", "under_review", true)]
+    [InlineData("under_review", "approved", true)]
+    [InlineData("under_review", "rejected", true)]
+    [InlineData("under_review", "cancelled", true)]
+    [InlineData("approved", "processing", true)]
+    [InlineData("approved", "rejected", true)]
+    [InlineData("approved", "cancelled", true)]
+    [InlineData("processing", "failed", true)]
+    [InlineData("requested", "processing", false)]
+    [InlineData("approved", "under_review", false)]
+    [InlineData("processing", "paid", false)]
+    [InlineData("processing", "cancelled", false)]
+    [InlineData("failed", "processing", false)]
+    [InlineData("rejected", "approved", false)]
+    [InlineData("cancelled", "approved", false)]
+    [InlineData("paid", "refunded", false)]
+    [InlineData("unknown", "approved", false)]
+    [InlineData("requested", "unknown", false)]
+    [InlineData(null, "approved", false)]
+    [InlineData("requested", null, false)]
+    public void CanTransitionPayoutStatus_EnforcesLifecycleMatrix(
+        string? currentStatus, string? newStatus, bool expected)
+    {
+        Assert.Equal(
+            expected,
+            MarketplaceBillingStore.CanTransitionPayoutStatus(currentStatus, newStatus));
+    }
+
+    [Fact]
+    public void CanTransitionPayoutStatus_NormalizesCaseAndWhitespace()
+    {
+        Assert.True(MarketplaceBillingStore.CanTransitionPayoutStatus(
+            " Requested ", " APPROVED "));
+    }
+
+    [Theory]
     [InlineData("paid", null, "provider_payout_reference_required")]
     [InlineData("paid", "", "provider_payout_reference_required")]
     [InlineData("paid", "   ", "provider_payout_reference_required")]
