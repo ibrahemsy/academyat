@@ -470,13 +470,14 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
                 }
             }
 
-            Guid userId;
-            Guid planId;
-            string interval;
-            string currency;
-            long expectedAmount;
-            string intentStatus;
-            string? existingTransactionId;
+            Guid? foundIntentId = null;
+            Guid userId = Guid.Empty;
+            Guid planId = Guid.Empty;
+            var interval = "";
+            var currency = "";
+            long expectedAmount = 0;
+            var intentStatus = "";
+            string? existingTransactionId = null;
             await using (var intentRead = new NpgsqlCommand("""
                 SELECT i.id, i.user_id, i.plan_id, p.billing_interval,
                        i.currency_code, i.amount_minor, i.status, i.provider_transaction_id
@@ -488,23 +489,28 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
             {
                 intentRead.Parameters.AddWithValue("key", idempotencyKey.Trim());
                 await using var reader = await intentRead.ExecuteReaderAsync(ct);
-                if (!await reader.ReadAsync(ct))
+                if (await reader.ReadAsync(ct))
                 {
-                    await transaction.RollbackAsync(ct);
-                    return new(null, false, "subscription_checkout_intent_not_found");
+                    foundIntentId = reader.GetGuid(0);
+                    userId = reader.GetGuid(1);
+                    planId = reader.GetGuid(2);
+                    interval = reader.GetString(3);
+                    currency = reader.GetString(4).Trim();
+                    expectedAmount = reader.GetInt64(5);
+                    intentStatus = reader.GetString(6);
+                    existingTransactionId = reader.IsDBNull(7) ? null : reader.GetString(7);
                 }
-                if (reader.GetGuid(0) != expectedIntentId)
-                {
-                    await transaction.RollbackAsync(ct);
-                    return new(null, false, "subscription_checkout_intent_mismatch");
-                }
-                userId = reader.GetGuid(1);
-                planId = reader.GetGuid(2);
-                interval = reader.GetString(3);
-                currency = reader.GetString(4).Trim();
-                expectedAmount = reader.GetInt64(5);
-                intentStatus = reader.GetString(6);
-                existingTransactionId = reader.IsDBNull(7) ? null : reader.GetString(7);
+                await reader.CloseAsync();
+            }
+            if (foundIntentId is null)
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "subscription_checkout_intent_not_found");
+            }
+            if (foundIntentId.Value != expectedIntentId)
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "subscription_checkout_intent_mismatch");
             }
 
             if (intentStatus != "created")
