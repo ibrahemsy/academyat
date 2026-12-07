@@ -17,7 +17,7 @@ docker compose -f docker-compose.release.yml up --build -d
 docker compose -f docker-compose.release.yml logs -f api
 ```
 
-On Windows, after configuring `.env`, double-click `start-academiyat-windows.ps1` (or run it from PowerShell). The launcher checks that the sample secrets were replaced, enforces the minimum signing-key and administrator-password lengths, verifies Docker Engine is running, starts PostgreSQL and the API, waits for API readiness, and opens the native Flutter desktop client. Keep the extracted `windows` directory beside the launcher; do not copy the EXE alone. The containers remain running after the desktop app closes.
+On Windows, after configuring `.env`, double-click `start-academiyat-windows.ps1` (or run it from PowerShell). The launcher checks that the sample secrets were replaced, requires a real administrator email address, enforces the minimum signing-key and administrator-password lengths, verifies Docker Engine is running, starts PostgreSQL and the API, waits for API readiness, and opens the native Flutter desktop client. Keep the extracted `windows` directory beside the launcher; do not copy the EXE alone. The containers remain running after the desktop app closes.
 
 Open the Flutter Web client at `http://localhost:8081`. The API readiness endpoint is `http://localhost:8080/api/v1/health/ready`.
 
