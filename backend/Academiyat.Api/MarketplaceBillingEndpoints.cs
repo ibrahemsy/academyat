@@ -497,6 +497,47 @@ public static class MarketplaceBillingEndpoints
         }).RequireAuthorization("SuperAdmin");
 
 
+
+        app.MapGet("/api/v1/billing/subscription-plans", async (
+            string currencyCode,
+            string? countryCode,
+            MarketplaceBillingStore billing,
+            CancellationToken ct) =>
+        {
+            if (!MarketplaceBillingStore.TryNormalizeCurrencyCode(currencyCode, out var currency)
+                || currency is null)
+                return Results.BadRequest(new { code = "invalid_currency_code" });
+            string? country = null;
+            if (!string.IsNullOrWhiteSpace(countryCode)
+                && !MarketplaceBillingStore.TryNormalizeCountryCode(countryCode, out country))
+                return Results.BadRequest(new { code = "invalid_country_code" });
+            var (plans, error) = await billing.ListPlansWithStatusAsync(true, ct);
+            if (error is not null)
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "subscription_plans_unavailable");
+
+            var items = new List<object>();
+            foreach (var plan in plans)
+            {
+                var price = await billing.GetEffectivePriceAsync(
+                    plan.Id, country, currency, "web", DateTimeOffset.UtcNow, ct);
+                if (price is null || price.AmountMinor <= 0) continue;
+                items.Add(new
+                {
+                    plan.Id,
+                    plan.PlanKey,
+                    plan.DisplayName,
+                    plan.BillingInterval,
+                    price.Id,
+                    price.CountryCode,
+                    price.CurrencyCode,
+                    price.AmountMinor
+                });
+            }
+            return Results.Ok(new { items, currencyCode = currency, countryCode = country });
+        });
+
         // ---------- Platform subscription checkout (server-priced; no creator attribution) ----------
         app.MapPost("/api/v1/billing/subscriptions/checkout", async (
             PlatformSubscriptionCheckoutRequest request,
