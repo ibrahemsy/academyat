@@ -138,6 +138,12 @@ public sealed record CreatorPayoutRequestPage(
     int Page,
     int PageSize);
 
+public sealed record AdminPayoutRequestPage(
+    IReadOnlyList<PayoutRequestRecord> Items,
+    long TotalCount,
+    int Page,
+    int PageSize);
+
 public sealed record PayoutRequestRecord(
     Guid Id,
     Guid CreatorProfileId,
@@ -1617,47 +1623,70 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc))), null);
     }
 
-    public async Task<(IReadOnlyList<PayoutRequestRecord> Requests, string? Error)> ListOpenPayoutRequestsWithStatusAsync(
+    public static bool IsValidAdminPayoutPagination(int page, int pageSize)
+        => page >= 1 && pageSize is >= 1 and <= 100;
+
+    public async Task<(AdminPayoutRequestPage? Page, string? Error)> ListOpenPayoutRequestsWithStatusAsync(
+        int page,
+        int pageSize,
         CancellationToken ct)
     {
+        if (!IsValidAdminPayoutPagination(page, pageSize))
+            return (null, "invalid_pagination");
         if (_dataSource is null)
-            return (Array.Empty<PayoutRequestRecord>(), "database_unavailable");
+            return (null, "database_unavailable");
 
         try
         {
-            var requests = new List<PayoutRequestRecord>();
+            var offset = (long)(page - 1) * pageSize;
             await using var connection = await _dataSource.OpenConnectionAsync(ct);
-            await using var cmd = new NpgsqlCommand("""
+            long totalCount;
+            await using (var count = new NpgsqlCommand("""
+                SELECT COUNT(*)
+                FROM creator_payout_requests
+                WHERE status IN ('requested', 'under_review', 'approved', 'processing');
+                """, connection))
+            {
+                totalCount = Convert.ToInt64(await count.ExecuteScalarAsync(ct));
+            }
+
+            var requests = new List<PayoutRequestRecord>();
+            await using (var cmd = new NpgsqlCommand("""
                 SELECT id, creator_profile_id, currency_code, amount_minor, payout_provider,
                        destination_reference, status, reviewed_by, provider_payout_reference,
                        created_at, updated_at
                 FROM creator_payout_requests
                 WHERE status IN ('requested', 'under_review', 'approved', 'processing')
-                ORDER BY created_at ASC
-                LIMIT 200;
-                """, connection);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
-            while (await reader.ReadAsync(ct))
+                ORDER BY created_at ASC, id ASC
+                LIMIT @limit OFFSET @offset;
+                """, connection))
             {
-                requests.Add(new PayoutRequestRecord(
-                    reader.GetGuid(0),
-                    reader.GetGuid(1),
-                    reader.GetString(2),
-                    reader.GetInt64(3),
-                    reader.GetString(4),
-                    reader.GetString(5),
-                    reader.GetString(6),
-                    reader.IsDBNull(7) ? null : reader.GetGuid(7),
-                    reader.IsDBNull(8) ? null : reader.GetString(8),
-                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
-                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+                cmd.Parameters.AddWithValue("limit", pageSize);
+                cmd.Parameters.AddWithValue("offset", offset);
+                await using var reader = await cmd.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                {
+                    requests.Add(new PayoutRequestRecord(
+                        reader.GetGuid(0),
+                        reader.GetGuid(1),
+                        reader.GetString(2),
+                        reader.GetInt64(3),
+                        reader.GetString(4),
+                        reader.GetString(5),
+                        reader.GetString(6),
+                        reader.IsDBNull(7) ? null : reader.GetGuid(7),
+                        reader.IsDBNull(8) ? null : reader.GetString(8),
+                        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+                        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+                }
             }
-            return (requests, null);
+
+            return (new AdminPayoutRequestPage(requests, totalCount, page, pageSize), null);
         }
         catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
         {
             _logger.LogError(exception, "Unable to load the administrator payout review queue");
-            return (Array.Empty<PayoutRequestRecord>(), "database_unavailable");
+            return (null, "database_unavailable");
         }
     }
 
