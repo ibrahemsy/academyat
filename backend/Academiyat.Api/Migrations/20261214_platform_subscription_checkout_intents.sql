@@ -2,10 +2,10 @@
 -- A platform subscription purchase has no creator/course attribution.
 CREATE TABLE IF NOT EXISTS platform_subscription_checkout_intents (
     id uuid PRIMARY KEY,
-    user_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE RESTRICT,
     plan_id uuid NOT NULL REFERENCES platform_subscription_plans(id) ON DELETE RESTRICT,
     price_id uuid NOT NULL REFERENCES platform_prices(id) ON DELETE RESTRICT,
-    provider_key varchar(64) NOT NULL,
+    provider_key varchar(64) NOT NULL CHECK (provider_key IN ('web','google_play','apple_app_store','local_provider')),
     idempotency_key varchar(128) NOT NULL UNIQUE,
     country_code char(2),
     currency_code char(3) NOT NULL,
