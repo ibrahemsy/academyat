@@ -31,7 +31,7 @@ List<Map<String, dynamic>> parseAdminCourseCatalog(Object? value) {
     }
     final course = Map<String, dynamic>.from(item);
     final id = course['id'];
-    if (id is! String || id.trim().isEmpty || !ids.add(id)) {
+    if (id is! String || id.trim().isEmpty || id != id.trim() || !ids.add(id)) {
       throw const FormatException('توجد دورة بمعرّف فارغ أو مكرر في الفهرس.');
     }
     result.add(_deepFreezeJson(course) as Map<String, dynamic>);
@@ -50,7 +50,7 @@ Map<String, String> parseAdminAcademyTitles(Object? value) {
       throw const FormatException('تحتوي قائمة الأكاديميات على سجل غير صالح.');
     }
     final id = item['id'];
-    if (id is! String || id.trim().isEmpty || result.containsKey(id)) {
+    if (id is! String || id.trim().isEmpty || id != id.trim() || result.containsKey(id)) {
       throw const FormatException('يوجد معرّف أكاديمية فارغ أو مكرر.');
     }
     final title = item['title'];
