@@ -64,6 +64,17 @@ public sealed class MarketplaceWebhookBodyTests
         Assert.Equal(payload, result);
     }
 
+    [Fact]
+    public async Task ReadBoundedWebhookBody_AcceptsLargeConfiguredLimitWithoutIntegerOverflow()
+    {
+        await using var body = new MemoryStream(Encoding.UTF8.GetBytes("small"));
+
+        var result = await MarketplaceBillingEndpoints.ReadBoundedWebhookBodyAsync(
+            body, contentLength: 5, maxBytes: int.MaxValue, CancellationToken.None);
+
+        Assert.Equal("small", result);
+    }
+
     private sealed class TrackingReadStream(byte[] bytes) : MemoryStream(bytes)
     {
         public int ReadCalls { get; private set; }

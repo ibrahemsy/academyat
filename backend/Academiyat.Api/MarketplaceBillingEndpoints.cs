@@ -849,16 +849,19 @@ public static class MarketplaceBillingEndpoints
             return null;
 
         using var buffer = new MemoryStream(Math.Min(maxBytes, 8192));
-        var chunk = new byte[Math.Min(8192, maxBytes + 1)];
-        var total = 0;
+        // Use wider arithmetic for the overflow probe so int.MaxValue remains a valid limit.
+        var chunkLength = (int)Math.Min(8192L, (long)maxBytes + 1L);
+        var chunk = new byte[chunkLength];
+        long total = 0;
         while (true)
         {
-            var remainingWithOverflowProbe = maxBytes + 1 - total;
+            var remainingWithOverflowProbe = (long)maxBytes + 1L - total;
             if (remainingWithOverflowProbe <= 0)
                 return null;
 
+            var readLength = (int)Math.Min(chunk.Length, remainingWithOverflowProbe);
             var read = await body.ReadAsync(
-                chunk.AsMemory(0, Math.Min(chunk.Length, remainingWithOverflowProbe)),
+                chunk.AsMemory(0, readLength),
                 cancellationToken);
             if (read == 0) break;
             total += read;
