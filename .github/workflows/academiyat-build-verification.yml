@@ -277,6 +277,9 @@ jobs:
       - name: Checkout source and curriculum
         uses: actions/checkout@v4
 
+      - name: Test release bundle validator
+        run: bash scripts/test-validate-release-bundle.sh
+
       - name: Download Flutter Web build
         uses: actions/download-artifact@v4
         with:
