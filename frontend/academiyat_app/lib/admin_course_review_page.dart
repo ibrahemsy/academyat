@@ -363,7 +363,11 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
                         subtitle: Text(
                           'الحالة: ${_stateLabel(level['status'])} · المراجعة: ${_stateLabel(level['reviewStatus'])}',
                         ),
-                        trailing: Text('v${level['version'] ?? 1}'),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _showLevelDetails(course, level);
+                        },
                       ),
                     const SizedBox(height: 8),
                     const Text(
