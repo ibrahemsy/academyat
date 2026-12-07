@@ -444,6 +444,8 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
                 await receiptInsert.ExecuteNonQueryAsync(ct);
             }
 
+            string? storedPayloadHash = null;
+            var receiptAlreadyProcessed = false;
             await using (var receiptRead = new NpgsqlCommand("""
                 SELECT payload_hash, processed_at
                 FROM platform_subscription_event_receipts
@@ -453,21 +455,27 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
             {
                 receiptRead.Parameters.AddWithValue("event_id", providerEventId.Trim());
                 await using var reader = await receiptRead.ExecuteReaderAsync(ct);
-                if (!await reader.ReadAsync(ct))
-                    return new(null, false, "event_receipt_unavailable");
-                var storedHash = reader.GetString(0).Trim();
-                var processed = !reader.IsDBNull(1);
+                if (await reader.ReadAsync(ct))
+                {
+                    storedPayloadHash = reader.GetString(0).Trim();
+                    receiptAlreadyProcessed = !reader.IsDBNull(1);
+                }
                 await reader.CloseAsync();
-                if (!string.Equals(storedHash, payloadHash, StringComparison.OrdinalIgnoreCase))
-                {
-                    await transaction.RollbackAsync(ct);
-                    return new(null, false, "provider_event_id_payload_conflict");
-                }
-                if (processed)
-                {
-                    await transaction.CommitAsync(ct);
-                    return new(null, true, null);
-                }
+            }
+            if (storedPayloadHash is null)
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "event_receipt_unavailable");
+            }
+            if (!string.Equals(storedPayloadHash, payloadHash, StringComparison.OrdinalIgnoreCase))
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "provider_event_id_payload_conflict");
+            }
+            if (receiptAlreadyProcessed)
+            {
+                await transaction.CommitAsync(ct);
+                return new(null, true, null);
             }
 
             Guid? foundIntentId = null;
