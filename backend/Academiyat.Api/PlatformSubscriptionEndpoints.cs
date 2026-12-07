@@ -2,7 +2,7 @@ using System.Security.Claims;
 
 namespace Academiyat.Api;
 
-public static class PlatformSubscriptionEndpoints
+public sealed record SetSubscriptionCancellationRequest(bool CancelAtPeriodEnd);\n\npublic static class PlatformSubscriptionEndpoints
 {
     public static void MapPlatformSubscriptionEndpoints(this WebApplication app)
     {
