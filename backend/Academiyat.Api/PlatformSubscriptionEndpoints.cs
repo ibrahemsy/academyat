@@ -2,7 +2,9 @@ using System.Security.Claims;
 
 namespace Academiyat.Api;
 
-public sealed record SetSubscriptionCancellationRequest(bool CancelAtPeriodEnd);\n\npublic static class PlatformSubscriptionEndpoints
+public sealed record SetSubscriptionCancellationRequest(bool CancelAtPeriodEnd);
+
+public static class PlatformSubscriptionEndpoints
 {
     public static void MapPlatformSubscriptionEndpoints(this WebApplication app)
     {
@@ -65,6 +67,42 @@ public sealed record SetSubscriptionCancellationRequest(bool CancelAtPeriodEnd);
                 pageSize = requestedPageSize,
                 hasMore = items.Count == requestedPageSize
             });
+        }).RequireAuthorization();
+
+        app.MapPut("/api/v1/account/subscription/cancellation", async (
+            SetSubscriptionCancellationRequest request,
+            ClaimsPrincipal principal,
+            PlatformSubscriptionStore subscriptions,
+            IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(subject, out var userId))
+                return Results.Unauthorized();
+
+            var (updated, error) = await subscriptions.SetCancelAtPeriodEndAsync(
+                userId, request.CancelAtPeriodEnd, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "subscription_service_unavailable");
+            if (error is not null)
+                return Results.Conflict(new { code = error });
+            if (!updated)
+                return Results.Conflict(new { code = "active_subscription_not_found" });
+
+            await identity.RecordAuditEventAsync(
+                userId, null,
+                request.CancelAtPeriodEnd
+                    ? "subscription.cancellation_scheduled"
+                    : "subscription.cancellation_revoked",
+                "platform_user_subscription", userId.ToString(),
+                new System.Text.Json.Nodes.JsonObject
+                {
+                    ["cancelAtPeriodEnd"] = request.CancelAtPeriodEnd
+                }, ct);
+
+            return Results.Ok(new { cancelAtPeriodEnd = request.CancelAtPeriodEnd });
         }).RequireAuthorization();
     }
 }
