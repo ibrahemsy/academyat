@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:academiyat_app/creator_marketplace_catalog_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -90,6 +91,36 @@ void main() {
       await expectLater(
         service.load(),
         throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('rejects mixed lists instead of silently dropping invalid entries', () async {
+      final service = CreatorMarketplaceCatalogService(
+        baseUrl: 'http://localhost:8080',
+        client: MockClient(
+          (_) async => http.Response('[{"id":"valid"}, null, {"id":"also-valid"}]', 200),
+        ),
+      );
+
+      await expectLater(
+        service.load(),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('returns an immutable catalogue snapshot', () async {
+      final service = CreatorMarketplaceCatalogService(
+        baseUrl: 'http://localhost:8080',
+        client: MockClient(
+          (_) async => http.Response('[{"id":"course-1"}]', 200),
+        ),
+      );
+
+      final courses = await service.load();
+
+      expect(
+        () => courses.add({'id': 'course-2'}),
+        throwsUnsupportedError,
       );
     });
   });
