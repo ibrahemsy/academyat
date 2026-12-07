@@ -54,10 +54,25 @@ class ApiHealthService {
       throw const FormatException('API address must be an HTTP or HTTPS origin.');
     }
 
-    final endpoint = base.replace(
-      path: '${base.path.replaceFirst(RegExp(r'/+$'), '')}/api/v1/health/ready',
-      query: '',
-      fragment: '',
+    final endpoint = Uri(
+      scheme: base.scheme,
+      host: base.host,
+      port: base.hasPort ? base.port : null,
+      path: '${base.path.replaceFirst(RegExp(r'/+
+
+    final response = await _client.get(
+      endpoint,
+      headers: const {'Accept': 'application/json'},
+    ).timeout(timeout);
+
+    return ApiHealthSnapshot.fromResponse(response);
+  }
+
+  void dispose() {
+    if (_ownsClient) _client.close();
+  }
+}
+), '')}/api/v1/health/ready',
     );
 
     final response = await _client.get(
