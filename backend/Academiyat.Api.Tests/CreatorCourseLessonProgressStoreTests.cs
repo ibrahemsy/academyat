@@ -53,6 +53,20 @@ public sealed class CreatorCourseLessonProgressStoreTests
     }
 
     [Fact]
+    public void CreatorCourseEnrollmentsMigrationEnforcesLearnerCourseAndPaymentUniqueness()
+    {
+        var migrationPath = Path.Combine(
+            AppContext.BaseDirectory, "Migrations",
+            "20261207_creator_course_enrollments.sql");
+        var sql = File.ReadAllText(migrationPath);
+
+        Assert.Contains("UNIQUE (learner_user_id, course_id)", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("payment_transaction_id uuid NOT NULL UNIQUE", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("CHECK (status IN ('active','revoked'))", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("REFERENCES marketplace_payment_transactions(id) ON DELETE RESTRICT", sql, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task CourseReviewFailsClosedWithoutDatabaseConfiguration()
     {
         var configuration = new ConfigurationBuilder().Build();
