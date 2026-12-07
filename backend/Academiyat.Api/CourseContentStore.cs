@@ -150,28 +150,51 @@ public sealed class CourseContentStore(
             throw new JsonException("Catalogue root must be a JSON object.");
         if (!document.RootElement.TryGetProperty("courses", out var courses)
             || courses.ValueKind != JsonValueKind.Array)
-            return json;
+            throw new JsonException("Catalogue courses must be an array.");
+
+        foreach (var course in courses.EnumerateArray())
+        {
+            if (course.ValueKind != JsonValueKind.Object
+                || !course.TryGetProperty("id", out var courseId)
+                || courseId.ValueKind != JsonValueKind.String
+                || string.IsNullOrWhiteSpace(courseId.GetString()))
+                throw new JsonException("Every catalogue course must be an object with a non-empty string id.");
+        }
 
         var publishedCourses = courses.EnumerateArray()
-            .Where(course =>
-                course.ValueKind == JsonValueKind.Object
-                && (includeDrafts || (
-                    course.TryGetProperty("status", out var status)
-                    && status.ValueKind == JsonValueKind.String
-                    && status.GetString() == "published"
-                    && course.TryGetProperty("visibility", out var visibility)
-                    && visibility.ValueKind == JsonValueKind.String
-                    && visibility.GetString() == "public"
-                    && course.TryGetProperty("reviewStatus", out var reviewStatus)
-                    && reviewStatus.ValueKind == JsonValueKind.String
-                    && reviewStatus.GetString() == "approved")))
+            .Where(course => includeDrafts || (
+                course.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && status.GetString() == "published"
+                && course.TryGetProperty("visibility", out var visibility)
+                && visibility.ValueKind == JsonValueKind.String
+                && visibility.GetString() == "public"
+                && course.TryGetProperty("reviewStatus", out var reviewStatus)
+                && reviewStatus.ValueKind == JsonValueKind.String
+                && reviewStatus.GetString() == "approved"))
             .Select(course => course.Clone())
             .ToArray();
 
-        var academies = document.RootElement.TryGetProperty("academies", out var academyArray)
-            && academyArray.ValueKind == JsonValueKind.Array
-                ? academyArray.EnumerateArray().Select(academy => academy.Clone()).ToArray()
-                : Array.Empty<JsonElement>();
+        JsonElement[] academies;
+        if (document.RootElement.TryGetProperty("academies", out var academyArray))
+        {
+            if (academyArray.ValueKind != JsonValueKind.Array)
+                throw new JsonException("Catalogue academies must be an array.");
+            var academyItems = academyArray.EnumerateArray().ToArray();
+            foreach (var academy in academyItems)
+            {
+                if (academy.ValueKind != JsonValueKind.Object
+                    || !academy.TryGetProperty("id", out var academyId)
+                    || academyId.ValueKind != JsonValueKind.String
+                    || string.IsNullOrWhiteSpace(academyId.GetString()))
+                    throw new JsonException("Every catalogue academy must be an object with a non-empty string id.");
+            }
+            academies = academyItems.Select(academy => academy.Clone()).ToArray();
+        }
+        else
+        {
+            academies = Array.Empty<JsonElement>();
+        }
 
         return JsonSerializer.Serialize(new
         {
