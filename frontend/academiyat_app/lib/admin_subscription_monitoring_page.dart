@@ -31,7 +31,6 @@ class _AdminSubscriptionMonitoringPageState
 
   Future<void> _load({int? page}) async {
     if (_busy) return;
-    var completed = false;
     setState(() {
       _busy = true;
       _error = null;
@@ -101,6 +100,7 @@ class _AdminSubscriptionMonitoringPageState
     );
     if (confirmed != true || !mounted || _busy) return;
 
+    var completed = false;
     setState(() {
       _busy = true;
       _error = null;
