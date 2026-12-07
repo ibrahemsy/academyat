@@ -103,4 +103,36 @@ public sealed class PlatformSubscriptionSchemaTests
         Assert.DoesNotContain("DROP TABLE", sql, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("TRUNCATE", sql, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void SubscriptionSchemaConstrainsProviderAndCancellationState()
+    {
+        var sql = ReadMigration();
+
+        Assert.Contains("provider IN ('web','google_play','apple_app_store','local_provider')",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("cancel_at_period_end = false OR status IN ('trialing','active','past_due')",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("amount_minor bigint NOT NULL CHECK (amount_minor >= 0)",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("currency_code = upper(currency_code)",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ON DELETE RESTRICT", sql, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void EventReceiptSchemaRetainsRetryableFailuresAndPendingWorkIndex()
+    {
+        var sql = ReadMigration();
+
+        Assert.Contains("processing_error_code text", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("received_at timestamptz NOT NULL DEFAULT now()", sql,
+            StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ix_platform_subscription_events_pending", sql,
+            StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("WHERE processed_at IS NULL", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("REFERENCES platform_user_subscriptions(id) ON DELETE SET NULL",
+            sql, StringComparison.OrdinalIgnoreCase);
+    }
+
 }
