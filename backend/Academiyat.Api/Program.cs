@@ -39,6 +39,7 @@ builder.Services.AddSingleton<PrivateMediaStore>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddMarketplaceBilling();
 builder.Services.AddSingleton<PlatformSubscriptionStore>();
+builder.Services.AddHostedService<PlatformSubscriptionExpiryWorker>();
 builder.Services.AddSingleton<PlatformSubscriptionAdminStore>();
 builder.Services.AddSingleton<CreatorLearningCollectionsStore>();
 builder.Services.AddSingleton<CreatorCourseStore>();
