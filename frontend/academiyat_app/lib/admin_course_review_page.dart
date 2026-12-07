@@ -147,6 +147,29 @@ Map<String, dynamic> buildAdminLessonRevision(
   return lesson;
 }
 
+String adminCourseSearchText(
+  Map<String, dynamic> course, {
+  String? academyTitle,
+}) {
+  final values = <String>[
+    course['id']?.toString() ?? '',
+    course['academyId']?.toString() ?? '',
+    academyTitle ?? '',
+  ];
+  for (final field in ['title', 'description']) {
+    final value = course[field];
+    if (value is String) {
+      values.add(value);
+    } else if (value is Map) {
+      for (final locale in ['ar', 'en']) {
+        final localized = value[locale];
+        if (localized is String) values.add(localized);
+      }
+    }
+  }
+  return values.join(' ').toLowerCase();
+}
+
 class AdminCourseReviewPage extends StatefulWidget {
   const AdminCourseReviewPage({super.key, required this.baseUrl});
 
@@ -255,13 +278,11 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
         'draft' => status != 'published',
         _ => true,
       };
-      final title = _localized(course['title']) ?? '';
-      final id = course['id']?.toString() ?? '';
-      final academyId = course['academyId']?.toString() ?? '';
-      final matchesQuery = query.isEmpty ||
-          title.toLowerCase().contains(query) ||
-          id.toLowerCase().contains(query) ||
-          academyId.toLowerCase().contains(query);
+      final searchText = adminCourseSearchText(
+        course,
+        academyTitle: _academyTitles[course['academyId']?.toString()],
+      );
+      final matchesQuery = query.isEmpty || searchText.contains(query);
       return matchesFilter && matchesQuery;
     }).toList(growable: false);
   }
