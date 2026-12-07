@@ -10032,6 +10032,9 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
   final _providerReference = TextEditingController();
   List<Map<String, dynamic>> _items = [];
   bool _busy = false;
+  int _page = 1;
+  int _totalCount = 0;
+  static const int _pageSize = 25;
   String? _error;
   String? _message;
 
@@ -10053,13 +10056,19 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
     return token;
   }
 
-  Future<void> _load() async {
+  Future<void> _load({int? page}) async {
     if (_busy) return;
+    final requestedPage = page ?? _page;
     setState(() { _busy = true; _error = null; });
     try {
       final token = await _token();
+      final uri = Uri.parse('$apiBaseUrl/api/v1/admin/billing/payouts')
+          .replace(queryParameters: {
+        'page': requestedPage.toString(),
+        'pageSize': _pageSize.toString(),
+      });
       final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/admin/billing/payouts'),
+        uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
@@ -10068,8 +10077,15 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
             ? decoded['code'] ?? 'HTTP ${response.statusCode}'
             : 'HTTP ${response.statusCode}');
       }
-      if (mounted) setState(() => _items = (decoded as List)
-          .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList());
+      if (decoded is! Map || decoded['items'] is! List) {
+        throw Exception('invalid_payout_queue_response');
+      }
+      if (mounted) setState(() {
+        _items = (decoded['items'] as List)
+            .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+        _page = (decoded['page'] as num?)?.toInt() ?? requestedPage;
+        _totalCount = (decoded['totalCount'] as num?)?.toInt() ?? 0;
+      });
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -10119,14 +10135,26 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
   Future<void> _loadAfterReview() async {
     try {
       final token = await _token();
+      final uri = Uri.parse('$apiBaseUrl/api/v1/admin/billing/payouts')
+          .replace(queryParameters: {
+        'page': _page.toString(),
+        'pageSize': _pageSize.toString(),
+      });
       final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/admin/billing/payouts'),
+        uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode == 200 && mounted) {
-        final decoded = jsonDecode(utf8.decode(response.bodyBytes)) as List;
-        setState(() => _items = decoded.whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item)).toList());
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is Map && decoded['items'] is List) {
+          setState(() {
+            _items = (decoded['items'] as List).whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item)).toList();
+            _totalCount = (decoded['totalCount'] as num?)?.toInt() ?? _totalCount;
+            if (_items.isEmpty && _page > 1) _page--;
+          });
+          if (_items.isEmpty && _page > 1) await _loadAfterReview();
+        }
       }
     } catch (_) {
       // The mutation result is already confirmed; retain the current queue if refresh fails.
@@ -10211,6 +10239,29 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
                     ),
                   ],
                 ),
+              ),
+            ),
+          if (_totalCount > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _busy || _page <= 1 ? null : () => _load(page: _page - 1),
+                    icon: const Icon(Icons.chevron_right),
+                    label: const Text('الأحدث'),
+                  ),
+                  const SizedBox(width: 16),
+                  Text('صفحة $_page من ${(_totalCount / _pageSize).ceil()} • $_totalCount طلب'),
+                  const SizedBox(width: 16),
+                  OutlinedButton.icon(
+                    onPressed: _busy || _page * _pageSize >= _totalCount
+                        ? null : () => _load(page: _page + 1),
+                    icon: const Icon(Icons.chevron_left),
+                    label: const Text('الأقدم'),
+                  ),
+                ],
               ),
             ),
         ],
