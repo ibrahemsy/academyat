@@ -1663,7 +1663,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                   AND (@status IS NULL OR status = @status);
                 """, connection))
             {
-                count.Parameters.AddWithValue("status", (object?)statusFilter ?? DBNull.Value);
+                count.Parameters.Add(new NpgsqlParameter("status", NpgsqlDbType.Text)
+                    { Value = (object?)statusFilter ?? DBNull.Value });
                 totalCount = Convert.ToInt64(await count.ExecuteScalarAsync(ct));
             }
 
@@ -1679,7 +1680,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 LIMIT @limit OFFSET @offset;
                 """, connection))
             {
-                cmd.Parameters.AddWithValue("status", (object?)statusFilter ?? DBNull.Value);
+                cmd.Parameters.Add(new NpgsqlParameter("status", NpgsqlDbType.Text)
+                    { Value = (object?)statusFilter ?? DBNull.Value });
                 cmd.Parameters.AddWithValue("limit", pageSize);
                 cmd.Parameters.AddWithValue("offset", offset);
                 await using var reader = await cmd.ExecuteReaderAsync(ct);
