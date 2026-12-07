@@ -55,6 +55,22 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_lesson_selects_arabic_text_when_an_earlier_block_contains_only_english()
+    {
+        WriteLevel(4);
+        var replacement = JsonNode.Parse(
+            """{"id":"lesson-a","title":{"ar":"عنوان جديد"},"content":{"blocks":[{"type":"text","text":{"en":"English-only block"}},{"type":"text","text":{"ar":"النص العربي الصحيح"}}]}}""")!.AsObject();
+
+        var result = await CreateStore().UpdateLessonAsync(
+            "academy-a", "course-a", "level-a", "lesson-a", replacement, 4, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var savedLesson = result.Document!["units"]![0]!["lessons"]![0]!;
+        Assert.Equal("النص العربي الصحيح", savedLesson["content"]!["blocks"]![0]!["text"]!["ar"]!.GetValue<string>());
+        Assert.Equal("Original English body", savedLesson["content"]!["blocks"]![0]!["text"]!["en"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Update_lesson_rejects_missing_content_without_writing()
     {
         WriteLevel(4);
