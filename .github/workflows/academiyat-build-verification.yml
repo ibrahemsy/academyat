@@ -15,6 +15,9 @@ on:
       - "docker-compose.release.yml"
       - "nginx/**"
       - "docs/deployment/release-bundle.md"
+      - "docs/deployment/flutter-delivery.md"
+      - ".env.example"
+      - "README.md"
       - ".github/workflows/academiyat-build-verification.yml"
   workflow_dispatch:
     inputs:
