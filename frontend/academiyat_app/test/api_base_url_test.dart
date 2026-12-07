@@ -47,6 +47,8 @@ void main() {
         'file:///tmp/api',
         'https://user:pass@example.com',
         'https:///missing-host',
+        'https://academy.example/api?tenant=one',
+        'https://academy.example/api#fragment',
         'not a url',
       ]) {
         expect(
