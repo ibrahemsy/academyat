@@ -5347,7 +5347,14 @@ class _AuthPageState extends State<AuthPage> {
       );
       final accessToken = data['accessToken'] as String?;
       final replacement = data['refreshToken'] as String?;
-      if (accessToken == null || replacement == null) return null;
+      if (accessToken == null ||
+          accessToken.isEmpty ||
+          replacement == null ||
+          replacement.isEmpty) {
+        await _tokenStorage.delete(key: 'access_token');
+        await _tokenStorage.delete(key: 'refresh_token');
+        return null;
+      }
       await _tokenStorage.write(key: 'access_token', value: accessToken);
       await _tokenStorage.write(key: 'refresh_token', value: replacement);
       return accessToken;
@@ -5357,16 +5364,18 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   Future<void> _loadProfile() async {
-    var token = await _tokenStorage.read(key: 'access_token');
-    if (token == null || token.isEmpty) {
-      token = await _refreshAccessToken();
-      if (token == null) return;
-    }
     try {
+      var token = await _tokenStorage.read(key: 'access_token');
+      if (token == null || token.isEmpty) {
+        token = await _refreshAccessToken();
+        if (token == null) return;
+      }
+
       var response = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 12));
+
       if (response.statusCode == 401) {
         token = await _refreshAccessToken();
         if (token != null) {
@@ -5376,14 +5385,17 @@ class _AuthPageState extends State<AuthPage> {
           ).timeout(const Duration(seconds: 12));
         }
       }
+
       if (response.statusCode == 200 && mounted) {
-        setState(() => _profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map));
+        setState(() => _profile = Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(response.bodyBytes)) as Map,
+            ));
       } else if (response.statusCode == 401) {
         await _tokenStorage.delete(key: 'access_token');
         await _tokenStorage.delete(key: 'refresh_token');
       }
     } catch (_) {
-      // Keep the screen usable when the API is temporarily offline.
+      // Keep the screen usable when secure storage or the API is temporarily unavailable.
     }
   }
 
