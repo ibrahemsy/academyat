@@ -525,11 +525,11 @@ public static class MarketplaceBillingEndpoints
                 if (price is null || price.AmountMinor <= 0) continue;
                 items.Add(new
                 {
-                    plan.Id,
+                    planId = plan.Id,
                     plan.PlanKey,
                     plan.DisplayName,
                     plan.BillingInterval,
-                    price.Id,
+                    priceId = price.Id,
                     price.CountryCode,
                     price.CurrencyCode,
                     price.AmountMinor
