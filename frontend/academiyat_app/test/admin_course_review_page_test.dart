@@ -2,6 +2,28 @@ import 'package:academiyat_app/admin_course_review_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('parseAdminAcademyTitles', () {
+    test('parses academy names and supports a missing legacy list', () {
+      expect(parseAdminAcademyTitles(null), isEmpty);
+      expect(
+        parseAdminAcademyTitles([
+          {'id': 'academy-1', 'title': {'ar': 'الأكاديمية الأولى', 'en': 'Academy One'}},
+          {'id': 'academy-2', 'title': 'Academy Two'},
+        ]),
+        {'academy-1': 'الأكاديمية الأولى', 'academy-2': 'Academy Two'},
+      );
+    });
+
+    test('rejects malformed academy lists and duplicate or blank IDs', () {
+      expect(() => parseAdminAcademyTitles({}), throwsFormatException);
+      expect(() => parseAdminAcademyTitles([null]), throwsFormatException);
+      expect(() => parseAdminAcademyTitles([{'id': ' '}]), throwsFormatException);
+      expect(
+        () => parseAdminAcademyTitles([{'id': 'same'}, {'id': 'same'}]),
+        throwsFormatException,
+      );
+    });
+  });
   group('parseAdminCourseCatalog', () {
     test('parses a valid catalogue and returns immutable results', () {
       final courses = parseAdminCourseCatalog({
