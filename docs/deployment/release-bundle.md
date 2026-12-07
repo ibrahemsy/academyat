@@ -21,7 +21,7 @@ The first API startup initializes the PostgreSQL schema, applies versioned migra
 
 ## 3. Android QA
 
-The `android/academiyat-android-qa.apk` file is a debug APK for QA only. It is not production-signed. Its default API address is `http://10.0.2.2:8080`, which works from the Android emulator when Docker is running on the same host. A physical device needs reachable LAN or HTTPS API and certificate-page origins; set both Android build inputs before building the APK.
+The `android/academiyat-android-qa.apk` file is a debug APK for QA only. It is not production-signed. The debug variant permits local HTTP for emulator testing; production release variants remain HTTPS-only. Its default API address is `http://10.0.2.2:8080`, which works from the Android emulator when Docker is running on the same host. A physical device needs reachable LAN or HTTPS API and certificate-page origins; set both Android build inputs before building the APK.
 
 ## 4. Production checklist
 
