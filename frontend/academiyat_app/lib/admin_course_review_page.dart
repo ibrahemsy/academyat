@@ -37,6 +37,11 @@ List<Map<String, dynamic>> parseAdminCourseCatalog(Object? value) {
     if (id is! String || !isSafeAdminContentIdentifier(id) || !ids.add(id)) {
       throw const FormatException('توجد دورة بمعرّف فارغ أو مكرر في الفهرس.');
     }
+    final academyId = course['academyId'];
+    if (academyId != null &&
+        (academyId is! String || !isSafeAdminContentIdentifier(academyId))) {
+      throw const FormatException('يحتوي المقرر على معرّف أكاديمية غير صالح.');
+    }
     result.add(_deepFreezeJson(course) as Map<String, dynamic>);
   }
   return List.unmodifiable(result);
