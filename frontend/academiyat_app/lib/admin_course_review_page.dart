@@ -6,6 +6,19 @@ import 'package:http/http.dart' as http;
 
 const _adminCourseReviewStorage = FlutterSecureStorage();
 
+Object? _deepFreezeJson(Object? value) {
+  if (value is Map) {
+    return Map<String, dynamic>.unmodifiable({
+      for (final entry in value.entries)
+        entry.key.toString(): _deepFreezeJson(entry.value),
+    });
+  }
+  if (value is List) {
+    return List<Object?>.unmodifiable(value.map(_deepFreezeJson));
+  }
+  return value;
+}
+
 List<Map<String, dynamic>> parseAdminCourseCatalog(Object? value) {
   if (value is! Map<String, dynamic> || value['courses'] is! List) {
     throw const FormatException('صيغة فهرس المقررات غير صحيحة.');
@@ -21,7 +34,7 @@ List<Map<String, dynamic>> parseAdminCourseCatalog(Object? value) {
     if (id is! String || id.trim().isEmpty || !ids.add(id)) {
       throw const FormatException('توجد دورة بمعرّف فارغ أو مكرر في الفهرس.');
     }
-    result.add(Map.unmodifiable(course));
+    result.add(_deepFreezeJson(course) as Map<String, dynamic>);
   }
   return List.unmodifiable(result);
 }
@@ -45,10 +58,10 @@ List<Map<String, dynamic>> parseAdminLevelLessons(Object? value) {
       if (id is! String || id.trim().isEmpty || !ids.add(id)) {
         throw const FormatException('يوجد درس بمعرّف فارغ أو مكرر.');
       }
-      lessons.add(Map.unmodifiable({
+      lessons.add(_deepFreezeJson({
         ...lesson,
         '_unitTitle': unit['title'],
-      }));
+      }) as Map<String, dynamic>);
     }
   }
   return List.unmodifiable(lessons);
