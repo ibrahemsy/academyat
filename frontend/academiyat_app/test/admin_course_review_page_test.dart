@@ -12,7 +12,7 @@ void main() {
         '../course',
         'course/a',
         'course.a',
-        'a' * 81,
+        List.filled(81, 'a').join(),
       ]) {
         expect(isSafeAdminContentIdentifier(value), isFalse, reason: value);
       }
