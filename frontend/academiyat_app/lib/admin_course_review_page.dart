@@ -309,11 +309,10 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     final query = _query.trim().toLowerCase();
     return _courses.where((course) {
       final status = course['status']?.toString() ?? 'draft';
-      final review = adminCourseReviewStatus(course);
       final matchesFilter = switch (_filter) {
         'pending' => isPendingAdminCourseReview(course),
         'published' => status == 'published',
-        'draft' => status != 'published',
+        'draft' => status == 'draft',
         _ => true,
       };
       final searchText = adminCourseSearchText(
@@ -653,7 +652,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
                     Text('الأكاديمية: ${_academyTitles[academyId] ?? academyId}'),
                     Text('الحالة: ${_stateLabel(document['status'])}'),
                     Text('الظهور: ${_stateLabel(document['visibility'])}'),
-                    Text('المراجعة: ${_stateLabel((document['provenance'] as Map?)?['reviewStatus'])}'),
+                    Text('المراجعة: ${_stateLabel(adminCourseReviewStatus(document))}'),
                     Text('إصدار المحتوى: ${document['contentVersion'] ?? 1}'),
                     const Divider(height: 28),
                     Text('المستويات (${levels.length})',
