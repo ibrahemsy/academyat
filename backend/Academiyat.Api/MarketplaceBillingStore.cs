@@ -1764,6 +1764,20 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         return null;
     }
 
+    public static bool CanTransitionPayoutStatus(string? currentStatus, string? newStatus)
+    {
+        var current = currentStatus?.Trim().ToLowerInvariant();
+        var next = newStatus?.Trim().ToLowerInvariant();
+        return (current, next) switch
+        {
+            ("requested", "under_review" or "approved" or "rejected" or "cancelled") => true,
+            ("under_review", "under_review" or "approved" or "rejected" or "cancelled") => true,
+            ("approved", "processing" or "rejected" or "cancelled") => true,
+            ("processing", "failed") => true,
+            _ => false
+        };
+    }
+
     public async Task<(PayoutRequestRecord? Request, string? Error)> ReviewPayoutRequestAsync(
         Guid requestId,
         Guid reviewerUserId,
@@ -1771,9 +1785,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         string? providerPayoutReference,
         CancellationToken ct)
     {
-        // Do not mark creator funds as paid until a real payout adapter confirms transfer.
-        if (newStatus == "paid")
-            return (null, "provider_payout_not_supported");
+        newStatus = newStatus?.Trim().ToLowerInvariant() ?? "";
         if (newStatus is not ("under_review" or "approved" or "processing" or "rejected" or "failed" or "cancelled"))
             return (null, "invalid_status");
         if (_dataSource is null) return (null, "database_unavailable");
@@ -1788,26 +1800,37 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         await using var transaction = await connection.BeginTransactionAsync(ct);
         try
         {
+            string? currentStatus;
+            await using (var current = new NpgsqlCommand("""
+                SELECT status
+                FROM creator_payout_requests
+                WHERE id = @id
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                current.Parameters.AddWithValue("id", requestId);
+                currentStatus = (string?)await current.ExecuteScalarAsync(ct);
+            }
+
+            if (currentStatus is null || !CanTransitionPayoutStatus(currentStatus, newStatus))
+            {
+                await transaction.RollbackAsync(ct);
+                return (null, "request_not_found_or_invalid_transition");
+            }
+
             await using var cmd = new NpgsqlCommand("""
                 UPDATE creator_payout_requests
                 SET status = @status,
                     reviewed_by = @reviewer,
                     provider_payout_reference = COALESCE(@ref, provider_payout_reference),
                     updated_at = now()
-                WHERE id = @id
-                  AND (
-                    (@status = 'under_review' AND status IN ('requested', 'under_review'))
-                    OR (@status = 'approved' AND status IN ('requested', 'under_review'))
-                    OR (@status = 'rejected' AND status IN ('requested', 'under_review', 'approved'))
-                    OR (@status = 'processing' AND status = 'approved')
-                    OR (@status = 'failed' AND status = 'processing')
-                    OR (@status = 'cancelled' AND status IN ('requested', 'under_review', 'approved'))
-                  )
+                WHERE id = @id AND status = @current_status
                 RETURNING id, creator_profile_id, currency_code, amount_minor, payout_provider,
                           destination_reference, status, reviewed_by, provider_payout_reference,
                           created_at, updated_at;
                 """, connection, transaction);
             cmd.Parameters.AddWithValue("id", requestId);
+            cmd.Parameters.AddWithValue("current_status", currentStatus);
             cmd.Parameters.AddWithValue("status", newStatus);
             cmd.Parameters.AddWithValue("reviewer", reviewerUserId);
             cmd.Parameters.AddWithValue("ref", (object?)normalizedReference ?? DBNull.Value);

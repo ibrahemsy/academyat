@@ -7138,7 +7138,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
             Card(
               child: ListTile(
                 title: Text(
-                  '${payout['amountMinor']} ${payout['currencyCode']} • ${payout['status']}',
+                  '${payout['amountMinor']} ${payout['currencyCode']} • ${localizedPayoutStatusLabel(payout['status']?.toString())}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
@@ -10001,6 +10001,26 @@ class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsP
   );
 }
 
+String localizedPayoutStatusLabel(String? status) => switch (status?.trim().toLowerCase()) {
+  'requested' => 'بانتظار المراجعة',
+  'under_review' => 'قيد المراجعة',
+  'approved' => 'تمت الموافقة',
+  'processing' => 'قيد تنفيذ التحويل',
+  'paid' => 'مدفوع',
+  'rejected' => 'مرفوض',
+  'failed' => 'تعذّر التحويل',
+  'cancelled' => 'ملغى',
+  _ => 'حالة غير معروفة',
+};
+
+List<String> allowedAdminPayoutActions(String? status) => switch (status?.trim().toLowerCase()) {
+  'requested' => ['under_review', 'approved', 'rejected', 'cancelled'],
+  'under_review' => ['under_review', 'approved', 'rejected', 'cancelled'],
+  'approved' => ['processing', 'rejected', 'cancelled'],
+  'processing' => ['failed'],
+  _ => const [],
+};
+
 class AdminPayoutReviewPage extends StatefulWidget {
   const AdminPayoutReviewPage({super.key});
 
@@ -10155,7 +10175,7 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '${item['amountMinor']} ${item['currencyCode']} • ${item['status']}',
+                      '${item['amountMinor']} ${item['currencyCode']} • ${localizedPayoutStatusLabel(item['status']?.toString())}',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     SelectableText('المدرس: ${item['creatorProfileId']}'),
@@ -10167,39 +10187,26 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        OutlinedButton(
-                          onPressed: _busy ? null : () => _review(item['id'].toString(), 'under_review'),
-                          child: const Text('قيد المراجعة'),
-                        ),
-                        OutlinedButton(
-                          onPressed: _busy ? null : () => _review(item['id'].toString(), 'approved'),
-                          child: const Text('موافقة'),
-                        ),
-                        OutlinedButton(
-                          onPressed: _busy ? null : () => _review(item['id'].toString(), 'rejected'),
-                          child: const Text('رفض'),
-                        ),
-                        if (item['status'] == 'approved')
+                        for (final action in allowedAdminPayoutActions(item['status']?.toString()))
                           OutlinedButton(
-                            onPressed: _busy
-                                ? null : () => _review(item['id'].toString(), 'processing'),
-                            child: const Text('بدء تنفيذ التحويل'),
+                            onPressed: _busy ? null : () => _review(item['id'].toString(), action),
+                            child: Text(switch (action) {
+                              'under_review' => 'قيد المراجعة',
+                              'approved' => 'موافقة',
+                              'rejected' => 'رفض',
+                              'processing' => 'بدء تنفيذ التحويل',
+                              'failed' => 'تعذّر التحويل',
+                              'cancelled' => 'إلغاء الطلب',
+                              _ => action,
+                            }),
                           ),
-                        if (item['status'] == 'processing') ...[
-                          OutlinedButton(
-                            onPressed: _busy ? null : () => _review(item['id'].toString(), 'failed'),
-                            child: const Text('تعذّر التحويل'),
-                          ),
+                        if (item['status'] == 'processing')
                           const Chip(
                             avatar: Icon(Icons.lock_outline, size: 16),
                             label: Text('تأكيد الدفع غير متاح قبل تكامل المزود'),
                           ),
-                        ],
-                        if (['requested', 'under_review', 'approved'].contains(item['status']))
-                          OutlinedButton(
-                            onPressed: _busy ? null : () => _review(item['id'].toString(), 'cancelled'),
-                            child: const Text('إلغاء الطلب'),
-                          ),
+                        if (allowedAdminPayoutActions(item['status']?.toString()).isEmpty)
+                          const Text('هذه الحالة نهائية ولا تتوفر لها إجراءات إضافية.'),
                       ],
                     ),
                   ],
