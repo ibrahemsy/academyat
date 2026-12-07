@@ -84,16 +84,13 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
         if (string.IsNullOrWhiteSpace(request.IdempotencyKey)
             || request.IdempotencyKey.Trim().Length > 128)
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_idempotency_key"));
-        if (string.IsNullOrWhiteSpace(request.CurrencyCode)
-            || request.CurrencyCode.Trim().Length != 3
-            || !request.CurrencyCode.Trim().All(char.IsAsciiLetter))
+        if (!TryNormalizeCurrencyCode(request.CurrencyCode, out var currency))
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_currency"));
         if (!IsSafeReturnUrl(request.SuccessUrl) || !IsSafeReturnUrl(request.CancelUrl))
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_return_url"));
         if (request.CreatorProfileId == Guid.Empty)
             return Task.FromResult(new PaymentSessionResult(false, null, null, "invalid_creator"));
 
-        var currency = request.CurrencyCode.Trim().ToUpperInvariant();
 
         // Deterministic session id from idempotency key (prevents accidental double sessions in tests)
         var sessionId = "sandbox_sess_" + Convert.ToHexString(
@@ -178,14 +175,12 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
                 || string.IsNullOrWhiteSpace(idempotencyKey)
                 || idempotencyKey.Length > 128
                 || amount is null or <= 0
-                || currency is null
-                || currency.Length != 3
-                || !currency.All(char.IsAsciiLetter)))
+                || !TryNormalizeCurrencyCode(currency, out _)))
             return Task.FromResult(Rejected("invalid_payload"));
 
         return Task.FromResult(new WebhookProcessResult(
             true, eventType, providerTxId, idempotencyKey, status,
-            amount, currency?.ToUpperInvariant(), null));
+            amount, NormalizeOptionalCurrencyCode(currency), null));
     }
 
     private static bool TryReadString(JsonObject payload, string key, out string value)
@@ -232,6 +227,8 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
             return Task.FromResult(new RefundResult(false, null, "missing_provider_transaction"));
         if (amountMinor <= 0)
             return Task.FromResult(new RefundResult(false, null, "invalid_amount"));
+        if (!TryNormalizeCurrencyCode(currencyCode, out var normalizedCurrency))
+            return Task.FromResult(new RefundResult(false, null, "invalid_currency"));
 
         var refundId = "sandbox_ref_" + Convert.ToHexString(
             SHA256.HashData(Encoding.UTF8.GetBytes(providerTransactionId + amountMinor)))
@@ -239,7 +236,7 @@ public sealed class SandboxPaymentProvider : IPaymentProvider
 
         _logger.LogInformation(
             "Sandbox refund {RefundId} for {ProviderTx} amount {Amount} {Currency}: {Reason}",
-            refundId, providerTransactionId, amountMinor, currencyCode, reason);
+            refundId, providerTransactionId, amountMinor, normalizedCurrency, reason);
 
         return Task.FromResult(new RefundResult(true, refundId, null));
     }
