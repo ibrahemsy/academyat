@@ -2,7 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:http/http.dart' as http;\nimport 'platform_subscription_purchase_page.dart';
+import 'package:http/http.dart' as http;
+import 'platform_subscription_purchase_page.dart';
 
 const _subscriptionTokenStorage = FlutterSecureStorage();
 const _subscriptionApiBaseUrl = String.fromEnvironment(
