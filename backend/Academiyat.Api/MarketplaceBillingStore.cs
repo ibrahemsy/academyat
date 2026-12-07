@@ -704,7 +704,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
 
             await using var read = new NpgsqlCommand("""
                 SELECT id, user_id, plan_id, price_id, provider_key, currency_code,
-                       amount_minor, status, provider_session_id
+                       amount_minor, status
                 FROM platform_subscription_checkout_intents
                 WHERE idempotency_key = @key
                 FOR UPDATE;
@@ -725,7 +725,6 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                 && string.Equals(reader.GetString(5).Trim(), price.CurrencyCode, StringComparison.Ordinal)
                 && reader.GetInt64(6) == price.AmountMinor;
             var status = reader.GetString(7);
-            var sessionId = reader.IsDBNull(8) ? null : reader.GetString(8);
             await reader.CloseAsync();
 
             if (!matches)
