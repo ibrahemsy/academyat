@@ -32,6 +32,16 @@ void main() {
         expect(isValidCreatorYouTubePlaylistUrl(value), isFalse, reason: value);
       }
     });
+
+    test('rejects non-standard ports, trailing-dot hosts, and trailing path segments', () {
+      for (final value in [
+        'https://youtube.com:444/playlist?list=PL123',
+        'https://youtube.com./playlist?list=PL123',
+        'https://youtube.com/playlist/?list=PL123',
+      ]) {
+        expect(isValidCreatorYouTubePlaylistUrl(value), isFalse, reason: value);
+      }
+    });
   });
 
   group('creator YouTube video URL validation', () {
@@ -55,6 +65,18 @@ void main() {
         'https://youtube.com/watch?v=too-short',
         'https://youtu.be/abcdefghijk/extra',
         'https://youtube.com/embed/abcdefghijk#fragment',
+      ]) {
+        expect(isValidCreatorYouTubeVideoUrl(value), isFalse, reason: value);
+      }
+    });
+
+    test('rejects non-standard ports, trailing-dot hosts, and extra path segments', () {
+      for (final value in [
+        'https://youtube.com:444/watch?v=abcdefghijk',
+        'https://youtube.com./watch?v=abcdefghijk',
+        'https://youtube.com/embed/abcdefghijk/extra',
+        'https://youtube.com/shorts/abcdefghijk/extra',
+        'https://youtu.be/abcdefghijk/',
       ]) {
         expect(isValidCreatorYouTubeVideoUrl(value), isFalse, reason: value);
       }
