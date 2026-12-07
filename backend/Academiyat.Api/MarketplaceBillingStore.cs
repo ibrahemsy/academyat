@@ -678,6 +678,31 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         {
             await using var connection = await _dataSource.OpenConnectionAsync(ct);
             await using var transaction = await connection.BeginTransactionAsync(ct);
+            await using (var userLock = new NpgsqlCommand(
+                "SELECT pg_advisory_xact_lock(hashtextextended(@user_id::text, 0));",
+                connection, transaction))
+            {
+                userLock.Parameters.AddWithValue("user_id", userId);
+                await userLock.ExecuteNonQueryAsync(ct);
+            }
+            await using (var pending = new NpgsqlCommand("""
+                SELECT idempotency_key
+                FROM platform_subscription_checkout_intents
+                WHERE user_id = @user_id AND status = 'created'
+                ORDER BY created_at DESC
+                LIMIT 1
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                pending.Parameters.AddWithValue("user_id", userId);
+                var pendingKey = await pending.ExecuteScalarAsync(ct) as string;
+                if (pendingKey is not null
+                    && !string.Equals(pendingKey, key, StringComparison.Ordinal))
+                {
+                    await transaction.RollbackAsync(ct);
+                    return (null, "checkout_already_in_progress");
+                }
+            }
             await using (var insert = new NpgsqlCommand("""
                 INSERT INTO platform_subscription_checkout_intents (
                     id, user_id, plan_id, price_id, provider_key, idempotency_key,
