@@ -11,9 +11,48 @@ if (-not (Test-Path $appExe)) {
     throw "Missing Windows app files. Extract the complete release bundle; do not move the EXE by itself."
 }
 
+# Fail before starting containers if sample or weak bootstrap secrets remain.
+$settings = @{}
+Get-Content $envFile | ForEach-Object {
+    $line = $_.Trim()
+    if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
+        $parts = $line.Split("=", 2)
+        $settings[$parts[0].Trim()] = $parts[1].Trim()
+    }
+}
+$requiredSecrets = @(
+    "POSTGRES_PASSWORD",
+    "ACADEMIYAT_SIGNING_KEY",
+    "BOOTSTRAP_ADMIN_PASSWORD"
+)
+foreach ($key in $requiredSecrets) {
+    if (-not $settings.ContainsKey($key) -or
+        [string]::IsNullOrWhiteSpace($settings[$key]) -or
+        $settings[$key] -match "CHANGE_ME") {
+        throw "Set a unique value for $key in .env before starting Academiyat."
+    }
+}
+if ($settings["ACADEMIYAT_SIGNING_KEY"].Length -lt 64) {
+    throw "ACADEMIYAT_SIGNING_KEY must contain at least 64 characters."
+}
+if ($settings["BOOTSTRAP_ADMIN_PASSWORD"].Length -lt 12) {
+    throw "BOOTSTRAP_ADMIN_PASSWORD must contain at least 12 characters."
+}
+if ($settings["POSTGRES_PASSWORD"].Contains(";")) {
+    throw "POSTGRES_PASSWORD must not contain semicolons because it is used in the database connection string."
+}
+
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+    throw "Docker was not found. Install and start Docker Desktop with the Compose plugin, then retry."
+}
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+    throw "Docker Engine is not running. Start Docker Desktop, wait until it is ready, then retry."
+}
+
 Write-Host "Starting Academiyat API and PostgreSQL..."
 docker compose --env-file $envFile -f $composeFile up -d --build
-if ($LASTEXITCODE -ne 0) { throw "Docker Compose failed to start." }
+if ($LASTEXITCODE -ne 0) { throw "Docker Compose failed to start. Run 'docker compose logs api' for details." }
 
 $ready = $false
 for ($attempt = 0; $attempt -lt 60; $attempt++) {
