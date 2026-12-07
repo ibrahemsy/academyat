@@ -36,7 +36,22 @@ public static class PlatformEntitlementEndpointExtensions
                     new { code = error ?? "entitlement_denied" },
                     statusCode: StatusCodes.Status403Forbidden);
 
-            return await next(context);
+            try
+            {
+                var result = await next(context);
+                if (result is IStatusCodeHttpResult { StatusCode: >= 400 })
+                {
+                    await subscriptions.ReleaseEntitlementQuotaAsync(
+                        userId, normalizedKey!, 1, context.HttpContext.RequestAborted);
+                }
+                return result;
+            }
+            catch
+            {
+                await subscriptions.ReleaseEntitlementQuotaAsync(
+                    userId, normalizedKey!, 1, CancellationToken.None);
+                throw;
+            }
         });
     }
 }
