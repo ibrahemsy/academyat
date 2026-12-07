@@ -9,6 +9,28 @@ namespace Academiyat.Api.Tests;
 public sealed class MarketplaceBillingMathTests
 {
     [Theory]
+    [InlineData(null, true, null)]
+    [InlineData("", true, null)]
+    [InlineData(" all ", true, null)]
+    [InlineData("REQUESTED", true, "requested")]
+    [InlineData(" Under_Review ", true, "under_review")]
+    [InlineData("approved", true, "approved")]
+    [InlineData("processing", true, "processing")]
+    [InlineData("paid", false, null)]
+    [InlineData("failed", false, null)]
+    [InlineData("rejected", false, null)]
+    [InlineData("cancelled", false, null)]
+    [InlineData("unknown", false, null)]
+    public void TryNormalizeAdminPayoutStatusFilter_OnlyAllowsOpenQueueStates(
+        string? input, bool expectedValid, string? expectedStatus)
+    {
+        Assert.Equal(
+            expectedValid,
+            MarketplaceBillingStore.TryNormalizeAdminPayoutStatusFilter(input, out var actual));
+        Assert.Equal(expectedStatus, actual);
+    }
+
+    [Theory]
     [InlineData(1, 1, true)]
     [InlineData(1, 25, true)]
     [InlineData(1, 100, true)]

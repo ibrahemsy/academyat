@@ -437,17 +437,20 @@ public static class MarketplaceBillingEndpoints
             MarketplaceBillingStore billing,
             int? page,
             int? pageSize,
+            string? status,
             CancellationToken ct) =>
         {
             if (!IsSuperAdmin(principal)) return Results.Forbid();
             var (result, error) = await billing.ListOpenPayoutRequestsWithStatusAsync(
-                page ?? 1, pageSize ?? 25, ct);
+                page ?? 1, pageSize ?? 25, status, ct);
             if (error == "database_unavailable")
                 return Results.Problem(
                     statusCode: StatusCodes.Status503ServiceUnavailable,
                     title: "payout_review_queue_unavailable");
             if (error == "invalid_pagination")
                 return Results.BadRequest(new { code = error, maximumPageSize = 100 });
+            if (error == "invalid_status_filter")
+                return Results.BadRequest(new { code = error });
             return Results.Ok(result);
         }).RequireAuthorization("SuperAdmin");
 
