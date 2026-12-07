@@ -9786,6 +9786,7 @@ class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsP
   bool _busy = false;
   int _page = 1;
   int _totalCount = 0;
+  String _statusFilter = 'all';
   static const int _pageSize = 25;
 
   @override
@@ -10066,6 +10067,7 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
           .replace(queryParameters: {
         'page': requestedPage.toString(),
         'pageSize': _pageSize.toString(),
+        'status': _statusFilter,
       });
       final response = await http.get(
         uri,
@@ -10139,6 +10141,7 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
           .replace(queryParameters: {
         'page': _page.toString(),
         'pageSize': _pageSize.toString(),
+        'status': _statusFilter,
       });
       final response = await http.get(
         uri,
@@ -10179,6 +10182,26 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
         children: [
           const Text(
             'يمكن مراجعة الطلبات والموافقة عليها أو رفضها وبدء معالجتها. تأكيد حالة «مدفوع» معطّل حالياً حتى يتوفر تكامل تحويل فعلي يتحقق من نتيجة المزود؛ إدخال مرجع يدوي لا يثبت وصول الأموال.',
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: _statusFilter,
+            decoration: const InputDecoration(
+              labelText: 'تصفية حسب حالة الطلب',
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(value: 'all', child: Text('كل الطلبات المفتوحة')),
+              DropdownMenuItem(value: 'requested', child: Text('بانتظار المراجعة')),
+              DropdownMenuItem(value: 'under_review', child: Text('قيد المراجعة')),
+              DropdownMenuItem(value: 'approved', child: Text('تمت الموافقة')),
+              DropdownMenuItem(value: 'processing', child: Text('قيد تنفيذ التحويل')),
+            ],
+            onChanged: _busy ? null : (value) {
+              if (value == null) return;
+              setState(() => _statusFilter = value);
+              _load(page: 1);
+            },
           ),
           const SizedBox(height: 12),
           _field(_providerReference, 'مرجع متابعة اختياري لدى مزود التحويل'),
