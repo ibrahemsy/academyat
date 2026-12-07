@@ -111,6 +111,36 @@ void main() {
       );
     });
 
+    test('rejects academy and course entries with blank identifiers', () {
+      expect(
+        () => Catalogue.fromJson({
+          'academies': [
+            {'id': '  ', 'title': {'ar': 'أكاديمية بلا معرّف'}},
+          ],
+          'courses': [],
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => Catalogue.fromJson({
+          'academies': [],
+          'courses': [
+            {'id': '', 'title': {'ar': 'دورة بلا معرّف'}},
+          ],
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => Catalogue.fromJson({
+          'academies': [
+            {'title': {'ar': 'أكاديمية بلا حقل معرّف'}},
+          ],
+          'courses': [],
+        }),
+        throwsFormatException,
+      );
+    });
+
     test('returns immutable academy and course collections', () {
       final catalogue = Catalogue.fromJson({
         'academies': [
