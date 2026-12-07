@@ -252,11 +252,31 @@ class Catalogue {
         );
       }
     }
+    final academyIds = <String>{};
+    for (var index = 0; index < academyItems.length; index++) {
+      final id = academyItems[index]['id'] as String;
+      if (!academyIds.add(id)) {
+        throw FormatException('معرّف الأكاديمية "$id" مكرر في الفهرس');
+      }
+    }
+    final courseIds = <String>{};
     for (var index = 0; index < courseItems.length; index++) {
-      final id = courseItems[index]['id'];
+      final course = courseItems[index];
+      final id = course['id'];
       if (id is! String || id.trim().isEmpty) {
         throw FormatException(
           'الدورة رقم ${index + 1} في الفهرس لا تحتوي على معرّف نصي صالح',
+        );
+      }
+      if (!courseIds.add(id)) {
+        throw FormatException('معرّف الدورة "$id" مكرر في الفهرس');
+      }
+      final academyId = course['academyId'];
+      if (json.containsKey('academies') &&
+          academyId != null &&
+          (academyId is! String || !academyIds.contains(academyId))) {
+        throw FormatException(
+          'الدورة "$id" تشير إلى أكاديمية غير موجودة في الفهرس',
         );
       }
     }

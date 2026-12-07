@@ -152,6 +152,7 @@ public sealed class CourseContentStore(
             || courses.ValueKind != JsonValueKind.Array)
             throw new JsonException("Catalogue courses must be an array.");
 
+        var courseIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var course in courses.EnumerateArray())
         {
             if (course.ValueKind != JsonValueKind.Object
@@ -159,6 +160,8 @@ public sealed class CourseContentStore(
                 || courseId.ValueKind != JsonValueKind.String
                 || string.IsNullOrWhiteSpace(courseId.GetString()))
                 throw new JsonException("Every catalogue course must be an object with a non-empty string id.");
+            if (!courseIds.Add(courseId.GetString()!))
+                throw new JsonException($"Duplicate course id '{courseId.GetString()}' in catalogue.");
         }
 
         var publishedCourses = courses.EnumerateArray()
@@ -181,6 +184,7 @@ public sealed class CourseContentStore(
             if (academyArray.ValueKind != JsonValueKind.Array)
                 throw new JsonException("Catalogue academies must be an array.");
             var academyItems = academyArray.EnumerateArray().ToArray();
+            var academyIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (var academy in academyItems)
             {
                 if (academy.ValueKind != JsonValueKind.Object
@@ -188,6 +192,16 @@ public sealed class CourseContentStore(
                     || academyId.ValueKind != JsonValueKind.String
                     || string.IsNullOrWhiteSpace(academyId.GetString()))
                     throw new JsonException("Every catalogue academy must be an object with a non-empty string id.");
+                if (!academyIds.Add(academyId.GetString()!))
+                    throw new JsonException($"Duplicate academy id '{academyId.GetString()}' in catalogue.");
+            }
+            foreach (var course in courses.EnumerateArray())
+            {
+                if (!course.TryGetProperty("academyId", out var academyId)) continue;
+                if (academyId.ValueKind != JsonValueKind.String
+                    || string.IsNullOrWhiteSpace(academyId.GetString())
+                    || !academyIds.Contains(academyId.GetString()!))
+                    throw new JsonException("Every course academyId must reference an academy in the catalogue.");
             }
             academies = academyItems.Select(academy => academy.Clone()).ToArray();
         }
