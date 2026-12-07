@@ -19,4 +19,8 @@ CREATE INDEX IF NOT EXISTS ix_creator_course_enrollments_learner
 CREATE INDEX IF NOT EXISTS ix_creator_course_enrollments_course
     ON creator_course_enrollments(course_id, status, enrolled_at DESC);
 
+-- Enrollment records contain learner/course/payment relationships and are only
+-- accessed by the authenticated application API.
+ALTER TABLE creator_course_enrollments ENABLE ROW LEVEL SECURITY;
+
 COMMIT;
