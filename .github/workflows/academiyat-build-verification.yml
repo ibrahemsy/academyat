@@ -10,6 +10,10 @@ on:
       - "backend/Academiyat.Api/**"
       - "backend/Academiyat.Api.Tests/**"
       - "certificate.html"
+      - "Dockerfile.release"
+      - "docker-compose.release.yml"
+      - "nginx/**"
+      - "docs/deployment/release-bundle.md"
       - ".github/workflows/academiyat-build-verification.yml"
   workflow_dispatch:
     inputs:
@@ -22,6 +26,11 @@ on:
         description: 'API origin reachable from Android (emulator default: 10.0.2.2)'
         required: false
         default: 'http://10.0.2.2:8080'
+        type: string
+      android_certificate_page_url:
+        description: 'Certificate page URL reachable from Android (emulator default: 10.0.2.2:8081)'
+        required: false
+        default: 'http://10.0.2.2:8081/certificate.html'
         type: string
 
 permissions:
@@ -81,7 +90,7 @@ jobs:
 
       - name: Build Android QA APK
         working-directory: frontend/academiyat_app
-        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=${{ inputs.android_api_base_url || 'http://10.0.2.2:8080' }}
+        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=${{ inputs.android_api_base_url || 'http://10.0.2.2:8080' }} --dart-define=ACADEMIYAT_CERTIFICATE_PAGE_URL=${{ inputs.android_certificate_page_url || 'http://10.0.2.2:8081/certificate.html' }}
 
       - name: Upload Android QA APK
         uses: actions/upload-artifact@v4
@@ -167,5 +176,49 @@ jobs:
         with:
           name: academiyat-dotnet-api-linux
           path: artifacts/api/
+          if-no-files-found: error
+          retention-days: 14
+
+  release-bundle:
+    name: Assemble runnable Flutter and API release bundle
+    needs: [flutter, api]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source and curriculum
+        uses: actions/checkout@v4
+
+      - name: Download Flutter Web build
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-flutter-web
+          path: release/web
+
+      - name: Download Android QA APK
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-android-qa
+          path: release/android
+
+      - name: Download published .NET API
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-dotnet-api-linux
+          path: release/api
+
+      - name: Assemble deployment files and curriculum
+        run: |
+          mkdir -p release/content release/nginx
+          cp -a content/. release/content/
+          cp Dockerfile.release docker-compose.release.yml .env.example release/
+          cp nginx/default.conf release/nginx/default.conf
+          cp docs/deployment/release-bundle.md release/README.md
+          cd release
+          zip -qr ../academiyat-runnable-release-bundle.zip .
+
+      - name: Upload runnable release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-runnable-release-bundle
+          path: academiyat-runnable-release-bundle.zip
           if-no-files-found: error
           retention-days: 14
