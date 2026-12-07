@@ -18,9 +18,11 @@ public static class PlatformEntitlementEvaluator
         long requestedUnits,
         DateTimeOffset now)
     {
-        if (string.IsNullOrWhiteSpace(entitlementKey)
-            || entitlementKey.Length > 96
-            || !IsValidKey(entitlementKey.Trim()))
+        if (string.IsNullOrWhiteSpace(entitlementKey) || entitlementKey.Trim().Length > 96)
+            return new(false, "invalid_entitlement_key", null);
+
+        var key = entitlementKey.Trim().ToLowerInvariant();
+        if (!IsValidKey(key))
             return new(false, "invalid_entitlement_key", null);
 
         if (requestedUnits <= 0)
@@ -37,7 +39,6 @@ public static class PlatformEntitlementEvaluator
         if (subscription.CurrentPeriodEnd is { } periodEnd && periodEnd <= now)
             return new(false, "subscription_expired", null);
 
-        var key = entitlementKey.Trim();
         var entitlement = subscription.Entitlements.FirstOrDefault(item =>
             string.Equals(item.Key, key, StringComparison.OrdinalIgnoreCase));
 
