@@ -348,7 +348,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
             IconButton(
               tooltip: 'تشخيص الاتصال بالخادم',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const ApiDiagnosticsPage(apiBaseUrl: apiBaseUrl),
+                builder: (_) => ApiDiagnosticsPage(apiBaseUrl: apiBaseUrl),
               )),
               icon: const Icon(Icons.monitor_heart_outlined),
             ),
