@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http_parser/http_parser.dart';
 import 'app_theme.dart';
+import 'api_diagnostics_page.dart';
 import 'educator_profile_review_page.dart';
 import 'educator_affiliation_review_page.dart';
 import 'educator_self_affiliations_page.dart';
@@ -330,6 +331,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 builder: (_) => const CreatorMarketplaceEnrollmentsPage(),
               )),
               icon: const Icon(Icons.library_books_outlined),
+            ),
+            IconButton(
+              tooltip: 'تشخيص الاتصال بالخادم',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const ApiDiagnosticsPage(apiBaseUrl: apiBaseUrl),
+              )),
+              icon: const Icon(Icons.monitor_heart_outlined),
             ),
             IconButton(
               tooltip: 'تحديث المحتوى',
