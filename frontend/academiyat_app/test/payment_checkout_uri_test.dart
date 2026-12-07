@@ -34,7 +34,7 @@ void main() {
         isFalse,
       );
       expect(
-        isSafePaymentCheckoutUrl('https://payments.example/NaN'),
+        isSafePaymentCheckoutUrl('https://payments.example/${List.filled(2048, 'a').join()}'),
         isFalse,
       );
     });
