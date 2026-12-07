@@ -513,8 +513,8 @@ public static class MarketplaceBillingEndpoints
             if (idempotencyKey is null)
                 return Results.BadRequest(new { code = "valid_idempotency_key_required" });
 
-            var currency = request.CurrencyCode?.Trim().ToUpperInvariant();
-            if (currency is null || currency.Length != 3 || !currency.All(c => c is >= 'A' and <= 'Z'))
+            if (!MarketplaceBillingStore.TryNormalizeCurrencyCode(
+                    request.CurrencyCode, out var currency) || currency is null)
                 return Results.BadRequest(new { code = "invalid_currency_code" });
 
             var productType = string.IsNullOrWhiteSpace(request.ProductType)
@@ -530,8 +530,8 @@ public static class MarketplaceBillingEndpoints
             string? countryCode = null;
             if (!string.IsNullOrWhiteSpace(request.CountryCode))
             {
-                countryCode = request.CountryCode.Trim().ToUpperInvariant();
-                if (countryCode.Length != 2 || !countryCode.All(c => c is >= 'A' and <= 'Z'))
+                if (!MarketplaceBillingStore.TryNormalizeCountryCode(
+                        request.CountryCode, out countryCode) || countryCode is null)
                     return Results.BadRequest(new { code = "invalid_country_code" });
             }
 
