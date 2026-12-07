@@ -171,6 +171,15 @@ Map<String, dynamic> buildAdminLessonRevision(
   return lesson;
 }
 
+String adminCourseReviewStatus(Map<String, dynamic> course) {
+  final direct = course['reviewStatus'];
+  if (direct is String && direct.trim().isNotEmpty) return direct.trim();
+  final provenance = course['provenance'];
+  final nested = provenance is Map ? provenance['reviewStatus'] : null;
+  if (nested is String && nested.trim().isNotEmpty) return nested.trim();
+  return 'needs_review';
+}
+
 String adminCourseSearchText(
   Map<String, dynamic> course, {
   String? academyTitle,
@@ -295,7 +304,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     final query = _query.trim().toLowerCase();
     return _courses.where((course) {
       final status = course['status']?.toString() ?? 'draft';
-      final review = course['reviewStatus']?.toString() ?? 'needs_review';
+      final review = adminCourseReviewStatus(course);
       final matchesFilter = switch (_filter) {
         'pending' => review != 'approved',
         'published' => status == 'published',
@@ -691,7 +700,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
   Widget build(BuildContext context) {
     final visible = _visibleCourses;
     final pending = _courses.where((course) =>
-        (course['reviewStatus']?.toString() ?? 'needs_review') != 'approved').length;
+        adminCourseReviewStatus(course) != 'approved').length;
     final published = _courses.where((course) =>
         course['status']?.toString() == 'published').length;
     return Directionality(
@@ -791,7 +800,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
                             subtitle: Text(
                               '${_academyTitles[course['academyId']?.toString()] ?? course['academyId'] ?? 'أكاديمية غير محددة'}'
                               ' · ${_stateLabel(course['status'])}'
-                              ' · ${_stateLabel(course['reviewStatus'])}',
+                              ' · ${_stateLabel(adminCourseReviewStatus(course))}',
                             ),
                             trailing: const Icon(Icons.chevron_left),
                             onTap: () => _showCourseDetails(course),
