@@ -62,6 +62,61 @@ void main() {
         throwsFormatException,
       );
     });
+    test('builds a safe lesson revision while preserving media and quiz refs', () {
+      final source = {
+        'id': 'lesson-1',
+        'title': {'en': 'Lesson', 'ar': 'قديم'},
+        'content': {
+          'blocks': [
+            {'type': 'text', 'text': {'en': 'Old English', 'ar': 'قديم'}},
+          ],
+        },
+        'media': {'videos': ['video-1'], 'pdfs': ['handout-1']},
+        'assessmentRefs': ['quiz-1'],
+        'reviewStatus': 'approved',
+      };
+
+      final revised = buildAdminLessonRevision(
+        source,
+        arabicTitle: 'عنوان جديد',
+        arabicContent: 'شرح جديد',
+      );
+
+      expect(revised['id'], 'lesson-1');
+      expect(revised['title'], {'en': 'Lesson', 'ar': 'عنوان جديد'});
+      expect(
+        ((revised['content'] as Map)['blocks'] as List).first['text'],
+        {'en': 'Old English', 'ar': 'شرح جديد'},
+      );
+      expect(revised['media'], source['media']);
+      expect(revised['assessmentRefs'], ['quiz-1']);
+      expect(revised['reviewStatus'], 'needs_review');
+      expect(source['reviewStatus'], 'approved');
+    });
+
+    test('creates a text block for lessons without existing text', () {
+      final revised = buildAdminLessonRevision(
+        {'id': 'lesson-2', 'content': {'blocks': []}},
+        arabicTitle: 'عنوان',
+        arabicContent: 'نص',
+      );
+      expect(
+        ((revised['content'] as Map)['blocks'] as List).single['text'],
+        {'ar': 'نص'},
+      );
+    });
+
+    test('rejects empty lesson revisions', () {
+      expect(
+        () => buildAdminLessonRevision(
+          {'id': 'lesson-3'},
+          arabicTitle: ' ',
+          arabicContent: 'نص',
+        ),
+        throwsFormatException,
+      );
+    });
+
     test('flattens lessons from level units and rejects duplicate IDs', () {
       final lessons = parseAdminLevelLessons({
         'units': [
