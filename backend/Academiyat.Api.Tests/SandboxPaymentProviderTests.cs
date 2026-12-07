@@ -178,6 +178,21 @@ public sealed class SandboxPaymentProviderTests
     }
 
     [Fact]
+    public async Task Refund_UsesCurrencyAsPartOfDeterministicReference()
+    {
+        var provider = CreateProvider();
+
+        var usd = await provider.RefundAsync(
+            "tx_multi_currency", 1000, "USD", "test", CancellationToken.None);
+        var eur = await provider.RefundAsync(
+            "tx_multi_currency", 1000, "EUR", "test", CancellationToken.None);
+
+        Assert.True(usd.Success);
+        Assert.True(eur.Success);
+        Assert.NotEqual(usd.ProviderRefundId, eur.ProviderRefundId);
+    }
+
+    [Fact]
     public async Task Refund_ReturnsDeterministicId()
     {
         var provider = CreateProvider();
