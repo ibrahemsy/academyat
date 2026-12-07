@@ -17,7 +17,11 @@ void main() {
         isFalse,
       );
       expect(app.isSafePaymentCheckoutUrl('not a url'), isFalse);
-      expect(app.isSafePaymentCheckoutUrl('https://example.com/${'x' * 2050}'), isFalse);
+      final oversizedPath = List<String>.filled(2050, 'x').join();
+      expect(
+        app.isSafePaymentCheckoutUrl('https://example.com/$oversizedPath'),
+        isFalse,
+      );
       expect(app.isSafePaymentCheckoutUrl(null), isFalse);
     });
   });
@@ -26,12 +30,12 @@ void main() {
     test('normalizes the code and preserves existing query parameters', () {
       final uri = app.buildCreatorReferralShareUri(
         baseUri: Uri.parse('https://academy.example/courses?lang=ar#old'),
-        code: 'A' * 32,
+        code: List<String>.filled(32, 'A').join(),
       );
 
       expect(uri, isNotNull);
       expect(uri!.queryParameters['lang'], 'ar');
-      expect(uri.queryParameters['ref'], 'a' * 32);
+      expect(uri.queryParameters['ref'], List<String>.filled(32, 'a').join());
       expect(uri.fragment, isEmpty);
     });
 
@@ -46,7 +50,7 @@ void main() {
       expect(
         app.buildCreatorReferralShareUri(
           baseUri: Uri.parse('https://academy.example'),
-          code: 'z' * 32,
+          code: List<String>.filled(32, 'z').join(),
         ),
         isNull,
       );
