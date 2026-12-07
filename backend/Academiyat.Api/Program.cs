@@ -1823,7 +1823,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
@@ -1851,7 +1851,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
@@ -1866,7 +1866,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
@@ -1929,21 +1929,37 @@ static async Task<bool> CanAccessCourseAsync(
 }
 
 static async Task<bool> CanEditContentWithoutPublishingAsync(
-    ClaimsPrincipal principal, IdentityStore store, string academyId, string courseId,
-    JsonObject document, CancellationToken cancellationToken)
+    ClaimsPrincipal principal, IdentityStore identityStore, ContentAuthoringStore contentStore,
+    string academyId, string courseId, string levelId, CancellationToken cancellationToken)
 {
-    if (!await CanAccessCourseAsync(principal, store, academyId, courseId, cancellationToken))
+    if (!await CanAccessCourseAsync(principal, identityStore, academyId, courseId, cancellationToken))
         return false;
     if (principal.IsInRole("super_admin")) return true;
 
     var userId = ActorId(principal);
     if (userId is null) return false;
-    if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
+    if (await identityStore.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
 
-    var status = document["status"]?.GetValue<string>();
-    var reviewStatus = document["reviewStatus"]?.GetValue<string>()
-        ?? document["provenance"]?["reviewStatus"]?.GetValue<string>();
+    // Authorization must be based on the persisted level, never the caller's replacement
+    // document. Otherwise a caller could relabel published content as draft in the request.
+    var storedJson = await contentStore.ReadLevelForEditingAsync(
+        academyId, courseId, levelId, cancellationToken);
+    if (string.IsNullOrWhiteSpace(storedJson)) return false;
+
+    JsonObject storedDocument;
+    try
+    {
+        storedDocument = JsonNode.Parse(storedJson)?.AsObject() ?? return false;
+    }
+    catch (JsonException)
+    {
+        return false;
+    }
+
+    var status = storedDocument["status"]?.GetValue<string>();
+    var reviewStatus = storedDocument["reviewStatus"]?.GetValue<string>()
+        ?? storedDocument["provenance"]?["reviewStatus"]?.GetValue<string>();
     return (status is "draft" or "review")
         && (reviewStatus is null or "needs_review" or "in_review");
 }
