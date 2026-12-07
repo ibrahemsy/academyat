@@ -32,6 +32,11 @@ foreach ($key in $requiredSecrets) {
         throw "Set a unique value for $key in .env before starting Academiyat."
     }
 }
+if (-not $settings.ContainsKey("BOOTSTRAP_ADMIN_EMAIL") -or
+    $settings["BOOTSTRAP_ADMIN_EMAIL"] -notmatch "^[^\s@]+@[^\s@]+\.[^\s@]+$" -or
+    $settings["BOOTSTRAP_ADMIN_EMAIL"] -match "example\\.org$") {
+    throw "Set BOOTSTRAP_ADMIN_EMAIL to a real administrator mailbox in .env."
+}
 if ($settings["ACADEMIYAT_SIGNING_KEY"].Length -lt 64) {
     throw "ACADEMIYAT_SIGNING_KEY must contain at least 64 characters."
 }
