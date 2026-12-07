@@ -1,0 +1,109 @@
+using System.Text.Json.Nodes;
+using Academiyat.Api;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.FileProviders;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class ContentAuthoringStoreLessonTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "academiyat-lesson-authoring-" + Guid.NewGuid().ToString("N"));
+
+    public ContentAuthoringStoreLessonTests() => Directory.CreateDirectory(LevelDirectory());
+
+    [Fact]
+    public async Task Update_lesson_preserves_order_and_increments_content_and_level_versions()
+    {
+        WriteLevel(4);
+        var replacement = JsonNode.Parse("""{"id":"lesson-a","title":{"ar":"عنوان جديد"},"content":{"blocks":[{"type":"text","text":{"ar":"محتوى جديد"}}]},"reviewStatus":"needs_review"}""")!.AsObject();
+
+        var result = await CreateStore().UpdateLessonAsync("academy-a", "course-a", "level-a", "lesson-a", replacement, 4, CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal(5, result.Document!["version"]!.GetValue<int>());
+        var savedLesson = result.Document["units"]![0]!["lessons"]![0]!;
+        Assert.Equal(2000, savedLesson["order"]!.GetValue<int>());
+        Assert.Equal(3, savedLesson["contentVersion"]!.GetValue<int>());
+        Assert.Equal("needs_review", savedLesson["reviewStatus"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task Update_lesson_rejects_stale_level_version_without_writing()
+    {
+        WriteLevel(4);
+        var replacement = JsonNode.Parse("""{"id":"lesson-a","title":{"ar":"تعديل"},"content":{"blocks":[]}}""")!.AsObject();
+
+        var result = await CreateStore().UpdateLessonAsync("academy-a", "course-a", "level-a", "lesson-a", replacement, 3, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("version_conflict", result.Error);
+        var saved = JsonNode.Parse(File.ReadAllText(LevelPath()))!;
+        Assert.Equal(4, saved["version"]!.GetValue<int>());
+        Assert.Equal("العنوان القديم", saved["units"]![0]!["lessons"]![0]!["title"]!["ar"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task Update_lesson_rejects_replacement_with_a_different_identifier()
+    {
+        WriteLevel(4);
+        var replacement = JsonNode.Parse("""{"id":"lesson-other","title":{"ar":"تعديل"},"content":{"blocks":[]}}""")!.AsObject();
+
+        var result = await CreateStore().UpdateLessonAsync("academy-a", "course-a", "level-a", "lesson-a", replacement, 4, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("lesson_id_mismatch", result.Error);
+    }
+
+    private void WriteLevel(int version)
+    {
+        var lesson = new JsonObject
+        {
+            ["id"] = "lesson-a",
+            ["order"] = 2000,
+            ["contentVersion"] = 2,
+            ["title"] = new JsonObject { ["ar"] = "العنوان القديم" },
+            ["content"] = new JsonObject { ["blocks"] = new JsonArray() }
+        };
+        var document = new JsonObject
+        {
+            ["documentType"] = "level",
+            ["id"] = "level-a",
+            ["courseId"] = "course-a",
+            ["version"] = version,
+            ["status"] = "draft",
+            ["units"] = new JsonArray(new JsonObject
+            {
+                ["id"] = "unit-a",
+                ["lessons"] = new JsonArray(lesson)
+            })
+        };
+        File.WriteAllText(LevelPath(), document.ToJsonString());
+    }
+
+    private string LevelDirectory() => Path.Combine(_root, "academies", "academy-a", "courses", "course-a", "levels");
+    private string LevelPath() => Path.Combine(LevelDirectory(), "level-a.json");
+
+    private ContentAuthoringStore CreateStore()
+    {
+        var environment = new TestEnvironment(_root);
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Content:Root"] = _root }).Build();
+        return new ContentAuthoringStore(environment, configuration);
+    }
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
+    }
+
+    private sealed class TestEnvironment(string contentRoot) : IWebHostEnvironment
+    {
+        public string ApplicationName { get; set; } = "Academiyat.Api.Tests";
+        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+        public string WebRootPath { get; set; } = contentRoot;
+        public string EnvironmentName { get; set; } = "Development";
+        public string ContentRootPath { get; set; } = contentRoot;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+}
