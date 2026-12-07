@@ -23,7 +23,7 @@ void main() {
       });
       final service = ApiHealthService(client: client);
 
-      final result = await service.check('https://api.example.test/');
+      final result = await service.check('https://api.example.test/?token=must-not-leak#private');
 
       expect(result.isReady, isTrue);
       expect(result.service, 'academiyat-api');
