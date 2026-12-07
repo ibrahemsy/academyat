@@ -9,6 +9,25 @@ namespace Academiyat.Api.Tests;
 public sealed class MarketplaceBillingMathTests
 {
     [Theory]
+    [InlineData(1, 1, true)]
+    [InlineData(1, 25, true)]
+    [InlineData(1, 100, true)]
+    [InlineData(2, 25, true)]
+    [InlineData(0, 25, false)]
+    [InlineData(-1, 25, false)]
+    [InlineData(1, 0, false)]
+    [InlineData(1, -1, false)]
+    [InlineData(1, 101, false)]
+    [InlineData(int.MaxValue, 100, true)]
+    public void IsValidAdminPayoutPagination_EnforcesSafePageBounds(
+        int page, int pageSize, bool expected)
+    {
+        Assert.Equal(
+            expected,
+            MarketplaceBillingStore.IsValidAdminPayoutPagination(page, pageSize));
+    }
+
+    [Theory]
     [InlineData(10000, 2000, 2000, 8000)]   // 20% of 100.00
     [InlineData(10000, 0, 0, 10000)]        // 0% platform
     [InlineData(10000, 10000, 10000, 0)]    // 100% platform
