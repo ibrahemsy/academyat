@@ -7,6 +7,20 @@ public static class CreatorCourseEndpoints
 {
     public static void MapCreatorCourseEndpoints(this WebApplication app)
     {
+        // Public marketplace catalogue: only active creators and reviewed, public courses
+        // are returned by the store query. No authentication is required for discovery.
+        app.MapGet("/api/v1/creator/catalog/courses", async (
+            CreatorCourseStore courses,
+            CancellationToken ct) =>
+        {
+            var (catalog, error) = await courses.ListPublishedCatalogWithStatusAsync(ct);
+            if (error == "database_unavailable")
+                return Results.Problem(statusCode: 503, title: error);
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+            return Results.Ok(catalog);
+        });
+
         app.MapPost("/api/v1/creator/courses", async (
             CreateCreatorCourseRequest request, ClaimsPrincipal principal,
             CreatorCourseStore courses, CancellationToken ct) =>
