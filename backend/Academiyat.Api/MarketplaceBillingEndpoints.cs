@@ -1171,7 +1171,15 @@ public sealed record ReviewPayoutRequest(
     string? Status,
     string? ProviderPayoutReference);
 
-public sealed record PlatformSubscriptionCheckoutRequest(\n    Guid PlanId,\n    string? IdempotencyKey,\n    string? CurrencyCode,\n    string? CountryCode,\n    string? SuccessUrl,\n    string? CancelUrl);\n\npublic sealed record CheckoutRequest(
+public sealed record PlatformSubscriptionCheckoutRequest(
+    Guid PlanId,
+    string? IdempotencyKey,
+    string? CurrencyCode,
+    string? CountryCode,
+    string? SuccessUrl,
+    string? CancelUrl);
+
+public sealed record CheckoutRequest(
     Guid? CreatorProfileId,
     Guid? CourseId,
     string? IdempotencyKey,
