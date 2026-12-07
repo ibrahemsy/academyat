@@ -29,8 +29,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الخادم وقاعدة البيانات يعملان'), findsOneWidget);
-    expect(find.textContaining('قاعدة البيانات: reachable'), findsOneWidget);
-    expect(find.text('http://localhost:8080'), findsOneWidget);
+    expect(find.byWidgetPredicate((widget) =>
+        widget is SelectableText && widget.data!.contains('قاعدة البيانات: reachable')),
+        findsOneWidget);
+    expect(find.byWidgetPredicate((widget) =>
+        widget is SelectableText && widget.data == 'http://localhost:8080'),
+        findsOneWidget);
   });
 
   testWidgets('shows database unavailable state from HTTP 503', (tester) async {
@@ -54,7 +58,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الخادم غير جاهز'), findsOneWidget);
-    expect(find.textContaining('HTTP 503'), findsOneWidget);
+    expect(find.byWidgetPredicate((widget) =>
+        widget is SelectableText && widget.data!.contains('HTTP 503')),
+        findsOneWidget);
   });
 
   testWidgets('refresh button repeats the readiness request', (tester) async {
