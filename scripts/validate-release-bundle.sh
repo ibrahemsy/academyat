@@ -16,6 +16,7 @@ require_dir() {
 require_file "web/index.html"
 require_file "web/certificate.html"
 require_file "windows/academiyat_app.exe"
+require_file "android/app-debug.apk"
 require_file "api/Academiyat.Api.dll"
 require_file "docker-compose.release.yml"
 require_file "Dockerfile.release"
@@ -39,5 +40,6 @@ fi
 
 printf 'Release bundle validated successfully.\n'
 printf 'Windows executable: %s\n' "$bundle_root/windows/academiyat_app.exe"
+printf 'Android QA APK: %s\n' "$bundle_root/android/app-debug.apk"
 printf 'API migrations: %s\n' "$migration_count"
 printf 'Curriculum files: %s\n' "$content_count"
