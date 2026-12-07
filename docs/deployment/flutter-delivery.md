@@ -33,11 +33,12 @@ A successful run publishes artifacts named:
 - `academiyat-flutter-web`: static Web files. Serve the directory with a static HTTP server or hosting provider.
 - `academiyat-android-qa`: debug APK intended for emulator/device QA only.
 - `academiyat-dotnet-api-linux`: .NET API publish directory.
+- `academiyat-runnable-release-bundle`: ZIP containing Flutter Web, Android QA APK, published API, curriculum, PostgreSQL/Nginx Compose configuration, and a one-command startup guide. The workflow starts the bundled stack and checks API readiness and the web/certificate pages before uploading it.
 
 For a manually dispatched build, supply separate API origins:
 - Web: use `http://localhost:8080` when opening the Web bundle on the same computer as the local Compose API, or your deployed HTTPS API origin.
-- Android emulator: use `http://10.0.2.2:8080` to reach the host computer's port 8080, or your deployed HTTPS API origin.
-- A physical Android device needs an API host reachable over the network (normally the computer's LAN address for local QA, or a deployed HTTPS origin).
+- Android emulator: use `http://10.0.2.2:8080` to reach the host computer's port 8080, or your deployed HTTPS API origin. The certificate page defaults to `http://10.0.2.2:8081/certificate.html`.
+- A physical Android device needs API and certificate-page hosts reachable over the network (normally the computer's LAN address for local QA, or deployed HTTPS origins). Set both Android API and certificate page workflow inputs accordingly.
 
 The Android artifact is not release-signed. A production Android release requires a private signing keystore and protected GitHub secrets; never commit a keystore or signing password.
 
