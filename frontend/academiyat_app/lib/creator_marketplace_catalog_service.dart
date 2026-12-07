@@ -50,10 +50,17 @@ class CreatorMarketplaceCatalogService {
         'صيغة فهرس الدورات المستقلة غير صحيحة',
       );
     }
-    return decoded
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList(growable: false);
+
+    final courses = <Map<String, dynamic>>[];
+    for (final item in decoded) {
+      if (item is! Map || item.keys.any((key) => key is! String)) {
+        throw const FormatException(
+          'يحتوي فهرس الدورات المستقلة على عنصر غير صالح',
+        );
+      }
+      courses.add(Map<String, dynamic>.from(item));
+    }
+    return List.unmodifiable(courses);
   }
 
   void dispose() {
