@@ -13,10 +13,15 @@ on:
       - ".github/workflows/academiyat-build-verification.yml"
   workflow_dispatch:
     inputs:
-      api_base_url:
-        description: 'Publicly reachable API origin (local builds default to localhost)'
+      web_api_base_url:
+        description: 'API origin used by the Flutter Web build'
         required: false
         default: 'http://localhost:8080'
+        type: string
+      android_api_base_url:
+        description: 'API origin reachable from Android (emulator default: 10.0.2.2)'
+        required: false
+        default: 'http://10.0.2.2:8080'
         type: string
 
 permissions:
@@ -56,7 +61,7 @@ jobs:
 
       - name: Build production web client
         working-directory: frontend/academiyat_app
-        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=${{ inputs.api_base_url || 'http://localhost:8080' }}
+        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=${{ inputs.web_api_base_url || 'http://localhost:8080' }}
 
       - name: Add certificate verification page
         working-directory: frontend/academiyat_app
@@ -76,7 +81,7 @@ jobs:
 
       - name: Build Android QA APK
         working-directory: frontend/academiyat_app
-        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=${{ inputs.api_base_url || 'http://10.0.2.2:8080' }}
+        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=${{ inputs.android_api_base_url || 'http://10.0.2.2:8080' }}
 
       - name: Upload Android QA APK
         uses: actions/upload-artifact@v4
