@@ -27,20 +27,24 @@ List<Map<String, dynamic>> parseAdminCourseCatalog(Object? value) {
     throw const FormatException('صيغة فهرس المقررات غير صحيحة.');
   }
   final result = <Map<String, dynamic>>[];
-  final ids = <String>{};
+  final identities = <String>{};
   for (final item in value['courses'] as List) {
     if (item is! Map) {
       throw const FormatException('يحتوي فهرس المقررات على سجل غير صالح.');
     }
     final course = Map<String, dynamic>.from(item);
     final id = course['id'];
-    if (id is! String || !isSafeAdminContentIdentifier(id) || !ids.add(id)) {
-      throw const FormatException('توجد دورة بمعرّف فارغ أو مكرر في الفهرس.');
+    if (id is! String || !isSafeAdminContentIdentifier(id)) {
+      throw const FormatException('توجد دورة بمعرّف فارغ أو غير صالح في الفهرس.');
     }
     final academyId = course['academyId'];
     if (academyId != null &&
         (academyId is! String || !isSafeAdminContentIdentifier(academyId))) {
       throw const FormatException('يحتوي المقرر على معرّف أكاديمية غير صالح.');
+    }
+    final identity = '${academyId ?? ''}::$id';
+    if (!identities.add(identity)) {
+      throw const FormatException('توجد دورة مكررة ضمن الأكاديمية نفسها.');
     }
     result.add(_deepFreezeJson(course) as Map<String, dynamic>);
   }
@@ -94,8 +98,10 @@ List<Map<String, dynamic>> parseAdminLevelLessons(Object? value) {
       }
       final lesson = Map<String, dynamic>.from(item);
       final id = lesson['id'];
-      if (id is! String || id.trim().isEmpty || id != id.trim() || !ids.add(id)) {
-        throw const FormatException('يوجد درس بمعرّف فارغ أو مكرر.');
+      if (id is! String ||
+          !isSafeAdminContentIdentifier(id) ||
+          !ids.add(id)) {
+        throw const FormatException('يوجد درس بمعرّف فارغ أو مكرر أو غير صالح.');
       }
       lessons.add(_deepFreezeJson({
         ...lesson,
