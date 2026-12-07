@@ -79,4 +79,26 @@ public sealed class PlatformSubscriptionEndpointRouteTests
             Assert.Equal("SuperAdmin", authorization.Policy);
         }
     }
+
+    [Fact]
+    public async Task Platform_subscription_checkout_requires_authentication()
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            EnvironmentName = "Development"
+        });
+        await using var app = builder.Build();
+
+        app.MapMarketplaceBillingEndpoints();
+
+        var endpoint = Assert.Single(app.DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Where(candidate =>
+                candidate.RoutePattern.RawText == "/api/v1/billing/subscriptions/checkout"
+                && candidate.Metadata.GetMetadata<HttpMethodMetadata>()?
+                    .HttpMethods.Contains("POST") == true));
+
+        Assert.NotNull(endpoint.Metadata.GetMetadata<IAuthorizeData>());
+    }
 }
