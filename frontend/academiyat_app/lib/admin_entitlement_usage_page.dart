@@ -137,13 +137,14 @@ class _AdminEntitlementUsagePageState extends State<AdminEntitlementUsagePage> {
                     Text('المستخدم: ${item['userId'] ?? '—'}'),
                     Text('الاستهلاك: ${item['usedUnits'] ?? 0} / ${item['quota'] ?? 'غير محدود'}'),
                     const SizedBox(height: 8),
-                    LinearProgressIndicator(
-                      value: item['quota'] is num && (item['quota'] as num) > 0
-                          ? ((item['usedUnits'] as num? ?? 0) / (item['quota'] as num))
-                              .clamp(0.0, 1.0)
-                              .toDouble()
-                          : null,
-                    ),
+                    if (item['quota'] is num && (item['quota'] as num) > 0)
+                      LinearProgressIndicator(
+                        value: ((item['usedUnits'] as num? ?? 0) / (item['quota'] as num))
+                            .clamp(0.0, 1.0)
+                            .toDouble(),
+                      )
+                    else
+                      const Text('لا يوجد حد رقمي لهذه الميزة'),
                     const SizedBox(height: 8),
                     Text('الفترة: ${_date(item['periodStart'])} – ${_date(item['periodEnd'])}'),
                     Text(
