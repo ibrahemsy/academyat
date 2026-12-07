@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http_parser/http_parser.dart';
 import 'app_theme.dart';
+import 'api_base_url.dart';
 import 'api_diagnostics_page.dart';
 import 'creator_marketplace_catalog_service.dart';
 import 'educator_profile_review_page.dart';
@@ -21,9 +22,10 @@ import 'admin_plan_entitlements_page.dart';
 import 'admin_subscription_monitoring_page.dart';
 import 'platform_subscription_page.dart';
 
-const apiBaseUrl = String.fromEnvironment(
-  'ACADEMIYAT_API_URL',
-  defaultValue: 'http://localhost:8080',
+final apiBaseUrl = resolveAcademiyatApiBaseUrl(
+  isWeb: kIsWeb,
+  platform: defaultTargetPlatform,
+  configuredUrl: const String.fromEnvironment('ACADEMIYAT_API_URL'),
 );
 
 const paymentReturnUrl = String.fromEnvironment(
