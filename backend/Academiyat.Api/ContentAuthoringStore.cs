@@ -647,7 +647,12 @@ public sealed class ContentAuthoringStore(
                     storedContent["blocks"] = storedBlocks;
                 }
                 var storedTextBlock = storedBlocks.OfType<JsonObject>()
-                    .FirstOrDefault(block => block["text"] is JsonObject);
+                    .FirstOrDefault(block => block["text"] is JsonObject storedText
+                        && storedText["ar"] is JsonValue storedArabicValue
+                        && storedArabicValue.TryGetValue<string>(out var storedArabic)
+                        && !string.IsNullOrWhiteSpace(storedArabic))
+                    ?? storedBlocks.OfType<JsonObject>()
+                        .FirstOrDefault(block => block["text"] is JsonObject);
                 if (storedTextBlock?["text"] is JsonObject storedText)
                 {
                     storedText["ar"] = submittedArabicText;
