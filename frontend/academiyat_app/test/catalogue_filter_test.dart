@@ -87,4 +87,51 @@ void main() {
       );
     });
   });
+  group('Catalogue.fromJson', () {
+    test('rejects malformed academy and course entries instead of dropping them', () {
+      expect(
+        () => Catalogue.fromJson({
+          'academies': [
+            {'id': 'programming', 'title': {'ar': 'البرمجة'}},
+            null,
+          ],
+          'courses': [],
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => Catalogue.fromJson({
+          'academies': [],
+          'courses': [
+            {'id': 'valid'},
+            'not-an-object',
+          ],
+        }),
+        throwsFormatException,
+      );
+    });
+
+    test('returns immutable academy and course collections', () {
+      final catalogue = Catalogue.fromJson({
+        'academies': [
+          {'id': 'programming', 'title': {'ar': 'البرمجة'}},
+        ],
+        'courses': [
+          {'id': 'flutter'},
+        ],
+      });
+
+      expect(
+        () => catalogue.academies.add(
+          Academy(id: 'new', title: const {}, stage: 'professional'),
+        ),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => catalogue.courses.add({'id': 'another'}),
+        throwsUnsupportedError,
+      );
+    });
+  });
+
 }
