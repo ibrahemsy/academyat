@@ -5,10 +5,12 @@ import 'api_health_service.dart';
 class ApiDiagnosticsPage extends StatefulWidget {
   const ApiDiagnosticsPage({
     required this.apiBaseUrl,
+    this.healthService,
     super.key,
   });
 
   final String apiBaseUrl;
+  final ApiHealthService? healthService;
 
   @override
   State<ApiDiagnosticsPage> createState() => _ApiDiagnosticsPageState();
@@ -21,7 +23,7 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
   @override
   void initState() {
     super.initState();
-    _service = ApiHealthService();
+    _service = widget.healthService ?? ApiHealthService();
     _health = _service.check(widget.apiBaseUrl);
   }
 
