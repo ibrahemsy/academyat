@@ -496,6 +496,113 @@ public static class MarketplaceBillingEndpoints
             return Results.Ok(payout);
         }).RequireAuthorization("SuperAdmin");
 
+
+        // ---------- Platform subscription checkout (server-priced; no creator attribution) ----------
+        app.MapPost("/api/v1/billing/subscriptions/checkout", async (
+            PlatformSubscriptionCheckoutRequest request,
+            ClaimsPrincipal principal,
+            MarketplaceBillingStore billing,
+            PaymentProviderResolver resolver,
+            PlatformSubscriptionStore subscriptions,
+            IConfiguration configuration,
+            CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+
+            if (request.PlanId == Guid.Empty)
+                return Results.BadRequest(new { code = "valid_plan_id_required" });
+            var idempotencyKey = NormalizeIdempotencyKey(request.IdempotencyKey);
+            if (idempotencyKey is null)
+                return Results.BadRequest(new { code = "valid_idempotency_key_required" });
+            if (!MarketplaceBillingStore.TryNormalizeCurrencyCode(request.CurrencyCode, out var currency)
+                || currency is null)
+                return Results.BadRequest(new { code = "invalid_currency_code" });
+
+            string? countryCode = null;
+            if (!string.IsNullOrWhiteSpace(request.CountryCode)
+                && !MarketplaceBillingStore.TryNormalizeCountryCode(request.CountryCode, out countryCode))
+                return Results.BadRequest(new { code = "invalid_country_code" });
+            if (!TryNormalizeCheckoutReturnUrl(request.SuccessUrl, out var successUrl)
+                || !TryNormalizeCheckoutReturnUrl(request.CancelUrl, out var cancelUrl))
+                return Results.BadRequest(new { code = "valid_https_return_urls_required" });
+
+            if (!billing.IsAvailable || !subscriptions.IsAvailable)
+                return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "subscription_checkout_storage_unavailable");
+
+            var (current, currentError) = await subscriptions.GetCurrentForUserAsync(userId.Value, ct);
+            if (currentError is not null)
+                return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "subscription_status_unavailable");
+            if (current is not null)
+                return Results.Conflict(new { code = "active_subscription_already_exists" });
+
+            var price = await billing.GetEffectivePriceAsync(
+                request.PlanId, countryCode, currency, "web", DateTimeOffset.UtcNow, ct);
+            if (price is null || price.AmountMinor <= 0)
+                return Results.NotFound(new { code = "active_subscription_price_not_found" });
+
+            var environment = configuration["Payments:Environment"] ?? "sandbox";
+            if (!environment.Equals("sandbox", StringComparison.OrdinalIgnoreCase))
+                return Results.Problem(
+                    title: "Live subscription checkout is not enabled for this release",
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+
+            var provider = await resolver.ResolveAsync(countryCode, currency, environment, ct);
+            if (provider is null)
+                return Results.BadRequest(new { code = "payment_provider_unavailable_for_market" });
+
+            var (intentId, intentError) = await billing.CreatePlatformSubscriptionCheckoutIntentAsync(
+                userId.Value, request.PlanId, price, idempotencyKey, "web", ct);
+            if (intentError is not null)
+                return intentError switch
+                {
+                    "database_unavailable" => Results.Problem(
+                        statusCode: StatusCodes.Status503ServiceUnavailable,
+                        title: "subscription_checkout_storage_unavailable"),
+                    "idempotency_key_conflict" or "checkout_intent_terminal"
+                        => Results.Conflict(new { code = intentError }),
+                    _ => Results.BadRequest(new { code = intentError })
+                };
+
+            var metadata = new JsonObject
+            {
+                ["purchase_kind"] = "platform_subscription",
+                ["subscription_checkout_intent_id"] = intentId!.Value.ToString(),
+                ["learner_user_id"] = userId.Value.ToString(),
+                ["plan_id"] = request.PlanId.ToString(),
+                ["price_id"] = price.Id.ToString(),
+                ["country_code"] = countryCode,
+                ["product_type"] = "subscription"
+            };
+            var session = await provider.CreateCheckoutSessionAsync(new PaymentCheckoutRequest(
+                userId.Value, null, idempotencyKey, currency, price.AmountMinor,
+                "subscription", countryCode, "Platform subscription", successUrl, cancelUrl, metadata), ct);
+            if (!session.Success)
+                return Results.BadRequest(new { code = session.ErrorCode ?? "checkout_failed" });
+            if (string.IsNullOrWhiteSpace(session.CheckoutUrl)
+                || string.IsNullOrWhiteSpace(session.ProviderSessionId))
+                return Results.Problem(
+                    title: "Payment provider returned an incomplete checkout session",
+                    statusCode: StatusCodes.Status502BadGateway);
+
+            await billing.SavePlatformSubscriptionCheckoutSessionAsync(
+                intentId.Value, session.ProviderSessionId, ct);
+
+            return Results.Ok(new
+            {
+                checkoutUrl = session.CheckoutUrl,
+                providerSessionId = session.ProviderSessionId,
+                planId = request.PlanId,
+                priceId = price.Id,
+                amountMinor = price.AmountMinor,
+                currencyCode = price.CurrencyCode,
+                provider = provider.ProviderKey,
+                environment = provider.Environment
+            });
+        }).RequireAuthorization();
+
         // ---------- Checkout (sandbox) ----------
         app.MapPost("/api/v1/billing/checkout", async (
             CheckoutRequest request,
@@ -1023,7 +1130,7 @@ public sealed record ReviewPayoutRequest(
     string? Status,
     string? ProviderPayoutReference);
 
-public sealed record CheckoutRequest(
+public sealed record PlatformSubscriptionCheckoutRequest(\n    Guid PlanId,\n    string? IdempotencyKey,\n    string? CurrencyCode,\n    string? CountryCode,\n    string? SuccessUrl,\n    string? CancelUrl);\n\npublic sealed record CheckoutRequest(
     Guid? CreatorProfileId,
     Guid? CourseId,
     string? IdempotencyKey,
