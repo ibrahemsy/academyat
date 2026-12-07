@@ -612,11 +612,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
                     for (final lesson in lessons)
                       Card(
                         child: ExpansionTile(
-                          leading: Icon(
-                            adminCourseReviewStatus(lesson) == 'approved'
-                                ? Icons.verified_outlined
-                                : Icons.pending_actions_outlined,
-                          ),
+                          leading: Icon(_reviewIcon(lesson)),
                           title: Text(_localized(lesson['title']) ??
                               lesson['id'].toString()),
                           subtitle: Text(
@@ -679,6 +675,15 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
 
   String? _lessonPreview(Map<String, dynamic> lesson) =>
       adminLessonArabicPreview(lesson);
+
+  IconData _reviewIcon(Map<String, dynamic> item) =>
+      switch (adminCourseReviewStatus(item)) {
+        'approved' => Icons.verified_outlined,
+        'rejected' => Icons.block_outlined,
+        'in_review' => Icons.rate_review_outlined,
+        'needs_review' => Icons.pending_actions_outlined,
+        _ => Icons.info_outline,
+      };
 
   Future<void> _showCourseDetails(Map<String, dynamic> course) async {
     final academyId = course['academyId']?.toString() ?? '';
