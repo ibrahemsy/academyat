@@ -32,7 +32,7 @@ class _PlatformSubscriptionPurchasePageState
   final _country = TextEditingController();
   final Map<String, String> _idempotencyKeys = {};
   List<Map<String, dynamic>> _plans = [];
-  bool _loading = false;
+  bool _loading = false;\n  bool _checkoutStarted = false;
   String? _error;
   String? _buyingPlan;
 
@@ -163,6 +163,7 @@ class _PlatformSubscriptionPurchasePageState
         mode: LaunchMode.externalApplication,
       );
       if (!opened) throw Exception('تعذر فتح صفحة الدفع على هذا الجهاز.');
+      if (mounted) setState(() => _checkoutStarted = true);
     } catch (error) {
       if (mounted) {
         setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
@@ -216,6 +217,15 @@ class _PlatformSubscriptionPurchasePageState
             label: const Text('عرض الباقات والأسعار'),
           ),
           if (_loading) const LinearProgressIndicator(),
+          if (_checkoutStarted)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: OutlinedButton.icon(
+                onPressed: _loading ? null : _verifyActivation,
+                icon: const Icon(Icons.verified_outlined),
+                label: const Text('تحقّق من تفعيل الاشتراك'),
+              ),
+            ),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
