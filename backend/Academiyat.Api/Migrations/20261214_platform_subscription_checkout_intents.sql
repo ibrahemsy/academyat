@@ -1,5 +1,6 @@
 -- Independent checkout intents for platform subscriptions.
 -- A platform subscription purchase has no creator/course attribution.
+BEGIN;
 CREATE TABLE IF NOT EXISTS platform_subscription_checkout_intents (
     id uuid PRIMARY KEY,
     user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE RESTRICT,
@@ -20,6 +21,10 @@ CREATE TABLE IF NOT EXISTS platform_subscription_checkout_intents (
     CHECK (country_code IS NULL OR country_code = upper(country_code))
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS ux_platform_subscription_checkout_provider_session
+    ON platform_subscription_checkout_intents(provider_key, provider_session_id)
+    WHERE provider_session_id IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS ix_platform_subscription_checkout_user_created
     ON platform_subscription_checkout_intents(user_id, created_at DESC);
 
@@ -28,3 +33,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_platform_subscription_checkout_provider_tx
     WHERE provider_transaction_id IS NOT NULL;
 
 ALTER TABLE platform_subscription_checkout_intents ENABLE ROW LEVEL SECURITY;
+
+COMMIT;
