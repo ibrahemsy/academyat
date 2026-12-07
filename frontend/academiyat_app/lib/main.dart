@@ -20,6 +20,7 @@ import 'educator_self_affiliations_page.dart';
 import 'educator_affiliation_management_page.dart';
 import 'admin_plan_entitlements_page.dart';
 import 'admin_subscription_monitoring_page.dart';
+import 'admin_course_review_page.dart';
 import 'platform_subscription_page.dart';
 
 final apiBaseUrl = resolveAcademiyatApiBaseUrl(
@@ -11238,6 +11239,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   onPressed: _busy ? null : _saveSandboxProvider,
                   icon: const Icon(Icons.science_outlined),
                   label: const Text('حفظ إعداد الدفع التجريبي'),
+                ),
+              ]),
+              _section('مراجعة المقررات والمحتوى التعليمي', [
+                const Text('استعرض حالة المقررات ومستوياتها ومراجعتها قبل إتاحتها للطلاب. هذه الشاشة لا تنشر المحتوى تلقائياً.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => AdminCourseReviewPage(baseUrl: apiBaseUrl),
+                  )),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('فتح مراجعة المقررات'),
                 ),
               ]),
               _section('اعتماد ملفات المدرّسين المستقلين', [
