@@ -272,7 +272,7 @@ class Catalogue {
         throw FormatException('معرّف الدورة "$id" مكرر في الفهرس');
       }
       final academyId = course['academyId'];
-      if (academyItems.isNotEmpty &&
+      if (json.containsKey('academies') &&
           academyId != null &&
           (academyId is! String || !academyIds.contains(academyId))) {
         throw FormatException(
