@@ -244,6 +244,22 @@ class Catalogue {
   factory Catalogue.fromJson(Map<String, dynamic> json) {
     final academyItems = _catalogueObjectList(json['academies'], 'academies');
     final courseItems = _catalogueObjectList(json['courses'], 'courses');
+    for (var index = 0; index < academyItems.length; index++) {
+      final id = academyItems[index]['id'];
+      if (id is! String || id.trim().isEmpty) {
+        throw FormatException(
+          'الأكاديمية رقم ${index + 1} في الفهرس لا تحتوي على معرّف نصي صالح',
+        );
+      }
+    }
+    for (var index = 0; index < courseItems.length; index++) {
+      final id = courseItems[index]['id'];
+      if (id is! String || id.trim().isEmpty) {
+        throw FormatException(
+          'الدورة رقم ${index + 1} في الفهرس لا تحتوي على معرّف نصي صالح',
+        );
+      }
+    }
     return Catalogue(
       academies: List.unmodifiable(
         academyItems.map(Academy.fromJson),
