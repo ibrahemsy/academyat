@@ -86,5 +86,77 @@ void main() {
         throwsA(isA<FormatException>()),
       );
     });
+
+    test('preserves a configured API path prefix but drops query and fragment', () async {
+      final client = MockClient((request) async {
+        expect(
+          request.url.toString(),
+          'https://api.example.test/platform/api/v1/health/ready',
+        );
+        return http.Response(
+          jsonEncode({
+            'status': 'ready',
+            'service': 'academiyat-api',
+            'database': 'reachable',
+            'version': 'v1',
+          }),
+          200,
+        );
+      });
+      final service = ApiHealthService(client: client);
+
+      final result = await service.check(
+        'https://api.example.test/platform/?access_token=private#section',
+      );
+
+      expect(result.isReady, isTrue);
+    });
+
+    test('rejects API origins containing embedded credentials', () async {
+      var requested = false;
+      final service = ApiHealthService(
+        client: MockClient((_) async {
+          requested = true;
+          return http.Response('{}', 200);
+        }),
+      );
+
+      await expectLater(
+        service.check('https://user:password@api.example.test'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(requested, isFalse);
+    });
+
+    test('rejects non-web schemes before making a request', () async {
+      var requested = false;
+      final service = ApiHealthService(
+        client: MockClient((_) async {
+          requested = true;
+          return http.Response('{}', 200);
+        }),
+      );
+
+      await expectLater(
+        service.check('ftp://api.example.test'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(requested, isFalse);
+    });
+
+    test('surfaces request timeout for the diagnostics page', () async {
+      final service = ApiHealthService(
+        client: MockClient((_) async {
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+          return http.Response('{}', 200);
+        }),
+        timeout: const Duration(milliseconds: 1),
+      );
+
+      await expectLater(
+        service.check('http://localhost:8080'),
+        throwsA(isA<TimeoutException>()),
+      );
+    });
   });
 }
