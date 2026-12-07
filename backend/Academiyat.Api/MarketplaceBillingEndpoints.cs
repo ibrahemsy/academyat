@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text;
+using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Npgsql;
 
@@ -520,6 +521,7 @@ public static class MarketplaceBillingEndpoints
             var items = new List<object>();
             foreach (var plan in plans)
             {
+                if (plan.BillingInterval is not ("monthly" or "yearly")) continue;
                 var price = await billing.GetEffectivePriceAsync(
                     plan.Id, country, currency, "web", DateTimeOffset.UtcNow, ct);
                 if (price is null || price.AmountMinor <= 0) continue;
@@ -578,6 +580,17 @@ public static class MarketplaceBillingEndpoints
                     title: "subscription_status_unavailable");
             if (current is not null)
                 return Results.Conflict(new { code = "active_subscription_already_exists" });
+
+            var (activePlans, planError) = await billing.ListPlansWithStatusAsync(true, ct);
+            if (planError is not null)
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "subscription_plans_unavailable");
+            var selectedPlan = activePlans.FirstOrDefault(plan => plan.Id == request.PlanId);
+            if (selectedPlan is null)
+                return Results.NotFound(new { code = "active_subscription_plan_not_found" });
+            if (selectedPlan.BillingInterval is not ("monthly" or "yearly"))
+                return Results.BadRequest(new { code = "unsupported_subscription_billing_interval" });
 
             var price = await billing.GetEffectivePriceAsync(
                 request.PlanId, countryCode, currency, "web", DateTimeOffset.UtcNow, ct);
@@ -797,6 +810,7 @@ public static class MarketplaceBillingEndpoints
             SandboxPaymentProvider sandbox,
             MarketplaceBillingStore billing,
             CreatorCourseStore courses,
+            PlatformSubscriptionStore subscriptions,
             CancellationToken ct) =>
         {
             var rawBody = await ReadBoundedWebhookBodyAsync(
@@ -810,6 +824,76 @@ public static class MarketplaceBillingEndpoints
             var result = await sandbox.ProcessWebhookAsync(rawBody, headers, ct);
             if (!result.Accepted)
                 return Results.Unauthorized();
+
+            JsonObject? webhookPayload = null;
+            try { webhookPayload = JsonNode.Parse(rawBody) as JsonObject; }
+            catch { /* provider parser already rejects malformed payloads */ }
+
+            if (webhookPayload is not null
+                && string.Equals(
+                    webhookPayload["purchase_kind"]?.ToString(),
+                    "platform_subscription",
+                    StringComparison.Ordinal))
+            {
+                if (result.Status is "failed" or "cancelled")
+                {
+                    if (result.IdempotencyKey is null)
+                        return Results.BadRequest(new { code = "subscription_checkout_idempotency_required" });
+                    var terminalUpdated = await billing.MarkPlatformSubscriptionCheckoutTerminalAsync(
+                        result.IdempotencyKey, result.ProviderTransactionId, result.Status, ct);
+                    if (!terminalUpdated)
+                        return Results.Conflict(new { code = "subscription_checkout_terminal_conflict" });
+                    return Results.Ok(new { accepted = true, status = result.Status });
+                }
+
+                if (result.Status != "captured"
+                    || result.ProviderEventId is null
+                    || result.IdempotencyKey is null
+                    || result.ProviderTransactionId is null
+                    || result.AmountMinor is null
+                    || result.CurrencyCode is null
+                    || !Guid.TryParse(
+                        webhookPayload["subscription_checkout_intent_id"]?.ToString(),
+                        out var subscriptionIntentId)
+                    || !Guid.TryParse(
+                        webhookPayload["learner_user_id"]?.ToString(),
+                        out var subscriptionUserId)
+                    || !Guid.TryParse(
+                        webhookPayload["plan_id"]?.ToString(),
+                        out var subscriptionPlanId)
+                    || !Guid.TryParse(
+                        webhookPayload["price_id"]?.ToString(),
+                        out var subscriptionPriceId))
+                    return Results.BadRequest(new { code = "valid_subscription_payment_event_required" });
+
+                var payloadHash = Convert.ToHexString(
+                    SHA256.HashData(Encoding.UTF8.GetBytes(rawBody))).ToLowerInvariant();
+                var activation = await subscriptions.ActivateFromVerifiedCheckoutAsync(
+                    subscriptionIntentId,
+                    subscriptionUserId,
+                    subscriptionPlanId,
+                    subscriptionPriceId,
+                    result.IdempotencyKey,
+                    result.ProviderEventId,
+                    result.EventType ?? "payment.captured",
+                    result.ProviderTransactionId,
+                    result.AmountMinor.Value,
+                    result.CurrencyCode,
+                    payloadHash,
+                    ct);
+                if (activation.Error == "database_unavailable")
+                    return Results.Problem(
+                        statusCode: StatusCodes.Status503ServiceUnavailable,
+                        title: "subscription_activation_unavailable");
+                if (activation.Error is not null)
+                    return Results.Conflict(new { code = activation.Error });
+                return Results.Ok(new
+                {
+                    accepted = true,
+                    duplicate = activation.AlreadyProcessed,
+                    subscriptionId = activation.SubscriptionId
+                });
+            }
 
             if (result.Status == "captured"
                 && result.IdempotencyKey is not null

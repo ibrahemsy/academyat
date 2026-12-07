@@ -124,4 +124,36 @@ public sealed class PlatformSubscriptionStoreTests
         Assert.False(updated);
         Assert.Equal("database_unavailable", error);
     }
+
+    [Fact]
+    public async Task VerifiedSubscriptionCaptureRejectsInvalidProviderEventBeforeDatabaseAccess()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionStore(configuration);
+
+        var missingEvent = await store.ActivateFromVerifiedCheckoutAsync(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "idem-sub-1", "", "payment.captured",
+            "provider-tx-1", 1200, "USD", new string('a', 64), CancellationToken.None);
+        Assert.Equal("invalid_provider_event", missingEvent.Error);
+
+        var invalidHash = await store.ActivateFromVerifiedCheckoutAsync(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "idem-sub-1", "event-1", "payment.captured",
+            "provider-tx-1", 1200, "USD", "not-a-hash", CancellationToken.None);
+        Assert.Equal("invalid_payload_hash", invalidHash.Error);
+    }
+
+    [Fact]
+    public async Task VerifiedSubscriptionCaptureFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionStore(configuration);
+
+        var result = await store.ActivateFromVerifiedCheckoutAsync(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "idem-sub-1", "event-1", "payment.captured",
+            "provider-tx-1", 1200, "USD", new string('a', 64), CancellationToken.None);
+
+        Assert.Null(result.SubscriptionId);
+        Assert.False(result.AlreadyProcessed);
+        Assert.Equal("database_unavailable", result.Error);
+    }
 }

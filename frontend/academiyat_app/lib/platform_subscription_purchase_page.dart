@@ -33,6 +33,7 @@ class _PlatformSubscriptionPurchasePageState
   final Map<String, String> _idempotencyKeys = {};
   List<Map<String, dynamic>> _plans = [];
   bool _loading = false;
+  bool _checkoutStarted = false;
   String? _error;
   String? _buyingPlan;
 
@@ -163,12 +164,52 @@ class _PlatformSubscriptionPurchasePageState
         mode: LaunchMode.externalApplication,
       );
       if (!opened) throw Exception('تعذر فتح صفحة الدفع على هذا الجهاز.');
+      if (mounted) setState(() => _checkoutStarted = true);
     } catch (error) {
       if (mounted) {
         setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
       }
     } finally {
       if (mounted) setState(() => _buyingPlan = null);
+    }
+  }
+
+
+  Future<void> _verifyActivation() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final token = await _purchaseStorage.read(key: 'access_token');
+      if (token == null || token.isEmpty) {
+        throw Exception('سجّل الدخول مجدداً للتحقق من الاشتراك.');
+      }
+      final response = await http.get(
+        Uri.parse('$_purchaseApiUrl/api/v1/account/subscription'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        throw Exception('تعذر التحقق من حالة الاشتراك.');
+      }
+      if (decoded['hasSubscription'] == true && mounted) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('لم يصل تأكيد الدفع بعد. أعد المحاولة بعد اكتمال إشعار مزود الدفع.'),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -216,6 +257,15 @@ class _PlatformSubscriptionPurchasePageState
             label: const Text('عرض الباقات والأسعار'),
           ),
           if (_loading) const LinearProgressIndicator(),
+          if (_checkoutStarted)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: OutlinedButton.icon(
+                onPressed: _loading ? null : _verifyActivation,
+                icon: const Icon(Icons.verified_outlined),
+                label: const Text('تحقّق من تفعيل الاشتراك'),
+              ),
+            ),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),

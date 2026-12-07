@@ -1,4 +1,5 @@
 using Npgsql;
+using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
@@ -33,6 +34,11 @@ public sealed record PlatformSubscriptionHistoryRecord(
     bool CancelAtPeriodEnd,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
+
+public sealed record PlatformSubscriptionCaptureResult(
+    Guid? SubscriptionId,
+    bool AlreadyProcessed,
+    string? Error);
 
 public sealed class PlatformSubscriptionStore : IAsyncDisposable
 {
@@ -391,6 +397,251 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
         catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
         {
             return (false, "database_unavailable");
+        }
+    }
+
+
+    public async Task<PlatformSubscriptionCaptureResult> ActivateFromVerifiedCheckoutAsync(
+        Guid expectedIntentId,
+        Guid expectedUserId,
+        Guid expectedPlanId,
+        Guid expectedPriceId,
+        string idempotencyKey,
+        string providerEventId,
+        string eventType,
+        string providerTransactionId,
+        long amountMinor,
+        string currencyCode,
+        string payloadHash,
+        CancellationToken ct)
+    {
+        if (expectedIntentId == Guid.Empty || expectedUserId == Guid.Empty
+            || expectedPlanId == Guid.Empty || expectedPriceId == Guid.Empty
+            || string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128)
+            return new(null, false, "invalid_checkout_identity");
+        if (string.IsNullOrWhiteSpace(providerEventId) || providerEventId.Length > 256
+            || string.IsNullOrWhiteSpace(providerTransactionId) || providerTransactionId.Length > 256)
+            return new(null, false, "invalid_provider_event");
+        if (amountMinor <= 0 || currencyCode.Length != 3
+            || !currencyCode.All(char.IsAsciiLetter))
+            return new(null, false, "invalid_payment_amount_or_currency");
+        if (payloadHash.Length != 64 || !payloadHash.All(Uri.IsHexDigit))
+            return new(null, false, "invalid_payload_hash");
+        if (_dataSource is null)
+            return new(null, false, "database_unavailable");
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var transaction = await connection.BeginTransactionAsync(ct);
+
+            await using (var receiptInsert = new NpgsqlCommand("""
+                INSERT INTO platform_subscription_event_receipts (
+                    id, provider, provider_event_id, event_type, payload_hash, received_at)
+                VALUES (@id, 'web', @event_id, @event_type, @payload_hash, now())
+                ON CONFLICT (provider, provider_event_id) DO NOTHING;
+                """, connection, transaction))
+            {
+                receiptInsert.Parameters.AddWithValue("id", Guid.NewGuid());
+                receiptInsert.Parameters.AddWithValue("event_id", providerEventId.Trim());
+                receiptInsert.Parameters.AddWithValue("event_type", eventType);
+                receiptInsert.Parameters.AddWithValue("payload_hash", payloadHash.ToLowerInvariant());
+                await receiptInsert.ExecuteNonQueryAsync(ct);
+            }
+
+            string? storedPayloadHash = null;
+            var receiptAlreadyProcessed = false;
+            await using (var receiptRead = new NpgsqlCommand("""
+                SELECT payload_hash, processed_at
+                FROM platform_subscription_event_receipts
+                WHERE provider = 'web' AND provider_event_id = @event_id
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                receiptRead.Parameters.AddWithValue("event_id", providerEventId.Trim());
+                await using var reader = await receiptRead.ExecuteReaderAsync(ct);
+                if (await reader.ReadAsync(ct))
+                {
+                    storedPayloadHash = reader.GetString(0).Trim();
+                    receiptAlreadyProcessed = !reader.IsDBNull(1);
+                }
+                await reader.CloseAsync();
+            }
+            if (storedPayloadHash is null)
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "event_receipt_unavailable");
+            }
+            if (!string.Equals(storedPayloadHash, payloadHash, StringComparison.OrdinalIgnoreCase))
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "provider_event_id_payload_conflict");
+            }
+            if (receiptAlreadyProcessed)
+            {
+                await transaction.CommitAsync(ct);
+                return new(null, true, null);
+            }
+
+            Guid? foundIntentId = null;
+            Guid userId = Guid.Empty;
+            Guid planId = Guid.Empty;
+            var interval = "";
+            var currency = "";
+            long expectedAmount = 0;
+            var intentStatus = "";
+            string? existingTransactionId = null;
+            await using (var intentRead = new NpgsqlCommand("""
+                SELECT i.id, i.user_id, i.plan_id, i.price_id, p.billing_interval,
+                       i.currency_code, i.amount_minor, i.status, i.provider_transaction_id
+                FROM platform_subscription_checkout_intents i
+                JOIN platform_subscription_plans p ON p.id = i.plan_id
+                WHERE i.idempotency_key = @key
+                FOR UPDATE OF i;
+                """, connection, transaction))
+            {
+                intentRead.Parameters.AddWithValue("key", idempotencyKey.Trim());
+                await using var reader = await intentRead.ExecuteReaderAsync(ct);
+                if (await reader.ReadAsync(ct))
+                {
+                    foundIntentId = reader.GetGuid(0);
+                    userId = reader.GetGuid(1);
+                    planId = reader.GetGuid(2);
+                    var storedPriceId = reader.GetGuid(3);
+                    interval = reader.GetString(4);
+                    currency = reader.GetString(5).Trim();
+                    expectedAmount = reader.GetInt64(6);
+                    intentStatus = reader.GetString(7);
+                    existingTransactionId = reader.IsDBNull(8) ? null : reader.GetString(8);
+                    if (userId != expectedUserId || planId != expectedPlanId
+                        || storedPriceId != expectedPriceId)
+                        foundIntentId = Guid.Empty;
+                }
+                await reader.CloseAsync();
+            }
+            if (foundIntentId is null)
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "subscription_checkout_intent_not_found");
+            }
+            if (foundIntentId.Value == Guid.Empty || foundIntentId.Value != expectedIntentId)
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "subscription_checkout_intent_mismatch");
+            }
+
+            if (intentStatus != "created")
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "subscription_checkout_intent_not_pending");
+            }
+            if (expectedAmount != amountMinor
+                || !string.Equals(currency, currencyCode.Trim().ToUpperInvariant(), StringComparison.Ordinal)
+                || (existingTransactionId is not null
+                    && !string.Equals(existingTransactionId, providerTransactionId, StringComparison.Ordinal)))
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "subscription_payment_mismatch");
+            }
+            if (interval is not ("monthly" or "yearly"))
+            {
+                await transaction.RollbackAsync(ct);
+                return new(null, false, "unsupported_billing_interval");
+            }
+
+            await using (var userLock = new NpgsqlCommand(
+                "SELECT pg_advisory_xact_lock(hashtextextended(@user_id::text, 0));",
+                connection, transaction))
+            {
+                userLock.Parameters.AddWithValue("user_id", userId);
+                await userLock.ExecuteNonQueryAsync(ct);
+            }
+
+            await using (var existing = new NpgsqlCommand("""
+                SELECT id
+                FROM platform_user_subscriptions
+                WHERE user_id = @user_id AND status IN ('trialing','active','past_due')
+                LIMIT 1
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                existing.Parameters.AddWithValue("user_id", userId);
+                if (await existing.ExecuteScalarAsync(ct) is not null)
+                {
+                    await transaction.RollbackAsync(ct);
+                    return new(null, false, "active_subscription_already_exists");
+                }
+            }
+
+            var now = DateTimeOffset.UtcNow;
+            var periodEnd = interval == "monthly" ? now.AddMonths(1) : now.AddYears(1);
+            var subscriptionId = Guid.NewGuid();
+            var metadata = new JsonObject
+            {
+                ["checkoutIntentId"] = expectedIntentId.ToString(),
+                ["providerEventId"] = providerEventId.Trim(),
+                ["providerTransactionId"] = providerTransactionId.Trim()
+            };
+            await using (var insertSubscription = new NpgsqlCommand("""
+                INSERT INTO platform_user_subscriptions (
+                    id, user_id, plan_id, provider, status, currency_code, amount_minor,
+                    current_period_start, current_period_end, metadata, created_at, updated_at)
+                VALUES (
+                    @id, @user_id, @plan_id, 'web', 'active', @currency, @amount,
+                    @period_start, @period_end, @metadata::jsonb, now(), now());
+                """, connection, transaction))
+            {
+                insertSubscription.Parameters.AddWithValue("id", subscriptionId);
+                insertSubscription.Parameters.AddWithValue("user_id", userId);
+                insertSubscription.Parameters.AddWithValue("plan_id", planId);
+                insertSubscription.Parameters.AddWithValue("currency", currency);
+                insertSubscription.Parameters.AddWithValue("amount", amountMinor);
+                insertSubscription.Parameters.AddWithValue("period_start", now);
+                insertSubscription.Parameters.AddWithValue("period_end", periodEnd);
+                insertSubscription.Parameters.AddWithValue("metadata", metadata.ToJsonString());
+                await insertSubscription.ExecuteNonQueryAsync(ct);
+            }
+
+            await using (var updateIntent = new NpgsqlCommand("""
+                UPDATE platform_subscription_checkout_intents
+                SET status = 'captured', provider_transaction_id = @provider_tx, updated_at = now()
+                WHERE id = @id AND status = 'created'
+                  AND (provider_transaction_id IS NULL OR provider_transaction_id = @provider_tx);
+                """, connection, transaction))
+            {
+                updateIntent.Parameters.AddWithValue("id", expectedIntentId);
+                updateIntent.Parameters.AddWithValue("provider_tx", providerTransactionId.Trim());
+                if (await updateIntent.ExecuteNonQueryAsync(ct) != 1)
+                {
+                    await transaction.RollbackAsync(ct);
+                    return new(null, false, "subscription_checkout_capture_conflict");
+                }
+            }
+
+            await using (var updateReceipt = new NpgsqlCommand("""
+                UPDATE platform_subscription_event_receipts
+                SET subscription_id = @subscription_id, processed_at = now(),
+                    processing_error_code = NULL
+                WHERE provider = 'web' AND provider_event_id = @event_id
+                  AND payload_hash = @payload_hash AND processed_at IS NULL;
+                """, connection, transaction))
+            {
+                updateReceipt.Parameters.AddWithValue("subscription_id", subscriptionId);
+                updateReceipt.Parameters.AddWithValue("event_id", providerEventId.Trim());
+                updateReceipt.Parameters.AddWithValue("payload_hash", payloadHash.ToLowerInvariant());
+                if (await updateReceipt.ExecuteNonQueryAsync(ct) != 1)
+                {
+                    await transaction.RollbackAsync(ct);
+                    return new(null, false, "event_receipt_update_conflict");
+                }
+            }
+
+            await transaction.CommitAsync(ct);
+            return new(subscriptionId, false, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return new(null, false, "database_unavailable");
         }
     }
 
