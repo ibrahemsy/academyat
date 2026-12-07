@@ -180,6 +180,11 @@ String adminCourseReviewStatus(Map<String, dynamic> course) {
   return 'needs_review';
 }
 
+bool isPendingAdminCourseReview(Map<String, dynamic> course) {
+  final status = adminCourseReviewStatus(course);
+  return status == 'needs_review' || status == 'in_review';
+}
+
 String adminCourseSearchText(
   Map<String, dynamic> course, {
   String? academyTitle,
@@ -306,7 +311,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
       final status = course['status']?.toString() ?? 'draft';
       final review = adminCourseReviewStatus(course);
       final matchesFilter = switch (_filter) {
-        'pending' => review != 'approved',
+        'pending' => isPendingAdminCourseReview(course),
         'published' => status == 'published',
         'draft' => status != 'published',
         _ => true,
@@ -495,7 +500,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
       final lessons = parseAdminLevelLessons(decoded);
       if (!mounted) return;
       final pending = lessons.where((lesson) =>
-          (lesson['reviewStatus']?.toString() ?? 'needs_review') != 'approved').length;
+          isPendingAdminCourseReview(lesson)).length;
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -699,8 +704,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
   @override
   Widget build(BuildContext context) {
     final visible = _visibleCourses;
-    final pending = _courses.where((course) =>
-        adminCourseReviewStatus(course) != 'approved').length;
+    final pending = _courses.where(isPendingAdminCourseReview).length;
     final published = _courses.where((course) =>
         course['status']?.toString() == 'published').length;
     return Directionality(
