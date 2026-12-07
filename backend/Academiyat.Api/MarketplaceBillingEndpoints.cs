@@ -435,15 +435,20 @@ public static class MarketplaceBillingEndpoints
         app.MapGet("/api/v1/admin/billing/payouts", async (
             ClaimsPrincipal principal,
             MarketplaceBillingStore billing,
+            int? page,
+            int? pageSize,
             CancellationToken ct) =>
         {
             if (!IsSuperAdmin(principal)) return Results.Forbid();
-            var (requests, error) = await billing.ListOpenPayoutRequestsWithStatusAsync(ct);
+            var (result, error) = await billing.ListOpenPayoutRequestsWithStatusAsync(
+                page ?? 1, pageSize ?? 25, ct);
             if (error == "database_unavailable")
                 return Results.Problem(
                     statusCode: StatusCodes.Status503ServiceUnavailable,
                     title: "payout_review_queue_unavailable");
-            return Results.Ok(requests);
+            if (error == "invalid_pagination")
+                return Results.BadRequest(new { code = error, maximumPageSize = 100 });
+            return Results.Ok(result);
         }).RequireAuthorization("SuperAdmin");
 
         app.MapPost("/api/v1/admin/billing/payouts/{requestId:guid}/review", async (
