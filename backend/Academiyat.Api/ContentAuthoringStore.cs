@@ -628,9 +628,9 @@ public sealed class ContentAuthoringStore(
                 // other content block (code, media, embeds, etc.) from the stored lesson.
                 var submittedTextBlock = submittedBlocks.OfType<JsonObject>()
                     .First(block => block["text"] is JsonObject text
-                        && text.Any(pair => pair.Value is JsonValue textValue
-                            && textValue.TryGetValue<string>(out var textContent)
-                            && !string.IsNullOrWhiteSpace(textContent)));
+                        && text["ar"] is JsonValue arabicValue
+                        && arabicValue.TryGetValue<string>(out var arabicContent)
+                        && !string.IsNullOrWhiteSpace(arabicContent));
                 var submittedText = (JsonObject)submittedTextBlock["text"]!;
                 var submittedArabicText = submittedText["ar"]?.GetValue<string>();
                 if (string.IsNullOrWhiteSpace(submittedArabicText))
