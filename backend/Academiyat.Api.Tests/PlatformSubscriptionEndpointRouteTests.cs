@@ -91,14 +91,20 @@ public sealed class PlatformSubscriptionEndpointRouteTests
 
         app.MapMarketplaceBillingEndpoints();
 
-        var endpoint = Assert.Single(app.DataSources
+        var endpoints = app.DataSources
             .SelectMany(source => source.Endpoints)
             .OfType<RouteEndpoint>()
-            .Where(candidate =>
-                candidate.RoutePattern.RawText == "/api/v1/billing/subscriptions/checkout"
-                && candidate.Metadata.GetMetadata<HttpMethodMetadata>()?
-                    .HttpMethods.Contains("POST") == true));
-
+            .ToArray();
+        var endpoint = Assert.Single(endpoints.Where(candidate =>
+            candidate.RoutePattern.RawText == "/api/v1/billing/subscriptions/checkout"
+            && candidate.Metadata.GetMetadata<HttpMethodMetadata>()?
+                .HttpMethods.Contains("POST") == true));
         Assert.NotNull(endpoint.Metadata.GetMetadata<IAuthorizeData>());
+
+        var plansEndpoint = Assert.Single(endpoints.Where(candidate =>
+            candidate.RoutePattern.RawText == "/api/v1/billing/subscription-plans"
+            && candidate.Metadata.GetMetadata<HttpMethodMetadata>()?
+                .HttpMethods.Contains("GET") == true));
+        Assert.Null(plansEndpoint.Metadata.GetMetadata<IAuthorizeData>());
     }
 }
