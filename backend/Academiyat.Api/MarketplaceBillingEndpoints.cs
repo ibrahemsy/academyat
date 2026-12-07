@@ -854,13 +854,25 @@ public static class MarketplaceBillingEndpoints
                     || result.CurrencyCode is null
                     || !Guid.TryParse(
                         webhookPayload["subscription_checkout_intent_id"]?.ToString(),
-                        out var subscriptionIntentId))
+                        out var subscriptionIntentId)
+                    || !Guid.TryParse(
+                        webhookPayload["learner_user_id"]?.ToString(),
+                        out var subscriptionUserId)
+                    || !Guid.TryParse(
+                        webhookPayload["plan_id"]?.ToString(),
+                        out var subscriptionPlanId)
+                    || !Guid.TryParse(
+                        webhookPayload["price_id"]?.ToString(),
+                        out var subscriptionPriceId))
                     return Results.BadRequest(new { code = "valid_subscription_payment_event_required" });
 
                 var payloadHash = Convert.ToHexString(
                     SHA256.HashData(Encoding.UTF8.GetBytes(rawBody))).ToLowerInvariant();
                 var activation = await subscriptions.ActivateFromVerifiedCheckoutAsync(
                     subscriptionIntentId,
+                    subscriptionUserId,
+                    subscriptionPlanId,
+                    subscriptionPriceId,
                     result.IdempotencyKey,
                     result.ProviderEventId,
                     result.EventType ?? "payment.captured",
