@@ -2605,9 +2605,21 @@ AND (
         var normalized = NormalizeEmail(email);
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var exists = new NpgsqlCommand(
-            "SELECT EXISTS (SELECT 1 FROM academy_users WHERE normalized_email = @email);", connection);
+            "SELECT global_role FROM academy_users WHERE normalized_email = @email LIMIT 1;", connection);
         exists.Parameters.AddWithValue("email", normalized);
-        if ((bool)(await exists.ExecuteScalarAsync(cancellationToken) ?? false)) return;
+        var existingRole = await exists.ExecuteScalarAsync(cancellationToken);
+        if (existingRole is string role)
+        {
+            if (!string.Equals(role, "super_admin", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "The configured bootstrap administrator email already belongs to a non-SuperAdmin account. " +
+                    "Use a dedicated unused administrator email or promote the account through an audited administrator workflow.");
+            }
+
+            // Never reset an existing SuperAdmin password during ordinary restarts.
+            return;
+        }
 
         var user = new AcademyUser(Guid.NewGuid(), email.Trim(), "super_admin", true, DateTimeOffset.UtcNow);
         var hash = _passwordHasher.HashPassword(user, password);
