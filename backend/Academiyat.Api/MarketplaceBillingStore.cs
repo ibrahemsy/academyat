@@ -1626,13 +1626,29 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
     public static bool IsValidAdminPayoutPagination(int page, int pageSize)
         => page >= 1 && pageSize is >= 1 and <= 100;
 
+    public static bool TryNormalizeAdminPayoutStatusFilter(
+        string? value, out string? normalized)
+    {
+        normalized = null;
+        var candidate = value?.Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(candidate) || candidate == "all")
+            return true;
+        if (candidate is not ("requested" or "under_review" or "approved" or "processing"))
+            return false;
+        normalized = candidate;
+        return true;
+    }
+
     public async Task<(AdminPayoutRequestPage? Page, string? Error)> ListOpenPayoutRequestsWithStatusAsync(
         int page,
         int pageSize,
+        string? statusFilter,
         CancellationToken ct)
     {
         if (!IsValidAdminPayoutPagination(page, pageSize))
             return (null, "invalid_pagination");
+        if (!TryNormalizeAdminPayoutStatusFilter(statusFilter, out statusFilter))
+            return (null, "invalid_status_filter");
         if (_dataSource is null)
             return (null, "database_unavailable");
 
@@ -1644,9 +1660,11 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             await using (var count = new NpgsqlCommand("""
                 SELECT COUNT(*)
                 FROM creator_payout_requests
-                WHERE status IN ('requested', 'under_review', 'approved', 'processing');
+                WHERE status IN ('requested', 'under_review', 'approved', 'processing')
+                  AND (@status IS NULL OR status = @status);
                 """, connection))
             {
+                count.Parameters.AddWithValue("status", (object?)statusFilter ?? DBNull.Value);
                 totalCount = Convert.ToInt64(await count.ExecuteScalarAsync(ct));
             }
 
@@ -1657,10 +1675,12 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
                        created_at, updated_at
                 FROM creator_payout_requests
                 WHERE status IN ('requested', 'under_review', 'approved', 'processing')
+                  AND (@status IS NULL OR status = @status)
                 ORDER BY created_at ASC, id ASC
                 LIMIT @limit OFFSET @offset;
                 """, connection))
             {
+                cmd.Parameters.AddWithValue("status", (object?)statusFilter ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("limit", pageSize);
                 cmd.Parameters.AddWithValue("offset", offset);
                 await using var reader = await cmd.ExecuteReaderAsync(ct);
