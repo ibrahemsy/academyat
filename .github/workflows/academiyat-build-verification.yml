@@ -317,6 +317,7 @@ jobs:
           docker compose --env-file release/.env -f release/docker-compose.release.yml --project-name academiyat-ci down -v
           rm release/.env
           cd release
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
           zip -qr ../academiyat-runnable-release-bundle.zip .
 
       - name: Clean up temporary Compose deployment
