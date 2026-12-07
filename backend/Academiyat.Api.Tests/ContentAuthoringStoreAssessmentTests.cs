@@ -55,6 +55,18 @@ public sealed class ContentAuthoringStoreAssessmentTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_assessment_rejects_invalid_academy_identifier()
+    {
+        var result = await CreateStore().UpdateAssessmentAsync(
+            "academy/a", "course-a", "level-a", "quiz-a",
+            JsonNode.Parse("""{"id":"quiz-a","questions":[{"id":"q-1"}]}""")!.AsObject(),
+            4, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_identifier", result.Error);
+    }
+
+    [Fact]
     public async Task Update_assessment_rejects_stale_level_version()
     {
         WriteLevel(4, """{"id":"quiz-a","version":2,"questions":[{"id":"q-1"}]}""");
