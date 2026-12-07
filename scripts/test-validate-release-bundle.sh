@@ -5,11 +5,11 @@ validator="$(dirname "$0")/validate-release-bundle.sh"
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 
-mkdir -p "$fixture/web" "$fixture/windows" "$fixture/api/Migrations" \
+mkdir -p "$fixture/web" "$fixture/windows" "$fixture/android" "$fixture/api/Migrations" \
   "$fixture/content" "$fixture/nginx"
 
 for file in \
-  web/index.html web/certificate.html windows/academiyat_app.exe \
+  web/index.html web/certificate.html windows/academiyat_app.exe android/app-debug.apk \
   api/Academiyat.Api.dll api/Migrations/001_initial.sql \
   docker-compose.release.yml Dockerfile.release .env.example \
   start-academiyat-windows.ps1 nginx/default.conf README.md BUILD-MANIFEST.txt \
