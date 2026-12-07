@@ -271,7 +271,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   @override
   void initState() {
     super.initState();
-    _creatorCatalogService = CreatorMarketplaceCatalogService();
+    _creatorCatalogService = CreatorMarketplaceCatalogService(baseUrl: apiBaseUrl);
     _catalogueFuture = CatalogueService().load();
     _creatorCoursesFuture = _creatorCatalogService.load();
   }
