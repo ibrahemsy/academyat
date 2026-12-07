@@ -591,9 +591,9 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(lessonId)) return Fail("invalid_identifier");
         if (replacement["title"] is not JsonObject title
-            || !title.Any(pair => pair.Value is JsonValue titleValue
-                && titleValue.TryGetValue<string>(out var titleText)
-                && !string.IsNullOrWhiteSpace(titleText))
+            || title["ar"] is not JsonValue arabicTitleValue
+            || !arabicTitleValue.TryGetValue<string>(out var arabicTitle)
+            || string.IsNullOrWhiteSpace(arabicTitle)
             || replacement["content"] is not JsonObject content
             || content["blocks"] is not JsonArray submittedBlocks
             || !submittedBlocks.OfType<JsonObject>().Any(block =>
@@ -618,7 +618,11 @@ public sealed class ContentAuthoringStore(
                 // structure and learning references from the stored document rather than
                 // trusting a client payload to replace media, quizzes, prerequisites or status.
                 var updated = (JsonObject)old.DeepClone();
-                updated["title"] = title.DeepClone();
+                var storedTitle = old["title"] is JsonObject oldTitle
+                    ? (JsonObject)oldTitle.DeepClone()
+                    : new JsonObject();
+                storedTitle["ar"] = arabicTitle.Trim();
+                updated["title"] = storedTitle;
 
                 // Only the Arabic text value is editable in this screen. Preserve every
                 // other content block (code, media, embeds, etc.) from the stored lesson.
