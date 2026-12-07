@@ -1,4 +1,5 @@
-using Npgsql;\nusing System.Text.Json.Nodes;
+using Npgsql;
+using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
