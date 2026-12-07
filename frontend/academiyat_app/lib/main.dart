@@ -94,6 +94,12 @@ List<String> missingAssessmentQuestionIds(
   return missing;
 }
 
+bool isLearningEnrollmentProgressComplete(Map<String, dynamic> enrollment) {
+  final tracked = (enrollment['trackedLessons'] as num?)?.toInt() ?? 0;
+  final completed = (enrollment['completedLessons'] as num?)?.toInt() ?? 0;
+  return tracked > 0 && completed >= tracked;
+}
+
 double enrollmentProgressPercent(Map<String, dynamic> enrollment) {
   final value = enrollment['averageProgressPercent'];
   if (value is! num) return 0;
@@ -1847,10 +1853,6 @@ class _CreatorMarketplaceEnrollmentsPageState
   static const _statusOptions = <({String value, String label})>[
     (value: 'all', label: 'كل الحالات'),
     (value: 'active', label: 'نشطة'),
-    (value: 'completed', label: 'مكتملة'),
-    (value: 'pending', label: 'قيد الانتظار'),
-    (value: 'cancelled', label: 'ملغاة'),
-    (value: 'expired', label: 'منتهية'),
     (value: 'revoked', label: 'مستردة / ملغاة'),
   ];
 
@@ -1929,7 +1931,7 @@ class _CreatorMarketplaceEnrollmentsPageState
             status: _selectedStatus,
           );
           final activeCount = enrollments.where((item) => item['status'] == 'active').length;
-          final completedCount = enrollments.where((item) => item['status'] == 'completed').length;
+          final completedCount = enrollments.where(isLearningEnrollmentProgressComplete).length;
 
           return ListView(
             padding: const EdgeInsets.all(16),
