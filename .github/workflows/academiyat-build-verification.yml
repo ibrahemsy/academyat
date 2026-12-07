@@ -6,6 +6,8 @@ on:
       - "frontend/academiyat_app/**"
       - "backend/Academiyat.Api/**"
       - "backend/Academiyat.Api.Tests/**"
+      - "content/**"
+      - "tools/content/**"
       - "certificate.html"
       - "Dockerfile.release"
       - "docker-compose.release.yml"
