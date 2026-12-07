@@ -10,9 +10,19 @@ void main() {
     expect(canContinueEnrollment({'status': 'expired'}), isFalse);
   });
 
-  test('certificate requests are available only after the course is completed', () {
-    expect(canRequestEnrollmentCertificate({'status': 'active'}), isFalse);
-    expect(canRequestEnrollmentCertificate({'status': 'completed'}), isTrue);
+  test('certificate requests require every tracked lesson to be completed', () {
+    expect(canRequestEnrollmentCertificate({
+      'status': 'active', 'trackedLessons': 4, 'completedLessons': 3,
+    }), isFalse);
+    expect(canRequestEnrollmentCertificate({
+      'status': 'active', 'trackedLessons': 4, 'completedLessons': 4,
+    }), isTrue);
+    expect(canRequestEnrollmentCertificate({
+      'status': 'completed', 'trackedLessons': 4, 'completedLessons': 4,
+    }), isTrue);
+    expect(canRequestEnrollmentCertificate({
+      'status': 'completed', 'trackedLessons': 0, 'completedLessons': 0,
+    }), isFalse);
     expect(canRequestEnrollmentCertificate({'status': 'pending'}), isFalse);
     expect(canRequestEnrollmentCertificate({'status': 'cancelled'}), isFalse);
     expect(canRequestEnrollmentCertificate({'status': 'expired'}), isFalse);
