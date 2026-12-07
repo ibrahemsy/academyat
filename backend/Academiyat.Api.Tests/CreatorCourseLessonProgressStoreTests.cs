@@ -39,6 +39,20 @@ public sealed class CreatorCourseLessonProgressStoreTests
 
 
     [Fact]
+    public void CreatorCourseEnrollmentsMigrationEnablesRowLevelSecurity()
+    {
+        var migrationPath = Path.Combine(
+            AppContext.BaseDirectory, "Migrations",
+            "20261207_creator_course_enrollments.sql");
+        var sql = File.ReadAllText(migrationPath);
+
+        Assert.Contains(
+            "ALTER TABLE creator_course_enrollments ENABLE ROW LEVEL SECURITY",
+            sql,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task CourseReviewFailsClosedWithoutDatabaseConfiguration()
     {
         var configuration = new ConfigurationBuilder().Build();
