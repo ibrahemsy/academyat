@@ -7138,7 +7138,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
             Card(
               child: ListTile(
                 title: Text(
-                  '${payout['amountMinor']} ${payout['currencyCode']} • ${payout['status']}',
+                  '${payout['amountMinor']} ${payout['currencyCode']} • ${localizedPayoutStatusLabel(payout['status']?.toString())}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
@@ -10001,6 +10001,18 @@ class _AdminPaymentTransactionsPageState extends State<AdminPaymentTransactionsP
   );
 }
 
+String localizedPayoutStatusLabel(String? status) => switch (status?.trim().toLowerCase()) {
+  'requested' => 'بانتظار المراجعة',
+  'under_review' => 'قيد المراجعة',
+  'approved' => 'تمت الموافقة',
+  'processing' => 'قيد تنفيذ التحويل',
+  'paid' => 'مدفوع',
+  'rejected' => 'مرفوض',
+  'failed' => 'تعذّر التحويل',
+  'cancelled' => 'ملغى',
+  _ => 'حالة غير معروفة',
+};
+
 List<String> allowedAdminPayoutActions(String? status) => switch (status?.trim().toLowerCase()) {
   'requested' => ['under_review', 'approved', 'rejected', 'cancelled'],
   'under_review' => ['under_review', 'approved', 'rejected', 'cancelled'],
@@ -10163,7 +10175,7 @@ class _AdminPayoutReviewPageState extends State<AdminPayoutReviewPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '${item['amountMinor']} ${item['currencyCode']} • ${item['status']}',
+                      '${item['amountMinor']} ${item['currencyCode']} • ${localizedPayoutStatusLabel(item['status']?.toString())}',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     SelectableText('المدرس: ${item['creatorProfileId']}'),
