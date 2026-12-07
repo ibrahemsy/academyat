@@ -12,6 +12,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:http_parser/http_parser.dart';
 import 'app_theme.dart';
 import 'api_diagnostics_page.dart';
+import 'creator_marketplace_catalog_service.dart';
 import 'educator_profile_review_page.dart';
 import 'educator_affiliation_review_page.dart';
 import 'educator_self_affiliations_page.dart';
@@ -228,20 +229,6 @@ class Catalogue {
       );
 }
 
-class CreatorMarketplaceCatalogService {
-  Future<List<Map<String,dynamic>>> load() async {
-    final response=await http.get(Uri.parse('$apiBaseUrl/api/v1/creator/catalog/courses'))
-        .timeout(const Duration(seconds:15));
-    if(response.statusCode!=200){
-      throw Exception('تعذر تحميل دورات المدرّسين المستقلين (HTTP ${response.statusCode})');
-    }
-    final decoded=jsonDecode(utf8.decode(response.bodyBytes));
-    if(decoded is! List)throw const FormatException('صيغة فهرس الدورات المستقلة غير صحيحة');
-    return decoded.whereType<Map>()
-        .map((item)=>Map<String,dynamic>.from(item)).toList();
-  }
-}
-
 class CatalogueService {
   Future<Catalogue> load() async {
     final response = await http
@@ -270,6 +257,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   String _searchQuery = '';
   String? _selectedAcademyId;
   late Future<Catalogue> _catalogueFuture;
+  late final CreatorMarketplaceCatalogService _creatorCatalogService;
   late Future<List<Map<String,dynamic>>> _creatorCoursesFuture;
 
   static const _sections = <({String title, IconData icon, String subtitle})>[
@@ -283,8 +271,9 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   @override
   void initState() {
     super.initState();
+    _creatorCatalogService = CreatorMarketplaceCatalogService();
     _catalogueFuture = CatalogueService().load();
-    _creatorCoursesFuture = CreatorMarketplaceCatalogService().load();
+    _creatorCoursesFuture = _creatorCatalogService.load();
   }
 
   void _selectSection(int index) {
@@ -298,12 +287,18 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   void _reloadCatalogue() {
     setState(() {
       _catalogueFuture = CatalogueService().load();
-      _creatorCoursesFuture = CreatorMarketplaceCatalogService().load();
+      _creatorCoursesFuture = _creatorCatalogService.load();
     });
   }
 
   void _reloadCreatorCourses() {
-    setState(()=>_creatorCoursesFuture=CreatorMarketplaceCatalogService().load());
+    setState(()=>_creatorCoursesFuture=_creatorCatalogService.load());
+  }
+
+  @override
+  void dispose() {
+    _creatorCatalogService.dispose();
+    super.dispose();
   }
 
   void _openCreatorCourse(Map<String,dynamic> course) {
