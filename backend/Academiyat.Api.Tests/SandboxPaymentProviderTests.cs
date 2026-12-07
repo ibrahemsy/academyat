@@ -37,6 +37,41 @@ public sealed class SandboxPaymentProviderTests
         Assert.Contains("sandbox_sess_", a.ProviderSessionId);
     }
 
+    [Theory]
+    [InlineData("http://academy.example/return", "https://academy.example/cancel")]
+    [InlineData("/return", "https://academy.example/cancel")]
+    [InlineData("https://user:pass@academy.example/return", "https://academy.example/cancel")]
+    [InlineData("https://academy.example/return", "javascript:alert(1)")]
+    [InlineData("https://academy.example/return", "file:///tmp/cancel")]
+    public async Task CreateCheckoutSession_RejectsUnsafeReturnUrls(string successUrl, string cancelUrl)
+    {
+        var provider = CreateProvider();
+        var request = new PaymentCheckoutRequest(
+            Guid.NewGuid(), Guid.NewGuid(), "idem-unsafe-return", "USD", 5000,
+            "course", "SA", "Test", successUrl, cancelUrl, null);
+
+        var result = await provider.CreateCheckoutSessionAsync(request, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_return_url", result.ErrorCode);
+        Assert.Null(result.CheckoutUrl);
+    }
+
+    [Fact]
+    public async Task CreateCheckoutSession_RejectsOversizedReturnUrl()
+    {
+        var provider = CreateProvider();
+        var oversizedUrl = "https://academy.example/" + new string('a', 2048);
+        var request = new PaymentCheckoutRequest(
+            Guid.NewGuid(), Guid.NewGuid(), "idem-oversized-return", "USD", 5000,
+            "course", "SA", "Test", oversizedUrl, "https://academy.example/cancel", null);
+
+        var result = await provider.CreateCheckoutSessionAsync(request, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_return_url", result.ErrorCode);
+    }
+
     [Fact]
     public async Task CreateCheckoutSession_PreservesExistingReturnUrlQueryAndFragment()
     {
