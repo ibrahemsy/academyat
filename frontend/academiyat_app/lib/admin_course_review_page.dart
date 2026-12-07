@@ -86,7 +86,7 @@ List<Map<String, dynamic>> parseAdminLevelLessons(Object? value) {
       }
       final lesson = Map<String, dynamic>.from(item);
       final id = lesson['id'];
-      if (id is! String || id.trim().isEmpty || !ids.add(id)) {
+      if (id is! String || id.trim().isEmpty || id != id.trim() || !ids.add(id)) {
         throw const FormatException('يوجد درس بمعرّف فارغ أو مكرر.');
       }
       lessons.add(_deepFreezeJson({
