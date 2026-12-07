@@ -3,6 +3,7 @@
 The repository contains one Flutter client at `frontend/academiyat_app`. The dedicated GitHub Actions workflow `.github/workflows/academiyat-build-verification.yml` validates the Flutter sources and builds:
 
 - A release Flutter Web bundle.
+- A native Windows desktop Release directory.
 - A debug Android APK for QA (not a production-signed APK).
 - The .NET 10 API publish output.
 
@@ -31,9 +32,10 @@ The default Compose CORS origin is `http://localhost:8081`. If the Web client is
 A successful run publishes artifacts named:
 
 - `academiyat-flutter-web`: static Web files. Serve the directory with a static HTTP server or hosting provider.
+- `academiyat-windows-desktop`: complete native Windows application directory.
 - `academiyat-android-qa`: debug APK intended for emulator/device QA only.
 - `academiyat-dotnet-api-linux`: .NET API publish directory.
-- `academiyat-runnable-release-bundle`: ZIP containing Flutter Web, Android QA APK, published API, curriculum, PostgreSQL/Nginx Compose configuration, and a one-command startup guide. The workflow starts the bundled stack and checks API readiness and the web/certificate pages before uploading it.
+- `academiyat-runnable-release-bundle`: ZIP containing Flutter Web, native Windows desktop app, Android QA APK, published API, curriculum, PostgreSQL/Nginx Compose configuration, and Windows/PowerShell startup guidance. The workflow starts the bundled stack and checks API readiness and the web/certificate pages before uploading it.
 
 For a manually dispatched build, supply separate API origins:
 - Web: use `http://localhost:8080` when opening the Web bundle on the same computer as the local Compose API, or your deployed HTTPS API origin.
