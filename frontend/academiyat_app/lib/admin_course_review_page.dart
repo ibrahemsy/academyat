@@ -182,6 +182,184 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     }).toList(growable: false);
   }
 
+  Future<void> _editLesson(
+    Map<String, dynamic> course,
+    String levelId,
+    Map<String, dynamic> levelDocument,
+    Map<String, dynamic> lesson,
+  ) async {
+    final academyId = course['academyId']?.toString() ?? '';
+    final courseId = course['id']?.toString() ?? '';
+    final lessonId = lesson['id']?.toString() ?? '';
+    if (academyId.isEmpty || courseId.isEmpty || lessonId.isEmpty) return;
+
+    final title = Map<String, dynamic>.from(
+      lesson['title'] is Map ? lesson['title'] as Map : <String, dynamic>{},
+    );
+    final titleController = TextEditingController(
+      text: title['ar']?.toString() ?? title['en']?.toString() ?? '',
+    );
+    final content = Map<String, dynamic>.from(
+      lesson['content'] is Map
+          ? lesson['content'] as Map
+          : <String, dynamic>{},
+    );
+    final blocks = (content['blocks'] is List
+            ? (content['blocks'] as List)
+            : <dynamic>[])
+        .map((item) => item is Map
+            ? Map<String, dynamic>.from(item)
+            : <String, dynamic>{})
+        .toList();
+    var textBlock = blocks.cast<Map<String, dynamic>?>().firstWhere(
+      (block) => block != null && block['text'] is Map,
+      orElse: () => null,
+    );
+    final textValue = textBlock?['text'];
+    final bodyController = TextEditingController(
+      text: textValue is Map
+          ? (textValue['ar']?.toString() ?? textValue['en']?.toString() ?? '')
+          : '',
+    );
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تحرير الدرس'),
+          content: SizedBox(
+            width: 560,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: titleController,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      labelText: 'عنوان الدرس بالعربية',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: bodyController,
+                    minLines: 8,
+                    maxLines: 16,
+                    decoration: const InputDecoration(
+                      labelText: 'المحتوى النصي بالعربية',
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'يحافظ الحفظ على بقية بيانات الدرس والوسائط والاختبارات، ويزيد إصدار المستوى. لا يؤدي إلى نشر الدرس.',
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('حفظ التعديلات'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true) {
+      titleController.dispose();
+      bodyController.dispose();
+      return;
+    }
+    if (titleController.text.trim().isEmpty ||
+        bodyController.text.trim().isEmpty) {
+      titleController.dispose();
+      bodyController.dispose();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('أدخل عنوان الدرس ومحتواه قبل الحفظ.')),
+        );
+      }
+      return;
+    }
+
+    try {
+      title['ar'] = titleController.text.trim();
+      final replacement = Map<String, dynamic>.from(lesson)
+        ..['title'] = title
+        ..['reviewStatus'] = 'needs_review';
+      if (textBlock == null) {
+        blocks.add({
+          'type': 'text',
+          'text': {'ar': bodyController.text.trim()},
+        });
+      } else {
+        final updatedText = Map<String, dynamic>.from(
+          textBlock['text'] as Map,
+        )..['ar'] = bodyController.text.trim();
+        textBlock['text'] = updatedText;
+      }
+      content['blocks'] = blocks;
+      replacement['content'] = content;
+      final token = await _token();
+      final response = await http.put(
+        Uri.parse('${widget.baseUrl}/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses/${Uri.encodeComponent(courseId)}/levels/${Uri.encodeComponent(levelId)}/lessons/${Uri.encodeComponent(lessonId)}'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json; charset=utf-8',
+        },
+        body: jsonEncode({
+          'document': replacement,
+          'expectedVersion': levelDocument['version'] is int
+              ? levelDocument['version']
+              : 1,
+        }),
+      ).timeout(const Duration(seconds: 25));
+      final decoded = response.bodyBytes.isEmpty
+          ? null
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final detail = decoded is Map
+            ? decoded['code'] ?? decoded['title']
+            : null;
+        throw Exception(detail?.toString() ??
+            'تعذر حفظ الدرس (HTTP ${response.statusCode}).');
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم حفظ الدرس وإعادته إلى قائمة المراجعة.')),
+      );
+      await _showLevelDetails(course, {
+        ...levelDocument,
+        'version': (levelDocument['version'] is int
+                ? levelDocument['version'] as int
+                : 1) +
+            1,
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(
+            error.toString().replaceFirst('Exception: ', ''),
+          )),
+        );
+      }
+    } finally {
+      titleController.dispose();
+      bodyController.dispose();
+    }
+  }
+
   Future<void> _showLevelDetails(
     Map<String, dynamic> course,
     Map levelRef,
@@ -258,6 +436,24 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
                             const SizedBox(height: 8),
                             Text(_lessonPreview(lesson) ??
                                 'لا يوجد محتوى نصي للمعاينة.'),
+                            const SizedBox(height: 10),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  _editLesson(
+                                    course,
+                                    levelId,
+                                    Map<String, dynamic>.from(decoded),
+                                    Map<String, dynamic>.from(lesson)
+                                      ..remove('_unitTitle'),
+                                  );
+                                },
+                                icon: const Icon(Icons.edit_outlined),
+                                label: const Text('تحرير الدرس'),
+                              ),
+                            ),
                           ],
                         ),
                       ),
