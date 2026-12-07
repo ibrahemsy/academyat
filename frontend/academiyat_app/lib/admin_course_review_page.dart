@@ -140,16 +140,26 @@ Map<String, dynamic> buildAdminLessonRevision(
           ? Map<String, dynamic>.from(item)
           : <String, dynamic>{})
       .toList();
-  final textIndex = blocks.indexWhere(
-    (block) => block['text'] is Map,
-  );
-  if (textIndex < 0) {
+  // Match the API's persisted-document policy: revise the first existing
+  // Arabic text block, falling back to the first text block only when the
+  // lesson has no Arabic text yet. This avoids attaching Arabic to an
+  // English-only block when a later Arabic block already exists.
+  final textIndex = blocks.indexWhere((block) {
+    final text = block['text'];
+    final arabic = text is Map ? text['ar'] : null;
+    return arabic is String && arabic.trim().isNotEmpty;
+  });
+  final fallbackTextIndex = textIndex < 0
+      ? blocks.indexWhere((block) => block['text'] is Map)
+      : textIndex;
+
+  if (fallbackTextIndex < 0) {
     blocks.add({
       'type': 'text',
       'text': {'ar': arabicContent.trim()},
     });
   } else {
-    final block = blocks[textIndex];
+    final block = blocks[fallbackTextIndex];
     final text = Map<String, dynamic>.from(block['text'] as Map)
       ..['ar'] = arabicContent.trim();
     block['text'] = text;
