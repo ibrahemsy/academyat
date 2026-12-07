@@ -245,6 +245,32 @@ void main() {
       expect(source['reviewStatus'], 'approved');
     });
 
+    test('updates the existing Arabic block after an English-only block', () {
+      final revised = buildAdminLessonRevision(
+        {
+          'id': 'lesson-english-first',
+          'content': {
+            'blocks': [
+              {'type': 'text', 'text': {'en': 'English only'}},
+              {
+                'type': 'text',
+                'text': {'en': 'Existing English', 'ar': 'النص القديم'},
+              },
+            ],
+          },
+        },
+        arabicTitle: 'عنوان محدث',
+        arabicContent: 'محتوى محدث',
+      );
+
+      final blocks = (revised['content'] as Map)['blocks'] as List;
+      expect(blocks[0]['text'], {'en': 'English only'});
+      expect(
+        blocks[1]['text'],
+        {'en': 'Existing English', 'ar': 'محتوى محدث'},
+      );
+    });
+
     test('creates a text block for lessons without existing text', () {
       final revised = buildAdminLessonRevision(
         {'id': 'lesson-2', 'content': {'blocks': []}},
