@@ -1,0 +1,377 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+
+const _adminCourseReviewStorage = FlutterSecureStorage();
+
+List<Map<String, dynamic>> parseAdminCourseCatalog(Object? value) {
+  if (value is! Map<String, dynamic> || value['courses'] is! List) {
+    throw const FormatException('صيغة فهرس المقررات غير صحيحة.');
+  }
+  final result = <Map<String, dynamic>>[];
+  final ids = <String>{};
+  for (final item in value['courses'] as List) {
+    if (item is! Map) {
+      throw const FormatException('يحتوي فهرس المقررات على سجل غير صالح.');
+    }
+    final course = Map<String, dynamic>.from(item);
+    final id = course['id'];
+    if (id is! String || id.trim().isEmpty || !ids.add(id)) {
+      throw const FormatException('توجد دورة بمعرّف فارغ أو مكرر في الفهرس.');
+    }
+    result.add(Map.unmodifiable(course));
+  }
+  return List.unmodifiable(result);
+}
+
+class AdminCourseReviewPage extends StatefulWidget {
+  const AdminCourseReviewPage({super.key, required this.baseUrl});
+
+  final String baseUrl;
+
+  @override
+  State<AdminCourseReviewPage> createState() => _AdminCourseReviewPageState();
+}
+
+class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
+  List<Map<String, dynamic>> _courses = const [];
+  Map<String, String> _academyTitles = const {};
+  bool _loading = false;
+  String? _error;
+  String _query = '';
+  String _filter = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<String> _token() async {
+    final token = await _adminCourseReviewStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+    }
+    return token;
+  }
+
+  Future<void> _load() async {
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final token = await _token();
+      final response = await http.get(
+        Uri.parse('${widget.baseUrl}/api/v1/admin/catalog/courses'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty
+          ? null
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final detail = decoded is Map
+            ? decoded['code'] ?? decoded['title']
+            : null;
+        throw Exception(detail?.toString() ??
+            'تعذر تحميل فهرس المقررات (HTTP ${response.statusCode}).');
+      }
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('استجابة فهرس المقررات غير صحيحة.');
+      }
+      final courses = parseAdminCourseCatalog(decoded);
+      final academies = <String, String>{};
+      final academyItems = decoded['academies'];
+      if (academyItems is List) {
+        for (final item in academyItems.whereType<Map>()) {
+          final id = item['id'];
+          if (id is String && id.isNotEmpty) {
+            academies[id] = _localized(item['title']) ?? id;
+          }
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _courses = courses;
+        _academyTitles = Map.unmodifiable(academies);
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error =
+            error.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String? _localized(Object? value) {
+    if (value is String) return value;
+    if (value is Map) {
+      final ar = value['ar'];
+      final en = value['en'];
+      if (ar is String && ar.trim().isNotEmpty) return ar;
+      if (en is String && en.trim().isNotEmpty) return en;
+    }
+    return null;
+  }
+
+  String _stateLabel(Object? value) => switch (value?.toString()) {
+    'published' => 'منشور',
+    'draft' => 'مسودة',
+    'review' => 'قيد المراجعة',
+    'approved' => 'معتمد',
+    'needs_review' => 'بانتظار المراجعة',
+    'in_review' => 'قيد التدقيق',
+    'rejected' => 'مرفوض',
+    'public' => 'عام',
+    'private' => 'خاص',
+    _ => value?.toString() ?? 'غير محدد',
+  };
+
+  List<Map<String, dynamic>> get _visibleCourses {
+    final query = _query.trim().toLowerCase();
+    return _courses.where((course) {
+      final status = course['status']?.toString() ?? 'draft';
+      final review = course['reviewStatus']?.toString() ?? 'needs_review';
+      final matchesFilter = switch (_filter) {
+        'pending' => review != 'approved',
+        'published' => status == 'published',
+        'draft' => status != 'published',
+        _ => true,
+      };
+      final title = _localized(course['title']) ?? '';
+      final id = course['id']?.toString() ?? '';
+      final academyId = course['academyId']?.toString() ?? '';
+      final matchesQuery = query.isEmpty ||
+          title.toLowerCase().contains(query) ||
+          id.toLowerCase().contains(query) ||
+          academyId.toLowerCase().contains(query);
+      return matchesFilter && matchesQuery;
+    }).toList(growable: false);
+  }
+
+  Future<void> _showCourseDetails(Map<String, dynamic> course) async {
+    final academyId = course['academyId']?.toString() ?? '';
+    final courseId = course['id']?.toString() ?? '';
+    if (academyId.isEmpty || courseId.isEmpty) return;
+    try {
+      final token = await _token();
+      final response = await http.get(
+        Uri.parse('${widget.baseUrl}/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses/${Uri.encodeComponent(courseId)}'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty
+          ? null
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        final detail = decoded is Map
+            ? decoded['code'] ?? decoded['title']
+            : null;
+        throw Exception(detail?.toString() ??
+            'تعذر تحميل تفاصيل الدورة (HTTP ${response.statusCode}).');
+      }
+      if (!mounted) return;
+      final document = Map<String, dynamic>.from(decoded);
+      final levels = document['levelRefs'] is List
+          ? (document['levelRefs'] as List).whereType<Map>().toList()
+          : <Map>[];
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * .78,
+                ),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    Text(_localized(document['title']) ?? courseId,
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 6),
+                    Text('معرّف الدورة: $courseId'),
+                    Text('الأكاديمية: ${_academyTitles[academyId] ?? academyId}'),
+                    Text('الحالة: ${_stateLabel(document['status'])}'),
+                    Text('الظهور: ${_stateLabel(document['visibility'])}'),
+                    Text('المراجعة: ${_stateLabel((document['provenance'] as Map?)?['reviewStatus'])}'),
+                    Text('إصدار المحتوى: ${document['contentVersion'] ?? 1}'),
+                    const Divider(height: 28),
+                    Text('المستويات (${levels.length})',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    if (levels.isEmpty)
+                      const ListTile(
+                        leading: Icon(Icons.info_outline),
+                        title: Text('لا توجد مستويات مرتبطة بهذه الدورة.'),
+                      ),
+                    for (final level in levels)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.layers_outlined),
+                        title: Text(_localized(level['title']) ??
+                            level['id']?.toString() ?? 'مستوى'),
+                        subtitle: Text(
+                          'الحالة: ${_stateLabel(level['status'])} · المراجعة: ${_stateLabel(level['reviewStatus'])}',
+                        ),
+                        trailing: Text('v${level['version'] ?? 1}'),
+                      ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'هذه شاشة مراجعة وقراءة فقط. لا يتم اعتماد أو نشر أي محتوى تلقائياً؛ يجب استكمال مراجعة المستويات والدروس قبل إتاحتها للطلاب.',
+                      style: TextStyle(color: Colors.black54),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(
+            error.toString().replaceFirst('Exception: ', ''),
+          )),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = _visibleCourses;
+    final pending = _courses.where((course) =>
+        (course['reviewStatus']?.toString() ?? 'needs_review') != 'approved').length;
+    final published = _courses.where((course) =>
+        course['status']?.toString() == 'published').length;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('مراجعة المقررات'),
+          actions: [
+            IconButton(
+              tooltip: 'تحديث الفهرس',
+              onPressed: _loading ? null : _load,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        body: _loading && _courses.isEmpty
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null && _courses.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.error_outline, size: 42),
+                          const SizedBox(height: 12),
+                          Text(_error!, textAlign: TextAlign.center),
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            onPressed: _load,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('إعادة المحاولة'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          _SummaryChip(label: 'إجمالي المقررات', value: _courses.length),
+                          _SummaryChip(label: 'بانتظار المراجعة', value: pending),
+                          _SummaryChip(label: 'منشور', value: published),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        onChanged: (value) => setState(() => _query = value),
+                        decoration: const InputDecoration(
+                          labelText: 'بحث عن مقرر أو معرّف',
+                          prefixIcon: Icon(Icons.search),
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String>(
+                        value: _filter,
+                        decoration: const InputDecoration(
+                          labelText: 'تصفية المقررات',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'all', child: Text('جميع المقررات')),
+                          DropdownMenuItem(value: 'pending', child: Text('بانتظار المراجعة')),
+                          DropdownMenuItem(value: 'draft', child: Text('المسودات')),
+                          DropdownMenuItem(value: 'published', child: Text('المنشورة')),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _filter = value ?? 'all'),
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 8),
+                        Text(_error!, style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        )),
+                      ],
+                      const SizedBox(height: 12),
+                      Text('النتائج: ${visible.length}',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      if (visible.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text('لا توجد مقررات مطابقة للفلاتر.'),
+                        ),
+                      for (final course in visible)
+                        Card(
+                          child: ListTile(
+                            leading: const CircleAvatar(
+                              child: Icon(Icons.menu_book_outlined),
+                            ),
+                            title: Text(_localized(course['title']) ??
+                                course['id'].toString()),
+                            subtitle: Text(
+                              '${_academyTitles[course['academyId']?.toString()] ?? course['academyId'] ?? 'أكاديمية غير محددة'}'
+                              ' · ${_stateLabel(course['status'])}'
+                              ' · ${_stateLabel(course['reviewStatus'])}',
+                            ),
+                            trailing: const Icon(Icons.chevron_left),
+                            onTap: () => _showCourseDetails(course),
+                          ),
+                        ),
+                    ],
+                  ),
+      ),
+    );
+  }
+}
+
+class _SummaryChip extends StatelessWidget {
+  const _SummaryChip({required this.label, required this.value});
+
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => Chip(
+    avatar: const Icon(Icons.assessment_outlined, size: 18),
+    label: Text('$label: $value'),
+  );
+}
