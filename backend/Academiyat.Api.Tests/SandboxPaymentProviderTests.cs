@@ -147,6 +147,36 @@ public sealed class SandboxPaymentProviderTests
         Assert.Equal("idem-abc", result.IdempotencyKey);
     }
 
+    [Theory]
+    [InlineData("", "invalid_currency")]
+    [InlineData("US", "invalid_currency")]
+    [InlineData("USDD", "invalid_currency")]
+    [InlineData("1SD", "invalid_currency")]
+    [InlineData("€UR", "invalid_currency")]
+    public async Task Refund_RejectsInvalidCurrency(string currency, string expectedError)
+    {
+        var provider = CreateProvider();
+
+        var result = await provider.RefundAsync(
+            "tx_currency", 1000, currency, "test", CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal(expectedError, result.ErrorCode);
+        Assert.Null(result.ProviderRefundId);
+    }
+
+    [Fact]
+    public async Task Refund_AcceptsLowercaseCurrencyCode()
+    {
+        var provider = CreateProvider();
+
+        var result = await provider.RefundAsync(
+            "tx_currency_lower", 1000, " usd ", "test", CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.NotNull(result.ProviderRefundId);
+    }
+
     [Fact]
     public async Task Refund_ReturnsDeterministicId()
     {
