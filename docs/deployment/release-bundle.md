@@ -29,7 +29,7 @@ The `windows/` directory contains the complete native Flutter Windows Release ou
 
 ## 4. Android QA
 
-The `android/academiyat-android-qa.apk` file is a debug APK for QA only. It is not production-signed. The debug variant permits local HTTP for emulator testing; production release variants remain HTTPS-only. Its default API address is `http://10.0.2.2:8080`, which works from the Android emulator when Docker is running on the same host. A physical device needs reachable LAN or HTTPS API and certificate-page origins; set both Android build inputs before building the APK.
+The `android/academiyat-android-qa.apk` file is a debug APK for QA only. It is not production-signed. The debug variant permits local HTTP for emulator testing; production release variants remain HTTPS-only. Its default API address is `http://10.0.2.2:8080`, which works from the Android emulator when Docker is running on the same host. A physical Android device needs LAN-reachable API and certificate-page origins. For trusted-LAN testing only, change the Compose port bindings from `127.0.0.1:8080:8080` and `127.0.0.1:8081:80` to `8080:8080` and `8081:80`, allow those ports through the computer's firewall, and build the APK with the computer's LAN IP in both Android URL inputs. Restore loopback-only bindings after testing.
 
 ## 5. Production checklist
 
