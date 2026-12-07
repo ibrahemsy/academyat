@@ -1856,7 +1856,8 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         Guid creatorProfileId, string currencyCode, CancellationToken ct)
     {
         if (_dataSource is null) throw new InvalidOperationException("database_unavailable");
-        var currency = currencyCode.Trim().ToUpperInvariant();
+        if (!TryNormalizeCurrencyCode(currencyCode, out var currency) || currency is null)
+            throw new ArgumentException("invalid_currency", nameof(currencyCode));
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = new NpgsqlCommand("""
