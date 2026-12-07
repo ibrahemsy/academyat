@@ -174,6 +174,45 @@ class _PlatformSubscriptionPurchasePageState
     }
   }
 
+
+  Future<void> _verifyActivation() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final token = await _purchaseStorage.read(key: 'access_token');
+      if (token == null || token.isEmpty) {
+        throw Exception('سجّل الدخول مجدداً للتحقق من الاشتراك.');
+      }
+      final response = await http.get(
+        Uri.parse('$_purchaseApiUrl/api/v1/account/subscription'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        throw Exception('تعذر التحقق من حالة الاشتراك.');
+      }
+      if (decoded['hasSubscription'] == true && mounted) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('لم يصل تأكيد الدفع بعد. أعد المحاولة بعد اكتمال إشعار مزود الدفع.'),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
