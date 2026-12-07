@@ -2062,10 +2062,10 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
             return (null, 0, "invalid_status");
 
         var key = string.IsNullOrWhiteSpace(providerKey) ? null : providerKey.Trim().ToLowerInvariant();
-        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
-        var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim().ToUpperInvariant();
-        if (country is not null && country.Length != 2) return (null, 0, "invalid_country_code");
-        if (currency is not null && currency.Length != 3) return (null, 0, "invalid_currency");
+        if (!TryNormalizeCountryCode(countryCode, out var country))
+            return (null, 0, "invalid_country_code");
+        if (!TryNormalizeCurrencyCode(currencyCode, out var currency))
+            return (null, 0, "invalid_currency");
         if (_dataSource is null) return (null, 0, "database_unavailable");
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
@@ -2126,10 +2126,11 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         string environment,
         CancellationToken ct)
     {
+        if (!TryNormalizeCountryCode(countryCode, out var country) ||
+            !TryNormalizeCurrencyCode(currencyCode, out var currency) ||
+            environment is not ("sandbox" or "production"))
+            return null;
         if (_dataSource is null) return null;
-
-        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
-        var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim().ToUpperInvariant();
 
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = new NpgsqlCommand("""
