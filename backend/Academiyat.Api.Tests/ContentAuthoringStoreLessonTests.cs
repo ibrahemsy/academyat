@@ -17,7 +17,7 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
     public async Task Update_lesson_preserves_order_and_increments_content_and_level_versions()
     {
         WriteLevel(4);
-        var replacement = JsonNode.Parse("""{"id":"lesson-a","title":{"ar":"عنوان جديد"},"content":{"blocks":[{"type":"text","text":{"ar":"محتوى جديد"}}]},"reviewStatus":"needs_review"}""")!.AsObject();
+        var replacement = JsonNode.Parse("""{"id":"lesson-a","title":{"ar":"عنوان جديد"},"content":{"blocks":[{"type":"text","text":{"ar":"محتوى جديد"}}]},"media":{"videos":["attacker-video"]},"assessmentRefs":["attacker-quiz"],"prerequisites":["attacker-prerequisite"],"status":"published","reviewStatus":"approved"}""")!.AsObject();
 
         var result = await CreateStore().UpdateLessonAsync("academy-a", "course-a", "level-a", "lesson-a", replacement, 4, CancellationToken.None);
 
@@ -27,6 +27,11 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
         Assert.Equal(2000, savedLesson["order"]!.GetValue<int>());
         Assert.Equal(3, savedLesson["contentVersion"]!.GetValue<int>());
         Assert.Equal("needs_review", savedLesson["reviewStatus"]!.GetValue<string>());
+        Assert.Equal("video-original", savedLesson["media"]!["videos"]![0]!.GetValue<string>());
+        Assert.Equal("pdf-original", savedLesson["media"]!["pdfs"]![0]!.GetValue<string>());
+        Assert.Equal("quiz-original", savedLesson["assessmentRefs"]![0]!.GetValue<string>());
+        Assert.Equal("prerequisite-original", savedLesson["prerequisites"]![0]!.GetValue<string>());
+        Assert.Equal("draft", savedLesson["status"]!.GetValue<string>());
     }
 
     [Fact]
@@ -64,7 +69,16 @@ public sealed class ContentAuthoringStoreLessonTests : IDisposable
             ["order"] = 2000,
             ["contentVersion"] = 2,
             ["title"] = new JsonObject { ["ar"] = "العنوان القديم" },
-            ["content"] = new JsonObject { ["blocks"] = new JsonArray() }
+            ["content"] = new JsonObject { ["blocks"] = new JsonArray() },
+            ["media"] = new JsonObject
+            {
+                ["videos"] = new JsonArray("video-original"),
+                ["pdfs"] = new JsonArray("pdf-original")
+            },
+            ["assessmentRefs"] = new JsonArray("quiz-original"),
+            ["prerequisites"] = new JsonArray("prerequisite-original"),
+            ["status"] = "draft",
+            ["reviewStatus"] = "approved"
         };
         var document = new JsonObject
         {
