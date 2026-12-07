@@ -135,4 +135,26 @@ public sealed class PlatformSubscriptionSchemaTests
             sql, StringComparison.OrdinalIgnoreCase);
     }
 
+
+    [Fact]
+    public void EntitlementUsageLedgerIsTransactionalQuotaSafeAndProtectedByRls()
+    {
+        var sql = ReadMigration("20261213_platform_subscription_entitlement_usage.sql");
+
+        Assert.StartsWith("BEGIN;", sql.Trim(), StringComparison.OrdinalIgnoreCase);
+        Assert.EndsWith("COMMIT;", sql.Trim(), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("CREATE TABLE IF NOT EXISTS platform_subscription_entitlement_usage",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("REFERENCES platform_user_subscriptions(id) ON DELETE CASCADE",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("UNIQUE (subscription_id, entitlement_key, period_start, period_end)",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("used_units bigint NOT NULL CHECK (used_units >= 0)",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("CHECK (period_end > period_start)",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ALTER TABLE platform_subscription_entitlement_usage ENABLE ROW LEVEL SECURITY",
+            sql, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("DROP TABLE", sql, StringComparison.OrdinalIgnoreCase);
+    }
 }

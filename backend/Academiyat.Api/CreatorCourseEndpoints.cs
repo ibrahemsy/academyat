@@ -25,7 +25,7 @@ public static class CreatorCourseEndpoints
                     _ => Results.BadRequest(new { code = error })
                 };
             return Results.Created($"/api/v1/creator/courses/{course.Id}", course);
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequirePlatformEntitlement("course.create");
 
         app.MapGet("/api/v1/creator/{slug}/courses", async (
             string slug, CreatorCourseStore courses, CancellationToken ct) =>
