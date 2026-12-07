@@ -81,11 +81,8 @@ if (-not (Test-Path $envFile)) {
             $line
         }
     }
-    [System.IO.File]::WriteAllLines(
-        $envFile,
-        [string[]]$configuredLines,
-        (New-Object System.Text.UTF8Encoding($false))
-    )
+    $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+    [System.IO.File]::WriteAllLines($envFile, [string[]]$configuredLines, $utf8NoBom)
 
     Write-Host ""
     Write-Host "Created .env with unique secrets. Keep this file private." -ForegroundColor Green
