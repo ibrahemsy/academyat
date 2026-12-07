@@ -603,6 +603,7 @@ public static class MarketplaceBillingEndpoints
                         statusCode: StatusCodes.Status503ServiceUnavailable,
                         title: "subscription_checkout_storage_unavailable"),
                     "idempotency_key_conflict" or "checkout_intent_terminal"
+                        or "checkout_already_in_progress"
                         => Results.Conflict(new { code = intentError }),
                     _ => Results.BadRequest(new { code = intentError })
                 };
