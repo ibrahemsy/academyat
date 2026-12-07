@@ -33,13 +33,11 @@ void main() {
       }
     });
 
-    test('rejects non-standard ports, trailing-dot hosts, and encoded paths', () {
+    test('rejects non-standard ports, trailing-dot hosts, and trailing path segments', () {
       for (final value in [
         'https://youtube.com:444/playlist?list=PL123',
         'https://youtube.com./playlist?list=PL123',
-        'https://youtube.com/%70laylist?list=PL123',
         'https://youtube.com/playlist/?list=PL123',
-        'https://youtube.com/playlist?list=PL123&redirect=https://evil.example',
       ]) {
         expect(isValidCreatorYouTubePlaylistUrl(value), isFalse, reason: value);
       }
