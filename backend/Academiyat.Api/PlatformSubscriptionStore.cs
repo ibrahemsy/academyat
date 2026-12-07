@@ -403,6 +403,9 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
 
     public async Task<PlatformSubscriptionCaptureResult> ActivateFromVerifiedCheckoutAsync(
         Guid expectedIntentId,
+        Guid expectedUserId,
+        Guid expectedPlanId,
+        Guid expectedPriceId,
         string idempotencyKey,
         string providerEventId,
         string eventType,
@@ -412,8 +415,9 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
         string payloadHash,
         CancellationToken ct)
     {
-        if (expectedIntentId == Guid.Empty || string.IsNullOrWhiteSpace(idempotencyKey)
-            || idempotencyKey.Length > 128)
+        if (expectedIntentId == Guid.Empty || expectedUserId == Guid.Empty
+            || expectedPlanId == Guid.Empty || expectedPriceId == Guid.Empty
+            || string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128)
             return new(null, false, "invalid_checkout_identity");
         if (string.IsNullOrWhiteSpace(providerEventId) || providerEventId.Length > 256
             || string.IsNullOrWhiteSpace(providerTransactionId) || providerTransactionId.Length > 256)
@@ -488,7 +492,7 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
             var intentStatus = "";
             string? existingTransactionId = null;
             await using (var intentRead = new NpgsqlCommand("""
-                SELECT i.id, i.user_id, i.plan_id, p.billing_interval,
+                SELECT i.id, i.user_id, i.plan_id, i.price_id, p.billing_interval,
                        i.currency_code, i.amount_minor, i.status, i.provider_transaction_id
                 FROM platform_subscription_checkout_intents i
                 JOIN platform_subscription_plans p ON p.id = i.plan_id
@@ -503,11 +507,15 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
                     foundIntentId = reader.GetGuid(0);
                     userId = reader.GetGuid(1);
                     planId = reader.GetGuid(2);
-                    interval = reader.GetString(3);
-                    currency = reader.GetString(4).Trim();
-                    expectedAmount = reader.GetInt64(5);
-                    intentStatus = reader.GetString(6);
-                    existingTransactionId = reader.IsDBNull(7) ? null : reader.GetString(7);
+                    var storedPriceId = reader.GetGuid(3);
+                    interval = reader.GetString(4);
+                    currency = reader.GetString(5).Trim();
+                    expectedAmount = reader.GetInt64(6);
+                    intentStatus = reader.GetString(7);
+                    existingTransactionId = reader.IsDBNull(8) ? null : reader.GetString(8);
+                    if (userId != expectedUserId || planId != expectedPlanId
+                        || storedPriceId != expectedPriceId)
+                        foundIntentId = Guid.Empty;
                 }
                 await reader.CloseAsync();
             }
@@ -516,7 +524,7 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
                 await transaction.RollbackAsync(ct);
                 return new(null, false, "subscription_checkout_intent_not_found");
             }
-            if (foundIntentId.Value != expectedIntentId)
+            if (foundIntentId.Value == Guid.Empty || foundIntentId.Value != expectedIntentId)
             {
                 await transaction.RollbackAsync(ct);
                 return new(null, false, "subscription_checkout_intent_mismatch");
