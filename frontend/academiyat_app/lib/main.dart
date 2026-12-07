@@ -213,22 +213,44 @@ List<Academy> filterAcademiesByStage(
   return academies.where((academy) => academy.stage == stage).toList();
 }
 
+List<Map<String, dynamic>> _catalogueObjectList(
+  Object? value,
+  String fieldName,
+) {
+  if (value == null) return const [];
+  if (value is! List) {
+    throw FormatException('حقل $fieldName في فهرس الأكاديميات يجب أن يكون قائمة');
+  }
+
+  final items = <Map<String, dynamic>>[];
+  for (var index = 0; index < value.length; index++) {
+    final item = value[index];
+    if (item is! Map || item.keys.any((key) => key is! String)) {
+      throw FormatException(
+        'العنصر رقم ${index + 1} في $fieldName ليس كائناً صالحاً',
+      );
+    }
+    items.add(Map<String, dynamic>.from(item));
+  }
+  return List.unmodifiable(items);
+}
+
 class Catalogue {
   const Catalogue({required this.academies, required this.courses});
 
   final List<Academy> academies;
   final List<Map<String, dynamic>> courses;
 
-  factory Catalogue.fromJson(Map<String, dynamic> json) => Catalogue(
-        academies: (json['academies'] as List? ?? const [])
-            .whereType<Map>()
-            .map((item) => Academy.fromJson(Map<String, dynamic>.from(item)))
-            .toList(),
-        courses: (json['courses'] as List? ?? const [])
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList(),
-      );
+  factory Catalogue.fromJson(Map<String, dynamic> json) {
+    final academyItems = _catalogueObjectList(json['academies'], 'academies');
+    final courseItems = _catalogueObjectList(json['courses'], 'courses');
+    return Catalogue(
+      academies: List.unmodifiable(
+        academyItems.map(Academy.fromJson),
+      ),
+      courses: courseItems,
+    );
+  }
 }
 
 class CatalogueService {
