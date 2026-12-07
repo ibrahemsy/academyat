@@ -281,14 +281,13 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
     {
         if (_dataSource is null) return (null, "database_unavailable");
         if (amountMinor < 0) return (null, "invalid_amount");
-        if (string.IsNullOrWhiteSpace(currencyCode) || currencyCode.Length != 3)
+        if (!TryNormalizeCurrencyCode(currencyCode, out var currency) || currency is null)
             return (null, "invalid_currency");
         if (provider is not ("google_play" or "apple_app_store" or "web" or "local_provider"))
             return (null, "invalid_provider");
         if (string.IsNullOrWhiteSpace(reason) || reason.Length > 500)
             return (null, "reason_required");
 
-        var currency = currencyCode.Trim().ToUpperInvariant();
         if (!TryNormalizeCountryCode(countryCode, out var country))
             return (null, "invalid_country_code");
 
@@ -588,6 +587,20 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
 
         var candidate = value.Trim();
         if (candidate.Length != 2 || !candidate.All(char.IsAsciiLetter))
+            return false;
+
+        normalized = candidate.ToUpperInvariant();
+        return true;
+    }
+
+    public static bool TryNormalizeCurrencyCode(string? value, out string? normalized)
+    {
+        normalized = null;
+        if (string.IsNullOrWhiteSpace(value))
+            return true;
+
+        var candidate = value.Trim();
+        if (candidate.Length != 3 || !candidate.All(char.IsAsciiLetter))
             return false;
 
         normalized = candidate.ToUpperInvariant();
@@ -1508,9 +1521,7 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         if (_dataSource is null) return (null, "database_unavailable");
         if (amountMinor <= 0) return (null, "invalid_amount");
 
-        var currency = currencyCode?.Trim().ToUpperInvariant();
-        if (currency is null || currency.Length != 3
-            || !currency.All(c => c is >= 'A' and <= 'Z'))
+        if (!TryNormalizeCurrencyCode(currencyCode, out var currency) || currency is null)
             return (null, "invalid_currency");
 
         var provider = payoutProvider?.Trim();
@@ -1916,8 +1927,10 @@ public sealed class MarketplaceBillingStore : IAsyncDisposable
         if (status is not ("disabled" or "pending_setup" or "testing" or "active" or "suspended"))
             return (null, "invalid_status");
 
-        var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
-        var currency = string.IsNullOrWhiteSpace(currencyCode) ? null : currencyCode.Trim().ToUpperInvariant();
+        if (!TryNormalizeCountryCode(countryCode, out var country))
+            return (null, "invalid_country_code");
+        if (!TryNormalizeCurrencyCode(currencyCode, out var currency))
+            return (null, "invalid_currency");
         var caps = capabilities ?? new JsonObject();
         var id = Guid.NewGuid();
 

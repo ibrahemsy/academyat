@@ -319,6 +319,25 @@ public sealed class MarketplaceBillingMathTests
         Assert.Equal(expected, normalized);
     }
 
+    [Theory]
+    [InlineData(null, true, null)]
+    [InlineData("", true, null)]
+    [InlineData("   ", true, null)]
+    [InlineData("usd", true, "USD")]
+    [InlineData(" Gbp ", true, "GBP")]
+    [InlineData("US", false, null)]
+    [InlineData("USDD", false, null)]
+    [InlineData("1SD", false, null)]
+    [InlineData("€UR", false, null)]
+    public void TryNormalizeCurrencyCode_RequiresThreeAsciiLettersOrNull(
+        string? input, bool expectedValid, string? expected)
+    {
+        var valid = MarketplaceBillingStore.TryNormalizeCurrencyCode(input, out var normalized);
+
+        Assert.Equal(expectedValid, valid);
+        Assert.Equal(expected, normalized);
+    }
+
     [Fact]
     public void CalculateSplit_NoFloatingPointDrift_OnLargeAmounts()
     {
