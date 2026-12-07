@@ -520,6 +520,7 @@ public static class MarketplaceBillingEndpoints
             var items = new List<object>();
             foreach (var plan in plans)
             {
+                if (plan.BillingInterval is not ("monthly" or "yearly")) continue;
                 var price = await billing.GetEffectivePriceAsync(
                     plan.Id, country, currency, "web", DateTimeOffset.UtcNow, ct);
                 if (price is null || price.AmountMinor <= 0) continue;
@@ -578,6 +579,17 @@ public static class MarketplaceBillingEndpoints
                     title: "subscription_status_unavailable");
             if (current is not null)
                 return Results.Conflict(new { code = "active_subscription_already_exists" });
+
+            var (activePlans, planError) = await billing.ListPlansWithStatusAsync(true, ct);
+            if (planError is not null)
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "subscription_plans_unavailable");
+            var selectedPlan = activePlans.FirstOrDefault(plan => plan.Id == request.PlanId);
+            if (selectedPlan is null)
+                return Results.NotFound(new { code = "active_subscription_plan_not_found" });
+            if (selectedPlan.BillingInterval is not ("monthly" or "yearly"))
+                return Results.BadRequest(new { code = "unsupported_subscription_billing_interval" });
 
             var price = await billing.GetEffectivePriceAsync(
                 request.PlanId, countryCode, currency, "web", DateTimeOffset.UtcNow, ct);
