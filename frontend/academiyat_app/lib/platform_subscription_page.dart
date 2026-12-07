@@ -23,6 +23,8 @@ class _PlatformSubscriptionPageState extends State<PlatformSubscriptionPage> {
   bool _hasSubscription = false;
   bool _loading = true;
   String? _error;
+  String? _historyError;
+  List<Map<String, dynamic>> _history = [];
 
   @override
   void initState() {
@@ -66,6 +68,29 @@ class _PlatformSubscriptionPageState extends State<PlatformSubscriptionPage> {
               ? Map<String, dynamic>.from(subscription)
               : null;
         });
+      }
+
+      try {
+        final historyResponse = await http.get(
+          Uri.parse('$_subscriptionApiBaseUrl/api/v1/account/subscription/history?page=1&pageSize=20'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 20));
+        final historyDecoded = jsonDecode(utf8.decode(historyResponse.bodyBytes));
+        if (historyResponse.statusCode != 200 || historyDecoded is! Map) {
+          throw Exception('تعذر تحميل سجل الاشتراكات.');
+        }
+        if (mounted) {
+          setState(() {
+            _history = (historyDecoded['items'] as List? ?? const [])
+                .whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item))
+                .toList();
+            _historyError = null;
+          });
+        }
+      } catch (historyError) {
+        if (mounted) setState(() => _historyError =
+            historyError.toString().replaceFirst('Exception: ', ''));
       }
     } catch (error) {
       if (mounted) {
@@ -132,14 +157,15 @@ class _PlatformSubscriptionPageState extends State<PlatformSubscriptionPage> {
                       label: const Text('إعادة المحاولة'),
                     ),
                   )
-                : !_hasSubscription || _subscription == null
-                    ? const _MessageState(
-                        icon: Icons.workspace_premium_outlined,
-                        message: 'لا يوجد اشتراك منصة فعال مرتبط بحسابك حالياً.',
-                      )
-                    : ListView(
+                : ListView(
                         padding: const EdgeInsets.all(20),
                         children: [
+                          if (!_hasSubscription || _subscription == null)
+                            const _MessageState(
+                              icon: Icons.workspace_premium_outlined,
+                              message: 'لا يوجد اشتراك منصة فعال مرتبط بحسابك حالياً.',
+                            )
+                          else ...[
                           Card(
                             child: Padding(
                               padding: const EdgeInsets.all(18),
@@ -221,6 +247,32 @@ class _PlatformSubscriptionPageState extends State<PlatformSubscriptionPage> {
                                 ),
                               );
                             }),
+                          ],
+                          const SizedBox(height: 24),
+                          Text(
+                            'سجل الاشتراكات',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 8),
+                          if (_historyError != null)
+                            Text(_historyError!, style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ))
+                          else if (_history.isEmpty)
+                            const Text('لا يوجد سجل اشتراكات سابق لهذا الحساب.')
+                          else
+                            ..._history.map((item) => Card(
+                              child: ListTile(
+                                leading: const Icon(Icons.receipt_long_outlined),
+                                title: Text(item['planKey']?.toString() ?? 'اشتراك'),
+                                subtitle: Text(
+                                  '${_statusLabel(item['status']?.toString())} • '
+                                  '${item['provider'] ?? ''} • '
+                                  '${item['amountMinor'] ?? 0} ${item['currencyCode'] ?? ''}',
+                                ),
+                                trailing: Text(_dateLabel(item['createdAt'])),
+                              ),
+                            )),
                         ],
                       ),
       ),
