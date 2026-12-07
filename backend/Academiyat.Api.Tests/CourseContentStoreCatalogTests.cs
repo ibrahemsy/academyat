@@ -112,13 +112,49 @@ public sealed class CourseContentStoreCatalogTests : IDisposable
 
 
     [Fact]
-    public async Task Duplicate_course_identifiers_are_rejected()
+    public async Task Same_course_identifier_is_allowed_across_different_academies()
+    {
+        WriteCatalog("""
+        {
+          "academies": [{"id":"academy-a"},{"id":"academy-b"}],
+          "courses": [
+            {"id":"intro","academyId":"academy-a"},
+            {"id":"intro","academyId":"academy-b"}
+          ]
+        }
+        """);
+
+        var json = await CreateStore().ReadCatalogAsync(
+            CancellationToken.None, includeDrafts: true);
+
+        using var document = JsonDocument.Parse(json!);
+        Assert.Equal(2, document.RootElement.GetProperty("courses").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Duplicate_course_identifiers_inside_same_academy_are_rejected()
+    {
+        WriteCatalog("""
+        {
+          "academies": [{"id":"academy-a"}],
+          "courses": [
+            {"id":"intro","academyId":"academy-a"},
+            {"id":"intro","academyId":"academy-a"}
+          ]
+        }
+        """);
+
+        await Assert.ThrowsAsync<JsonException>(() =>
+            CreateStore().ReadCatalogAsync(CancellationToken.None, includeDrafts: true));
+    }
+
+    [Fact]
+    public async Task Duplicate_legacy_course_identifiers_without_academy_are_rejected()
     {
         WriteCatalog("""{"academies":[],"courses":[{"id":"same"},{"id":"same"}]}""");
 
-        var store = CreateStore();
-        await Assert.ThrowsAsync<JsonException>(
-            () => store.ReadCatalogAsync(CancellationToken.None, includeDrafts: true));
+        await Assert.ThrowsAsync<JsonException>(() =>
+            CreateStore().ReadCatalogAsync(CancellationToken.None, includeDrafts: true));
     }
 
     [Fact]
