@@ -31,6 +31,7 @@ class _AdminSubscriptionMonitoringPageState
 
   Future<void> _load({int? page}) async {
     if (_busy) return;
+    var completed = false;
     setState(() {
       _busy = true;
       _error = null;
@@ -124,6 +125,7 @@ class _AdminSubscriptionMonitoringPageState
             : 'HTTP ${response.statusCode}';
         throw Exception(code.toString());
       }
+      completed = true;
       if (mounted) {
         final expired = decoded['expiredSubscriptions'] ?? 0;
         final abandoned = decoded['expiredCheckoutIntents'] ?? 0;
@@ -143,7 +145,7 @@ class _AdminSubscriptionMonitoringPageState
     } finally {
       if (mounted) {
         setState(() => _busy = false);
-        await _load(page: 1);
+        if (completed) await _load(page: 1);
       }
     }
   }
