@@ -117,4 +117,43 @@ void main() {
 
     expect(requests, 2);
   });
+
+  testWidgets('does not dispose an injected health service', (tester) async {
+    final service = _TrackingApiHealthService();
+
+    await tester.pumpWidget(MaterialApp(
+      home: ApiDiagnosticsPage(
+        apiBaseUrl: 'http://localhost:8080',
+        healthService: service,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+
+    expect(service.wasDisposed, isFalse);
+  });
+}
+
+class _TrackingApiHealthService extends ApiHealthService {
+  _TrackingApiHealthService()
+      : super(
+          client: MockClient((_) async => http.Response(
+                jsonEncode({
+                  'status': 'ready',
+                  'service': 'academiyat-api',
+                  'database': 'reachable',
+                  'version': 'v1',
+                }),
+                200,
+              )),
+        );
+
+  bool wasDisposed = false;
+
+  @override
+  void dispose() {
+    wasDisposed = true;
+    super.dispose();
+  }
 }
