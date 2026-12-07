@@ -115,8 +115,8 @@ bool canContinueEnrollment(Map<String, dynamic> enrollment) {
 }
 
 bool canRequestEnrollmentCertificate(Map<String, dynamic> enrollment) {
-  final status = enrollment['status']?.toString();
-  return status == 'active' || status == 'completed';
+  // The API only issues a certificate after every published lesson is complete.
+  return enrollment['status']?.toString() == 'completed';
 }
 
 double calculateWeightedLearningProgress(
