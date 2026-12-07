@@ -1,0 +1,39 @@
+using System.Security.Claims;
+
+namespace Academiyat.Api;
+
+public static class PlatformSubscriptionEndpoints
+{
+    public static void MapPlatformSubscriptionEndpoints(this WebApplication app)
+    {
+        app.MapGet("/api/v1/account/subscription", async (
+            ClaimsPrincipal principal,
+            PlatformSubscriptionStore subscriptions,
+            CancellationToken ct) =>
+        {
+            var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(subject, out var userId))
+                return Results.Unauthorized();
+
+            if (!subscriptions.IsAvailable)
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "subscription_service_unavailable");
+
+            var (subscription, error) =
+                await subscriptions.GetCurrentForUserAsync(userId, ct);
+            if (error == "database_unavailable")
+                return Results.Problem(
+                    statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "subscription_service_unavailable");
+            if (error is not null)
+                return Results.BadRequest(new { code = error });
+
+            return Results.Ok(new
+            {
+                hasSubscription = subscription is not null,
+                subscription
+            });
+        }).RequireAuthorization();
+    }
+}
