@@ -36,6 +36,12 @@ public sealed class PlatformSubscriptionEndpointRouteTests
                     .HttpMethods.Contains("GET") == true));
             Assert.NotNull(endpoint.Metadata.GetMetadata<IAuthorizeData>());
         }
+
+        var cancellationEndpoint = Assert.Single(endpoints.Where(candidate =>
+            candidate.RoutePattern.RawText == "/api/v1/account/subscription/cancellation"
+            && candidate.Metadata.GetMetadata<HttpMethodMetadata>()?
+                .HttpMethods.Contains("PUT") == true));
+        Assert.NotNull(cancellationEndpoint.Metadata.GetMetadata<IAuthorizeData>());
     }
 
     [Fact]

@@ -98,4 +98,30 @@ public sealed class PlatformSubscriptionStoreTests
         Assert.False(allowed);
         Assert.Equal("database_unavailable", error);
     }
+
+    [Fact]
+    public async Task CancellationUpdateRejectsEmptyUserBeforeDatabaseAccess()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionStore(configuration);
+
+        var (updated, error) = await store.SetCancelAtPeriodEndAsync(
+            Guid.Empty, true, CancellationToken.None);
+
+        Assert.False(updated);
+        Assert.Equal("invalid_user_id", error);
+    }
+
+    [Fact]
+    public async Task CancellationUpdateFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionStore(configuration);
+
+        var (updated, error) = await store.SetCancelAtPeriodEndAsync(
+            Guid.NewGuid(), true, CancellationToken.None);
+
+        Assert.False(updated);
+        Assert.Equal("database_unavailable", error);
+    }
 }

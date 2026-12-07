@@ -103,6 +103,76 @@ class _PlatformSubscriptionPageState extends State<PlatformSubscriptionPage> {
     }
   }
 
+
+  Future<void> _setCancellation(bool cancelAtPeriodEnd) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(cancelAtPeriodEnd ? 'تأكيد إلغاء التجديد' : 'إعادة تفعيل التجديد'),
+        content: Text(cancelAtPeriodEnd
+            ? 'سيبقى اشتراكك متاحاً حتى نهاية الفترة الحالية، ولن يتم تجديده بعدها.'
+            : 'سيتم إلغاء طلب إيقاف التجديد، وسيبقى الاشتراك وفق شروط خطتك.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('رجوع'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('تأكيد'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final token = await _subscriptionTokenStorage.read(key: 'access_token');
+      if (token == null || token.isEmpty) {
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final response = await http.put(
+        Uri.parse('$_subscriptionApiBaseUrl/api/v1/account/subscription/cancellation'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'cancelAtPeriodEnd': cancelAtPeriodEnd}),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        final code = decoded is Map
+            ? decoded['code'] ?? decoded['title'] ?? 'تعذر تحديث الاشتراك.'
+            : 'تعذر تحديث الاشتراك.';
+        throw Exception(code.toString());
+      }
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(cancelAtPeriodEnd
+                ? 'تم جدولة الإلغاء عند نهاية الفترة الحالية.'
+                : 'تم إلغاء طلب إيقاف التجديد.'),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   String _statusLabel(String? status) => switch (status) {
         'trialing' => 'فترة تجريبية',
         'active' => 'نشط',
@@ -213,6 +283,29 @@ class _PlatformSubscriptionPageState extends State<PlatformSubscriptionPage> {
                                       padding: EdgeInsets.only(top: 10),
                                       child: Text(
                                         'تم طلب الإلغاء عند نهاية الفترة الحالية.',
+                                      ),
+                                    ),
+                                  if (_subscription!['status'] == 'active'
+                                      || _subscription!['status'] == 'trialing'
+                                      || _subscription!['status'] == 'past_due')
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 14),
+                                      child: OutlinedButton.icon(
+                                        onPressed: _loading
+                                            ? null
+                                            : () => _setCancellation(
+                                                _subscription!['cancelAtPeriodEnd'] != true,
+                                              ),
+                                        icon: Icon(
+                                          _subscription!['cancelAtPeriodEnd'] == true
+                                              ? Icons.autorenew
+                                              : Icons.event_busy_outlined,
+                                        ),
+                                        label: Text(
+                                          _subscription!['cancelAtPeriodEnd'] == true
+                                              ? 'إلغاء طلب إيقاف التجديد'
+                                              : 'إيقاف التجديد عند نهاية الفترة',
+                                        ),
                                       ),
                                     ),
                                 ],

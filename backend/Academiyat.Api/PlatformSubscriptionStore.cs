@@ -341,4 +341,57 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
             // A failed compensation must not hide the original endpoint result.
         }
     }
+
+    public async Task<(bool Updated, string? Error)> SetCancelAtPeriodEndAsync(
+        Guid userId, bool cancelAtPeriodEnd, CancellationToken ct)
+    {
+        if (userId == Guid.Empty) return (false, "invalid_user_id");
+        if (_dataSource is null) return (false, "database_unavailable");
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var command = new NpgsqlCommand("""
+                UPDATE platform_user_subscriptions
+                SET cancel_at_period_end = @cancel,
+                    updated_at = now()
+                WHERE id = (
+                    SELECT id
+                    FROM platform_user_subscriptions
+                    WHERE user_id = @user_id
+                      AND status IN ('trialing','active','past_due')
+                      AND current_period_end IS NOT NULL AND current_period_end > now()
+                    ORDER BY created_at DESC, id DESC
+                    LIMIT 1
+                    FOR UPDATE
+                )
+                AND cancel_at_period_end IS DISTINCT FROM @cancel
+                RETURNING id;
+                """, connection);
+            command.Parameters.AddWithValue("user_id", userId);
+            command.Parameters.AddWithValue("cancel", cancelAtPeriodEnd);
+            var updated = await command.ExecuteScalarAsync(ct);
+            if (updated is not null) return (true, null);
+
+            await using var check = new NpgsqlCommand("""
+                SELECT cancel_at_period_end
+                FROM platform_user_subscriptions
+                WHERE user_id = @user_id
+                  AND status IN ('trialing','active','past_due')
+                  AND current_period_end IS NOT NULL AND current_period_end > now()
+                ORDER BY created_at DESC, id DESC
+                LIMIT 1;
+                """, connection);
+            check.Parameters.AddWithValue("user_id", userId);
+            var current = await check.ExecuteScalarAsync(ct);
+            if (current is bool currentValue && currentValue == cancelAtPeriodEnd)
+                return (true, null);
+            return (false, "active_subscription_not_found");
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (false, "database_unavailable");
+        }
+    }
+
 }
