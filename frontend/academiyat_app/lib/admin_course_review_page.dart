@@ -256,12 +256,71 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     _load();
   }
 
+  Future<String?> _refreshAccessToken() async {
+    final refreshToken =
+        await _adminCourseReviewStorage.read(key: 'refresh_token');
+    if (refreshToken == null || refreshToken.isEmpty) return null;
+    try {
+      final response = await http.post(
+        Uri.parse('${widget.baseUrl}/api/v1/auth/refresh'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'refreshToken': refreshToken}),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        await _adminCourseReviewStorage.delete(key: 'access_token');
+        await _adminCourseReviewStorage.delete(key: 'refresh_token');
+        return null;
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map) {
+        throw const FormatException('استجابة تجديد الجلسة غير صحيحة.');
+      }
+      final accessToken = decoded['accessToken'];
+      final replacement = decoded['refreshToken'];
+      if (accessToken is! String ||
+          accessToken.isEmpty ||
+          replacement is! String ||
+          replacement.isEmpty) {
+        await _adminCourseReviewStorage.delete(key: 'access_token');
+        await _adminCourseReviewStorage.delete(key: 'refresh_token');
+        return null;
+      }
+      await _adminCourseReviewStorage.write(
+        key: 'access_token',
+        value: accessToken,
+      );
+      await _adminCourseReviewStorage.write(
+        key: 'refresh_token',
+        value: replacement,
+      );
+      return accessToken;
+    } catch (_) {
+      // A temporary network failure must not erase a still-valid refresh token.
+      return null;
+    }
+  }
+
   Future<String> _token() async {
     final token = await _adminCourseReviewStorage.read(key: 'access_token');
-    if (token == null || token.isEmpty) {
-      throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+    if (token != null && token.isNotEmpty) return token;
+    final refreshed = await _refreshAccessToken();
+    if (refreshed != null) return refreshed;
+    throw Exception('انتهت جلسة المدير. سجّل الدخول مجدداً.');
+  }
+
+  Future<http.Response> _authorizedRequest(
+    Future<http.Response> Function(String token) send,
+  ) async {
+    var token = await _token();
+    var response = await send(token).timeout(const Duration(seconds: 25));
+    if (response.statusCode == 401) {
+      final refreshed = await _refreshAccessToken();
+      if (refreshed != null) {
+        token = refreshed;
+        response = await send(token).timeout(const Duration(seconds: 25));
+      }
     }
-    return token;
+    return response;
   }
 
   Future<void> _load() async {
@@ -271,11 +330,10 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
       _error = null;
     });
     try {
-      final token = await _token();
-      final response = await http.get(
+      final response = await _authorizedRequest((token) => http.get(
         Uri.parse('${widget.baseUrl}/api/v1/admin/catalog/courses'),
         headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 20));
+      ));
       final decoded = response.bodyBytes.isEmpty
           ? null
           : jsonDecode(utf8.decode(response.bodyBytes));
@@ -450,18 +508,21 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
           'تعذر تحديد إصدار المستوى الحالي؛ أعد تحميل المستوى قبل الحفظ.',
         );
       }
-      final token = await _token();
-      final response = await http.put(
-        Uri.parse('${widget.baseUrl}/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses/${Uri.encodeComponent(courseId)}/levels/${Uri.encodeComponent(levelId)}/lessons/${Uri.encodeComponent(lessonId)}'),
+      final requestUri = Uri.parse(
+        '${widget.baseUrl}/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses/${Uri.encodeComponent(courseId)}/levels/${Uri.encodeComponent(levelId)}/lessons/${Uri.encodeComponent(lessonId)}',
+      );
+      final requestBody = jsonEncode({
+        'document': replacement,
+        'expectedVersion': expectedVersion,
+      });
+      final response = await _authorizedRequest((token) => http.put(
+        requestUri,
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json; charset=utf-8',
         },
-        body: jsonEncode({
-          'document': replacement,
-          'expectedVersion': expectedVersion,
-        }),
-      ).timeout(const Duration(seconds: 25));
+        body: requestBody,
+      ));
       final decoded = response.bodyBytes.isEmpty
           ? null
           : jsonDecode(utf8.decode(response.bodyBytes));
@@ -506,11 +567,10 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     final levelId = levelRef['id']?.toString() ?? '';
     if (![academyId, courseId, levelId].every(isSafeAdminContentIdentifier)) return;
     try {
-      final token = await _token();
-      final response = await http.get(
+      final response = await _authorizedRequest((token) => http.get(
         Uri.parse('${widget.baseUrl}/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses/${Uri.encodeComponent(courseId)}/levels/${Uri.encodeComponent(levelId)}'),
         headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 20));
+      ));
       final decoded = response.bodyBytes.isEmpty
           ? null
           : jsonDecode(utf8.decode(response.bodyBytes));
@@ -625,11 +685,10 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     final courseId = course['id']?.toString() ?? '';
     if (![academyId, courseId].every(isSafeAdminContentIdentifier)) return;
     try {
-      final token = await _token();
-      final response = await http.get(
+      final response = await _authorizedRequest((token) => http.get(
         Uri.parse('${widget.baseUrl}/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses/${Uri.encodeComponent(courseId)}'),
         headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 20));
+      ));
       final decoded = response.bodyBytes.isEmpty
           ? null
           : jsonDecode(utf8.decode(response.bodyBytes));
