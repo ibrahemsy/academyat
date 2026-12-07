@@ -2,7 +2,6 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Npgsql;
 using NpgsqlTypes;
-using NpgsqlTypes;
 
 namespace Academiyat.Api;
 
