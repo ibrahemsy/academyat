@@ -170,4 +170,126 @@ public sealed class PlatformSubscriptionStore : IAsyncDisposable
             return (null, "database_unavailable");
         }
     }
+
+    public async Task<(bool Allowed, string? Error)> ConsumeEntitlementQuotaAsync(
+        Guid userId,
+        string? entitlementKey,
+        long units,
+        CancellationToken ct)
+    {
+        if (userId == Guid.Empty) return (false, "invalid_user_id");
+        if (!PlatformSubscriptionAdminStore.TryNormalizeEntitlementKey(entitlementKey, out var key))
+            return (false, "invalid_entitlement_key");
+        if (units <= 0) return (false, "invalid_requested_units");
+        if (_dataSource is null) return (false, "database_unavailable");
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(ct);
+            await using var transaction = await connection.BeginTransactionAsync(ct);
+
+            // Lock the subscription and entitlement rows so concurrent requests
+            // cannot both pass the same remaining-quota check.
+            await using var entitlementCommand = new NpgsqlCommand("""
+                SELECT s.id, s.current_period_start, s.current_period_end, e.quota_value
+                FROM platform_user_subscriptions s
+                JOIN platform_subscription_entitlements e ON e.plan_id = s.plan_id
+                WHERE s.user_id = @user_id
+                  AND s.status IN ('trialing','active')
+                  AND (s.current_period_end IS NULL OR s.current_period_end > now())
+                  AND e.entitlement_key = @key
+                  AND e.enabled = true
+                ORDER BY s.created_at DESC, s.id DESC
+                LIMIT 1
+                FOR UPDATE OF s, e;
+                """, connection, transaction);
+            entitlementCommand.Parameters.AddWithValue("user_id", userId);
+            entitlementCommand.Parameters.AddWithValue("key", key!);
+
+            Guid subscriptionId;
+            DateTimeOffset? periodStart;
+            DateTimeOffset? periodEnd;
+            long? quota;
+            await using (var reader = await entitlementCommand.ExecuteReaderAsync(ct))
+            {
+                if (!await reader.ReadAsync(ct))
+                    return (false, "entitlement_not_available");
+
+                subscriptionId = reader.GetGuid(0);
+                periodStart = reader.IsDBNull(1) ? null : reader.GetFieldValue<DateTimeOffset>(1);
+                periodEnd = reader.IsDBNull(2) ? null : reader.GetFieldValue<DateTimeOffset>(2);
+                quota = reader.IsDBNull(3) ? null : reader.GetInt64(3);
+            }
+
+            if (quota is null)
+            {
+                await transaction.CommitAsync(ct);
+                return (true, null);
+            }
+
+            if (periodStart is null || periodEnd is null || periodEnd <= periodStart)
+                return (false, "entitlement_period_unavailable");
+
+            await using var usageCommand = new NpgsqlCommand("""
+                SELECT used_units
+                FROM platform_subscription_entitlement_usage
+                WHERE subscription_id = @subscription_id
+                  AND entitlement_key = @key
+                  AND period_start = @period_start
+                  AND period_end = @period_end
+                FOR UPDATE;
+                """, connection, transaction);
+            usageCommand.Parameters.AddWithValue("subscription_id", subscriptionId);
+            usageCommand.Parameters.AddWithValue("key", key!);
+            usageCommand.Parameters.AddWithValue("period_start", periodStart.Value);
+            usageCommand.Parameters.AddWithValue("period_end", periodEnd.Value);
+            var existing = await usageCommand.ExecuteScalarAsync(ct);
+            var used = existing is null or DBNull ? 0L : Convert.ToInt64(existing);
+            if (used > quota.Value - units)
+                return (false, "entitlement_quota_exceeded");
+
+            if (existing is null or DBNull)
+            {
+                await using var insert = new NpgsqlCommand("""
+                    INSERT INTO platform_subscription_entitlement_usage
+                        (id, subscription_id, entitlement_key, period_start, period_end,
+                         used_units, created_at, updated_at)
+                    VALUES
+                        (@id, @subscription_id, @key, @period_start, @period_end,
+                         @units, now(), now());
+                    """, connection, transaction);
+                insert.Parameters.AddWithValue("id", Guid.NewGuid());
+                insert.Parameters.AddWithValue("subscription_id", subscriptionId);
+                insert.Parameters.AddWithValue("key", key!);
+                insert.Parameters.AddWithValue("period_start", periodStart.Value);
+                insert.Parameters.AddWithValue("period_end", periodEnd.Value);
+                insert.Parameters.AddWithValue("units", units);
+                await insert.ExecuteNonQueryAsync(ct);
+            }
+            else
+            {
+                await using var update = new NpgsqlCommand("""
+                    UPDATE platform_subscription_entitlement_usage
+                    SET used_units = used_units + @units, updated_at = now()
+                    WHERE subscription_id = @subscription_id
+                      AND entitlement_key = @key
+                      AND period_start = @period_start
+                      AND period_end = @period_end;
+                    """, connection, transaction);
+                update.Parameters.AddWithValue("subscription_id", subscriptionId);
+                update.Parameters.AddWithValue("key", key!);
+                update.Parameters.AddWithValue("period_start", periodStart.Value);
+                update.Parameters.AddWithValue("period_end", periodEnd.Value);
+                update.Parameters.AddWithValue("units", units);
+                await update.ExecuteNonQueryAsync(ct);
+            }
+
+            await transaction.CommitAsync(ct);
+            return (true, null);
+        }
+        catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+        {
+            return (false, "database_unavailable");
+        }
+    }
 }
