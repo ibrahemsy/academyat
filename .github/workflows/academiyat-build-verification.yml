@@ -1,0 +1,126 @@
+name: Academiyat Build Verification
+
+on:
+  pull_request:
+    paths:
+      - "frontend/academiyat_app/**"
+      - "backend/Academiyat.Api/**"
+      - "backend/Academiyat.Api.Tests/**"
+      - "certificate.html"
+      - ".github/workflows/academiyat-build-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    name: Flutter analyze, tests and delivery builds
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java for Android build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+
+      - name: Run Flutter unit and widget tests
+        working-directory: frontend/academiyat_app
+        run: flutter test --reporter expanded
+
+      - name: Analyze Flutter sources
+        working-directory: frontend/academiyat_app
+        run: flutter analyze --fatal-infos
+
+      - name: Build production web client
+        working-directory: frontend/academiyat_app
+        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+
+      - name: Add certificate verification page
+        working-directory: frontend/academiyat_app
+        run: cp ../../certificate.html build/web/certificate.html
+
+      - name: Upload Flutter Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-flutter-web
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Generate Android project scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
+
+      - name: Build Android QA APK
+        working-directory: frontend/academiyat_app
+        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+
+      - name: Upload Android QA APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-android-qa
+          path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  api:
+    name: .NET API build, tests and publish
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: academiyat_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d academiyat_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      ACADEMIYAT_TEST_CONNECTION_STRING: Host=localhost;Port=5432;Database=academiyat_test;Username=postgres;Password=postgres
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore API dependencies
+        run: dotnet restore backend/Academiyat.Api/Academiyat.Api.csproj
+
+      - name: Build API
+        run: dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --no-restore
+
+      - name: Run API tests
+        run: dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release
+
+      - name: Publish API
+        run: dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --no-restore --output artifacts/api
+
+      - name: Upload .NET API artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-dotnet-api-linux
+          path: artifacts/api/
+          if-no-files-found: error
+          retention-days: 14
