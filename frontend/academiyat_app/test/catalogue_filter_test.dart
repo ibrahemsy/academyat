@@ -176,6 +176,15 @@ void main() {
         }),
         throwsFormatException,
       );
+      expect(
+        () => Catalogue.fromJson({
+          'academies': [],
+          'courses': [
+            {'id': 'course', 'academyId': 'programming'},
+          ],
+        }),
+        throwsFormatException,
+      );
     });
 
     test('returns immutable academy and course collections', () {
