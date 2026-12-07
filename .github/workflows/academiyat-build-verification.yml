@@ -1,6 +1,9 @@
 name: Academiyat Build Verification
 
 on:
+  push:
+    branches:
+      - work/chatgpt-flutter-build-stabilization
   pull_request:
     paths:
       - "frontend/academiyat_app/**"
