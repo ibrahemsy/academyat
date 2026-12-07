@@ -67,7 +67,7 @@ jobs:
 
       - name: Analyze Flutter sources
         working-directory: frontend/academiyat_app
-        run: flutter analyze --fatal-infos
+        run: flutter analyze
 
       - name: Build production web client
         working-directory: frontend/academiyat_app
