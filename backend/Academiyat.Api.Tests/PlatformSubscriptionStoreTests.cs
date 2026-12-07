@@ -63,4 +63,39 @@ public sealed class PlatformSubscriptionStoreTests
         Assert.Equal("invalid_user_id", error);
     }
 
+
+    [Fact]
+    public async Task EntitlementConsumptionRejectsInvalidInputsBeforeDatabaseAccess()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionStore(configuration);
+
+        var (invalidKeyAllowed, invalidKeyError) = await store.ConsumeEntitlementQuotaAsync(
+            Guid.NewGuid(), "course access", 1, CancellationToken.None);
+        Assert.False(invalidKeyAllowed);
+        Assert.Equal("invalid_entitlement_key", invalidKeyError);
+
+        var (invalidUnitsAllowed, invalidUnitsError) = await store.ConsumeEntitlementQuotaAsync(
+            Guid.NewGuid(), "course.create", 0, CancellationToken.None);
+        Assert.False(invalidUnitsAllowed);
+        Assert.Equal("invalid_requested_units", invalidUnitsError);
+
+        var (invalidUserAllowed, invalidUserError) = await store.ConsumeEntitlementQuotaAsync(
+            Guid.Empty, "course.create", 1, CancellationToken.None);
+        Assert.False(invalidUserAllowed);
+        Assert.Equal("invalid_user_id", invalidUserError);
+    }
+
+    [Fact]
+    public async Task EntitlementConsumptionFailsClosedWithoutDatabaseConfiguration()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        await using var store = new PlatformSubscriptionStore(configuration);
+
+        var (allowed, error) = await store.ConsumeEntitlementQuotaAsync(
+            Guid.NewGuid(), "course.create", 1, CancellationToken.None);
+
+        Assert.False(allowed);
+        Assert.Equal("database_unavailable", error);
+    }
 }
