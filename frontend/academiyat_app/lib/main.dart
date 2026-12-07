@@ -13,6 +13,7 @@ import 'educator_profile_review_page.dart';
 import 'educator_affiliation_review_page.dart';
 import 'educator_self_affiliations_page.dart';
 import 'educator_affiliation_management_page.dart';
+import 'platform_subscription_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -307,6 +308,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 builder: (_) => const AuthPage(),
               )),
               icon: const Icon(Icons.account_circle_outlined),
+            ),
+            IconButton(
+              tooltip: 'اشتراكي ومزايا الحساب',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const PlatformSubscriptionPage(),
+              )),
+              icon: const Icon(Icons.workspace_premium_outlined),
             ),
             IconButton(
               tooltip: 'دوراتي المسجلة',
