@@ -25,7 +25,7 @@ The first API startup initializes the PostgreSQL schema, applies versioned migra
 
 ## 3. Windows desktop
 
-The `windows/` directory contains the complete native Flutter Windows Release output, including the executable, Flutter runtime, plugins, and data files. It connects to the local API at `http://localhost:8080` and uses the hosted certificate page at `http://localhost:8081/certificate.html`. The Windows build includes a Windows implementation for the shared video-player API; playback depends on Windows Media Foundation codecs, so unusual media formats may require a compatible codec on the PC. The included PowerShell launcher starts the backend first.
+The `windows/` directory contains the complete native Flutter Windows Release output, including the executable, Flutter runtime, plugins, and data files. It connects to the local API at `http://localhost:8080` and uses the hosted certificate page at `http://localhost:8081/certificate.html`. The Windows build includes the `video_player_win` Windows Media Foundation implementation for the shared video-player API. Playback depends on codecs installed on the PC, and the current package version does not support HLS (`.m3u8`); use MP4/WebM unless a separately validated HLS player is added. The package publisher is marked unverified on pub.dev, so validate the dependency on target Windows devices before broad distribution. The included PowerShell launcher starts the backend first.
 
 ## 4. Android QA
 
