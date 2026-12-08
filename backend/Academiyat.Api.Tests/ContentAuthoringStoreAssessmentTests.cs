@@ -102,14 +102,14 @@ public sealed class ContentAuthoringStoreAssessmentTests : IDisposable
     [Fact]
     public async Task Update_level_rejects_missing_parent_reference_without_writing_level()
     {
-        WriteLevel(4, "\""{\"id\":\"quiz-a\",\"version\":2,\"questions\":[{\"id\":\"q-1\"}]}\""");
-        WriteCourse("\""{\"levelRefs\":[]}\""");
+        WriteLevel(4, """{"id":"quiz-a","version":2,"questions":[{"id":"q-1"}]}""");
+        WriteCourse("""{"documentType":"course","id":"course-a","contentVersion":1,"levelRefs":[]}""");
 
         var result = await CreateStore().UpdateLevelAsync(
             "academy-a", "course-a", "level-a",
-            JsonNode.Parse("\"\"\"
-            {\"documentType\":\"level\",\"id\":\"level-a\",\"courseId\":\"course-a\",\"version\":4,\"status\":\"published\",\"units\":[],\"assessments\":[]}
-            \"\""!")!.AsObject(),
+            JsonNode.Parse("""
+            {"documentType":"level","id":"level-a","courseId":"course-a","version":4,"status":"published","units":[],"assessments":[]}
+            """)!.AsObject(),
             4, CancellationToken.None);
 
         Assert.False(result.Success);
