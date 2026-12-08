@@ -26,6 +26,12 @@ public sealed record CourseLearnerProgressRecord(
     decimal? AverageAssessmentScore,
     bool HasIssuedCertificate);
 
+public sealed class AssessmentAttemptLimitExceededException : Exception
+{
+    public AssessmentAttemptLimitExceededException()
+        : base("The configured maximum number of assessment attempts has been reached.") { }
+}
+
 public sealed record AssessmentAttemptSummary(
     Guid AttemptId,
     string AssessmentId,
@@ -1494,30 +1500,59 @@ public sealed class IdentityStore : IAsyncDisposable
         if (_dataSource is null) throw new InvalidOperationException("Identity database is not configured.");
         var attemptId = Guid.NewGuid();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("""
-            INSERT INTO assessment_attempts
-                (id, enrollment_id, assessment_id, assessment_version, answers, score, max_score, passed, submitted_at)
-            SELECT @id, e.id, @assessment, @version, @answers, @score, @maximum, @passed, now()
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        await using (var enrollment = new NpgsqlCommand("""
+            SELECT e.id
             FROM course_enrollments e
             JOIN academy_memberships m
               ON m.academy_id = e.academy_id AND m.user_id = e.user_id
              AND m.status = 'active' AND m.role = 'student'
             WHERE e.id = @enrollment AND e.user_id = @user
-              AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active';
-            """, connection);
-        command.Parameters.AddWithValue("id", attemptId);
-        command.Parameters.AddWithValue("enrollment", enrollmentId);
-        command.Parameters.AddWithValue("user", userId);
-        command.Parameters.AddWithValue("academy", academyId);
-        command.Parameters.AddWithValue("course", courseId);
-        command.Parameters.AddWithValue("assessment", assessmentId);
-        command.Parameters.AddWithValue("version", grade.AssessmentVersion);
-        command.Parameters.Add("answers", NpgsqlDbType.Jsonb).Value = grade.AnswersJson;
-        command.Parameters.AddWithValue("score", grade.Score);
-        command.Parameters.AddWithValue("maximum", grade.MaxScore);
-        command.Parameters.AddWithValue("passed", grade.Passed);
-        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
-        if (changed != 1) throw new InvalidOperationException("Active enrollment is required to submit an assessment.");
+              AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active'
+            FOR UPDATE OF e;
+            """, connection, transaction))
+        {
+            enrollment.Parameters.AddWithValue("enrollment", enrollmentId);
+            enrollment.Parameters.AddWithValue("user", userId);
+            enrollment.Parameters.AddWithValue("academy", academyId);
+            enrollment.Parameters.AddWithValue("course", courseId);
+            if (await enrollment.ExecuteScalarAsync(cancellationToken) is null)
+                throw new InvalidOperationException("Active enrollment is required to submit an assessment.");
+        }
+
+        if (grade.MaxAttempts is int maxAttempts)
+        {
+            await using var count = new NpgsqlCommand("""
+                SELECT COUNT(*)
+                FROM assessment_attempts
+                WHERE enrollment_id = @enrollment AND assessment_id = @assessment;
+                """, connection, transaction);
+            count.Parameters.AddWithValue("enrollment", enrollmentId);
+            count.Parameters.AddWithValue("assessment", assessmentId);
+            var attempts = Convert.ToInt32(await count.ExecuteScalarAsync(cancellationToken));
+            if (attempts >= maxAttempts)
+                throw new AssessmentAttemptLimitExceededException();
+        }
+
+        await using (var command = new NpgsqlCommand("""
+            INSERT INTO assessment_attempts
+                (id, enrollment_id, assessment_id, assessment_version, answers, score, max_score, passed, submitted_at)
+            VALUES (@id, @enrollment, @assessment, @version, @answers, @score, @maximum, @passed, now());
+            """, connection, transaction))
+        {
+            command.Parameters.AddWithValue("id", attemptId);
+            command.Parameters.AddWithValue("enrollment", enrollmentId);
+            command.Parameters.AddWithValue("assessment", assessmentId);
+            command.Parameters.AddWithValue("version", grade.AssessmentVersion);
+            command.Parameters.Add("answers", NpgsqlDbType.Jsonb).Value = grade.AnswersJson;
+            command.Parameters.AddWithValue("score", grade.Score);
+            command.Parameters.AddWithValue("maximum", grade.MaxScore);
+            command.Parameters.AddWithValue("passed", grade.Passed);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
         return attemptId;
     }
 
