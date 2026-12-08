@@ -947,6 +947,17 @@ public sealed class IdentityStore : IAsyncDisposable
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
+    public async Task<bool> IsUserActiveAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            "SELECT EXISTS (SELECT 1 FROM academy_users WHERE id = @user AND is_active = true);",
+            connection);
+        command.Parameters.AddWithValue("user", userId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
     public async Task<IReadOnlyList<object>> GetUserMembershipsAsync(
         Guid userId, CancellationToken cancellationToken)
     {
