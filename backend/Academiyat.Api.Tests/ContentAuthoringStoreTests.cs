@@ -34,7 +34,17 @@ public sealed class ContentAuthoringStoreTests : IDisposable
             ["title"] = new JsonObject { ["ar"] = "اختبار محدث", ["en"] = "Updated quiz" },
             ["questions"] = new JsonArray
             {
-                new JsonObject { ["id"] = "question-2", ["type"] = "single_choice" }
+                new JsonObject
+                {
+                    ["id"] = "question-2",
+                    ["type"] = "single_choice",
+                    ["options"] = new JsonArray
+                    {
+                        new JsonObject { ["id"] = "option-a" },
+                        new JsonObject { ["id"] = "option-b" }
+                    },
+                    ["correctOptionId"] = "option-a"
+                }
             }
         };
 
@@ -81,8 +91,28 @@ public sealed class ContentAuthoringStoreTests : IDisposable
             ["id"] = "quiz-1",
             ["questions"] = new JsonArray
             {
-                new JsonObject { ["id"] = "question-2", ["type"] = "single_choice" },
-                new JsonObject { ["id"] = "question-2", ["type"] = "single_choice" }
+                new JsonObject
+                {
+                    ["id"] = "question-2",
+                    ["type"] = "single_choice",
+                    ["options"] = new JsonArray
+                    {
+                        new JsonObject { ["id"] = "option-a" },
+                        new JsonObject { ["id"] = "option-b" }
+                    },
+                    ["correctOptionId"] = "option-a"
+                },
+                new JsonObject
+                {
+                    ["id"] = "question-2",
+                    ["type"] = "single_choice",
+                    ["options"] = new JsonArray
+                    {
+                        new JsonObject { ["id"] = "option-a" },
+                        new JsonObject { ["id"] = "option-b" }
+                    },
+                    ["correctOptionId"] = "option-a"
+                }
             }
         };
 
@@ -178,7 +208,17 @@ public sealed class ContentAuthoringStoreTests : IDisposable
             ["id"] = "quiz-1",
             ["questions"] = new JsonArray
             {
-                new JsonObject { ["id"] = "question-2", ["type"] = "single_choice" }
+                new JsonObject
+                {
+                    ["id"] = "question-2",
+                    ["type"] = "single_choice",
+                    ["options"] = new JsonArray
+                    {
+                        new JsonObject { ["id"] = "option-a" },
+                        new JsonObject { ["id"] = "option-b" }
+                    },
+                    ["correctOptionId"] = "option-a"
+                }
             }
         };
 
@@ -223,7 +263,17 @@ public sealed class ContentAuthoringStoreTests : IDisposable
             ["id"] = "quiz-1",
             ["questions"] = new JsonArray
             {
-                new JsonObject { ["id"] = "question-2", ["type"] = "single_choice" }
+                new JsonObject
+                {
+                    ["id"] = "question-2",
+                    ["type"] = "single_choice",
+                    ["options"] = new JsonArray
+                    {
+                        new JsonObject { ["id"] = "option-a" },
+                        new JsonObject { ["id"] = "option-b" }
+                    },
+                    ["correctOptionId"] = "option-a"
+                }
             }
         };
 
