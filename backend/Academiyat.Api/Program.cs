@@ -1208,7 +1208,40 @@ app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners
         return Results.Forbid();
 
     var learners = await identity.ListCourseLearnerProgressAsync(
-        instructorId.Value, academyId, courseId, ct);
+        instructorId.Value, academyId, courseId, canManageAcademy: false, ct);
+    return Results.Ok(learners.Select(learner => new
+    {
+        enrollmentId = learner.EnrollmentId,
+        studentId = learner.UserId,
+        email = learner.Email,
+        enrollmentStatus = learner.EnrollmentStatus,
+        enrolledAt = learner.EnrolledAt,
+        trackedLessons = learner.TrackedLessons,
+        completedLessons = learner.CompletedLessons,
+        averageProgressPercent = learner.AverageProgressPercent,
+        lastActivityAt = learner.LastActivityAt,
+        assessmentAttempts = learner.AssessmentAttempts,
+        averageAssessmentScore = learner.AverageAssessmentScore,
+        hasIssuedCertificate = learner.HasIssuedCertificate
+    }));
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/learners", async (
+    string academyId, string courseId, IdentityStore identity,
+    ContentAuthoringStore content, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    if (await content.ReadCourseForEditingAsync(academyId, courseId, ct) is null)
+        return Results.NotFound(new { code = "course_not_found" });
+
+    var adminId = ActorId(principal);
+    if (adminId is null && !principal.IsInRole("super_admin"))
+        return Results.Unauthorized();
+    var learners = await identity.ListCourseLearnerProgressAsync(
+        adminId ?? Guid.Empty, academyId, courseId, canManageAcademy: true, ct);
     return Results.Ok(learners.Select(learner => new
     {
         enrollmentId = learner.EnrollmentId,
