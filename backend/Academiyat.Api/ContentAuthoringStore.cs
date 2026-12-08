@@ -279,7 +279,8 @@ public sealed class ContentAuthoringStore(
 
         var result = await UpdateDocumentAsync(
             CoursePath(academyId, courseId), "course", courseId, "contentVersion",
-            replacement, expectedVersion, cancellationToken);
+            replacement, expectedVersion, cancellationToken,
+            preserveFields: ["status", "visibility", "provenance", "createdAt", "levelRefs"]);
         if (!result.Success) return result;
 
         var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
@@ -749,7 +750,7 @@ public sealed class ContentAuthoringStore(
     private async Task<ContentWriteResult> UpdateDocumentAsync(
         string path, string documentType, string id, string versionField,
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken,
-        string? courseId = null)
+        string? courseId = null, IReadOnlyCollection<string>? preserveFields = null)
     {
         if (!Safe(id) || (courseId is not null && !Safe(courseId))) return Fail("invalid_identifier");
         var gate = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
@@ -772,6 +773,16 @@ public sealed class ContentAuthoringStore(
                 return Fail("course_identity_mismatch");
 
             var updated = (JsonObject)replacement.DeepClone();
+            if (preserveFields is not null)
+            {
+                foreach (var field in preserveFields)
+                {
+                    if (current.ContainsKey(field))
+                        updated[field] = current[field]?.DeepClone();
+                    else
+                        updated.Remove(field);
+                }
+            }
             updated[versionField] = version + 1;
             updated["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
             await WriteAtomicallyAsync(path, updated, cancellationToken);
