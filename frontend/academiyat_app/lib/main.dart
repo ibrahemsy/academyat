@@ -3232,6 +3232,110 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     }
   }
 
+  Future<void> _reviewAndPublishCourse(Map<String, dynamic> course) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    final courseId = course['id']?.toString() ?? '';
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل تفاصيل الدورة للمراجعة (HTTP ${response.statusCode})');
+      }
+      final document = Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
+      final levels = (document['levelRefs'] as List? ?? const [])
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      if (!mounted) return;
+      if (levels.isEmpty) {
+        setState(() => _message = 'أضف مستوى واحداً على الأقل قبل اعتماد الدورة.');
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: AlertDialog(
+              title: Text('مراجعة: ${_localizedText(document['title']) ?? courseId}'),
+              content: SizedBox(
+                width: 520,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    const Text('راجع محتوى كل مستوى قبل اعتماده. لا يمكن نشر الدورة حتى اعتماد جميع المستويات.'),
+                    const SizedBox(height: 12),
+                    for (final level in levels)
+                      Card(
+                        child: ListTile(
+                          title: Text(_localizedText(level['title']) ?? level['id']?.toString() ?? 'مستوى'),
+                          subtitle: Text('${level['status'] ?? 'draft'} • ${level['reviewStatus'] ?? 'needs_review'}'),
+                          trailing: FilledButton.tonal(
+                            onPressed: level['_approvedThisSession'] == true
+                                || (level['status'] == 'published' && level['reviewStatus'] == 'approved')
+                                ? null
+                                : () async {
+                                    final levelId = level['id']?.toString() ?? '';
+                                    final result = await http.post(
+                                      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/levels/$levelId/approve'),
+                                      headers: {'Authorization': 'Bearer $token'},
+                                    ).timeout(const Duration(seconds: 20));
+                                    if (result.statusCode != 200) {
+                                      final payload = jsonDecode(utf8.decode(result.bodyBytes));
+                                      throw Exception(payload is Map ? payload['code'] ?? 'تعذر اعتماد المستوى' : 'تعذر اعتماد المستوى');
+                                    }
+                                    updateDialog(() {
+                                      level['_approvedThisSession'] = true;
+                                      level['status'] = 'published';
+                                      level['reviewStatus'] = 'approved';
+                                    });
+                                  },
+                            child: Text(level['status'] == 'published' && level['reviewStatus'] == 'approved'
+                                || level['_approvedThisSession'] == true ? 'معتمد' : 'اعتماد المستوى'),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق')),
+                FilledButton.icon(
+                  onPressed: levels.every((level) =>
+                      (level['status'] == 'published' && level['reviewStatus'] == 'approved')
+                      || level['_approvedThisSession'] == true)
+                      ? () async {
+                          final result = await http.post(
+                            Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/publish'),
+                            headers: {'Authorization': 'Bearer $token'},
+                          ).timeout(const Duration(seconds: 20));
+                          if (result.statusCode != 200) {
+                            final payload = jsonDecode(utf8.decode(result.bodyBytes));
+                            throw Exception(payload is Map ? payload['code'] ?? 'تعذر نشر الدورة' : 'تعذر نشر الدورة');
+                          }
+                          if (dialogContext.mounted) Navigator.pop(dialogContext);
+                          if (mounted) setState(() {
+                            _message = 'تم اعتماد المستويات ونشر الدورة بنجاح.';
+                            _catalogue = _loadCatalogue();
+                          });
+                        }
+                      : null,
+                  icon: const Icon(Icons.publish_outlined),
+                  label: const Text('نشر الدورة'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<void> _setMemberStatus(Map<String, dynamic> member, String status) async {
     if (status == 'suspended') {
       final accepted = await showDialog<bool>(
@@ -3338,17 +3442,33 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   ),
                   for (final course in courses)
                     Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.menu_book_outlined),
-                        title: Text(_localizedText(course['title']) ?? course['id'].toString()),
-                        subtitle: Text('${course['status']} • ${course['reviewStatus']}'),
-                        trailing: const Icon(Icons.chevron_left),
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => CourseDetailPage(
-                            academyId: widget.academyId,
-                            courseId: course['id'].toString(),
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.menu_book_outlined),
+                            title: Text(_localizedText(course['title']) ?? course['id'].toString()),
+                            subtitle: Text('${course['status']} • ${course['reviewStatus']}'),
+                            trailing: const Icon(Icons.chevron_left),
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => CourseDetailPage(
+                                academyId: widget.academyId,
+                                courseId: course['id'].toString(),
+                              ),
+                            )),
                           ),
-                        )),
+                          if (widget.role == 'academy_admin' && course['status'] != 'published')
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(start: 16, end: 16, bottom: 12),
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _reviewAndPublishCourse(course),
+                                  icon: const Icon(Icons.fact_check_outlined),
+                                  label: const Text('مراجعة المستويات واعتمادها ونشر الدورة'),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
 
