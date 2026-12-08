@@ -694,10 +694,21 @@ public sealed class ContentAuthoringStore(
 
                     if (assessment["questions"] is not JsonArray questions || questions.Count == 0)
                         return Fail("assessment_has_no_questions");
+                    if (assessment["passThresholdPercent"] is not null
+                        && (assessment["passThresholdPercent"] is not JsonValue thresholdValue
+                            || !thresholdValue.TryGetValue<decimal>(out var threshold)
+                            || threshold is < 0 or > 100))
+                        return Fail("invalid_pass_threshold");
+                    if (assessment["version"] is not null
+                        && (assessment["version"] is not JsonValue versionValue
+                            || !versionValue.TryGetValue<int>(out var parsedVersion)
+                            || parsedVersion < 1))
+                        return Fail("invalid_assessment_version");
                     if (questions.Any(question => question is not JsonObject))
                         return Fail("invalid_assessment_question");
 
                     var questionIds = new HashSet<string>(StringComparer.Ordinal);
+                    decimal totalQuestionPoints = 0;
                     foreach (var question in questions.OfType<JsonObject>())
                     {
                         var questionId = question["id"] is JsonValue questionIdValue
@@ -705,6 +716,14 @@ public sealed class ContentAuthoringStore(
                             ? parsedQuestionId : string.Empty;
                         if (!Safe(questionId) || !questionIds.Add(questionId))
                             return Fail("invalid_assessment_question");
+
+                        var questionPoints = 1m;
+                        if (question["points"] is not null
+                            && (question["points"] is not JsonValue pointsValue
+                                || !pointsValue.TryGetValue<decimal>(out questionPoints)
+                                || questionPoints < 0))
+                            return Fail("invalid_question_points");
+                        totalQuestionPoints += questionPoints;
 
                         var questionType = "single_choice";
                         if (question["type"] is not null)
@@ -760,6 +779,7 @@ public sealed class ContentAuthoringStore(
                             || (questionType == "single_choice" && correctIds.Count != 1))
                             return Fail("invalid_assessment_answer_key");
                     }
+                    if (totalQuestionPoints <= 0) return Fail("invalid_assessment_score");
                     assessment["status"] = "published";
                     assessment["reviewStatus"] = "approved";
                     assessment["version"] = assessment["version"] is JsonValue assessmentVersionValue
