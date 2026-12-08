@@ -514,6 +514,13 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
       ),
     );
 
+    // The page may be removed while the editor dialog is open. Dispose the
+    // temporary controllers and stop before touching state or sending a request.
+    if (!mounted) {
+      titleController.dispose();
+      bodyController.dispose();
+      return;
+    }
     if (confirmed != true) {
       titleController.dispose();
       bodyController.dispose();
