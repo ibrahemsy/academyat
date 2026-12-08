@@ -313,21 +313,30 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, string levelId, JsonObject replacement,
         int expectedVersion, CancellationToken cancellationToken)
     {
-        var result = await UpdateDocumentAsync(
-            LevelPath(academyId, courseId, levelId), "level", levelId, "version",
-            replacement, expectedVersion, cancellationToken, courseId);
-        if (!result.Success) return result;
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId))
+            return Fail("invalid_identifier");
 
+        // Check the parent relationship before changing the level document. Without
+        // this preflight, a missing course/reference could make the API return an error
+        // after the level file had already been committed.
         var coursePath = CoursePath(academyId, courseId);
         var gate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(cancellationToken);
         try
         {
             var course = await ReadObjectAsync(coursePath, cancellationToken);
-            if (course?["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
+            if (course is null) return Fail("course_not_found");
+            if (course["levelRefs"] is not JsonArray references)
+                return Fail("course_levels_missing");
             var reference = references.OfType<JsonObject>()
                 .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
             if (reference is null) return Fail("course_level_reference_missing");
+
+            var result = await UpdateDocumentAsync(
+                LevelPath(academyId, courseId, levelId), "level", levelId, "version",
+                replacement, expectedVersion, cancellationToken, courseId);
+            if (!result.Success) return result;
+
             reference["title"] = result.Document?["title"]?.DeepClone();
             reference["status"] = result.Document?["status"]?.DeepClone();
             reference["version"] = result.Document?["version"]?.DeepClone();
