@@ -5793,6 +5793,12 @@ class _AuthPageState extends State<AuthPage> {
         ),
       ),
     );
+    // The dialog can complete after this account page has been disposed.
+    if (!mounted) {
+      current.dispose();
+      replacement.dispose();
+      return;
+    }
     if (accepted != true) {
       current.dispose();
       replacement.dispose();
@@ -5805,6 +5811,7 @@ class _AuthPageState extends State<AuthPage> {
     });
     try {
       final token = await _tokenStorage.read(key: 'access_token');
+      if (!mounted) return;
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/auth/change-password'),
         headers: {
@@ -5831,6 +5838,7 @@ class _AuthPageState extends State<AuthPage> {
       if (replacementRefreshToken != null) {
         await _tokenStorage.write(key: 'refresh_token', value: replacementRefreshToken);
       }
+      if (!mounted) return;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تم تحديث كلمة المرور بنجاح')),
