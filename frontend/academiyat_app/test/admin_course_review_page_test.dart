@@ -19,6 +19,16 @@ void main() {
     });
   });
 
+  group('isTerminalAdminRefreshFailure', () {
+    test('only treats an invalid refresh token as a terminal session failure', () {
+      expect(isTerminalAdminRefreshFailure(401), isTrue);
+      expect(isTerminalAdminRefreshFailure(400), isFalse);
+      expect(isTerminalAdminRefreshFailure(429), isFalse);
+      expect(isTerminalAdminRefreshFailure(500), isFalse);
+      expect(isTerminalAdminRefreshFailure(503), isFalse);
+    });
+  });
+
   group('adminLessonArabicPreview', () {
     test('prefers the existing Arabic block over an earlier English-only block', () {
       expect(
