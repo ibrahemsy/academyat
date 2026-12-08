@@ -1208,7 +1208,7 @@ app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners
         return Results.Forbid();
 
     var learners = await identity.ListCourseLearnerProgressAsync(
-        instructorId.Value, academyId, courseId, canManageAcademy: false, ct);
+        instructorId.Value, academyId, courseId, canManageAcademy: false, cancellationToken: ct);
     return Results.Ok(learners.Select(learner => new
     {
         enrollmentId = learner.EnrollmentId,
@@ -1241,7 +1241,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/learners", as
     if (adminId is null && !principal.IsInRole("super_admin"))
         return Results.Unauthorized();
     var learners = await identity.ListCourseLearnerProgressAsync(
-        adminId ?? Guid.Empty, academyId, courseId, canManageAcademy: true, ct);
+        adminId ?? Guid.Empty, academyId, courseId, canManageAcademy: true, cancellationToken: ct);
     return Results.Ok(learners.Select(learner => new
     {
         enrollmentId = learner.EnrollmentId,
