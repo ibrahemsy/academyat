@@ -1,7 +1,7 @@
-name: academiyat
-description: Academiyat global multilingual learning platform.
+name: turkishly
+description: Sara Turkii - an Arabic-first Turkish learning companion aligned with Istanbul.
 publish_to: "none"
-version: 0.2.0+2
+version: 0.1.0+1
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -22,5 +22,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - content/catalog/courses-index.json
-    - content/catalog/academic-taxonomy.json
+    - assets/images/vocabulary/
