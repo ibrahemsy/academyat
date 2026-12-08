@@ -1156,6 +1156,59 @@ public sealed class IdentityStore : IAsyncDisposable
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
+    public async Task<IReadOnlyList<CourseAssessmentProgressRecord>> ListCourseAssessmentProgressAsync(
+        Guid actorId, string academyId, string courseId, bool canManageAcademy,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CourseAssessmentProgressRecord>();
+        var results = new List<CourseAssessmentProgressRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT a.assessment_id,
+                   COUNT(*) AS attempts,
+                   COUNT(DISTINCT e.user_id) AS students_with_attempts,
+                   ROUND(AVG(CASE WHEN a.max_score > 0
+                       THEN a.score * 100 / a.max_score END), 2) AS average_score_percent,
+                   COUNT(*) FILTER (WHERE a.passed = true) AS passed_attempts,
+                   COUNT(*) FILTER (WHERE a.passed IS NOT NULL) AS graded_attempts,
+                   MAX(a.submitted_at) AS last_submission_at
+            FROM assessment_attempts a
+            JOIN course_enrollments e ON e.id = a.enrollment_id
+            LEFT JOIN academy_course_instructors assigned
+              ON assigned.academy_id = e.academy_id
+             AND assigned.course_id = e.course_id
+             AND assigned.user_id = @actor
+            JOIN academy_memberships student_membership
+              ON student_membership.academy_id = e.academy_id
+             AND student_membership.user_id = e.user_id
+             AND student_membership.role = 'student'
+             AND student_membership.status = 'active'
+            JOIN academy_users u ON u.id = e.user_id AND u.is_active = true
+            WHERE e.academy_id = @academy
+              AND e.course_id = @course
+              AND e.status IN ('active', 'completed')
+              AND a.submitted_at IS NOT NULL
+              AND (@can_manage = true OR assigned.user_id IS NOT NULL)
+            GROUP BY a.assessment_id
+            ORDER BY a.assessment_id;
+            """, connection);
+        command.Parameters.AddWithValue("actor", actorId);
+        command.Parameters.AddWithValue("can_manage", canManageAcademy);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var lastSubmission = reader.GetDateTime(6);
+            results.Add(new CourseAssessmentProgressRecord(
+                reader.GetString(0), reader.GetInt64(1), reader.GetInt64(2),
+                reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                reader.GetInt64(4), reader.GetInt64(5),
+                new DateTimeOffset(DateTime.SpecifyKind(lastSubmission, DateTimeKind.Utc))));
+        }
+        return results;
+    }
+
     public async Task<IReadOnlyList<CourseLevelProgressRecord>> ListCourseLevelProgressAsync(
         Guid actorId, string academyId, string courseId, bool canManageAcademy,
         CancellationToken cancellationToken)
@@ -1665,6 +1718,11 @@ public sealed record LessonProgressRecord(
     string State, decimal ProgressPercent, int LastPositionSeconds, DateTimeOffset UpdatedAt);
 
 public sealed record CourseInstructorAssignmentRecord(string Email, DateTimeOffset AssignedAt);
+
+public sealed record CourseAssessmentProgressRecord(
+    string AssessmentId, long Attempts, long StudentsWithAttempts,
+    decimal? AverageScorePercent, long PassedAttempts, long GradedAttempts,
+    DateTimeOffset LastSubmissionAt);
 
 public sealed record CourseLevelProgressRecord(
     string LevelId, long TrackedLessons, long CompletedLessons,
