@@ -695,10 +695,10 @@ app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/manual-payment", as
             "order_not_found" => Results.NotFound(new { code = error }),
             "order_not_payable" or "order_expired" or "order_state_conflict" =>
                 Results.Conflict(new { code = error }),
-            _ => Results.Problem(title = "Could not submit payment", statusCode: 503)
+            _ => Results.Problem(title: "Could not submit payment", statusCode: 503)
         };
     return Results.Created($"/api/v1/learning/checkout/orders/{orderId}/manual-payment",
-        new { submission!.Id, submission.OrderId, submission.Status, submission.SubmittedAt });
+        new { submission!.Id, submission.OrderId, submission.Status });
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/admin/academies/{academyId}/manual-payments/pending", async (
@@ -725,7 +725,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:g
     if (note.Length > 1000 || (!request.Approve && note.Length < 3))
         return Results.BadRequest(new { code = "review_note_required_or_too_long" });
     var (submission, error) = await checkout.ReviewManualPaymentAsync(
-        submissionId, reviewerId.Value, request.Approve, note, ct);
+        submissionId, academyId, reviewerId.Value, request.Approve, note, ct);
     if (error is not null)
         return error switch
         {
