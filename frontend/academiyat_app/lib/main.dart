@@ -21,6 +21,7 @@ import 'educator_affiliation_management_page.dart';
 import 'admin_plan_entitlements_page.dart';
 import 'admin_subscription_monitoring_page.dart';
 import 'admin_course_review_page.dart';
+import 'visual_vocabulary_page.dart';
 import 'platform_subscription_page.dart';
 
 final apiBaseUrl = resolveAcademiyatApiBaseUrl(
@@ -385,6 +386,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         appBar: AppBar(
           title: const Text('أكاديميات'),
           actions: [
+            IconButton(
+              tooltip: 'المكتبة البصرية للغات',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const VisualVocabularyPage(),
+              )),
+              icon: const Icon(Icons.translate_outlined),
+            ),
             IconButton(
               tooltip: 'تسجيل الدخول والحساب',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
