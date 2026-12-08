@@ -91,6 +91,33 @@ public sealed partial class MarketplaceCheckoutStore
         return (submission, null);
     }
 
+    public async Task<IReadOnlyList<ManualPaymentSubmissionRecord>> ListPendingManualPaymentsAsync(
+        string academyId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<ManualPaymentSubmissionRecord>();
+        const string sql = """
+            SELECT s.id, s.order_id, s.learner_user_id, s.provider_key,
+                   s.payer_reference, s.evidence_reference, s.learner_note, s.status,
+                   o.academy_id, o.course_id
+            FROM marketplace_manual_payment_submissions s
+            JOIN marketplace_course_orders o ON o.id=s.order_id
+            WHERE o.academy_id=@academy AND s.status='pending_review'
+            ORDER BY s.submitted_at ASC;
+            """;
+        var results = new List<ManualPaymentSubmissionRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            results.Add(new ManualPaymentSubmissionRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetGuid(2), reader.GetString(3),
+                reader.IsDBNull(4) ? null : reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                reader.GetString(6), reader.GetString(7), reader.GetString(8), reader.GetString(9)));
+        return results;
+    }
+
     public async Task<(ManualPaymentSubmissionRecord? Submission, string? Error)> ReviewManualPaymentAsync(
         Guid submissionId, Guid reviewerUserId, bool approve, string reviewNote,
         CancellationToken cancellationToken)
