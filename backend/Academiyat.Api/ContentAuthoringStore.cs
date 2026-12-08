@@ -682,6 +682,8 @@ public sealed class ContentAuthoringStore(
             var assessmentIds = new HashSet<string>(StringComparer.Ordinal);
             if (level["assessments"] is JsonArray assessments)
             {
+                if (assessments.Any(assessment => assessment is not JsonObject))
+                    return Fail("invalid_assessment_document");
                 foreach (var assessment in assessments.OfType<JsonObject>())
                 {
                     var assessmentId = assessment["id"] is JsonValue assessmentIdValue
@@ -704,9 +706,13 @@ public sealed class ContentAuthoringStore(
                         if (!Safe(questionId) || !questionIds.Add(questionId))
                             return Fail("invalid_assessment_question");
 
-                        var questionType = question["type"] is JsonValue typeValue
-                            && typeValue.TryGetValue<string>(out var parsedType)
-                            ? parsedType : "single_choice";
+                        var questionType = "single_choice";
+                        if (question["type"] is not null)
+                        {
+                            if (question["type"] is not JsonValue typeValue
+                                || !typeValue.TryGetValue<string>(out questionType))
+                                return Fail("invalid_assessment_question");
+                        }
                         if (questionType == "short_answer")
                         {
                             if (question["correctTextAnswers"] is not JsonArray textAnswers
