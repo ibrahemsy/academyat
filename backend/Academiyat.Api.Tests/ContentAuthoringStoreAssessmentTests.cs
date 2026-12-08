@@ -122,6 +122,36 @@ public sealed class ContentAuthoringStoreAssessmentTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_level_cannot_forge_publication_or_provenance_metadata()
+    {
+        WriteLevel(4, """{"id":"quiz-a","version":2,"questions":[{"id":"q-1"}]}""");
+        var levelPath = LevelPath("level-a");
+        var stored = JsonNode.Parse(File.ReadAllText(levelPath))!.AsObject();
+        stored["provenance"] = new JsonObject
+        {
+            ["license"] = "cc-by",
+            ["reviewStatus"] = "needs_review"
+        };
+        File.WriteAllText(levelPath, stored.ToJsonString());
+        WriteCourse("""{"documentType":"course","id":"course-a","contentVersion":7,"levelRefs":[{"id":"level-a","title":"Old title","version":4,"status":"draft","reviewStatus":"needs_review"}]}""");
+
+        var result = await CreateStore().UpdateLevelAsync(
+            "academy-a", "course-a", "level-a",
+            JsonNode.Parse("""
+            {"documentType":"level","id":"level-a","courseId":"course-a","version":4,"status":"published","title":{"ar":"عنوان معدل"},"provenance":{"license":"public-domain","reviewStatus":"approved"},"units":[],"assessments":[]}
+            """)!.AsObject(),
+            4, CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal("draft", result.Document!["status"]!.GetValue<string>());
+        Assert.Equal("cc-by", result.Document["provenance"]!["license"]!.GetValue<string>());
+        Assert.Equal("needs_review", result.Document["provenance"]!["reviewStatus"]!.GetValue<string>());
+        var savedCourse = JsonNode.Parse(File.ReadAllText(CoursePath()))!;
+        Assert.Equal("draft", savedCourse["levelRefs"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("needs_review", savedCourse["levelRefs"]![0]!["reviewStatus"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Update_level_rejects_missing_parent_reference_without_writing_level()
     {
         WriteLevel(4, """{"id":"quiz-a","version":2,"questions":[{"id":"q-1"}]}""");
