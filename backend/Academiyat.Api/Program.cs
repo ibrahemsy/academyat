@@ -31,6 +31,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<MarketplacePricingStore>();
+builder.Services.AddSingleton<MarketplaceCheckoutStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
@@ -668,6 +669,62 @@ app.MapPost("/api/v1/learning/enrollments", async (
         courseId = request.CourseId,
         status = "active"
     });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/learning/checkout/orders", async (
+    CreateCourseOrderRequest request, ClaimsPrincipal principal, IdentityStore identity,
+    CourseContentStore content, MarketplacePricingStore pricing, MarketplaceCheckoutStore checkout,
+    CancellationToken ct) =>
+{
+    var learnerId = ActorId(principal);
+    if (learnerId is null) return Results.Unauthorized();
+    if (string.IsNullOrWhiteSpace(request.AcademyId) || string.IsNullOrWhiteSpace(request.CourseId))
+        return Results.BadRequest(new { code = "academy_and_course_required" });
+    var currency = request.CurrencyCode?.Trim().ToUpperInvariant() ?? "";
+    var country = request.CountryCode?.Trim().ToUpperInvariant();
+    var idempotencyKey = request.IdempotencyKey?.Trim() ?? "";
+    if (!System.Text.RegularExpressions.Regex.IsMatch(currency, "^[A-Z]{3}$"))
+        return Results.BadRequest(new { code = "invalid_currency" });
+    if (country is not null && !System.Text.RegularExpressions.Regex.IsMatch(country, "^[A-Z]{2}$"))
+        return Results.BadRequest(new { code = "invalid_country" });
+    if (idempotencyKey.Length is < 16 or > 120)
+        return Results.BadRequest(new { code = "invalid_idempotency_key" });
+    if (!await identity.HasAcademyRoleAsync(learnerId.Value, request.AcademyId, ["student"], ct))
+        return Results.Forbid();
+
+    var courseJson = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
+    if (courseJson is null)
+        return Results.NotFound(new { code = "published_course_not_found" });
+    if (CourseEnrollmentPolicy.IsExplicitlyFree(courseJson))
+        return Results.Conflict(new { code = "course_is_free", message = "Use direct enrollment for a free course." });
+    if (!pricing.IsAvailable || !checkout.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+
+    try
+    {
+        var price = await pricing.GetCurrentPriceAsync(
+            request.AcademyId, request.CourseId, currency, country, ct);
+        if (price is null)
+            return Results.Conflict(new { code = "course_price_unavailable" });
+        if (price.AmountMinor <= 0)
+            return Results.Conflict(new { code = "invalid_paid_course_price" });
+
+        var (order, error) = await checkout.CreateOrderAsync(
+            learnerId.Value, request.AcademyId, request.CourseId, currency,
+            price.AmountMinor, idempotencyKey, ct);
+        if (error is not null)
+            return error switch
+            {
+                "idempotency_key_reused" or "idempotency_conflict" =>
+                    Results.Conflict(new { code = error }),
+                _ => Results.Problem(title: "Could not create checkout order", statusCode: 503)
+            };
+        return Results.Ok(order);
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/learning/certificates", async (
@@ -1693,3 +1750,5 @@ public sealed record CourseInstructorRequest(string Email);
 public sealed record AddLiveSessionRequest(JsonObject Session, int ExpectedVersion);
 
 public sealed record SetCoursePriceRequest(string CurrencyCode, long AmountMinor, string? CountryCode, string Reason);
+
+public sealed record CreateCourseOrderRequest(string AcademyId, string CourseId, string CurrencyCode, string? CountryCode, string IdempotencyKey);
