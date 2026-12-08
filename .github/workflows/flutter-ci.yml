@@ -1,0 +1,32 @@
+name: Flutter app checks
+
+on:
+  push:
+    branches:
+      - work/chatgpt-flutter-course-catalog
+  pull_request:
+    branches:
+      - feature/platform-multitenant-foundation
+      - main
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate supported Flutter platform scaffolding
+        run: flutter create --project-name academiyat --platforms=android,ios,web,windows,macos,linux .
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Format Dart source
+        run: dart format lib test
+      - name: Analyze
+        run: flutter analyze
+      - name: Run tests
+        run: flutter test
+      - name: Build web
+        run: flutter build web --release
