@@ -3,7 +3,9 @@ name: Academiyat CI
 on:
   pull_request:
   push:
-    branches: [feature/platform-multitenant-foundation]
+    branches:
+      - feature/platform-multitenant-foundation
+      - work/chatgpt-admin-course-review-ui
 
 permissions:
   contents: read
