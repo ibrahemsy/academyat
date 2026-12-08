@@ -99,6 +99,32 @@ public sealed class ContentAuthoringStoreAssessmentTests : IDisposable
         Assert.Equal("version_conflict", result.Error);
     }
 
+    [Fact]
+    public async Task Update_level_rejects_missing_parent_reference_without_writing_level()
+    {
+        WriteLevel(4, "\""{\"id\":\"quiz-a\",\"version\":2,\"questions\":[{\"id\":\"q-1\"}]}\""");
+        WriteCourse("\""{\"levelRefs\":[]}\""");
+
+        var result = await CreateStore().UpdateLevelAsync(
+            "academy-a", "course-a", "level-a",
+            JsonNode.Parse("\"\"\"
+            {\"documentType\":\"level\",\"id\":\"level-a\",\"courseId\":\"course-a\",\"version\":4,\"status\":\"published\",\"units\":[],\"assessments\":[]}
+            \"\""!")!.AsObject(),
+            4, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("course_level_reference_missing", result.Error);
+        var saved = JsonNode.Parse(File.ReadAllText(LevelPath("level-a")))!;
+        Assert.Equal(4, saved["version"]!.GetValue<int>());
+        Assert.Equal("quiz-a", saved["assessments"]![0]!["id"]!.GetValue<string>());
+    }
+
+    private void WriteCourse(string course)
+    {
+        var path = Path.Combine(_root, "academies", "academy-a", "courses", "course-a", "course.json");
+        File.WriteAllText(path, JsonNode.Parse(course)!.ToJsonString());
+    }
+
     private void WriteLevel(int version, string assessment)
     {
         var path = LevelPath("level-a");
