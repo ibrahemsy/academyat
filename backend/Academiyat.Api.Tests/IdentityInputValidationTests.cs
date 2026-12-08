@@ -23,6 +23,16 @@ public sealed class IdentityInputValidationTests
     }
 
     [Fact]
+    public async Task Readiness_is_false_when_database_is_not_configured()
+    {
+        await using var store = CreateStore();
+
+        var ready = await store.CanConnectAsync(CancellationToken.None);
+
+        Assert.False(ready);
+    }
+
+    [Fact]
     public async Task Registration_rejects_null_password_without_throwing()
     {
         await using var store = CreateStore();
