@@ -7,7 +7,7 @@ public sealed record CourseOrderRecord(
     string CurrencyCode, long ListAmountMinor, long DiscountAmountMinor,
     long TotalAmountMinor, string Status, string IdempotencyKey);
 
-public sealed partial class MarketplaceCheckoutStore(IConfiguration configuration)
+public sealed partial class MarketplaceCheckoutStore(IConfiguration configuration) : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource = CreateDataSource(configuration);
 
