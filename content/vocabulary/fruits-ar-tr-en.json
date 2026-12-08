@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "version": "1.0",
+    "category": "fruits",
+    "description": "Shared visual vocabulary starter category",
+    "image_format": "webp",
+    "supported_languages": [
+      "ar",
+      "tr",
+      "en",
+      "de",
+      "fr"
+    ],
+    "note": "Codes are stable. Pending images are not yet present; do not treat them as ready."
+  },
+  "category_name": {
+    "ar": "الفواكه",
+    "tr": "Meyveler",
+    "en": "Fruits",
+    "de": "Obst",
+    "fr": "Fruits"
+  },
+  "items": [
+    {
+      "code": "v7k2m9",
+      "file": "images/v7k2m9.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "تفاحة",
+        "tr": "elma",
+        "en": "apple",
+        "de": "Apfel",
+        "fr": "pomme"
+      }
+    },
+    {
+      "code": "b4n9x2",
+      "file": "images/b4n9x2.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "موز",
+        "tr": "muz",
+        "en": "banana",
+        "de": "Banane",
+        "fr": "banane"
+      }
+    },
+    {
+      "code": "o8r3p7",
+      "file": "images/o8r3p7.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "برتقال",
+        "tr": "portakal",
+        "en": "orange",
+        "de": "Orange",
+        "fr": "orange"
+      }
+    },
+    {
+      "code": "s5t8w1",
+      "file": "images/s5t8w1.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "فراولة",
+        "tr": "çilek",
+        "en": "strawberry",
+        "de": "Erdbeere",
+        "fr": "fraise"
+      }
+    },
+    {
+      "code": "g3p6k4",
+      "file": "images/g3p6k4.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "عنب",
+        "tr": "üzüm",
+        "en": "grapes",
+        "de": "Trauben",
+        "fr": "raisins"
+      }
+    },
+    {
+      "code": "w9m2j7",
+      "file": "images/w9m2j7.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "بطيخ",
+        "tr": "karpuz",
+        "en": "watermelon",
+        "de": "Wassermelone",
+        "fr": "pastèque"
+      }
+    },
+    {
+      "code": "p1n5x8",
+      "file": "images/p1n5x8.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "أناناس",
+        "tr": "ananas",
+        "en": "pineapple",
+        "de": "Ananas",
+        "fr": "ananas"
+      }
+    },
+    {
+      "code": "m6q4r2",
+      "file": "images/m6q4r2.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "مانجو",
+        "tr": "mango",
+        "en": "mango",
+        "de": "Mango",
+        "fr": "mangue"
+      }
+    },
+    {
+      "code": "e8k3v9",
+      "file": "images/e8k3v9.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "كمثرى",
+        "tr": "armut",
+        "en": "pear",
+        "de": "Birne",
+        "fr": "poire"
+      }
+    },
+    {
+      "code": "c2h7n4",
+      "file": "images/c2h7n4.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "خوخ",
+        "tr": "şeftali",
+        "en": "peach",
+        "de": "Pfirsich",
+        "fr": "pêche"
+      }
+    },
+    {
+      "code": "k9b5t1",
+      "file": "images/k9b5t1.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "كرز",
+        "tr": "kiraz",
+        "en": "cherry",
+        "de": "Kirsche",
+        "fr": "cerise"
+      }
+    },
+    {
+      "code": "l4w8p3",
+      "file": "images/l4w8p3.webp",
+      "status": "pending",
+      "difficulty": 1,
+      "meanings": {
+        "ar": "ليمون",
+        "tr": "limon",
+        "en": "lemon",
+        "de": "Zitrone",
+        "fr": "citron"
+      }
+    }
+  ]
+}

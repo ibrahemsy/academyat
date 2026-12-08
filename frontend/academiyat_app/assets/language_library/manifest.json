@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "version": "1.0",
+    "library": "global-visual-language-library",
+    "default_student_profile": {
+      "native_language": "ar",
+      "target_language": "tr",
+      "bridge_language": "en",
+      "show_bridge_language": true
+    },
+    "image_policy": "One shared image per concept across all translations.",
+    "supported_languages": [
+      "ar",
+      "tr",
+      "en"
+    ],
+    "note": "Visible languages are filtered per student; the source vocabulary remains multilingual."
+  },
+  "categories": [
+    {
+      "id": "fruits",
+      "file": "categories/fruits.json",
+      "status": "starter"
+    }
+  ]
+}

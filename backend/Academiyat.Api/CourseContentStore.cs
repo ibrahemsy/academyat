@@ -152,7 +152,10 @@ public sealed class CourseContentStore(
             || courses.ValueKind != JsonValueKind.Array)
             throw new JsonException("Catalogue courses must be an array.");
 
-        var courseIds = new HashSet<string>(StringComparer.Ordinal);
+        // Course identifiers are scoped to their academy. A multi-academy
+        // catalogue may legitimately contain the same course id in different
+        // academies, while duplicates inside one academy remain invalid.
+        var courseIdentities = new HashSet<string>(StringComparer.Ordinal);
         foreach (var course in courses.EnumerateArray())
         {
             if (course.ValueKind != JsonValueKind.Object
@@ -160,8 +163,13 @@ public sealed class CourseContentStore(
                 || courseId.ValueKind != JsonValueKind.String
                 || string.IsNullOrWhiteSpace(courseId.GetString()))
                 throw new JsonException("Every catalogue course must be an object with a non-empty string id.");
-            if (!courseIds.Add(courseId.GetString()!))
-                throw new JsonException($"Duplicate course id '{courseId.GetString()}' in catalogue.");
+            var academyId = course.TryGetProperty("academyId", out var academy)
+                && academy.ValueKind == JsonValueKind.String
+                ? academy.GetString() ?? string.Empty
+                : string.Empty;
+            var identity = $"{academyId}::{courseId.GetString()}";
+            if (!courseIdentities.Add(identity))
+                throw new JsonException($"Duplicate course id '{courseId.GetString()}' in academy '{academyId}'.");
         }
 
         var publishedCourses = courses.EnumerateArray()

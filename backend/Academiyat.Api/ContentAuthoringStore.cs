@@ -212,40 +212,39 @@ public sealed class ContentAuthoringStore(
             var order = references.OfType<JsonObject>()
                 .Select(item => item["order"]?.GetValue<int>() ?? 0)
                 .DefaultIfEmpty(0).Max() + 1000;
-            await WriteAtomicallyAsync(levelPath, document, cancellationToken);
-            references.Add(new JsonObject
-            {
-                ["id"] = levelId,
-                ["path"] = $"levels/{levelId}.json",
-                ["title"] = document["title"]?.DeepClone(),
-                ["order"] = order,
-                ["status"] = "draft",
-                ["reviewStatus"] = "needs_review",
-                ["version"] = 1
-            });
-            course["contentVersion"] = version + 1;
-            course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            await WriteAtomicallyAsync(coursePath, course, cancellationToken);
-
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
             var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
             await catalogGate.WaitAsync(cancellationToken);
             try
             {
                 var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
-                if (catalog?["courses"] is JsonArray courses)
+                if (catalog is null) return Fail("catalog_not_found");
+                if (catalog["courses"] is not JsonArray courses)
+                    return Fail("catalog_courses_missing");
+                var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
+                    item["academyId"]?.GetValue<string>() == academyId
+                    && item["id"]?.GetValue<string>() == courseId);
+                if (entry is null) return Fail("course_not_in_catalog");
+
+                await WriteAtomicallyAsync(levelPath, document, cancellationToken);
+                references.Add(new JsonObject
                 {
-                    var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
-                        item["academyId"]?.GetValue<string>() == academyId
-                        && item["id"]?.GetValue<string>() == courseId);
-                    if (entry is not null)
-                    {
-                        entry["levelCount"] = (entry["levelCount"]?.GetValue<int>() ?? 0) + 1;
-                        entry["status"] = course["status"]?.DeepClone();
-                        entry["visibility"] = course["visibility"]?.DeepClone();
-                        await WriteAtomicallyAsync(catalogPath, catalog!, cancellationToken);
-                    }
-                }
+                    ["id"] = levelId,
+                    ["path"] = $"levels/{levelId}.json",
+                    ["title"] = document["title"]?.DeepClone(),
+                    ["order"] = order,
+                    ["status"] = "draft",
+                    ["reviewStatus"] = "needs_review",
+                    ["version"] = 1
+                });
+                course["contentVersion"] = version + 1;
+                course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+
+                entry["levelCount"] = (entry["levelCount"]?.GetValue<int>() ?? 0) + 1;
+                entry["status"] = course["status"]?.DeepClone();
+                entry["visibility"] = course["visibility"]?.DeepClone();
+                await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
             }
             finally
             {
@@ -280,7 +279,8 @@ public sealed class ContentAuthoringStore(
 
         var result = await UpdateDocumentAsync(
             CoursePath(academyId, courseId), "course", courseId, "contentVersion",
-            replacement, expectedVersion, cancellationToken);
+            replacement, expectedVersion, cancellationToken,
+            preserveFields: ["status", "visibility", "provenance", "createdAt", "levelRefs"]);
         if (!result.Success) return result;
 
         var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
@@ -314,33 +314,74 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, string levelId, JsonObject replacement,
         int expectedVersion, CancellationToken cancellationToken)
     {
-        var result = await UpdateDocumentAsync(
-            LevelPath(academyId, courseId, levelId), "level", levelId, "version",
-            replacement, expectedVersion, cancellationToken, courseId);
-        if (!result.Success) return result;
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId))
+            return Fail("invalid_identifier");
 
-        var coursePath = CoursePath(academyId, courseId);
-        var gate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
-        await gate.WaitAsync(cancellationToken);
+        var levelPath = LevelPath(academyId, courseId, levelId);
+        var levelGate = Locks.GetOrAdd(levelPath, _ => new SemaphoreSlim(1, 1));
+        await levelGate.WaitAsync(cancellationToken);
         try
         {
-            var course = await ReadObjectAsync(coursePath, cancellationToken);
-            if (course?["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
-            var reference = references.OfType<JsonObject>()
-                .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
-            if (reference is null) return Fail("course_level_reference_missing");
-            reference["title"] = result.Document?["title"]?.DeepClone();
-            reference["status"] = result.Document?["status"]?.DeepClone();
-            reference["version"] = result.Document?["version"]?.DeepClone();
-            reference["reviewStatus"] = result.Document?["provenance"]?["reviewStatus"]?.DeepClone();
-            course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
-            course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            await WriteAtomicallyAsync(coursePath, course, cancellationToken);
-            return result;
+            var current = await ReadObjectAsync(levelPath, cancellationToken);
+            if (current is null) return Fail("document_not_found");
+            if (current["documentType"]?.GetValue<string>() != "level"
+                || current["id"]?.GetValue<string>() != levelId)
+                return Fail("document_identity_mismatch");
+            if (current["courseId"]?.GetValue<string>() != courseId)
+                return Fail("course_identity_mismatch");
+            var version = current["version"]?.GetValue<int>() ?? 1;
+            if (version != expectedVersion) return Fail("version_conflict");
+            if (replacement["documentType"]?.GetValue<string>() != "level"
+                || replacement["id"]?.GetValue<string>() != levelId)
+                return Fail("document_identity_mismatch");
+            if (replacement["courseId"]?.GetValue<string>() != courseId)
+                return Fail("course_identity_mismatch");
+
+            // Match MutateLevelAsync's lock order (level, then course). Keep both
+            // records coordinated while validating and staging the parent reference.
+            var coursePath = CoursePath(academyId, courseId);
+            var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+            await courseGate.WaitAsync(cancellationToken);
+            try
+            {
+                var course = await ReadObjectAsync(coursePath, cancellationToken);
+                if (course is null) return Fail("course_not_found");
+                if (course["levelRefs"] is not JsonArray references)
+                    return Fail("course_levels_missing");
+                var reference = references.OfType<JsonObject>()
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
+                if (reference is null) return Fail("course_level_reference_missing");
+
+                var updated = (JsonObject)replacement.DeepClone();
+                // Publication and provenance are server-owned. An editor may revise
+                // level content, but cannot approve or publish it by forging this payload.
+                updated["status"] = current["status"]?.DeepClone();
+                updated["provenance"] = current["provenance"]?.DeepClone();
+                updated["version"] = version + 1;
+                updated["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                reference["title"] = updated["title"]?.DeepClone();
+                reference["status"] = updated["status"]?.DeepClone();
+                reference["version"] = version + 1;
+                reference["reviewStatus"] = updated["provenance"]?["reviewStatus"]?.DeepClone();
+                course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+
+                await WriteAtomicallyAsync(levelPath, updated, cancellationToken);
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+                return new ContentWriteResult(true, null, updated);
+            }
+            finally
+            {
+                courseGate.Release();
+            }
+        }
+        catch (JsonException)
+        {
+            return Fail("document_invalid_json");
         }
         finally
         {
-            gate.Release();
+            levelGate.Release();
         }
     }
 
@@ -590,6 +631,18 @@ public sealed class ContentAuthoringStore(
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken)
     {
         if (!Safe(lessonId)) return Fail("invalid_identifier");
+        if (replacement["title"] is not JsonObject title
+            || title["ar"] is not JsonValue arabicTitleValue
+            || !arabicTitleValue.TryGetValue<string>(out var arabicTitle)
+            || string.IsNullOrWhiteSpace(arabicTitle)
+            || replacement["content"] is not JsonObject content
+            || content["blocks"] is not JsonArray submittedBlocks
+            || !submittedBlocks.OfType<JsonObject>().Any(block =>
+                block["text"] is JsonObject text
+                && text["ar"] is JsonValue arabicTextValue
+                && arabicTextValue.TryGetValue<string>(out var textContent)
+                && !string.IsNullOrWhiteSpace(textContent)))
+            return Fail("lesson_content_required");
         var path = LevelPath(academyId, courseId, levelId);
         return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
@@ -602,8 +655,58 @@ public sealed class ContentAuthoringStore(
                     item is JsonObject lesson && lesson["id"]?.GetValue<string>() == lessonId);
                 if (index < 0) continue;
                 var old = (JsonObject)lessons[index]!;
-                var updated = (JsonObject)replacement.DeepClone();
-                updated["order"] = old["order"]?.DeepClone();
+                // This endpoint currently edits lesson title and body only. Keep server-owned
+                // structure and learning references from the stored document rather than
+                // trusting a client payload to replace media, quizzes, prerequisites or status.
+                var updated = (JsonObject)old.DeepClone();
+                var storedTitle = old["title"] is JsonObject oldTitle
+                    ? (JsonObject)oldTitle.DeepClone()
+                    : new JsonObject();
+                storedTitle["ar"] = arabicTitle.Trim();
+                updated["title"] = storedTitle;
+
+                // Only the Arabic text value is editable in this screen. Preserve every
+                // other content block (code, media, embeds, etc.) from the stored lesson.
+                var submittedTextBlock = submittedBlocks.OfType<JsonObject>()
+                    .First(block => block["text"] is JsonObject text
+                        && text["ar"] is JsonValue arabicValue
+                        && arabicValue.TryGetValue<string>(out var arabicContent)
+                        && !string.IsNullOrWhiteSpace(arabicContent));
+                var submittedText = (JsonObject)submittedTextBlock["text"]!;
+                var submittedArabicText = submittedText["ar"]?.GetValue<string>();
+                if (string.IsNullOrWhiteSpace(submittedArabicText))
+                    return "lesson_content_required";
+
+                if (updated["content"] is not JsonObject storedContent)
+                {
+                    storedContent = new JsonObject { ["blocks"] = new JsonArray() };
+                    updated["content"] = storedContent;
+                }
+                if (storedContent["blocks"] is not JsonArray storedBlocks)
+                {
+                    storedBlocks = new JsonArray();
+                    storedContent["blocks"] = storedBlocks;
+                }
+                var storedTextBlock = storedBlocks.OfType<JsonObject>()
+                    .FirstOrDefault(block => block["text"] is JsonObject storedText
+                        && storedText["ar"] is JsonValue storedArabicValue
+                        && storedArabicValue.TryGetValue<string>(out var storedArabic)
+                        && !string.IsNullOrWhiteSpace(storedArabic))
+                    ?? storedBlocks.OfType<JsonObject>()
+                        .FirstOrDefault(block => block["text"] is JsonObject);
+                if (storedTextBlock?["text"] is JsonObject storedText)
+                {
+                    storedText["ar"] = submittedArabicText;
+                }
+                else
+                {
+                    storedBlocks.Add(new JsonObject
+                    {
+                        ["type"] = "text",
+                        ["text"] = new JsonObject { ["ar"] = submittedArabicText }
+                    });
+                }
+                updated["reviewStatus"] = "needs_review";
                 updated["contentVersion"] = (old["contentVersion"]?.GetValue<int>() ?? 1) + 1;
                 lessons[index] = updated;
                 return null;
@@ -618,7 +721,7 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(assessmentId)) return Fail("invalid_identifier");
         var path = LevelPath(academyId, courseId, levelId);
-        return await MutateLevelAsync(path, courseId, levelId, expectedVersion, root =>
+        return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
             if (replacement["id"]?.GetValue<string>() != assessmentId) return "assessment_id_mismatch";
             if (replacement["questions"] is not JsonArray questions) return "questions_required";
@@ -633,7 +736,11 @@ public sealed class ContentAuthoringStore(
                 item is JsonObject assessment && assessment["id"]?.GetValue<string>() == assessmentId);
             if (index < 0) return "assessment_not_found";
             var old = (JsonObject)assessments[index]!;
-            var updated = (JsonObject)replacement.DeepClone();
+            // Assessment authoring currently permits question edits only. Preserve the
+            // stored identity, publication/review state, scoring policy and metadata;
+            // never let a client payload rewrite server-owned assessment fields.
+            var updated = (JsonObject)old.DeepClone();
+            updated["questions"] = questions.DeepClone();
             updated["version"] = (old["version"]?.GetValue<int>() ?? 1) + 1;
             assessments[index] = updated;
             return null;
@@ -643,7 +750,7 @@ public sealed class ContentAuthoringStore(
     private async Task<ContentWriteResult> UpdateDocumentAsync(
         string path, string documentType, string id, string versionField,
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken,
-        string? courseId = null)
+        string? courseId = null, IReadOnlyCollection<string>? preserveFields = null)
     {
         if (!Safe(id) || (courseId is not null && !Safe(courseId))) return Fail("invalid_identifier");
         var gate = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
@@ -666,6 +773,16 @@ public sealed class ContentAuthoringStore(
                 return Fail("course_identity_mismatch");
 
             var updated = (JsonObject)replacement.DeepClone();
+            if (preserveFields is not null)
+            {
+                foreach (var field in preserveFields)
+                {
+                    if (current.ContainsKey(field))
+                        updated[field] = current[field]?.DeepClone();
+                    else
+                        updated.Remove(field);
+                }
+            }
             updated[versionField] = version + 1;
             updated["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
             await WriteAtomicallyAsync(path, updated, cancellationToken);
@@ -685,7 +802,8 @@ public sealed class ContentAuthoringStore(
         string path, string academyId, string courseId, string levelId, int expectedVersion,
         Func<JsonObject, string?> mutation, CancellationToken cancellationToken)
     {
-        if (!Safe(courseId) || !Safe(levelId)) return Fail("invalid_identifier");
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId))
+            return Fail("invalid_identifier");
         var gate = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(cancellationToken);
         try
@@ -702,27 +820,31 @@ public sealed class ContentAuthoringStore(
             if (error is not null) return Fail(error);
             root["version"] = version + 1;
             root["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            await WriteAtomicallyAsync(path, root, cancellationToken);
 
+            // Validate and stage the parent-course reference before committing the level.
+            // A missing course/reference must never be reported as a successful level edit.
             var coursePath = CoursePath(academyId, courseId);
             var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
             await courseGate.WaitAsync(cancellationToken);
             try
             {
                 var course = await ReadObjectAsync(coursePath, cancellationToken);
-                if (course?["levelRefs"] is JsonArray references) {
-                    var reference = references.OfType<JsonObject>()
-                        .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
-                    if (reference is not null) {
-                        reference["version"] = version + 1;
-                        reference["status"] = root["status"]?.DeepClone();
-                        reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
-                        reference["title"] = root["title"]?.DeepClone();
-                        course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
-                        course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-                        await WriteAtomicallyAsync(coursePath, course, cancellationToken);
-                    }
-                }
+                if (course is null) return Fail("course_not_found");
+                if (course["levelRefs"] is not JsonArray references)
+                    return Fail("course_levels_missing");
+                var reference = references.OfType<JsonObject>()
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
+                if (reference is null) return Fail("course_level_reference_missing");
+
+                reference["version"] = version + 1;
+                reference["status"] = root["status"]?.DeepClone();
+                reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
+                reference["title"] = root["title"]?.DeepClone();
+                course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+
+                await WriteAtomicallyAsync(path, root, cancellationToken);
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
             }
             finally
             {

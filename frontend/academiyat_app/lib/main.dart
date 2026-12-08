@@ -20,6 +20,8 @@ import 'educator_self_affiliations_page.dart';
 import 'educator_affiliation_management_page.dart';
 import 'admin_plan_entitlements_page.dart';
 import 'admin_subscription_monitoring_page.dart';
+import 'admin_course_review_page.dart';
+import 'visual_vocabulary_page.dart';
 import 'platform_subscription_page.dart';
 
 final apiBaseUrl = resolveAcademiyatApiBaseUrl(
@@ -27,6 +29,8 @@ final apiBaseUrl = resolveAcademiyatApiBaseUrl(
   platform: defaultTargetPlatform,
   configuredUrl: const String.fromEnvironment('ACADEMIYAT_API_URL'),
 );
+
+bool isTerminalAuthRefreshFailure(int statusCode) => statusCode == 401;
 
 const paymentReturnUrl = String.fromEnvironment(
   'ACADEMIYAT_PAYMENT_RETURN_URL',
@@ -382,6 +386,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         appBar: AppBar(
           title: const Text('أكاديميات'),
           actions: [
+            IconButton(
+              tooltip: 'المكتبة البصرية للغات',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const VisualVocabularyPage(),
+              )),
+              icon: const Icon(Icons.translate_outlined),
+            ),
             IconButton(
               tooltip: 'تسجيل الدخول والحساب',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -2714,7 +2725,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       withReadStream: true,
       withData: false,
     );
-    if (picked == null || picked.files.isEmpty) return;
+    if (!mounted || picked == null || picked.files.isEmpty) return;
     final file = picked.files.single;
     final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
     final contentType = extension == 'mp4'
@@ -2735,6 +2746,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null) return;
     final stream = file.readStream ??
         (file.bytes == null ? null : Stream<List<int>>.value(file.bytes!));
@@ -2932,7 +2944,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       withReadStream: true,
       withData: false,
     );
-    if (picked == null || picked.files.isEmpty) return;
+    if (!mounted || picked == null || picked.files.isEmpty) return;
     final file = picked.files.single;
     final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
     final contentType = extension == 'mp4'
@@ -2955,6 +2967,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null) {
       setState(() => _courseEditorMessage = 'انتهت جلسة الدخول.');
       return;
@@ -3674,11 +3687,15 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         ),
       ),
     );
-    if (accepted != true) {
+    if (!mounted || accepted != true) {
       titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) {
+      titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
+      return;
+    }
     if (token == null) {
       setState(() => _authoringMessage = 'انتهت جلسة الدخول.');
       titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
@@ -3815,7 +3832,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       withReadStream: true,
       withData: false,
     );
-    if (picked == null || picked.files.isEmpty) return;
+    if (!mounted || picked == null || picked.files.isEmpty) return;
     final file = picked.files.single;
     final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
     final contentType = extension == 'mp4'
@@ -3837,6 +3854,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null) {
       setState(() => _authoringMessage = 'انتهت جلسة الدخول.');
       return;
@@ -5225,6 +5243,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
     final enrollmentId = await _tokenStorage.read(
       key: 'enrollment:${widget.academyId}:${widget.courseId}',
     );
+    if (!mounted) return;
     if (token == null || enrollmentId == null) {
       setState(() => _error = 'سجّل الدخول والتحق بالدورة قبل تقديم الاختبار');
       return;
@@ -5423,8 +5442,12 @@ class _AuthPageState extends State<AuthPage> {
         body: jsonEncode({'refreshToken': refreshToken}),
       ).timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) {
-        await _tokenStorage.delete(key: 'access_token');
-        await _tokenStorage.delete(key: 'refresh_token');
+        // A temporary API outage or rate limit must not sign the user out.
+        // Only an explicit invalid/expired refresh token is terminal.
+        if (isTerminalAuthRefreshFailure(response.statusCode)) {
+          await _tokenStorage.delete(key: 'access_token');
+          await _tokenStorage.delete(key: 'refresh_token');
+        }
         return null;
       }
       final data = Map<String, dynamic>.from(
@@ -5632,6 +5655,8 @@ class _AuthPageState extends State<AuthPage> {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': _email.text.trim(), 'password': _password.text}),
       ).timeout(const Duration(seconds: 15));
+      // A user can leave the login route while the request is pending.
+      if (!mounted) return;
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200) {
         final code = decoded is Map ? decoded['title'] ?? decoded['code'] : null;
@@ -5644,12 +5669,14 @@ class _AuthPageState extends State<AuthPage> {
       if (refreshToken != null) {
         await _tokenStorage.write(key: 'refresh_token', value: refreshToken);
       }
+      // Secure storage is asynchronous too; avoid starting profile work after disposal.
+      if (!mounted) return;
       final profileResponse = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $accessToken'},
       ).timeout(const Duration(seconds: 12));
-      if (profileResponse.statusCode != 200) throw Exception('تعذر تحميل الملف الشخصي بعد الدخول.');
       if (!mounted) return;
+      if (profileResponse.statusCode != 200) throw Exception('تعذر تحميل الملف الشخصي بعد الدخول.');
       setState(() => _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map));
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
@@ -5677,6 +5704,9 @@ class _AuthPageState extends State<AuthPage> {
           'academyId': _academyId.text.trim(),
         }),
       ).timeout(const Duration(seconds: 15));
+      // The page may be disposed while the registration request is in flight.
+      // Do not continue parsing or touching page state after leaving the route.
+      if (!mounted) return;
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode == 202) {
         if (mounted) setState(() {
@@ -5698,10 +5728,13 @@ class _AuthPageState extends State<AuthPage> {
       if (refreshToken != null) {
         await _tokenStorage.write(key: 'refresh_token', value: refreshToken);
       }
+      // Secure storage is asynchronous too; avoid starting profile work after disposal.
+      if (!mounted) return;
       final profileResponse = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $accessToken'},
       ).timeout(const Duration(seconds: 12));
+      if (!mounted) return;
       if (profileResponse.statusCode != 200) throw Exception('تم إنشاء الحساب لكن تعذر تحميل الملف الشخصي.');
       var referralMessage = '';
       final referralCode = _referralCode.text.trim().toLowerCase();
@@ -5776,6 +5809,12 @@ class _AuthPageState extends State<AuthPage> {
         ),
       ),
     );
+    // The dialog can complete after this account page has been disposed.
+    if (!mounted) {
+      current.dispose();
+      replacement.dispose();
+      return;
+    }
     if (accepted != true) {
       current.dispose();
       replacement.dispose();
@@ -5788,6 +5827,7 @@ class _AuthPageState extends State<AuthPage> {
     });
     try {
       final token = await _tokenStorage.read(key: 'access_token');
+      if (!mounted) return;
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/auth/change-password'),
         headers: {
@@ -5814,6 +5854,7 @@ class _AuthPageState extends State<AuthPage> {
       if (replacementRefreshToken != null) {
         await _tokenStorage.write(key: 'refresh_token', value: replacementRefreshToken);
       }
+      if (!mounted) return;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تم تحديث كلمة المرور بنجاح')),
@@ -9053,7 +9094,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
 
   Future<void> _createAcademyCourse(String stage) async {
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     setState(() {
       _savingMember = true;
       _message = null;
@@ -9195,7 +9236,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   Future<void> _addMember() async {
     if (_savingMember) return;
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     setState(() {
       _savingMember = true;
       _message = null;
@@ -11238,6 +11279,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   onPressed: _busy ? null : _saveSandboxProvider,
                   icon: const Icon(Icons.science_outlined),
                   label: const Text('حفظ إعداد الدفع التجريبي'),
+                ),
+              ]),
+              _section('مراجعة المقررات والمحتوى التعليمي', [
+                const Text('استعرض حالة المقررات ومستوياتها ومراجعتها قبل إتاحتها للطلاب. هذه الشاشة لا تنشر المحتوى تلقائياً.'),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => AdminCourseReviewPage(baseUrl: apiBaseUrl),
+                  )),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('فتح مراجعة المقررات'),
                 ),
               ]),
               _section('اعتماد ملفات المدرّسين المستقلين', [

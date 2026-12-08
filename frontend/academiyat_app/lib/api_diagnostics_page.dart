@@ -1,6 +1,22 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'api_health_service.dart';
+
+String _diagnosticErrorMessage(Object error) {
+  if (error is SocketException) {
+    return 'تعذر الاتصال بالشبكة. تحقق من عنوان الخادم واتصال الجهاز بالشبكة، ثم أعد الفحص.';
+  }
+  if (error is TimeoutException) {
+    return 'انتهت مهلة الاتصال. تحقق من أن خدمة API تعمل وأن الشبكة تسمح بالوصول إليها.';
+  }
+  if (error is FormatException || error is ArgumentError) {
+    return 'عنوان الخادم أو استجابة الجاهزية غير صالحة. راجع إعداد ACADEMIYAT_API_URL.';
+  }
+  return 'حدث خطأ غير متوقع أثناء فحص جاهزية الخادم. أعد المحاولة أو راجع سجلات API.';
+}
 
 class ApiDiagnosticsPage extends StatefulWidget {
   const ApiDiagnosticsPage({
@@ -27,6 +43,14 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
     _ownsService = widget.healthService == null;
     _service = widget.healthService ?? ApiHealthService();
     _health = _service.check(widget.apiBaseUrl);
+  }
+
+  @override
+  void didUpdateWidget(covariant ApiDiagnosticsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.apiBaseUrl != widget.apiBaseUrl) {
+      _health = _service.check(widget.apiBaseUrl);
+    }
   }
 
   @override
@@ -101,7 +125,7 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
                             icon: Icons.cloud_off_outlined,
                             color: colors.error,
                             title: 'تعذر الوصول إلى الخادم',
-                            detail: snapshot.error.toString(),
+                            detail: _diagnosticErrorMessage(snapshot.error!),
                           );
                         }
 

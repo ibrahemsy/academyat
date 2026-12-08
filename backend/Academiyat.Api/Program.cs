@@ -186,9 +186,10 @@ app.MapCreatorReferralEndpoints();
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", async (
     string academyId, string courseId, HttpRequest request,
     ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
-    PrivateMediaStore media, CancellationToken ct) =>
+    PrivateMediaStore media, ILogger<Program> logger, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditCourseWithoutPublishingAsync(
+            principal, identity, authoring, academyId, courseId, ct))
         return Results.Forbid();
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -265,8 +266,16 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         return ToWriteResult(attached);
     }
 
-    await identity.RecordAuditEventAsync(userId, academyId, "media.uploaded", "media_asset",
-        assetId.ToString(), new JsonObject { ["kind"] = kind, ["courseId"] = courseId, ["placement"] = "course" }, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(userId, academyId, "media.uploaded", "media_asset",
+            assetId.ToString(), new JsonObject { ["kind"] = kind, ["courseId"] = courseId, ["placement"] = "course" }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception, "Could not record course media upload audit event for {AcademyId}/{CourseId}/{AssetId}.",
+            academyId, courseId, assetId);
+    }
     return Results.Created($"/api/v1/media/{assetId}", new
     {
         assetId,
@@ -281,16 +290,28 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
     string academyId, string courseId, string levelId, AddLiveSessionRequest request,
     ContentAuthoringStore authoring, IdentityStore identity, ClaimsPrincipal principal,
-    CancellationToken ct) =>
+    ILogger<Program> logger, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, authoring, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await authoring.AddLiveSessionAsync(
         academyId, courseId, levelId, request.Session, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "live_session.created",
-            "live_session", request.Session["id"]?.ToString() ?? "unknown",
-            new JsonObject { ["courseId"] = courseId, ["levelId"] = levelId, ["provider"] = "google_meet" }, ct);
+    {
+        try
+        {
+            await identity.RecordAuditEventAsync(ActorId(principal), academyId, "live_session.created",
+                "live_session", request.Session["id"]?.ToString() ?? "unknown",
+                new JsonObject { ["courseId"] = courseId, ["levelId"] = levelId, ["provider"] = "google_meet" }, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record live-session creation audit event for {AcademyId}/{CourseId}/{LevelId}.",
+                academyId, courseId, levelId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
@@ -299,7 +320,8 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
     PrivateMediaStore media, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, authoring, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -381,8 +403,17 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         return ToWriteResult(attached);
     }
 
-    await identity.RecordAuditEventAsync(userId, academyId, "media.uploaded", "media_asset",
-        assetId.ToString(), new JsonObject { ["kind"] = kind, ["courseId"] = courseId, ["levelId"] = levelId }, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(userId, academyId, "media.uploaded", "media_asset",
+            assetId.ToString(), new JsonObject { ["kind"] = kind, ["courseId"] = courseId, ["levelId"] = levelId }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record level media upload audit event for {AcademyId}/{CourseId}/{LevelId}/{AssetId}.",
+            academyId, courseId, levelId, assetId);
+    }
     return Results.Created($"/api/v1/media/{assetId}", new
     {
         assetId,
@@ -496,6 +527,7 @@ app.MapPost("/api/v1/auth/register", async (
     AuthTokenService tokens,
     IConfiguration configuration,
     EmailDeliveryService emailDelivery,
+    ILogger<Program> logger,
     CancellationToken ct) =>
 {
     if (!configuration.GetValue("Auth:AllowPublicRegistration", false))
@@ -520,8 +552,17 @@ app.MapPost("/api/v1/auth/register", async (
             "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
         };
-    await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
-        user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
+            user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record student registration audit event for {AcademyId}/{UserId}.",
+            request.AcademyId, user.Id);
+    }
     var verificationEmailSent = false;
     if (!user.EmailConfirmed && emailDelivery.IsConfigured)
     {
@@ -534,12 +575,17 @@ app.MapPost("/api/v1/auth/register", async (
     }
     if (configuration.GetValue("Auth:RequireEmailConfirmation", false) && !user.EmailConfirmed)
     {
-        if (!emailDelivery.IsConfigured || !verificationEmailSent)
-            return Results.Problem(title: "Email delivery is not configured or unavailable", statusCode: 503);
+        // Registration and academy membership are already committed. Do not
+        // report a 503 that encourages a retry which can only hit
+        // email_already_registered; the verification-request endpoint can
+        // safely issue another message when delivery becomes available.
         return Results.Accepted(value: new {
             code = "email_confirmation_required",
             membershipStatus,
-            message = "تحقق من بريدك الإلكتروني لتفعيل الحساب."
+            verificationEmailSent,
+            message = verificationEmailSent
+                ? "تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتفعيل الحساب."
+                : "تم إنشاء الحساب، لكن تعذر إرسال رسالة التحقق حالياً. أعد طلب رسالة التحقق لاحقاً."
         });
     }
     var accessTokenId = Guid.NewGuid();
@@ -562,6 +608,7 @@ app.MapPost("/api/v1/auth/login", async (
     IdentityStore store,
     AuthTokenService tokens,
     IConfiguration configuration,
+    ILogger<Program> logger,
     CancellationToken ct) =>
 {
     if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
@@ -579,9 +626,17 @@ app.MapPost("/api/v1/auth/login", async (
     if (configuration.GetValue("Auth:RequireEmailConfirmation", false)
         && !user!.EmailConfirmed)
         return Results.Problem(title: "Email confirmation is required", statusCode: 403);
-    await store.RecordAuditEventAsync(
-        user!.Id, null, "account.login_succeeded", "user", user.Id.ToString(),
-        new JsonObject { ["authentication"] = "password" }, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            user!.Id, null, "account.login_succeeded", "user", user.Id.ToString(),
+            new JsonObject { ["authentication"] = "password" }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record successful-login audit event for user {UserId}.", user!.Id);
+    }
     var accessTokenId = Guid.NewGuid();
     var accessToken = tokens.Create(user, accessTokenId);
     var refreshToken = await store.CreateRefreshTokenAsync(user.Id, accessTokenId, ct);
@@ -622,8 +677,19 @@ app.MapPost("/api/v1/auth/refresh", async (
     }
     if (user is null || refreshToken is null) return Results.Unauthorized();
     var accessToken = tokens.Create(user, accessTokenId);
-    await store.RecordAuditEventAsync(
-        user.Id, null, "account.token_refreshed", "user", user.Id.ToString(), null, ct);
+    // Refresh-token rotation is already committed at this point. Audit logging
+    // must not prevent the caller from receiving the replacement token: doing
+    // so would strand the client with a token that has already been consumed.
+    try
+    {
+        await store.RecordAuditEventAsync(
+            user.Id, null, "account.token_refreshed", "user", user.Id.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record refresh-token rotation for user {UserId}.", user.Id);
+    }
     return Results.Ok(new
     {
         accessToken,
@@ -694,7 +760,7 @@ app.MapPost("/api/v1/auth/password/reset", async (
 
 app.MapPost("/api/v1/auth/change-password", async (
     ChangePasswordRequest request, ClaimsPrincipal principal, IdentityStore store,
-    AuthTokenService tokens, CancellationToken ct) =>
+    AuthTokenService tokens, ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -713,18 +779,35 @@ app.MapPost("/api/v1/auth/change-password", async (
     var accessTokenId = Guid.NewGuid();
     var accessToken = tokens.Create(user, accessTokenId);
     var replacementRefreshToken = await store.CreateRefreshTokenAsync(userId.Value, accessTokenId, ct);
-    await store.RecordAuditEventAsync(userId, null, "account.password_changed", "user", userId.Value.ToString(), null, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            userId, null, "account.password_changed", "user", userId.Value.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record password-change audit event for user {UserId}.", userId);
+    }
     return Results.Ok(new { accessToken, refreshToken = replacementRefreshToken });
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/auth/logout", async (
-    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     await store.RevokeRefreshTokenAsync(userId.Value, request.RefreshToken, ct);
-    await store.RecordAuditEventAsync(
-        userId, null, "account.logout", "user", userId.Value.ToString(), null, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            userId, null, "account.logout", "user", userId.Value.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception, "Could not record logout audit event for user {UserId}.", userId);
+    }
     return Results.NoContent();
 }).RequireAuthorization();
 
@@ -748,28 +831,46 @@ app.MapGet("/api/v1/auth/sessions", async (
 }).RequireAuthorization();
 
 app.MapDelete("/api/v1/auth/sessions/{sessionId:guid}", async (
-    Guid sessionId, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+    Guid sessionId, ClaimsPrincipal principal, IdentityStore store,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     if (!await store.RevokeRefreshSessionAsync(userId.Value, sessionId, ct))
         return Results.NotFound(new { code = "session_not_found" });
-    await store.RecordAuditEventAsync(
-        userId, null, "account.session_revoked", "auth_session", sessionId.ToString(), null, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            userId, null, "account.session_revoked", "auth_session", sessionId.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record session-revocation audit event for user {UserId}.", userId);
+    }
     return Results.NoContent();
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/auth/sessions/revoke-others", async (
-    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     var revokedCount = await store.RevokeOtherRefreshSessionsAsync(
         userId.Value, request.RefreshToken, ct);
     if (revokedCount < 0) return Results.Unauthorized();
-    await store.RecordAuditEventAsync(
-        userId, null, "account.other_sessions_revoked", "auth_session", "other_sessions",
-        new JsonObject { ["revokedCount"] = revokedCount }, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            userId, null, "account.other_sessions_revoked", "auth_session", "other_sessions",
+            new JsonObject { ["revokedCount"] = revokedCount }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record other-session revocation audit event for user {UserId}.", userId);
+    }
     return Results.Ok(new { revokedCount });
 }).RequireAuthorization();
 
@@ -995,7 +1096,7 @@ app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyI
 
 app.MapPost("/api/v1/learning/enrollments", async (
     CreateEnrollmentRequest request, ClaimsPrincipal principal, IdentityStore identity,
-    CourseContentStore content, CancellationToken ct) =>
+    CourseContentStore content, ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -1009,8 +1110,17 @@ app.MapPost("/api/v1/learning/enrollments", async (
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             _ => Results.Forbid()
         };
-    await identity.RecordAuditEventAsync(userId, request.AcademyId, "course.enrolled", "enrollment",
-        enrollmentId!.Value.ToString(), null, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(userId, request.AcademyId, "course.enrolled", "enrollment",
+            enrollmentId!.Value.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record enrollment audit event for {AcademyId}/{EnrollmentId}.",
+            request.AcademyId, enrollmentId);
+    }
     return Results.Created($"/api/v1/learning/enrollments/{enrollmentId}", new
     {
         enrollmentId,
@@ -1070,7 +1180,8 @@ app.MapGet("/api/v1/certificates/{certificateNumber}/verify", async (
 
 app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", async (
     Guid enrollmentId, string academyId, string courseId, ClaimsPrincipal principal,
-    IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
+    IdentityStore identity, CourseContentStore content, ILogger<Program> logger,
+    CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -1127,13 +1238,25 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", asyn
     if (certificate!.Status == "revoked")
         return Results.Conflict(new { code = "certificate_revoked" });
 
-    await identity.RecordAuditEventAsync(
-        userId.Value, academyId, "certificate.issued_or_retrieved", "certificate",
-        certificate.Id.ToString(), new JsonObject
-        {
-            ["certificateNumber"] = certificate.CertificateNumber,
-            ["courseId"] = courseId
-        }, ct);
+    // Certificate issuance is already committed by IssueCertificateAsync.
+    // Audit storage is secondary and must not turn a successful issuance into
+    // an apparent failure that prompts clients to retry.
+    try
+    {
+        await identity.RecordAuditEventAsync(
+            userId.Value, academyId, "certificate.issued_or_retrieved", "certificate",
+            certificate.Id.ToString(), new JsonObject
+            {
+                ["certificateNumber"] = certificate.CertificateNumber,
+                ["courseId"] = courseId
+            }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record certificate issuance audit event for {AcademyId}/{CertificateId}.",
+            academyId, certificate.Id);
+    }
 
     return Results.Ok(new
     {
@@ -1210,7 +1333,7 @@ app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
 app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/assessments/{assessmentId}/attempts", async (
     Guid enrollmentId, string academyId, string courseId, string assessmentId,
     SubmitAssessmentRequest request, ClaimsPrincipal principal, CourseContentStore content,
-    AssessmentGradingService grader, IdentityStore identity, CancellationToken ct) =>
+    AssessmentGradingService grader, IdentityStore identity, ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -1233,8 +1356,17 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
     {
         var attemptId = await identity.RecordAssessmentAttemptAsync(
             userId.Value, enrollmentId, academyId, courseId, assessmentId, grade!, ct);
-        await identity.RecordAuditEventAsync(userId, academyId, "assessment.course_submitted", "assessment_attempt",
-            attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        try
+        {
+            await identity.RecordAuditEventAsync(userId, academyId, "assessment.course_submitted", "assessment_attempt",
+                attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record course assessment audit event for {AcademyId}/{CourseId}/{AssessmentId}/{AttemptId}.",
+                academyId, courseId, assessmentId, attemptId);
+        }
         return Results.Ok(new
         {
             attemptId,
@@ -1282,8 +1414,17 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
     {
         var attemptId = await identity.RecordAssessmentAttemptAsync(
             userId.Value, enrollmentId, academyId, courseId, assessmentId, grade!, ct);
-        await identity.RecordAuditEventAsync(userId, academyId, "assessment.submitted", "assessment_attempt",
-            attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        try
+        {
+            await identity.RecordAuditEventAsync(userId, academyId, "assessment.submitted", "assessment_attempt",
+                attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record level assessment audit event for {AcademyId}/{CourseId}/{LevelId}/{AssessmentId}/{AttemptId}.",
+                academyId, courseId, levelId, assessmentId, attemptId);
+        }
         return Results.Ok(new
         {
             attemptId,
@@ -1371,7 +1512,7 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 
 app.MapPost("/api/v1/admin/academies", async (
     CreateAcademyRequest request, IdentityStore store, ContentAuthoringStore content,
-    ClaimsPrincipal principal, CancellationToken ct) =>
+    ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     var error = await store.CreateAcademyAsync(request.Id, request.Title, request.Stage, request.RegistrationMode, ct);
     if (error is not null)
@@ -1384,7 +1525,16 @@ app.MapPost("/api/v1/admin/academies", async (
     var contentResult = await content.CreateAcademyAsync(request.Id, request.Title, request.Stage, request.RegistrationMode, ct);
     if (!contentResult.Success)
         return Results.Problem(title: contentResult.Error ?? "Unable to create academy catalogue entry", statusCode: 500);
-    await store.RecordAuditEventAsync(ActorId(principal), request.Id, "academy.created", "academy", request.Id, null, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            ActorId(principal), request.Id, "academy.created", "academy", request.Id, null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record academy-creation audit event for {AcademyId}.", request.Id);
+    }
     return Results.Created($"/api/v1/admin/academies/{request.Id}", new
     {
         id = request.Id,
@@ -1395,7 +1545,8 @@ app.MapPost("/api/v1/admin/academies", async (
 
 
 app.MapPost("/api/v1/admin/users", async (
-    CreateAcademyUserRequest request, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
+    CreateAcademyUserRequest request, IdentityStore store, ClaimsPrincipal principal,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     var (user, error) = await store.CreateUserForAcademyAsync(
         request.Email, request.Password, request.AcademyId, request.Role, request.Status ?? "active", ct);
@@ -1408,8 +1559,18 @@ app.MapPost("/api/v1/admin/users", async (
             "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
             _ => Results.BadRequest(new { code = error })
         };
-    await store.RecordAuditEventAsync(ActorId(principal), request.AcademyId, "academy.user_created",
-        "user", user!.Id.ToString(), new JsonObject { ["role"] = request.Role, ["status"] = request.Status ?? "active" }, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(ActorId(principal), request.AcademyId, "academy.user_created",
+            "user", user!.Id.ToString(),
+            new JsonObject { ["role"] = request.Role, ["status"] = request.Status ?? "active" }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record academy-user creation audit event for {AcademyId}/{UserId}.",
+            request.AcademyId, user!.Id);
+    }
     return Results.Created($"/api/v1/admin/academies/{request.AcademyId}/members/{user!.Id}", new
     {
         id = user.Id,
@@ -1548,21 +1709,30 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members/export", async (
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
     string academyId, JsonObject course, ContentAuthoringStore content,
-    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    IdentityStore identity, ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var result = await content.CreateCourseAsync(academyId, course, ct);
     if (!result.Success) return ToWriteResult(result);
     var createdCourseId = result.Document?["id"]?.ToString() ?? "unknown";
-    await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.created", "course",
-        createdCourseId, null, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.created", "course",
+            createdCourseId, null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record course creation audit event for {AcademyId}/{CourseId}.",
+            academyId, createdCourseId);
+    }
     return Results.Created($"/api/v1/academies/{academyId}/courses/{createdCourseId}", result.Document);
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", async (
     string academyId, string courseId, CreateLevelRequest request, ContentAuthoringStore content,
-    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    IdentityStore identity, ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
@@ -1570,8 +1740,17 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
         academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
     if (!result.Success) return ToWriteResult(result);
     var createdLevelId = result.Document?["id"]?.ToString() ?? "unknown";
-    await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.created", "level",
-        createdLevelId, null, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.created", "level",
+            createdLevelId, null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record level creation audit event for {AcademyId}/{CourseId}/{LevelId}.",
+            academyId, courseId, createdLevelId);
+    }
     return Results.Created(
         $"/api/v1/academies/{academyId}/courses/{courseId}/levels/{createdLevelId}",
         result.Document);
@@ -1807,71 +1986,139 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var result = await store.UpdateCourseAsync(
         academyId, courseId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.updated", "course", courseId, null, ct);
+    {
+        try
+        {
+            await identity.RecordAuditEventAsync(
+                ActorId(principal), academyId, "course.updated", "course", courseId, null, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Could not record course update audit event for {AcademyId}/{CourseId}.",
+                academyId, courseId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
     string academyId, string courseId, string levelId, UpdateDocumentRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.updated", "level", levelId, null, ct);
+    {
+        try
+        {
+            await identity.RecordAuditEventAsync(
+                ActorId(principal), academyId, "level.updated", "level", levelId, null, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Could not record level update audit event for {AcademyId}/{CourseId}/{LevelId}.",
+                academyId, courseId, levelId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons", async (
     string academyId, string courseId, string levelId, AddLessonRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    // Lesson creation follows the same persisted-content policy as lesson edits:
+    // instructors cannot mutate a published or already-approved level.
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, store, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.created", "lesson",
-            request.Lesson["id"]?.ToString() ?? "unknown", new JsonObject { ["placement"] = request.Placement }, ct);
+    {
+        try
+        {
+            await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.created", "lesson",
+                request.Lesson["id"]?.ToString() ?? "unknown",
+                new JsonObject { ["placement"] = request.Placement }, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record lesson creation audit event for {AcademyId}/{CourseId}/{LevelId}.",
+                academyId, courseId, levelId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons/{lessonId}", async (
     string academyId, string courseId, string levelId, string lessonId,
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
-    ClaimsPrincipal principal, CancellationToken ct) =>
+    ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.updated", "lesson", lessonId, null, ct);
+    {
+        // The content write is already committed. Audit availability must not
+        // turn a successful save into an apparent failure for the editor.
+        try
+        {
+            await identity.RecordAuditEventAsync(
+                ActorId(principal), academyId, "lesson.updated", "lesson", lessonId, null, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record lesson update audit event for {AcademyId}/{CourseId}/{LessonId}.",
+                academyId, courseId, lessonId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}", async (
     string academyId, string courseId, string levelId, string assessmentId,
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
-    ClaimsPrincipal principal, CancellationToken ct) =>
+    ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "assessment.updated", "assessment", assessmentId, null, ct);
+    {
+        // The assessment document is committed before audit logging is attempted.
+        try
+        {
+            await identity.RecordAuditEventAsync(
+                ActorId(principal), academyId, "assessment.updated", "assessment",
+                assessmentId, null, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record assessment update audit event for {AcademyId}/{CourseId}/{LevelId}/{AssessmentId}.",
+                academyId, courseId, levelId, assessmentId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
@@ -1928,22 +2175,119 @@ static async Task<bool> CanAccessCourseAsync(
     return await store.IsInstructorAssignedAsync(userId.Value, academyId, courseId, cancellationToken);
 }
 
-static async Task<bool> CanEditContentWithoutPublishingAsync(
-    ClaimsPrincipal principal, IdentityStore store, string academyId, string courseId,
-    JsonObject document, CancellationToken cancellationToken)
+static async Task<bool> CanEditCourseWithoutPublishingAsync(
+    ClaimsPrincipal principal, IdentityStore identityStore, ContentAuthoringStore contentStore,
+    string academyId, string courseId, CancellationToken cancellationToken)
 {
-    if (!await CanAccessCourseAsync(principal, store, academyId, courseId, cancellationToken))
+    if (!await CanAccessCourseAsync(principal, identityStore, academyId, courseId, cancellationToken))
         return false;
     if (principal.IsInRole("super_admin")) return true;
 
     var userId = ActorId(principal);
     if (userId is null) return false;
-    if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
+    if (await identityStore.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
 
-    var status = document["status"]?.GetValue<string>();
-    var reviewStatus = document["reviewStatus"]?.GetValue<string>()
-        ?? document["provenance"]?["reviewStatus"]?.GetValue<string>();
+    var storedJson = await contentStore.ReadCourseForEditingAsync(
+        academyId, courseId, cancellationToken);
+    if (string.IsNullOrWhiteSpace(storedJson)) return false;
+
+    JsonObject storedDocument;
+    try
+    {
+        var parsedDocument = JsonNode.Parse(storedJson);
+        if (parsedDocument is not JsonObject parsedObject) return false;
+        storedDocument = parsedObject;
+    }
+    catch (JsonException)
+    {
+        return false;
+    }
+
+    static bool TryReadOptionalString(JsonNode? node, out string? value)
+    {
+        if (node is null)
+        {
+            value = null;
+            return true;
+        }
+        if (node is JsonValue jsonValue && jsonValue.TryGetValue<string>(out var parsed))
+        {
+            value = parsed;
+            return true;
+        }
+        value = null;
+        return false;
+    }
+
+    if (!TryReadOptionalString(storedDocument["status"], out var status))
+        return false;
+    var provenance = storedDocument["provenance"] as JsonObject;
+    var reviewNode = storedDocument["reviewStatus"] ?? provenance?["reviewStatus"];
+    if (!TryReadOptionalString(reviewNode, out var reviewStatus))
+        return false;
+
+    return (status is "draft" or "review")
+        && (reviewStatus is null or "needs_review" or "in_review");
+}
+
+static async Task<bool> CanEditContentWithoutPublishingAsync(
+    ClaimsPrincipal principal, IdentityStore identityStore, ContentAuthoringStore contentStore,
+    string academyId, string courseId, string levelId, CancellationToken cancellationToken)
+{
+    if (!await CanAccessCourseAsync(principal, identityStore, academyId, courseId, cancellationToken))
+        return false;
+    if (principal.IsInRole("super_admin")) return true;
+
+    var userId = ActorId(principal);
+    if (userId is null) return false;
+    if (await identityStore.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
+        return true;
+
+    // Authorization must be based on the persisted level, never the caller's replacement
+    // document. Otherwise a caller could relabel published content as draft in the request.
+    var storedJson = await contentStore.ReadLevelForEditingAsync(
+        academyId, courseId, levelId, cancellationToken);
+    if (string.IsNullOrWhiteSpace(storedJson)) return false;
+
+    JsonObject storedDocument;
+    try
+    {
+        var parsedDocument = JsonNode.Parse(storedJson);
+        if (parsedDocument is not JsonObject parsedObject) return false;
+        storedDocument = parsedObject;
+    }
+    catch (JsonException)
+    {
+        return false;
+    }
+
+    // Treat malformed persisted metadata as a denial, not as an API 500
+    // or as a missing review status that could accidentally authorize editing.
+    static bool TryReadOptionalString(JsonNode? node, out string? value)
+    {
+        if (node is null)
+        {
+            value = null;
+            return true;
+        }
+        if (node is JsonValue jsonValue && jsonValue.TryGetValue<string>(out var parsed))
+        {
+            value = parsed;
+            return true;
+        }
+        value = null;
+        return false;
+    }
+
+    if (!TryReadOptionalString(storedDocument["status"], out var status))
+        return false;
+    var provenance = storedDocument["provenance"] as JsonObject;
+    var reviewNode = storedDocument["reviewStatus"]
+        ?? provenance?["reviewStatus"];
+    if (!TryReadOptionalString(reviewNode, out var reviewStatus))
+        return false;
+
     return (status is "draft" or "review")
         && (reviewStatus is null or "needs_review" or "in_review");
 }

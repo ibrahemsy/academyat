@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "version": "1.0",
+    "library": "global-visual-language-library",
+    "default_student_profile": {
+      "native_language": "ar",
+      "target_language": "tr",
+      "bridge_language": "en",
+      "show_bridge_language": true
+    },
+    "image_policy": "One shared image per concept across all languages.",
+    "supported_languages": [
+      "ar",
+      "tr",
+      "en"
+    ],
+    "note": "The student profile controls visible translations; source content stays multilingual."
+  },
+  "categories": [
+    {
+      "id": "fruits",
+      "file": "fruits-ar-tr-en.json",
+      "status": "starter"
+    }
+  ]
+}
