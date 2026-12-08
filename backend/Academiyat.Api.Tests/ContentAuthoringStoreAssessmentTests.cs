@@ -20,18 +20,20 @@ public sealed class ContentAuthoringStoreAssessmentTests : IDisposable
     [Fact]
     public async Task Update_assessment_updates_level_and_assessment_versions()
     {
-        WriteLevel(4, """{"id":"quiz-a","version":2,"questions":[{"id":"q-1","prompt":"old"}]}""");
+        WriteLevel(4, """{"id":"quiz-a","version":2,"status":"draft","reviewStatus":"needs_review","questions":[{"id":"q-1","prompt":"old"}]}""");
 
         var result = await CreateStore().UpdateAssessmentAsync(
             "academy-a", "course-a", "level-a", "quiz-a",
             JsonNode.Parse("""
-            {"id":"quiz-a","questions":[{"id":"q-1","prompt":"new"}]}
+            {"id":"quiz-a","version":999,"status":"published","reviewStatus":"approved","questions":[{"id":"q-1","prompt":"new"}]}
             """)!.AsObject(),
             4, CancellationToken.None);
 
         Assert.True(result.Success);
         Assert.Equal(5, result.Document!["version"]!.GetValue<int>());
         Assert.Equal(3, result.Document["assessments"]![0]!["version"]!.GetValue<int>());
+        Assert.Equal("draft", result.Document["assessments"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("needs_review", result.Document["assessments"]![0]!["reviewStatus"]!.GetValue<string>());
         Assert.Equal("new", result.Document["assessments"]![0]!["questions"]![0]!["prompt"]!.GetValue<string>());
     }
 
