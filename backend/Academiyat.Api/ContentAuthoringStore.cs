@@ -588,6 +588,43 @@ public sealed class ContentAuthoringStore(
         }, cancellationToken);
     }
 
+    public async Task<ContentWriteResult> AddAssessmentAsync(
+        string academyId, string courseId, string levelId,
+        JsonObject assessment, int expectedVersion, CancellationToken cancellationToken)
+    {
+        var assessmentId = assessment["id"] is JsonValue idValue
+            && idValue.TryGetValue<string>(out var parsedId) ? parsedId : string.Empty;
+        if (!Safe(assessmentId)) return Fail("invalid_identifier");
+        var path = LevelPath(academyId, courseId, levelId);
+        return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
+        {
+            if (root["assessments"] is not JsonArray assessments)
+                root["assessments"] = assessments = new JsonArray();
+            if (assessments.Any(item => item is JsonObject existing
+                && existing["id"]?.ToString() == assessmentId))
+                return "assessment_already_exists";
+            if (assessment["questions"] is not JsonArray questions || questions.Count == 0)
+                return "questions_required";
+            if (questions.Any(question => question is not JsonObject))
+                return "invalid_assessment_question";
+            var questionIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var question in questions.OfType<JsonObject>())
+            {
+                var questionId = question["id"] is JsonValue questionIdValue
+                    && questionIdValue.TryGetValue<string>(out var parsedQuestionId)
+                    ? parsedQuestionId : string.Empty;
+                if (!Safe(questionId) || !questionIds.Add(questionId))
+                    return "question_ids_must_be_unique";
+            }
+            var created = (JsonObject)assessment.DeepClone();
+            created["version"] = 1;
+            created["status"] = "draft";
+            created["reviewStatus"] = "needs_review";
+            assessments.Add(created);
+            return null;
+        }, cancellationToken);
+    }
+
     public async Task<ContentWriteResult> UpdateAssessmentAsync(
         string academyId, string courseId, string levelId, string assessmentId,
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken)
