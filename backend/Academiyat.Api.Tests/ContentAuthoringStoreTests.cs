@@ -51,6 +51,52 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_assessment_rejects_an_empty_question_bank()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var replacement = new JsonObject
+        {
+            ["id"] = "quiz-1",
+            ["questions"] = new JsonArray()
+        };
+
+        var result = await store.UpdateAssessmentAsync(
+            "programming", "sample-course", "level-1", "quiz-1",
+            replacement, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("questions_required", result.Error);
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!.AsObject();
+        Assert.Equal(1, level["version"]!.GetValue<int>());
+        Assert.Equal("question-1",
+            level["assessments"]![0]!["questions"]![0]!["id"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task Update_assessment_rejects_duplicate_question_ids()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var replacement = new JsonObject
+        {
+            ["id"] = "quiz-1",
+            ["questions"] = new JsonArray
+            {
+                new JsonObject { ["id"] = "question-2", ["type"] = "single_choice" },
+                new JsonObject { ["id"] = "question-2", ["type"] = "single_choice" }
+            }
+        };
+
+        var result = await store.UpdateAssessmentAsync(
+            "programming", "sample-course", "level-1", "quiz-1",
+            replacement, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("question_ids_must_be_unique", result.Error);
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!.AsObject();
+        Assert.Equal(1, level["version"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task Level_mutation_does_not_write_when_course_reference_is_missing()
     {
         var store = new ContentAuthoringStore(_environment, _configuration);
