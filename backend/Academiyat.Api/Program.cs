@@ -919,6 +919,10 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
             passThresholdPercent = grade.PassThresholdPercent
         });
     }
+    catch (AssessmentAttemptLimitExceededException)
+    {
+        return Results.Conflict(new { code = "max_attempts_reached" });
+    }
     catch (InvalidOperationException)
     {
         return Results.Forbid();
@@ -962,6 +966,10 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
             passed = grade.Passed,
             passThresholdPercent = grade.PassThresholdPercent
         });
+    }
+    catch (AssessmentAttemptLimitExceededException)
+    {
+        return Results.Conflict(new { code = "max_attempts_reached" });
     }
     catch (InvalidOperationException)
     {
