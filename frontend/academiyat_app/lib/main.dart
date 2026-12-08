@@ -29,6 +29,8 @@ final apiBaseUrl = resolveAcademiyatApiBaseUrl(
   configuredUrl: const String.fromEnvironment('ACADEMIYAT_API_URL'),
 );
 
+bool isTerminalAuthRefreshFailure(int statusCode) => statusCode == 401;
+
 const paymentReturnUrl = String.fromEnvironment(
   'ACADEMIYAT_PAYMENT_RETURN_URL',
   defaultValue: '',
@@ -5424,8 +5426,12 @@ class _AuthPageState extends State<AuthPage> {
         body: jsonEncode({'refreshToken': refreshToken}),
       ).timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) {
-        await _tokenStorage.delete(key: 'access_token');
-        await _tokenStorage.delete(key: 'refresh_token');
+        // A temporary API outage or rate limit must not sign the user out.
+        // Only an explicit invalid/expired refresh token is terminal.
+        if (isTerminalAuthRefreshFailure(response.statusCode)) {
+          await _tokenStorage.delete(key: 'access_token');
+          await _tokenStorage.delete(key: 'refresh_token');
+        }
         return null;
       }
       final data = Map<String, dynamic>.from(
