@@ -51,6 +51,34 @@ public sealed class EducatorLifecycleTests
         Assert.DoesNotContain("institution_only", workspace.CreatorTypes);
     }
 
+    [Theory]
+    [InlineData("https://www.youtube.com/@academiyat")]
+    [InlineData("https://youtube.com/channel/UC123456789")]
+    [InlineData("https://m.youtube.com/user/academiyat")]
+    [InlineData("https://www.youtube.com/c/academiyat")]
+    public void YouTubeChannelUrl_AcceptsOfficialHttpsChannelUrls(string url)
+    {
+        Assert.True(CreatorWorkspaceStore.IsValidYouTubeChannelUrl(url));
+    }
+
+    [Theory]
+    [InlineData("http://www.youtube.com/@academiyat")]
+    [InlineData("https://youtube.com.evil.example/@academiyat")]
+    [InlineData("https://evil.example/@academiyat")]
+    [InlineData("https://www.youtube.com/watch?v=abc")]
+    [InlineData("https://user:password@www.youtube.com/@academiyat")]
+    [InlineData("https://www.youtube.com:8443/@academiyat")]
+    [InlineData("")]
+    [InlineData("not-a-url")]
+    [InlineData("https://youtube.com/@")]
+    [InlineData("https://youtube.com/channel/")]
+    [InlineData("https://youtube.com/user/")]
+    [InlineData("https://youtube.com/c/")]
+    public void YouTubeChannelUrl_RejectsNonChannelOrUntrustedUrls(string url)
+    {
+        Assert.False(CreatorWorkspaceStore.IsValidYouTubeChannelUrl(url));
+    }
+
     [Fact]
     public void AffiliationRoles_AreConstrained()
     {
