@@ -291,7 +291,8 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     ContentAuthoringStore authoring, IdentityStore identity, ClaimsPrincipal principal,
     ILogger<Program> logger, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, authoring, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await authoring.AddLiveSessionAsync(
         academyId, courseId, levelId, request.Session, request.ExpectedVersion, ct);
@@ -318,7 +319,8 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
     PrivateMediaStore media, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, authoring, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
