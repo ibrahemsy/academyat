@@ -519,6 +519,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   String? _courseEditorMessage;
   late Future<List<Map<String, dynamic>>> _assignedInstructors;
   late Future<List<Map<String, dynamic>>> _instructorLearners;
+  late Future<List<Map<String, dynamic>>> _courseLevelProgress;
   bool _isAssignedInstructor = false;
   final _learnerSearchController = TextEditingController();
   final _instructorEmail = TextEditingController();
@@ -532,6 +533,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     _course = _loadDocument('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}');
     _assignedInstructors = Future.value(<Map<String, dynamic>>[]);
     _instructorLearners = Future.value(<Map<String, dynamic>>[]);
+    _courseLevelProgress = Future.value(<Map<String, dynamic>>[]);
     _loadEnrollment();
     _checkAdminRole();
   }
@@ -550,6 +552,26 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     if (response.statusCode != 200) {
       final code = decoded is Map ? decoded['code']?.toString() : null;
       throw Exception(code ?? 'تعذر تحميل طلاب الدورة (HTTP ${response.statusCode})');
+    }
+    return (decoded as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadCourseLevelProgress() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final reportPath = _canEditCourse
+        ? '/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/level-progress'
+        : '/api/v1/instructor/academies/${widget.academyId}/courses/${widget.courseId}/level-progress';
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl$reportPath'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل تقدم المستويات (HTTP ${response.statusCode})');
     }
     return (decoded as List)
         .whereType<Map>()
@@ -595,8 +617,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               if (_canEditCourse) {
                 _assignedInstructors = _loadAssignedInstructors();
                 _instructorLearners = _loadInstructorLearners();
+                _courseLevelProgress = _loadCourseLevelProgress();
               } else if (_isAssignedInstructor) {
                 _instructorLearners = _loadInstructorLearners();
+                _courseLevelProgress = _loadCourseLevelProgress();
               }
               _course = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
             });
@@ -1100,6 +1124,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                           tooltip: 'تحديث تقدم الطلاب',
                           onPressed: () => setState(() {
                             _instructorLearners = _loadInstructorLearners();
+                            _courseLevelProgress = _loadCourseLevelProgress();
                           }),
                           icon: const Icon(Icons.refresh),
                         ),
@@ -1226,6 +1251,43 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                       Text('آخر نشاط: ${learner['lastActivityAt'] ?? 'لم يبدأ بعد'}'),
                                     ],
                                   ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                  if (_isAssignedInstructor || _canEditCourse) ...[
+                    const SizedBox(height: 12),
+                    Text('تفصيل التقدم حسب المستوى',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: _courseLevelProgress,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const LinearProgressIndicator();
+                        }
+                        if (snapshot.hasError) {
+                          return Text('تعذر تحميل تقرير المستويات: ${snapshot.error}');
+                        }
+                        final levels = snapshot.data ?? const <Map<String, dynamic>>[];
+                        if (levels.isEmpty) {
+                          return const Text('لا توجد بيانات تقدم مسجلة للمستويات حتى الآن.');
+                        }
+                        return Column(
+                          children: [
+                            for (final level in levels)
+                              Card(
+                                child: ListTile(
+                                  leading: const Icon(Icons.layers_outlined),
+                                  title: Text(level['levelId']?.toString() ?? 'مستوى'),
+                                  subtitle: Text(
+                                    'الدروس المكتملة: ${level['completedLessons'] ?? 0} من ${level['trackedLessons'] ?? 0}'
+                                    ' • الطلاب النشطون: ${level['studentsWithProgress'] ?? 0}'
+                                    ' • آخر نشاط: ${level['lastActivityAt'] ?? '—'}',
+                                  ),
+                                  trailing: Text('${level['averageProgressPercent'] ?? 0}%'),
                                 ),
                               ),
                           ],
