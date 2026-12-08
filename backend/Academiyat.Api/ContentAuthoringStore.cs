@@ -723,6 +723,11 @@ public sealed class ContentAuthoringStore(
                     || !thresholdValue.TryGetValue<decimal>(out var threshold)
                     || threshold is < 0 or > 100))
                 return "invalid_pass_threshold";
+            if (replacement["maxAttempts"] is not null
+                && (replacement["maxAttempts"] is not JsonValue maxAttemptsValue
+                    || !maxAttemptsValue.TryGetValue<int>(out var maxAttempts)
+                    || maxAttempts is < 1 or > 100))
+                return "invalid_max_attempts";
             if (root["assessments"] is not JsonArray assessments) return "assessments_missing";
             var index = assessments.ToList().FindIndex(item =>
                 item is JsonObject assessment && assessment["id"]?.GetValue<string>() == assessmentId);
