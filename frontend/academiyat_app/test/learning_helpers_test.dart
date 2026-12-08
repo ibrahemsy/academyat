@@ -1,6 +1,27 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:academiyat_app/core/learning_helpers.dart';
 import 'package:academiyat_app/core/catalogue_models.dart';
+import 'package:academiyat_app/features/catalogue/catalogue_service.dart';
+
+
+class _FakeCatalogueClient extends http.BaseClient {
+  _FakeCatalogueClient(this.statusCode, this.body);
+
+  final int statusCode;
+  final String body;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    expect(request.url.path, '/api/v1/catalog/courses');
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(body)),
+      statusCode,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+  }
+}
 
 void main() {
   group('calculateWeightedLearningProgress', () {
@@ -65,6 +86,50 @@ void main() {
     });
   });
 
+
+
+  group('CatalogueService', () {
+    test('loads and parses the academy catalogue', () async {
+      final client = _FakeCatalogueClient(200, '''
+        {
+          "academies": [{"id": "languages", "title": {"ar": "اللغات"}}],
+          "courses": [{"id": "english-a1"}]
+        }
+      ''');
+
+      final catalogue = await CatalogueService(
+        apiBaseUrl: 'https://api.example.test',
+        client: client,
+      ).load();
+
+      expect(catalogue.academies.single.id, 'languages');
+      expect(catalogue.courses.single['id'], 'english-a1');
+    });
+
+    test('reports non-success responses instead of parsing an error as a catalogue', () async {
+      final client = _FakeCatalogueClient(503, '{"code":"service_unavailable"}');
+
+      await expectLater(
+        CatalogueService(
+          apiBaseUrl: 'https://api.example.test',
+          client: client,
+        ).load(),
+        throwsA(isA<Exception>()),
+      );
+    });
+
+    test('rejects malformed catalogue JSON', () async {
+      final client = _FakeCatalogueClient(200, '[]');
+
+      await expectLater(
+        CatalogueService(
+          apiBaseUrl: 'https://api.example.test',
+          client: client,
+        ).load(),
+        throwsA(isA<FormatException>()),
+      );
+    });
+  });
 
   group('Catalogue.fromJson', () {
     test('parses academy and course records while applying safe defaults', () {
