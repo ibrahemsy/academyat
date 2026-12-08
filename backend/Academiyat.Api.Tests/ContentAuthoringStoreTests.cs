@@ -25,6 +25,56 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Add_assessment_creates_a_draft_and_increments_level_version()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var assessment = new JsonObject
+        {
+            ["id"] = "quiz-2",
+            ["questions"] = new JsonArray
+            {
+                new JsonObject { ["id"] = "question-1" }
+            }
+        };
+
+        var result = await store.AddAssessmentAsync(
+            "programming", "sample-course", "level-1",
+            assessment, 1, CancellationToken.None);
+
+        Assert.True(result.Success, result.Error);
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!.AsObject();
+        Assert.Equal(2, level["version"]!.GetValue<int>());
+        var created = level["assessments"]![1]!.AsObject();
+        Assert.Equal("draft", created["status"]!.GetValue<string>());
+        Assert.Equal("needs_review", created["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(1, created["version"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public async Task Add_assessment_rejects_an_existing_assessment_id()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var assessment = new JsonObject
+        {
+            ["id"] = "quiz-1",
+            ["questions"] = new JsonArray
+            {
+                new JsonObject { ["id"] = "question-2" }
+            }
+        };
+
+        var result = await store.AddAssessmentAsync(
+            "programming", "sample-course", "level-1",
+            assessment, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("assessment_already_exists", result.Error);
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!.AsObject();
+        Assert.Single(level["assessments"]!.AsArray());
+        Assert.Equal(1, level["version"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task Update_assessment_mutates_the_requested_level_and_increments_versions()
     {
         var store = new ContentAuthoringStore(_environment, _configuration);
