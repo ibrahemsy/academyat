@@ -1523,6 +1523,74 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/publish", as
 }).RequireAuthorization();
 
 
+app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/price", async (
+    string academyId, string courseId, string currency, string? country,
+    IdentityStore identity, MarketplacePricingStore pricing, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    if (!System.Text.RegularExpressions.Regex.IsMatch(currency ?? "", "^[A-Za-z]{3}$"))
+        return Results.BadRequest(new { code = "invalid_currency" });
+    if (country is not null && !System.Text.RegularExpressions.Regex.IsMatch(country, "^[A-Za-z]{2}$"))
+        return Results.BadRequest(new { code = "invalid_country" });
+    if (!pricing.IsAvailable) return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        var price = await pricing.GetCurrentPriceAsync(
+            academyId, courseId, currency.ToUpperInvariant(), country?.ToUpperInvariant(), ct);
+        return price is null ? Results.NotFound(new { code = "course_price_not_found" }) : Results.Ok(price);
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
+}).RequireAuthorization();
+
+app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/price", async (
+    string academyId, string courseId, SetCoursePriceRequest request,
+    IdentityStore identity, ContentAuthoringStore content, MarketplacePricingStore pricing,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (await content.ReadCourseForEditingAsync(academyId, courseId, ct) is null)
+        return Results.NotFound(new { code = "course_not_found" });
+    var currency = request.CurrencyCode?.Trim().ToUpperInvariant() ?? "";
+    var country = request.CountryCode?.Trim().ToUpperInvariant();
+    if (!System.Text.RegularExpressions.Regex.IsMatch(currency, "^[A-Z]{3}$"))
+        return Results.BadRequest(new { code = "invalid_currency" });
+    if (country is not null && !System.Text.RegularExpressions.Regex.IsMatch(country, "^[A-Z]{2}$"))
+        return Results.BadRequest(new { code = "invalid_country" });
+    if (request.AmountMinor < 0)
+        return Results.BadRequest(new { code = "invalid_amount" });
+    var reason = request.Reason?.Trim() ?? "";
+    if (reason.Length is < 3 or > 500)
+        return Results.BadRequest(new { code = "price_change_reason_required" });
+    if (!pricing.IsAvailable) return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        var price = await pricing.SetCurrentPriceAsync(
+            academyId, courseId, currency, request.AmountMinor, country, actorId.Value, reason, ct);
+        await identity.RecordAuditEventAsync(actorId, academyId, "course.price.updated", "course",
+            courseId, new JsonObject
+            {
+                ["currencyCode"] = currency,
+                ["amountMinor"] = request.AmountMinor,
+                ["countryCode"] = country,
+                ["reason"] = reason
+            }, ct);
+        return Results.Ok(price);
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
+}).RequireAuthorization();
+
+
 static string LocalizedCatalogText(JsonElement course, string propertyName, string locale)
 {
     if (!course.TryGetProperty(propertyName, out var value)) return string.Empty;
@@ -1623,3 +1691,5 @@ public sealed record SubmitAssessmentRequest(Dictionary<string, string[]> Answer
 
 public sealed record CourseInstructorRequest(string Email);
 public sealed record AddLiveSessionRequest(JsonObject Session, int ExpectedVersion);
+
+public sealed record SetCoursePriceRequest(string CurrencyCode, long AmountMinor, string? CountryCode, string Reason);
