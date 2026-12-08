@@ -1145,6 +1145,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                             item['enrollmentStatus'] == 'completed').length;
                         final certificates = learners.where((item) =>
                             item['hasIssuedCertificate'] == true).length;
+                        final averageProgress = learners.isEmpty ? 0.0 :
+                            learners.fold<double>(0, (sum, item) =>
+                                sum + ((item['averageProgressPercent'] as num?)?.toDouble() ?? 0)) /
+                                learners.length;
+                        final totalAttempts = learners.fold<int>(0, (sum, item) =>
+                            sum + ((item['assessmentAttempts'] as num?)?.toInt() ?? 0));
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -1174,6 +1180,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                               children: [
                                 Chip(label: Text('الطلاب: ${learners.length}')),
                                 Chip(label: Text('مكتملة: $completed')),
+                                Chip(label: Text('متوسط التقدم: ${averageProgress.toStringAsFixed(1)}%')),
+                                Chip(label: Text('محاولات الاختبارات: $totalAttempts')),
                                 Chip(label: Text('شهادات صادرة: $certificates')),
                               ],
                             ),
