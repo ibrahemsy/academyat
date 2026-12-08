@@ -2823,7 +2823,10 @@ class _AssessmentPageState extends State<AssessmentPage> {
       if (mounted) setState(() => _result = Map<String, dynamic>.from(body as Map));
       await _loadHistory();
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+      final message = error.toString().replaceFirst('Exception: ', '');
+      if (mounted) setState(() => _error = message.contains('max_attempts_reached')
+          ? 'لقد استنفدت عدد المحاولات المسموح بها لهذا الاختبار.'
+          : message);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -2831,6 +2834,10 @@ class _AssessmentPageState extends State<AssessmentPage> {
 
   @override
   Widget build(BuildContext context) {
+    final maxAttempts = widget.assessment['maxAttempts'] is num
+        ? (widget.assessment['maxAttempts'] as num).toInt()
+        : null;
+    final attemptsExhausted = maxAttempts != null && _history.length >= maxAttempts;
     final questions = (widget.assessment['questions'] as List? ?? const [])
         .whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
@@ -2955,8 +2962,13 @@ class _AssessmentPageState extends State<AssessmentPage> {
                   subtitle: Text('النتيجة: ${_result!['score']} من ${_result!['maxScore']} • حد النجاح ${_result!['passThresholdPercent']}%'),
                 ),
               ),
+            if (attemptsExhausted)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text('لقد استنفدت عدد المحاولات المسموح بها لهذا الاختبار.'),
+              ),
             FilledButton(
-              onPressed: _submitting || _result != null ? null : _submit,
+              onPressed: _submitting || _result != null || attemptsExhausted ? null : _submit,
               child: _submitting
                   ? const CircularProgressIndicator()
                   : const Text('إرسال الإجابات والتصحيح'),
