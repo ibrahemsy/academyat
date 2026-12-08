@@ -67,6 +67,25 @@ public sealed class MarketplacePricingStore(IConfiguration configuration)
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
+        const string previousSql = """
+            SELECT amount_minor
+            FROM marketplace_course_prices
+            WHERE academy_id = @academy AND course_id = @course
+              AND currency_code = @currency
+              AND country_code IS NOT DISTINCT FROM @country
+              AND effective_from <= now()
+              AND (effective_until IS NULL OR effective_until > now())
+            ORDER BY effective_from DESC
+            LIMIT 1;
+            """;
+        long? previousAmount;
+        await using (var previous = new NpgsqlCommand(previousSql, connection, transaction))
+        {
+            AddPriceScope(previous, academyId, courseId, currencyCode, countryCode);
+            var previousResult = await previous.ExecuteScalarAsync(cancellationToken);
+            previousAmount = previousResult is null or DBNull ? null : Convert.ToInt64(previousResult);
+        }
+
         const string closeSql = """
             UPDATE marketplace_course_prices
             SET effective_until = now()
@@ -113,7 +132,7 @@ public sealed class MarketplacePricingStore(IConfiguration configuration)
             audit.Parameters.AddWithValue("id", Guid.NewGuid());
             audit.Parameters.AddWithValue("price", id);
             audit.Parameters.AddWithValue("actor", actorUserId);
-            audit.Parameters.AddWithValue("previous", DBNull.Value);
+            audit.Parameters.AddWithValue("previous", (object?)previousAmount ?? DBNull.Value);
             audit.Parameters.AddWithValue("amount", amountMinor);
             audit.Parameters.AddWithValue("currency", currencyCode);
             audit.Parameters.AddWithValue("reason", reason);
