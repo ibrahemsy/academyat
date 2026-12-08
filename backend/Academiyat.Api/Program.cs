@@ -1900,7 +1900,10 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal,
     ILogger<Program> logger, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    // Lesson creation follows the same persisted-content policy as lesson edits:
+    // instructors cannot mutate a published or already-approved level.
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, store, academyId, courseId, levelId, ct))
         return Results.Forbid();
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
     if (result.Success)
