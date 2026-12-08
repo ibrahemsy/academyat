@@ -487,7 +487,9 @@ class _EducatorWorkspacePageState extends State<EducatorWorkspacePage> {
             const SizedBox(height: 8),
             SelectableText('الرابط العام: /creator/${_workspace?['publicSlug'] ?? ''}'),
             Text('الحالة: ${_statusLabel(_workspace?['status']?.toString() ?? '')}'),
-            Text('الأنواع: ${((_workspace?['creatorTypes'] as List?) ?? const []).join('، ')}'),\n            const SizedBox(height: 6),\n            const Text('يظهر الرابط للعموم بعد اعتماد مساحة المنشئ من الإدارة.'),
+            Text('الأنواع: ${((_workspace?['creatorTypes'] as List?) ?? const []).join('، ')}'),
+            const SizedBox(height: 6),
+            const Text('يظهر الرابط للعموم بعد اعتماد مساحة المنشئ من الإدارة.'),
           ]),
         ),
       );
@@ -560,7 +562,8 @@ class _EducatorWorkspacePageState extends State<EducatorWorkspacePage> {
     ),
   );
 }
-).hasMatch(slug);\n    if (!validSlug || _creatorTypes.isEmpty) {
+).hasMatch(slug);
+    if (!validSlug || _creatorTypes.isEmpty) {
       setState(() => _message = 'أدخل رابطاً عاماً صالحاً واختر نوع منشئ واحداً على الأقل.');
       return;
     }
