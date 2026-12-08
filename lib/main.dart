@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'data/course_catalog_repository.dart';
 import 'models/academy_course.dart';
+import 'models/education_stage.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
