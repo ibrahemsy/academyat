@@ -46,7 +46,12 @@ class _VisualVocabularyPageState extends State<VisualVocabularyPage> {
               Wrap(spacing: 8, children: [for (final code in profile.visibleLanguages)
                 Chip(label: Text(labels[code] ?? code))]),
               Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
-                const Icon(Icons.image_search_outlined, size: 88),
+                if (item.status == 'ready')
+                  Image.asset('assets/language_library/${item.file}',
+                    height: 180, fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, size: 88))
+                else
+                  const Icon(Icons.image_search_outlined, size: 88),
                 Text('كود المفردة: ${item.code}'),
                 const SizedBox(height: 12),
                 if (_revealed) for (final code in profile.visibleLanguages)
