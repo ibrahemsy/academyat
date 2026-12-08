@@ -1037,7 +1037,7 @@ app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyI
 
 app.MapPost("/api/v1/learning/enrollments", async (
     CreateEnrollmentRequest request, ClaimsPrincipal principal, IdentityStore identity,
-    CourseContentStore content, CancellationToken ct) =>
+    CourseContentStore content, ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -1051,8 +1051,17 @@ app.MapPost("/api/v1/learning/enrollments", async (
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             _ => Results.Forbid()
         };
-    await identity.RecordAuditEventAsync(userId, request.AcademyId, "course.enrolled", "enrollment",
-        enrollmentId!.Value.ToString(), null, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(userId, request.AcademyId, "course.enrolled", "enrollment",
+            enrollmentId!.Value.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record enrollment audit event for {AcademyId}/{EnrollmentId}.",
+            request.AcademyId, enrollmentId);
+    }
     return Results.Created($"/api/v1/learning/enrollments/{enrollmentId}", new
     {
         enrollmentId,
@@ -1252,7 +1261,7 @@ app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
 app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/assessments/{assessmentId}/attempts", async (
     Guid enrollmentId, string academyId, string courseId, string assessmentId,
     SubmitAssessmentRequest request, ClaimsPrincipal principal, CourseContentStore content,
-    AssessmentGradingService grader, IdentityStore identity, CancellationToken ct) =>
+    AssessmentGradingService grader, IdentityStore identity, ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -1275,8 +1284,17 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
     {
         var attemptId = await identity.RecordAssessmentAttemptAsync(
             userId.Value, enrollmentId, academyId, courseId, assessmentId, grade!, ct);
-        await identity.RecordAuditEventAsync(userId, academyId, "assessment.course_submitted", "assessment_attempt",
-            attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        try
+        {
+            await identity.RecordAuditEventAsync(userId, academyId, "assessment.course_submitted", "assessment_attempt",
+                attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record course assessment audit event for {AcademyId}/{CourseId}/{AssessmentId}/{AttemptId}.",
+                academyId, courseId, assessmentId, attemptId);
+        }
         return Results.Ok(new
         {
             attemptId,
@@ -1324,8 +1342,17 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
     {
         var attemptId = await identity.RecordAssessmentAttemptAsync(
             userId.Value, enrollmentId, academyId, courseId, assessmentId, grade!, ct);
-        await identity.RecordAuditEventAsync(userId, academyId, "assessment.submitted", "assessment_attempt",
-            attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        try
+        {
+            await identity.RecordAuditEventAsync(userId, academyId, "assessment.submitted", "assessment_attempt",
+                attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["passed"] = grade!.Passed }, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record level assessment audit event for {AcademyId}/{CourseId}/{LevelId}/{AssessmentId}/{AttemptId}.",
+                academyId, courseId, levelId, assessmentId, attemptId);
+        }
         return Results.Ok(new
         {
             attemptId,
