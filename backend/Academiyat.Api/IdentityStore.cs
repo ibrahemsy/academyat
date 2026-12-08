@@ -1206,17 +1206,6 @@ public sealed class IdentityStore : IAsyncDisposable
               ON assigned.academy_id = e.academy_id
              AND assigned.course_id = e.course_id
              AND assigned.user_id = @actor
-            JOIN academy_memberships instructor_membership
-              ON instructor_membership.academy_id = assigned.academy_id
-             AND instructor_membership.user_id = assigned.user_id
-             AND instructor_membership.role = 'instructor'
-             AND instructor_membership.status = 'active'
-            JOIN academy_users instructor_user
-              ON instructor_user.id = assigned.user_id AND instructor_user.is_active = true
-            WHERE e.academy_id = @academy
-              AND e.course_id = @course
-              AND e.status IN ('active', 'completed')
-              AND (@can_manage = true OR assigned.user_id IS NOT NULL)
             JOIN academy_memberships student_membership
               ON student_membership.academy_id = e.academy_id
              AND student_membership.user_id = e.user_id
@@ -1225,6 +1214,10 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_users u ON u.id = e.user_id AND u.is_active = true
             LEFT JOIN learner_progress p ON p.enrollment_id = e.id
             LEFT JOIN learner_assessments a ON a.enrollment_id = e.id
+            WHERE e.academy_id = @academy
+              AND e.course_id = @course
+              AND e.status IN ('active', 'completed')
+              AND (@can_manage = true OR assigned.user_id IS NOT NULL)
             ORDER BY COALESCE(p.last_activity_at, e.enrolled_at) DESC, lower(u.email);
             """, connection);
         command.Parameters.AddWithValue("actor", actorId);
