@@ -2086,6 +2086,2893 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   }
 
 
+  Future<void> _addAssessment(Map<String, dynamic> level) async {
+    final idController = TextEditingController();
+    final titleController = TextEditingController();
+    final request = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('إنشاء اختبار جديد'),
+          content: SizedBox(
+            width: 440,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: idController,
+                  decoration: const InputDecoration(
+                    labelText: 'معرّف الاختبار',
+                    hintText: 'quiz_level1_01',
+                    helperText: 'استخدم الحروف الإنجليزية والأرقام والشرطة فقط.',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: titleController,
+                  decoration: const InputDecoration(labelText: 'عنوان الاختبار'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, {
+                'id': idController.text.trim(),
+                'title': titleController.text.trim(),
+              }),
+              child: const Text('إنشاء'),
+            ),
+          ],
+        ),
+      ),
+    );
+    idController.dispose();
+    titleController.dispose();
+    if (request == null) return;
+
+    final assessmentId = request['id'] ?? '';
+    final title = request['title'] ?? '';
+    if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}
+    final controller = TextEditingController(
+      text: const JsonEncoder.withIndent('  ').convert(assessment),
+    );
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تحرير الاختبار والأسئلة'),
+          content: SizedBox(
+            width: 640,
+            child: TextField(
+              controller: controller,
+              minLines: 12,
+              maxLines: 24,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                helperText: 'حرّر JSON الاختبار، الأسئلة، الخيارات، الإجابات الصحيحة والتصحيح.',
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ الاختبار')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) {
+      controller.dispose();
+      return;
+    }
+    try {
+      final replacement = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة المدير.');
+      final assessmentId = assessment['id'].toString();
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/$assessmentId'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'expectedVersion': level['version'], 'document': replacement}),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ الاختبار');
+      }
+      if (mounted) setState(() {
+        _level = Future.value(Map<String, dynamic>.from(body as Map));
+        _authoringMessage = 'تم حفظ الاختبار وتحديث إصداره';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  Future<void> _markLessonCompleted(String lessonId) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    final enrollmentId = await _tokenStorage.read(
+      key: 'enrollment:${widget.academyId}:${widget.courseId}',
+    );
+    if (token == null || enrollmentId == null) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول والتحق بالدورة أولاً')),
+      );
+      return;
+    }
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/progress'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+          'levelId': widget.levelId,
+          'lessonId': lessonId,
+          'state': 'completed',
+          'progressPercent': 100,
+          'lastPositionSeconds': 0,
+        }),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 204) {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر حفظ التقدم');
+      }
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تسجيل إكمال الدرس')),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _level = _loadDocument(
+      '/api/v1/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}',
+    );
+    _liveSessions = _loadLiveSessions();
+    _checkAdminRole();
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('دروس المستوى')),
+          body: FutureBuilder<Map<String, dynamic>>(
+            future: _level,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(child: Text('تعذر تحميل المستوى: ${snapshot.error}'));
+              }
+              final level = snapshot.data!;
+              final units = (level['units'] as List? ?? const [])
+                  .whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item))
+                  .toList();
+              final assessments = (level['assessments'] as List? ?? const [])
+                  .whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item))
+                  .toList();
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  Text(_localizedText(level['title']) ?? widget.levelId,
+                      style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: 12),
+                  if (_canEditContent) ...[
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _editLevel(level),
+                        icon: const Icon(Icons.tune),
+                        label: const Text('تحرير المستوى والوحدات'),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton.icon(
+                        onPressed: () => _addLesson(level),
+                        icon: const Icon(Icons.add),
+                        label: const Text('إضافة درس'),
+                      ),
+                    ),
+                  ],
+                  if (_authoringMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(_authoringMessage!),
+                    ),
+                  if (_canEditContent) ...[
+                    Text('جلسات Google Meet', style: Theme.of(context).textTheme.titleLarge),
+                    OutlinedButton.icon(
+                      onPressed: () => _addLiveSession(level),
+                      icon: const Icon(Icons.video_call_outlined),
+                      label: const Text('جدولة جلسة مباشرة'),
+                    ),
+                    ..._liveSessionTiles(
+                      (level['liveSessions'] as List? ?? const [])
+                          .whereType<Map>()
+                          .map((item) => Map<String, dynamic>.from(item))
+                          .where((item) => item['status'] == 'scheduled')
+                          .toList(),
+                    ),
+                  ] else if (widget.enrollmentId != null)
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: _liveSessions,
+                      builder: (context, sessionsSnapshot) {
+                        if (sessionsSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: LinearProgressIndicator(),
+                          );
+                        }
+                        final sessions = sessionsSnapshot.data ?? const [];
+                        if (sessions.isEmpty) return const SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('الجلسات المباشرة', style: Theme.of(context).textTheme.titleLarge),
+                            ..._liveSessionTiles(sessions),
+                          ],
+                        );
+                      },
+                    ),
+                  ..._mediaActions(level['media']),
+                  if (_canEditContent) ...[
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => _uploadMedia(level, 'video'),
+                          icon: const Icon(Icons.video_call_outlined),
+                          label: const Text('رفع فيديو للمستوى'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => _uploadMedia(level, 'pdf'),
+                          icon: const Icon(Icons.picture_as_pdf_outlined),
+                          label: const Text('رفع PDF للمستوى'),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  for (final unit in units) ...[
+                    ..._mediaActions(unit['media']),
+                    if (_canEditContent)
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () => _uploadMedia(level, 'video', unitId: unit['id'].toString()),
+                            icon: const Icon(Icons.video_call_outlined),
+                            label: const Text('فيديو للوحدة'),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => _uploadMedia(level, 'pdf', unitId: unit['id'].toString()),
+                            icon: const Icon(Icons.picture_as_pdf_outlined),
+                            label: const Text('PDF للوحدة'),
+                          ),
+                        ],
+                      ),
+                    Text(_localizedText(unit['title']) ?? 'الوحدة',
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    for (final rawLesson in (unit['lessons'] as List? ?? const []))
+                      if (rawLesson is Map)
+                        Card(
+                          child: ExpansionTile(
+                            leading: const Icon(Icons.play_lesson_outlined),
+                            title: Text(_localizedText(rawLesson['title']) ?? 'درس'),
+                            subtitle: Text('الحالة: ${rawLesson['status'] ?? 'draft'}'),
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (final block in ((rawLesson['content'] as Map?)?['blocks'] as List? ?? const []))
+                                      if (block is Map)
+                                        Padding(
+                                          padding: const EdgeInsets.only(bottom: 12),
+                                          child: SelectableText(
+                                            _localizedText(block['text']) ??
+                                            block['code']?.toString() ??
+                                            block['type']?.toString() ?? '',
+                                          ),
+                                        ),
+                                    ..._mediaActions(rawLesson['media'], lessonId: rawLesson['id'].toString()),
+                                    if (_canEditContent)
+                                      Wrap(
+                                        spacing: 8,
+                                        children: [
+                                          TextButton.icon(
+                                            onPressed: () => _uploadMedia(level, 'video', lessonId: rawLesson['id'].toString()),
+                                            icon: const Icon(Icons.video_call_outlined),
+                                            label: const Text('فيديو للدرس'),
+                                          ),
+                                          TextButton.icon(
+                                            onPressed: () => _uploadMedia(level, 'pdf', lessonId: rawLesson['id'].toString()),
+                                            icon: const Icon(Icons.picture_as_pdf_outlined),
+                                            label: const Text('PDF للدرس'),
+                                          ),
+                                        ],
+                                      ),
+                                    if (_canEditContent)
+                                      OutlinedButton.icon(
+                                        onPressed: () => _editLesson(level, Map<String, dynamic>.from(rawLesson)),
+                                        icon: const Icon(Icons.edit_outlined),
+                                        label: const Text('تحرير الدرس'),
+                                      ),
+                                    if (_canEditContent && assessments.isNotEmpty)
+                                      OutlinedButton.icon(
+                                        onPressed: () => _linkAssessmentsToLesson(
+                                          level,
+                                          Map<String, dynamic>.from(rawLesson),
+                                        ),
+                                        icon: const Icon(Icons.link_outlined),
+                                        label: const Text('ربط الاختبارات بالدرس'),
+                                      ),
+                                    if (!_canEditContent)
+                                      FilledButton.tonalIcon(
+                                        onPressed: () => _markLessonCompleted(rawLesson['id'].toString()),
+                                        icon: const Icon(Icons.check_circle_outline),
+                                        label: const Text('تحديد الدرس كمكتمل'),
+                                      ),
+                                    if ((rawLesson['assessmentRefs'] as List? ?? const []).isNotEmpty)
+                                      Text('الاختبارات المرتبطة: ${(rawLesson['assessmentRefs'] as List).length}'),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_canEditContent)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => _addAssessment(level),
+                        icon: const Icon(Icons.add),
+                        label: const Text('إضافة اختبار إلى المستوى'),
+                      ),
+                    ),
+                  if (assessments.isNotEmpty) ...[
+                    Text('اختبارات المستوى', style: Theme.of(context).textTheme.titleLarge),
+                    for (final assessment in assessments)
+                      ListTile(
+                        leading: const Icon(Icons.quiz_outlined),
+                        title: Text(_localizedText(assessment['title']) ?? assessment['id'].toString()),
+                        subtitle: Text('${(assessment['questions'] as List? ?? const []).length} أسئلة • الإصدار ${assessment['version'] ?? 1}'),
+                        trailing: _canEditContent
+                            ? IconButton(
+                                tooltip: 'تحرير الاختبار',
+                                onPressed: () => _editAssessment(level, assessment),
+                                icon: const Icon(Icons.edit_outlined),
+                              )
+                            : const Icon(Icons.chevron_left),
+                        onTap: _canEditContent ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => AssessmentPage(
+                            academyId: widget.academyId,
+                            courseId: widget.courseId,
+                            levelId: widget.levelId,
+                            assessment: assessment,
+                          ),
+                        )),
+                      ),
+                  ],
+                ],
+              );
+            },
+          ),
+        ),
+      );
+}
+
+
+
+class VideoPlayerPage extends StatefulWidget {
+  const VideoPlayerPage({
+    required this.title,
+    required this.streamUrl,
+    this.academyId,
+    this.courseId,
+    this.levelId,
+    this.lessonId,
+    this.enrollmentId,
+    this.accessToken,
+    super.key,
+  });
+
+  final String title;
+  final String streamUrl;
+  final String? academyId;
+  final String? courseId;
+  final String? levelId;
+  final String? lessonId;
+  final String? enrollmentId;
+  final String? accessToken;
+
+  @override
+  State<VideoPlayerPage> createState() => _VideoPlayerPageState();
+}
+
+class _VideoPlayerPageState extends State<VideoPlayerPage> {
+  late final VideoPlayerController _controller;
+  late final Future<void> _initialized;
+  DateTime _lastProgressWrite = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _savingProgress = false;
+  bool _progressWriteQueued = false;
+  bool _progressCompletionQueued = false;
+
+  bool get _canTrackProgress =>
+      widget.academyId != null && widget.courseId != null &&
+      widget.levelId != null && widget.lessonId != null &&
+      widget.enrollmentId != null && widget.accessToken != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.streamUrl));
+    _controller.addListener(_handlePlaybackChange);
+    _initialized = _initializePlayer();
+  }
+
+  Future<void> _initializePlayer() async {
+    await _controller.initialize();
+    if (_canTrackProgress) unawaited(_restorePlaybackPosition());
+  }
+
+  Future<void> _restorePlaybackPosition() async {
+    try {
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/learning/enrollments/${widget.enrollmentId}/progress',
+      ).replace(queryParameters: {
+        'academyId': widget.academyId!,
+        'courseId': widget.courseId!,
+        'levelId': widget.levelId!,
+        'lessonId': widget.lessonId!,
+      });
+      final response = await http.get(uri, headers: {
+        'Authorization': 'Bearer ${widget.accessToken}',
+      }).timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return;
+      final progress = jsonDecode(utf8.decode(response.bodyBytes));
+      if (progress is! Map || progress['state'] == 'completed') return;
+      final seconds = (progress['lastPositionSeconds'] as num?)?.toInt() ?? 0;
+      final duration = _controller.value.duration;
+      if (seconds > 0 && seconds < duration.inSeconds - 2) {
+        await _controller.seekTo(Duration(seconds: seconds));
+      }
+    } catch (_) {
+      // A progress lookup failure must never prevent the lesson video from opening.
+    }
+  }
+
+  void _handlePlaybackChange() {
+    if (!_canTrackProgress || !_controller.value.isInitialized) return;
+    final value = _controller.value;
+    if (value.isPlaying) {
+      if (DateTime.now().difference(_lastProgressWrite) >= const Duration(seconds: 15)) {
+        _savePlaybackProgress();
+      }
+    } else if (value.isInitialized && value.position > Duration.zero) {
+      _savePlaybackProgress(force: true, completed: value.isCompleted);
+    }
+  }
+
+  Future<void> _savePlaybackProgress({bool force = false, bool completed = false}) async {
+    if (!_canTrackProgress || _savingProgress || !_controller.value.isInitialized) {
+      if (_savingProgress) {
+        _progressWriteQueued = true;
+        _progressCompletionQueued = _progressCompletionQueued || completed;
+      }
+      return;
+    }
+    if (!force && DateTime.now().difference(_lastProgressWrite) < const Duration(seconds: 15)) return;
+    final durationMs = _controller.value.duration.inMilliseconds;
+    if (durationMs <= 0) return;
+    final position = _controller.value.position;
+    final percent = lessonPlaybackPercent(position, _controller.value.duration, completed: completed);
+    _savingProgress = true;
+    _lastProgressWrite = DateTime.now();
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments/${widget.enrollmentId}/progress'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${widget.accessToken}',
+        },
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+          'levelId': widget.levelId,
+          'lessonId': widget.lessonId,
+          'state': completed ? 'completed' : 'in_progress',
+          'progressPercent': percent,
+          'lastPositionSeconds': position.inSeconds,
+        }),
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode != 204 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر مزامنة تقدم مشاهدة الفيديو')),
+        );
+      }
+    } catch (_) {
+      // Playback remains uninterrupted; the next checkpoint retries synchronization.
+    } finally {
+      _savingProgress = false;
+      if (_progressWriteQueued) {
+        final completed = _progressCompletionQueued;
+        _progressWriteQueued = false;
+        _progressCompletionQueued = false;
+        if (mounted) _savePlaybackProgress(force: true, completed: completed);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_handlePlaybackChange);
+    if (_canTrackProgress && _controller.value.isInitialized && _controller.value.position > Duration.zero) {
+      _savePlaybackProgress(force: true, completed: _controller.value.isCompleted);
+    }
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: Text(widget.title)),
+          body: FutureBuilder<void>(
+            future: _initialized,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                if (snapshot.hasError) return Center(child: Text('تعذر تشغيل الفيديو: ${snapshot.error}'));
+                return const Center(child: CircularProgressIndicator());
+              }
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AspectRatio(
+                        aspectRatio: _controller.value.aspectRatio > 0
+                            ? _controller.value.aspectRatio : 16 / 9,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            VideoPlayer(_controller),
+                            Positioned(
+                              right: 14,
+                              bottom: 14,
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withOpacity(0.45),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    child: Text(
+                                      'Academiyat • محتوى تعليمي',
+                                      style: TextStyle(color: Colors.white, fontSize: 12),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      VideoProgressIndicator(
+                        _controller,
+                        allowScrubbing: true,
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      ),
+                      IconButton.filledTonal(
+                        iconSize: 32,
+                        onPressed: () => setState(() {
+                          _controller.value.isPlaying ? _controller.pause() : _controller.play();
+                        }),
+                        icon: Icon(_controller.value.isPlaying ? Icons.pause : Icons.play_arrow),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+}
+
+class AssessmentPage extends StatefulWidget {
+  const AssessmentPage({
+    required this.academyId,
+    required this.courseId,
+    required this.levelId,
+    required this.assessment,
+    super.key,
+  });
+
+  final String academyId;
+  final String courseId;
+  final String? levelId;
+  final Map<String, dynamic> assessment;
+
+  @override
+  State<AssessmentPage> createState() => _AssessmentPageState();
+}
+
+class _AssessmentPageState extends State<AssessmentPage> {
+  final Map<String, Set<String>> _answers = {};
+  bool _submitting = false;
+  Map<String, dynamic>? _result;
+  String? _error;
+
+  Future<void> _submit() async {
+    if (_submitting || _result != null) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    final enrollmentId = await _tokenStorage.read(
+      key: 'enrollment:${widget.academyId}:${widget.courseId}',
+    );
+    if (token == null || enrollmentId == null) {
+      setState(() => _error = 'سجّل الدخول والتحق بالدورة قبل تقديم الاختبار');
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      final answers = _answers.map((key, value) => MapEntry(key, value.toList()));
+      final assessmentId = widget.assessment['id'].toString();
+      final response = await http.post(
+        Uri.parse(widget.levelId == null
+            ? '$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/assessments/$assessmentId/attempts'
+            : '$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/$assessmentId/attempts'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'answers': answers}),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر تصحيح الاختبار');
+      }
+      if (mounted) setState(() => _result = Map<String, dynamic>.from(body as Map));
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final questions = (widget.assessment['questions'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text(_localizedText(widget.assessment['title']) ?? 'الاختبار')),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            for (var index = 0; index < questions.length; index++) ...[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${index + 1}. ${_localizedText(questions[index]['prompt']) ?? 'السؤال'}',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      if (questions[index]['type'] == 'short_answer')
+                        TextField(
+                          decoration: const InputDecoration(
+                            labelText: 'اكتب إجابتك',
+                            border: OutlineInputBorder(),
+                          ),
+                          onChanged: _result != null ? null : (value) => setState(() {
+                            _answers[questions[index]['id'].toString()] = {value};
+                          }),
+                        )
+                      else
+                      for (final rawOption in (questions[index]['options'] as List? ?? const []))
+                        if (rawOption is Map)
+                          if (questions[index]['type'] == 'multiple_choice'
+                              || questions[index]['type'] == 'multiple_select')
+                            CheckboxListTile(
+                              value: _answers[questions[index]['id'].toString()]
+                                      ?.contains(rawOption['id'].toString()) ?? false,
+                              title: Text(_localizedText(rawOption['text']) ?? ''),
+                              onChanged: _result != null ? null : (checked) {
+                                setState(() {
+                                  final questionId = questions[index]['id'].toString();
+                                  final selected = _answers[questionId] ?? <String>{};
+                                  if (checked == true) {
+                                    selected.add(rawOption['id'].toString());
+                                  } else {
+                                    selected.remove(rawOption['id'].toString());
+                                  }
+                                  _answers[questionId] = selected;
+                                });
+                              },
+                            )
+                          else
+                            RadioListTile<String>(
+                              value: rawOption['id'].toString(),
+                              groupValue: _answers[questions[index]['id'].toString()]?.isNotEmpty == true
+                                  ? _answers[questions[index]['id'].toString()]!.first
+                                  : null,
+                              title: Text(_localizedText(rawOption['text']) ?? ''),
+                              onChanged: _result != null ? null : (value) {
+                                if (value != null) setState(() =>
+                                    _answers[questions[index]['id'].toString()] = {value});
+                              },
+                            ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+            if (_result != null)
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    _result!['passed'] == true ? Icons.verified_outlined : Icons.info_outline,
+                  ),
+                  title: Text(_result!['passed'] == true ? 'اجتزت الاختبار' : 'لم تحقق درجة النجاح'),
+                  subtitle: Text('النتيجة: ${_result!['score']} من ${_result!['maxScore']} • حد النجاح ${_result!['passThresholdPercent']}%'),
+                ),
+              ),
+            FilledButton(
+              onPressed: _submitting || _result != null ? null : _submit,
+              child: _submitting
+                  ? const CircularProgressIndicator()
+                  : const Text('إرسال الإجابات والتصحيح'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+const _tokenStorage = FlutterSecureStorage();
+
+class AuthPage extends StatefulWidget {
+  const AuthPage({super.key});
+
+  @override
+  State<AuthPage> createState() => _AuthPageState();
+}
+
+class _AuthPageState extends State<AuthPage> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _academyId = TextEditingController();
+  bool _registerMode = false;
+  bool _busy = false;
+  String? _error;
+  String? _notice;
+  Map<String, dynamic>? _profile;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    _academyId.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadProfile() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) return;
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 12));
+      if (response.statusCode == 200 && mounted) {
+        setState(() => _profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map));
+      } else if (response.statusCode == 401) {
+        await _tokenStorage.delete(key: 'access_token');
+      }
+    } catch (_) {
+      // Keep the screen usable when the API is temporarily offline.
+    }
+  }
+
+  Future<void> _login() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': _email.text.trim(), 'password': _password.text}),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final code = decoded is Map ? decoded['title'] ?? decoded['code'] : null;
+        throw Exception(code?.toString() ?? 'تعذر تسجيل الدخول (HTTP ${response.statusCode})');
+      }
+      final data = Map<String, dynamic>.from(decoded as Map);
+      final accessToken = data['accessToken'] as String;
+      await _tokenStorage.write(key: 'access_token', value: accessToken);
+      final profileResponse = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+        headers: {'Authorization': 'Bearer $accessToken'},
+      ).timeout(const Duration(seconds: 12));
+      if (profileResponse.statusCode != 200) throw Exception('تعذر تحميل الملف الشخصي بعد الدخول.');
+      if (!mounted) return;
+      setState(() => _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map));
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+
+
+  Future<void> _register() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/register'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'email': _email.text.trim(),
+          'password': _password.text,
+          'academyId': _academyId.text.trim(),
+        }),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final reason = decoded is Map ? decoded['title'] ?? decoded['code'] : null;
+        throw Exception(reason?.toString() ?? 'تعذر إنشاء الحساب (HTTP ${response.statusCode})');
+      }
+      final data = Map<String, dynamic>.from(decoded as Map);
+      final accessToken = data['accessToken'] as String;
+      await _tokenStorage.write(key: 'access_token', value: accessToken);
+      final profileResponse = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+        headers: {'Authorization': 'Bearer $accessToken'},
+      ).timeout(const Duration(seconds: 12));
+      if (profileResponse.statusCode != 200) throw Exception('تم إنشاء الحساب لكن تعذر تحميل الملف الشخصي.');
+      if (mounted) {
+        setState(() {
+          _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map);
+          _error = null;
+          _notice = data['membershipStatus'] == 'pending'
+              ? 'تم إنشاء الحساب. طلب الانضمام ينتظر موافقة إدارة الأكاديمية.'
+              : 'تم إنشاء الحساب والانضمام إلى الأكاديمية بنجاح.';
+          _registerMode = false;
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _changePassword() async {
+    final current = TextEditingController();
+    final replacement = TextEditingController();
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تغيير كلمة المرور'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: current,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'كلمة المرور الحالية'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: replacement,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'كلمة المرور الجديدة (12 محرفاً على الأقل)'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ')),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) {
+      current.dispose();
+      replacement.dispose();
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/change-password'),
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'currentPassword': current.text,
+          'newPassword': replacement.text,
+        }),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 204) {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر تغيير كلمة المرور');
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم تحديث كلمة المرور بنجاح')),
+        );
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      current.dispose();
+      replacement.dispose();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _logout() async {
+    await _tokenStorage.delete(key: 'access_token');
+    if (mounted) setState(() => _profile = null);
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('الحساب الشخصي')),
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: _profile != null
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const CircleAvatar(radius: 34, child: Icon(Icons.person, size: 34)),
+                          const SizedBox(height: 16),
+                          Text(_profile!['email']?.toString() ?? '',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleLarge),
+                          const SizedBox(height: 8),
+                          Text('الدور: ${_profile!['role'] ?? 'student'}', textAlign: TextAlign.center),
+                          if (_profile!['role'] == 'super_admin') ...[
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => const AdminDashboardPage(),
+                              )),
+                              icon: const Icon(Icons.admin_panel_settings_outlined),
+                              label: const Text('لوحة المدير العام'),
+                            ),
+                          ] else if ((_profile!['memberships'] as List? ?? const []).whereType<Map>().any((item) =>
+                              item['status'] == 'active'
+                              && (item['role'] == 'academy_admin' || item['role'] == 'instructor'))) ...[
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => AcademyWorkspacePage(
+                                  memberships: (_profile!['memberships'] as List)
+                                      .whereType<Map>()
+                                      .where((item) => item['status'] == 'active'
+                                          && (item['role'] == 'academy_admin' || item['role'] == 'instructor'))
+                                      .map((item) => Map<String, dynamic>.from(item))
+                                      .toList(),
+                                ),
+                              )),
+                              icon: const Icon(Icons.school_outlined),
+                              label: const Text('مساحة عمل الأكاديميات'),
+                            ),
+                          ],
+                          if ((_profile!['memberships'] as List? ?? const []).whereType<Map>().any((item) =>
+                              item['role'] == 'student' && item['status'] == 'active')) ...[
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => const StudentLearningPage(),
+                              )),
+                              icon: const Icon(Icons.auto_stories_outlined),
+                              label: const Text('تعلمي ودوراتي'),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
+                          OutlinedButton.icon(
+                            onPressed: _busy ? null : _changePassword,
+                            icon: const Icon(Icons.password_outlined),
+                            label: const Text('تغيير كلمة المرور'),
+                          ),
+                          if (_notice != null) ...[
+                            const SizedBox(height: 12),
+                            Text(_notice!),
+                          ],
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                          ],
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            onPressed: _logout,
+                            icon: const Icon(Icons.logout),
+                            label: const Text('تسجيل الخروج'),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text('تسجيل الدخول', style: Theme.of(context).textTheme.headlineSmall),
+                          const SizedBox(height: 8),
+                          Text(
+                            _registerMode
+                                ? 'أنشئ حساباً جديداً أو استخدم حسابك الحالي للانضمام إلى أكاديمية أخرى.'
+                                : 'استخدم بريدك الإلكتروني وكلمة المرور للوصول إلى حسابك.',
+                          ),
+                          const SizedBox(height: 24),
+                          if (_registerMode) ...[
+                            TextField(
+                              controller: _academyId,
+                              decoration: const InputDecoration(
+                                labelText: 'معرّف الأكاديمية',
+                                border: OutlineInputBorder(),
+                                prefixIcon: Icon(Icons.school_outlined),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          TextField(
+                            controller: _email,
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.username, AutofillHints.email],
+                            decoration: const InputDecoration(
+                              labelText: 'البريد الإلكتروني',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.email_outlined),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _password,
+                            obscureText: true,
+                            autofillHints: const [AutofillHints.password],
+                            onSubmitted: (_) => _registerMode ? _register() : _login(),
+                            decoration: const InputDecoration(
+                              labelText: 'كلمة المرور',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.lock_outline),
+                            ),
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                          ],
+                          const SizedBox(height: 20),
+                          FilledButton(
+                            onPressed: _busy ? null : (_registerMode ? _register : _login),
+                            child: _busy
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : Text(_registerMode ? 'إنشاء الحساب' : 'دخول'),
+                          ),
+                          TextButton(
+                            onPressed: _busy ? null : () => setState(() {
+                              _registerMode = !_registerMode;
+                              _error = null;
+                              _notice = null;
+                            }),
+                            child: Text(_registerMode ? 'لدي حساب بالفعل — تسجيل الدخول' : 'إنشاء حساب أو الانضمام لأكاديمية'),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+
+class AcademyWorkspacePage extends StatelessWidget {
+  const AcademyWorkspacePage({required this.memberships, super.key});
+
+  final List<Map<String, dynamic>> memberships;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('مساحة عمل الأكاديميات')),
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              for (final membership in memberships)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.apartment_outlined),
+                    title: Text(membership['academyId'].toString()),
+                    subtitle: Text('${membership['role']} • ${membership['status']}'),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: membership['status'] != 'active' ? null : () =>
+                        Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => AcademyCoursesPage(
+                            academyId: membership['academyId'].toString(),
+                            role: membership['role'].toString(),
+                          ),
+                        )),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+}
+
+class AcademyCoursesPage extends StatefulWidget {
+  const AcademyCoursesPage({required this.academyId, required this.role, super.key});
+  final String academyId;
+  final String role;
+
+  @override
+  State<AcademyCoursesPage> createState() => _AcademyCoursesPageState();
+}
+
+class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
+  late Future<Catalogue> _catalogue;
+  late Future<List<Map<String, dynamic>>> _members;
+  final _memberEmail = TextEditingController();
+  final _courseId = TextEditingController();
+  final _courseTitleAr = TextEditingController();
+  final _courseTitleEn = TextEditingController();
+  String _memberRole = 'student';
+  bool _savingMember = false;
+  String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    _catalogue = _loadCatalogue();
+    _members = widget.role == 'academy_admin' ? _loadMembers() : Future.value(<Map<String, dynamic>>[]);
+  }
+
+  Future<List<Map<String, dynamic>>> _loadMembers() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/members'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('تعذر تحميل أعضاء الأكاديمية');
+    return (jsonDecode(response.body) as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+  }
+
+  @override
+  void dispose() {
+    _memberEmail.dispose();
+    _courseId.dispose();
+    _courseTitleAr.dispose();
+    _courseTitleEn.dispose();
+    super.dispose();
+  }
+
+  Future<Catalogue> _loadCatalogue() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/academies/${widget.academyId}/admin/catalog/courses'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('تعذر تحميل مناهج الأكاديمية (HTTP ${response.statusCode})');
+    return Catalogue.fromJson(Map<String, dynamic>.from(jsonDecode(response.body) as Map));
+  }
+
+
+
+  Future<void> _createAcademyCourse(String stage) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    setState(() {
+      _savingMember = true;
+      _message = null;
+    });
+    try {
+      final id = _courseId.text.trim();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'schemaVersion': '1.0.0',
+          'documentType': 'course',
+          'id': id,
+          'slug': id.toLowerCase().replaceAll('_', '-'),
+          'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
+          'description': {'ar': '', 'en': ''},
+          'academic': {
+            'stage': stage,
+            'gradeOrYear': null,
+            'subjectId': id,
+            'specialtyId': null,
+            'qualificationLevel': null,
+            'jurisdiction': null,
+          },
+          'delivery': {'mode': 'self_paced', 'liveProvider': null},
+          'language': 'ar',
+          'supportedLanguages': ['ar', 'en'],
+          'levelRefs': [],
+          'assessments': [],
+          'instructorIds': [],
+          'mediaPolicy': {'streamingOnly': true, 'allowDownload': false, 'watermark': true},
+          'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 201) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إنشاء الدورة');
+      if (mounted) setState(() {
+        _message = 'تم إنشاء الدورة كمسودة خاصة';
+        _catalogue = _loadCatalogue();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _savingMember = false);
+    }
+  }
+
+  Future<void> _showLevelReview(String courseId, Map<String, dynamic> level, String token) async {
+    final levelId = level['id']?.toString() ?? '';
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/levels/$levelId'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) throw Exception('تعذر تحميل محتوى المستوى');
+      final document = Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
+      final units = (document['units'] as List? ?? const []).whereType<Map>().toList();
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: Text('مراجعة محتوى: ${_localizedText(document['title']) ?? levelId}'),
+            content: SizedBox(
+              width: 560,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  Text('عدد الوحدات: ${units.length}'),
+                  const SizedBox(height: 8),
+                  for (final unit in units)
+                    ExpansionTile(
+                      title: Text(_localizedText(unit['title']) ?? unit['id']?.toString() ?? 'وحدة'),
+                      children: [
+                        for (final lesson in (unit['lessons'] as List? ?? const []).whereType<Map>())
+                          ExpansionTile(
+                            tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                            title: Text(_localizedText(lesson['title']) ?? lesson['id']?.toString() ?? 'درس'),
+                            subtitle: Text(
+                              '${lesson['estimatedMinutes'] ?? '—'} دقيقة • ${lesson['status'] ?? 'draft'} • ${lesson['reviewStatus'] ?? 'needs_review'}',
+                            ),
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (final block in ((lesson['content'] as Map?)?['blocks'] as List? ?? const []).whereType<Map>())
+                                      Padding(
+                                        padding: const EdgeInsets.only(bottom: 10),
+                                        child: SelectableText(
+                                          _localizedText(block['text']) ?? block['text']?.toString() ?? '',
+                                        ),
+                                      ),
+                                    if (((lesson['media'] as Map?)?['videos'] as List? ?? const []).isNotEmpty) ...[
+                                      const Divider(),
+                                      const Text('الفيديوهات', style: TextStyle(fontWeight: FontWeight.bold)),
+                                      for (final media in ((lesson['media'] as Map)['videos'] as List).whereType<Map>())
+                                        ListTile(
+                                          dense: true,
+                                          leading: const Icon(Icons.video_library_outlined),
+                                          title: Text(media['title']?.toString() ?? media['fileName']?.toString() ?? 'فيديو'),
+                                          subtitle: Text(media['assetId']?.toString() ?? media['url']?.toString() ?? 'ملف فيديو مرتبط'),
+                                        ),
+                                    ],
+                                    if (((lesson['media'] as Map?)?['pdfs'] as List? ?? const []).isNotEmpty) ...[
+                                      const Divider(),
+                                      const Text('ملفات PDF', style: TextStyle(fontWeight: FontWeight.bold)),
+                                      for (final media in ((lesson['media'] as Map)['pdfs'] as List).whereType<Map>())
+                                        ListTile(
+                                          dense: true,
+                                          leading: const Icon(Icons.picture_as_pdf_outlined),
+                                          title: Text(media['title']?.toString() ?? media['fileName']?.toString() ?? 'ملف PDF'),
+                                          subtitle: Text(media['assetId']?.toString() ?? media['url']?.toString() ?? 'ملف مرتبط'),
+                                        ),
+                                    ],
+                                    if ((lesson['assessmentRefs'] as List? ?? const []).isNotEmpty) ...[
+                                      const Divider(),
+                                      const Text('الاختبارات المرتبطة', style: TextStyle(fontWeight: FontWeight.bold)),
+                                      for (final assessmentId in lesson['assessmentRefs'] as List)
+                                        ListTile(
+                                          dense: true,
+                                          leading: const Icon(Icons.quiz_outlined),
+                                          title: Text(assessmentId.toString()),
+                                        ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  if ((document['assessments'] as List? ?? const []).isNotEmpty) ...[
+                    const Divider(height: 28),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Text('بنك الاختبارات والأسئلة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    ),
+                    for (final assessment in (document['assessments'] as List).whereType<Map>())
+                      ExpansionTile(
+                        leading: const Icon(Icons.quiz_outlined),
+                        title: Text(_localizedText(assessment['title']) ?? assessment['id']?.toString() ?? 'اختبار'),
+                        subtitle: Text(
+                          '${(assessment['questions'] as List? ?? const []).length} سؤال • ${assessment['status'] ?? 'draft'} • الإصدار ${assessment['version'] ?? 1}',
+                        ),
+                        children: [
+                          for (final question in (assessment['questions'] as List? ?? const []).whereType<Map>())
+                            Card(
+                              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      _localizedText(question['prompt']) ??
+                                          _localizedText(question['text']) ??
+                                          question['id']?.toString() ?? 'سؤال',
+                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text('النوع: ${question['type'] ?? 'single_choice'} • الدرجة: ${question['points'] ?? 1}'),
+                                    for (final option in (question['options'] as List? ?? const []).whereType<Map>())
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 4),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              ((question['correctOptionId'] == option['id']) ||
+                                                  ((question['correctOptionIds'] as List? ?? const []).contains(option['id'])))
+                                                  ? Icons.check_circle
+                                                  : Icons.radio_button_unchecked,
+                                              size: 16,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                _localizedText(option['text']) ??
+                                                    _localizedText(option['label']) ??
+                                                    option['id']?.toString() ?? 'خيار',
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    if ((question['correctTextAnswers'] as List? ?? const []).isNotEmpty)
+                                      SelectableText(
+                                        'الإجابات النصية المقبولة: ${(question['correctTextAnswers'] as List).join('، ')}',
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق'))],
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  Future<void> _reviewAndPublishCourse(Map<String, dynamic> course) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    final courseId = course['id']?.toString() ?? '';
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل تفاصيل الدورة للمراجعة (HTTP ${response.statusCode})');
+      }
+      final document = Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
+      final levels = (document['levelRefs'] as List? ?? const [])
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      if (!mounted) return;
+      if (levels.isEmpty) {
+        setState(() => _message = 'أضف مستوى واحداً على الأقل قبل اعتماد الدورة.');
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: AlertDialog(
+              title: Text('مراجعة: ${_localizedText(document['title']) ?? courseId}'),
+              content: SizedBox(
+                width: 520,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    const Text('راجع محتوى كل مستوى قبل اعتماده. لا يمكن نشر الدورة حتى اعتماد جميع المستويات.'),
+                    const SizedBox(height: 12),
+                    for (final level in levels)
+                      Card(
+                        child: ListTile(
+                          title: Text(_localizedText(level['title']) ?? level['id']?.toString() ?? 'مستوى'),
+                          subtitle: Text('${level['status'] ?? 'draft'} • ${level['reviewStatus'] ?? 'needs_review'}'),
+                          onTap: () => _showLevelReview(courseId, level, token),
+                          trailing: FilledButton.tonal(
+                            onPressed: level['_approvedThisSession'] == true
+                                || (level['status'] == 'published' && level['reviewStatus'] == 'approved')
+                                ? null
+                                : () async {
+                                    final levelId = level['id']?.toString() ?? '';
+                                    try {
+                                      final result = await http.post(
+                                        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/levels/$levelId/approve'),
+                                        headers: {'Authorization': 'Bearer $token'},
+                                      ).timeout(const Duration(seconds: 20));
+                                      if (result.statusCode != 200) {
+                                        final payload = jsonDecode(utf8.decode(result.bodyBytes));
+                                        throw Exception(payload is Map ? payload['code'] ?? 'تعذر اعتماد المستوى' : 'تعذر اعتماد المستوى');
+                                      }
+                                      updateDialog(() {
+                                        level['_approvedThisSession'] = true;
+                                        level['status'] = 'published';
+                                        level['reviewStatus'] = 'approved';
+                                      });
+                                    } catch (error) {
+                                      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+                                    }
+                                  },
+                            child: Text(level['status'] == 'published' && level['reviewStatus'] == 'approved'
+                                || level['_approvedThisSession'] == true ? 'معتمد' : 'اعتماد المستوى'),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق')),
+                FilledButton.icon(
+                  onPressed: levels.every((level) =>
+                      (level['status'] == 'published' && level['reviewStatus'] == 'approved')
+                      || level['_approvedThisSession'] == true)
+                      ? () async {
+                          try {
+                            final result = await http.post(
+                              Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/publish'),
+                              headers: {'Authorization': 'Bearer $token'},
+                            ).timeout(const Duration(seconds: 20));
+                            if (result.statusCode != 200) {
+                              final payload = jsonDecode(utf8.decode(result.bodyBytes));
+                              throw Exception(payload is Map ? payload['code'] ?? 'تعذر نشر الدورة' : 'تعذر نشر الدورة');
+                            }
+                            if (dialogContext.mounted) Navigator.pop(dialogContext);
+                            if (mounted) setState(() {
+                              _message = 'تم اعتماد المستويات ونشر الدورة بنجاح.';
+                              _catalogue = _loadCatalogue();
+                            });
+                          } catch (error) {
+                            if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+                          }
+                        }
+                      : null,
+                  icon: const Icon(Icons.publish_outlined),
+                  label: const Text('نشر الدورة'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  Future<void> _setMemberStatus(Map<String, dynamic> member, String status) async {
+    if (status == 'suspended') {
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('تأكيد تعليق العضوية'),
+            content: Text('سيُمنع ${member['email']} من استخدام مساحة الأكاديمية. هل تريد المتابعة؟'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('تعليق العضوية')),
+            ],
+          ),
+        ),
+      );
+      if (accepted != true || !mounted) return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/members'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'email': member['email'],
+          'role': member['role'],
+          'status': status,
+        }),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code == 'last_active_academy_admin'
+            ? 'لا يمكن تعليق آخر مدير نشط أو تغيير دوره. عيّن مديراً نشطاً آخر أولاً.'
+            : 'تعذر تحديث حالة العضوية');
+      }
+      if (mounted) setState(() {
+        _message = status == 'active'
+            ? 'تم تفعيل عضوية ${member['email']}'
+            : 'تم تعليق عضوية ${member['email']}';
+        _members = _loadMembers();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  Future<void> _addMember() async {
+    if (_savingMember) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    setState(() {
+      _savingMember = true;
+      _message = null;
+    });
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/members'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'email': _memberEmail.text.trim(),
+          'role': _memberRole,
+          'status': 'active',
+        }),
+      ).timeout(const Duration(seconds: 15));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code == 'last_active_academy_admin'
+            ? 'لا يمكن تغيير دور آخر مدير نشط. عيّن مديراً نشطاً آخر أولاً.'
+            : body is Map ? body['code'] ?? body['title'] : 'تعذر إضافة العضو');
+      }
+      if (mounted) setState(() {
+        _message = 'تم إسناد دور $_memberRole إلى ${_memberEmail.text.trim()}';
+        _members = _loadMembers();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _savingMember = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: Text('أكاديمية ${widget.academyId}')),
+          body: FutureBuilder<Catalogue>(
+            future: _catalogue,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+              if (snapshot.hasError) return Center(child: Text(snapshot.error.toString()));
+              final courses = snapshot.data!.courses;
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  Text(
+                    widget.role == 'instructor'
+                        ? 'الدورات المكلّف بها: ${courses.length}'
+                        : 'الدورات والمناهج: ${courses.length}',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  for (final course in courses)
+                    Card(
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.menu_book_outlined),
+                            title: Text(_localizedText(course['title']) ?? course['id'].toString()),
+                            subtitle: Text('${course['status']} • ${course['reviewStatus']}'),
+                            trailing: const Icon(Icons.chevron_left),
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => CourseDetailPage(
+                                academyId: widget.academyId,
+                                courseId: course['id'].toString(),
+                              ),
+                            )),
+                          ),
+                          if (widget.role == 'academy_admin' && course['status'] != 'published')
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(start: 16, end: 16, bottom: 12),
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _reviewAndPublishCourse(course),
+                                  icon: const Icon(Icons.fact_check_outlined),
+                                  label: const Text('مراجعة المستويات واعتمادها ونشر الدورة'),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+
+
+                  if (widget.role == 'academy_admin') ...[
+                    const Divider(height: 32),
+                    Text('إضافة دورة جديدة', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 12),
+                    TextField(controller: _courseId, decoration: const InputDecoration(labelText: 'معرّف الدورة', border: OutlineInputBorder())),
+                    const SizedBox(height: 12),
+                    TextField(controller: _courseTitleAr, decoration: const InputDecoration(labelText: 'اسم الدورة بالعربية', border: OutlineInputBorder())),
+                    const SizedBox(height: 12),
+                    TextField(controller: _courseTitleEn, decoration: const InputDecoration(labelText: 'اسم الدورة بالإنجليزية', border: OutlineInputBorder())),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _savingMember ? null : () {
+                        final academy = snapshot.data!.academies.firstWhere(
+                          (item) => item['id'] == widget.academyId,
+                          orElse: () => {'stage': 'professional'},
+                        );
+                        _createAcademyCourse(academy['stage']?.toString() ?? 'professional');
+                      },
+                      child: const Text('إنشاء الدورة كمسودة'),
+                    ),
+                  ],
+                  if (widget.role == 'academy_admin') ...[
+                    const Divider(height: 32),
+                    Text('أعضاء الأكاديمية وطلبات الانضمام', style: Theme.of(context).textTheme.titleLarge),
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: _members,
+                      builder: (context, memberSnapshot) {
+                        if (memberSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        if (memberSnapshot.hasError) return Text(memberSnapshot.error.toString());
+                        final members = memberSnapshot.data!;
+                        return Column(
+                          children: [
+                            for (final member in members)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: Icon(member['status'] == 'pending' ? Icons.pending_outlined : Icons.person_outline),
+                                title: Text(member['email'].toString()),
+                                subtitle: Text('${member['role']} • ${member['status']}'),
+                                trailing: member['status'] == 'pending'
+                                    ? IconButton(
+                                        tooltip: 'الموافقة على الانضمام',
+                                        icon: const Icon(Icons.check_circle_outline),
+                                        onPressed: () => _setMemberStatus(member, 'active'),
+                                      )
+                                    : member['role'] == 'academy_admin'
+                                        ? null
+                                        : IconButton(
+                                            tooltip: member['status'] == 'suspended'
+                                                ? 'إعادة تفعيل العضوية'
+                                                : 'تعليق العضوية',
+                                            icon: Icon(member['status'] == 'suspended'
+                                                ? Icons.play_circle_outline
+                                                : Icons.pause_circle_outline),
+                                            onPressed: () => _setMemberStatus(
+                                              member,
+                                              member['status'] == 'suspended' ? 'active' : 'suspended',
+                                            ),
+                                          ),
+                              ),
+                            TextButton.icon(
+                              onPressed: () => setState(() => _members = _loadMembers()),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('تحديث الأعضاء'),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    const Divider(height: 32),
+                    Text('إسناد طالب أو مدرب', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _memberEmail,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(labelText: 'البريد الإلكتروني للحساب الموجود', border: OutlineInputBorder()),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: _memberRole,
+                      decoration: const InputDecoration(labelText: 'الدور داخل الأكاديمية'),
+                      items: const [
+                        DropdownMenuItem(value: 'student', child: Text('طالب')),
+                        DropdownMenuItem(value: 'instructor', child: Text('مدرب')),
+                      ],
+                      onChanged: _savingMember ? null : (value) => setState(() => _memberRole = value ?? 'student'),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _savingMember ? null : _addMember,
+                      child: _savingMember ? const CircularProgressIndicator() : const Text('إسناد العضوية'),
+                    ),
+                    if (_message != null) Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text(_message!),
+                    ),
+  
+                  ],
+                ],
+              );
+            },
+          ),
+        ),
+      );
+}
+
+class AdminDashboardPage extends StatefulWidget {
+  const AdminDashboardPage({super.key});
+
+  @override
+  State<AdminDashboardPage> createState() => _AdminDashboardPageState();
+}
+
+class _AdminDashboardPageState extends State<AdminDashboardPage> {
+  final _academyId = TextEditingController();
+  final _academyAr = TextEditingController();
+  final _academyEn = TextEditingController();
+  final _userEmail = TextEditingController();
+  final _userPassword = TextEditingController();
+  final _userAcademy = TextEditingController();
+  final _courseId = TextEditingController();
+  final _courseTitleAr = TextEditingController();
+  final _courseTitleEn = TextEditingController();
+  final _levelId = TextEditingController();
+  final _levelTitleAr = TextEditingController();
+  final _levelTitleEn = TextEditingController();
+  String _stage = 'professional';
+  String _registrationMode = 'approval';
+  String _membershipRole = 'student';
+  int _courseVersion = 1;
+  bool _busy = false;
+  String? _message;
+  late Future<Catalogue> _adminCatalogue;
+
+  @override
+  void initState() {
+    super.initState();
+    _adminCatalogue = _loadAdminCatalogue();
+  }
+
+  Future<Catalogue> _loadAdminCatalogue() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول بحساب المدير العام.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/catalog/courses'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل فهرس الإدارة (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    return Catalogue.fromJson(Map<String, dynamic>.from(decoded as Map));
+  }
+
+  @override
+  void dispose() {
+    for (final controller in [
+      _academyId, _academyAr, _academyEn, _userEmail, _userPassword,
+      _userAcademy, _courseId, _courseTitleAr, _courseTitleEn,
+      _levelId, _levelTitleAr, _levelTitleEn,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<Map<String, dynamic>> _post(String path, Map<String, dynamic> payload) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    final response = await http.post(
+      Uri.parse('$apiBaseUrl$path'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode(payload),
+    ).timeout(const Duration(seconds: 20));
+    final decoded = response.bodyBytes.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}' : 'HTTP ${response.statusCode}');
+    }
+    return Map<String, dynamic>.from(decoded as Map);
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await action();
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _createAcademy() => _run(() async {
+    final result = await _post('/api/v1/admin/academies', {
+      'id': _academyId.text.trim(),
+      'title': {'ar': _academyAr.text.trim(), 'en': _academyEn.text.trim()},
+      'stage': _stage,
+      'registrationMode': _registrationMode,
+    });
+    if (mounted) setState(() {
+      _message = 'تم إنشاء الأكاديمية ${result['id']}';
+      _adminCatalogue = _loadAdminCatalogue();
+    });
+  });
+
+  Future<void> _createUser() => _run(() async {
+    final result = await _post('/api/v1/admin/users', {
+      'email': _userEmail.text.trim(),
+      'password': _userPassword.text,
+      'academyId': _userAcademy.text.trim(),
+      'role': _membershipRole,
+      'status': 'active',
+    });
+    if (mounted) setState(() => _message = 'تم إنشاء الحساب ${result['email']} بدور ${result['academyRole']}');
+  });
+
+  Future<void> _createCourse() => _run(() async {
+    final id = _courseId.text.trim();
+    final result = await _post('/api/v1/admin/academies/${_academyId.text.trim()}/courses', {
+      'schemaVersion': '1.0.0',
+      'documentType': 'course',
+      'id': id,
+      'slug': id.toLowerCase().replaceAll('_', '-'),
+      'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
+      'description': {'ar': '', 'en': ''},
+      'academic': {
+        'stage': _stage,
+        'gradeOrYear': null,
+        'subjectId': id,
+        'specialtyId': null,
+        'qualificationLevel': null,
+        'jurisdiction': null,
+      },
+      'delivery': {'mode': 'self_paced', 'liveProvider': null},
+      'language': 'ar',
+      'supportedLanguages': ['ar', 'en'],
+      'levelRefs': [],
+      'assessments': [],
+      'instructorIds': [],
+      'mediaPolicy': {'streamingOnly': true, 'allowDownload': false, 'watermark': true},
+      'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+    });
+    _courseVersion = result['contentVersion'] as int? ?? 1;
+    if (mounted) setState(() {
+      _message = 'تم إنشاء الدورة ${result['id']} كمسودة خاصة';
+      _adminCatalogue = _loadAdminCatalogue();
+    });
+  });
+
+  Future<void> _createLevel() => _run(() async {
+    final levelId = _levelId.text.trim();
+    final result = await _post(
+      '/api/v1/admin/academies/${_academyId.text.trim()}/courses/${_courseId.text.trim()}/levels',
+      {
+        'expectedCourseVersion': _courseVersion,
+        'level': {
+          'schemaVersion': '1.0.0',
+          'documentType': 'level',
+          'id': levelId,
+          'courseId': _courseId.text.trim(),
+          'title': {'ar': _levelTitleAr.text.trim(), 'en': _levelTitleEn.text.trim()},
+          'description': {'ar': '', 'en': ''},
+          'units': [
+            {
+              'id': '${levelId}-unit-01',
+              'title': {'ar': 'الوحدة الأولى', 'en': 'Unit 1'},
+              'order': 1000,
+              'lessons': [],
+            }
+          ],
+          'assessments': [],
+          'liveSessions': [],
+          'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+        },
+      },
+    );
+    _courseVersion += 1;
+    if (mounted) setState(() {
+      _message = 'تم إنشاء المستوى ${result['id']}';
+      _adminCatalogue = _loadAdminCatalogue();
+    });
+  });
+
+  Widget _field(TextEditingController controller, String label, {bool secret = false}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextField(
+          controller: controller,
+          obscureText: secret,
+          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        ),
+      );
+
+  Widget _section(String title, List<Widget> children) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 14),
+              ...children,
+            ],
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('إدارة الأكاديميات والمناهج')),
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              _section('المحتوى الحالي وإدارته', [
+                FutureBuilder<Catalogue>(
+                  future: _adminCatalogue,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (snapshot.hasError) {
+                      return Text('تعذر تحميل المحتوى: ${snapshot.error}');
+                    }
+                    final catalogue = snapshot.data!;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('${catalogue.academies.length} أكاديمية • ${catalogue.courses.length} دورة'),
+                        const SizedBox(height: 8),
+                        for (final course in catalogue.courses)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.menu_book_outlined),
+                            title: Text(_localizedText(course['title']) ?? course['id'].toString()),
+                            subtitle: Text('${course['academyId']} • ${course['status']} • ${course['reviewStatus']}'),
+                            trailing: const Icon(Icons.chevron_left),
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => CourseDetailPage(
+                                academyId: course['academyId'].toString(),
+                                courseId: course['id'].toString(),
+                              ),
+                            )),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+                TextButton.icon(
+                  onPressed: () => setState(() => _adminCatalogue = _loadAdminCatalogue()),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('تحديث الفهرس'),
+                ),
+              ]),
+              _section('1. إنشاء أكاديمية', [
+                _field(_academyId, 'معرّف الأكاديمية (مثال: languages)'),
+                _field(_academyAr, 'اسم الأكاديمية بالعربية'),
+                _field(_academyEn, 'اسم الأكاديمية بالإنجليزية'),
+                DropdownButtonFormField<String>(
+                  value: _stage,
+                  decoration: const InputDecoration(labelText: 'المرحلة التعليمية'),
+                  items: const [
+                    DropdownMenuItem(value: 'basic', child: Text('التعليم الأساسي')),
+                    DropdownMenuItem(value: 'secondary', child: Text('التعليم الثانوي')),
+                    DropdownMenuItem(value: 'university', child: Text('التعليم الجامعي')),
+                    DropdownMenuItem(value: 'professional', child: Text('الدورات المهنية')),
+                  ],
+                  onChanged: _busy ? null : (value) => setState(() => _stage = value ?? _stage),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _registrationMode,
+                  decoration: const InputDecoration(labelText: 'سياسة التسجيل'),
+                  items: const [
+                    DropdownMenuItem(value: 'open', child: Text('تسجيل مباشر')),
+                    DropdownMenuItem(value: 'approval', child: Text('يتطلب موافقة الإدارة')),
+                    DropdownMenuItem(value: 'invite_only', child: Text('بدعوة فقط')),
+                  ],
+                  onChanged: _busy ? null : (value) => setState(() => _registrationMode = value ?? 'approval'),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _busy ? null : _createAcademy, child: const Text('إنشاء الأكاديمية')),
+              ]),
+              _section('2. إنشاء حساب وإسناده إلى أكاديمية', [
+                _field(_userEmail, 'البريد الإلكتروني'),
+                _field(_userPassword, 'كلمة مرور مؤقتة (12 محرفاً على الأقل)', secret: true),
+                _field(_userAcademy, 'معرّف الأكاديمية'),
+                DropdownButtonFormField<String>(
+                  value: _membershipRole,
+                  decoration: const InputDecoration(labelText: 'الدور داخل الأكاديمية'),
+                  items: const [
+                    DropdownMenuItem(value: 'student', child: Text('طالب')),
+                    DropdownMenuItem(value: 'instructor', child: Text('مدرب')),
+                    DropdownMenuItem(value: 'academy_admin', child: Text('مدير أكاديمية')),
+                  ],
+                  onChanged: _busy ? null : (value) => setState(() => _membershipRole = value ?? _membershipRole),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _busy ? null : _createUser, child: const Text('إنشاء الحساب')),
+              ]),
+              _section('3. إنشاء دورة', [
+                _field(_courseId, 'معرّف الدورة'),
+                _field(_courseTitleAr, 'اسم الدورة بالعربية'),
+                _field(_courseTitleEn, 'اسم الدورة بالإنجليزية'),
+                FilledButton(onPressed: _busy ? null : _createCourse, child: const Text('إنشاء دورة مسودة')),
+              ]),
+              _section('4. إنشاء مستوى للدورة', [
+                _field(_levelId, 'معرّف المستوى'),
+                _field(_levelTitleAr, 'اسم المستوى بالعربية'),
+                _field(_levelTitleEn, 'اسم المستوى بالإنجليزية'),
+                Text('إصدار الدورة المتوقع: $_courseVersion'),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _busy ? null : _createLevel, child: const Text('إنشاء المستوى')),
+              ]),
+              if (_busy) const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              if (_message != null)
+                Card(child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SelectableText(_message!),
+                )),
+            ],
+          ),
+        ),
+      );
+}
+
+
+
+class _LearningMetric extends StatelessWidget {
+  const _LearningMetric({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+          const SizedBox(width: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(value, style: Theme.of(context).textTheme.titleMedium),
+              Text(label, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ],
+      );
+}
+
+class StudentLearningPage extends StatefulWidget {
+  const StudentLearningPage({super.key});
+
+  @override
+  State<StudentLearningPage> createState() => _StudentLearningPageState();
+}
+
+class _StudentLearningPageState extends State<StudentLearningPage> {
+  late Future<List<Map<String, dynamic>>> _enrollments;
+  Map<String, String> _courseTitles = {};
+  String? _certificateRequestingFor;
+  late Future<List<Map<String, dynamic>>> _certificates;
+  bool _recommendationsLoading = false;
+  bool _recommendationsLoaded = false;
+  List<Map<String, dynamic>> _recommendations = [];
+  String? _recommendationError;
+
+  @override
+  void initState() {
+    super.initState();
+    _enrollments = _loadEnrollments();
+    _certificates = _loadCertificates();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadCertificates() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) return const [];
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/learning/certificates'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل شهاداتك (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الشهادات غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadEnrollments() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/learning/enrollments'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل دوراتك (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الدورات غير صحيحة');
+    final enrollments = decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item)).toList();
+    try {
+      final catalogue = await CatalogueService().load();
+      final titles = <String, String>{};
+      for (final course in catalogue.courses) {
+        final key = '${course['academyId']}:${course['id']}';
+        titles[key] = _localizedText(course['title']) ?? course['id'].toString();
+      }
+      if (mounted) setState(() => _courseTitles = titles);
+    } catch (_) {
+      // Progress remains available even if the public catalogue is temporarily offline.
+    }
+    return enrollments;
+  }
+
+  Future<void> _refresh() async {
+    final refreshed = _loadEnrollments();
+    final refreshedCertificates = _loadCertificates();
+    setState(() {
+      _enrollments = refreshed;
+      _certificates = refreshedCertificates;
+    });
+    await Future.wait([refreshed, refreshedCertificates]);
+  }
+
+  Future<void> _openCertificate(Map<String, dynamic> certificate) async {
+    final number = certificate['certificateNumber']?.toString();
+    if (number == null || number.isEmpty || certificate['status'] != 'issued') return;
+
+    final uri = buildCertificatePageUri(
+      apiUrl: apiBaseUrl,
+      certificateNumber: number,
+      pageUrl: certificatePageBaseUrl,
+    );
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح صفحة الشهادة. تحقق من نشر certificate.html بجانب واجهة المنصة.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح صفحة الشهادة. تحقق من إعدادات المتصفح.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _requestCertificate(Map<String, dynamic> enrollment) async {
+    final enrollmentId = enrollment['enrollmentId']?.toString();
+    final academyId = enrollment['academyId']?.toString();
+    final courseId = enrollment['courseId']?.toString();
+    if (enrollmentId == null || academyId == null || courseId == null) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('انتهت جلسة الدخول. سجّل الدخول مجدداً.')),
+      );
+      return;
+    }
+
+    setState(() => _certificateRequestingFor = enrollmentId);
+    try {
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/certificate',
+      ).replace(queryParameters: {'academyId': academyId, 'courseId': courseId});
+      final response = await http.post(uri, headers: {
+        'Authorization': 'Bearer $token',
+      }).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        final code = decoded is Map
+            ? decoded['code']?.toString() ?? decoded['title']?.toString()
+            : null;
+        final message = switch (code) {
+          'course_not_completed' => 'أكمل جميع الدروس المنشورة في الدورة أولاً.',
+          'course_has_no_published_lessons' => 'لا توجد دروس منشورة مؤهلة لإصدار شهادة.',
+          'course_has_no_published_levels' => 'لا توجد مستويات منشورة في هذه الدورة.',
+          'published_level_unavailable' => 'تعذر التحقق من أحد مستويات الدورة المنشورة.',
+          'certificate_revoked' => 'هذه الشهادة ملغاة. يرجى التواصل مع إدارة الأكاديمية.',
+          _ => 'تعذر إصدار الشهادة (HTTP ${response.statusCode}).',
+        };
+        throw Exception(message);
+      }
+      final certificate = Map<String, dynamic>.from(decoded);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.workspace_premium_outlined, size: 42),
+          title: const Text('شهادة إتمام الدورة'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('تم التحقق من إكمال جميع الدروس المنشورة.'),
+              const SizedBox(height: 12),
+              const Text('رقم الشهادة'),
+              SelectableText(
+                certificate['certificateNumber']?.toString() ?? '-',
+                style: Theme.of(dialogContext).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Text('تاريخ الإصدار: ${_formatLearningActivity(certificate['issuedAt'].toString())}'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('إغلاق'),
+            ),
+          ],
+        ),
+      );
+      if (mounted) {
+        try {
+          await _refresh();
+        } catch (_) {
+          // Certificate issuance succeeded; a dashboard refresh can be retried separately.
+        }
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    } finally {
+      if (mounted) setState(() => _certificateRequestingFor = null);
+    }
+  }
+
+  Future<void> _requestCourseRecommendations() async {
+    final goalController = TextEditingController();
+    final interestsController = TextEditingController();
+    final request = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('اكتشف دورات تناسب هدفك'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: goalController,
+              autofocus: true,
+              maxLength: 300,
+              minLines: 1,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'ما الذي تريد تعلمه؟',
+                hintText: 'مثال: تعلم تطوير تطبيقات الهاتف',
+                helperText: 'لا تكتب اسمك أو بريدك أو أي معلومات شخصية.',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: interestsController,
+              maxLength: 300,
+              decoration: const InputDecoration(
+                labelText: 'اهتمامات إضافية (اختياري)',
+                hintText: 'برمجة، تصميم، قواعد بيانات',
+              helperText: 'اكتب موضوعات تعليمية فقط، دون بيانات شخصية.',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final goal = goalController.text.trim();
+              if (goal.length >= 2) {
+                Navigator.of(dialogContext).pop({
+                  'goal': goal,
+                  'interests': interestsController.text.trim(),
+                });
+              }
+            },
+            child: const Text('ابحث عن دورات'),
+          ),
+        ],
+      ),
+    );
+    goalController.dispose();
+    interestsController.dispose();
+    if (request == null || !mounted) return;
+
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
+    if (token == null || token.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('انتهت جلسة الدخول. سجّل الدخول مجدداً.')),
+      );
+      return;
+    }
+
+    final interests = (request['interests'] ?? '')
+        .split(RegExp(r'[,،;；]'))
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty && value.length <= 100)
+        .take(20)
+        .toList();
+
+    setState(() {
+      _recommendationsLoading = true;
+      _recommendationError = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/learning/recommendations/courses'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json; charset=utf-8',
+        },
+        body: jsonEncode({
+          'goal': request['goal'],
+          'interests': interests,
+          'learnerLevel': 'unknown',
+          'locale': 'ar',
+        }),
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) {
+        final message = switch (response.statusCode) {
+          429 => 'وصلت إلى حد طلبات الاقتراح. حاول بعد دقيقة.',
+          503 => 'خدمة الاقتراحات غير مفعّلة حالياً.',
+          _ => 'تعذر الحصول على الاقتراحات (HTTP ${response.statusCode}).',
+        };
+        throw Exception(message);
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map || decoded['recommendations'] is! List) {
+        throw const FormatException('صيغة اقتراحات الدورات غير صحيحة');
+      }
+      final recommendations = (decoded['recommendations'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      if (mounted) {
+        setState(() {
+          _recommendations = recommendations;
+          _recommendationsLoaded = true;
+          _recommendationError = null;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _recommendations = [];
+          _recommendationsLoaded = false;
+          _recommendationError = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _recommendationsLoading = false);
+    }
+  }
+
+  String _enrollmentStatusLabel(String? status) => switch (status) {
+    'active' => 'نشطة',
+    'completed' => 'مكتملة',
+    'pending' => 'بانتظار الموافقة',
+    'cancelled' => 'ملغاة',
+    'expired' => 'منتهية',
+    _ => status ?? 'غير محددة',
+  };
+
+  String _formatLearningActivity(String value) {
+    final parsed = DateTime.tryParse(value);
+    if (parsed == null) return value;
+    final local = parsed.toLocal();
+    final date = '${local.year.toString().padLeft(4, '0')}-'
+        '${local.month.toString().padLeft(2, '0')}-'
+        '${local.day.toString().padLeft(2, '0')}';
+    final time = '${local.hour.toString().padLeft(2, '0')}:'
+        '${local.minute.toString().padLeft(2, '0')}';
+    return '$date • $time';
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('تعلمي ودوراتي'),
+            actions: [
+              IconButton(onPressed: _refresh, tooltip: 'تحديث', icon: const Icon(Icons.refresh)),
+            ],
+          ),
+          body: FutureBuilder<List<Map<String, dynamic>>>(
+            future: _enrollments,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.cloud_off_outlined, size: 42),
+                        const SizedBox(height: 12),
+                        Text(snapshot.error.toString(), textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          onPressed: _refresh,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('إعادة المحاولة'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              final items = [...(snapshot.data ?? const <Map<String, dynamic>>[])];
+              items.sort((a, b) {
+                final aDate = DateTime.tryParse(a['lastActivityAt']?.toString() ?? '');
+                final bDate = DateTime.tryParse(b['lastActivityAt']?.toString() ?? '');
+                return (bDate ?? DateTime.fromMillisecondsSinceEpoch(0))
+                    .compareTo(aDate ?? DateTime.fromMillisecondsSinceEpoch(0));
+              });
+              final completedCourses = items.where((item) => item['status'] == 'completed').length;
+              final totalTracked = items.fold<int>(0, (sum, item) =>
+                  sum + ((item['trackedLessons'] as num?)?.toInt() ?? 0));
+              final totalCompleted = items.fold<int>(0, (sum, item) =>
+                  sum + ((item['completedLessons'] as num?)?.toInt() ?? 0));
+              final overallProgress = calculateWeightedLearningProgress(items);
+              return RefreshIndicator(
+                onRefresh: () async => _refresh(),
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(20),
+                  itemCount: items.length + (items.isEmpty ? 4 : 3),
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('ملخص رحلتك التعليمية',
+                                  style: Theme.of(context).textTheme.titleLarge),
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 20,
+                                runSpacing: 12,
+                                children: [
+                                  _LearningMetric(label: 'الدورات', value: '${items.length}', icon: Icons.menu_book_outlined),
+                                  _LearningMetric(label: 'شهادات صادرة', value: '${completedCourses}', icon: Icons.verified_outlined),
+                                  _LearningMetric(label: 'الدروس المكتملة', value: '${totalCompleted} / ${totalTracked}', icon: Icons.task_alt_outlined),
+                                  _LearningMetric(label: 'متوسط التقدم', value: '${overallProgress.toStringAsFixed(0)}%', icon: Icons.trending_up),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    if (index == 1) {
+                      return FutureBuilder<List<Map<String, dynamic>>>(
+                        future: _certificates,
+                        builder: (context, certificateSnapshot) {
+                          if (certificateSnapshot.hasError) {
+                            return Card(child: ListTile(
+                              leading: const Icon(Icons.workspace_premium_outlined),
+                              title: const Text('شهاداتي'),
+                              subtitle: Text(certificateSnapshot.error.toString()),
+                              trailing: IconButton(
+                                tooltip: 'إعادة تحميل الشهادات',
+                                onPressed: () => setState(() => _certificates = _loadCertificates()),
+                                icon: const Icon(Icons.refresh),
+                              ),
+                            ));
+                          }
+                          final certificates = certificateSnapshot.data ?? const [];
+                          return Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('شهاداتي', style: Theme.of(context).textTheme.titleLarge),
+                                  const SizedBox(height: 8),
+                                  if (certificateSnapshot.connectionState == ConnectionState.waiting)
+                                    const LinearProgressIndicator()
+                                  else if (certificates.isEmpty)
+                                    const Text('ستظهر هنا شهادات الدورات التي أكملتها وأُصدرت لك.')
+                                  else
+                                    ...certificates.map((certificate) => ListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(certificate['status'] == 'issued'
+                                          ? Icons.verified_outlined : Icons.gpp_bad_outlined),
+                                      title: SelectableText(certificate['certificateNumber']?.toString() ?? '-'),
+                                      subtitle: Text('الدورة: ${_courseTitles['${certificate['academyId']}:${certificate['courseId']}'] ?? certificate['courseId']} • ${_formatLearningActivity(certificate['issuedAt']?.toString() ?? '')}'),
+                                      trailing: certificate['status'] == 'issued'
+                                          ? IconButton(
+                                              tooltip: 'عرض الشهادة وطباعتها',
+                                              onPressed: () => _openCertificate(certificate),
+                                              icon: const Icon(Icons.open_in_new),
+                                            )
+                                          : const Text('ملغاة'),
+                                    )),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    }
+                    if (index == 2) {
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.auto_awesome_outlined),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'اقتراحات تناسب أهدافك',
+                                      style: Theme.of(context).textTheme.titleLarge,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'طلب اقتراحات جديدة',
+                                    onPressed: _recommendationsLoading
+                                        ? null
+                                        : _requestCourseRecommendations,
+                                    icon: const Icon(Icons.refresh),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              const Text('اكتب هدفك التعليمي لنرتب لك الدورات المنشورة والمعتمدة الأقرب إليه.'),
+                              const SizedBox(height: 12),
+                              FilledButton.icon(
+                                onPressed: _recommendationsLoading
+                                    ? null
+                                    : _requestCourseRecommendations,
+                                icon: _recommendationsLoading
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Icon(Icons.lightbulb_outline),
+                                label: Text(_recommendationsLoading
+                                    ? 'جارٍ البحث...'
+                                    : 'اقترح لي دورات'),
+                              ),
+                              if (_recommendationError != null) ...[
+                                const SizedBox(height: 10),
+                                Text(
+                                  _recommendationError!,
+                                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                                ),
+                              ],
+                              if (_recommendations.isNotEmpty) ...[
+                                const Divider(height: 24),
+                                ..._recommendations.map((recommendation) {
+                                  final academyId = recommendation['academyId']?.toString() ?? '';
+                                  final courseId = recommendation['courseId']?.toString() ?? '';
+                                  final title = _courseTitles['$academyId:$courseId'] ?? courseId;
+                                  final score = (recommendation['score'] as num?)?.toInt() ?? 0;
+                                  return ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: const CircleAvatar(child: Icon(Icons.school_outlined)),
+                                    title: Text(title),
+                                    subtitle: Text(recommendation['rationale']?.toString() ?? ''),
+                                    trailing: Text('$score%'),
+                                    onTap: academyId.isEmpty || courseId.isEmpty
+                                        ? null
+                                        : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                              builder: (_) => CourseDetailPage(
+                                                academyId: academyId,
+                                                courseId: courseId,
+                                              ),
+                                            )),
+                                  );
+                                }),
+                              ] else if (!_recommendationsLoading && _recommendationError == null) ...[
+                                const SizedBox(height: 8),
+                                Text(_recommendationsLoaded
+                                    ? 'لا توجد دورات عامة منشورة ومعتمدة مناسبة في الفهرس حالياً.'
+                                    : 'ستظهر الاقتراحات هنا بعد طلبها.'),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    if (items.isEmpty) {
+                      return const Card(child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text('لم تسجل في أي دورة بعد. تصفح الأكاديميات لاختيار دورتك الأولى.'),
+                      ));
+                    }
+                    final item = items[index - 3];
+                    final progress = (item['averageProgressPercent'] as num?)?.toDouble() ?? 0;
+                    final completed = item['completedLessons'] ?? 0;
+                    final tracked = item['trackedLessons'] ?? 0;
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _courseTitles['${item['academyId']}:${item['courseId']}']
+                                  ?? item['courseId']?.toString()
+                                  ?? 'دورة تعليمية',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 4),
+                            Text('الأكاديمية: ${item['academyId'] ?? '-'}'),
+                            Text('الحالة: ${_enrollmentStatusLabel(item['status']?.toString())}'),
+                            if (item['lastActivityAt'] != null)
+                              Text(
+                                'آخر نشاط: ${_formatLearningActivity(item['lastActivityAt'].toString())}',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: LinearProgressIndicator(
+                                      value: (progress / 100).clamp(0.0, 1.0),
+                                      minHeight: 9,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text('${progress.toStringAsFixed(0)}%'),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text('الدروس المكتملة: $completed من $tracked درساً تم تتبعه'),
+                            const SizedBox(height: 12),
+                            FilledButton.tonalIcon(
+                              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => CourseDetailPage(
+                                  academyId: item['academyId'].toString(),
+                                  courseId: item['courseId'].toString(),
+                                ),
+                              )),
+                              icon: const Icon(Icons.play_arrow),
+                              label: const Text('متابعة التعلم'),
+                            ),
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: _certificateRequestingFor == item['enrollmentId']?.toString()
+                                  ? null
+                                  : () => _requestCertificate(item),
+                              icon: _certificateRequestingFor == item['enrollmentId']?.toString()
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    )
+                                  : const Icon(Icons.workspace_premium_outlined),
+                              label: const Text('طلب شهادة الإتمام'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      );
+}
+).hasMatch(assessmentId)
+        || title.isEmpty) {
+      if (mounted) setState(() => _authoringMessage = 'أدخل معرفاً صالحاً وعنواناً للاختبار.');
+      return;
+    }
+
+    final document = <String, dynamic>{
+      'id': assessmentId,
+      'title': {'ar': title, 'en': title},
+      'status': 'draft',
+      'reviewStatus': 'needs_review',
+      'passThresholdPercent': 70,
+      'questions': [
+        {
+          'id': '${assessmentId}_q1',
+          'type': 'single_choice',
+          'prompt': {'ar': 'اكتب نص السؤال الأول', 'en': 'Enter the first question'},
+          'points': 1,
+          'options': [
+            {'id': 'option_a', 'text': {'ar': 'الخيار الأول', 'en': 'Option A'}},
+            {'id': 'option_b', 'text': {'ar': 'الخيار الثاني', 'en': 'Option B'}},
+          ],
+          'correctOptionId': 'option_a',
+        },
+      ],
+    };
+
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) {
+      if (mounted) setState(() => _authoringMessage = 'انتهت جلسة المدير.');
+      return;
+    }
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'expectedVersion': level['version'],
+          'document': document,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر إنشاء الاختبار');
+      }
+      if (mounted) setState(() {
+        _level = Future.value(Map<String, dynamic>.from(body as Map));
+        _authoringMessage = 'تم إنشاء الاختبار. عدّل السؤال والخيارات ثم أرسل المستوى للمراجعة.';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<void> _editAssessment(Map<String, dynamic> level, Map<String, dynamic> assessment) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(assessment),
