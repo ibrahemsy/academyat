@@ -788,13 +788,21 @@ app.MapPost("/api/v1/auth/change-password", async (
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/auth/logout", async (
-    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     await store.RevokeRefreshTokenAsync(userId.Value, request.RefreshToken, ct);
-    await store.RecordAuditEventAsync(
-        userId, null, "account.logout", "user", userId.Value.ToString(), null, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            userId, null, "account.logout", "user", userId.Value.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception, "Could not record logout audit event for user {UserId}.", userId);
+    }
     return Results.NoContent();
 }).RequireAuthorization();
 
@@ -818,28 +826,46 @@ app.MapGet("/api/v1/auth/sessions", async (
 }).RequireAuthorization();
 
 app.MapDelete("/api/v1/auth/sessions/{sessionId:guid}", async (
-    Guid sessionId, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+    Guid sessionId, ClaimsPrincipal principal, IdentityStore store,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     if (!await store.RevokeRefreshSessionAsync(userId.Value, sessionId, ct))
         return Results.NotFound(new { code = "session_not_found" });
-    await store.RecordAuditEventAsync(
-        userId, null, "account.session_revoked", "auth_session", sessionId.ToString(), null, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            userId, null, "account.session_revoked", "auth_session", sessionId.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record session-revocation audit event for user {UserId}.", userId);
+    }
     return Results.NoContent();
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/auth/sessions/revoke-others", async (
-    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+    RefreshTokenRequest request, ClaimsPrincipal principal, IdentityStore store,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     var revokedCount = await store.RevokeOtherRefreshSessionsAsync(
         userId.Value, request.RefreshToken, ct);
     if (revokedCount < 0) return Results.Unauthorized();
-    await store.RecordAuditEventAsync(
-        userId, null, "account.other_sessions_revoked", "auth_session", "other_sessions",
-        new JsonObject { ["revokedCount"] = revokedCount }, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            userId, null, "account.other_sessions_revoked", "auth_session", "other_sessions",
+            new JsonObject { ["revokedCount"] = revokedCount }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record other-session revocation audit event for user {UserId}.", userId);
+    }
     return Results.Ok(new { revokedCount });
 }).RequireAuthorization();
 
