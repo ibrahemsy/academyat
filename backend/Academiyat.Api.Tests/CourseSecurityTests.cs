@@ -367,6 +367,31 @@ public sealed class CourseSecurityTests : IDisposable
         Assert.False(lesson.TryGetProperty("review", out _));
     }
 
+    [Fact]
+    public async Task Creating_level_rejects_course_missing_from_catalog_without_writing_documents()
+    {
+        var catalogDirectory = Path.Combine(_root, "catalog");
+        Directory.CreateDirectory(catalogDirectory);
+        File.WriteAllText(
+            Path.Combine(catalogDirectory, "courses-index.json"),
+            """{"academies":[],"courses":[]}""");
+
+        var level = System.Text.Json.Nodes.JsonNode.Parse(
+            """{"documentType":"level","id":"level-2","courseId":"sample-course","title":{"ar":"المستوى الثاني"},"units":[]}""")!.AsObject();
+        var store = new ContentAuthoringStore(_environment, _configuration);
+
+        var result = await store.CreateLevelAsync(
+            "programming", "sample-course", level, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("course_not_in_catalog", result.Error);
+        var coursePath = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "course.json");
+        using var savedCourse = JsonDocument.Parse(await File.ReadAllTextAsync(coursePath));
+        Assert.Equal(1, savedCourse.RootElement.GetProperty("contentVersion").GetInt32());
+        Assert.False(File.Exists(Path.Combine(
+            _root, "academies", "programming", "courses", "sample-course", "levels", "level-2.json")));
+    }
+
     private void WriteDocuments(string status = "published")
     {
         var coursePath = Path.Combine(_root, "academies", "programming", "courses", "sample-course");
