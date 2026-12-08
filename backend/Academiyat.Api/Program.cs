@@ -622,8 +622,19 @@ app.MapPost("/api/v1/auth/refresh", async (
     }
     if (user is null || refreshToken is null) return Results.Unauthorized();
     var accessToken = tokens.Create(user, accessTokenId);
-    await store.RecordAuditEventAsync(
-        user.Id, null, "account.token_refreshed", "user", user.Id.ToString(), null, ct);
+    // Refresh-token rotation is already committed at this point. Audit logging
+    // must not prevent the caller from receiving the replacement token: doing
+    // so would strand the client with a token that has already been consumed.
+    try
+    {
+        await store.RecordAuditEventAsync(
+            user.Id, null, "account.token_refreshed", "user", user.Id.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record refresh-token rotation for user {UserId}.", user.Id);
+    }
     return Results.Ok(new
     {
         accessToken,
