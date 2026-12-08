@@ -539,8 +539,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   Future<List<Map<String, dynamic>>> _loadInstructorLearners() async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final reportPath = _canEditCourse
+        ? '/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/learners'
+        : '/api/v1/instructor/academies/${widget.academyId}/courses/${widget.courseId}/learners';
     final response = await http.get(
-      Uri.parse('$apiBaseUrl/api/v1/instructor/academies/${widget.academyId}/courses/${widget.courseId}/learners'),
+      Uri.parse('$apiBaseUrl$reportPath'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
@@ -589,8 +592,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               _canViewPrivate = true;
               _canEditCourse = superAdmin || membership?['role'] == 'academy_admin';
               _isAssignedInstructor = !superAdmin && membership?['role'] == 'instructor';
-              if (_canEditCourse) _assignedInstructors = _loadAssignedInstructors();
-              if (_isAssignedInstructor) _instructorLearners = _loadInstructorLearners();
+              if (_canEditCourse) {
+                _assignedInstructors = _loadAssignedInstructors();
+                _instructorLearners = _loadInstructorLearners();
+              } else if (_isAssignedInstructor) {
+                _instructorLearners = _loadInstructorLearners();
+              }
               _course = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
             });
           }
@@ -1080,12 +1087,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),
                   Text(_localizedText(course['description']) ?? ''),
-                  if (_isAssignedInstructor) ...[
+                  if (_isAssignedInstructor || _canEditCourse) ...[
                     const SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
-                          child: Text('طلاب الدورة ومتابعة تقدمهم',
+                          child: Text(
+                              _canEditCourse ? 'تقرير الطلاب وأداء الدورة' : 'طلاب الدورة ومتابعة تقدمهم',
                               style: Theme.of(context).textTheme.titleLarge),
                         ),
                         IconButton(
