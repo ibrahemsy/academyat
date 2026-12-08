@@ -1187,6 +1187,17 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
         : Results.Content(json, "application/json; charset=utf-8");
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
+    string academyId, string courseId, string levelId, ContentAuthoringStore content,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+        return Results.Forbid();
+    var json = await content.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
+    return json is null ? Results.NotFound(new { code = "level_not_found" })
+        : Results.Content(json, "application/json; charset=utf-8");
+}).RequireAuthorization();
+
 
 app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners", async (
     string academyId, string courseId, IdentityStore identity,
