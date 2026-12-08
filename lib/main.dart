@@ -358,38 +358,52 @@ class _CourseCatalogState extends State<_CourseCatalog> {
   );
 }
 
-class _LearningPaths extends StatelessWidget {
+class _LearningPaths extends StatefulWidget {
   const _LearningPaths({required this.arabic});
   final bool arabic;
 
   @override
-  Widget build(BuildContext context) {
-    final items = arabic
-        ? const [
-            ('التعليم الأساسي', 'المناهج والمهارات الأساسية', Icons.menu_book),
-            ('التعليم الثانوي', 'المسارات العلمية والأدبية والمهنية', Icons.school),
-            ('التعليم الجامعي', 'الكليات والاختصاصات الجامعية', Icons.account_balance),
-            ('التعليم المهني', 'التدريب والتطوير المستمر', Icons.workspace_premium),
-          ]
-        : const [
-            ('Primary education', 'Core curricula and foundational skills', Icons.menu_book),
-            ('Secondary education', 'Academic and vocational tracks', Icons.school),
-            ('University education', 'Faculties and specializations', Icons.account_balance),
-            ('Professional learning', 'Career training and continuing education', Icons.workspace_premium),
-          ];
-    return ListView(padding: const EdgeInsets.all(20), children: [
-      Text(arabic ? 'مسارات التعليم' : 'Learning paths',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 12),
-      for (final item in items)
-        Card(child: ListTile(
-          contentPadding: const EdgeInsets.all(16),
-          leading: CircleAvatar(child: Icon(item.$3)),
-          title: Text(item.$1, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(item.$2),
-        )),
-    ]);
+  State<_LearningPaths> createState() => _LearningPathsState();
+}
+
+class _LearningPathsState extends State<_LearningPaths> {
+  late Future<List<EducationStage>> _stages;
+
+  @override
+  void initState() {
+    super.initState();
+    _stages = const CourseCatalogRepository().loadStages();
   }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<EducationStage>>(
+    future: _stages,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Center(child: Text(widget.arabic ? 'تعذر تحميل المسارات التعليمية' : 'Could not load learning paths'));
+      }
+      if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+      return ListView(padding: const EdgeInsets.all(20), children: [
+        Text(widget.arabic ? 'مسارات التعليم' : 'Learning paths',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 12),
+        for (final stage in snapshot.data!)
+          Card(child: ExpansionTile(
+            leading: const CircleAvatar(child: Icon(Icons.school_outlined)),
+            title: Text(stage.titleFor(widget.arabic), style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(stage.tracks.length.toString() + (widget.arabic ? ' مسارات' : ' tracks')),
+            children: [
+              for (final track in stage.tracks)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.chevron_left, size: 18),
+                  title: Text(track.replaceAll('_', ' ')),
+                ),
+            ],
+          )),
+      ]);
+    },
+  );
 }
 
 class _ErrorView extends StatelessWidget {
