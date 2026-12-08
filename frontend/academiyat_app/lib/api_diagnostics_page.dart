@@ -5,6 +5,19 @@ import 'package:flutter/material.dart';
 
 import 'api_health_service.dart';
 
+String _diagnosticErrorMessage(Object error) {
+  if (error is SocketException) {
+    return 'تعذر الاتصال بالشبكة. تحقق من عنوان الخادم واتصال الجهاز بالشبكة، ثم أعد الفحص.';
+  }
+  if (error is TimeoutException) {
+    return 'انتهت مهلة الاتصال. تحقق من أن خدمة API تعمل وأن الشبكة تسمح بالوصول إليها.';
+  }
+  if (error is FormatException || error is ArgumentError) {
+    return 'عنوان الخادم أو استجابة الجاهزية غير صالحة. راجع إعداد ACADEMIYAT_API_URL.';
+  }
+  return 'حدث خطأ غير متوقع أثناء فحص جاهزية الخادم. أعد المحاولة أو راجع سجلات API.';
+}
+
 class ApiDiagnosticsPage extends StatefulWidget {
   const ApiDiagnosticsPage({
     required this.apiBaseUrl,
