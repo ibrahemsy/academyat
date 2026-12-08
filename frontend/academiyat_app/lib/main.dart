@@ -5639,6 +5639,8 @@ class _AuthPageState extends State<AuthPage> {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': _email.text.trim(), 'password': _password.text}),
       ).timeout(const Duration(seconds: 15));
+      // A user can leave the login route while the request is pending.
+      if (!mounted) return;
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200) {
         final code = decoded is Map ? decoded['title'] ?? decoded['code'] : null;
@@ -5655,8 +5657,8 @@ class _AuthPageState extends State<AuthPage> {
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $accessToken'},
       ).timeout(const Duration(seconds: 12));
-      if (profileResponse.statusCode != 200) throw Exception('تعذر تحميل الملف الشخصي بعد الدخول.');
       if (!mounted) return;
+      if (profileResponse.statusCode != 200) throw Exception('تعذر تحميل الملف الشخصي بعد الدخول.');
       setState(() => _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map));
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
