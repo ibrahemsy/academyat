@@ -65,6 +65,13 @@ public sealed class CourseContentStoreTests : IDisposable
             ["status"] = "draft",
             ["reviewStatus"] = "needs_review"
         });
+        level["assessments"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "unreviewed-quiz",
+            ["status"] = "published",
+            ["reviewStatus"] = "needs_review",
+            ["questions"] = new JsonArray()
+        });
         File.WriteAllText(levelPath, level.ToJsonString());
 
         var store = new CourseContentStore(_environment, _configuration);
@@ -76,6 +83,8 @@ public sealed class CourseContentStoreTests : IDisposable
         Assert.Single(visible["assessments"]!.AsArray());
         Assert.DoesNotContain(visible["assessments"]!.AsArray(),
             item => item?["id"]?.GetValue<string>() == "draft-quiz");
+        Assert.DoesNotContain(visible["assessments"]!.AsArray(),
+            item => item?["id"]?.GetValue<string>() == "unreviewed-quiz");
         Assert.DoesNotContain(visible["units"]![0]!["lessons"]!.AsArray(),
             item => item?["id"]?.GetValue<string>() == "draft-lesson");
     }
@@ -134,6 +143,7 @@ public sealed class CourseContentStoreTests : IDisposable
                 {
                     ["id"] = "quiz-1",
                     ["status"] = "published",
+                    ["reviewStatus"] = "approved",
                     ["questions"] = new JsonArray
                     {
                         new JsonObject
