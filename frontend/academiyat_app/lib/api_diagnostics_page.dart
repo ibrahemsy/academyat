@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'api_health_service.dart';
@@ -101,7 +104,7 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
                             icon: Icons.cloud_off_outlined,
                             color: colors.error,
                             title: 'تعذر الوصول إلى الخادم',
-                            detail: snapshot.error.toString(),
+                            detail: _diagnosticErrorMessage(snapshot.error!),
                           );
                         }
 
