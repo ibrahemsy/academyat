@@ -860,18 +860,65 @@ public sealed class ContentAuthoringStore(
                 var error = mutation(root);
                 if (error is not null) return Fail(error);
 
+                // Any edit invalidates the previous approval. Never leave changed
+                // content publicly visible until an administrator reviews it again.
+                root["status"] = "draft";
+                if (root["provenance"] is not JsonObject levelProvenance)
+                {
+                    levelProvenance = new JsonObject();
+                    root["provenance"] = levelProvenance;
+                }
+                levelProvenance["reviewStatus"] = "needs_review";
+
                 root["version"] = version + 1;
                 root["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                 reference["version"] = version + 1;
-                reference["status"] = root["status"]?.DeepClone();
-                reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
+                reference["status"] = "draft";
+                reference["reviewStatus"] = "needs_review";
                 reference["title"] = root["title"]?.DeepClone();
+
+                course["status"] = "draft";
+                course["visibility"] = "private";
+                if (course["provenance"] is not JsonObject courseProvenance)
+                {
+                    courseProvenance = new JsonObject();
+                    course["provenance"] = courseProvenance;
+                }
+                courseProvenance["reviewStatus"] = "needs_review";
                 course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
                 course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
 
-                await WriteAtomicallyAsync(path, root, cancellationToken);
-                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
-                return new ContentWriteResult(true, null, root);
+                var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+                var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
+                await catalogGate.WaitAsync(cancellationToken);
+                try
+                {
+                    var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
+                    if (catalog?["courses"] is not JsonArray catalogCourses)
+                        return Fail("catalog_courses_missing");
+                    var catalogEntry = catalogCourses.OfType<JsonObject>().FirstOrDefault(item =>
+                        item["academyId"]?.GetValue<string>() == academyId
+                        && item["id"]?.GetValue<string>() == courseId);
+                    if (catalogEntry is null) return Fail("catalog_course_not_found");
+
+                    catalogEntry["status"] = "draft";
+                    catalogEntry["visibility"] = "private";
+                    catalogEntry["reviewStatus"] = "needs_review";
+                    catalogEntry["levelCount"] = course["levelRefs"] is JsonArray levelReferences
+                        ? levelReferences.Count : 0;
+                    catalogEntry["title"] = course["title"]?.DeepClone();
+                    catalogEntry["description"] = course["description"]?.DeepClone();
+                    catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+
+                    await WriteAtomicallyAsync(path, root, cancellationToken);
+                    await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+                    await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+                    return new ContentWriteResult(true, null, root);
+                }
+                finally
+                {
+                    catalogGate.Release();
+                }
             }
             finally
             {
