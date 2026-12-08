@@ -1512,7 +1512,7 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 
 app.MapPost("/api/v1/admin/academies", async (
     CreateAcademyRequest request, IdentityStore store, ContentAuthoringStore content,
-    ClaimsPrincipal principal, CancellationToken ct) =>
+    ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     var error = await store.CreateAcademyAsync(request.Id, request.Title, request.Stage, request.RegistrationMode, ct);
     if (error is not null)
@@ -1525,7 +1525,16 @@ app.MapPost("/api/v1/admin/academies", async (
     var contentResult = await content.CreateAcademyAsync(request.Id, request.Title, request.Stage, request.RegistrationMode, ct);
     if (!contentResult.Success)
         return Results.Problem(title: contentResult.Error ?? "Unable to create academy catalogue entry", statusCode: 500);
-    await store.RecordAuditEventAsync(ActorId(principal), request.Id, "academy.created", "academy", request.Id, null, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            ActorId(principal), request.Id, "academy.created", "academy", request.Id, null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record academy-creation audit event for {AcademyId}.", request.Id);
+    }
     return Results.Created($"/api/v1/admin/academies/{request.Id}", new
     {
         id = request.Id,
@@ -1536,7 +1545,8 @@ app.MapPost("/api/v1/admin/academies", async (
 
 
 app.MapPost("/api/v1/admin/users", async (
-    CreateAcademyUserRequest request, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
+    CreateAcademyUserRequest request, IdentityStore store, ClaimsPrincipal principal,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     var (user, error) = await store.CreateUserForAcademyAsync(
         request.Email, request.Password, request.AcademyId, request.Role, request.Status ?? "active", ct);
@@ -1549,8 +1559,18 @@ app.MapPost("/api/v1/admin/users", async (
             "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
             _ => Results.BadRequest(new { code = error })
         };
-    await store.RecordAuditEventAsync(ActorId(principal), request.AcademyId, "academy.user_created",
-        "user", user!.Id.ToString(), new JsonObject { ["role"] = request.Role, ["status"] = request.Status ?? "active" }, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(ActorId(principal), request.AcademyId, "academy.user_created",
+            "user", user!.Id.ToString(),
+            new JsonObject { ["role"] = request.Role, ["status"] = request.Status ?? "active" }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record academy-user creation audit event for {AcademyId}/{UserId}.",
+            request.AcademyId, user!.Id);
+    }
     return Results.Created($"/api/v1/admin/academies/{request.AcademyId}/members/{user!.Id}", new
     {
         id = user.Id,
