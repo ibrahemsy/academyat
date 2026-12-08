@@ -84,6 +84,25 @@ public sealed partial class MarketplaceCheckoutStore(IConfiguration configuratio
         return (order, null);
     }
 
+    public async Task<CourseOrderRecord?> GetOrderAsync(
+        Guid orderId, Guid learnerUserId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        const string sql = """
+            SELECT id, academy_id, course_id, learner_user_id, currency_code,
+                   list_amount_minor, discount_amount_minor, total_amount_minor,
+                   status, idempotency_key
+            FROM marketplace_course_orders
+            WHERE id=@order AND learner_user_id=@learner;
+            """;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("order", orderId);
+        command.Parameters.AddWithValue("learner", learnerUserId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        return await reader.ReadAsync(cancellationToken) ? ReadOrder(reader) : null;
+    }
+
     private static CourseOrderRecord ReadOrder(NpgsqlDataReader reader) => new(
         reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetGuid(3),
         reader.GetString(4).Trim(), reader.GetInt64(5), reader.GetInt64(6),
