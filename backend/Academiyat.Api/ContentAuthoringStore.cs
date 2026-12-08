@@ -212,40 +212,39 @@ public sealed class ContentAuthoringStore(
             var order = references.OfType<JsonObject>()
                 .Select(item => item["order"]?.GetValue<int>() ?? 0)
                 .DefaultIfEmpty(0).Max() + 1000;
-            await WriteAtomicallyAsync(levelPath, document, cancellationToken);
-            references.Add(new JsonObject
-            {
-                ["id"] = levelId,
-                ["path"] = $"levels/{levelId}.json",
-                ["title"] = document["title"]?.DeepClone(),
-                ["order"] = order,
-                ["status"] = "draft",
-                ["reviewStatus"] = "needs_review",
-                ["version"] = 1
-            });
-            course["contentVersion"] = version + 1;
-            course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            await WriteAtomicallyAsync(coursePath, course, cancellationToken);
-
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
             var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
             await catalogGate.WaitAsync(cancellationToken);
             try
             {
                 var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
-                if (catalog?["courses"] is JsonArray courses)
+                if (catalog is null) return Fail("catalog_not_found");
+                if (catalog["courses"] is not JsonArray courses)
+                    return Fail("catalog_courses_missing");
+                var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
+                    item["academyId"]?.GetValue<string>() == academyId
+                    && item["id"]?.GetValue<string>() == courseId);
+                if (entry is null) return Fail("course_not_in_catalog");
+
+                await WriteAtomicallyAsync(levelPath, document, cancellationToken);
+                references.Add(new JsonObject
                 {
-                    var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
-                        item["academyId"]?.GetValue<string>() == academyId
-                        && item["id"]?.GetValue<string>() == courseId);
-                    if (entry is not null)
-                    {
-                        entry["levelCount"] = (entry["levelCount"]?.GetValue<int>() ?? 0) + 1;
-                        entry["status"] = course["status"]?.DeepClone();
-                        entry["visibility"] = course["visibility"]?.DeepClone();
-                        await WriteAtomicallyAsync(catalogPath, catalog!, cancellationToken);
-                    }
-                }
+                    ["id"] = levelId,
+                    ["path"] = $"levels/{levelId}.json",
+                    ["title"] = document["title"]?.DeepClone(),
+                    ["order"] = order,
+                    ["status"] = "draft",
+                    ["reviewStatus"] = "needs_review",
+                    ["version"] = 1
+                });
+                course["contentVersion"] = version + 1;
+                course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+
+                entry["levelCount"] = (entry["levelCount"]?.GetValue<int>() ?? 0) + 1;
+                entry["status"] = course["status"]?.DeepClone();
+                entry["visibility"] = course["visibility"]?.DeepClone();
+                await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
             }
             finally
             {
