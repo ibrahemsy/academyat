@@ -527,6 +527,7 @@ app.MapPost("/api/v1/auth/register", async (
     AuthTokenService tokens,
     IConfiguration configuration,
     EmailDeliveryService emailDelivery,
+    ILogger<Program> logger,
     CancellationToken ct) =>
 {
     if (!configuration.GetValue("Auth:AllowPublicRegistration", false))
@@ -551,8 +552,17 @@ app.MapPost("/api/v1/auth/register", async (
             "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
         };
-    await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
-        user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
+            user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record student registration audit event for {AcademyId}/{UserId}.",
+            request.AcademyId, user.Id);
+    }
     var verificationEmailSent = false;
     if (!user.EmailConfirmed && emailDelivery.IsConfigured)
     {
@@ -736,7 +746,7 @@ app.MapPost("/api/v1/auth/password/reset", async (
 
 app.MapPost("/api/v1/auth/change-password", async (
     ChangePasswordRequest request, ClaimsPrincipal principal, IdentityStore store,
-    AuthTokenService tokens, CancellationToken ct) =>
+    AuthTokenService tokens, ILogger<Program> logger, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -755,7 +765,16 @@ app.MapPost("/api/v1/auth/change-password", async (
     var accessTokenId = Guid.NewGuid();
     var accessToken = tokens.Create(user, accessTokenId);
     var replacementRefreshToken = await store.CreateRefreshTokenAsync(userId.Value, accessTokenId, ct);
-    await store.RecordAuditEventAsync(userId, null, "account.password_changed", "user", userId.Value.ToString(), null, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            userId, null, "account.password_changed", "user", userId.Value.ToString(), null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record password-change audit event for user {UserId}.", userId);
+    }
     return Results.Ok(new { accessToken, refreshToken = replacementRefreshToken });
 }).RequireAuthorization();
 
