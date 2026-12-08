@@ -98,6 +98,19 @@ void main() {
       expect(isPendingAdminCourseReview({'reviewStatus': 'in_review'}), isTrue);
       expect(isPendingAdminCourseReview({'reviewStatus': 'approved'}), isFalse);
       expect(isPendingAdminCourseReview({'reviewStatus': 'rejected'}), isFalse);
+      expect(
+        isPendingAdminCourseReview({
+          'provenance': {'reviewStatus': 'needs_review'},
+        }),
+        isTrue,
+      );
+      expect(
+        isPendingAdminCourseReview({
+          'reviewStatus': 'approved',
+          'provenance': {'reviewStatus': 'needs_review'},
+        }),
+        isFalse,
+      );
       expect(isPendingAdminCourseReview({'status': 'draft'}), isFalse);
       expect(isPendingAdminCourseReview({'status': 'published'}), isFalse);
       expect(isPendingAdminCourseReview({}), isFalse);
