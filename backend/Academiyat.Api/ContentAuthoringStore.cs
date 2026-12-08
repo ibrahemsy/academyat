@@ -607,6 +607,16 @@ public sealed class ContentAuthoringStore(
                 return "questions_required";
             if (questions.Any(question => question is not JsonObject))
                 return "invalid_assessment_question";
+            if (assessment["maxAttempts"] is not null
+                && (assessment["maxAttempts"] is not JsonValue maxAttemptsValue
+                    || !maxAttemptsValue.TryGetValue<int>(out var maxAttempts)
+                    || maxAttempts is < 1 or > 100))
+                return "invalid_max_attempts";
+            if (assessment["passThresholdPercent"] is not null
+                && (assessment["passThresholdPercent"] is not JsonValue thresholdValue
+                    || !thresholdValue.TryGetValue<decimal>(out var threshold)
+                    || threshold is < 0 or > 100))
+                return "invalid_pass_threshold";
             var questionIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (var question in questions.OfType<JsonObject>())
             {
