@@ -46,6 +46,14 @@ class _ApiDiagnosticsPageState extends State<ApiDiagnosticsPage> {
   }
 
   @override
+  void didUpdateWidget(covariant ApiDiagnosticsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.apiBaseUrl != widget.apiBaseUrl) {
+      _health = _service.check(widget.apiBaseUrl);
+    }
+  }
+
+  @override
   void dispose() {
     if (_ownsService) _service.dispose();
     super.dispose();
