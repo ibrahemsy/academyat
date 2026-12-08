@@ -119,6 +119,46 @@ void main() {
     expect(requests, 2);
   });
 
+  testWidgets('rechecks readiness when the API address changes', (tester) async {
+    final requestedUrls = <String>[];
+    final service = ApiHealthService(
+      client: MockClient((request) async {
+        requestedUrls.add(request.url.toString());
+        return http.Response(
+          jsonEncode({
+            'status': 'ready',
+            'service': 'academiyat-api',
+            'database': 'reachable',
+            'version': 'v1',
+          }),
+          200,
+        );
+      }),
+    );
+
+    await tester.pumpWidget(MaterialApp(
+      home: ApiDiagnosticsPage(
+        apiBaseUrl: 'http://localhost:8080',
+        healthService: service,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(MaterialApp(
+      home: ApiDiagnosticsPage(
+        apiBaseUrl: 'https://api.example.test/platform',
+        healthService: service,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(requestedUrls, [
+      'http://localhost:8080/api/v1/health/ready',
+      'https://api.example.test/platform/api/v1/health/ready',
+    ]);
+    expect(find.text('https://api.example.test/platform'), findsOneWidget);
+  });
+
   testWidgets('does not dispose an injected health service', (tester) async {
     final service = _TrackingApiHealthService();
 
