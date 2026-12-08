@@ -4,6 +4,16 @@ ASP.NET Core / C# API على .NET 10. PostgreSQL هو مخزن بيانات ال
 
 ## الواجهات المنفذة
 
+### المدرسون المستقلون وصنّاع المحتوى
+- `GET /api/v1/educator/profile` و`POST /api/v1/educator/profile` — قراءة الملف التعريفي للمدرّس وحفظه.
+- `GET /api/v1/educator/categories` — فئات التدريس النشطة.
+- `POST /api/v1/educator/profile/submit` — إرسال الملف للمراجعة.
+- `GET /api/v1/creator/workspace` و`POST /api/v1/creator/workspace` — قراءة مساحة المنشئ أو طلب إنشائها برابط عام وأنواع منشئ محددة.
+- `GET /api/v1/creator/channels` و`POST /api/v1/creator/channels/youtube` — عرض وربط بيانات قناة YouTube.
+- `GET /api/v1/creator/{slug}` — الملف العام لمساحة منشئ نشطة فقط.
+
+تتطلب واجهات الملف والمساحة والقنوات JWT. إنشاء مساحة المنشئ يتطلب وجود ملف مدرّس أولاً؛ وتبدأ المساحة بحالة `pending_review`. ربط YouTube يحفظ بيانات القناة فقط، ولا يثبت ملكيتها ولا يستورد قوائم التشغيل أو الفيديوهات تلقائياً. تفعيل المساحة والتحقق من ملكية القناة يظلان قراراً/إجراءً منفصلاً.
+
 ### الحسابات والعضويات
 - `POST /api/v1/auth/register` — تسجيل طالب في أكاديمية وفق سياسة التسجيل.
 - `POST /api/v1/auth/login` — دخول وإصدار JWT صالح لمدة 30 دقيقة.
