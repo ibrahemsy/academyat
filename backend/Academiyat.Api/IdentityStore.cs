@@ -1157,7 +1157,7 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<IReadOnlyList<CourseLearnerProgressRecord>> ListCourseLearnerProgressAsync(
-        Guid instructorId, string academyId, string courseId,
+        Guid actorId, string academyId, string courseId, bool canManageAcademy,
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) return Array.Empty<CourseLearnerProgressRecord>();
@@ -1201,7 +1201,11 @@ public sealed class IdentityStore : IAsyncDisposable
                        SELECT 1 FROM course_certificates cert
                        WHERE cert.enrollment_id = e.id AND cert.status = 'issued'
                    )
-            FROM academy_course_instructors assigned
+            FROM course_enrollments e
+            LEFT JOIN academy_course_instructors assigned
+              ON assigned.academy_id = e.academy_id
+             AND assigned.course_id = e.course_id
+             AND assigned.user_id = @actor
             JOIN academy_memberships instructor_membership
               ON instructor_membership.academy_id = assigned.academy_id
              AND instructor_membership.user_id = assigned.user_id
@@ -1209,10 +1213,10 @@ public sealed class IdentityStore : IAsyncDisposable
              AND instructor_membership.status = 'active'
             JOIN academy_users instructor_user
               ON instructor_user.id = assigned.user_id AND instructor_user.is_active = true
-            JOIN course_enrollments e
-              ON e.academy_id = assigned.academy_id
-             AND e.course_id = assigned.course_id
-             AND e.status IN ('active', 'completed')
+            WHERE e.academy_id = @academy
+              AND e.course_id = @course
+              AND e.status IN ('active', 'completed')
+              AND (@can_manage = true OR assigned.user_id IS NOT NULL)
             JOIN academy_memberships student_membership
               ON student_membership.academy_id = e.academy_id
              AND student_membership.user_id = e.user_id
@@ -1221,12 +1225,10 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_users u ON u.id = e.user_id AND u.is_active = true
             LEFT JOIN learner_progress p ON p.enrollment_id = e.id
             LEFT JOIN learner_assessments a ON a.enrollment_id = e.id
-            WHERE assigned.user_id = @instructor
-              AND assigned.academy_id = @academy
-              AND assigned.course_id = @course
             ORDER BY COALESCE(p.last_activity_at, e.enrolled_at) DESC, lower(u.email);
             """, connection);
-        command.Parameters.AddWithValue("instructor", instructorId);
+        command.Parameters.AddWithValue("actor", actorId);
+        command.Parameters.AddWithValue("can_manage", canManageAcademy);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
