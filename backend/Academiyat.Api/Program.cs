@@ -671,6 +671,84 @@ app.MapPost("/api/v1/learning/enrollments", async (
     });
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/manual-payment", async (
+    Guid orderId, SubmitManualPaymentRequest request, ClaimsPrincipal principal,
+    MarketplaceCheckoutStore checkout, CancellationToken ct) =>
+{
+    var learnerId = ActorId(principal);
+    if (learnerId is null) return Results.Unauthorized();
+    var provider = request.ProviderKey?.Trim().ToLowerInvariant() ?? "";
+    if (provider is not ("sham_cash" or "in_person" or "bank_transfer" or "other_local"))
+        return Results.BadRequest(new { code = "unsupported_manual_payment_provider" });
+    var payerReference = request.PayerReference?.Trim();
+    var evidenceReference = request.EvidenceReference?.Trim();
+    var note = request.LearnerNote?.Trim() ?? "";
+    if (payerReference?.Length > 160 || evidenceReference?.Length > 500 || note.Length > 1000)
+        return Results.BadRequest(new { code = "manual_payment_field_too_long" });
+    if (string.IsNullOrWhiteSpace(evidenceReference) && string.IsNullOrWhiteSpace(payerReference))
+        return Results.BadRequest(new { code = "payment_reference_or_evidence_required" });
+    var (submission, error) = await checkout.SubmitManualPaymentAsync(
+        orderId, learnerId.Value, provider, payerReference, evidenceReference, note, ct);
+    if (error is not null)
+        return error switch
+        {
+            "order_not_found" => Results.NotFound(new { code = error }),
+            "order_not_payable" or "order_expired" or "order_state_conflict" =>
+                Results.Conflict(new { code = error }),
+            _ => Results.Problem(title = "Could not submit payment", statusCode: 503)
+        };
+    return Results.Created($"/api/v1/learning/checkout/orders/{orderId}/manual-payment",
+        new { submission!.Id, submission.OrderId, submission.Status, submission.SubmittedAt });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/academies/{academyId}/manual-payments/pending", async (
+    string academyId, ClaimsPrincipal principal, IdentityStore identity,
+    MarketplaceCheckoutStore checkout, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    if (!checkout.IsAvailable) return Results.Problem(title: "Database unavailable", statusCode: 503);
+    var submissions = await checkout.ListPendingManualPaymentsAsync(academyId, ct);
+    return Results.Ok(submissions);
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:guid}/review", async (
+    string academyId, Guid submissionId, ReviewManualPaymentRequest request,
+    ClaimsPrincipal principal, IdentityStore identity, MarketplaceCheckoutStore checkout,
+    CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    var note = request.ReviewNote?.Trim() ?? "";
+    if (note.Length > 1000 || (!request.Approve && note.Length < 3))
+        return Results.BadRequest(new { code = "review_note_required_or_too_long" });
+    var (submission, error) = await checkout.ReviewManualPaymentAsync(
+        submissionId, reviewerId.Value, request.Approve, note, ct);
+    if (error is not null)
+        return error switch
+        {
+            "submission_not_found" => Results.NotFound(new { code = error }),
+            "submission_already_reviewed" or "order_state_conflict" or "submission_state_conflict" =>
+                Results.Conflict(new { code = error }),
+            "active_student_membership_required" =>
+                Results.Conflict(new { code = error }),
+            _ => Results.Problem(title: "Could not review payment", statusCode: 503)
+        };
+    if (!string.Equals(submission!.AcademyId, academyId, StringComparison.Ordinal))
+        return Results.NotFound(new { code = "submission_not_found" });
+    await identity.RecordAuditEventAsync(reviewerId, academyId,
+        request.Approve ? "manual_payment.approved" : "manual_payment.rejected",
+        "manual_payment", submissionId.ToString(),
+        new JsonObject { ["orderId"] = submission.OrderId.ToString(), ["reviewNote"] = note }, ct);
+    return Results.Ok(new
+    {
+        submission.Id, submission.OrderId, submission.Status,
+        enrollmentActivated = request.Approve
+    });
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/learning/checkout/orders", async (
     CreateCourseOrderRequest request, ClaimsPrincipal principal, IdentityStore identity,
     CourseContentStore content, MarketplacePricingStore pricing, MarketplaceCheckoutStore checkout,
@@ -1752,3 +1830,6 @@ public sealed record AddLiveSessionRequest(JsonObject Session, int ExpectedVersi
 public sealed record SetCoursePriceRequest(string CurrencyCode, long AmountMinor, string? CountryCode, string Reason);
 
 public sealed record CreateCourseOrderRequest(string AcademyId, string CourseId, string CurrencyCode, string? CountryCode, string IdempotencyKey);
+
+public sealed record SubmitManualPaymentRequest(string ProviderKey, string? PayerReference, string? EvidenceReference, string? LearnerNote);
+public sealed record ReviewManualPaymentRequest(bool Approve, string? ReviewNote);
