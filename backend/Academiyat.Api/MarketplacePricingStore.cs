@@ -44,9 +44,8 @@ public sealed class MarketplacePricingStore(IConfiguration configuration)
             ORDER BY (country_code IS NOT NULL) DESC, effective_from DESC
             LIMIT 1;
             """;
-        await using var command = new NpgsqlCommand(sql, _dataSource.CreateCommand().Connection);
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        command.Connection = connection;
+        await using var command = new NpgsqlCommand(sql, connection);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
         command.Parameters.AddWithValue("currency", currencyCode);
