@@ -3279,9 +3279,61 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                       title: Text(_localizedText(unit['title']) ?? unit['id']?.toString() ?? 'وحدة'),
                       children: [
                         for (final lesson in (unit['lessons'] as List? ?? const []).whereType<Map>())
-                          ListTile(
+                          ExpansionTile(
+                            tilePadding: const EdgeInsets.symmetric(horizontal: 12),
                             title: Text(_localizedText(lesson['title']) ?? lesson['id']?.toString() ?? 'درس'),
-                            subtitle: Text(_localizedText(lesson['summary']) ?? _localizedText(lesson['description']) ?? 'لا يوجد وصف مختصر'),
+                            subtitle: Text(
+                              '${lesson['estimatedMinutes'] ?? '—'} دقيقة • ${lesson['status'] ?? 'draft'} • ${lesson['reviewStatus'] ?? 'needs_review'}',
+                            ),
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (final block in ((lesson['content'] as Map?)?['blocks'] as List? ?? const []).whereType<Map>())
+                                      Padding(
+                                        padding: const EdgeInsets.only(bottom: 10),
+                                        child: SelectableText(
+                                          _localizedText(block['text']) ?? block['text']?.toString() ?? '',
+                                        ),
+                                      ),
+                                    if (((lesson['media'] as Map?)?['videos'] as List? ?? const []).isNotEmpty) ...[
+                                      const Divider(),
+                                      const Text('الفيديوهات', style: TextStyle(fontWeight: FontWeight.bold)),
+                                      for (final media in ((lesson['media'] as Map)['videos'] as List).whereType<Map>())
+                                        ListTile(
+                                          dense: true,
+                                          leading: const Icon(Icons.video_library_outlined),
+                                          title: Text(media['title']?.toString() ?? media['fileName']?.toString() ?? 'فيديو'),
+                                          subtitle: Text(media['assetId']?.toString() ?? media['url']?.toString() ?? 'ملف فيديو مرتبط'),
+                                        ),
+                                    ],
+                                    if (((lesson['media'] as Map?)?['pdfs'] as List? ?? const []).isNotEmpty) ...[
+                                      const Divider(),
+                                      const Text('ملفات PDF', style: TextStyle(fontWeight: FontWeight.bold)),
+                                      for (final media in ((lesson['media'] as Map)['pdfs'] as List).whereType<Map>())
+                                        ListTile(
+                                          dense: true,
+                                          leading: const Icon(Icons.picture_as_pdf_outlined),
+                                          title: Text(media['title']?.toString() ?? media['fileName']?.toString() ?? 'ملف PDF'),
+                                          subtitle: Text(media['assetId']?.toString() ?? media['url']?.toString() ?? 'ملف مرتبط'),
+                                        ),
+                                    ],
+                                    if ((lesson['assessmentRefs'] as List? ?? const []).isNotEmpty) ...[
+                                      const Divider(),
+                                      const Text('الاختبارات المرتبطة', style: TextStyle(fontWeight: FontWeight.bold)),
+                                      for (final assessmentId in lesson['assessmentRefs'] as List)
+                                        ListTile(
+                                          dense: true,
+                                          leading: const Icon(Icons.quiz_outlined),
+                                          title: Text(assessmentId.toString()),
+                                        ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                       ],
                     ),
