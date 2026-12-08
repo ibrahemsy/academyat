@@ -1,7 +1,18 @@
 import 'package:academiyat_app/admin_course_review_page.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:academiyat_app/main.dart' as academy;
 
 void main() {
+  group('isTerminalAuthRefreshFailure', () {
+    test('only clears a session for an explicit unauthorized response', () {
+      expect(academy.isTerminalAuthRefreshFailure(401), isTrue);
+      expect(academy.isTerminalAuthRefreshFailure(400), isFalse);
+      expect(academy.isTerminalAuthRefreshFailure(429), isFalse);
+      expect(academy.isTerminalAuthRefreshFailure(500), isFalse);
+      expect(academy.isTerminalAuthRefreshFailure(503), isFalse);
+    });
+  });
+
   group('isSafeAdminContentIdentifier', () {
     test('matches the backend identifier policy', () {
       expect(isSafeAdminContentIdentifier('course-2026_a'), isTrue);
