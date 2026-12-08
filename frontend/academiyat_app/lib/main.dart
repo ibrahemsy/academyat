@@ -5684,6 +5684,9 @@ class _AuthPageState extends State<AuthPage> {
           'academyId': _academyId.text.trim(),
         }),
       ).timeout(const Duration(seconds: 15));
+      // The page may be disposed while the registration request is in flight.
+      // Do not continue parsing or touching page state after leaving the route.
+      if (!mounted) return;
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode == 202) {
         if (mounted) setState(() {
@@ -5709,6 +5712,7 @@ class _AuthPageState extends State<AuthPage> {
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $accessToken'},
       ).timeout(const Duration(seconds: 12));
+      if (!mounted) return;
       if (profileResponse.statusCode != 200) throw Exception('تم إنشاء الحساب لكن تعذر تحميل الملف الشخصي.');
       var referralMessage = '';
       final referralCode = _referralCode.text.trim().toLowerCase();
