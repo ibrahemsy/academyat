@@ -31,3 +31,29 @@ class Catalogue {
             .toList(),
       );
 }
+
+String _allLocalizedText(Object? value) {
+  if (value is Map) return value.values.whereType<String>().join(' ');
+  return value?.toString() ?? '';
+}
+
+List<Map<String, dynamic>> filterCourseCatalogue(
+  Iterable<Map<String, dynamic>> courses, {
+  String? stage,
+  String? academyId,
+  String query = '',
+}) {
+  final normalizedQuery = query.trim().toLowerCase();
+  return courses.where((course) {
+    if (stage != null && course['stage'] != stage) return false;
+    if (academyId != null && course['academyId'] != academyId) return false;
+    if (normalizedQuery.isEmpty) return true;
+    final searchable = <String>[
+      _allLocalizedText(course['title']),
+      _allLocalizedText(course['description']),
+      course['id']?.toString() ?? '',
+      course['academyId']?.toString() ?? '',
+    ].join(' ').toLowerCase();
+    return searchable.contains(normalizedQuery);
+  }).toList();
+}
