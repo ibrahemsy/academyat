@@ -188,7 +188,8 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
     PrivateMediaStore media, ILogger<Program> logger, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditCourseWithoutPublishingAsync(
+            principal, identity, authoring, academyId, courseId, ct))
         return Results.Forbid();
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -2035,6 +2036,62 @@ static async Task<bool> CanAccessCourseAsync(
     if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
     return await store.IsInstructorAssignedAsync(userId.Value, academyId, courseId, cancellationToken);
+}
+
+static async Task<bool> CanEditCourseWithoutPublishingAsync(
+    ClaimsPrincipal principal, IdentityStore identityStore, ContentAuthoringStore contentStore,
+    string academyId, string courseId, CancellationToken cancellationToken)
+{
+    if (!await CanAccessCourseAsync(principal, identityStore, academyId, courseId, cancellationToken))
+        return false;
+    if (principal.IsInRole("super_admin")) return true;
+
+    var userId = ActorId(principal);
+    if (userId is null) return false;
+    if (await identityStore.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
+        return true;
+
+    var storedJson = await contentStore.ReadCourseForEditingAsync(
+        academyId, courseId, cancellationToken);
+    if (string.IsNullOrWhiteSpace(storedJson)) return false;
+
+    JsonObject storedDocument;
+    try
+    {
+        var parsedDocument = JsonNode.Parse(storedJson);
+        if (parsedDocument is not JsonObject parsedObject) return false;
+        storedDocument = parsedObject;
+    }
+    catch (JsonException)
+    {
+        return false;
+    }
+
+    static bool TryReadOptionalString(JsonNode? node, out string? value)
+    {
+        if (node is null)
+        {
+            value = null;
+            return true;
+        }
+        if (node is JsonValue jsonValue && jsonValue.TryGetValue<string>(out var parsed))
+        {
+            value = parsed;
+            return true;
+        }
+        value = null;
+        return false;
+    }
+
+    if (!TryReadOptionalString(storedDocument["status"], out var status))
+        return false;
+    var provenance = storedDocument["provenance"] as JsonObject;
+    var reviewNode = storedDocument["reviewStatus"] ?? provenance?["reviewStatus"];
+    if (!TryReadOptionalString(reviewNode, out var reviewStatus))
+        return false;
+
+    return (status is "draft" or "review")
+        && (reviewStatus is null or "needs_review" or "in_review");
 }
 
 static async Task<bool> CanEditContentWithoutPublishingAsync(
