@@ -1888,7 +1888,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}", async (
     string academyId, string courseId, string levelId, string assessmentId,
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
-    ClaimsPrincipal principal, CancellationToken ct) =>
+    ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
             principal, identity, store, academyId, courseId, levelId, ct))
@@ -1896,7 +1896,21 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "assessment.updated", "assessment", assessmentId, null, ct);
+    {
+        // The assessment document is committed before audit logging is attempted.
+        try
+        {
+            await identity.RecordAuditEventAsync(
+                ActorId(principal), academyId, "assessment.updated", "assessment",
+                assessmentId, null, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record assessment update audit event for {AcademyId}/{CourseId}/{LevelId}/{AssessmentId}.",
+                academyId, courseId, levelId, assessmentId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
