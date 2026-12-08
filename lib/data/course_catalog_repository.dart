@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import '../models/academy_course.dart';
+import '../models/education_stage.dart';
 
 class CourseCatalogRepository {
   const CourseCatalogRepository();
@@ -23,6 +24,22 @@ class CourseCatalogRepository {
               item.map((key, value) => MapEntry(key.toString(), value)),
             ))
         .where((course) => course.id.isNotEmpty)
+        .toList(growable: false);
+  }
+  
+  Future<List<EducationStage>> loadStages() async {
+    const path = 'content/catalog/academic-taxonomy.json';
+    final source = await rootBundle.loadString(path);
+    final decoded = jsonDecode(source);
+    if (decoded is! Map<String, dynamic> || decoded['stages'] is! List) {
+      throw const FormatException('Academic taxonomy must contain a stages list.');
+    }
+    return (decoded['stages'] as List)
+        .whereType<Map>()
+        .map((item) => EducationStage.fromJson(
+              item.map((key, value) => MapEntry(key.toString(), value)),
+            ))
+        .where((stage) => stage.id.isNotEmpty)
         .toList(growable: false);
   }
 }
