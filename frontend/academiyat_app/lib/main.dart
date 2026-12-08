@@ -5653,6 +5653,8 @@ class _AuthPageState extends State<AuthPage> {
       if (refreshToken != null) {
         await _tokenStorage.write(key: 'refresh_token', value: refreshToken);
       }
+      // Secure storage is asynchronous too; avoid starting profile work after disposal.
+      if (!mounted) return;
       final profileResponse = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $accessToken'},
@@ -5710,6 +5712,8 @@ class _AuthPageState extends State<AuthPage> {
       if (refreshToken != null) {
         await _tokenStorage.write(key: 'refresh_token', value: refreshToken);
       }
+      // Secure storage is asynchronous too; avoid starting profile work after disposal.
+      if (!mounted) return;
       final profileResponse = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $accessToken'},
