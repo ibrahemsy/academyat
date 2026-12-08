@@ -4976,7 +4976,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                                 runSpacing: 12,
                                 children: [
                                   _LearningMetric(label: 'الدورات', value: '${items.length}', icon: Icons.menu_book_outlined),
-                                  _LearningMetric(label: 'شهادات صادرة', value: '${completedCourses}', icon: Icons.verified_outlined),
+                                  _LearningMetric(label: 'دورات مكتملة', value: '${completedCourses}', icon: Icons.task_alt_outlined),
                                   _LearningMetric(label: 'الدروس المكتملة', value: '${totalCompleted} / ${totalTracked}', icon: Icons.task_alt_outlined),
                                   _LearningMetric(label: 'متوسط التقدم', value: '${overallProgress.toStringAsFixed(0)}%', icon: Icons.trending_up),
                                 ],
