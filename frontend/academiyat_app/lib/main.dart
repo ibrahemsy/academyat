@@ -3232,6 +3232,53 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     }
   }
 
+  Future<void> _showLevelReview(String courseId, Map<String, dynamic> level, String token) async {
+    final levelId = level['id']?.toString() ?? '';
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/levels/$levelId'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) throw Exception('تعذر تحميل محتوى المستوى');
+      final document = Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
+      final units = (document['units'] as List? ?? const []).whereType<Map>().toList();
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: Text('مراجعة محتوى: ${_localizedText(document['title']) ?? levelId}'),
+            content: SizedBox(
+              width: 560,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  Text('عدد الوحدات: ${units.length}'),
+                  const SizedBox(height: 8),
+                  for (final unit in units)
+                    ExpansionTile(
+                      title: Text(_localizedText(unit['title']) ?? unit['id']?.toString() ?? 'وحدة'),
+                      children: [
+                        for (final lesson in (unit['lessons'] as List? ?? const []).whereType<Map>())
+                          ListTile(
+                            title: Text(_localizedText(lesson['title']) ?? lesson['id']?.toString() ?? 'درس'),
+                            subtitle: Text(_localizedText(lesson['summary']) ?? _localizedText(lesson['description']) ?? 'لا يوجد وصف مختصر'),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق'))],
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<void> _reviewAndPublishCourse(Map<String, dynamic> course) async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) return;
@@ -3273,6 +3320,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                         child: ListTile(
                           title: Text(_localizedText(level['title']) ?? level['id']?.toString() ?? 'مستوى'),
                           subtitle: Text('${level['status'] ?? 'draft'} • ${level['reviewStatus'] ?? 'needs_review'}'),
+                          onTap: () => _showLevelReview(courseId, level, token),
                           trailing: FilledButton.tonal(
                             onPressed: level['_approvedThisSession'] == true
                                 || (level['status'] == 'published' && level['reviewStatus'] == 'approved')
