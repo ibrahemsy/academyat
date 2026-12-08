@@ -176,6 +176,24 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Level_approval_rejects_assessments_without_a_valid_answer_key()
+    {
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!.AsObject();
+        level["assessments"]![0]!["questions"]![0]!.AsObject().Remove("correctOptionId");
+        File.WriteAllText(LevelPath(), level.ToJsonString());
+
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var result = await store.ApproveLevelAsync(
+            "programming", "sample-course", "level-1", CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_assessment_answer_key", result.Error);
+        var unchanged = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!.AsObject();
+        Assert.Equal("draft", unchanged["status"]!.GetValue<string>());
+        Assert.Equal("draft", unchanged["assessments"]![0]!["status"]?.GetValue<string>() ?? "draft");
+    }
+
+    [Fact]
     public async Task Course_publication_is_rejected_until_every_level_is_approved()
     {
         var store = new ContentAuthoringStore(_environment, _configuration);
@@ -204,6 +222,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         var catalogue = JsonNode.Parse(await File.ReadAllTextAsync(
             Path.Combine(_root, "catalog", "courses-index.json")))!.AsObject();
         Assert.Equal("published", course["status"]!.GetValue<string>());
+        Assert.Equal("published", JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!["assessments"]![0]!["status"]!.GetValue<string>());
         Assert.Equal("public", course["visibility"]!.GetValue<string>());
         Assert.Equal("published", catalogue["courses"]![0]!["status"]!.GetValue<string>());
         Assert.Equal("approved", catalogue["courses"]![0]!["reviewStatus"]!.GetValue<string>());
@@ -249,7 +268,17 @@ public sealed class ContentAuthoringStoreTests : IDisposable
                     ["version"] = 1,
                     ["questions"] = new JsonArray
                     {
-                        new JsonObject { ["id"] = "question-1", ["type"] = "single_choice" }
+                        new JsonObject
+                        {
+                            ["id"] = "question-1",
+                            ["type"] = "single_choice",
+                            ["options"] = new JsonArray
+                            {
+                                new JsonObject { ["id"] = "option-a" },
+                                new JsonObject { ["id"] = "option-b" }
+                            },
+                            ["correctOptionId"] = "option-a"
+                        }
                     }
                 }
             },
