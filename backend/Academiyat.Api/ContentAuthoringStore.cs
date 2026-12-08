@@ -677,6 +677,102 @@ public sealed class ContentAuthoringStore(
                 return Fail("document_identity_mismatch");
             if (level["units"] is not JsonArray units) return Fail("units_missing");
 
+            // Validate the complete assessment bank before approving the level.
+            // The learner grading service accepts only published assessments with valid answer keys.
+            var assessmentIds = new HashSet<string>(StringComparer.Ordinal);
+            if (level["assessments"] is JsonArray assessments)
+            {
+                foreach (var assessment in assessments.OfType<JsonObject>())
+                {
+                    var assessmentId = assessment["id"] is JsonValue assessmentIdValue
+                        && assessmentIdValue.TryGetValue<string>(out var parsedAssessmentId)
+                        ? parsedAssessmentId : string.Empty;
+                    if (!Safe(assessmentId) || !assessmentIds.Add(assessmentId))
+                        return Fail("invalid_assessment_identifier");
+
+                    if (assessment["questions"] is not JsonArray questions || questions.Count == 0)
+                        return Fail("assessment_has_no_questions");
+
+                    var questionIds = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var question in questions.OfType<JsonObject>())
+                    {
+                        var questionId = question["id"] is JsonValue questionIdValue
+                            && questionIdValue.TryGetValue<string>(out var parsedQuestionId)
+                            ? parsedQuestionId : string.Empty;
+                        if (!Safe(questionId) || !questionIds.Add(questionId))
+                            return Fail("invalid_assessment_question");
+
+                        var questionType = question["type"] is JsonValue typeValue
+                            && typeValue.TryGetValue<string>(out var parsedType)
+                            ? parsedType : "single_choice";
+                        if (questionType == "short_answer")
+                        {
+                            if (question["correctTextAnswers"] is not JsonArray textAnswers
+                                || textAnswers.Count == 0
+                                || textAnswers.Any(item => item is not JsonValue textValue
+                                    || !textValue.TryGetValue<string>(out var textAnswer)
+                                    || string.IsNullOrWhiteSpace(textAnswer)))
+                                return Fail("question_has_no_answer_key");
+                            continue;
+                        }
+                        if (questionType is not ("single_choice" or "multiple_choice")
+                            || question["options"] is not JsonArray options
+                            || options.Count < 2)
+                            return Fail("invalid_assessment_question");
+
+                        var optionIds = new HashSet<string>(StringComparer.Ordinal);
+                        foreach (var option in options.OfType<JsonObject>())
+                        {
+                            var optionId = option["id"] is JsonValue optionIdValue
+                                && optionIdValue.TryGetValue<string>(out var parsedOptionId)
+                                ? parsedOptionId : string.Empty;
+                            if (!Safe(optionId) || !optionIds.Add(optionId))
+                                return Fail("invalid_assessment_options");
+                        }
+                        if (optionIds.Count < 2) return Fail("invalid_assessment_options");
+
+                        var correctIds = new HashSet<string>(StringComparer.Ordinal);
+                        if (question["correctOptionIds"] is JsonArray correctOptionIds)
+                        {
+                            foreach (var correctOption in correctOptionIds)
+                            {
+                                if (correctOption is not JsonValue correctValue
+                                    || !correctValue.TryGetValue<string>(out var correctId)
+                                    || !correctIds.Add(correctId))
+                                    return Fail("invalid_assessment_answer_key");
+                            }
+                        }
+                        else if (question["correctOptionId"] is JsonValue correctOptionIdValue
+                            && correctOptionIdValue.TryGetValue<string>(out var correctOptionId))
+                        {
+                            correctIds.Add(correctOptionId);
+                        }
+                        if (correctIds.Count == 0 || correctIds.Any(id => !optionIds.Contains(id))
+                            || (questionType == "single_choice" && correctIds.Count != 1))
+                            return Fail("invalid_assessment_answer_key");
+                    }
+                    assessment["status"] = "published";
+                    assessment["reviewStatus"] = "approved";
+                    assessment["version"] = Math.Max(1, assessment["version"]?.GetValue<int>() ?? 1);
+                }
+            }
+
+            foreach (var unit in units.OfType<JsonObject>())
+            {
+                if (unit["lessons"] is not JsonArray lessons) continue;
+                foreach (var lesson in lessons.OfType<JsonObject>())
+                {
+                    if (lesson["assessmentRefs"] is not JsonArray refs) continue;
+                    foreach (var reference in refs)
+                    {
+                        if (reference is not JsonValue refValue
+                            || !refValue.TryGetValue<string>(out var referencedAssessment)
+                            || !assessmentIds.Contains(referencedAssessment))
+                            return Fail("lesson_assessment_reference_not_found");
+                    }
+                }
+            }
+
             var lessonCount = 0;
             foreach (var unit in units.OfType<JsonObject>())
             {
