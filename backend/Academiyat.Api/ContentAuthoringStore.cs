@@ -694,7 +694,11 @@ public sealed class ContentAuthoringStore(
                 item is JsonObject assessment && assessment["id"]?.GetValue<string>() == assessmentId);
             if (index < 0) return "assessment_not_found";
             var old = (JsonObject)assessments[index]!;
-            var updated = (JsonObject)replacement.DeepClone();
+            // Assessment authoring currently permits question edits only. Preserve the
+            // stored identity, publication/review state, scoring policy and metadata;
+            // never let a client payload rewrite server-owned assessment fields.
+            var updated = (JsonObject)old.DeepClone();
+            updated["questions"] = questions.DeepClone();
             updated["version"] = (old["version"]?.GetValue<int>() ?? 1) + 1;
             assessments[index] = updated;
             return null;
