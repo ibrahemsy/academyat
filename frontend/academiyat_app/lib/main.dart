@@ -521,6 +521,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   late Future<List<Map<String, dynamic>>> _assignedInstructors;
   late Future<List<Map<String, dynamic>>> _instructorLearners;
   late Future<List<Map<String, dynamic>>> _courseLevelProgress;
+  late Future<List<Map<String, dynamic>>> _courseAssessmentProgress;
   bool _isAssignedInstructor = false;
   final _learnerSearchController = TextEditingController();
   final _instructorEmail = TextEditingController();
@@ -535,6 +536,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     _assignedInstructors = Future.value(<Map<String, dynamic>>[]);
     _instructorLearners = Future.value(<Map<String, dynamic>>[]);
     _courseLevelProgress = Future.value(<Map<String, dynamic>>[]);
+    _courseAssessmentProgress = Future.value(<Map<String, dynamic>>[]);
     _loadEnrollment();
     _checkAdminRole();
   }
@@ -573,6 +575,26 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل تقدم المستويات (HTTP ${response.statusCode})');
+    }
+    return (decoded as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadCourseAssessmentProgress() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final reportPath = _canEditCourse
+        ? '/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/assessment-progress'
+        : '/api/v1/instructor/academies/${widget.academyId}/courses/${widget.courseId}/assessment-progress';
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl$reportPath'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل نتائج الاختبارات (HTTP ${response.statusCode})');
     }
     return (decoded as List)
         .whereType<Map>()
@@ -646,6 +668,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 _assignedInstructors = _loadAssignedInstructors();
                 _instructorLearners = _loadInstructorLearners();
                 _courseLevelProgress = _loadCourseLevelProgress();
+                _courseAssessmentProgress = _loadCourseAssessmentProgress();
               } else if (_isAssignedInstructor) {
                 _instructorLearners = _loadInstructorLearners();
                 _courseLevelProgress = _loadCourseLevelProgress();
@@ -1324,6 +1347,46 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                     ' • آخر نشاط: ${level['lastActivityAt'] ?? '—'}',
                                   ),
                                   trailing: Text('${level['averageProgressPercent'] ?? 0}%'),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                  if (_isAssignedInstructor || _canEditCourse) ...[
+                    const SizedBox(height: 12),
+                    Text('تحليل نتائج الاختبارات',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: _courseAssessmentProgress,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const LinearProgressIndicator();
+                        }
+                        if (snapshot.hasError) {
+                          return Text('تعذر تحميل تحليل الاختبارات: ${snapshot.error}');
+                        }
+                        final assessments = snapshot.data ?? const <Map<String, dynamic>>[];
+                        if (assessments.isEmpty) {
+                          return const Text('لا توجد محاولات اختبارات مسلّمة حتى الآن.');
+                        }
+                        return Column(
+                          children: [
+                            for (final assessment in assessments)
+                              Card(
+                                child: ListTile(
+                                  leading: const Icon(Icons.quiz_outlined),
+                                  title: Text(assessment['assessmentId']?.toString() ?? 'اختبار'),
+                                  subtitle: Text(
+                                    'المحاولات: ${assessment['attempts'] ?? 0}'
+                                    ' • الطلاب: ${assessment['studentsWithAttempts'] ?? 0}'
+                                    ' • ناجحة: ${assessment['passedAttempts'] ?? 0} من ${assessment['gradedAttempts'] ?? 0}'
+                                    ' • آخر تسليم: ${assessment['lastSubmissionAt'] ?? '—'}',
+                                  ),
+                                  trailing: Text(assessment['averageScorePercent'] == null
+                                      ? '—'
+                                      : '${assessment['averageScorePercent']}%'),
                                 ),
                               ),
                           ],
