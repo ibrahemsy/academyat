@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academiyat.example/schemas/student-language-profile.schema.json",
+  "title": "Academiyat student language profile",
+  "type": "object",
+  "required": [
+    "studentId",
+    "languageProfile"
+  ],
+  "properties": {
+    "studentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "languageProfile": {
+      "type": "object",
+      "required": [
+        "nativeLanguage",
+        "targetLanguage",
+        "bridgeLanguage",
+        "visibleLanguages",
+        "learningDirection",
+        "showBridgeLanguage"
+      ],
+      "properties": {
+        "nativeLanguage": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+        },
+        "targetLanguage": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+        },
+        "bridgeLanguage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+        },
+        "visibleLanguages": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "learningDirection": {
+          "enum": [
+            "native_to_target",
+            "target_to_native",
+            "bidirectional"
+          ]
+        },
+        "showBridgeLanguage": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
