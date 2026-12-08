@@ -186,7 +186,7 @@ app.MapCreatorReferralEndpoints();
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", async (
     string academyId, string courseId, HttpRequest request,
     ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
-    PrivateMediaStore media, CancellationToken ct) =>
+    PrivateMediaStore media, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
@@ -265,8 +265,16 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         return ToWriteResult(attached);
     }
 
-    await identity.RecordAuditEventAsync(userId, academyId, "media.uploaded", "media_asset",
-        assetId.ToString(), new JsonObject { ["kind"] = kind, ["courseId"] = courseId, ["placement"] = "course" }, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(userId, academyId, "media.uploaded", "media_asset",
+            assetId.ToString(), new JsonObject { ["kind"] = kind, ["courseId"] = courseId, ["placement"] = "course" }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception, "Could not record course media upload audit event for {AcademyId}/{CourseId}/{AssetId}.",
+            academyId, courseId, assetId);
+    }
     return Results.Created($"/api/v1/media/{assetId}", new
     {
         assetId,
@@ -392,8 +400,17 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         return ToWriteResult(attached);
     }
 
-    await identity.RecordAuditEventAsync(userId, academyId, "media.uploaded", "media_asset",
-        assetId.ToString(), new JsonObject { ["kind"] = kind, ["courseId"] = courseId, ["levelId"] = levelId }, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(userId, academyId, "media.uploaded", "media_asset",
+            assetId.ToString(), new JsonObject { ["kind"] = kind, ["courseId"] = courseId, ["levelId"] = levelId }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record level media upload audit event for {AcademyId}/{CourseId}/{LevelId}/{AssetId}.",
+            academyId, courseId, levelId, assetId);
+    }
     return Results.Created($"/api/v1/media/{assetId}", new
     {
         assetId,
