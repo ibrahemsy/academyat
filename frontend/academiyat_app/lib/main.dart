@@ -2936,7 +2936,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       withReadStream: true,
       withData: false,
     );
-    if (picked == null || picked.files.isEmpty) return;
+    if (!mounted || picked == null || picked.files.isEmpty) return;
     final file = picked.files.single;
     final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
     final contentType = extension == 'mp4'
@@ -2959,6 +2959,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null) {
       setState(() => _courseEditorMessage = 'انتهت جلسة الدخول.');
       return;
@@ -5234,6 +5235,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
     final enrollmentId = await _tokenStorage.read(
       key: 'enrollment:${widget.academyId}:${widget.courseId}',
     );
+    if (!mounted) return;
     if (token == null || enrollmentId == null) {
       setState(() => _error = 'سجّل الدخول والتحق بالدورة قبل تقديم الاختبار');
       return;
