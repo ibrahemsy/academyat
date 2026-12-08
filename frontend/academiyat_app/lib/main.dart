@@ -12,6 +12,7 @@ import 'package:http_parser/http_parser.dart';
 
 import 'core/learning_helpers.dart';
 import 'core/catalogue_models.dart';
+import 'core/catalogue_filter.dart';
 import 'features/catalogue/catalogue_service.dart';
 
 const apiBaseUrl = String.fromEnvironment(
