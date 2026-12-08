@@ -316,56 +316,67 @@ public sealed class ContentAuthoringStore(
         if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId))
             return Fail("invalid_identifier");
 
-        var coursePath = CoursePath(academyId, courseId);
-        var gate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
-
-        // Preflight the parent relationship before changing the level document.
-        // Release the course lock before UpdateDocumentAsync acquires the level lock:
-        // MutateLevelAsync uses the opposite internal order (level, then course).
-        await gate.WaitAsync(cancellationToken);
+        var levelPath = LevelPath(academyId, courseId, levelId);
+        var levelGate = Locks.GetOrAdd(levelPath, _ => new SemaphoreSlim(1, 1));
+        await levelGate.WaitAsync(cancellationToken);
         try
         {
-            var course = await ReadObjectAsync(coursePath, cancellationToken);
-            if (course is null) return Fail("course_not_found");
-            if (course["levelRefs"] is not JsonArray references)
-                return Fail("course_levels_missing");
-            if (!references.OfType<JsonObject>().Any(item =>
-                item["id"]?.GetValue<string>() == levelId))
-                return Fail("course_level_reference_missing");
+            var current = await ReadObjectAsync(levelPath, cancellationToken);
+            if (current is null) return Fail("document_not_found");
+            if (current["documentType"]?.GetValue<string>() != "level"
+                || current["id"]?.GetValue<string>() != levelId)
+                return Fail("document_identity_mismatch");
+            if (current["courseId"]?.GetValue<string>() != courseId)
+                return Fail("course_identity_mismatch");
+            var version = current["version"]?.GetValue<int>() ?? 1;
+            if (version != expectedVersion) return Fail("version_conflict");
+            if (replacement["documentType"]?.GetValue<string>() != "level"
+                || replacement["id"]?.GetValue<string>() != levelId)
+                return Fail("document_identity_mismatch");
+            if (replacement["courseId"]?.GetValue<string>() != courseId)
+                return Fail("course_identity_mismatch");
+
+            // Match MutateLevelAsync's lock order (level, then course). Keep both
+            // records coordinated while validating and staging the parent reference.
+            var coursePath = CoursePath(academyId, courseId);
+            var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+            await courseGate.WaitAsync(cancellationToken);
+            try
+            {
+                var course = await ReadObjectAsync(coursePath, cancellationToken);
+                if (course is null) return Fail("course_not_found");
+                if (course["levelRefs"] is not JsonArray references)
+                    return Fail("course_levels_missing");
+                var reference = references.OfType<JsonObject>()
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
+                if (reference is null) return Fail("course_level_reference_missing");
+
+                var updated = (JsonObject)replacement.DeepClone();
+                updated["version"] = version + 1;
+                updated["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                reference["title"] = updated["title"]?.DeepClone();
+                reference["status"] = updated["status"]?.DeepClone();
+                reference["version"] = version + 1;
+                reference["reviewStatus"] = updated["provenance"]?["reviewStatus"]?.DeepClone();
+                course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+
+                await WriteAtomicallyAsync(levelPath, updated, cancellationToken);
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+                return new ContentWriteResult(true, null, updated);
+            }
+            finally
+            {
+                courseGate.Release();
+            }
+        }
+        catch (JsonException)
+        {
+            return Fail("document_invalid_json");
         }
         finally
         {
-            gate.Release();
-        }
-
-        var result = await UpdateDocumentAsync(
-            LevelPath(academyId, courseId, levelId), "level", levelId, "version",
-            replacement, expectedVersion, cancellationToken, courseId);
-        if (!result.Success) return result;
-
-        await gate.WaitAsync(cancellationToken);
-        try
-        {
-            var course = await ReadObjectAsync(coursePath, cancellationToken);
-            if (course is null) return Fail("course_not_found");
-            if (course["levelRefs"] is not JsonArray references)
-                return Fail("course_levels_missing");
-            var reference = references.OfType<JsonObject>()
-                .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
-            if (reference is null) return Fail("course_level_reference_missing");
-
-            reference["title"] = result.Document?["title"]?.DeepClone();
-            reference["status"] = result.Document?["status"]?.DeepClone();
-            reference["version"] = result.Document?["version"]?.DeepClone();
-            reference["reviewStatus"] = result.Document?["provenance"]?["reviewStatus"]?.DeepClone();
-            course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
-            course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            await WriteAtomicallyAsync(coursePath, course, cancellationToken);
-            return result;
-        }
-        finally
-        {
-            gate.Release();
+            levelGate.Release();
         }
     }
 
