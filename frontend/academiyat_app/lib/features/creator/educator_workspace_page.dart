@@ -486,11 +486,11 @@ class _EducatorWorkspacePageState extends State<EducatorWorkspacePage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('مساحة المنشئ', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
-            SelectableText('الرابط العام: /creator/${_workspace?['publicSlug'] ?? ''}'),
+            SelectableText('المعرّف العام: ${_workspace?['publicSlug'] ?? ''}'),
             Text('الحالة: ${_statusLabel(_workspace?['status']?.toString() ?? '')}'),
             Text('الأنواع: ${((_workspace?['creatorTypes'] as List?) ?? const []).join('، ')}'),
             const SizedBox(height: 6),
-            const Text('يظهر الرابط للعموم بعد اعتماد مساحة المنشئ من الإدارة.'),
+            const Text('سيُستخدم هذا المعرّف في صفحة المنشئ العامة بعد استكمال واجهتها واعتماد المساحة.'),
           ]),
         ),
       );
