@@ -12,6 +12,7 @@ import 'package:http_parser/http_parser.dart';
 
 import 'core/learning_helpers.dart';
 import 'core/catalogue_models.dart';
+import 'features/catalogue/catalogue_service.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -44,22 +45,6 @@ class AcademiyatApp extends StatelessWidget {
   }
 }
 
-class CatalogueService {
-  Future<Catalogue> load() async {
-    final response = await http
-        .get(Uri.parse('$apiBaseUrl/api/v1/catalog/courses'))
-        .timeout(const Duration(seconds: 12));
-    if (response.statusCode != 200) {
-      throw Exception('تعذر تحميل الفهرس (HTTP ${response.statusCode})');
-    }
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('صيغة فهرس الأكاديميات غير صحيحة');
-    }
-    return Catalogue.fromJson(decoded);
-  }
-}
-
 class AcademiyatHomePage extends StatefulWidget {
   const AcademiyatHomePage({super.key});
 
@@ -84,11 +69,11 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   @override
   void initState() {
     super.initState();
-    _catalogueFuture = CatalogueService().load();
+    _catalogueFuture = CatalogueService(apiBaseUrl: apiBaseUrl).load();
   }
 
   void _reloadCatalogue() {
-    setState(() => _catalogueFuture = CatalogueService().load());
+    setState(() => _catalogueFuture = CatalogueService(apiBaseUrl: apiBaseUrl).load());
   }
 
   @override
@@ -4555,7 +4540,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     final enrollments = decoded.whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item)).toList();
     try {
-      final catalogue = await CatalogueService().load();
+      final catalogue = await CatalogueService(apiBaseUrl: apiBaseUrl).load();
       final titles = <String, String>{};
       for (final course in catalogue.courses) {
         final key = '${course['academyId']}:${course['id']}';
