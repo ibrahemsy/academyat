@@ -352,6 +352,10 @@ public sealed class ContentAuthoringStore(
                 if (reference is null) return Fail("course_level_reference_missing");
 
                 var updated = (JsonObject)replacement.DeepClone();
+                // Publication and provenance are server-owned. An editor may revise
+                // level content, but cannot approve or publish it by forging this payload.
+                updated["status"] = current["status"]?.DeepClone();
+                updated["provenance"] = current["provenance"]?.DeepClone();
                 updated["version"] = version + 1;
                 updated["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                 reference["title"] = updated["title"]?.DeepClone();
