@@ -100,6 +100,36 @@ public sealed class ContentAuthoringStoreAssessmentTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_course_cannot_forge_publication_or_replace_server_owned_levels()
+    {
+        WriteCourse("""
+        {"documentType":"course","id":"course-a","contentVersion":3,"status":"draft","visibility":"private","createdAt":"2026-01-01T00:00:00Z","provenance":{"license":"cc-by","reviewStatus":"needs_review"},"academic":{"stage":"professional"},"levelRefs":[{"id":"level-existing","version":2}]}
+        """);
+        var catalogDirectory = Path.Combine(_root, "catalog");
+        Directory.CreateDirectory(catalogDirectory);
+        File.WriteAllText(Path.Combine(catalogDirectory, "courses-index.json"), """
+        {"academies":[{"id":"academy-a","stage":"professional"}],"courses":[{"id":"course-a","academyId":"academy-a","levelCount":1}]}
+        """);
+
+        var result = await CreateStore().UpdateCourseAsync(
+            "academy-a", "course-a",
+            JsonNode.Parse("""
+            {"documentType":"course","id":"course-a","contentVersion":999,"status":"published","visibility":"public","createdAt":"2030-01-01T00:00:00Z","provenance":{"license":"public-domain","reviewStatus":"approved"},"academic":{"stage":"professional"},"levelRefs":[{"id":"attacker-level"}],"title":{"ar":"عنوان محدث"}}
+            """)!.AsObject(),
+            3, CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal(4, result.Document!["contentVersion"]!.GetValue<int>());
+        Assert.Equal("draft", result.Document["status"]!.GetValue<string>());
+        Assert.Equal("private", result.Document["visibility"]!.GetValue<string>());
+        Assert.Equal("cc-by", result.Document["provenance"]!["license"]!.GetValue<string>());
+        Assert.Equal("needs_review", result.Document["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal("2026-01-01T00:00:00Z", result.Document["createdAt"]!.GetValue<string>());
+        Assert.Equal("level-existing", result.Document["levelRefs"]![0]!["id"]!.GetValue<string>());
+        Assert.Equal("عنوان محدث", result.Document["title"]!["ar"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Update_level_updates_parent_reference_and_versions_together()
     {
         WriteLevel(4, """{"id":"quiz-a","version":2,"questions":[{"id":"q-1"}]}""");
