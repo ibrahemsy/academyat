@@ -80,7 +80,8 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (widget) => widget is SelectableText &&
-            widget.data!.contains('SocketException'),
+            widget.data!.contains('تعذر الاتصال بالشبكة') &&
+            widget.data!.contains('تحقق من عنوان الخادم'),
       ),
       findsOneWidget,
     );
