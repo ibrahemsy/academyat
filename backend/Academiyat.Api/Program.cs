@@ -1196,6 +1196,39 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
 
 
 
+app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/level-progress", async (
+    string academyId, string courseId, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    var instructorId = ActorId(principal);
+    if (instructorId is null) return Results.Unauthorized();
+    if (!await identity.IsInstructorAssignedAsync(instructorId.Value, academyId, courseId, ct))
+        return Results.Forbid();
+    var levels = await identity.ListCourseLevelProgressAsync(
+        instructorId.Value, academyId, courseId, canManageAcademy: false, cancellationToken: ct);
+    return Results.Ok(levels);
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/level-progress", async (
+    string academyId, string courseId, IdentityStore identity,
+    ContentAuthoringStore content, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    if (await content.ReadCourseForEditingAsync(academyId, courseId, ct) is null)
+        return Results.NotFound(new { code = "course_not_found" });
+    var adminId = ActorId(principal);
+    if (adminId is null && !principal.IsInRole("super_admin"))
+        return Results.Unauthorized();
+    var levels = await identity.ListCourseLevelProgressAsync(
+        adminId ?? Guid.Empty, academyId, courseId, canManageAcademy: true, cancellationToken: ct);
+    return Results.Ok(levels);
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners", async (
     string academyId, string courseId, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
