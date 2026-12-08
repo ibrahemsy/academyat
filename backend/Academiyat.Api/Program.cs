@@ -134,6 +134,9 @@ app.UseAuthorization();
 var identityStore = app.Services.GetRequiredService<IdentityStore>();
 await identityStore.InitializeAsync(app.Configuration);
 
+app.MapGet("/certificate.html", () => Results.Content(
+    CertificateVerificationPage.Html, "text/html; charset=utf-8"));
+
 app.MapHealthChecks("/health/live");
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", async (
