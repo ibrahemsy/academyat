@@ -653,6 +653,157 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+    public async Task<ContentWriteResult> ApproveLevelAsync(
+        string academyId, string courseId, string levelId, CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId))
+            return Fail("invalid_identifier");
+
+        var levelPath = LevelPath(academyId, courseId, levelId);
+        var levelGate = Locks.GetOrAdd(levelPath, _ => new SemaphoreSlim(1, 1));
+        await levelGate.WaitAsync(cancellationToken);
+        try
+        {
+            var level = await ReadObjectAsync(levelPath, cancellationToken);
+            if (level is null) return Fail("level_not_found");
+            if (level["documentType"]?.GetValue<string>() != "level"
+                || level["id"]?.GetValue<string>() != levelId
+                || level["courseId"]?.GetValue<string>() != courseId)
+                return Fail("document_identity_mismatch");
+            if (level["units"] is not JsonArray units) return Fail("units_missing");
+
+            var lessonCount = 0;
+            foreach (var unit in units.OfType<JsonObject>())
+            {
+                if (unit["lessons"] is not JsonArray lessons) continue;
+                foreach (var lesson in lessons.OfType<JsonObject>())
+                {
+                    lesson["status"] = "published";
+                    lesson["reviewStatus"] = "approved";
+                    lessonCount++;
+                }
+            }
+            if (lessonCount == 0) return Fail("level_has_no_lessons");
+
+            var coursePath = CoursePath(academyId, courseId);
+            var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+            await courseGate.WaitAsync(cancellationToken);
+            try
+            {
+                var course = await ReadObjectAsync(coursePath, cancellationToken);
+                if (course is null) return Fail("course_not_found");
+                if (course["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
+                var reference = references.OfType<JsonObject>()
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
+                if (reference is null) return Fail("level_reference_not_found");
+
+                level["status"] = "published";
+                level["provenance"] ??= new JsonObject();
+                level["provenance"]!["reviewStatus"] = "approved";
+                level["version"] = (level["version"]?.GetValue<int>() ?? 1) + 1;
+                level["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                reference["status"] = "published";
+                reference["reviewStatus"] = "approved";
+                reference["version"] = level["version"]!.DeepClone();
+                course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+
+                await WriteAtomicallyAsync(levelPath, level, cancellationToken);
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+                return new ContentWriteResult(true, null, level);
+            }
+            finally
+            {
+                courseGate.Release();
+            }
+        }
+        catch (JsonException)
+        {
+            return Fail("document_invalid_json");
+        }
+        finally
+        {
+            levelGate.Release();
+        }
+    }
+
+    public async Task<ContentWriteResult> PublishCourseAsync(
+        string academyId, string courseId, CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId) || !Safe(courseId)) return Fail("invalid_identifier");
+        var coursePath = CoursePath(academyId, courseId);
+        var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+        await courseGate.WaitAsync(cancellationToken);
+        try
+        {
+            var course = await ReadObjectAsync(coursePath, cancellationToken);
+            if (course is null) return Fail("course_not_found");
+            if (course["documentType"]?.GetValue<string>() != "course"
+                || course["id"]?.GetValue<string>() != courseId)
+                return Fail("document_identity_mismatch");
+            if (course["levelRefs"] is not JsonArray references || references.Count == 0)
+                return Fail("course_has_no_levels");
+
+            foreach (var reference in references.OfType<JsonObject>())
+            {
+                var referencedId = reference["id"]?.GetValue<string>() ?? "";
+                if (!Safe(referencedId)) return Fail("invalid_level_reference");
+                if (reference["status"]?.GetValue<string>() != "published"
+                    || reference["reviewStatus"]?.GetValue<string>() != "approved")
+                    return Fail("course_contains_unapproved_levels");
+                var levelPath = LevelPath(academyId, courseId, referencedId);
+                var level = await ReadObjectAsync(levelPath, cancellationToken);
+                if (level is null
+                    || level["status"]?.GetValue<string>() != "published"
+                    || level["provenance"]?["reviewStatus"]?.GetValue<string>() != "approved")
+                    return Fail("course_contains_unapproved_levels");
+            }
+
+            var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+            var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
+            await catalogGate.WaitAsync(cancellationToken);
+            try
+            {
+                var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
+                if (catalog?["courses"] is not JsonArray courses) return Fail("catalog_courses_missing");
+                var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
+                    item["academyId"]?.GetValue<string>() == academyId
+                    && item["id"]?.GetValue<string>() == courseId);
+                if (entry is null) return Fail("catalog_course_not_found");
+
+                course["status"] = "published";
+                course["visibility"] = "public";
+                course["provenance"] ??= new JsonObject();
+                course["provenance"]!["reviewStatus"] = "approved";
+                course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                entry["status"] = "published";
+                entry["visibility"] = "public";
+                entry["reviewStatus"] = "approved";
+                entry["levelCount"] = references.Count;
+                entry["title"] = course["title"]?.DeepClone();
+                entry["description"] = course["description"]?.DeepClone();
+                catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+                await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+                return new ContentWriteResult(true, null, course);
+            }
+            finally
+            {
+                catalogGate.Release();
+            }
+        }
+        catch (JsonException)
+        {
+            return Fail("document_invalid_json");
+        }
+        finally
+        {
+            courseGate.Release();
+        }
+    }
+
     private async Task<ContentWriteResult> MutateLevelAsync(
         string path, string academyId, string courseId, string levelId, int expectedVersion,
         Func<JsonObject, string?> mutation, CancellationToken cancellationToken)
