@@ -241,7 +241,8 @@ class _EducatorWorkspacePageState extends State<EducatorWorkspacePage> {
 
   Future<void> _createWorkspace() async {
     final slug = _slug.text.trim().toLowerCase();
-    final validSlug = RegExp(r'^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]
+    final validSlug = RegExp(r'^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$').hasMatch(slug);
+    if (!validSlug || _creatorTypes.isEmpty) {
       setState(() => _message = 'أدخل رابطاً عاماً صالحاً واختر نوع منشئ واحداً على الأقل.');
       return;
     }
