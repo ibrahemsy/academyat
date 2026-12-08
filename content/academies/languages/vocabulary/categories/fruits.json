@@ -1,0 +1,272 @@
+{
+  "meta": {
+    "schemaVersion": "1.0.0",
+    "categoryId": "fruits",
+    "title": {
+      "en": "Fruits",
+      "ar": "الفواكه",
+      "tr": "Meyveler"
+    },
+    "imagePolicy": "one_concept_one_image_shared_across_languages",
+    "imageSpec": {
+      "resolution": "1024x1024",
+      "format": "webp",
+      "background": "pure_white",
+      "composition": "one isolated object centered",
+      "style": "realistic educational photography"
+    },
+    "note": "Image files are intentionally not generated in this content commit. Each concept keeps one shared image reference for every language."
+  },
+  "items": [
+    {
+      "id": "fr0001",
+      "image": {
+        "filename": "fr0001.webp",
+        "path": "images/vocabulary/fruits/fr0001.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Apple"
+        },
+        "ar": {
+          "word": "تفاح"
+        },
+        "tr": {
+          "word": "Elma"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0002",
+      "image": {
+        "filename": "fr0002.webp",
+        "path": "images/vocabulary/fruits/fr0002.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Banana"
+        },
+        "ar": {
+          "word": "موز"
+        },
+        "tr": {
+          "word": "Muz"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0003",
+      "image": {
+        "filename": "fr0003.webp",
+        "path": "images/vocabulary/fruits/fr0003.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Orange"
+        },
+        "ar": {
+          "word": "برتقال"
+        },
+        "tr": {
+          "word": "Portakal"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0004",
+      "image": {
+        "filename": "fr0004.webp",
+        "path": "images/vocabulary/fruits/fr0004.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Pear"
+        },
+        "ar": {
+          "word": "كمثرى"
+        },
+        "tr": {
+          "word": "Armut"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0005",
+      "image": {
+        "filename": "fr0005.webp",
+        "path": "images/vocabulary/fruits/fr0005.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Peach"
+        },
+        "ar": {
+          "word": "خوخ"
+        },
+        "tr": {
+          "word": "Şeftali"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0006",
+      "image": {
+        "filename": "fr0006.webp",
+        "path": "images/vocabulary/fruits/fr0006.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Plum"
+        },
+        "ar": {
+          "word": "برقوق"
+        },
+        "tr": {
+          "word": "Erik"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0007",
+      "image": {
+        "filename": "fr0007.webp",
+        "path": "images/vocabulary/fruits/fr0007.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Apricot"
+        },
+        "ar": {
+          "word": "مشمش"
+        },
+        "tr": {
+          "word": "Kayısı"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0008",
+      "image": {
+        "filename": "fr0008.webp",
+        "path": "images/vocabulary/fruits/fr0008.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Cherry"
+        },
+        "ar": {
+          "word": "كرز"
+        },
+        "tr": {
+          "word": "Kiraz"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0009",
+      "image": {
+        "filename": "fr0009.webp",
+        "path": "images/vocabulary/fruits/fr0009.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Strawberry"
+        },
+        "ar": {
+          "word": "فراولة"
+        },
+        "tr": {
+          "word": "Çilek"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0010",
+      "image": {
+        "filename": "fr0010.webp",
+        "path": "images/vocabulary/fruits/fr0010.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Grape"
+        },
+        "ar": {
+          "word": "عنب"
+        },
+        "tr": {
+          "word": "Üzüm"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    }
+  ]
+}
