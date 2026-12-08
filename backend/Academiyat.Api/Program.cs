@@ -1699,7 +1699,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/price", async
         return Results.BadRequest(new { code = "invalid_currency" });
     if (country is not null && !System.Text.RegularExpressions.Regex.IsMatch(country, "^[A-Z]{2}$"))
         return Results.BadRequest(new { code = "invalid_country" });
-    if (request.AmountMinor < 0)
+    if (request.AmountMinor <= 0)
         return Results.BadRequest(new { code = "invalid_amount" });
     var reason = request.Reason?.Trim() ?? "";
     if (reason.Length is < 3 or > 500)
