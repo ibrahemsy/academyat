@@ -256,7 +256,24 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     _load();
   }
 
-  Future<String?> _refreshAccessToken() async {
+  Future<String?>? _refreshInFlight;
+
+  /// Refresh tokens are single-use and rotated by the API. Coalesce concurrent
+  /// refresh attempts so parallel 401 responses cannot race the same token.
+  Future<String?> _refreshAccessToken() {
+    final inFlight = _refreshInFlight;
+    if (inFlight != null) return inFlight;
+
+    final pending = _performRefreshAccessToken();
+    _refreshInFlight = pending;
+    return pending.whenComplete(() {
+      if (identical(_refreshInFlight, pending)) {
+        _refreshInFlight = null;
+      }
+    });
+  }
+
+  Future<String?> _performRefreshAccessToken() async {
     final refreshToken =
         await _adminCourseReviewStorage.read(key: 'refresh_token');
     if (refreshToken == null || refreshToken.isEmpty) return null;
