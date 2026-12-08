@@ -131,6 +131,56 @@ void main() {
     });
   });
 
+
+  group('filterCourseCatalogue', () {
+    final courses = [
+      {
+        'id': 'english-a1',
+        'academyId': 'languages',
+        'stage': 'beginner',
+        'title': {'ar': 'اللغة الإنجليزية', 'en': 'English'},
+        'description': {'ar': 'المستوى الأول', 'en': 'First level'},
+      },
+      {
+        'id': 'flutter-basics',
+        'academyId': 'programming',
+        'stage': 'professional',
+        'title': {'ar': 'أساسيات فلاتر', 'en': 'Flutter basics'},
+        'description': {'ar': 'تطوير التطبيقات', 'en': 'App development'},
+      },
+    ];
+
+    test('filters by academy and stage', () {
+      final result = filterCourseCatalogue(
+        courses,
+        academyId: 'languages',
+        stage: 'beginner',
+      );
+
+      expect(result, hasLength(1));
+      expect(result.single['id'], 'english-a1');
+    });
+
+    test('searches localized Arabic and English titles and descriptions', () {
+      expect(
+        filterCourseCatalogue(courses, query: 'الإنجليزية').single['id'],
+        'english-a1',
+      );
+      expect(
+        filterCourseCatalogue(courses, query: 'flutter').single['id'],
+        'flutter-basics',
+      );
+      expect(
+        filterCourseCatalogue(courses, query: 'app development').single['id'],
+        'flutter-basics',
+      );
+    });
+
+    test('returns all entries for an empty query when no filters are set', () {
+      expect(filterCourseCatalogue(courses), hasLength(2));
+    });
+  });
+
   group('Catalogue.fromJson', () {
     test('parses academy and course records while applying safe defaults', () {
       final catalogue = Catalogue.fromJson({
