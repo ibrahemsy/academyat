@@ -11,6 +11,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:http_parser/http_parser.dart';
 
 import 'core/learning_helpers.dart';
+import 'core/catalogue_models.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -41,40 +42,6 @@ class AcademiyatApp extends StatelessWidget {
       home: const AcademiyatHomePage(),
     );
   }
-}
-
-class Academy {
-  const Academy({required this.id, required this.title, required this.stage});
-
-  final String id;
-  final Map<String, dynamic> title;
-  final String stage;
-
-  factory Academy.fromJson(Map<String, dynamic> json) => Academy(
-        id: json['id'] as String,
-        title: Map<String, dynamic>.from(json['title'] as Map? ?? const {}),
-        stage: json['stage'] as String? ?? 'professional',
-      );
-
-  String get arabicTitle => title['ar'] as String? ?? id;
-}
-
-class Catalogue {
-  const Catalogue({required this.academies, required this.courses});
-
-  final List<Academy> academies;
-  final List<Map<String, dynamic>> courses;
-
-  factory Catalogue.fromJson(Map<String, dynamic> json) => Catalogue(
-        academies: (json['academies'] as List? ?? const [])
-            .whereType<Map>()
-            .map((item) => Academy.fromJson(Map<String, dynamic>.from(item)))
-            .toList(),
-        courses: (json['courses'] as List? ?? const [])
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList(),
-      );
 }
 
 class CatalogueService {
