@@ -598,6 +598,7 @@ public sealed class ContentAuthoringStore(
         {
             if (replacement["id"]?.GetValue<string>() != assessmentId) return "assessment_id_mismatch";
             if (replacement["questions"] is not JsonArray questions) return "questions_required";
+            if (questions.Count == 0) return "questions_required";
             var questionIds = questions.OfType<JsonObject>()
                 .Select(question => question["id"]?.GetValue<string>())
                 .Where(id => !string.IsNullOrWhiteSpace(id))
