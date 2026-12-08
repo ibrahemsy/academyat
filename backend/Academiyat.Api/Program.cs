@@ -1859,7 +1859,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons/{lessonId}", async (
     string academyId, string courseId, string levelId, string lessonId,
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
-    ClaimsPrincipal principal, CancellationToken ct) =>
+    ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
             principal, identity, store, academyId, courseId, levelId, ct))
@@ -1867,7 +1867,21 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.updated", "lesson", lessonId, null, ct);
+    {
+        // The content write is already committed. Audit availability must not
+        // turn a successful save into an apparent failure for the editor.
+        try
+        {
+            await identity.RecordAuditEventAsync(
+                ActorId(principal), academyId, "lesson.updated", "lesson", lessonId, null, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record lesson update audit event for {AcademyId}/{CourseId}/{LessonId}.",
+                academyId, courseId, lessonId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
