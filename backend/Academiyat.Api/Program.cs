@@ -281,16 +281,27 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
     string academyId, string courseId, string levelId, AddLiveSessionRequest request,
     ContentAuthoringStore authoring, IdentityStore identity, ClaimsPrincipal principal,
-    CancellationToken ct) =>
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
     var result = await authoring.AddLiveSessionAsync(
         academyId, courseId, levelId, request.Session, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "live_session.created",
-            "live_session", request.Session["id"]?.ToString() ?? "unknown",
-            new JsonObject { ["courseId"] = courseId, ["levelId"] = levelId, ["provider"] = "google_meet" }, ct);
+    {
+        try
+        {
+            await identity.RecordAuditEventAsync(ActorId(principal), academyId, "live_session.created",
+                "live_session", request.Session["id"]?.ToString() ?? "unknown",
+                new JsonObject { ["courseId"] = courseId, ["levelId"] = levelId, ["provider"] = "google_meet" }, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record live-session creation audit event for {AcademyId}/{CourseId}/{LevelId}.",
+                academyId, courseId, levelId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
