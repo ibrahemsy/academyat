@@ -119,7 +119,7 @@ public sealed partial class MarketplaceCheckoutStore
     }
 
     public async Task<(ManualPaymentSubmissionRecord? Submission, string? Error)> ReviewManualPaymentAsync(
-        Guid submissionId, Guid reviewerUserId, bool approve, string reviewNote,
+        Guid submissionId, string academyId, Guid reviewerUserId, bool approve, string reviewNote,
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) return (null, "database_unavailable");
@@ -132,7 +132,7 @@ public sealed partial class MarketplaceCheckoutStore
                    o.academy_id, o.course_id, o.currency_code, o.total_amount_minor, o.status
             FROM marketplace_manual_payment_submissions s
             JOIN marketplace_course_orders o ON o.id=s.order_id
-            WHERE s.id=@submission
+            WHERE s.id=@submission AND o.academy_id=@academy
             FOR UPDATE OF s, o;
             """;
         Guid orderId, learnerId;
@@ -142,6 +142,7 @@ public sealed partial class MarketplaceCheckoutStore
         await using (var select = new NpgsqlCommand(selectSql, connection, transaction))
         {
             select.Parameters.AddWithValue("submission", submissionId);
+            select.Parameters.AddWithValue("academy", academyId);
             await using var reader = await select.ExecuteReaderAsync(cancellationToken);
             if (!await reader.ReadAsync(cancellationToken)) return (null, "submission_not_found");
             orderId = reader.GetGuid(0); learnerId = reader.GetGuid(1);
