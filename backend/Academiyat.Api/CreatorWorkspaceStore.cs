@@ -288,11 +288,17 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         if (host is not ("youtube.com" or "www.youtube.com" or "m.youtube.com"))
             return false;
 
-        var path = uri.AbsolutePath;
-        return path.StartsWith("/@", StringComparison.Ordinal)
-            || path.StartsWith("/channel/", StringComparison.Ordinal)
-            || path.StartsWith("/user/", StringComparison.Ordinal)
-            || path.StartsWith("/c/", StringComparison.Ordinal);
+        var segments = uri.AbsolutePath.Split('/');
+        if (segments.Length < 2 || segments[0].Length != 0)
+            return false;
+
+        var first = segments[1];
+        if (first.StartsWith("@", StringComparison.Ordinal))
+            return first.Length > 1;
+
+        return first is "channel" or "user" or "c"
+            && segments.Length >= 3
+            && !string.IsNullOrWhiteSpace(segments[2]);
     }
 
     public async Task<(CreatorExternalChannelRecord? Channel, string? Error)> LinkYouTubeChannelAsync(
