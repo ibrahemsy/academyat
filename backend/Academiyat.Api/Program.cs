@@ -636,6 +636,20 @@ app.MapPost("/api/v1/learning/enrollments", async (
     if (userId is null) return Results.Unauthorized();
     var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
     if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
+
+    // Do not activate a paid or unpriced course without verified payment.
+    // Free enrollment is allowed only when the published course explicitly says isFree=true.
+    if (!CourseEnrollmentPolicy.IsExplicitlyFree(course))
+        return Results.Problem(
+            title: "Payment is required before enrollment",
+            detail: "This course is not explicitly marked as free. Complete a verified checkout or an approved manual-payment request before enrollment.",
+            statusCode: StatusCodes.Status402PaymentRequired,
+            extensions: new Dictionary<string, object?>
+            {
+                ["code"] = "payment_required",
+                ["paymentStatus"] = "not_configured"
+            });
+
     var (enrollmentId, error) = await identity.CreateEnrollmentAsync(
         userId.Value, request.AcademyId, request.CourseId, ct);
     if (error is not null)
