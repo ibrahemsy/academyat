@@ -764,27 +764,31 @@ public sealed class ContentAuthoringStore(
             if (error is not null) return Fail(error);
             root["version"] = version + 1;
             root["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            await WriteAtomicallyAsync(path, root, cancellationToken);
 
+            // Validate and stage the parent-course reference before committing the level.
+            // A missing course/reference must never be reported as a successful level edit.
             var coursePath = CoursePath(academyId, courseId);
             var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
             await courseGate.WaitAsync(cancellationToken);
             try
             {
                 var course = await ReadObjectAsync(coursePath, cancellationToken);
-                if (course?["levelRefs"] is JsonArray references) {
-                    var reference = references.OfType<JsonObject>()
-                        .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
-                    if (reference is not null) {
-                        reference["version"] = version + 1;
-                        reference["status"] = root["status"]?.DeepClone();
-                        reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
-                        reference["title"] = root["title"]?.DeepClone();
-                        course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
-                        course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-                        await WriteAtomicallyAsync(coursePath, course, cancellationToken);
-                    }
-                }
+                if (course is null) return Fail("course_not_found");
+                if (course["levelRefs"] is not JsonArray references)
+                    return Fail("course_levels_missing");
+                var reference = references.OfType<JsonObject>()
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
+                if (reference is null) return Fail("course_level_reference_missing");
+
+                reference["version"] = version + 1;
+                reference["status"] = root["status"]?.DeepClone();
+                reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
+                reference["title"] = root["title"]?.DeepClone();
+                course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+
+                await WriteAtomicallyAsync(path, root, cancellationToken);
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
             }
             finally
             {
