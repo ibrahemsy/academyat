@@ -8,7 +8,8 @@ public sealed record AssessmentGrade(
     decimal MaxScore,
     bool Passed,
     decimal PassThresholdPercent,
-    string AnswersJson);
+    string AnswersJson,
+    int? MaxAttempts);
 
 public sealed class AssessmentGradingService(
     IWebHostEnvironment environment,
@@ -143,6 +144,15 @@ public sealed class AssessmentGradingService(
             && (!thresholdValue.TryGetDecimal(out threshold) || threshold is < 0 or > 100))
             return (null, "invalid_pass_threshold");
 
+        int? maxAttempts = null;
+        if (assessment.TryGetProperty("maxAttempts", out var maxAttemptsValue))
+        {
+            if (!maxAttemptsValue.TryGetInt32(out var configuredMaxAttempts)
+                || configuredMaxAttempts is < 1 or > 100)
+                return (null, "invalid_max_attempts");
+            maxAttempts = configuredMaxAttempts;
+        }
+
         decimal score = 0;
         decimal maximum = 0;
         var questionIds = new HashSet<string>(StringComparer.Ordinal);
@@ -266,7 +276,7 @@ public sealed class AssessmentGradingService(
         var percentage = score / maximum * 100m;
         var safeAnswers = JsonSerializer.Serialize(answers);
         return (new AssessmentGrade(
-            assessmentVersion, score, maximum, percentage >= threshold, threshold, safeAnswers), null);
+            assessmentVersion, score, maximum, percentage >= threshold, threshold, safeAnswers, maxAttempts), null);
     }
 
     private static bool TryGetString(JsonElement element, string propertyName, out string value)
