@@ -26,6 +26,16 @@ public sealed record CourseLearnerProgressRecord(
     decimal? AverageAssessmentScore,
     bool HasIssuedCertificate);
 
+public sealed record AssessmentAttemptSummary(
+    Guid AttemptId,
+    string AssessmentId,
+    int AssessmentVersion,
+    decimal? Score,
+    decimal? MaxScore,
+    bool? Passed,
+    DateTimeOffset StartedAt,
+    DateTimeOffset? SubmittedAt);
+
 public sealed class IdentityStore : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource;
@@ -1431,6 +1441,49 @@ public sealed class IdentityStore : IAsyncDisposable
                     revokedAt.Value, DateTimeKind.Utc))));
         }
         return certificates;
+    }
+
+    public async Task<IReadOnlyList<AssessmentAttemptSummary>> GetAssessmentAttemptsAsync(
+        Guid userId, Guid enrollmentId, string academyId, string courseId,
+        string assessmentId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("Identity database is not configured.");
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT a.id, a.assessment_id, a.assessment_version, a.score, a.max_score,
+                   a.passed, a.started_at, a.submitted_at
+            FROM assessment_attempts a
+            JOIN course_enrollments e ON e.id = a.enrollment_id
+            JOIN academy_memberships m
+              ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+             AND m.status = 'active' AND m.role = 'student'
+            WHERE e.id = @enrollment AND e.user_id = @user
+              AND e.academy_id = @academy AND e.course_id = @course
+              AND a.assessment_id = @assessment
+            ORDER BY a.started_at DESC
+            LIMIT 100;
+            """, connection);
+        command.Parameters.AddWithValue("enrollment", enrollmentId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        command.Parameters.AddWithValue("assessment", assessmentId);
+        var attempts = new List<AssessmentAttemptSummary>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var startedAt = reader.GetDateTime(6);
+            var submittedAt = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7);
+            attempts.Add(new AssessmentAttemptSummary(
+                reader.GetGuid(0), reader.GetString(1), reader.GetInt32(2),
+                reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                reader.IsDBNull(4) ? null : reader.GetDecimal(4),
+                reader.IsDBNull(5) ? null : reader.GetBoolean(5),
+                new DateTimeOffset(DateTime.SpecifyKind(startedAt, DateTimeKind.Utc)),
+                submittedAt is null ? null : new DateTimeOffset(DateTime.SpecifyKind(
+                    submittedAt.Value, DateTimeKind.Utc))));
+        }
+        return attempts;
     }
 
     public async Task<Guid> RecordAssessmentAttemptAsync(
