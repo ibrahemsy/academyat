@@ -2717,7 +2717,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       withReadStream: true,
       withData: false,
     );
-    if (picked == null || picked.files.isEmpty) return;
+    if (!mounted || picked == null || picked.files.isEmpty) return;
     final file = picked.files.single;
     final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
     final contentType = extension == 'mp4'
@@ -2738,6 +2738,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null) return;
     final stream = file.readStream ??
         (file.bytes == null ? null : Stream<List<int>>.value(file.bytes!));
@@ -3677,11 +3678,15 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         ),
       ),
     );
-    if (accepted != true) {
+    if (!mounted || accepted != true) {
       titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) {
+      titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
+      return;
+    }
     if (token == null) {
       setState(() => _authoringMessage = 'انتهت جلسة الدخول.');
       titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
@@ -3818,7 +3823,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       withReadStream: true,
       withData: false,
     );
-    if (picked == null || picked.files.isEmpty) return;
+    if (!mounted || picked == null || picked.files.isEmpty) return;
     final file = picked.files.single;
     final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
     final contentType = extension == 'mp4'
@@ -3840,6 +3845,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null) {
       setState(() => _authoringMessage = 'انتهت جلسة الدخول.');
       return;
@@ -9078,7 +9084,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
 
   Future<void> _createAcademyCourse(String stage) async {
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     setState(() {
       _savingMember = true;
       _message = null;
@@ -9220,7 +9226,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   Future<void> _addMember() async {
     if (_savingMember) return;
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     setState(() {
       _savingMember = true;
       _message = null;
