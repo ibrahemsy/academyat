@@ -2089,6 +2089,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   Future<void> _addAssessment(Map<String, dynamic> level) async {
     final idController = TextEditingController();
     final titleController = TextEditingController();
+    final maxAttemptsController = TextEditingController(text: '3');
     final request = await showDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => Directionality(
@@ -2113,6 +2114,15 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                   controller: titleController,
                   decoration: const InputDecoration(labelText: 'عنوان الاختبار'),
                 ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: maxAttemptsController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'الحد الأقصى للمحاولات',
+                    helperText: 'من 1 إلى 100',
+                  ),
+                ),
               ],
             ),
           ),
@@ -2125,6 +2135,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
               onPressed: () => Navigator.pop(dialogContext, {
                 'id': idController.text.trim(),
                 'title': titleController.text.trim(),
+                'maxAttempts': maxAttemptsController.text.trim(),
               }),
               child: const Text('إنشاء'),
             ),
@@ -2134,10 +2145,16 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     );
     idController.dispose();
     titleController.dispose();
+    maxAttemptsController.dispose();
     if (request == null) return;
 
     final assessmentId = request['id'] ?? '';
     final title = request['title'] ?? '';
+    final maxAttempts = int.tryParse(request['maxAttempts'] ?? '');
+    if (maxAttempts == null || maxAttempts < 1 || maxAttempts > 100) {
+      if (mounted) setState(() => _authoringMessage = 'حدد عدداً صحيحاً للمحاولات بين 1 و100.');
+      return;
+    }
     if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(assessment),
@@ -2825,6 +2842,17 @@ class _AssessmentPageState extends State<AssessmentPage> {
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (widget.assessment['maxAttempts'] is num)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.hourglass_bottom),
+                  title: const Text('المحاولات المتبقية'),
+                  subtitle: Text(
+                    (((widget.assessment['maxAttempts'] as num).toInt() - _history.length).clamp(0, 100)).toString()
+                    + ' من ' + widget.assessment['maxAttempts'].toString(),
+                  ),
+                ),
+              ),
             if (_historyLoading) const LinearProgressIndicator(),
             if (_historyError != null)
               ListTile(
@@ -5000,6 +5028,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
       'status': 'draft',
       'reviewStatus': 'needs_review',
       'passThresholdPercent': 70,
+      'maxAttempts': maxAttempts,
       'questions': [
         {
           'id': '${assessmentId}_q1',
