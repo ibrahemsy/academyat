@@ -70,7 +70,7 @@ void main() {
       certificateNumber: 'ACAD/2026 001',
     );
 
-    expect(uri.path, '/certificate.html');
+    expect(uri.path, '/api/certificate.html');
     expect(uri.queryParameters['api'], 'https://academy.example/api');
     expect(uri.queryParameters['code'], 'ACAD/2026 001');
   });
