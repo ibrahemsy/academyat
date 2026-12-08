@@ -204,7 +204,9 @@ String adminCourseReviewStatus(Map<String, dynamic> course) {
   final provenance = course['provenance'];
   final nested = provenance is Map ? provenance['reviewStatus'] : null;
   if (nested is String && nested.trim().isNotEmpty) return nested.trim();
-  return 'needs_review';
+  // Missing metadata is not proof that a course is awaiting review.
+  // Keep the display consistent with the pending-review counter and filters.
+  return 'not_set';
 }
 
 bool isPendingAdminCourseReview(Map<String, dynamic> course) {
@@ -415,6 +417,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     'needs_review' => 'بانتظار المراجعة',
     'in_review' => 'قيد التدقيق',
     'rejected' => 'مرفوض',
+    'not_set' => 'غير محدد',
     'public' => 'عام',
     'private' => 'خاص',
     _ => value?.toString() ?? 'غير محدد',
