@@ -2086,8 +2086,9 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
 
     if (!TryReadOptionalString(storedDocument["status"], out var status))
         return false;
+    var provenance = storedDocument["provenance"] as JsonObject;
     var reviewNode = storedDocument["reviewStatus"]
-        ?? storedDocument["provenance"]?["reviewStatus"];
+        ?? provenance?["reviewStatus"];
     if (!TryReadOptionalString(reviewNode, out var reviewStatus))
         return false;
 
