@@ -927,3 +927,16 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     );
   }
 }
+
+class _SummaryChip extends StatelessWidget {
+  const _SummaryChip({required this.label, required this.value});
+
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => Chip(
+    avatar: const Icon(Icons.assessment_outlined, size: 18),
+    label: Text('$label: $value'),
+  );
+}
