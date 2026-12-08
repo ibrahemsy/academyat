@@ -148,7 +148,7 @@ public sealed class CourseContentStoreTests : IDisposable
                             },
                             ["correctOptionId"] = "a",
                             ["correctOptionIds"] = new JsonArray("a"),
-                            ["correctTextAnswers"] = new JsonArray("answer"),
+                            ["correctTextAnswers"] = new JsonArray(JsonValue.Create("answer")),
                             ["answer"] = "secret",
                             ["solution"] = "secret solution",
                             ["explanation"] = "secret explanation"
