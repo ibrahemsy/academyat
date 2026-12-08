@@ -29,10 +29,11 @@ Uri buildCertificatePageUri({
   final page = configuredPage.isEmpty
       ? '$normalizedApi/certificate.html'
       : configuredPage;
-  return Uri.parse(page).replace(queryParameters: {
-    'api': normalizedApi,
-    'code': certificateNumber,
-  });
+  final parsedPage = Uri.parse(page);
+  final queryParameters = Map<String, String>.from(parsedPage.queryParameters)
+    ..['api'] = normalizedApi
+    ..['code'] = certificateNumber;
+  return parsedPage.replace(queryParameters: queryParameters);
 }
 
 double lessonPlaybackPercent(Duration position, Duration duration, {bool completed = false}) {
