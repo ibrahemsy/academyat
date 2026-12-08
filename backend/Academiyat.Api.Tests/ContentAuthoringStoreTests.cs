@@ -51,6 +51,32 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Level_mutation_does_not_write_when_course_reference_is_missing()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        File.Delete(CoursePath());
+        var replacement = new JsonObject
+        {
+            ["id"] = "quiz-1",
+            ["questions"] = new JsonArray
+            {
+                new JsonObject { ["id"] = "question-2", ["type"] = "single_choice" }
+            }
+        };
+
+        var result = await store.UpdateAssessmentAsync(
+            "programming", "sample-course", "level-1", "quiz-1",
+            replacement, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("course_not_found", result.Error);
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!.AsObject();
+        Assert.Equal(1, level["version"]!.GetValue<int>());
+        Assert.Equal("question-1",
+            level["assessments"]![0]!["questions"]![0]!["id"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Course_publication_is_rejected_until_every_level_is_approved()
     {
         var store = new ContentAuthoringStore(_environment, _configuration);
