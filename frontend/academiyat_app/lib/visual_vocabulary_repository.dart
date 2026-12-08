@@ -47,7 +47,7 @@ class VisualVocabularyCategory {
     }).toList(growable: false);
     return VisualVocabularyCategory(
       id: meta['category'] as String,
-      names: names.map((k,v) => MapEntry(k, v.toString())),
+      names: names.map<String, String>((key, value) => MapEntry(key.toString(), value.toString())),
       items: List.unmodifiable(items),
       imageFormat: meta['image_format'] as String? ?? 'webp',
     );
