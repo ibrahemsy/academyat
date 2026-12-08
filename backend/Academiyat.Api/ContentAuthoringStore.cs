@@ -393,8 +393,10 @@ public sealed class ContentAuthoringStore(
 
     public Task<ContentWriteResult> AttachMediaAssetAsync(
         string academyId, string courseId, string levelId, string? unitId, string? lessonId,
-        Guid assetId, string kind, int expectedVersion, CancellationToken cancellationToken) =>
-        MutateLevelAsync(academyId, courseId, levelId, expectedVersion, root =>
+        Guid assetId, string kind, int expectedVersion, CancellationToken cancellationToken)
+    {
+        var path = LevelPath(academyId, courseId, levelId);
+        return MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
             if (kind is not ("video" or "pdf") || (unitId is not null && lessonId is not null))
                 return "invalid_media_target";
@@ -459,6 +461,7 @@ public sealed class ContentAuthoringStore(
             }
             return null;
         }, cancellationToken);
+    }
 
     public Task<ContentWriteResult> AddLiveSessionAsync(
         string academyId, string courseId, string levelId, JsonObject session,
@@ -485,7 +488,8 @@ public sealed class ContentAuthoringStore(
                 && string.IsNullOrWhiteSpace(title["en"]?.GetValue<string>())))
             return Task.FromResult(Fail("live_session_title_required"));
 
-        return MutateLevelAsync(academyId, courseId, levelId, expectedVersion, root =>
+        var path = LevelPath(academyId, courseId, levelId);
+        return MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
             if (root["liveSessions"] is not JsonArray sessions)
             {
@@ -590,7 +594,7 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(assessmentId)) return Fail("invalid_identifier");
         var path = LevelPath(academyId, courseId, levelId);
-        return await MutateLevelAsync(path, courseId, levelId, expectedVersion, root =>
+        return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
             if (replacement["id"]?.GetValue<string>() != assessmentId) return "assessment_id_mismatch";
             if (replacement["questions"] is not JsonArray questions) return "questions_required";
