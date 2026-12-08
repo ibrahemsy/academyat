@@ -100,6 +100,28 @@ public sealed class ContentAuthoringStoreAssessmentTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_level_updates_parent_reference_and_versions_together()
+    {
+        WriteLevel(4, """{"id":"quiz-a","version":2,"questions":[{"id":"q-1"}]}""");
+        WriteCourse("""{"documentType":"course","id":"course-a","contentVersion":7,"levelRefs":[{"id":"level-a","title":"Old title","version":4,"status":"draft"}]}""");
+
+        var result = await CreateStore().UpdateLevelAsync(
+            "academy-a", "course-a", "level-a",
+            JsonNode.Parse("""
+            {"documentType":"level","id":"level-a","courseId":"course-a","version":4,"status":"draft","title":{"ar":"عنوان جديد"},"provenance":{"reviewStatus":"needs_review"},"units":[],"assessments":[]}
+            """)!.AsObject(),
+            4, CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal(5, result.Document!["version"]!.GetValue<int>());
+        var savedCourse = JsonNode.Parse(File.ReadAllText(CoursePath()))!;
+        Assert.Equal(8, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Equal(5, savedCourse["levelRefs"]![0]!["version"]!.GetValue<int>());
+        Assert.Equal("عنوان جديد", savedCourse["levelRefs"]![0]!["title"]!["ar"]!.GetValue<string>());
+        Assert.Equal("needs_review", savedCourse["levelRefs"]![0]!["reviewStatus"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Update_level_rejects_missing_parent_reference_without_writing_level()
     {
         WriteLevel(4, """{"id":"quiz-a","version":2,"questions":[{"id":"q-1"}]}""");
@@ -118,6 +140,9 @@ public sealed class ContentAuthoringStoreAssessmentTests : IDisposable
         Assert.Equal(4, saved["version"]!.GetValue<int>());
         Assert.Equal("quiz-a", saved["assessments"]![0]!["id"]!.GetValue<string>());
     }
+
+    private string CoursePath() =>
+        Path.Combine(_root, "academies", "academy-a", "courses", "course-a", "course.json");
 
     private void WriteCourse(string course)
     {
