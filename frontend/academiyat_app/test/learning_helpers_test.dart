@@ -133,7 +133,7 @@ void main() {
 
 
   group('filterCourseCatalogue', () {
-    final courses = [
+    final List<Map<String, dynamic>> courses = [
       {
         'id': 'english-a1',
         'academyId': 'languages',
