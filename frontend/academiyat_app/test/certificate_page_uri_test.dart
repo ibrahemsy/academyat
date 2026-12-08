@@ -28,5 +28,20 @@ void main() {
       expect(uri.queryParameters['api'], 'https://api.academy.example');
       expect(uri.queryParameters['code'], startsWith('ACA-'));
     });
+
+    test('preserves unrelated query parameters on a separately hosted page', () {
+      final uri = buildCertificatePageUri(
+        apiUrl: 'https://api.academy.example/',
+        pageUrl: 'https://academy.example/certificate.html?lang=ar&theme=dark#verify',
+        certificateNumber: 'ACA-20261205-0123456789abcdef0123456789abcdef',
+      );
+
+      expect(uri.queryParameters['lang'], 'ar');
+      expect(uri.queryParameters['theme'], 'dark');
+      expect(uri.queryParameters['api'], 'https://api.academy.example');
+      expect(uri.queryParameters['code'],
+          'ACA-20261205-0123456789abcdef0123456789abcdef');
+      expect(uri.fragment, 'verify');
+    });
   });
 }
