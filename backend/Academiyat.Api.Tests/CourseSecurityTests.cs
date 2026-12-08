@@ -392,6 +392,31 @@ public sealed class CourseSecurityTests : IDisposable
             _root, "academies", "programming", "courses", "sample-course", "levels", "level-2.json")));
     }
 
+    [Fact]
+    public async Task Level_mutation_rejects_missing_course_reference_without_writing_level()
+    {
+        WriteDocuments();
+        var coursePath = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "course.json");
+        var course = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(coursePath))!.AsObject();
+        course["levelRefs"] = new System.Text.Json.Nodes.JsonArray();
+        await File.WriteAllTextAsync(coursePath, course.ToJsonString());
+
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var lesson = System.Text.Json.Nodes.JsonNode.Parse(
+            """{"id":"lesson-2","title":{"ar":"درس جديد"},"content":{"blocks":[{"type":"text","text":{"ar":"محتوى الدرس"}}]}}""")!.AsObject();
+        var result = await store.AddLessonAsync(
+            "programming", "sample-course", "level-1",
+            new AddLessonRequest("unit-1", "end", null, lesson, 1),
+            CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("course_level_reference_missing", result.Error);
+        var levelPath = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "levels", "level-1.json");
+        using var savedLevel = JsonDocument.Parse(await File.ReadAllTextAsync(levelPath));
+        Assert.Equal(1, savedLevel.RootElement.GetProperty("version").GetInt32());
+        Assert.Equal(1, savedLevel.RootElement.GetProperty("units")[0].GetProperty("lessons").GetArrayLength());
+    }
+
     private void WriteDocuments(string status = "published")
     {
         var coursePath = Path.Combine(_root, "academies", "programming", "courses", "sample-course");
