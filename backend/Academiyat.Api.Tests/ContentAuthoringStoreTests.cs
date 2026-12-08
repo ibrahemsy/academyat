@@ -75,6 +75,38 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_assessment_rejects_invalid_maximum_attempts()
+    {
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var replacement = new JsonObject
+        {
+            ["id"] = "quiz-1",
+            ["maxAttempts"] = 0,
+            ["questions"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "question-2",
+                    ["type"] = "single_choice",
+                    ["options"] = new JsonArray
+                    {
+                        new JsonObject { ["id"] = "option-a" },
+                        new JsonObject { ["id"] = "option-b" }
+                    },
+                    ["correctOptionId"] = "option-a"
+                }
+            }
+        };
+
+        var result = await store.UpdateAssessmentAsync(
+            "programming", "sample-course", "level-1", "quiz-1",
+            replacement, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_max_attempts", result.Error);
+    }
+
+    [Fact]
     public async Task Update_assessment_mutates_the_requested_level_and_increments_versions()
     {
         var store = new ContentAuthoringStore(_environment, _configuration);
