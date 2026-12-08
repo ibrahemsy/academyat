@@ -88,7 +88,8 @@ void main() {
         }),
         'needs_review',
       );
-      expect(adminCourseReviewStatus({'status': 'draft'}), 'needs_review');
+      expect(adminCourseReviewStatus({'status': 'draft'}), 'not_set');
+      expect(adminCourseReviewStatus({}), 'not_set');
     });
   });
 
