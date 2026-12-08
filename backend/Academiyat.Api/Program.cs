@@ -1353,6 +1353,35 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
 }).RequireAuthorization();
 
 
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/approve", async (
+    string academyId, string courseId, string levelId, ContentAuthoringStore content,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+
+    var result = await content.ApproveLevelAsync(academyId, courseId, levelId, ct);
+    if (!result.Success) return ToWriteResult(result);
+    await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.approved", "level", levelId,
+        new JsonObject { ["courseId"] = courseId }, ct);
+    return Results.Ok(result.Document);
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/publish", async (
+    string academyId, string courseId, ContentAuthoringStore content,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+
+    var result = await content.PublishCourseAsync(academyId, courseId, ct);
+    if (!result.Success) return ToWriteResult(result);
+    await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.published", "course", courseId,
+        new JsonObject { ["visibility"] = "public" }, ct);
+    return Results.Ok(result.Document);
+}).RequireAuthorization();
+
+
 static string LocalizedCatalogText(JsonElement course, string propertyName, string locale)
 {
     if (!course.TryGetProperty(propertyName, out var value)) return string.Empty;
