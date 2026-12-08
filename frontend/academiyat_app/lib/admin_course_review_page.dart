@@ -927,33 +927,3 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
     );
   }
 }
-
-class _SummaryChip extends StatelessWidget {
-  const _SummaryChip({required this.label, required this.value});
-
-  final String label;
-  final int value;
-
-  @override
-  Widget build(BuildContext context) => Chip(
-    avatar: const Icon(Icons.assessment_outlined, size: 18),
-    label: Text('$label: $value'),
-  );
-}
-).hasMatch(value);
-
-bool isTerminalAdminRefreshFailure(int statusCode) => statusCode == 401;
-
-Object? _deepFreezeJson(Object? value) {
-  if (value is Map) {
-    return Map<String, dynamic>.unmodifiable({
-      for (final entry in value.entries)
-        entry.key.toString(): _deepFreezeJson(entry.value),
-    });
-  }
-  if (value is List) {
-    return List<Object?>.unmodifiable(value.map(_deepFreezeJson));
-  }
-  return value;
-}
-
