@@ -3279,19 +3279,23 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                 ? null
                                 : () async {
                                     final levelId = level['id']?.toString() ?? '';
-                                    final result = await http.post(
-                                      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/levels/$levelId/approve'),
-                                      headers: {'Authorization': 'Bearer $token'},
-                                    ).timeout(const Duration(seconds: 20));
-                                    if (result.statusCode != 200) {
-                                      final payload = jsonDecode(utf8.decode(result.bodyBytes));
-                                      throw Exception(payload is Map ? payload['code'] ?? 'تعذر اعتماد المستوى' : 'تعذر اعتماد المستوى');
+                                    try {
+                                      final result = await http.post(
+                                        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/levels/$levelId/approve'),
+                                        headers: {'Authorization': 'Bearer $token'},
+                                      ).timeout(const Duration(seconds: 20));
+                                      if (result.statusCode != 200) {
+                                        final payload = jsonDecode(utf8.decode(result.bodyBytes));
+                                        throw Exception(payload is Map ? payload['code'] ?? 'تعذر اعتماد المستوى' : 'تعذر اعتماد المستوى');
+                                      }
+                                      updateDialog(() {
+                                        level['_approvedThisSession'] = true;
+                                        level['status'] = 'published';
+                                        level['reviewStatus'] = 'approved';
+                                      });
+                                    } catch (error) {
+                                      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
                                     }
-                                    updateDialog(() {
-                                      level['_approvedThisSession'] = true;
-                                      level['status'] = 'published';
-                                      level['reviewStatus'] = 'approved';
-                                    });
                                   },
                             child: Text(level['status'] == 'published' && level['reviewStatus'] == 'approved'
                                 || level['_approvedThisSession'] == true ? 'معتمد' : 'اعتماد المستوى'),
@@ -3308,19 +3312,23 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                       (level['status'] == 'published' && level['reviewStatus'] == 'approved')
                       || level['_approvedThisSession'] == true)
                       ? () async {
-                          final result = await http.post(
-                            Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/publish'),
-                            headers: {'Authorization': 'Bearer $token'},
-                          ).timeout(const Duration(seconds: 20));
-                          if (result.statusCode != 200) {
-                            final payload = jsonDecode(utf8.decode(result.bodyBytes));
-                            throw Exception(payload is Map ? payload['code'] ?? 'تعذر نشر الدورة' : 'تعذر نشر الدورة');
+                          try {
+                            final result = await http.post(
+                              Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/$courseId/publish'),
+                              headers: {'Authorization': 'Bearer $token'},
+                            ).timeout(const Duration(seconds: 20));
+                            if (result.statusCode != 200) {
+                              final payload = jsonDecode(utf8.decode(result.bodyBytes));
+                              throw Exception(payload is Map ? payload['code'] ?? 'تعذر نشر الدورة' : 'تعذر نشر الدورة');
+                            }
+                            if (dialogContext.mounted) Navigator.pop(dialogContext);
+                            if (mounted) setState(() {
+                              _message = 'تم اعتماد المستويات ونشر الدورة بنجاح.';
+                              _catalogue = _loadCatalogue();
+                            });
+                          } catch (error) {
+                            if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
                           }
-                          if (dialogContext.mounted) Navigator.pop(dialogContext);
-                          if (mounted) setState(() {
-                            _message = 'تم اعتماد المستويات ونشر الدورة بنجاح.';
-                            _catalogue = _loadCatalogue();
-                          });
                         }
                       : null,
                   icon: const Icon(Icons.publish_outlined),
