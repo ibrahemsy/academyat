@@ -191,6 +191,11 @@ public sealed class ContentAuthoringStoreAssessmentTests : IDisposable
             ["courseId"] = "course-a",
             ["version"] = version,
             ["status"] = "draft",
+            ["provenance"] = new JsonObject
+            {
+                ["license"] = "unknown",
+                ["reviewStatus"] = "needs_review"
+            },
             ["assessments"] = new JsonArray(JsonNode.Parse(assessment)),
             ["units"] = new JsonArray()
         };
