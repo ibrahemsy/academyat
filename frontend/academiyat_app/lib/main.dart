@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:video_player/video_player.dart';
@@ -577,6 +578,33 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         .whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
         .toList();
+  }
+
+  Future<void> _copyLearnerReportCsv(List<Map<String, dynamic>> learners) async {
+    String cell(Object? value) {
+      final text = value?.toString() ?? '';
+      return '"${text.replaceAll('"', '""')}"';
+    }
+
+    final rows = <List<Object?>>[
+      ['البريد الإلكتروني', 'حالة التسجيل', 'تاريخ التسجيل', 'التقدم %',
+        'الدروس المكتملة', 'الدروس المتتبعة', 'محاولات الاختبار',
+        'متوسط الدرجات', 'آخر نشاط', 'الشهادة صادرة'],
+      ...learners.map((learner) => <Object?>[
+        learner['email'], learner['enrollmentStatus'], learner['enrolledAt'],
+        learner['averageProgressPercent'], learner['completedLessons'],
+        learner['trackedLessons'], learner['assessmentAttempts'],
+        learner['averageAssessmentScore'], learner['lastActivityAt'],
+        learner['hasIssuedCertificate'] == true ? 'نعم' : 'لا',
+      ]),
+    ];
+    final csv = '﻿${rows.map((row) => row.map(cell).join(',')).join('\r\n')}';
+    await Clipboard.setData(ClipboardData(text: csv));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم نسخ التقرير بصيغة CSV؛ يمكنك لصقه مباشرة في Excel.')),
+      );
+    }
   }
 
   Future<void> _checkAdminRole() async {
@@ -1179,6 +1207,14 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: OutlinedButton.icon(
+                                onPressed: () => _copyLearnerReportCsv(learners),
+                                icon: const Icon(Icons.table_view_outlined),
+                                label: const Text('نسخ تقرير الطلاب إلى Excel (CSV)'),
+                              ),
+                            ),
                             TextField(
                               controller: _learnerSearchController,
                               decoration: InputDecoration(
