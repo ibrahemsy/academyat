@@ -67,6 +67,13 @@ public sealed class MarketplacePricingStore(IConfiguration configuration) : IAsy
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
+        await using (var advisoryLock = new NpgsqlCommand(
+            "SELECT pg_advisory_xact_lock(hashtext(@lock_key));", connection, transaction))
+        {
+            advisoryLock.Parameters.AddWithValue("lock_key", $"{academyId}|{courseId}|{currencyCode}|{countryCode ?? string.Empty}");
+            await advisoryLock.ExecuteNonQueryAsync(cancellationToken);
+        }
+
         const string previousSql = """
             SELECT amount_minor
             FROM marketplace_course_prices
