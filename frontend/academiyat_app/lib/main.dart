@@ -1796,6 +1796,79 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
   }
 
+  Future<void> _linkAssessmentsToLesson(
+    Map<String, dynamic> level,
+    Map<String, dynamic> lesson,
+  ) async {
+    final assessments = (level['assessments'] as List? ?? const [])
+        .whereType<Map>()
+        .where((item) => item['id'] != null)
+        .toList();
+    if (assessments.isEmpty) {
+      if (mounted) setState(() => _authoringMessage = 'أضف اختباراً إلى المستوى أولاً.');
+      return;
+    }
+
+    final selected = (lesson['assessmentRefs'] as List? ?? const [])
+        .map((item) => item.toString())
+        .toSet();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refreshDialog) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('ربط الاختبارات بالدرس'),
+            content: SizedBox(
+              width: 480,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final assessment in assessments)
+                      CheckboxListTile(
+                        value: selected.contains(assessment['id'].toString()),
+                        title: Text(
+                          _localizedText(assessment['title']) ??
+                              assessment['id'].toString(),
+                        ),
+                        subtitle: Text(
+                          '${(assessment['questions'] as List? ?? const []).length} سؤال • ${assessment['status'] ?? 'draft'}',
+                        ),
+                        onChanged: (checked) => refreshDialog(() {
+                          final id = assessment['id'].toString();
+                          if (checked == true) {
+                            selected.add(id);
+                          } else {
+                            selected.remove(id);
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('حفظ الربط'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (confirmed != true) return;
+
+    final updated = Map<String, dynamic>.from(lesson);
+    updated['assessmentRefs'] = selected.toList()..sort();
+    await _saveLessonDocument(level, updated);
+  }
+
   Future<void> _editLesson(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(lesson),
@@ -2295,6 +2368,15 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                                         onPressed: () => _editLesson(level, Map<String, dynamic>.from(rawLesson)),
                                         icon: const Icon(Icons.edit_outlined),
                                         label: const Text('تحرير الدرس'),
+                                      ),
+                                    if (_canEditContent && assessments.isNotEmpty)
+                                      OutlinedButton.icon(
+                                        onPressed: () => _linkAssessmentsToLesson(
+                                          level,
+                                          Map<String, dynamic>.from(rawLesson),
+                                        ),
+                                        icon: const Icon(Icons.link_outlined),
+                                        label: const Text('ربط الاختبارات بالدرس'),
                                       ),
                                     if (!_canEditContent)
                                       FilledButton.tonalIcon(
