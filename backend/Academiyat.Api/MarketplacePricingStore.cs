@@ -11,7 +11,7 @@ public sealed record CoursePriceRecord(
     string? CountryCode,
     DateTimeOffset EffectiveFrom);
 
-public sealed class MarketplacePricingStore(IConfiguration configuration)
+public sealed class MarketplacePricingStore(IConfiguration configuration) : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource = CreateDataSource(configuration);
 
@@ -142,6 +142,11 @@ public sealed class MarketplacePricingStore(IConfiguration configuration)
         await transaction.CommitAsync(cancellationToken);
         return new CoursePriceRecord(id, academyId, courseId, currencyCode, amountMinor,
             countryCode, effectiveFrom);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_dataSource is not null) await _dataSource.DisposeAsync();
     }
 
     private static void AddPriceScope(
