@@ -2729,8 +2729,48 @@ class AssessmentPage extends StatefulWidget {
 class _AssessmentPageState extends State<AssessmentPage> {
   final Map<String, Set<String>> _answers = {};
   bool _submitting = false;
+  bool _historyLoading = false;
   Map<String, dynamic>? _result;
+  List<Map<String, dynamic>> _history = [];
+  String? _historyError;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    if (_historyLoading) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    final enrollmentId = await _tokenStorage.read(
+      key: 'enrollment:${widget.academyId}:${widget.courseId}',
+    );
+    if (token == null || enrollmentId == null) return;
+    if (mounted) setState(() { _historyLoading = true; _historyError = null; });
+    try {
+      final assessmentId = widget.assessment['id'].toString();
+      final response = await http.get(
+        Uri.parse(widget.levelId == null
+            ? '$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/assessments/$assessmentId/attempts'
+            : '$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/$assessmentId/attempts'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر تحميل سجل المحاولات');
+      }
+      final rows = (body is Map ? body['attempts'] as List? : null) ?? const [];
+      if (mounted) setState(() {
+        _history = rows.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _historyError = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _historyLoading = false);
+    }
+  }
 
   Future<void> _submit() async {
     if (_submitting || _result != null) return;
@@ -2764,6 +2804,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر تصحيح الاختبار');
       }
       if (mounted) setState(() => _result = Map<String, dynamic>.from(body as Map));
+      await _loadHistory();
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -2784,6 +2825,34 @@ class _AssessmentPageState extends State<AssessmentPage> {
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (_historyLoading) const LinearProgressIndicator(),
+            if (_historyError != null)
+              ListTile(
+                leading: const Icon(Icons.history),
+                title: const Text('تعذر تحميل سجل المحاولات'),
+                subtitle: Text(_historyError!),
+                trailing: IconButton(onPressed: _loadHistory, icon: const Icon(Icons.refresh)),
+              ),
+            if (_history.isNotEmpty)
+              Card(
+                child: ExpansionTile(
+                  leading: const Icon(Icons.history),
+                  title: Text('سجل محاولاتك (' + _history.length.toString() + ')'),
+                  children: [
+                    for (final attempt in _history)
+                      ListTile(
+                        leading: Icon(attempt['passed'] == true ? Icons.verified_outlined : Icons.assignment_outlined),
+                        title: Text(attempt['passed'] == true ? 'اجتياز الاختبار' : 'لم يتم اجتياز الاختبار'),
+                        subtitle: Text(
+                          (attempt['score'] ?? '—').toString() + ' / ' + (attempt['maxScore'] ?? '—').toString() + ' • الإصدار ' + (attempt['assessmentVersion'] ?? '—').toString(),
+                        ),
+                        trailing: attempt['submittedAt'] == null
+                            ? null
+                            : Text(DateTime.tryParse(attempt['submittedAt'].toString())?.toLocal().toString().substring(0, 16) ?? ''),
+                      ),
+                  ],
+                ),
+              ),
             for (var index = 0; index < questions.length; index++) ...[
               Card(
                 child: Padding(
