@@ -672,6 +672,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               } else if (_isAssignedInstructor) {
                 _instructorLearners = _loadInstructorLearners();
                 _courseLevelProgress = _loadCourseLevelProgress();
+                _courseAssessmentProgress = _loadCourseAssessmentProgress();
               }
               _course = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
             });
@@ -1176,6 +1177,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                           onPressed: () => setState(() {
                             _instructorLearners = _loadInstructorLearners();
                             _courseLevelProgress = _loadCourseLevelProgress();
+                            _courseAssessmentProgress = _loadCourseAssessmentProgress();
                           }),
                           icon: const Icon(Icons.refresh),
                         ),
