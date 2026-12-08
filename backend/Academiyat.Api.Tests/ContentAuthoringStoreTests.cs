@@ -77,6 +77,59 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Editing_a_published_level_returns_course_to_private_review()
+    {
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!.AsObject();
+        level["status"] = "published";
+        level["provenance"]!["reviewStatus"] = "approved";
+        File.WriteAllText(LevelPath(), level.ToJsonString());
+
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["status"] = "published";
+        course["visibility"] = "public";
+        course["provenance"]!["reviewStatus"] = "approved";
+        course["levelRefs"]![0]!["status"] = "published";
+        course["levelRefs"]![0]!["reviewStatus"] = "approved";
+        File.WriteAllText(CoursePath(), course.ToJsonString());
+
+        var cataloguePath = Path.Combine(_root, "catalog", "courses-index.json");
+        var catalogue = JsonNode.Parse(await File.ReadAllTextAsync(cataloguePath))!.AsObject();
+        catalogue["courses"]![0]!["status"] = "published";
+        catalogue["courses"]![0]!["visibility"] = "public";
+        catalogue["courses"]![0]!["reviewStatus"] = "approved";
+        File.WriteAllText(cataloguePath, catalogue.ToJsonString());
+
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var replacement = new JsonObject
+        {
+            ["id"] = "quiz-1",
+            ["questions"] = new JsonArray
+            {
+                new JsonObject { ["id"] = "question-2", ["type"] = "single_choice" }
+            }
+        };
+
+        var result = await store.UpdateAssessmentAsync(
+            "programming", "sample-course", "level-1", "quiz-1",
+            replacement, 1, CancellationToken.None);
+
+        Assert.True(result.Success, result.Error);
+        var updatedLevel = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath()))!.AsObject();
+        var updatedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        var updatedCatalogue = JsonNode.Parse(await File.ReadAllTextAsync(cataloguePath))!.AsObject();
+
+        Assert.Equal("draft", updatedLevel["status"]!.GetValue<string>());
+        Assert.Equal("needs_review", updatedLevel["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal("draft", updatedCourse["status"]!.GetValue<string>());
+        Assert.Equal("private", updatedCourse["visibility"]!.GetValue<string>());
+        Assert.Equal("needs_review", updatedCourse["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal("draft", updatedCourse["levelRefs"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("draft", updatedCatalogue["courses"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("private", updatedCatalogue["courses"]![0]!["visibility"]!.GetValue<string>());
+        Assert.Equal("needs_review", updatedCatalogue["courses"]![0]!["reviewStatus"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Course_publication_is_rejected_until_every_level_is_approved()
     {
         var store = new ContentAuthoringStore(_environment, _configuration);
