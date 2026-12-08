@@ -1846,20 +1846,33 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var result = await store.UpdateCourseAsync(
         academyId, courseId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.updated", "course", courseId, null, ct);
+    {
+        try
+        {
+            await identity.RecordAuditEventAsync(
+                ActorId(principal), academyId, "course.updated", "course", courseId, null, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Could not record course update audit event for {AcademyId}/{CourseId}.",
+                academyId, courseId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
     string academyId, string courseId, string levelId, UpdateDocumentRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
             principal, identity, store, academyId, courseId, levelId, ct))
@@ -1867,20 +1880,44 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.updated", "level", levelId, null, ct);
+    {
+        try
+        {
+            await identity.RecordAuditEventAsync(
+                ActorId(principal), academyId, "level.updated", "level", levelId, null, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Could not record level update audit event for {AcademyId}/{CourseId}/{LevelId}.",
+                academyId, courseId, levelId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons", async (
     string academyId, string courseId, string levelId, AddLessonRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal,
+    ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
     if (result.Success)
-        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.created", "lesson",
-            request.Lesson["id"]?.ToString() ?? "unknown", new JsonObject { ["placement"] = request.Placement }, ct);
+    {
+        try
+        {
+            await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.created", "lesson",
+                request.Lesson["id"]?.ToString() ?? "unknown",
+                new JsonObject { ["placement"] = request.Placement }, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception,
+                "Could not record lesson creation audit event for {AcademyId}/{CourseId}/{LevelId}.",
+                academyId, courseId, levelId);
+        }
+    }
     return ToWriteResult(result);
 }).RequireAuthorization();
 
