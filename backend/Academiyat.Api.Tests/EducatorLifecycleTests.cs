@@ -69,17 +69,11 @@ public sealed class EducatorLifecycleTests
     [InlineData("https://user:password@www.youtube.com/@academiyat")]
     [InlineData("https://www.youtube.com:8443/@academiyat")]
     [InlineData("")]
-    [Theory]
+    [InlineData("not-a-url")]
     [InlineData("https://youtube.com/@")]
     [InlineData("https://youtube.com/channel/")]
     [InlineData("https://youtube.com/user/")]
     [InlineData("https://youtube.com/c/")]
-    public void YouTubeChannelUrl_RejectsEmptyChannelIdentifiers(string url)
-    {
-        Assert.False(CreatorWorkspaceStore.IsValidYouTubeChannelUrl(url));
-    }
-
-    [InlineData("not-a-url")]
     public void YouTubeChannelUrl_RejectsNonChannelOrUntrustedUrls(string url)
     {
         Assert.False(CreatorWorkspaceStore.IsValidYouTubeChannelUrl(url));
