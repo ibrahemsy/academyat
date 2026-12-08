@@ -1590,21 +1590,30 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members/export", async (
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
     string academyId, JsonObject course, ContentAuthoringStore content,
-    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    IdentityStore identity, ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var result = await content.CreateCourseAsync(academyId, course, ct);
     if (!result.Success) return ToWriteResult(result);
     var createdCourseId = result.Document?["id"]?.ToString() ?? "unknown";
-    await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.created", "course",
-        createdCourseId, null, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "course.created", "course",
+            createdCourseId, null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record course creation audit event for {AcademyId}/{CourseId}.",
+            academyId, createdCourseId);
+    }
     return Results.Created($"/api/v1/academies/{academyId}/courses/{createdCourseId}", result.Document);
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", async (
     string academyId, string courseId, CreateLevelRequest request, ContentAuthoringStore content,
-    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    IdentityStore identity, ClaimsPrincipal principal, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
@@ -1612,8 +1621,17 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
         academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
     if (!result.Success) return ToWriteResult(result);
     var createdLevelId = result.Document?["id"]?.ToString() ?? "unknown";
-    await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.created", "level",
-        createdLevelId, null, ct);
+    try
+    {
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "level.created", "level",
+            createdLevelId, null, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record level creation audit event for {AcademyId}/{CourseId}/{LevelId}.",
+            academyId, courseId, createdLevelId);
+    }
     return Results.Created(
         $"/api/v1/academies/{academyId}/courses/{courseId}/levels/{createdLevelId}",
         result.Document);
