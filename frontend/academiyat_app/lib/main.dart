@@ -8,6 +8,7 @@ import 'package:video_player/video_player.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http_parser/http_parser.dart';
+import 'features/creator/educator_workspace_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -178,6 +179,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 builder: (_) => const AuthPage(),
               )),
               icon: const Icon(Icons.account_circle_outlined),
+            ),
+            IconButton(
+              tooltip: 'مساحة المدرّس وصانع المحتوى',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const EducatorWorkspacePage(apiBaseUrl: apiBaseUrl),
+              )),
+              icon: const Icon(Icons.co_present_outlined),
             ),
             IconButton(
               tooltip: 'تحديث المحتوى',
