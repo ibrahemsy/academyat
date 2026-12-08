@@ -768,28 +768,34 @@ public sealed class IdentityStore : IAsyncDisposable
         if (_dataSource is null) return false;
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            SELECT
-              EXISTS (SELECT 1 FROM academy_users WHERE id = @user AND global_role = 'super_admin')
-              OR EXISTS (
-                SELECT 1 FROM academy_memberships
-                WHERE user_id = @user AND academy_id = @academy
-                  AND status = 'active' AND role = 'academy_admin'
-              )
-              OR EXISTS (
-                SELECT 1 FROM academy_course_instructors i
-                JOIN academy_memberships m
-                  ON m.academy_id = i.academy_id AND m.user_id = i.user_id
-                WHERE i.user_id = @user AND i.academy_id = @academy
-                  AND i.course_id = @course AND m.status = 'active' AND m.role = 'instructor'
-              )
-              OR EXISTS (
-                SELECT 1 FROM course_enrollments e
-                JOIN academy_memberships m
-                  ON m.academy_id = e.academy_id AND m.user_id = e.user_id
-                WHERE e.user_id = @user AND e.academy_id = @academy
-                  AND e.course_id = @course AND e.status = 'active'
-                  AND m.status = 'active' AND m.role = 'student'
-              );
+            SELECT EXISTS (
+              SELECT 1
+              FROM academy_users u
+              WHERE u.id = @user AND u.is_active = true
+                AND (
+                  u.global_role = 'super_admin'
+                  OR EXISTS (
+                    SELECT 1 FROM academy_memberships m
+                    WHERE m.user_id = u.id AND m.academy_id = @academy
+                      AND m.status = 'active' AND m.role = 'academy_admin'
+                  )
+                  OR EXISTS (
+                    SELECT 1 FROM academy_course_instructors i
+                    JOIN academy_memberships m
+                      ON m.academy_id = i.academy_id AND m.user_id = i.user_id
+                    WHERE i.user_id = u.id AND i.academy_id = @academy
+                      AND i.course_id = @course AND m.status = 'active' AND m.role = 'instructor'
+                  )
+                  OR EXISTS (
+                    SELECT 1 FROM course_enrollments e
+                    JOIN academy_memberships m
+                      ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+                    WHERE e.user_id = u.id AND e.academy_id = @academy
+                      AND e.course_id = @course AND e.status = 'active'
+                      AND m.status = 'active' AND m.role = 'student'
+                  )
+                )
+            );
             """, connection);
         command.Parameters.AddWithValue("user", userId);
         command.Parameters.AddWithValue("academy", academyId);
