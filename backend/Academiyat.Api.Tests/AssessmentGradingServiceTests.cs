@@ -40,6 +40,35 @@ public sealed class AssessmentGradingServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Returns_configured_maximum_attempts_with_grade()
+    {
+        var (grade, error) = await _grader.GradeLevelAssessmentAsync(
+            "programming", "sample-course", "level-1", "quiz-1",
+            new Dictionary<string, string[]> { ["question-1"] = ["option-a"] },
+            CancellationToken.None);
+
+        Assert.Null(error);
+        Assert.Equal(3, grade!.MaxAttempts);
+    }
+
+    [Fact]
+    public async Task Rejects_invalid_maximum_attempt_setting()
+    {
+        var path = LevelPath();
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(path))!.AsObject();
+        level["assessments"]![0]!["maxAttempts"] = 0;
+        await File.WriteAllTextAsync(path, level.ToJsonString());
+
+        var (grade, error) = await _grader.GradeLevelAssessmentAsync(
+            "programming", "sample-course", "level-1", "quiz-1",
+            new Dictionary<string, string[]> { ["question-1"] = ["option-a"] },
+            CancellationToken.None);
+
+        Assert.Null(grade);
+        Assert.Equal("invalid_max_attempts", error);
+    }
+
+    [Fact]
     public async Task Rejects_published_assessment_that_has_not_been_approved()
     {
         var path = LevelPath();
@@ -77,6 +106,7 @@ public sealed class AssessmentGradingServiceTests : IDisposable
                     ["reviewStatus"] = "approved",
                     ["version"] = 1,
                     ["passThresholdPercent"] = 70,
+                    ["maxAttempts"] = 3,
                     ["questions"] = new JsonArray
                     {
                         new JsonObject
