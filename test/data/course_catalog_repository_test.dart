@@ -12,4 +12,12 @@ void main() {
     expect(courses, isNotEmpty);
     expect(ids.length, courses.length);
   });
+
+  test('loads all configured education stages and their tracks', () async {
+    const repository = CourseCatalogRepository();
+    final stages = await repository.loadStages();
+
+    expect(stages.map((stage) => stage.id), containsAll(['basic', 'secondary', 'university', 'professional']));
+    expect(stages.every((stage) => stage.tracks.isNotEmpty), isTrue);
+  });
 }
