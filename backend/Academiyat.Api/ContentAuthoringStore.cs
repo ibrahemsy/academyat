@@ -692,6 +692,8 @@ public sealed class ContentAuthoringStore(
 
                     if (assessment["questions"] is not JsonArray questions || questions.Count == 0)
                         return Fail("assessment_has_no_questions");
+                    if (questions.Any(question => question is not JsonObject))
+                        return Fail("invalid_assessment_question");
 
                     var questionIds = new HashSet<string>(StringComparer.Ordinal);
                     foreach (var question in questions.OfType<JsonObject>())
@@ -717,7 +719,8 @@ public sealed class ContentAuthoringStore(
                         }
                         if (questionType is not ("single_choice" or "multiple_choice")
                             || question["options"] is not JsonArray options
-                            || options.Count < 2)
+                            || options.Count < 2
+                            || options.Any(option => option is not JsonObject))
                             return Fail("invalid_assessment_question");
 
                         var optionIds = new HashSet<string>(StringComparer.Ordinal);
@@ -753,7 +756,9 @@ public sealed class ContentAuthoringStore(
                     }
                     assessment["status"] = "published";
                     assessment["reviewStatus"] = "approved";
-                    assessment["version"] = Math.Max(1, assessment["version"]?.GetValue<int>() ?? 1);
+                    assessment["version"] = assessment["version"] is JsonValue assessmentVersionValue
+                        && assessmentVersionValue.TryGetValue<int>(out var assessmentVersion)
+                        ? Math.Max(1, assessmentVersion) : 1;
                 }
             }
 
