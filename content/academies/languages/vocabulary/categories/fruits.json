@@ -15,7 +15,7 @@
       "composition": "one isolated object centered",
       "style": "realistic educational photography"
     },
-    "note": "Image files are intentionally not generated in this content commit. Each concept keeps one shared image reference for every language."
+    "note": "40 multilingual fruit concepts are registered. Image files are intentionally deferred; each concept has one shared image reference across all languages."
   },
   "items": [
     {
@@ -261,6 +261,756 @@
         },
         "tr": {
           "word": "Üzüm"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0011",
+      "image": {
+        "filename": "fr0011.webp",
+        "path": "images/vocabulary/fruits/fr0011.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Watermelon"
+        },
+        "ar": {
+          "word": "بطيخ"
+        },
+        "tr": {
+          "word": "Karpuz"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0012",
+      "image": {
+        "filename": "fr0012.webp",
+        "path": "images/vocabulary/fruits/fr0012.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Melon"
+        },
+        "ar": {
+          "word": "شمام"
+        },
+        "tr": {
+          "word": "Kavun"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0013",
+      "image": {
+        "filename": "fr0013.webp",
+        "path": "images/vocabulary/fruits/fr0013.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Pineapple"
+        },
+        "ar": {
+          "word": "أناناس"
+        },
+        "tr": {
+          "word": "Ananas"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0014",
+      "image": {
+        "filename": "fr0014.webp",
+        "path": "images/vocabulary/fruits/fr0014.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Mango"
+        },
+        "ar": {
+          "word": "مانجو"
+        },
+        "tr": {
+          "word": "Mango"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0015",
+      "image": {
+        "filename": "fr0015.webp",
+        "path": "images/vocabulary/fruits/fr0015.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Kiwi"
+        },
+        "ar": {
+          "word": "كيوي"
+        },
+        "tr": {
+          "word": "Kivi"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0016",
+      "image": {
+        "filename": "fr0016.webp",
+        "path": "images/vocabulary/fruits/fr0016.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Lemon"
+        },
+        "ar": {
+          "word": "ليمون"
+        },
+        "tr": {
+          "word": "Limon"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0017",
+      "image": {
+        "filename": "fr0017.webp",
+        "path": "images/vocabulary/fruits/fr0017.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Lime"
+        },
+        "ar": {
+          "word": "ليمون أخضر"
+        },
+        "tr": {
+          "word": "Misket limonu"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0018",
+      "image": {
+        "filename": "fr0018.webp",
+        "path": "images/vocabulary/fruits/fr0018.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Grapefruit"
+        },
+        "ar": {
+          "word": "جريب فروت"
+        },
+        "tr": {
+          "word": "Greyfurt"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0019",
+      "image": {
+        "filename": "fr0019.webp",
+        "path": "images/vocabulary/fruits/fr0019.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Pomegranate"
+        },
+        "ar": {
+          "word": "رمان"
+        },
+        "tr": {
+          "word": "Nar"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0020",
+      "image": {
+        "filename": "fr0020.webp",
+        "path": "images/vocabulary/fruits/fr0020.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Fig"
+        },
+        "ar": {
+          "word": "تين"
+        },
+        "tr": {
+          "word": "İncir"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0021",
+      "image": {
+        "filename": "fr0021.webp",
+        "path": "images/vocabulary/fruits/fr0021.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Date"
+        },
+        "ar": {
+          "word": "تمر"
+        },
+        "tr": {
+          "word": "Hurma"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0022",
+      "image": {
+        "filename": "fr0022.webp",
+        "path": "images/vocabulary/fruits/fr0022.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Coconut"
+        },
+        "ar": {
+          "word": "جوز الهند"
+        },
+        "tr": {
+          "word": "Hindistan cevizi"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0023",
+      "image": {
+        "filename": "fr0023.webp",
+        "path": "images/vocabulary/fruits/fr0023.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Avocado"
+        },
+        "ar": {
+          "word": "أفوكادو"
+        },
+        "tr": {
+          "word": "Avokado"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0024",
+      "image": {
+        "filename": "fr0024.webp",
+        "path": "images/vocabulary/fruits/fr0024.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Guava"
+        },
+        "ar": {
+          "word": "جوافة"
+        },
+        "tr": {
+          "word": "Guava"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0025",
+      "image": {
+        "filename": "fr0025.webp",
+        "path": "images/vocabulary/fruits/fr0025.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Persimmon"
+        },
+        "ar": {
+          "word": "كاكي"
+        },
+        "tr": {
+          "word": "Trabzon hurması"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0026",
+      "image": {
+        "filename": "fr0026.webp",
+        "path": "images/vocabulary/fruits/fr0026.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Quince"
+        },
+        "ar": {
+          "word": "سفرجل"
+        },
+        "tr": {
+          "word": "Ayva"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0027",
+      "image": {
+        "filename": "fr0027.webp",
+        "path": "images/vocabulary/fruits/fr0027.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Nectarine"
+        },
+        "ar": {
+          "word": "نكتارين"
+        },
+        "tr": {
+          "word": "Nektarin"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0028",
+      "image": {
+        "filename": "fr0028.webp",
+        "path": "images/vocabulary/fruits/fr0028.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Raspberry"
+        },
+        "ar": {
+          "word": "توت العليق"
+        },
+        "tr": {
+          "word": "Ahududu"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0029",
+      "image": {
+        "filename": "fr0029.webp",
+        "path": "images/vocabulary/fruits/fr0029.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Blueberry"
+        },
+        "ar": {
+          "word": "توت أزرق"
+        },
+        "tr": {
+          "word": "Yaban mersini"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0030",
+      "image": {
+        "filename": "fr0030.webp",
+        "path": "images/vocabulary/fruits/fr0030.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Blackberry"
+        },
+        "ar": {
+          "word": "توت أسود"
+        },
+        "tr": {
+          "word": "Böğürtlen"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0031",
+      "image": {
+        "filename": "fr0031.webp",
+        "path": "images/vocabulary/fruits/fr0031.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Mulberry"
+        },
+        "ar": {
+          "word": "توت"
+        },
+        "tr": {
+          "word": "Dut"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0032",
+      "image": {
+        "filename": "fr0032.webp",
+        "path": "images/vocabulary/fruits/fr0032.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Cranberry"
+        },
+        "ar": {
+          "word": "توت بري أحمر"
+        },
+        "tr": {
+          "word": "Turna yemişi"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0033",
+      "image": {
+        "filename": "fr0033.webp",
+        "path": "images/vocabulary/fruits/fr0033.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Lychee"
+        },
+        "ar": {
+          "word": "ليتشي"
+        },
+        "tr": {
+          "word": "Liçi"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0034",
+      "image": {
+        "filename": "fr0034.webp",
+        "path": "images/vocabulary/fruits/fr0034.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Dragon fruit"
+        },
+        "ar": {
+          "word": "فاكهة التنين"
+        },
+        "tr": {
+          "word": "Ejder meyvesi"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0035",
+      "image": {
+        "filename": "fr0035.webp",
+        "path": "images/vocabulary/fruits/fr0035.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Passion fruit"
+        },
+        "ar": {
+          "word": "فاكهة العاطفة"
+        },
+        "tr": {
+          "word": "Çarkıfelek meyvesi"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0036",
+      "image": {
+        "filename": "fr0036.webp",
+        "path": "images/vocabulary/fruits/fr0036.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Star fruit"
+        },
+        "ar": {
+          "word": "فاكهة النجمة"
+        },
+        "tr": {
+          "word": "Yıldız meyvesi"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0037",
+      "image": {
+        "filename": "fr0037.webp",
+        "path": "images/vocabulary/fruits/fr0037.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Jackfruit"
+        },
+        "ar": {
+          "word": "جاك فروت"
+        },
+        "tr": {
+          "word": "Jackfruit"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0038",
+      "image": {
+        "filename": "fr0038.webp",
+        "path": "images/vocabulary/fruits/fr0038.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Durian"
+        },
+        "ar": {
+          "word": "دوريان"
+        },
+        "tr": {
+          "word": "Durian"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0039",
+      "image": {
+        "filename": "fr0039.webp",
+        "path": "images/vocabulary/fruits/fr0039.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Papaya"
+        },
+        "ar": {
+          "word": "بابايا"
+        },
+        "tr": {
+          "word": "Papaya"
+        }
+      },
+      "tags": [
+        "fruit"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "fr0040",
+      "image": {
+        "filename": "fr0040.webp",
+        "path": "images/vocabulary/fruits/fr0040.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Tangerine"
+        },
+        "ar": {
+          "word": "يوسفي"
+        },
+        "tr": {
+          "word": "Mandalina"
         }
       },
       "tags": [
