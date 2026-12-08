@@ -1288,6 +1288,22 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     return ToWriteResult(result);
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments", async (
+    string academyId, string courseId, string levelId,
+    UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, academyId, courseId, request.Document, ct))
+        return Results.Forbid();
+    var result = await store.AddAssessmentAsync(
+        academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "assessment.created", "assessment",
+            request.Document["id"]?.ToString() ?? string.Empty, null, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization();
+
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}", async (
     string academyId, string courseId, string levelId, string assessmentId,
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
