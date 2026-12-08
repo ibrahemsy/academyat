@@ -1180,7 +1180,8 @@ app.MapGet("/api/v1/certificates/{certificateNumber}/verify", async (
 
 app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", async (
     Guid enrollmentId, string academyId, string courseId, ClaimsPrincipal principal,
-    IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
+    IdentityStore identity, CourseContentStore content, ILogger<Program> logger,
+    CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -1237,13 +1238,25 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate", asyn
     if (certificate!.Status == "revoked")
         return Results.Conflict(new { code = "certificate_revoked" });
 
-    await identity.RecordAuditEventAsync(
-        userId.Value, academyId, "certificate.issued_or_retrieved", "certificate",
-        certificate.Id.ToString(), new JsonObject
-        {
-            ["certificateNumber"] = certificate.CertificateNumber,
-            ["courseId"] = courseId
-        }, ct);
+    // Certificate issuance is already committed by IssueCertificateAsync.
+    // Audit storage is secondary and must not turn a successful issuance into
+    // an apparent failure that prompts clients to retry.
+    try
+    {
+        await identity.RecordAuditEventAsync(
+            userId.Value, academyId, "certificate.issued_or_retrieved", "certificate",
+            certificate.Id.ToString(), new JsonObject
+            {
+                ["certificateNumber"] = certificate.CertificateNumber,
+                ["courseId"] = courseId
+            }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record certificate issuance audit event for {AcademyId}/{CertificateId}.",
+            academyId, certificate.Id);
+    }
 
     return Results.Ok(new
     {
