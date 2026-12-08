@@ -2066,9 +2066,31 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
         return false;
     }
 
-    var status = storedDocument["status"]?.GetValue<string>();
-    var reviewStatus = storedDocument["reviewStatus"]?.GetValue<string>()
-        ?? storedDocument["provenance"]?["reviewStatus"]?.GetValue<string>();
+    // Treat malformed persisted metadata as a denial, not as an API 500
+    // or as a missing review status that could accidentally authorize editing.
+    static bool TryReadOptionalString(JsonNode? node, out string? value)
+    {
+        if (node is null)
+        {
+            value = null;
+            return true;
+        }
+        if (node is JsonValue jsonValue && jsonValue.TryGetValue<string>(out var parsed))
+        {
+            value = parsed;
+            return true;
+        }
+        value = null;
+        return false;
+    }
+
+    if (!TryReadOptionalString(storedDocument["status"], out var status))
+        return false;
+    var reviewNode = storedDocument["reviewStatus"]
+        ?? storedDocument["provenance"]?["reviewStatus"];
+    if (!TryReadOptionalString(reviewNode, out var reviewStatus))
+        return false;
+
     return (status is "draft" or "review")
         && (reviewStatus is null or "needs_review" or "in_review");
 }
