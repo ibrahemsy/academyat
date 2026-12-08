@@ -95,6 +95,9 @@ public sealed class ContentAuthoringStore(
         var courseId = course["id"]?.GetValue<string>() ?? "";
         if (!Safe(academyId) || !Safe(courseId)) return Fail("invalid_identifier");
         if (course["documentType"]?.GetValue<string>() != "course") return Fail("invalid_course_document");
+        if (course["isFree"] is not null
+            && (course["isFree"] is not JsonValue freeValue || !freeValue.TryGetValue<bool>(out _)))
+            return Fail("invalid_course_pricing");
         var coursePath = CoursePath(academyId, courseId);
         var gate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(cancellationToken);
@@ -120,6 +123,7 @@ public sealed class ContentAuthoringStore(
                 document["schemaVersion"] ??= "1.0.0";
                 document["status"] = "draft";
                 document["visibility"] = "private";
+                document["isFree"] ??= JsonValue.Create(false);
                 document["contentVersion"] = 1;
                 document["createdAt"] ??= DateTimeOffset.UtcNow.ToString("O");
                 document["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
@@ -267,6 +271,14 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, JsonObject replacement, int expectedVersion,
         CancellationToken cancellationToken)
     {
+        if (replacement["isFree"] is not null
+            && (replacement["isFree"] is not JsonValue freeValue || !freeValue.TryGetValue<bool>(out _)))
+            return Fail("invalid_course_pricing");
+        var currentCourse = await ReadObjectAsync(CoursePath(academyId, courseId), cancellationToken);
+        if (currentCourse is null) return Fail("course_not_found");
+        // Older clients may omit isFree on edits; preserve the stored value.
+        replacement["isFree"] ??= currentCourse["isFree"]?.DeepClone() ?? JsonValue.Create(false);
+
         var catalogSnapshot = await ReadObjectAsync(
             Path.Combine(ContentRoot, "catalog", "courses-index.json"), cancellationToken);
         if (catalogSnapshot?["academies"] is not JsonArray academyEntries)
