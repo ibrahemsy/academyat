@@ -575,12 +575,17 @@ app.MapPost("/api/v1/auth/register", async (
     }
     if (configuration.GetValue("Auth:RequireEmailConfirmation", false) && !user.EmailConfirmed)
     {
-        if (!emailDelivery.IsConfigured || !verificationEmailSent)
-            return Results.Problem(title: "Email delivery is not configured or unavailable", statusCode: 503);
+        // Registration and academy membership are already committed. Do not
+        // report a 503 that encourages a retry which can only hit
+        // email_already_registered; the verification-request endpoint can
+        // safely issue another message when delivery becomes available.
         return Results.Accepted(value: new {
             code = "email_confirmation_required",
             membershipStatus,
-            message = "تحقق من بريدك الإلكتروني لتفعيل الحساب."
+            verificationEmailSent,
+            message = verificationEmailSent
+                ? "تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتفعيل الحساب."
+                : "تم إنشاء الحساب، لكن تعذر إرسال رسالة التحقق حالياً. أعد طلب رسالة التحقق لاحقاً."
         });
     }
     var accessTokenId = Guid.NewGuid();
