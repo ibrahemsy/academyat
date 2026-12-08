@@ -698,8 +698,12 @@ public sealed class ContentAuthoringStore(
                 if (reference is null) return Fail("level_reference_not_found");
 
                 level["status"] = "published";
-                level["provenance"] ??= new JsonObject();
-                level["provenance"]!["reviewStatus"] = "approved";
+                if (level["provenance"] is not JsonObject provenance)
+                {
+                    provenance = new JsonObject();
+                    level["provenance"] = provenance;
+                }
+                provenance["reviewStatus"] = "approved";
                 level["version"] = (level["version"]?.GetValue<int>() ?? 1) + 1;
                 level["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                 reference["status"] = "published";
@@ -743,6 +747,8 @@ public sealed class ContentAuthoringStore(
                 return Fail("document_identity_mismatch");
             if (course["levelRefs"] is not JsonArray references || references.Count == 0)
                 return Fail("course_has_no_levels");
+            if (references.Any(reference => reference is not JsonObject))
+                return Fail("invalid_level_reference");
 
             foreach (var reference in references.OfType<JsonObject>())
             {
@@ -754,6 +760,9 @@ public sealed class ContentAuthoringStore(
                 var levelPath = LevelPath(academyId, courseId, referencedId);
                 var level = await ReadObjectAsync(levelPath, cancellationToken);
                 if (level is null
+                    || level["documentType"]?.GetValue<string>() != "level"
+                    || level["id"]?.GetValue<string>() != referencedId
+                    || level["courseId"]?.GetValue<string>() != courseId
                     || level["status"]?.GetValue<string>() != "published"
                     || level["provenance"]?["reviewStatus"]?.GetValue<string>() != "approved")
                     return Fail("course_contains_unapproved_levels");
@@ -773,8 +782,12 @@ public sealed class ContentAuthoringStore(
 
                 course["status"] = "published";
                 course["visibility"] = "public";
-                course["provenance"] ??= new JsonObject();
-                course["provenance"]!["reviewStatus"] = "approved";
+                if (course["provenance"] is not JsonObject provenance)
+                {
+                    provenance = new JsonObject();
+                    course["provenance"] = provenance;
+                }
+                provenance["reviewStatus"] = "approved";
                 course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
                 course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                 entry["status"] = "published";
