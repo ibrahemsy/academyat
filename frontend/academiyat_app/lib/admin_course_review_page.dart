@@ -766,7 +766,7 @@ class _AdminCourseReviewPageState extends State<AdminCourseReviewPage> {
                         title: Text(_localized(level['title']) ??
                             level['id']?.toString() ?? 'مستوى'),
                         subtitle: Text(
-                          'الحالة: ${_stateLabel(level['status'])} · المراجعة: ${_stateLabel(level['reviewStatus'])}',
+                          'الحالة: ${_stateLabel(level['status'])} · المراجعة: ${_stateLabel(adminCourseReviewStatus(Map<String, dynamic>.from(level)))}',
                         ),
                         trailing: const Icon(Icons.chevron_left),
                         onTap: () {
