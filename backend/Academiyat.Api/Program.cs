@@ -603,6 +603,7 @@ app.MapPost("/api/v1/auth/login", async (
     IdentityStore store,
     AuthTokenService tokens,
     IConfiguration configuration,
+    ILogger<Program> logger,
     CancellationToken ct) =>
 {
     if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
@@ -620,9 +621,17 @@ app.MapPost("/api/v1/auth/login", async (
     if (configuration.GetValue("Auth:RequireEmailConfirmation", false)
         && !user!.EmailConfirmed)
         return Results.Problem(title: "Email confirmation is required", statusCode: 403);
-    await store.RecordAuditEventAsync(
-        user!.Id, null, "account.login_succeeded", "user", user.Id.ToString(),
-        new JsonObject { ["authentication"] = "password" }, ct);
+    try
+    {
+        await store.RecordAuditEventAsync(
+            user!.Id, null, "account.login_succeeded", "user", user.Id.ToString(),
+            new JsonObject { ["authentication"] = "password" }, ct);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        logger.LogWarning(exception,
+            "Could not record successful-login audit event for user {UserId}.", user!.Id);
+    }
     var accessTokenId = Guid.NewGuid();
     var accessToken = tokens.Create(user, accessTokenId);
     var refreshToken = await store.CreateRefreshTokenAsync(user.Id, accessTokenId, ct);
