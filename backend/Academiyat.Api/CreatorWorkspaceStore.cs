@@ -273,6 +273,28 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         return null;
     }
 
+    public static bool IsValidYouTubeChannelUrl(string? channelUrl)
+    {
+        if (string.IsNullOrWhiteSpace(channelUrl)
+            || !Uri.TryCreate(channelUrl.Trim(), UriKind.Absolute, out var uri))
+            return false;
+
+        if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+            || !string.IsNullOrEmpty(uri.UserInfo)
+            || !uri.IsDefaultPort)
+            return false;
+
+        var host = uri.IdnHost.ToLowerInvariant();
+        if (host is not ("youtube.com" or "www.youtube.com" or "m.youtube.com"))
+            return false;
+
+        var path = uri.AbsolutePath;
+        return path.StartsWith("/@", StringComparison.Ordinal)
+            || path.StartsWith("/channel/", StringComparison.Ordinal)
+            || path.StartsWith("/user/", StringComparison.Ordinal)
+            || path.StartsWith("/c/", StringComparison.Ordinal);
+    }
+
     public async Task<(CreatorExternalChannelRecord? Channel, string? Error)> LinkYouTubeChannelAsync(
         Guid userId,
         string externalChannelId,
@@ -285,8 +307,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             return (null, "invalid_channel_id");
         if (string.IsNullOrWhiteSpace(channelTitle) || channelTitle.Length > 300)
             return (null, "invalid_channel_title");
-        if (string.IsNullOrWhiteSpace(channelUrl) || !Uri.TryCreate(channelUrl, UriKind.Absolute, out var uri)
-            || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+        if (!IsValidYouTubeChannelUrl(channelUrl))
             return (null, "invalid_channel_url");
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
