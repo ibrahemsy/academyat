@@ -836,6 +836,55 @@ app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
 }).RequireAuthorization();
 
 
+app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/assessments/{assessmentId}/attempts", async (
+    Guid enrollmentId, string academyId, string courseId, string assessmentId,
+    ClaimsPrincipal principal, CourseContentStore content, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.HasActiveEnrollmentAsync(userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
+    var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
+    if (courseJson is null || !LearningContentLookup.ContainsAssessment(courseJson, assessmentId))
+        return Results.NotFound(new { code = "published_assessment_not_found" });
+    try
+    {
+        var attempts = await identity.GetAssessmentAttemptsAsync(
+            userId.Value, enrollmentId, academyId, courseId, assessmentId, ct);
+        return Results.Ok(new { assessmentId, attempts, total = attempts.Count });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    }
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}/attempts", async (
+    Guid enrollmentId, string academyId, string courseId, string levelId, string assessmentId,
+    ClaimsPrincipal principal, CourseContentStore content, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.HasActiveEnrollmentAsync(userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
+    var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
+    if (courseJson is null || !LearningContentLookup.ContainsLevel(courseJson, levelId))
+        return Results.NotFound(new { code = "published_level_not_found" });
+    var levelJson = await content.ReadLevelAsync(academyId, courseId, levelId, ct);
+    if (levelJson is null || !LearningContentLookup.ContainsAssessment(levelJson, assessmentId))
+        return Results.NotFound(new { code = "published_assessment_not_found" });
+    try
+    {
+        var attempts = await identity.GetAssessmentAttemptsAsync(
+            userId.Value, enrollmentId, academyId, courseId, assessmentId, ct);
+        return Results.Ok(new { assessmentId, attempts, total = attempts.Count });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    }
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/assessments/{assessmentId}/attempts", async (
     Guid enrollmentId, string academyId, string courseId, string assessmentId,
     SubmitAssessmentRequest request, ClaimsPrincipal principal, CourseContentStore content,
