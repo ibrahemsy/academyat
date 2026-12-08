@@ -1,6 +1,9 @@
 name: Academiyat Build Verification
 
 on:
+  push:
+    branches:
+      - work/chatgpt-admin-course-review-ui
   pull_request:
     paths:
       - "frontend/academiyat_app/**"
