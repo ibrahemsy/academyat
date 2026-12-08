@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:academiyat_app/core/learning_helpers.dart';
+import 'package:academiyat_app/core/catalogue_models.dart';
 
 void main() {
   group('calculateWeightedLearningProgress', () {
@@ -61,6 +62,32 @@ void main() {
         ),
         100,
       );
+    });
+  });
+
+
+  group('Catalogue.fromJson', () {
+    test('parses academy and course records while applying safe defaults', () {
+      final catalogue = Catalogue.fromJson({
+        'academies': [
+          {'id': 'programming', 'title': {'ar': 'البرمجة'}},
+        ],
+        'courses': [
+          {'id': 'flutter-basics', 'status': 'published'},
+        ],
+      });
+
+      expect(catalogue.academies, hasLength(1));
+      expect(catalogue.academies.single.arabicTitle, 'البرمجة');
+      expect(catalogue.academies.single.stage, 'professional');
+      expect(catalogue.courses.single['id'], 'flutter-basics');
+    });
+
+    test('handles missing catalogue collections as empty lists', () {
+      final catalogue = Catalogue.fromJson(const {});
+
+      expect(catalogue.academies, isEmpty);
+      expect(catalogue.courses, isEmpty);
     });
   });
 
