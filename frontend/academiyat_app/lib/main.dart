@@ -1870,15 +1870,18 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       setState(() => _authoringMessage = 'أضف وحدة إلى المستوى أولاً.');
       return;
     }
-    final unit = Map<String, dynamic>.from(units.first);
-    final unitId = unit['id'].toString();
-    final existing = (unit['lessons'] as List? ?? const []).whereType<Map>().toList();
+    String selectedUnitId = units.first['id'].toString();
+    List<Map> lessonsForSelectedUnit() {
+      final selected = units.firstWhere((item) => item['id'].toString() == selectedUnitId);
+      return (selected['lessons'] as List? ?? const []).whereType<Map>().toList();
+    }
     final id = TextEditingController();
     final titleAr = TextEditingController();
     final titleEn = TextEditingController();
     final contentAr = TextEditingController();
     String placement = 'end';
-    String? anchor = existing.isEmpty ? null : existing.first['id'].toString();
+    String? anchor = lessonsForSelectedUnit().isEmpty
+        ? null : lessonsForSelectedUnit().first['id'].toString();
     final request = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -1892,6 +1895,20 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    DropdownButtonFormField<String>(
+                      value: selectedUnitId,
+                      decoration: const InputDecoration(labelText: 'الوحدة التي سيضاف إليها الدرس'),
+                      items: units.map((item) => DropdownMenuItem(
+                        value: item['id'].toString(),
+                        child: Text(_localizedText(item['title']) ?? item['id'].toString()),
+                      )).toList(),
+                      onChanged: (value) => refreshDialog(() {
+                        selectedUnitId = value ?? selectedUnitId;
+                        final lessons = lessonsForSelectedUnit();
+                        anchor = lessons.isEmpty ? null : lessons.first['id'].toString();
+                        placement = 'end';
+                      }),
+                    ),
                     TextField(controller: id, decoration: const InputDecoration(labelText: 'معرّف الدرس')),
                     TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'عنوان الدرس بالعربية')),
                     TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'عنوان الدرس بالإنجليزية')),
@@ -1899,7 +1916,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                     DropdownButtonFormField<String>(
                       value: placement,
                       decoration: const InputDecoration(labelText: 'موضع الدرس'),
-                      items: existing.isEmpty
+                      items: lessonsForSelectedUnit().isEmpty
                           ? const [DropdownMenuItem(value: 'end', child: Text('نهاية الوحدة'))]
                           : const [
                               DropdownMenuItem(value: 'before', child: Text('قبل درس')),
@@ -1908,11 +1925,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                             ],
                       onChanged: (value) => refreshDialog(() => placement = value ?? 'end'),
                     ),
-                    if (placement != 'end' && existing.isNotEmpty)
+                    if (placement != 'end' && lessonsForSelectedUnit().isNotEmpty)
                       DropdownButtonFormField<String>(
                         value: anchor,
                         decoration: const InputDecoration(labelText: 'الدرس المرجعي'),
-                        items: existing.map((item) => DropdownMenuItem(
+                        items: lessonsForSelectedUnit().map((item) => DropdownMenuItem(
                           value: item['id'].toString(),
                           child: Text(_localizedText(item['title']) ?? item['id'].toString()),
                         )).toList(),
@@ -1926,6 +1943,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
               TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, {
+                  'unitId': selectedUnitId,
                   'id': id.text.trim(),
                   'titleAr': titleAr.text.trim(),
                   'titleEn': titleEn.text.trim(),
@@ -1959,7 +1977,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/lessons'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode({
-          'unitId': unitId,
+          'unitId': request['unitId'],
           'placement': request['placement'],
           'anchorLessonId': request['anchor'],
           'expectedVersion': level['version'],
