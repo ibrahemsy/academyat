@@ -3337,6 +3337,70 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                           ),
                       ],
                     ),
+                  if ((document['assessments'] as List? ?? const []).isNotEmpty) ...[
+                    const Divider(height: 28),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Text('بنك الاختبارات والأسئلة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    ),
+                    for (final assessment in (document['assessments'] as List).whereType<Map>())
+                      ExpansionTile(
+                        leading: const Icon(Icons.quiz_outlined),
+                        title: Text(_localizedText(assessment['title']) ?? assessment['id']?.toString() ?? 'اختبار'),
+                        subtitle: Text(
+                          '${(assessment['questions'] as List? ?? const []).length} سؤال • ${assessment['status'] ?? 'draft'} • الإصدار ${assessment['version'] ?? 1}',
+                        ),
+                        children: [
+                          for (final question in (assessment['questions'] as List? ?? const []).whereType<Map>())
+                            Card(
+                              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      _localizedText(question['prompt']) ??
+                                          _localizedText(question['text']) ??
+                                          question['id']?.toString() ?? 'سؤال',
+                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text('النوع: ${question['type'] ?? 'single_choice'} • الدرجة: ${question['points'] ?? 1}'),
+                                    for (final option in (question['options'] as List? ?? const []).whereType<Map>())
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 4),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              ((question['correctOptionId'] == option['id']) ||
+                                                  ((question['correctOptionIds'] as List? ?? const []).contains(option['id'])))
+                                                  ? Icons.check_circle
+                                                  : Icons.radio_button_unchecked,
+                                              size: 16,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                _localizedText(option['text']) ??
+                                                    _localizedText(option['label']) ??
+                                                    option['id']?.toString() ?? 'خيار',
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    if ((question['correctTextAnswers'] as List? ?? const []).isNotEmpty)
+                                      SelectableText(
+                                        'الإجابات النصية المقبولة: ${(question['correctTextAnswers'] as List).join('، ')}',
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
                 ],
               ),
             ),
