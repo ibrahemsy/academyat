@@ -208,7 +208,16 @@ String adminCourseReviewStatus(Map<String, dynamic> course) {
 }
 
 bool isPendingAdminCourseReview(Map<String, dynamic> course) {
-  final status = adminCourseReviewStatus(course);
+  // A missing reviewStatus must not turn every draft or legacy catalogue
+  // entry into a pending review. Count only an explicit review-state field.
+  final direct = course['reviewStatus'];
+  final provenance = course['provenance'];
+  final nested = provenance is Map ? provenance['reviewStatus'] : null;
+  final status = direct is String && direct.trim().isNotEmpty
+      ? direct.trim()
+      : nested is String
+          ? nested.trim()
+          : null;
   return status == 'needs_review' || status == 'in_review';
 }
 
