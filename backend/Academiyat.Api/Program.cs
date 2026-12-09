@@ -1244,6 +1244,9 @@ app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
     if (userId is null) return Results.Unauthorized();
     if (!identity.IsAvailable)
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (!await identity.HasActiveEnrollmentAsync(
+        userId.Value, enrollmentId, request.AcademyId, request.CourseId, ct))
+        return Results.Forbid();
     var levelJson = await content.ReadLevelAsync(
         request.AcademyId, request.CourseId, request.LevelId, ct);
     if (levelJson is null) return Results.NotFound(new { code = "published_level_not_found" });
