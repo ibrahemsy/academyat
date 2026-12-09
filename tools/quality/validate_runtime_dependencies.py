@@ -28,6 +28,13 @@ REMOTE_JS_MODULE = re.compile(
     r"\bimport\(\s*['\"](?:https?:)?//",
     re.IGNORECASE,
 )
+REMOTE_JS_EXECUTOR = re.compile(
+    r"\bimportScripts\s*\(\s*['\"](?:https?:)?//|"
+    r"\b(?:new\s+)?(?:Worker|SharedWorker)\s*\(\s*['\"](?:https?:)?//|"
+    r"\bserviceWorker\.register\s*\(\s*['\"](?:https?:)?//|"
+    r"\.src\s*=\s*['\"](?:https?:)?//",
+    re.IGNORECASE,
+)
 
 def validate() -> list[str]:
     errors: list[str] = []
@@ -53,12 +60,14 @@ def validate() -> list[str]:
                 if REMOTE_CSS_RESOURCE.search(inline_style):
                     errors.append(f"{relative} contains inline CSS that imports remote styles or assets")
             for inline_script in re.findall(r"<script\b[^>]*>(.*?)</script\s*>", content, re.IGNORECASE | re.DOTALL):
-                if REMOTE_JS_MODULE.search(inline_script):
-                    errors.append(f"{relative} contains inline JavaScript that imports remote modules")
+                if REMOTE_JS_MODULE.search(inline_script) or REMOTE_JS_EXECUTOR.search(inline_script):
+                    errors.append(f"{relative} contains inline JavaScript that imports or loads remote executable code")
         if path.suffix.lower() == ".css" and REMOTE_CSS_RESOURCE.search(content):
             errors.append(f"{relative} imports remote CSS or assets")
-        if path.suffix.lower() in {".js", ".mjs"} and REMOTE_JS_MODULE.search(content):
-            errors.append(f"{relative} imports executable modules from a remote origin")
+        if path.suffix.lower() in {".js", ".mjs"} and (
+            REMOTE_JS_MODULE.search(content) or REMOTE_JS_EXECUTOR.search(content)
+        ):
+            errors.append(f"{relative} imports or loads executable code from a remote origin")
 
     if not DOCKERFILE.is_file():
         return errors + ["Dockerfile is missing"]
