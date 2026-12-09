@@ -137,6 +137,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 child: SafeArea(
                   child: _Navigation(
                     selectedIndex: _selectedIndex,
+                    apiBaseUrl: apiBaseUrl,
                     onSelected: (index) {
                       setState(() => _selectedIndex = index);
                       Navigator.pop(context);
@@ -152,6 +153,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 width: 260,
                 child: _Navigation(
                   selectedIndex: _selectedIndex,
+                  apiBaseUrl: apiBaseUrl,
                   onSelected: (index) => setState(() => _selectedIndex = index),
                 ),
               ),
@@ -371,10 +373,19 @@ class _StatusCard extends StatelessWidget {
 }
 
 class _Navigation extends StatelessWidget {
-  const _Navigation({required this.selectedIndex, required this.onSelected});
+  const _Navigation({
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.apiBaseUrl,
+  });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final String apiBaseUrl;
+
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -391,6 +402,71 @@ class _Navigation extends StatelessWidget {
             title: Text(_AcademiyatHomePageState._sections[i].title),
             onTap: () => onSelected(i),
           ),
+        const Divider(height: 24),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 8),
+          child: Text('مساحة الطالب', style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.library_books_outlined),
+          title: const Text('دوراتي التعليمية'),
+          onTap: () => _open(
+            context,
+            MyCoursesPage(
+              apiBaseUrl: apiBaseUrl,
+              onOpenCourse: (academyId, courseId, enrollmentId) {
+                Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => LearnerCoursePage(
+                    apiBaseUrl: apiBaseUrl,
+                    academyId: academyId,
+                    courseId: courseId,
+                    enrollmentId: enrollmentId,
+                  ),
+                ));
+              },
+            ),
+          ),
+        ),
+        const Divider(height: 24),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 8),
+          child: Text('مساحة المدرّس وصانع المحتوى', style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.person_outline),
+          title: const Text('الملف المهني وإعداد مساحة العمل'),
+          onTap: () => _open(context, EducatorProfilePage(apiBaseUrl: apiBaseUrl)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.account_balance_wallet_outlined),
+          title: const Text('الأرباح وطلبات السحب'),
+          onTap: () => _open(context, CreatorEarningsPage(apiBaseUrl: apiBaseUrl)),
+        ),
+        const Divider(height: 24),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 8),
+          child: Text('إدارة المنصة', style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.fact_check_outlined),
+          title: const Text('مراجعة طلبات صناع المحتوى'),
+          onTap: () => _open(context, CreatorWorkspaceReviewPage(apiBaseUrl: apiBaseUrl)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.percent_outlined),
+          title: const Text('قواعد العمولات'),
+          onTap: () => _open(context, CommissionRulesPage(apiBaseUrl: apiBaseUrl)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.payments_outlined),
+          title: const Text('طلبات سحب صناع المحتوى'),
+          onTap: () => _open(context, CreatorPayoutAdminPage(apiBaseUrl: apiBaseUrl)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.assignment_return_outlined),
+          title: const Text('مدفوعات السوق والاسترداد'),
+          onTap: () => _open(context, MarketplaceRefundAdminPage(apiBaseUrl: apiBaseUrl)),
+        ),
       ],
     );
   }
