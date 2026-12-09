@@ -555,7 +555,7 @@ app.MapPost("/api/v1/learning/recommendations/courses", async (
     IConfiguration configuration, CancellationToken ct) =>
 {
     if (ActorId(principal) is null) return Results.Unauthorized();
-    if (!configuration.GetValue("LearningIntelligence:RecommendationsEnabled", false))
+    if (!configuration.GetValue("LearningIntelligence:RecommendationsEnabled", true))
         return Results.Problem(title: "Learning recommendations are not enabled", statusCode: 503);
     if (string.IsNullOrWhiteSpace(request.Goal) || request.Goal.Trim().Length < 2
         || request.Goal.Trim().Length > 300
@@ -615,9 +615,12 @@ app.MapPost("/api/v1/learning/recommendations/courses", async (
             learnerLevel,
             candidates),
         ct);
-    return recommendation is null
-        ? Results.Problem(title: "Learning recommendations are temporarily unavailable", statusCode: 503)
-        : Results.Ok(recommendation);
+    return Results.Ok(recommendation
+        ?? LocalCourseRecommendationEngine.Rank(
+            request.Goal.Trim(),
+            request.Interests?.Select(item => item.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
+                ?? Array.Empty<string>(),
+            candidates));
 }).RequireAuthorization().RequireRateLimiting("learning-recommendations");
 
 app.MapGet("/api/v1/learning/enrollments", async (
