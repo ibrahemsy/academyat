@@ -2,7 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY backend/Academiyat.Api/Academiyat.Api.csproj backend/Academiyat.Api/
-RUN dotnet restore backend/Academiyat.Api/Academiyat.Api.csproj
+RUN dotnet restore backend/Academiyat.Api/Academiyat.Api.csproj --runtime linux-x64
 
 COPY backend/Academiyat.Api/ backend/Academiyat.Api/
 RUN dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj \
