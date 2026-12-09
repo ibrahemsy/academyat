@@ -36,11 +36,12 @@ class ReleaseApiUrlTests(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertIsNotNone(MODULE.validate_api_url(url))
 
-    def test_credentials_fragments_and_invalid_ports_are_rejected(self):
+    def test_credentials_fragments_invalid_ports_and_malformed_hosts_are_rejected(self):
         rejected = (
             "https://user:pass@api.academiyat.example",
             "https://api.academiyat.example/#token",
             "https://api.academiyat.example:bad",
+            "https://[malformed-ipv6",
         )
         for url in rejected:
             with self.subTest(url=url):
