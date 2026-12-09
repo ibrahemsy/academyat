@@ -66,7 +66,7 @@ class _CoursePricingPageState extends State<CoursePricingPage> {
         setState(() {
           _current = Map<String, dynamic>.from(data);
           final minor = _current!['amountMinor'];
-          if (minor is num) _amount.text = (minor / 100).toStringAsFixed(2);
+          if (minor is num) _amount.text = minor.toInt().toString();
           _message = 'تم تحميل السعر الحالي.';
         });
       }
@@ -78,17 +78,12 @@ class _CoursePricingPageState extends State<CoursePricingPage> {
   }
 
   Future<void> _save() async {
-    final amount = num.tryParse(_amount.text.trim().replaceAll(',', '.'));
+    final amountMinor = int.tryParse(_amount.text.trim());
     if (_academy.text.trim().isEmpty || _course.text.trim().isEmpty ||
         !RegExp(r'^[A-Za-z]{3}$').hasMatch(_currency.text.trim()) ||
         (_country.text.trim().isNotEmpty && !RegExp(r'^[A-Za-z]{2}$').hasMatch(_country.text.trim())) ||
-        amount == null || amount <= 0 || _reason.text.trim().length < 3) {
+        amountMinor == null || amountMinor <= 0 || _reason.text.trim().length < 3) {
       setState(() => _message = 'تحقق من المعرّفات والعملة والبلد والمبلغ وسبب تغيير السعر.');
-      return;
-    }
-    final minor = (amount * 100).round();
-    if (minor <= 0) {
-      setState(() => _message = 'المبلغ بعد التحويل إلى أصغر وحدة نقدية يجب أن يكون موجباً.');
       return;
     }
     setState(() { _busy = true; _message = null; });
@@ -98,7 +93,7 @@ class _CoursePricingPageState extends State<CoursePricingPage> {
         headers: await _headers(),
         body: jsonEncode({
           'currencyCode': _currency.text.trim().toUpperCase(),
-          'amountMinor': minor,
+          'amountMinor': amountMinor,
           'countryCode': _country.text.trim().isEmpty ? null : _country.text.trim().toUpperCase(),
           'reason': _reason.text.trim(),
         }),
@@ -138,7 +133,7 @@ class _CoursePricingPageState extends State<CoursePricingPage> {
         children: [
           const Text('إدارة السعر المعتمد', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('يُحفظ السعر في الخادم بوحدات العملة الصغرى. لا يمكن للطالب إرسال مبلغ الدفع أو تغييره من التطبيق.'),
+          const Text('أدخل السعر بوحدات العملة الصغرى الصحيحة للعملة المحددة (مثلاً تختلف دقة العملات). لا يمكن للطالب إرسال مبلغ الدفع أو تغييره من التطبيق.'),
           const SizedBox(height: 18),
           _field('معرّف الأكاديمية', _academy),
           _field('معرّف الدورة', _course),
@@ -152,7 +147,7 @@ class _CoursePricingPageState extends State<CoursePricingPage> {
             ),
           ),
           const Divider(height: 28),
-          _field('السعر الجديد بوحدة العملة الرئيسية', _amount, hint: 'مثال: 19.99', keyboard: const TextInputType.numberWithOptions(decimal: true)),
+          _field('السعر بوحدات العملة الصغرى (عدد صحيح)', _amount, hint: 'أدخل القيمة المعتمدة بالوحدات الصغرى', keyboard: TextInputType.number),
           _field('سبب تغيير السعر (إلزامي)', _reason, hint: 'مثال: تحديث تسعيرة الفصل الجديد'),
           FilledButton.icon(onPressed: _busy ? null : _save, icon: const Icon(Icons.save_outlined), label: const Text('حفظ السعر المعتمد')),
           if (_busy) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
