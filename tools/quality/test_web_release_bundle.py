@@ -36,6 +36,18 @@ class WebReleaseBundleTests(unittest.TestCase):
             (root / "styles.css").write_text('@import url("https://cdn.example/theme.css");', encoding="utf-8")
             self.assertTrue(any("remote stylesheet" in item for item in MODULE.scan_bundle(root)))
 
+    def test_remote_media_url_is_not_mistaken_for_executable_code(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "main.dart.js").write_text('video.src = "https://media.example/lesson.mp4";', encoding="utf-8")
+            self.assertEqual(MODULE.scan_bundle(root), [])
+
+    def test_dynamic_remote_script_source_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "main.dart.js").write_text('scriptElement.src = "https://cdn.example/runtime.js";', encoding="utf-8")
+            self.assertTrue(any("remote executable" in item for item in MODULE.scan_bundle(root)))
+
     def test_missing_bundle_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
             missing = Path(temp) / "missing"
