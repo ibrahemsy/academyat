@@ -769,82 +769,98 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
 
   Future<void> _startPaidCheckout(String token) async {
-    final currencyController = TextEditingController();
-    final countryController = TextEditingController();
-    final checkoutDetails = await showDialog<Map<String, String>>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('شراء الدورة'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('أدخل العملة ورمز الدولة لعرض السعر المعتمد لهذه الدورة.'),
-            const SizedBox(height: 12),
-            TextField(
-              controller: currencyController,
-              textCapitalization: TextCapitalization.characters,
-              maxLength: 3,
-              decoration: const InputDecoration(
-                labelText: 'رمز العملة (مثال GBP أو USD)',
-                border: OutlineInputBorder(),
+    final pendingOrderKey = 'pending-order:\u0024{widget.academyId}:\u0024{widget.courseId}';
+    Map<String, dynamic>? orderBody;
+    final savedOrderId = await _tokenStorage.read(key: pendingOrderKey);
+    if (savedOrderId != null) {
+      final savedResponse = await http.get(
+        Uri.parse('\u0024apiBaseUrl/api/v1/learning/checkout/orders/\u0024savedOrderId'),
+        headers: {'Authorization': 'Bearer \u0024token'},
+      ).timeout(const Duration(seconds: 15));
+      if (savedResponse.statusCode == 200) {
+        final decoded = jsonDecode(utf8.decode(savedResponse.bodyBytes));
+        if (decoded is Map) {
+          final saved = Map<String, dynamic>.from(decoded);
+          if (saved['status'] == 'payment_review') {
+            if (mounted) setState(() => _enrollmentMessage = 'إثبات الدفع لهذا الطلب قيد مراجعة الإدارة.');
+            return;
+          }
+          if (saved['status'] == 'pending_payment') orderBody = saved;
+        }
+      }
+      if (orderBody == null) await _tokenStorage.delete(key: pendingOrderKey);
+    }
+
+    String? currencyFallback;
+    if (orderBody == null) {
+      final currencyController = TextEditingController();
+      final countryController = TextEditingController();
+      final checkoutDetails = await showDialog<Map<String, String>>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('شراء الدورة'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('أدخل العملة ورمز الدولة لعرض السعر المعتمد لهذه الدورة.'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: currencyController,
+                textCapitalization: TextCapitalization.characters,
+                maxLength: 3,
+                decoration: const InputDecoration(labelText: 'رمز العملة (مثال GBP أو USD)', border: OutlineInputBorder()),
               ),
-            ),
-            TextField(
-              controller: countryController,
-              textCapitalization: TextCapitalization.characters,
-              maxLength: 2,
-              decoration: const InputDecoration(
-                labelText: 'رمز الدولة (اختياري، مثال GB)',
-                border: OutlineInputBorder(),
+              TextField(
+                controller: countryController,
+                textCapitalization: TextCapitalization.characters,
+                maxLength: 2,
+                decoration: const InputDecoration(labelText: 'رمز الدولة (اختياري، مثال GB)', border: OutlineInputBorder()),
               ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () {
+                final currency = currencyController.text.trim().toUpperCase();
+                final country = countryController.text.trim().toUpperCase();
+                if (currency.length != 3 || (country.isNotEmpty && country.length != 2)) return;
+                Navigator.pop(dialogContext, {'currencyCode': currency, 'countryCode': country});
+              },
+              child: const Text('متابعة'),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final currency = currencyController.text.trim().toUpperCase();
-              final country = countryController.text.trim().toUpperCase();
-              if (currency.length != 3 || (country.isNotEmpty && country.length != 2)) return;
-              Navigator.pop(dialogContext, {'currencyCode': currency, 'countryCode': country});
-            },
-            child: const Text('متابعة'),
-          ),
-        ],
-      ),
-    );
-    currencyController.dispose();
-    countryController.dispose();
-    if (checkoutDetails == null) return;
+      );
+      currencyController.dispose();
+      countryController.dispose();
+      if (checkoutDetails == null) return;
 
-    final orderResponse = await http.post(
-      Uri.parse('$apiBaseUrl/api/v1/learning/checkout/orders'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-      body: jsonEncode({
-        'academyId': widget.academyId,
-        'courseId': widget.courseId,
-        'currencyCode': checkoutDetails['currencyCode'],
-        'countryCode': checkoutDetails['countryCode']!.isEmpty ? null : checkoutDetails['countryCode'],
-        'idempotencyKey': 'course-${widget.academyId}-${widget.courseId}-${DateTime.now().microsecondsSinceEpoch}',
-      }),
-    ).timeout(const Duration(seconds: 20));
-    final orderBody = jsonDecode(utf8.decode(orderResponse.bodyBytes));
-    if (orderResponse.statusCode != 200 || orderBody is! Map) {
-      throw Exception(orderBody is Map
-          ? orderBody['code'] ?? orderBody['title'] ?? 'تعذر إنشاء طلب الشراء'
-          : 'تعذر إنشاء طلب الشراء');
+      final orderResponse = await http.post(
+        Uri.parse('\u0024apiBaseUrl/api/v1/learning/checkout/orders'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer \u0024token'},
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+          'currencyCode': checkoutDetails['currencyCode'],
+          'countryCode': checkoutDetails['countryCode']!.isEmpty ? null : checkoutDetails['countryCode'],
+          'idempotencyKey': 'course-\u0024{widget.academyId}-\u0024{widget.courseId}-\u0024{DateTime.now().microsecondsSinceEpoch}',
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final decodedOrder = jsonDecode(utf8.decode(orderResponse.bodyBytes));
+      if (orderResponse.statusCode != 200 || decodedOrder is! Map) {
+        throw Exception(decodedOrder is Map
+            ? decodedOrder['code'] ?? decodedOrder['title'] ?? 'تعذر إنشاء طلب الشراء'
+            : 'تعذر إنشاء طلب الشراء');
+      }
+      orderBody = Map<String, dynamic>.from(decodedOrder);
+      currencyFallback = checkoutDetails['currencyCode'];
+      await _tokenStorage.write(key: pendingOrderKey, value: orderBody['id'].toString());
     }
 
     final orderId = orderBody['id'].toString();
     final totalMinor = orderBody['totalAmountMinor'] ?? orderBody['total_amount_minor'];
-    final currency = orderBody['currencyCode'] ?? orderBody['currency_code'] ?? checkoutDetails['currencyCode'];
+    final currency = orderBody['currencyCode'] ?? orderBody['currency_code'] ?? currencyFallback ?? '';
     final providerController = TextEditingController(text: 'sham_cash');
     final payerController = TextEditingController();
     final evidenceController = TextEditingController();
@@ -921,7 +937,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     evidenceController.dispose();
     noteController.dispose();
     if (proof == null) {
-      if (mounted) setState(() => _enrollmentMessage = 'تم إنشاء طلب الشراء. يمكنك إرسال إثبات الدفع لاحقاً من تفاصيل الطلب.');
+      if (mounted) setState(() => _enrollmentMessage = 'تم حفظ طلب الشراء. أعد الضغط على زر الالتحاق لإرسال إثبات الدفع.');
       return;
     }
 
