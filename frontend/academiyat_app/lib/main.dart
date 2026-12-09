@@ -17,6 +17,7 @@ import 'features/catalogue/catalogue_service.dart';
 import 'features/creator/creator_earnings_page.dart';
 import 'features/creator/creator_payout_admin_page.dart';
 import 'features/admin/commission_rules_page.dart';
+import 'features/admin/marketplace_refund_admin_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -4912,6 +4913,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           appBar: AppBar(
             title: const Text('إدارة الأكاديميات والمناهج'),
             actions: [
+              IconButton(
+                tooltip: 'المدفوعات والاستردادات',
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const MarketplaceRefundAdminPage(apiBaseUrl: apiBaseUrl),
+                )),
+                icon: const Icon(Icons.currency_exchange),
+              ),
               IconButton(
                 tooltip: 'قواعد عمولة المنصة',
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
