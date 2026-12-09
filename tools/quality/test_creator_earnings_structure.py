@@ -9,13 +9,14 @@ BACKEND = Path("backend/Academiyat.Api/Program.cs").read_text(encoding="utf-8")
 
 
 class CreatorEarningsStructureTests(unittest.TestCase):
-    def test_amount_parser_uses_a_valid_decimal_expression(self):
+    def test_amount_parser_rejects_malformed_decimal_and_grouping(self):
         self.assertIn(
-            r"RegExp(r'^\d+(?:\.\d+)?').hasMatch(value)",
+            r"RegExp(r'^(?:\\d+|\\d{1,3}(?:,\\d{3})+)(?:\\.\\d+)?$').hasMatch(rawValue)",
             SOURCE,
         )
+        self.assertIn("rawValue.replaceAll(',', '')", SOURCE)
         self.assertNotIn(
-            r"RegExp(r'^\d+(?:\.\d+)?.hasMatch(value)",
+            r"RegExp(r'^\\d+(?:\\.\\d+)?').hasMatch(value)",
             SOURCE,
         )
 
