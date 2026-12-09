@@ -50,6 +50,11 @@ class EducatorProfileStructureTests(unittest.TestCase):
         backend = Path("backend/Academiyat.Api/EducatorCreatorEndpoints.cs").read_text(encoding="utf-8")
         self.assertIn('MapPost("/api/v1/creator/channels/youtube"', backend)
 
+    def test_backend_registers_the_endpoint_module_used_by_flutter(self):
+        program = Path("backend/Academiyat.Api/Program.cs").read_text(encoding="utf-8")
+        self.assertIn("app.MapEducatorCreatorEndpoints();", program)
+        self.assertNotIn('MapPut("/api/v1/educator/profile"', program)
+
 
 if __name__ == "__main__":
     unittest.main()
