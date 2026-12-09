@@ -10,10 +10,16 @@ def validate_api_url(value: str) -> str | None:
     if not value:
         return "ACADEMIYAT_API_URL is missing. Set the repository Actions variable before producing release artifacts."
     parsed = urlparse(value)
-    if parsed.scheme not in {"https", "http"} or not parsed.netloc:
-        return "ACADEMIYAT_API_URL must be an absolute http(s) URL."
+    if parsed.scheme != "https" or not parsed.netloc or not parsed.hostname:
+        return "ACADEMIYAT_API_URL must be an absolute HTTPS URL."
+    if parsed.username or parsed.password or parsed.fragment:
+        return "ACADEMIYAT_API_URL must not contain credentials or a URL fragment."
     if parsed.hostname in {"example.invalid", "localhost", "127.0.0.1", "::1"}:
         return "ACADEMIYAT_API_URL must point to a deployed API, not a placeholder or loopback address."
+    try:
+        parsed.port
+    except ValueError:
+        return "ACADEMIYAT_API_URL contains an invalid port."
     return None
 
 
