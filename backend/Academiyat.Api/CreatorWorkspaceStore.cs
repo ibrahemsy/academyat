@@ -233,6 +233,32 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             types);
     }
 
+    public async Task<IReadOnlyList<CreatorWorkspaceRecord>> ListPendingAsync(CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorWorkspaceRecord>();
+        var list = new List<CreatorWorkspaceRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT w.id, w.user_id, w.public_slug, w.status, w.created_at, w.updated_at,
+                   COALESCE(array_agg(t.creator_type) FILTER (WHERE t.creator_type IS NOT NULL), ARRAY[]::text[])
+            FROM creator_workspaces w
+            LEFT JOIN creator_profile_types t ON t.creator_profile_id = w.id
+            WHERE w.status = 'pending_review'
+            GROUP BY w.id
+            ORDER BY w.created_at ASC;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            list.Add(new CreatorWorkspaceRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
+                reader.GetFieldValue<string[]>(6)));
+        }
+        return list;
+    }
+
     public async Task<(string? Error)> UpdateStatusAsync(
         Guid workspaceId,
         Guid actorUserId,
