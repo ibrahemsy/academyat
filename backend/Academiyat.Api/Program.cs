@@ -31,6 +31,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<MarketplacePricingStore>();
+builder.Services.AddSingleton<MarketplaceCommissionRulesStore>();
 builder.Services.AddSingleton<MarketplaceCheckoutStore>();
 builder.Services.AddSingleton<MarketplaceCreatorEarningsStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
@@ -1911,6 +1912,78 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/price", async
 }).RequireAuthorization();
 
 
+app.MapGet("/api/v1/admin/commission-rules", async (
+    MarketplaceCommissionRulesStore rules, CancellationToken ct) =>
+{
+    if (!rules.IsAvailable) return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        return Results.Ok(new { rules = await rules.ListAsync(ct) });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/commission-rules", async (
+    CreateCommissionRuleRequest request, ClaimsPrincipal principal,
+    MarketplaceCommissionRulesStore rules, IdentityStore identity, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var productType = request.ProductType?.Trim().ToLowerInvariant() ?? "";
+    if (productType is not ("course" or "subscription" or "live_session" or "digital_resource"))
+        return Results.BadRequest(new { code = "invalid_product_type" });
+    if (request.CommissionBasisPoints is < 0 or > 10000)
+        return Results.BadRequest(new { code = "commission_basis_points_out_of_range" });
+    if (request.CreatorProfileId == Guid.Empty)
+        return Results.BadRequest(new { code = "invalid_creator_profile_id" });
+    var effectiveFrom = request.EffectiveFrom ?? DateTimeOffset.UtcNow;
+    if (effectiveFrom < DateTimeOffset.UtcNow.AddMinutes(-1))
+        return Results.BadRequest(new { code = "effective_from_must_not_be_in_past" });
+    if (!rules.IsAvailable) return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        var (rule, error) = await rules.CreateAsync(
+            request.CreatorProfileId, null, productType, request.CommissionBasisPoints,
+            effectiveFrom, actorId.Value, ct);
+        if (error == "future_rule_conflict")
+            return Results.Conflict(new { code = error });
+        if (error is not null)
+            return Results.Problem(title: "Could not create commission rule", statusCode: 503);
+        await identity.RecordAuditEventAsync(actorId, null, "marketplace.commission_rule.created",
+            "commission_rule", rule!.Id.ToString("D"), new JsonObject
+            {
+                ["creatorProfileId"] = rule.CreatorProfileId?.ToString("D"),
+                ["productType"] = rule.ProductType,
+                ["commissionBasisPoints"] = rule.CommissionBasisPoints,
+                ["effectiveFrom"] = rule.EffectiveFrom
+            }, ct);
+        return Results.Created($"/api/v1/admin/commission-rules/{rule!.Id:D}", rule);
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
+}).RequireAuthorization("SuperAdmin");
+
+app.MapDelete("/api/v1/admin/commission-rules/{ruleId:guid}", async (
+    Guid ruleId, ClaimsPrincipal principal, MarketplaceCommissionRulesStore rules,
+    IdentityStore identity, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!rules.IsAvailable) return Results.Problem(title: "Database unavailable", statusCode: 503);
+    var error = await rules.DeactivateAsync(ruleId, ct);
+    if (error == "rule_not_active") return Results.NotFound(new { code = error });
+    if (error is not null) return Results.Problem(title: "Could not deactivate commission rule", statusCode: 503);
+    await identity.RecordAuditEventAsync(actorId, null, "marketplace.commission_rule.deactivated",
+        "commission_rule", ruleId.ToString("D"), null, ct);
+    return Results.Ok(new { ruleId, status = "deactivated" });
+}).RequireAuthorization("SuperAdmin");
+
+
 static string LocalizedCatalogText(JsonElement course, string propertyName, string locale)
 {
     if (!course.TryGetProperty(propertyName, out var value)) return string.Empty;
@@ -2013,7 +2086,7 @@ public sealed record CourseInstructorRequest(string Email);
 public sealed record AddLiveSessionRequest(JsonObject Session, int ExpectedVersion);
 
 public sealed record CreateCreatorPayoutRequest(string CurrencyCode, long AmountMinor, string PayoutProvider, string DestinationReference);
-public sealed record ReviewCreatorPayoutRequest(string Status, string? ProviderPayoutReference, string? ReviewNote);
+public sealed record ReviewCreatorPayoutRequest(string Status, string? ProviderPayoutReference, string? ReviewNote);\n\npublic sealed record CreateCommissionRuleRequest(Guid? CreatorProfileId, string ProductType, int CommissionBasisPoints, DateTimeOffset? EffectiveFrom);
 
 public sealed record SetCoursePriceRequest(string CurrencyCode, long AmountMinor, string? CountryCode, string Reason);
 
