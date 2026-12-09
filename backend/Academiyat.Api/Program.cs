@@ -671,6 +671,16 @@ app.MapPost("/api/v1/learning/enrollments", async (
     });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/learning/checkout/orders/{orderId:guid}", async (
+    Guid orderId, ClaimsPrincipal principal, MarketplaceCheckoutStore checkout,
+    CancellationToken ct) =>
+{
+    var learnerId = ActorId(principal);
+    if (learnerId is null) return Results.Unauthorized();
+    var order = await checkout.GetOrderAsync(orderId, learnerId.Value, ct);
+    return order is null ? Results.NotFound(new { code = "order_not_found" }) : Results.Ok(order);
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/manual-payment", async (
     Guid orderId, SubmitManualPaymentRequest request, ClaimsPrincipal principal,
     MarketplaceCheckoutStore checkout, CancellationToken ct) =>
