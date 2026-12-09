@@ -712,10 +712,35 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
   Future<void> _loadEnrollment() async {
-    final saved = await _tokenStorage.read(
-      key: 'enrollment:${widget.academyId}:${widget.courseId}',
-    );
-    if (mounted && saved != null) setState(() => _enrollmentId = saved);
+    final key = 'enrollment:${widget.academyId}:${widget.courseId}';
+    final saved = await _tokenStorage.read(key: key);
+    if (saved != null) {
+      if (mounted) setState(() => _enrollmentId = saved);
+      return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 12));
+      if (response.statusCode != 200) return;
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! List) return;
+      for (final item in decoded.whereType<Map>()) {
+        if (item['academyId']?.toString() == widget.academyId
+            && item['courseId']?.toString() == widget.courseId
+            && (item['status'] == 'active' || item['status'] == 'completed')) {
+          final id = item['enrollmentId'].toString();
+          await _tokenStorage.write(key: key, value: id);
+          if (mounted) setState(() => _enrollmentId = id);
+          return;
+        }
+      }
+    } catch (_) {
+      // Enrollment discovery is retried when the learner revisits the course.
+    }
   }
 
   Future<void> _enroll() async {
@@ -782,7 +807,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         if (decoded is Map) {
           final saved = Map<String, dynamic>.from(decoded);
           if (saved['status'] == 'paid') {
-            if (mounted) setState(() => _enrollmentMessage = 'تم اعتماد الدفع وتفعيل التسجيل. حدّث الصفحة لعرض الدورة ضمن دوراتك.');
+            await _loadEnrollment();
+            if (mounted) setState(() => _enrollmentMessage = 'تم اعتماد الدفع وتفعيل التسجيل.');
             return;
           }\n          if (saved['status'] == 'payment_review') {
             if (mounted) setState(() => _enrollmentMessage = 'إثبات الدفع لهذا الطلب قيد مراجعة الإدارة.');
