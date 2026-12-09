@@ -54,6 +54,8 @@ class EducatorProfileStructureTests(unittest.TestCase):
         program = Path("backend/Academiyat.Api/Program.cs").read_text(encoding="utf-8")
         self.assertIn("app.MapEducatorCreatorEndpoints();", program)
         self.assertNotIn('MapPut("/api/v1/educator/profile"', program)
+        endpoints = Path("backend/Academiyat.Api/EducatorCreatorEndpoints.cs").read_text(encoding="utf-8")
+        self.assertIn("return Results.Ok(new { channels = list });", endpoints)
 
 
 if __name__ == "__main__":
