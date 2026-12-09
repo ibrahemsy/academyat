@@ -26,6 +26,16 @@ class RuntimeDependencyPolicyTests(unittest.TestCase):
     def test_remote_module_import_is_detected(self):
         self.assertIsNotNone(MODULE.REMOTE_JS_MODULE.search('import("https://cdn.example/module.js")'))
 
+    def test_remote_worker_script_is_detected(self):
+        self.assertIsNotNone(MODULE.REMOTE_JS_EXECUTOR.search('new Worker("https://cdn.example/worker.js")'))
+        self.assertIsNotNone(MODULE.REMOTE_JS_EXECUTOR.search('importScripts("//cdn.example/worker.js")'))
+
+    def test_remote_service_worker_is_detected(self):
+        self.assertIsNotNone(MODULE.REMOTE_JS_EXECUTOR.search('navigator.serviceWorker.register("https://cdn.example/sw.js")'))
+
+    def test_dynamic_remote_script_source_is_detected(self):
+        self.assertIsNotNone(MODULE.REMOTE_JS_EXECUTOR.search('script.src = "https://cdn.example/runtime.js"'))
+
     def test_local_bootstrap_is_allowed(self):
         self.assertIsNone(MODULE.REMOTE_HTML_RESOURCE.search('<script src="flutter_bootstrap.js" async></script>'))
 
