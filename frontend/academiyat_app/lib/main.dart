@@ -21,6 +21,7 @@ import 'features/creator/creator_payout_admin_page.dart';
 import 'features/admin/commission_rules_page.dart';
 import 'features/admin/marketplace_refund_admin_page.dart';
 import 'features/admin/creator_workspace_review_page.dart';
+import 'features/learning/my_courses_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -102,6 +103,23 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 builder: (_) => const AuthPage(),
               )),
               icon: const Icon(Icons.account_circle_outlined),
+            ),
+            IconButton(
+              tooltip: 'دوراتي التعليمية',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => MyCoursesPage(
+                  apiBaseUrl: apiBaseUrl,
+                  onOpenCourse: (academyId, courseId) {
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => CourseDetailPage(
+                        academyId: academyId,
+                        courseId: courseId,
+                      ),
+                    ));
+                  },
+                ),
+              )),
+              icon: const Icon(Icons.library_books_outlined),
             ),
             IconButton(
               tooltip: 'تحديث المحتوى',
