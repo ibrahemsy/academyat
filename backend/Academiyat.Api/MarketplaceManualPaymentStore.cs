@@ -5,7 +5,7 @@ namespace Academiyat.Api;
 public sealed record ManualPaymentSubmissionRecord(
     Guid Id, Guid OrderId, Guid LearnerUserId, string ProviderKey,
     string? PayerReference, string? EvidenceReference, string LearnerNote,
-    string Status, string AcademyId, string CourseId);
+    string Status, string AcademyId, string CourseId, string CurrencyCode, long TotalAmountMinor);
 
 public sealed partial class MarketplaceCheckoutStore
 {
@@ -18,13 +18,15 @@ public sealed partial class MarketplaceCheckoutStore
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         const string selectSql = """
-            SELECT academy_id, course_id, status, expires_at
+            SELECT academy_id, course_id, status, expires_at, currency_code, total_amount_minor
             FROM marketplace_course_orders
             WHERE id = @order AND learner_user_id = @learner
             FOR UPDATE;
             """;
         string academyId, courseId, status;
         DateTimeOffset? expiresAt;
+        string currencyCode;
+        long totalAmountMinor;
         await using (var select = new NpgsqlCommand(selectSql, connection, transaction))
         {
             select.Parameters.AddWithValue("order", orderId);
@@ -35,6 +37,8 @@ public sealed partial class MarketplaceCheckoutStore
             courseId = reader.GetString(1);
             status = reader.GetString(2);
             expiresAt = reader.IsDBNull(3) ? null : reader.GetFieldValue<DateTimeOffset>(3);
+            currencyCode = reader.GetString(4).Trim();
+            totalAmountMinor = reader.GetInt64(5);
         }
         if (status != "pending_payment") return (null, "order_not_payable");
         if (expiresAt is not null && expiresAt <= DateTimeOffset.UtcNow)
@@ -73,7 +77,7 @@ public sealed partial class MarketplaceCheckoutStore
                 reader.GetGuid(0), reader.GetGuid(1), reader.GetGuid(2), reader.GetString(3),
                 reader.IsDBNull(4) ? null : reader.GetString(4),
                 reader.IsDBNull(5) ? null : reader.GetString(5),
-                reader.GetString(6), reader.GetString(7), academyId, courseId);
+                reader.GetString(6), reader.GetString(7), academyId, courseId, currencyCode, totalAmountMinor);
         }
 
         await using (var update = new NpgsqlCommand("""
@@ -98,7 +102,7 @@ public sealed partial class MarketplaceCheckoutStore
         const string sql = """
             SELECT s.id, s.order_id, s.learner_user_id, s.provider_key,
                    s.payer_reference, s.evidence_reference, s.learner_note, s.status,
-                   o.academy_id, o.course_id
+                   o.academy_id, o.course_id, o.currency_code, o.total_amount_minor
             FROM marketplace_manual_payment_submissions s
             JOIN marketplace_course_orders o ON o.id=s.order_id
             WHERE o.academy_id=@academy AND s.status='pending_review'
@@ -114,7 +118,8 @@ public sealed partial class MarketplaceCheckoutStore
                 reader.GetGuid(0), reader.GetGuid(1), reader.GetGuid(2), reader.GetString(3),
                 reader.IsDBNull(4) ? null : reader.GetString(4),
                 reader.IsDBNull(5) ? null : reader.GetString(5),
-                reader.GetString(6), reader.GetString(7), reader.GetString(8), reader.GetString(9)));
+                reader.GetString(6), reader.GetString(7), reader.GetString(8), reader.GetString(9),
+                reader.GetString(10).Trim(), reader.GetInt64(11)));
         return results;
     }
 
@@ -243,6 +248,6 @@ public sealed partial class MarketplaceCheckoutStore
         await transaction.CommitAsync(cancellationToken);
         return (new ManualPaymentSubmissionRecord(
             submissionId, orderId, learnerId, provider, payer, evidence,
-            learnerNote, approve ? "approved" : "rejected", academyId, courseId), null);
+            learnerNote, approve ? "approved" : "rejected", academyId, courseId, currency, totalAmount), null);
     }
 }
