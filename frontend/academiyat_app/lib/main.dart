@@ -958,6 +958,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           ? proofBody['code'] ?? proofBody['title'] ?? 'تعذر إرسال إثبات الدفع'
           : 'تعذر إرسال إثبات الدفع');
     }
+    await _tokenStorage.delete(key: pendingOrderKey);
     if (mounted) {
       setState(() => _enrollmentMessage = 'تم إرسال إثبات الدفع بنجاح. سيُفعّل التسجيل بعد موافقة إدارة الأكاديمية.');
     }
