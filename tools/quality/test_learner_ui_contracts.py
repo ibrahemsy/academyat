@@ -46,6 +46,12 @@ class LearnerUiContractTests(unittest.TestCase):
         self.assertIn("/levels/$levelId/live-sessions", self.ui)
         self.assertIn('app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate"', self.api)
         self.assertIn('app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions"', self.api)
+        live = self.api[self.api.index('app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions"'):]
+        live = live[:live.index("app.MapPost(")]
+        self.assertIn("HasActiveEnrollmentAsync(", live)
+        certificate = self.api[self.api.index('app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate"'):]
+        certificate = certificate[:certificate.index("app.MapGet(")]
+        self.assertIn("HasCertificateEnrollmentAsync(", certificate)
 
     def test_private_media_access_is_authenticated_and_stream_is_user_bound(self):
         self.assertIn("/api/v1/media/${Uri.encodeComponent(assetId)}/access", self.ui)
