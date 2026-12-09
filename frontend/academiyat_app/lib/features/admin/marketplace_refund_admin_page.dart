@@ -52,7 +52,7 @@ class _MarketplaceRefundAdminPageState extends State<MarketplaceRefundAdminPage>
 
   String _amount(dynamic minor, dynamic currency) {
     final value = (minor as num? ?? 0).toInt();
-    return '${(value / 100).toStringAsFixed(2)} ${currency ?? ''}';
+    return '$value ${currency ?? ''} (minor units)';
   }
 
   Future<void> _refund(Map<String, dynamic> payment) async {
@@ -86,7 +86,7 @@ class _MarketplaceRefundAdminPageState extends State<MarketplaceRefundAdminPage>
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
                       labelText: 'مبلغ الاسترداد بأصغر وحدة للعملة',
-                      helperText: 'مثال: 1250 تعني 12.50 إذا كانت العملة بوحدتين عشريتين.',
+                      helperText: 'القيمة بوحدات العملة الصغرى كما يعتمدها مزود الدفع.',
                     ),
                     validator: (v) {
                       final n = int.tryParse(v?.trim() ?? '');
