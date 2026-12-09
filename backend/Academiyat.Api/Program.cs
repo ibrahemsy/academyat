@@ -2026,7 +2026,7 @@ app.MapGet("/api/v1/admin/marketplace/payments", async (
 
 app.MapPost("/api/v1/admin/marketplace/payments/{paymentId:guid}/refunds", async (
     Guid paymentId, RecordMarketplaceRefundRequest request, ClaimsPrincipal principal,
-    MarketplaceRefundStore refunds, IdentityStore identity, CancellationToken ct) =>
+    MarketplaceRefundStore refunds, CancellationToken ct) =>
 {
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
@@ -2054,16 +2054,6 @@ app.MapPost("/api/v1/admin/marketplace/payments/{paymentId:guid}/refunds", async
         return Results.Conflict(new { code = error });
     if (error is not null)
         return Results.Problem(title: "Refund could not be recorded", statusCode: 503);
-    await identity.RecordAuditEventAsync(actorId, null, "marketplace.payment.refund_recorded",
-        "payment_transaction", paymentId.ToString("D"), new JsonObject
-        {
-            ["refundId"] = result!.RefundId.ToString("D"),
-            ["amountMinor"] = result.AmountMinor,
-            ["cumulativeRefundedMinor"] = result.CumulativeRefundedMinor,
-            ["currencyCode"] = result.CurrencyCode,
-            ["fullyRefunded"] = result.FullyRefunded,
-            ["providerRefundReference"] = providerReference
-        }, ct);
     return Results.Created($"/api/v1/admin/marketplace/refunds/{result!.RefundId:D}", result);
 }).RequireAuthorization("SuperAdmin");
 
