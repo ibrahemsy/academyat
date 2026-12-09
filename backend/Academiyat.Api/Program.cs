@@ -702,7 +702,8 @@ app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/evidence", async (
             {
                 "order_not_found" => Results.NotFound(new { code = error }),
                 "order_not_payable" or "order_expired" => Results.Conflict(new { code = error }),
-                "evidence_file_size_invalid" or "unsupported_evidence_type"
+                "evidence_reference_invalid" or "evidence_reference_not_found"
+                    or "evidence_file_size_invalid" or "unsupported_evidence_type"
                     or "evidence_signature_mismatch" => Results.BadRequest(new { code = error }),
                 _ => Results.Problem(title: "Could not store payment evidence", statusCode: 503)
             };
