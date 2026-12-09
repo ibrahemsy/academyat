@@ -30,6 +30,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
   late Future<Map<String, dynamic>> _course;
   final Map<String, Future<Map<String, dynamic>>> _levels = {};
   final Map<String, Future<Map<String, dynamic>>> _progresses = {};
+  final Map<String, Future<Map<String, int>>> _levelSummaries = {};
   final Set<String> _saving = {};
 
   @override
@@ -74,6 +75,19 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
   Future<Map<String, dynamic>> _loadProgress(String levelId, String lessonId) =>
       _progresses.putIfAbsent('$levelId/$lessonId', () => _progress(levelId, lessonId));
 
+  Future<Map<String, int>> _loadLevelSummary(
+      String levelId, List<Map<String, dynamic>> lessons) =>
+      _levelSummaries.putIfAbsent(levelId, () async {
+        final records = await Future.wait(lessons.map((lesson) =>
+            _loadProgress(levelId, lesson['id'].toString())));
+        final completed = records.where((record) => record['state'] == 'completed').length;
+        final inProgress = records.where((record) => record['state'] == 'in_progress').length;
+        final percent = records.isEmpty ? 0 : (records.fold<int>(0,
+            (sum, record) => sum + ((record['progressPercent'] as num?)?.toInt() ?? 0)) / records.length).round();
+        return {'total': records.length, 'completed': completed,
+          'inProgress': inProgress, 'percent': percent};
+      });
+
   Future<void> _saveProgress(String levelId, String lessonId, {required String state, required int percent, int? lastPositionSeconds}) async {
     final key = '$levelId/$lessonId';
     if (_saving.contains(key)) return;
@@ -106,6 +120,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
           content: Text(state == 'completed' ? 'تم تسجيل إكمال الدرس.' : 'تم حفظ تقدم الدرس.')));
         setState(() {
           _progresses.remove(key);
+          _levelSummaries.remove(levelId);
           _levels[levelId] = _loadLevel(levelId);
         });
       }
@@ -423,12 +438,31 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
         ));
         final doc = snapshot.data!;
         final units = (doc['units'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        final lessons = units.expand((unit) => (unit['lessons'] as List? ?? const [])
+            .whereType<Map>().map((lesson) => Map<String, dynamic>.from(lesson)))
+            .where((lesson) => (lesson['id']?.toString() ?? '').isNotEmpty).toList();
         final sessions = (doc['liveSessions'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
         final assessments = (doc['assessments'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
         return Card(child: ExpansionTile(
           leading: const Icon(Icons.layers_outlined),
           title: Text(_text(doc['title']).isEmpty ? levelId : _text(doc['title'])),
-          subtitle: Text('${units.length} وحدة • ${assessments.length} اختبار • ${sessions.length} جلسة'),
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${units.length} وحدة • ${assessments.length} اختبار • ${sessions.length} جلسة'),
+            const SizedBox(height: 5),
+            FutureBuilder<Map<String, int>>(
+              future: _loadLevelSummary(levelId, lessons),
+              builder: (context, summarySnapshot) {
+                if (summarySnapshot.hasError) return const Text('تعذر تحميل ملخص التقدم');
+                if (!summarySnapshot.hasData) return const Text('جارٍ حساب تقدم المستوى...');
+                final summary = summarySnapshot.data!;
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('الدروس: ${summary['completed']} مكتمل من ${summary['total']} • ${summary['inProgress']} قيد التقدم • ${summary['percent']}%'),
+                  const SizedBox(height: 4),
+                  LinearProgressIndicator(value: summary['percent']! / 100),
+                ]);
+              },
+            ),
+          ]),
           children: [
             _buildMedia(doc['media']),
             for (final unit in units) ...[
