@@ -819,6 +819,62 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
     id.dispose(); ar.dispose(); en.dispose();
   }
 
+  Future<void> _saveLevelDocument(Map<String, dynamic> document) async {
+    if (_level == null || _selectedLevelId == null) return;
+    await _write(method: 'PUT', path: '/levels/$_selectedLevelId', body: {
+      'expectedVersion': _level!['version'] ?? 1, 'document': document,
+    });
+  }
+
+  Future<void> _moveUnit(String unitId, int delta) async {
+    if (_level == null) return;
+    final document = Map<String, dynamic>.from(jsonDecode(jsonEncode(_level!)) as Map);
+    final units = (document['units'] as List? ?? const []).map((item) => Map<String, dynamic>.from(item as Map)).toList();
+    final index = units.indexWhere((item) => item['id'] == unitId);
+    final target = index + delta;
+    if (index < 0 || target < 0 || target >= units.length) return;
+    final moved = units.removeAt(index); units.insert(target, moved);
+    for (var i = 0; i < units.length; i++) { units[i]['order'] = (i + 1) * 1000; }
+    document['units'] = units;
+    await _saveLevelDocument(document);
+  }
+
+  Future<void> _moveLesson(String unitId, String lessonId, int delta) async {
+    if (_level == null) return;
+    final document = Map<String, dynamic>.from(jsonDecode(jsonEncode(_level!)) as Map);
+    final units = (document['units'] as List? ?? const []).map((item) => Map<String, dynamic>.from(item as Map)).toList();
+    final ui = units.indexWhere((item) => item['id'] == unitId); if (ui < 0) return;
+    final lessons = (units[ui]['lessons'] as List? ?? const []).map((item) => Map<String, dynamic>.from(item as Map)).toList();
+    final index = lessons.indexWhere((item) => item['id'] == lessonId); final target = index + delta;
+    if (index < 0 || target < 0 || target >= lessons.length) return;
+    final moved = lessons.removeAt(index); lessons.insert(target, moved);
+    for (var i = 0; i < lessons.length; i++) { lessons[i]['order'] = (i + 1) * 1000; }
+    units[ui]['lessons'] = lessons; document['units'] = units;
+    await _saveLevelDocument(document);
+  }
+
+  Future<void> _editUnit(Map<String, dynamic> unit) async {
+    final current = unit['title'] is Map ? Map<String, dynamic>.from(unit['title']) : <String, dynamic>{};
+    final ar = TextEditingController(text: current['ar']?.toString() ?? '');
+    final en = TextEditingController(text: current['en']?.toString() ?? '');
+    final accepted = await showDialog<bool>(context: context, builder: (dialog) => Directionality(
+      textDirection: TextDirection.rtl, child: AlertDialog(title: const Text('تعديل الوحدة'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: ar, decoration: const InputDecoration(labelText: 'الاسم بالعربية')),
+          TextField(controller: en, decoration: const InputDecoration(labelText: 'الاسم بالإنجليزية')),
+        ]), actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('حفظ')),
+        ])));
+    if (accepted == true && (ar.text.trim().isNotEmpty || en.text.trim().isNotEmpty) && _level != null) {
+      final document = Map<String, dynamic>.from(jsonDecode(jsonEncode(_level!)) as Map);
+      final units = (document['units'] as List? ?? const []).map((item) => Map<String, dynamic>.from(item as Map)).toList();
+      final index = units.indexWhere((item) => item['id'] == unit['id']);
+      if (index >= 0) { units[index]['title'] = {'ar': ar.text.trim(), 'en': en.text.trim()}; document['units'] = units; await _saveLevelDocument(document); }
+    }
+    ar.dispose(); en.dispose();
+  }
+
   Future<void> _addLesson(String unitId) async {
     final id = TextEditingController();
     final titleAr = TextEditingController();
