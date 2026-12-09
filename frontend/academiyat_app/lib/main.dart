@@ -19,6 +19,7 @@ import 'features/creator/educator_profile_page.dart';
 import 'features/creator/creator_payout_admin_page.dart';
 import 'features/admin/commission_rules_page.dart';
 import 'features/admin/marketplace_refund_admin_page.dart';
+import 'features/admin/creator_workspace_review_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -5012,6 +5013,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   builder: (_) => const CreatorPayoutAdminPage(apiBaseUrl: apiBaseUrl),
                 )),
                 icon: const Icon(Icons.payments_outlined),
+              ),
+              IconButton(
+                tooltip: 'طلبات اعتماد المبدعين',
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const CreatorWorkspaceReviewPage(apiBaseUrl: apiBaseUrl),
+                )),
+                icon: const Icon(Icons.co_present_outlined),
               ),
               const SizedBox(width: 8),
             ],
