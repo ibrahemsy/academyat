@@ -98,11 +98,11 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 
 تحرير ملفات المحتوى يستخدم حالياً أقفالاً داخل عملية API واحدة ومجلد محتوى مشترك؛ لا تشغّل عدة نسخ API ككتّاب للمحتوى قبل نقل التخزين إلى مخزن مشترك ذي إصدارات وقفل موزع.
 
-لم يُدمج فرع التطوير إلى `main`. جميع التغييرات باقية في:
-[`feature/platform-multitenant-foundation`](https://github.com/ibrahemsy/academyat/tree/feature/platform-multitenant-foundation)
-و[طلب التطوير رقم 1](https://github.com/ibrahemsy/academyat/pull/1) ما زال Draft.
+لم يُدمج طلب التطوير الحالي إلى `main`. يجري العمل على الفرع:
+[`feat/course-content-review-and-publishing`](https://github.com/ibrahemsy/academyat/tree/feat/course-content-review-and-publishing)
+ضمن [طلب التطوير رقم 266](https://github.com/ibrahemsy/academyat/pull/266)، وهو Draft وموجّه إلى `fix/reject-jwt-for-disabled-accounts`؛ لا تغيّر الفرع الأساسي أو تدمج الطلب دون مراجعة وموافقة.
 
-لم تنجح GitHub Actions في بدء خطوات الوظائف حتى الآن؛ لا تظهر سجلات أو runner ID، لذلك لا أعتبر بناء Flutter أو .NET ناجحاً قبل تحقق فعلي.
+آخر commit جرى التحقق منه أثناء تحديث هذه الوثيقة: `564d31d623fab394c19fd7c62b009f4fa57cdcfe`. أحدث تشغيل CI جرى فحصه هو [48434137749](https://github.com/ibrahemsy/academyat/actions/runs/48434137749). الوظائف الست انتهت بالفشل قبل ظهور أي خطوة أو runner؛ لا توجد artifacts. لذلك لا يوجد حتى الآن دليل على نجاح Flutter analyze/test أو .NET build/test أو إنتاج حزم تثبيت. لا تعتبر النسخة إصداراً إنتاجياً حتى تنجح هذه الفحوصات على runner فعلي وتُختبر مع API منشور.
 
 
 ## سياسة التطبيق المدمج (Built-in)
