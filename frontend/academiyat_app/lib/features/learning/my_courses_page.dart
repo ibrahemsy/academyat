@@ -89,7 +89,10 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
               if (query.isEmpty) return true;
               final courseId = item['courseId']?.toString().toLowerCase() ?? '';
               final academyId = item['academyId']?.toString().toLowerCase() ?? '';
-              return courseId.contains(query) || academyId.contains(query);
+              final courseTitle = (item['courseTitle'] ?? item['title'] ?? '').toString().toLowerCase();
+              final academyTitle = (item['academyTitle'] ?? '').toString().toLowerCase();
+              return courseId.contains(query) || academyId.contains(query) ||
+                  courseTitle.contains(query) || academyTitle.contains(query);
             }).toList()
               ..sort((a, b) {
                 if (_sort == 'progress') {
@@ -163,7 +166,11 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                       const SizedBox(height: 12),
                       Text(all.isEmpty ? 'لم تسجل في أي دورة بعد.' : 'لا توجد دورات ضمن هذا التصنيف.'),
                       const SizedBox(height: 8),
-                      Text(_query.isNotEmpty ? 'لا توجد نتائج تطابق البحث الحالي.' : 'يمكنك استعراض فهرس الأكاديميات واختيار دورة مناسبة.', textAlign: TextAlign.center),
+                      Text(all.isNotEmpty && _query.trim().isNotEmpty
+                          ? 'لا توجد نتائج تطابق البحث الحالي. جرّب كلمة أخرى أو غيّر التصنيف.'
+                          : all.isEmpty
+                              ? 'يمكنك استعراض فهرس الأكاديميات واختيار دورة مناسبة.'
+                              : 'جرّب تغيير التصنيف أو تحديث قائمة الدورات.', textAlign: TextAlign.center),
                     ]),
                   ))
                 else
@@ -174,6 +181,8 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                     final completedLessons = item['completedLessons'] ?? 0;
                     final academyId = item['academyId']?.toString() ?? '';
                     final courseId = item['courseId']?.toString() ?? '';
+                    final courseTitle = (item['courseTitle'] ?? item['title'] ?? courseId).toString();
+                    final academyTitle = (item['academyTitle'] ?? academyId).toString();
                     final enrollmentId = item['enrollmentId']?.toString() ?? '';
                     return Card(
                       child: Padding(
@@ -183,8 +192,9 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                             const CircleAvatar(child: Icon(Icons.menu_book_outlined)),
                             const SizedBox(width: 12),
                             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(courseId, style: Theme.of(context).textTheme.titleMedium),
-                              Text('الأكاديمية: $academyId', style: Theme.of(context).textTheme.bodySmall),
+                              Text(courseTitle, style: Theme.of(context).textTheme.titleMedium),
+                              Text('رمز الدورة: $courseId', style: Theme.of(context).textTheme.bodySmall),
+                              Text('الأكاديمية: $academyTitle', style: Theme.of(context).textTheme.bodySmall),
                             ])),
                             Chip(label: Text(status == 'completed' ? 'مكتملة' : status == 'active' ? 'قيد الدراسة' : status)),
                           ]),
@@ -198,9 +208,9 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                           const SizedBox(height: 8),
                           Text('الدروس المكتملة: $completedLessons من $tracked درساً متابعاً'),
                           if (item['enrolledAt'] != null)
-                            Text('تاريخ التسجيل: ${item['enrolledAt']}', style: Theme.of(context).textTheme.bodySmall),
+                            Text('تاريخ التسجيل: ${_formatDate(item['enrolledAt'])}', style: Theme.of(context).textTheme.bodySmall),
                           if (item['lastActivityAt'] != null)
-                            Text('آخر نشاط تعليمي: ${item['lastActivityAt']}', style: Theme.of(context).textTheme.bodySmall),
+                            Text('آخر نشاط تعليمي: ${_formatDate(item['lastActivityAt'])}', style: Theme.of(context).textTheme.bodySmall),
                           const SizedBox(height: 12),
                           SizedBox(width: double.infinity, child: FilledButton.icon(
                             onPressed: academyId.isEmpty || courseId.isEmpty || enrollmentId.isEmpty ? null : () => widget.onOpenCourse(academyId, courseId, enrollmentId),
@@ -218,6 +228,17 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
       ),
     );
   }
+}
+
+String _formatDate(dynamic value) {
+  final parsed = DateTime.tryParse(value?.toString() ?? '');
+  if (parsed == null) return 'غير متاح';
+  final local = parsed.toLocal();
+  final day = local.day.toString().padLeft(2, '0');
+  final month = local.month.toString().padLeft(2, '0');
+  final hour = local.hour.toString().padLeft(2, '0');
+  final minute = local.minute.toString().padLeft(2, '0');
+  return '$day/$month/${local.year} - $hour:$minute';
 }
 
 class _SummaryValue extends StatelessWidget {
