@@ -112,6 +112,30 @@ public sealed partial class MarketplaceCheckoutStore
                 return (null, "order_state_conflict");
         }
 
+        // Persist the audit event in the same transaction as the submission and order
+        // transition, so callers never receive a failed response after a committed payment request.
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @actor, @academy, 'manual_payment.submitted',
+                    'manual_payment', @resource, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", learnerUserId);
+            audit.Parameters.AddWithValue("academy", academyId);
+            audit.Parameters.AddWithValue("resource", submission.Id.ToString());
+            audit.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    orderId = orderId.ToString(),
+                    providerKey,
+                    hasPayerReference = !string.IsNullOrWhiteSpace(payerReference),
+                    hasEvidenceReference = !string.IsNullOrWhiteSpace(evidenceReference)
+                });
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+        }
+
         await transaction.CommitAsync(cancellationToken);
         return (submission, null);
     }
