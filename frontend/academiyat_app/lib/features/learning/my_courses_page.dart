@@ -14,7 +14,7 @@ class MyCoursesPage extends StatefulWidget {
   });
 
   final String apiBaseUrl;
-  final void Function(String academyId, String courseId) onOpenCourse;
+  final void Function(String academyId, String courseId, String enrollmentId) onOpenCourse;
 
   @override
   State<MyCoursesPage> createState() => _MyCoursesPageState();
@@ -128,6 +128,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                     final completedLessons = item['completedLessons'] ?? 0;
                     final academyId = item['academyId']?.toString() ?? '';
                     final courseId = item['courseId']?.toString() ?? '';
+                    final enrollmentId = item['enrollmentId']?.toString() ?? '';
                     return Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -154,7 +155,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                             Text('تاريخ التسجيل: ${item['enrolledAt']}', style: Theme.of(context).textTheme.bodySmall),
                           const SizedBox(height: 12),
                           SizedBox(width: double.infinity, child: FilledButton.icon(
-                            onPressed: academyId.isEmpty || courseId.isEmpty ? null : () => widget.onOpenCourse(academyId, courseId),
+                            onPressed: academyId.isEmpty || courseId.isEmpty || enrollmentId.isEmpty ? null : () => widget.onOpenCourse(academyId, courseId, enrollmentId),
                             icon: const Icon(Icons.play_arrow),
                             label: const Text('متابعة التعلم'),
                           )),
