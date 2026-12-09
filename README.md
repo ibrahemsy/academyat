@@ -108,3 +108,14 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 ## سياسة التطبيق المدمج (Built-in)
 
 يلتزم المشروع بعدم تنزيل مكتبات أو شيفرات تنفيذية من الإنترنت أثناء تشغيل التطبيق. تُحل تبعيات Flutter وNuGet في مرحلة البناء وتُضمّن في حزم الإصدار، ويُنشر API على Linux بنمط self-contained ليحمل معه .NET runtime. لا تُحمّل مكتبات JavaScript/CSS من CDN. خدمة الذكاء التعليمي Python اختيارية ومنفصلة ولا يجوز أن تعطل الوظائف الأساسية عند غيابها. راجع سياسة تبعيات وقت التشغيل في docs/architecture/built-in-runtime-dependencies.md.
+
+## حزم البناء الآلية
+
+عند نجاح GitHub Actions تُنشر حزم اختبار/مرشحة للإصدار كـ Artifacts:
+- `academiyat-web`: نسخة Flutter Web Release.
+- `academiyat-android-qa`: APK تصحيح للاختبار.
+- `academiyat-android-release-candidate`: APK Release مرشح للاختبار، وليس إصدار متجر موقعاً.
+- `academiyat-windows-release-candidate`: ملفات تطبيق Windows Release.
+- `academiyat-ios-unsigned-candidate`: حزمة iOS غير موقعة؛ تحتاج توقيع Apple provisioning لتثبيتها/توزيعها بالطريقة الرسمية.
+
+هذه الحزم لا تصبح تسليم إنتاج نهائياً إلا بعد نجاح CI، وفحص التشغيل مع عنوان API حقيقي، واختبار الدخول والأدوار والشراء والتعلم والوسائط على الأجهزة المستهدفة. لا تُضمّن أسراراً أو بيانات اعتماد داخل ملفات البناء.
