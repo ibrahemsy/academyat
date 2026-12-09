@@ -349,8 +349,11 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
             ? MediaType('application', 'pdf')
             : MediaType('video', file.extension?.toLowerCase() == 'webm' ? 'webm' : 'mp4'),
       ));
-    if (unitId != null) request.fields['unitId'] = unitId;
-    if (lessonId != null) request.fields['lessonId'] = lessonId;
+    if (lessonId != null) {
+      request.fields['lessonId'] = lessonId;
+    } else if (unitId != null) {
+      request.fields['unitId'] = unitId;
+    }
     setState(() { _saving = true; _error = null; _message = null; });
     try {
       final streamed = await request.send().timeout(const Duration(minutes: 30));
