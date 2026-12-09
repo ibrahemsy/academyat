@@ -39,14 +39,15 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
             ),
             refunded AS (
                 SELECT commission_entry_id,
-                       SUM(creator_refund_amount_minor)::bigint AS creator_refunded_minor
+                       SUM(creator_refund_amount_minor)::bigint AS creator_refunded_minor,
+                       SUM(platform_refund_amount_minor)::bigint AS platform_refunded_minor
                 FROM marketplace_commission_refund_adjustments
                 GROUP BY commission_entry_id
             )
             SELECT e.currency_code,
                    COALESCE(SUM(e.gross_amount_minor),0)::bigint,
-                   COALESCE(SUM(e.platform_amount_minor),0)::bigint,
-                   COALESCE(SUM(e.creator_amount_minor),0)::bigint,
+                   COALESCE(SUM(GREATEST(e.platform_amount_minor - COALESCE(r.platform_refunded_minor,0),0)),0)::bigint,
+                   COALESCE(SUM(GREATEST(e.creator_amount_minor - COALESCE(r.creator_refunded_minor,0),0)),0)::bigint,
                    COALESCE(SUM(GREATEST(e.creator_amount_minor - COALESCE(r.creator_refunded_minor,0) - COALESCE(a.reserved_minor,0),0)) FILTER (
                        WHERE e.status='pending' AND (e.available_at IS NULL OR e.available_at > now())
                    ),0)::bigint,
