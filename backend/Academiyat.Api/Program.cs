@@ -663,24 +663,20 @@ app.MapGet("/api/v1/learning/enrollments", async (
 
     var enriched = enrollments.Select(enrollment =>
     {
-        // Keep the enrollment query as the authority for access; titles are display-only catalogue metadata.
-        var json = System.Text.Json.JsonSerializer.SerializeToElement(enrollment);
-        var academyId = json.TryGetProperty("academyId", out var academyValue)
-            ? academyValue.GetString() ?? string.Empty : string.Empty;
-        var courseId = json.TryGetProperty("courseId", out var courseValue)
-            ? courseValue.GetString() ?? string.Empty : string.Empty;
+        // Enrollment rows remain the authorization source; catalogue titles are display-only.
+        var academyId = enrollment.AcademyId;
+        var courseId = enrollment.CourseId;
         return new
         {
-            enrollmentId = json.GetProperty("enrollmentId").GetGuid(),
+            enrollmentId = enrollment.EnrollmentId,
             academyId,
             courseId,
-            status = json.GetProperty("status").GetString(),
-            enrolledAt = json.GetProperty("enrolledAt").GetDateTime(),
-            trackedLessons = json.GetProperty("trackedLessons").GetInt64(),
-            completedLessons = json.GetProperty("completedLessons").GetInt64(),
-            averageProgressPercent = json.GetProperty("averageProgressPercent").GetDecimal(),
-            lastActivityAt = json.GetProperty("lastActivityAt").ValueKind == System.Text.Json.JsonValueKind.Null
-                ? (DateTime?)null : json.GetProperty("lastActivityAt").GetDateTime(),
+            status = enrollment.Status,
+            enrolledAt = enrollment.EnrolledAt,
+            trackedLessons = enrollment.TrackedLessons,
+            completedLessons = enrollment.CompletedLessons,
+            averageProgressPercent = enrollment.AverageProgressPercent,
+            lastActivityAt = enrollment.LastActivityAt,
             courseTitle = courseTitles.TryGetValue(courseId, out var courseTitle)
                 ? DisplayTitle(courseTitle) : null,
             academyTitle = academyTitles.TryGetValue(academyId, out var academyTitle)
