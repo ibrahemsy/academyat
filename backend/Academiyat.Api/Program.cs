@@ -30,6 +30,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
+builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<MarketplacePricingStore>();
 builder.Services.AddSingleton<MarketplaceCommissionRulesStore>();
 builder.Services.AddSingleton<MarketplaceRefundStore>();
@@ -2119,6 +2120,96 @@ static IResult ToWriteResult(ContentWriteResult result)
     };
 }
 
+
+app.MapGet("/api/v1/educator/categories", async (
+    EducatorStore educators, CancellationToken ct) =>
+{
+    if (!educators.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        return Results.Ok(new { categories = await educators.ListActiveCategoriesAsync(ct) });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/educator/profile", async (
+    ClaimsPrincipal principal, EducatorStore educators, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!educators.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        var profile = await educators.GetProfileAsync(userId.Value, ct);
+        var categories = await educators.ListActiveCategoriesAsync(ct);
+        var credentials = await educators.ListCredentialsAsync(userId.Value, ct);
+        var affiliations = await educators.ListAffiliationsAsync(userId.Value, ct);
+        return Results.Ok(new { profile, categories, credentials, affiliations });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
+}).RequireAuthorization();
+
+app.MapPut("/api/v1/educator/profile", async (
+    EducatorProfileRequest request, ClaimsPrincipal principal,
+    EducatorStore educators, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!educators.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        var (profile, error) = await educators.UpsertProfileAsync(
+            userId.Value, request.DisplayName ?? "", request.Biography ?? "",
+            request.CountryCode, request.TimeZone,
+            request.Languages ?? [], request.TeachingModes ?? [],
+            request.ExperienceYears, request.PublicProfile,
+            request.Categories ?? [], ct);
+        if (error is not null)
+            return error switch
+            {
+                "invalid_category" or "invalid_country_code" or "invalid_experience_years"
+                    or "invalid_display_name" or "biography_too_long"
+                    => Results.BadRequest(new { code = error }),
+                "user_not_found" => Results.NotFound(new { code = error }),
+                _ => Results.Problem(title = "Could not save educator profile", statusCode = 503)
+            };
+        await identity.RecordAuditEventAsync(userId, null, "educator.profile.updated",
+            "educator_profile", userId.Value.ToString("D"), null, ct);
+        return Results.Ok(profile);
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/educator/profile/submit", async (
+    ClaimsPrincipal principal, EducatorStore educators, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!educators.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    var error = await educators.SubmitForReviewAsync(userId.Value, ct);
+    if (error == "profile_not_found_or_invalid_state")
+        return Results.Conflict(new { code = error });
+    if (error is not null)
+        return Results.Problem(title: "Could not submit educator profile", statusCode: 503);
+    await identity.RecordAuditEventAsync(userId, null, "educator.profile.submitted",
+        "educator_profile", userId.Value.ToString("D"), null, ct);
+    return Results.Ok(new { status = "submitted" });
+}).RequireAuthorization();
+
+
 app.Run();
 
 public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
@@ -2156,3 +2247,5 @@ public sealed record CreateCourseOrderRequest(string AcademyId, string CourseId,
 
 public sealed record SubmitManualPaymentRequest(string ProviderKey, string? PayerReference, string? EvidenceReference, string? LearnerNote);
 public sealed record ReviewManualPaymentRequest(bool Approve, string? ReviewNote);
+
+public sealed record EducatorProfileRequest(string? DisplayName, string? Biography, string? CountryCode, string? TimeZone, string[]? Languages, string[]? TeachingModes, short? ExperienceYears, bool PublicProfile, string[]? Categories);
