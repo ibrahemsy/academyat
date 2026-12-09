@@ -57,7 +57,7 @@ String formatMinorCurrency(num amountMinor, String currencyCode) {
   final split = digits.length - exponent;
   final whole = exponent == 0 ? digits : digits.substring(0, split);
   final grouped = whole.replaceAllMapped(
-    RegExp(r'(\\d)(?=(\\d{3})+(?!\\d))'),
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
     (match) => '${match[1]},',
   );
   final fraction = exponent == 0 ? '' : '.${digits.substring(split)}';
