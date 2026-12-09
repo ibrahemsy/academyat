@@ -1,0 +1,84 @@
+"""Security contract checks for learner checkout and manual-payment workflows."""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+API = ROOT / "backend/Academiyat.Api/Program.cs"
+CHECKOUT = ROOT / "backend/Academiyat.Api/MarketplaceCheckoutStore.cs"
+MANUAL = ROOT / "backend/Academiyat.Api/MarketplaceManualPaymentStore.cs"
+EVIDENCE = ROOT / "backend/Academiyat.Api/MarketplacePaymentEvidenceStore.cs"
+
+
+def block(source: str, route: str) -> str:
+    start = source.index(route)
+    end = source.find("\napp.Map", start + len(route))
+    return source[start:] if end < 0 else source[start:end]
+
+
+class CheckoutSecurityContracts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.api = API.read_text(encoding="utf-8")
+        cls.checkout = CHECKOUT.read_text(encoding="utf-8")
+        cls.manual = MANUAL.read_text(encoding="utf-8")
+        cls.evidence = EVIDENCE.read_text(encoding="utf-8")
+
+    def test_paid_enrollment_fails_closed_without_verified_payment(self):
+        route = block(self.api, 'app.MapPost("/api/v1/learning/enrollments"')
+        self.assertIn("CourseEnrollmentPolicy.IsExplicitlyFree(course)", route)
+        self.assertIn("StatusCodes.Status402PaymentRequired", route)
+        self.assertIn("payment_required", route)
+
+    def test_checkout_resolves_price_on_server_and_uses_idempotency(self):
+        route = block(self.api, 'app.MapPost("/api/v1/learning/checkout/orders"')
+        self.assertIn('HasAcademyRoleAsync(learnerId.Value, request.AcademyId, ["student"]', route)
+        self.assertIn("pricing.GetCurrentPriceAsync(", route)
+        self.assertIn("price.AmountMinor", route)
+        self.assertIn("request.IdempotencyKey", route)
+        self.assertNotIn("request.AmountMinor", route)
+        self.assertIn("ON CONFLICT (idempotency_key) DO NOTHING", self.checkout)
+        self.assertIn("idempotency_key_reused", self.checkout)
+
+    def test_payment_evidence_is_private_scoped_and_signature_checked(self):
+        route = block(self.api, 'app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/evidence"')
+        self.assertIn("RequireAuthorization()", route)
+        self.assertIn('form.Files.GetFile("file")', route)
+        self.assertIn("RequireRateLimiting(\"media-upload\")", route)
+        self.assertIn("HasValidSignatureAsync", self.evidence)
+        self.assertIn("learner_user_id=@learner", self.evidence)
+        self.assertIn("academy_id=@academy", self.evidence)
+        self.assertIn("Cache-Control", self.api)
+
+    def test_manual_payment_provider_and_submission_fields_are_bounded(self):
+        route = block(self.api, 'app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/manual-payment"')
+        for provider in ('"sham_cash"', '"in_person"', '"bank_transfer"', '"other_local"'):
+            self.assertIn(provider, route)
+        self.assertIn("payerReference?.Length > 160", route)
+        self.assertIn("evidenceReference?.Length > 500", route)
+        self.assertIn("note.Length > 1000", route)
+        self.assertIn("payment_reference_or_evidence_required", route)
+        self.assertIn("FOR UPDATE", self.manual)
+        self.assertIn("status='payment_review'", self.manual)
+
+    def test_review_is_academy_scoped_and_payment_enrollment_are_atomic(self):
+        route = block(self.api, 'app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:guid}/review"')
+        self.assertIn('CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"]', route)
+        self.assertIn("ReviewManualPaymentAsync(", route)
+        self.assertIn("WHERE s.id=@submission AND o.academy_id=@academy", self.manual)
+        self.assertIn("FOR UPDATE OF s, o", self.manual)
+        self.assertIn("commission_rule_not_configured", self.manual)
+        self.assertIn("UPDATE marketplace_course_orders", self.manual)
+        self.assertIn("INSERT INTO course_enrollments", self.manual)
+        self.assertIn("manual_payment.approved", self.manual)
+        self.assertIn("await transaction.CommitAsync(cancellationToken)", self.manual)
+
+    def test_manual_payment_evidence_download_requires_academy_admin(self):
+        route = block(self.api, 'app.MapGet("/api/v1/admin/academies/{academyId}/manual-payments/evidence/{evidenceId:guid}"')
+        self.assertIn('CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"]', route)
+        self.assertIn("GetPendingPaymentEvidenceAsync", route)
+        self.assertIn("Cache-Control", route)
+        self.assertIn("X-Content-Type-Options", route)
+
+
+if __name__ == "__main__":
+    unittest.main()
