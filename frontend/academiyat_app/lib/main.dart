@@ -3640,7 +3640,16 @@ class _AuthPageState extends State<AuthPage> {
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          appBar: AppBar(title: const Text('الحساب الشخصي')),
+          appBar: AppBar(
+            title: const Text('الحساب الشخصي'),
+            actions: [
+              IconButton(
+                tooltip: 'تحديث بيانات الحساب والعضويات',
+                onPressed: _busy ? null : _loadProfile,
+                icon: const Icon(Icons.refresh),
+              ),
+            ],
+          ),
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
