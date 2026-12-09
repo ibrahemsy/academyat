@@ -41,6 +41,33 @@ public sealed partial class MarketplaceCheckoutStore(IConfiguration configuratio
             await courseLock.ExecuteNonQueryAsync(cancellationToken);
         }
 
+        // Idempotent retries must return the original order before duplicate-open-order
+        // guards run. Otherwise a network retry with the same key would be rejected.
+        await using (var idempotencyCheck = new NpgsqlCommand("""
+            SELECT id, academy_id, course_id, learner_user_id, currency_code,
+                   list_amount_minor, discount_amount_minor, total_amount_minor,
+                   status, idempotency_key
+            FROM marketplace_course_orders
+            WHERE idempotency_key=@key
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            idempotencyCheck.Parameters.AddWithValue("key", idempotencyKey);
+            await using var reader = await idempotencyCheck.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                var existingOrder = ReadOrder(reader);
+                if (existingOrder.LearnerUserId != learnerUserId
+                    || existingOrder.AcademyId != academyId
+                    || existingOrder.CourseId != courseId
+                    || existingOrder.CurrencyCode != currencyCode)
+                    return (null, "idempotency_key_reused");
+                await reader.CloseAsync();
+                await transaction.CommitAsync(cancellationToken);
+                return (existingOrder, null);
+            }
+        }
+
         await using (var enrollmentCheck = new NpgsqlCommand("""
             SELECT EXISTS (
                 SELECT 1 FROM course_enrollments
