@@ -35,7 +35,7 @@ class CoursePublicationUiTests(unittest.TestCase):
     def test_assessment_update_route_matches_authoring_method(self):
         ui = UI.read_text(encoding="utf-8")
         api = API.read_text(encoding="utf-8")
-        self.assertIn("_write('PUT', '/levels/' + _selectedLevelId! + '/assessments/'", ui)
+        self.assertIn("assessment == null ? 'POST' : 'PUT'", ui)
         self.assertIn('app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}"', api)
 
     def test_instructor_content_edits_are_checked_against_server_review_state(self):
