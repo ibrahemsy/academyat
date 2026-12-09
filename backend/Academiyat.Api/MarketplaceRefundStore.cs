@@ -66,10 +66,13 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
         long alreadyRefunded;
         string currency;
         string paymentStatus;
+        string? academyId;
         await using (var payment = new NpgsqlCommand("""
-            SELECT gross_amount_minor, refunded_amount_minor, currency_code, status
-            FROM marketplace_payment_transactions
-            WHERE id=@id FOR UPDATE;
+            SELECT p.gross_amount_minor, p.refunded_amount_minor, p.currency_code, p.status,
+                   o.academy_id
+            FROM marketplace_payment_transactions p
+            LEFT JOIN marketplace_course_orders o ON o.id=p.course_order_id
+            WHERE p.id=@id FOR UPDATE OF p;
             """, connection, transaction))
         {
             payment.Parameters.AddWithValue("id", paymentId);
@@ -79,6 +82,7 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
             alreadyRefunded = reader.GetInt64(1);
             currency = reader.GetString(2).Trim();
             paymentStatus = reader.GetString(3);
+            academyId = reader.IsDBNull(4) ? null : reader.GetString(4);
         }
 
         if (paymentStatus is not ("captured" or "partially_refunded"))
@@ -227,6 +231,30 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
                 """, connection, transaction);
             cancelEnrollment.Parameters.AddWithValue("payment", paymentId);
             await cancelEnrollment.ExecuteNonQueryAsync(ct);
+        }
+
+        // Keep the immutable refund ledger and its audit event atomic.
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @actor, @academy, 'marketplace.payment.refund_recorded',
+                    'payment_transaction', @resource, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", reviewerId);
+            audit.Parameters.AddWithValue("academy", (object?)academyId ?? DBNull.Value);
+            audit.Parameters.AddWithValue("resource", paymentId.ToString("D"));
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    refundId = refundId.ToString("D"),
+                    amountMinor,
+                    cumulativeRefundedMinor = newRefunded,
+                    currencyCode = currency,
+                    fullyRefunded
+                });
+            await audit.ExecuteNonQueryAsync(ct);
         }
 
         await transaction.CommitAsync(ct);
