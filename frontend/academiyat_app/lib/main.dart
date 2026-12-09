@@ -993,59 +993,100 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
     String? currencyFallback;
     if (orderBody == null) {
-      final currencyController = TextEditingController();
-      final countryController = TextEditingController();
-      final checkoutDetails = await showDialog<Map<String, String>>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('شراء الدورة'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('أدخل العملة ورمز الدولة لعرض السعر المعتمد لهذه الدورة.'),
-              const SizedBox(height: 12),
-              TextField(
-                controller: currencyController,
-                textCapitalization: TextCapitalization.characters,
-                maxLength: 3,
-                decoration: const InputDecoration(labelText: 'رمز العملة (مثال GBP أو USD)', border: OutlineInputBorder()),
-              ),
-              TextField(
-                controller: countryController,
-                textCapitalization: TextCapitalization.characters,
-                maxLength: 2,
-                decoration: const InputDecoration(labelText: 'رمز الدولة (اختياري، مثال GB)', border: OutlineInputBorder()),
+      final idempotencyStorageKey =
+          'pending-order-idempotency:${widget.academyId}:${widget.courseId}';
+      final intentStorageKey =
+          'pending-order-intent:${widget.academyId}:${widget.courseId}';
+      Map<String, String>? checkoutDetails;
+      String? idempotencyKey;
+
+      // Keep the exact currency/country paired with the idempotency key.
+      // A retry after a lost response must replay the same checkout intent.
+      final savedIntent = await _tokenStorage.read(key: intentStorageKey);
+      if (savedIntent != null) {
+        try {
+          final decodedIntent = jsonDecode(savedIntent);
+          if (decodedIntent is Map) {
+            final saved = Map<String, dynamic>.from(decodedIntent);
+            final currency = saved['currencyCode']?.toString() ?? '';
+            final country = saved['countryCode']?.toString() ?? '';
+            final key = saved['idempotencyKey']?.toString() ?? '';
+            if (currency.length == 3 &&
+                (country.isEmpty || country.length == 2) &&
+                key.isNotEmpty) {
+              checkoutDetails = {
+                'currencyCode': currency,
+                'countryCode': country,
+              };
+              idempotencyKey = key;
+            }
+          }
+        } catch (_) {
+          // Invalid local intent is discarded and the learner is asked again.
+        }
+      }
+
+      if (checkoutDetails == null) {
+        final currencyController = TextEditingController();
+        final countryController = TextEditingController();
+        checkoutDetails = await showDialog<Map<String, String>>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('شراء الدورة'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('أدخل العملة ورمز الدولة لعرض السعر المعتمد لهذه الدورة.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: currencyController,
+                  textCapitalization: TextCapitalization.characters,
+                  maxLength: 3,
+                  decoration: const InputDecoration(labelText: 'رمز العملة (مثال GBP أو USD)', border: OutlineInputBorder()),
+                ),
+                TextField(
+                  controller: countryController,
+                  textCapitalization: TextCapitalization.characters,
+                  maxLength: 2,
+                  decoration: const InputDecoration(labelText: 'رمز الدولة (اختياري، مثال GB)', border: OutlineInputBorder()),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+              FilledButton(
+                onPressed: () {
+                  final currency = currencyController.text.trim().toUpperCase();
+                  final country = countryController.text.trim().toUpperCase();
+                  if (currency.length != 3 || (country.isNotEmpty && country.length != 2)) return;
+                  Navigator.pop(dialogContext, {'currencyCode': currency, 'countryCode': country});
+                },
+                child: const Text('متابعة'),
               ),
             ],
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
-            FilledButton(
-              onPressed: () {
-                final currency = currencyController.text.trim().toUpperCase();
-                final country = countryController.text.trim().toUpperCase();
-                if (currency.length != 3 || (country.isNotEmpty && country.length != 2)) return;
-                Navigator.pop(dialogContext, {'currencyCode': currency, 'countryCode': country});
-              },
-              child: const Text('متابعة'),
-            ),
-          ],
-        ),
-      );
-      currencyController.dispose();
-      countryController.dispose();
-      if (checkoutDetails == null) return;
+        );
+        currencyController.dispose();
+        countryController.dispose();
+        if (checkoutDetails == null) return;
+      }
 
-      // Persist the idempotency key before sending the request. If the server
-      // creates the order but the response is lost, the next attempt reuses this key
-      // and receives the original order instead of getting stuck behind an open order.
-      final idempotencyStorageKey =
-          'pending-order-idempotency:${widget.academyId}:${widget.courseId}';
-      var idempotencyKey = await _tokenStorage.read(key: idempotencyStorageKey);
+      idempotencyKey ??= await _tokenStorage.read(key: idempotencyStorageKey);
       if (idempotencyKey == null || idempotencyKey.isEmpty) {
         idempotencyKey = 'checkout-${DateTime.now().microsecondsSinceEpoch}';
-        await _tokenStorage.write(key: idempotencyStorageKey, value: idempotencyKey);
       }
+      // Persist the complete request intent before the network call so retries
+      // cannot accidentally reuse a key with a different currency or country.
+      await _tokenStorage.write(key: idempotencyStorageKey, value: idempotencyKey);
+      await _tokenStorage.write(
+        key: intentStorageKey,
+        value: jsonEncode({
+          'currencyCode': checkoutDetails['currencyCode'],
+          'countryCode': checkoutDetails['countryCode'],
+          'idempotencyKey': idempotencyKey,
+        }),
+      );
+
       final orderResponse = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/learning/checkout/orders'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
@@ -1066,6 +1107,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       orderBody = Map<String, dynamic>.from(decodedOrder);
       currencyFallback = checkoutDetails['currencyCode'];
       await _tokenStorage.write(key: pendingOrderKey, value: orderBody['id'].toString());
+      await _tokenStorage.delete(key: intentStorageKey);
       await _tokenStorage.delete(key: idempotencyStorageKey);
     }
 
