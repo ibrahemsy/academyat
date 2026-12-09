@@ -8,23 +8,23 @@ import sys
 from pathlib import Path
 
 REMOTE_HTML = re.compile(
-    r"<script\\b[^>]*\\bsrc\\s*=\\s*['\\\"](?:https?:)?//|"
-    r"<link\\b(?=[^>]*\\brel\\s*=\\s*['\\\"](?:stylesheet|modulepreload|preload)['\\\"])[^>]*"
-    r"\\b(?:href|imagesrcset)\\s*=\\s*['\\\"](?:https?:)?//",
+    r"<script\b[^>]*\bsrc\s*=\s*['\"](?:https?:)?//|"
+    r"<link\b(?=[^>]*\brel\s*=\s*['\"](?:stylesheet|modulepreload|preload)['\"])[^>]*"
+    r"\b(?:href|imagesrcset)\s*=\s*['\"](?:https?:)?//",
     re.IGNORECASE,
 )
 REMOTE_CSS = re.compile(
-    r"@import\\s+(?:url\\(\\s*)?['\\\"]?(?:https?:)?//|"
-    r"url\\(\\s*['\\\"]?(?:https?:)?//",
+    r"@import\s+(?:url\(\s*)?['\"]?(?:https?:)?//|"
+    r"url\(\s*['\"]?(?:https?:)?//",
     re.IGNORECASE,
 )
 REMOTE_JS = re.compile(
-    r"\\b(?:import|export)\\s+(?:[^;]*?\\s+from\\s+)?['\\\"](?:https?:)?//|"
-    r"\\bimport\\(\\s*['\\\"](?:https?:)?//|"
-    r"\\bimportScripts\\s*\\(\\s*['\\\"](?:https?:)?//|"
-    r"\\b(?:new\\s+)?(?:Worker|SharedWorker)\\s*\\(\\s*['\\\"](?:https?:)?//|"
-    r"\\bserviceWorker\\.register\\s*\\(\\s*['\\\"](?:https?:)?//|"
-    r"\\.src\\s*=\\s*['\\\"](?:https?:)?//",
+    r"\b(?:import|export)\s+(?:[^;]*?\s+from\s+)?['\"](?:https?:)?//|"
+    r"\bimport\(\s*['\"](?:https?:)?//|"
+    r"\bimportScripts\s*\(\s*['\"](?:https?:)?//|"
+    r"\b(?:new\s+)?(?:Worker|SharedWorker)\s*\(\s*['\"](?:https?:)?//|"
+    r"\bserviceWorker\.register\s*\(\s*['\"](?:https?:)?//|"
+    r"\.src\s*=\s*['\"](?:https?:)?//",
     re.IGNORECASE,
 )
 
@@ -49,10 +49,10 @@ def scan_bundle(root: Path) -> list[str]:
         if suffix in {".js", ".mjs"} and REMOTE_JS.search(content):
             errors.append(f"{rel}: remote executable module, worker, or dynamic script")
         if suffix == ".html":
-            for inline in re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", content, re.IGNORECASE | re.DOTALL):
+            for inline in re.findall(r"<script\b[^>]*>(.*?)</script\s*>", content, re.IGNORECASE | re.DOTALL):
                 if REMOTE_JS.search(inline):
                     errors.append(f"{rel}: inline script loads remote executable code")
-            for inline in re.findall(r"<style\\b[^>]*>(.*?)</style\\s*>", content, re.IGNORECASE | re.DOTALL):
+            for inline in re.findall(r"<style\b[^>]*>(.*?)</style\s*>", content, re.IGNORECASE | re.DOTALL):
                 if REMOTE_CSS.search(inline):
                     errors.append(f"{rel}: inline style loads remote CSS or assets")
     if scanned == 0:
@@ -65,7 +65,7 @@ def main() -> int:
     args = parser.parse_args()
     errors = scan_bundle(args.bundle)
     if errors:
-        print("\\n".join(f"ERROR: {item}" for item in errors), file=sys.stderr)
+        print("\n".join(f"ERROR: {item}" for item in errors), file=sys.stderr)
         return 1
     print(f"Built-in runtime policy passed for the generated Web bundle: {args.bundle}")
     return 0
