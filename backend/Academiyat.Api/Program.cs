@@ -607,13 +607,72 @@ app.MapPost("/api/v1/learning/recommendations/courses", async (
 }).RequireAuthorization().RequireRateLimiting("learning-recommendations");
 
 app.MapGet("/api/v1/learning/enrollments", async (
-    ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+    ClaimsPrincipal principal, IdentityStore identity, CourseContentStore content,
+    CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     if (!identity.IsAvailable)
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
-    return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, ct));
+
+    var enrollments = await identity.ListEnrollmentsAsync(userId.Value, ct);
+    var catalogueJson = await content.ReadCatalogAsync(ct);
+    if (catalogueJson is null) return Results.Ok(enrollments);
+
+    using var catalogue = System.Text.Json.JsonDocument.Parse(catalogueJson);
+    var root = catalogue.RootElement;
+    var academyTitles = new Dictionary<string, System.Text.Json.JsonElement>(StringComparer.Ordinal);
+    var courseTitles = new Dictionary<string, System.Text.Json.JsonElement>(StringComparer.Ordinal);
+    if (root.TryGetProperty("academies", out var academies)
+        && academies.ValueKind == System.Text.Json.JsonValueKind.Array)
+    {
+        foreach (var academy in academies.EnumerateArray())
+        {
+            if (academy.ValueKind == System.Text.Json.JsonValueKind.Object
+                && academy.TryGetProperty("id", out var id)
+                && id.ValueKind == System.Text.Json.JsonValueKind.String
+                && academy.TryGetProperty("title", out var title))
+                academyTitles[id.GetString()!] = title.Clone();
+        }
+    }
+    if (root.TryGetProperty("courses", out var courses)
+        && courses.ValueKind == System.Text.Json.JsonValueKind.Array)
+    {
+        foreach (var course in courses.EnumerateArray())
+        {
+            if (course.ValueKind == System.Text.Json.JsonValueKind.Object
+                && course.TryGetProperty("id", out var id)
+                && id.ValueKind == System.Text.Json.JsonValueKind.String
+                && course.TryGetProperty("title", out var title))
+                courseTitles[id.GetString()!] = title.Clone();
+        }
+    }
+
+    var enriched = enrollments.Select(enrollment =>
+    {
+        // Keep the enrollment query as the authority for access; titles are display-only catalogue metadata.
+        var json = System.Text.Json.JsonSerializer.SerializeToElement(enrollment);
+        var academyId = json.TryGetProperty("academyId", out var academyValue)
+            ? academyValue.GetString() ?? string.Empty : string.Empty;
+        var courseId = json.TryGetProperty("courseId", out var courseValue)
+            ? courseValue.GetString() ?? string.Empty : string.Empty;
+        return new
+        {
+            enrollmentId = json.GetProperty("enrollmentId").GetGuid(),
+            academyId,
+            courseId,
+            status = json.GetProperty("status").GetString(),
+            enrolledAt = json.GetProperty("enrolledAt").GetDateTime(),
+            trackedLessons = json.GetProperty("trackedLessons").GetInt64(),
+            completedLessons = json.GetProperty("completedLessons").GetInt64(),
+            averageProgressPercent = json.GetProperty("averageProgressPercent").GetDecimal(),
+            lastActivityAt = json.GetProperty("lastActivityAt").ValueKind == System.Text.Json.JsonValueKind.Null
+                ? (DateTime?)null : json.GetProperty("lastActivityAt").GetDateTime(),
+            courseTitle = courseTitles.TryGetValue(courseId, out var courseTitle) ? courseTitle : default,
+            academyTitle = academyTitles.TryGetValue(academyId, out var academyTitle) ? academyTitle : default
+        };
+    }).ToArray();
+    return Results.Ok(enriched);
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
