@@ -42,7 +42,11 @@ public sealed class SqlMigrationIntegrationTests
 
         await using (var workspace = new NpgsqlCommand("""
             SELECT to_regclass('public.creator_workspaces') IS NOT NULL
-               AND to_regclass('public.educator_profiles') IS NOT NULL;
+               AND to_regclass('public.educator_profiles') IS NOT NULL
+               AND to_regclass('public.marketplace_commission_rules') IS NOT NULL
+               AND to_regclass('public.creator_payout_allocations') IS NOT NULL
+               AND to_regclass('public.marketplace_refund_records') IS NOT NULL
+               AND to_regclass('public.marketplace_commission_refund_adjustments') IS NOT NULL;
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
