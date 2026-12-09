@@ -5082,7 +5082,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       'id': id,
       'slug': id.toLowerCase().replaceAll('_', '-'),
       'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
-      'description': {'ar': '', 'en': ''},
+      'description': {'ar': _courseDescriptionAr.text.trim(), 'en': _courseDescriptionEn.text.trim()},
       'academic': {
         'stage': _stage,
         'gradeOrYear': null,
@@ -5124,7 +5124,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           'id': levelId,
           'courseId': _courseId.text.trim(),
           'title': {'ar': _levelTitleAr.text.trim(), 'en': _levelTitleEn.text.trim()},
-          'description': {'ar': '', 'en': ''},
+          'description': {'ar': _levelDescriptionAr.text.trim(), 'en': _levelDescriptionEn.text.trim()},
           'units': [
             {
               'id': '${levelId}-unit-01',
