@@ -834,7 +834,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/manual-payments/evidence/{eviden
 
 app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/manual-payment", async (
     Guid orderId, SubmitManualPaymentRequest request, ClaimsPrincipal principal,
-    IdentityStore identity, MarketplaceCheckoutStore checkout, CancellationToken ct) =>
+    MarketplaceCheckoutStore checkout, CancellationToken ct) =>
 {
     var learnerId = ActorId(principal);
     if (learnerId is null) return Results.Unauthorized();
@@ -860,15 +860,6 @@ app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/manual-payment", as
                 Results.BadRequest(new { code = error }),
             _ => Results.Problem(title: "Could not submit payment", statusCode: 503)
         };
-    await identity.RecordAuditEventAsync(learnerId, submission!.AcademyId,
-        "manual_payment.submitted", "manual_payment", submission.Id.ToString(),
-        new JsonObject
-        {
-            ["orderId"] = orderId.ToString(),
-            ["providerKey"] = provider,
-            ["hasPayerReference"] = !string.IsNullOrWhiteSpace(payerReference),
-            ["hasEvidenceReference"] = !string.IsNullOrWhiteSpace(evidenceReference)
-        }, ct);
     return Results.Created($"/api/v1/learning/checkout/orders/{orderId}/manual-payment",
         new { submission.Id, submission.OrderId, submission.Status });
 }).RequireAuthorization();
