@@ -23,6 +23,8 @@ class MyCoursesPage extends StatefulWidget {
 class _MyCoursesPageState extends State<MyCoursesPage> {
   late Future<List<Map<String, dynamic>>> _enrollments;
   String _filter = 'all';
+  String _query = '';
+  String _sort = 'recent';
 
   @override
   void initState() {
@@ -81,10 +83,24 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
             final all = snapshot.data ?? const <Map<String, dynamic>>[];
             final items = all.where((item) {
               final status = item['status']?.toString() ?? '';
-              if (_filter == 'active') return status == 'active';
-              if (_filter == 'completed') return status == 'completed';
-              return true;
-            }).toList();
+              if (_filter == 'active' && status != 'active') return false;
+              if (_filter == 'completed' && status != 'completed') return false;
+              final query = _query.trim().toLowerCase();
+              if (query.isEmpty) return true;
+              final courseId = item['courseId']?.toString().toLowerCase() ?? '';
+              final academyId = item['academyId']?.toString().toLowerCase() ?? '';
+              return courseId.contains(query) || academyId.contains(query);
+            }).toList()
+              ..sort((a, b) {
+                if (_sort == 'progress') {
+                  final aProgress = (a['averageProgressPercent'] as num?)?.toDouble() ?? 0;
+                  final bProgress = (b['averageProgressPercent'] as num?)?.toDouble() ?? 0;
+                  return bProgress.compareTo(aProgress);
+                }
+                final aDate = DateTime.tryParse(a['enrolledAt']?.toString() ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
+                final bDate = DateTime.tryParse(b['enrolledAt']?.toString() ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
+                return bDate.compareTo(aDate);
+              });
             final completed = all.where((item) => item['status'] == 'completed').length;
             final active = all.where((item) => item['status'] == 'active').length;
             return ListView(
@@ -99,6 +115,22 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                   ]),
                 )),
                 const SizedBox(height: 16),
+                TextField(
+                  onChanged: (value) => setState(() => _query = value),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    labelText: 'ابحث ضمن دوراتي',
+                    hintText: 'اسم/رمز الدورة أو الأكاديمية',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _query.isEmpty ? null : IconButton(
+                      tooltip: 'مسح البحث',
+                      onPressed: () => setState(() => _query = ''),
+                      icon: const Icon(Icons.clear),
+                    ),
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 SegmentedButton<String>(
                   segments: const [
                     ButtonSegment(value: 'all', label: Text('الكل')),
@@ -109,6 +141,20 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                   onSelectionChanged: (value) => setState(() => _filter = value.first),
                 ),
                 const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _sort,
+                  decoration: const InputDecoration(
+                    labelText: 'ترتيب الدورات',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.sort),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'recent', child: Text('الأحدث تسجيلاً')),
+                    DropdownMenuItem(value: 'progress', child: Text('الأعلى تقدماً')),
+                  ],
+                  onChanged: (value) => setState(() => _sort = value ?? 'recent'),
+                ),
+                const SizedBox(height: 12),
                 if (items.isEmpty)
                   Card(child: Padding(
                     padding: const EdgeInsets.all(28),
@@ -117,7 +163,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                       const SizedBox(height: 12),
                       Text(all.isEmpty ? 'لم تسجل في أي دورة بعد.' : 'لا توجد دورات ضمن هذا التصنيف.'),
                       const SizedBox(height: 8),
-                      const Text('يمكنك استعراض فهرس الأكاديميات واختيار دورة مناسبة.', textAlign: TextAlign.center),
+                      Text(_query.isNotEmpty ? 'لا توجد نتائج تطابق البحث الحالي.' : 'يمكنك استعراض فهرس الأكاديميات واختيار دورة مناسبة.', textAlign: TextAlign.center),
                     ]),
                   ))
                 else
@@ -153,6 +199,8 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                           Text('الدروس المكتملة: $completedLessons من $tracked درساً متابعاً'),
                           if (item['enrolledAt'] != null)
                             Text('تاريخ التسجيل: ${item['enrolledAt']}', style: Theme.of(context).textTheme.bodySmall),
+                          if (item['lastActivityAt'] != null)
+                            Text('آخر نشاط تعليمي: ${item['lastActivityAt']}', style: Theme.of(context).textTheme.bodySmall),
                           const SizedBox(height: 12),
                           SizedBox(width: double.infinity, child: FilledButton.icon(
                             onPressed: academyId.isEmpty || courseId.isEmpty || enrollmentId.isEmpty ? null : () => widget.onOpenCourse(academyId, courseId, enrollmentId),
