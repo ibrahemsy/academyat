@@ -32,12 +32,19 @@ public sealed partial class MarketplaceCheckoutStore(IConfiguration configuratio
 
         const string insertSql = """
             INSERT INTO marketplace_course_orders
-                (id, learner_user_id, academy_id, course_id, currency_code,
+                (id, learner_user_id, academy_id, course_id, creator_profile_id, currency_code,
                  list_amount_minor, discount_amount_minor, total_amount_minor,
                  status, idempotency_key, expires_at)
-            VALUES
-                (@id, @learner, @academy, @course, @currency,
-                 @amount, 0, @amount, 'pending_payment', @key, now() + interval '24 hours')
+            SELECT @id, @learner, @academy, @course,
+                   (SELECT cw.id
+                    FROM academy_course_instructors ci
+                    JOIN creator_workspaces cw ON cw.user_id=ci.user_id AND cw.status='active'
+                    WHERE ci.academy_id=@academy AND ci.course_id=@course
+                      AND ci.responsibility='lead_instructor'
+                    ORDER BY ci.assigned_at ASC
+                    LIMIT 1),
+                   @currency, @amount, 0, @amount, 'pending_payment', @key,
+                   now() + interval '24 hours'
             ON CONFLICT (idempotency_key) DO NOTHING
             RETURNING id, academy_id, course_id, learner_user_id, currency_code,
                       list_amount_minor, discount_amount_minor, total_amount_minor,
