@@ -4876,6 +4876,25 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                               ),
                             )),
                           ),
+                          if (widget.role == 'academy_admin' || widget.role == 'instructor')
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(start: 16, end: 16, bottom: 8),
+                                child: OutlinedButton.icon(
+                                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                    builder: (_) => CourseAuthoringPage(
+                                      apiBaseUrl: apiBaseUrl,
+                                      academyId: widget.academyId,
+                                      courseId: course['id'].toString(),
+                                      course: Map<String, dynamic>.from(course),
+                                    ),
+                                  )),
+                                  icon: const Icon(Icons.edit_note_outlined),
+                                  label: const Text('تحرير محتوى الدورة والمستويات والدروس'),
+                                ),
+                              ),
+                            ),
                           if (widget.role == 'academy_admin' && course['status'] != 'published')
                             Align(
                               alignment: AlignmentDirectional.centerStart,
