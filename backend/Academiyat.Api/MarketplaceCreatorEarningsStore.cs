@@ -213,15 +213,8 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
             currentStatus = status;
         }
 
-        var valid = (currentStatus, nextStatus) switch
-        {
-            ("requested", "under_review" or "approved" or "rejected") => true,
-            ("under_review", "approved" or "rejected") => true,
-            ("approved", "processing" or "failed" or "cancelled") => true,
-            ("processing", "paid" or "failed") => true,
-            _ => false
-        };
-        if (!valid) return "invalid_payout_status_transition";
+        if (!CreatorPayoutPolicy.CanTransition(currentStatus, nextStatus))
+            return "invalid_payout_status_transition";
         if (nextStatus == "paid" && string.IsNullOrWhiteSpace(providerReference))
             return "provider_payout_reference_required";
 
