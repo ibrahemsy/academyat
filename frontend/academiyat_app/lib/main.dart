@@ -752,6 +752,31 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
   }
 
+  Future<void> _runCourseGovernanceAction(String path, String successMessage) async {
+    if (!_canEditCourse) return;
+    try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null) throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}$path'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(decoded is Map
+            ? decoded['code']?.toString() ?? decoded['title']?.toString() ?? 'تعذر تنفيذ العملية'
+            : 'تعذر تنفيذ العملية (HTTP ${response.statusCode})');
+      }
+      if (!mounted) return;
+      setState(() {
+        _course = _loadDocument('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}');
+        _courseEditorMessage = successMessage;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<void> _loadEnrollment() async {
     final key = 'enrollment:${widget.academyId}:${widget.courseId}';
     final saved = await _tokenStorage.read(key: key);
@@ -1448,6 +1473,46 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
+                  if (_canEditCourse) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text('مراجعة واعتماد الدورة', style: Theme.of(context).textTheme.titleLarge),
+                            const SizedBox(height: 6),
+                            const Text('اعتمد كل مستوى بعد اكتمال مراجعته، ثم انشر الدورة عندما تصبح جميع المستويات معتمدة.'),
+                            if (_courseEditorMessage != null) Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(_courseEditorMessage!),
+                            ),
+                            for (final level in levels)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(_localizedText(level['title']) ?? level['id']?.toString() ?? 'مستوى'),
+                                subtitle: Text('الحالة: ${level['status'] ?? 'draft'} • المراجعة: ${level['reviewStatus'] ?? 'needs_review'}'),
+                                trailing: OutlinedButton(
+                                  onPressed: level['reviewStatus'] == 'approved' ? null : () => _runCourseGovernanceAction(
+                                    '/levels/${Uri.encodeComponent(level['id'].toString())}/approve',
+                                    'تم اعتماد المستوى. يمكنك متابعة مراجعة بقية المستويات.',
+                                  ),
+                                  child: const Text('اعتماد المستوى'),
+                                ),
+                              ),
+                            FilledButton.icon(
+                              onPressed: () => _runCourseGovernanceAction(
+                                '/publish',
+                                'تم نشر الدورة بنجاح.',
+                              ),
+                              icon: const Icon(Icons.publish_outlined),
+                              label: const Text('نشر الدورة بعد اكتمال الاعتمادات'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   Text(_localizedText(course['title']) ?? widget.courseId,
                       style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),
