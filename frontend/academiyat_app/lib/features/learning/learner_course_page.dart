@@ -42,13 +42,18 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
 
   Future<String> _token() async {
     final token = await _learnerStorage.read(key: 'access_token');
-    if (token == null) throw Exception('انتهت جلسة الدخول. يرجى تسجيل الدخول مجدداً.');
+    if (token == null || token.trim().isEmpty) {
+      throw Exception('انتهت جلسة الدخول. يرجى تسجيل الدخول مجدداً.');
+    }
     return token;
   }
 
   Future<Map<String, dynamic>> _getJson(String path) async {
     final response = await http.get(Uri.parse('${widget.apiBaseUrl}$path'),
       headers: {'Authorization': 'Bearer ${await _token()}'}).timeout(const Duration(seconds: 20));
+    if (response.bodyBytes.isEmpty) {
+      throw Exception('استجابة الخادم فارغة (HTTP ${response.statusCode}).');
+    }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (response.statusCode != 200 || decoded is! Map) {
       throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'تعذر تحميل المحتوى' : 'استجابة غير صحيحة');
