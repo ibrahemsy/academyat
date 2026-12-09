@@ -759,6 +759,8 @@ app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/manual-payment", as
             "order_not_found" => Results.NotFound(new { code = error }),
             "order_not_payable" or "order_expired" or "order_state_conflict" =>
                 Results.Conflict(new { code = error }),
+            "evidence_reference_invalid" or "evidence_reference_not_found" =>
+                Results.BadRequest(new { code = error }),
             _ => Results.Problem(title: "Could not submit payment", statusCode: 503)
         };
     return Results.Created($"/api/v1/learning/checkout/orders/{orderId}/manual-payment",
