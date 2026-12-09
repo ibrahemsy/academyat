@@ -1940,7 +1940,7 @@ app.MapPost("/api/v1/admin/marketplace/payments/{paymentId:guid}/refunds", async
         or "commission_refund_invariant_failed" or "refund_reference_or_idempotency_conflict")
         return Results.Conflict(new { code = error });
     if (error is not null)
-        return Results.Problem(title = "Refund could not be recorded", statusCode: 503);
+        return Results.Problem(title: "Refund could not be recorded", statusCode: 503);
     await identity.RecordAuditEventAsync(actorId, null, "marketplace.payment.refund_recorded",
         "payment_transaction", paymentId.ToString("D"), new JsonObject
         {
