@@ -964,6 +964,80 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
   }
 
+  Future<void> _manageCoursePrice() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    final currency = TextEditingController();
+    final amount = TextEditingController();
+    final country = TextEditingController();
+    final reason = TextEditingController();
+    final values = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تحديد سعر الدورة'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(controller: currency, textCapitalization: TextCapitalization.characters,
+                maxLength: 3, decoration: const InputDecoration(labelText: 'العملة (GBP / USD)', border: OutlineInputBorder())),
+              TextField(controller: amount, keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'السعر بوحدات العملة الصغرى', helperText: 'مثال: 1250 = 12.50 عند عملة ذات منزلتين عشريتين', border: OutlineInputBorder())),
+              TextField(controller: country, textCapitalization: TextCapitalization.characters,
+                maxLength: 2, decoration: const InputDecoration(labelText: 'الدولة (اختياري، GB)', border: OutlineInputBorder())),
+              TextField(controller: reason, maxLines: 2,
+                decoration: const InputDecoration(labelText: 'سبب تعديل السعر', border: OutlineInputBorder())),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: () {
+              final code = currency.text.trim().toUpperCase();
+              final countryCode = country.text.trim().toUpperCase();
+              final minor = int.tryParse(amount.text.trim());
+              if (code.length != 3 || minor == null || minor <= 0
+                  || (countryCode.isNotEmpty && countryCode.length != 2)
+                  || reason.text.trim().length < 3) return;
+              Navigator.pop(dialogContext, {
+                'currencyCode': code,
+                'amountMinor': minor.toString(),
+                'countryCode': countryCode,
+                'reason': reason.text.trim(),
+              });
+            },
+            child: const Text('حفظ السعر'),
+          ),
+        ],
+      ),
+    );
+    currency.dispose();
+    amount.dispose();
+    country.dispose();
+    reason.dispose();
+    if (values == null) return;
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/\u0024{widget.academyId}/courses/\u0024{widget.courseId}/price'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({
+          'currencyCode': values['currencyCode'],
+          'amountMinor': int.parse(values['amountMinor']!),
+          'countryCode': values['countryCode']!.isEmpty ? null : values['countryCode'],
+          'reason': values['reason'],
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] ?? 'تعذر حفظ السعر' : 'تعذر حفظ السعر');
+      }
+      if (mounted) setState(() => _courseEditorMessage = 'تم حفظ السعر وتسجيل التعديل في سجل التدقيق.');
+    } catch (error) {
+      if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   @override
   void dispose() {
     _learnerSearchController.dispose();
@@ -1604,6 +1678,18 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                         title: const Text('ملف PDF للدورة'),
                         onTap: () => _openCourseMedia(pdf['assetId'].toString(), 'pdf'),
                       ),
+                  ],
+                  if (_canEditCourse) ...[
+                    FilledButton.tonalIcon(
+                      onPressed: _manageCoursePrice,
+                      icon: const Icon(Icons.sell_outlined),
+                      label: const Text('إدارة سعر الدورة'),
+                    ),
+                    if (_courseEditorMessage != null) Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(_courseEditorMessage!),
+                    ),
+                    const SizedBox(height: 12),
                   ],
                   const SizedBox(height: 16),
                   if (!_canViewPrivate)
