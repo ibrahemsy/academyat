@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -187,9 +188,22 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
       ListTile(title: const Text('فيديو MP4 / WebM'), onTap: () => Navigator.pop(c, 'video')),
     ])));
     if (kind == null) return;
-    final pick = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: kind == 'pdf' ? ['pdf'] : ['mp4','webm'], withData: true);
-    if (pick == null || pick.files.isEmpty || pick.files.single.bytes == null) return;
+    final pick = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: kind == 'pdf' ? ['pdf'] : ['mp4','webm'], withData: kIsWeb);
+    if (pick == null || pick.files.isEmpty) return;
     final file = pick.files.single;
+    final maxBytes = kind == 'pdf' ? 50 * 1024 * 1024 : 2 * 1024 * 1024 * 1024;
+    if (file.size <= 0 || file.size > maxBytes) {
+      _showError(kind == 'pdf' ? 'حجم ملف PDF يجب ألا يتجاوز 50 ميغابايت.' : 'حجم الفيديو يتجاوز الحد المسموح (2 غيغابايت).');
+      return;
+    }
+    if (kIsWeb && file.bytes == null) {
+      _showError('تعذر قراءة الملف في المتصفح. أعد اختيار الملف.');
+      return;
+    }
+    if (!kIsWeb && (file.path == null || file.path!.isEmpty)) {
+      _showError('تعذر الوصول إلى مسار الملف على هذا الجهاز.');
+      return;
+    }
     setState(() { _saving = true; _error = null; _message = null; });
     try {
       final req = http.MultipartRequest('POST', _uri(_base + '/levels/' + _selectedLevelId! + '/media'))
@@ -197,8 +211,14 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
         ..fields['kind'] = kind
         ..fields['expectedVersion'] = (_level?['version'] ?? 1).toString();
       if (lessonId != null) { req.fields['lessonId'] = lessonId; } else if (unitId != null) { req.fields['unitId'] = unitId; }
-      req.files.add(http.MultipartFile.fromBytes('file', file.bytes!, filename: file.name,
-        contentType: kind == 'pdf' ? MediaType('application','pdf') : MediaType('video', file.extension?.toLowerCase() == 'webm' ? 'webm' : 'mp4')));
+      final mediaType = kind == 'pdf'
+          ? MediaType('application', 'pdf')
+          : MediaType('video', file.extension?.toLowerCase() == 'webm' ? 'webm' : 'mp4');
+      if (kIsWeb) {
+        req.files.add(http.MultipartFile.fromBytes('file', file.bytes!, filename: file.name, contentType: mediaType));
+      } else {
+        req.files.add(await http.MultipartFile.fromPath('file', file.path!, filename: file.name, contentType: mediaType));
+      }
       final stream = await req.send().timeout(const Duration(minutes: 30)), r = await http.Response.fromStream(stream);
       final v = r.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(r.bodyBytes));
       if (r.statusCode != 201) throw Exception(_apiError(v, r.statusCode));
