@@ -7,6 +7,7 @@ API = ROOT / "backend/Academiyat.Api/Program.cs"
 CHECKOUT = ROOT / "backend/Academiyat.Api/MarketplaceCheckoutStore.cs"
 MANUAL = ROOT / "backend/Academiyat.Api/MarketplaceManualPaymentStore.cs"
 EVIDENCE = ROOT / "backend/Academiyat.Api/MarketplacePaymentEvidenceStore.cs"
+MANUAL_MIGRATION = ROOT / "backend/Academiyat.Api/Migrations/20261209_c_manual_payment_resubmission.sql"
 
 
 def block(source: str, route: str) -> str:
@@ -90,6 +91,20 @@ class CheckoutSecurityContracts(unittest.TestCase):
         self.assertIn("INSERT INTO course_enrollments", self.manual)
         self.assertIn("manual_payment.approved", self.manual)
         self.assertIn("await transaction.CommitAsync(cancellationToken)", self.manual)
+
+    def test_manual_payment_rejection_allows_safe_resubmission(self):
+        migration = MANUAL_MIGRATION.read_text(encoding="utf-8")
+        self.assertIn("DROP CONSTRAINT IF EXISTS marketplace_manual_payment_submissions_order_id_key", migration)
+        self.assertIn("ON marketplace_manual_payment_submissions(order_id)", migration)
+        self.assertIn("WHERE status = 'pending_review'", migration)
+        self.assertIn("ix_manual_payment_order_history", migration)
+        submit = self.manual[self.manual.index("SubmitManualPaymentAsync"):self.manual.index("ListPendingManualPaymentsAsync")]
+        self.assertIn("FOR UPDATE", submit)
+        self.assertIn("status='payment_review'", submit)
+        review = self.manual[self.manual.index("ReviewManualPaymentAsync"):]
+        self.assertIn("approve ? \"approved\" : \"rejected\"", review)
+        self.assertIn("SET status='pending_payment'", review)
+        self.assertIn("WHERE id=@order AND status='payment_review'", review)
 
     def test_manual_payment_evidence_download_requires_academy_admin(self):
         route = block(self.api, 'app.MapGet("/api/v1/admin/academies/{academyId}/manual-payments/evidence/{evidenceId:guid}"')
