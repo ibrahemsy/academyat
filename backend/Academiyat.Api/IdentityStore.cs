@@ -12,6 +12,17 @@ public sealed record AcademyUser(
     bool EmailConfirmed,
     DateTimeOffset CreatedAt);
 
+public sealed record LearningEnrollmentSummary(
+    Guid EnrollmentId,
+    string AcademyId,
+    string CourseId,
+    string Status,
+    DateTimeOffset EnrolledAt,
+    long TrackedLessons,
+    long CompletedLessons,
+    decimal AverageProgressPercent,
+    DateTimeOffset? LastActivityAt);
+
 public sealed record CourseLearnerProgressRecord(
     Guid EnrollmentId,
     Guid UserId,
@@ -1345,11 +1356,11 @@ public sealed class IdentityStore : IAsyncDisposable
         return results;
     }
 
-    public async Task<IReadOnlyList<object>> ListEnrollmentsAsync(
+    public async Task<IReadOnlyList<LearningEnrollmentSummary>> ListEnrollmentsAsync(
         Guid userId, CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return Array.Empty<object>();
-        var results = new List<object>();
+        if (_dataSource is null) return Array.Empty<LearningEnrollmentSummary>();
+        var results = new List<LearningEnrollmentSummary>();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             SELECT e.id, e.academy_id, e.course_id, e.status, e.enrolled_at,
@@ -1370,18 +1381,17 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            results.Add(new
-            {
-                enrollmentId = reader.GetGuid(0),
-                academyId = reader.GetString(1),
-                courseId = reader.GetString(2),
-                status = reader.GetString(3),
-                enrolledAt = reader.GetDateTime(4),
-                trackedLessons = reader.GetInt64(5),
-                completedLessons = reader.GetInt64(6),
-                averageProgressPercent = reader.GetDecimal(7),
-                lastActivityAt = reader.IsDBNull(8) ? (DateTime?)null : reader.GetDateTime(8)
-            });
+            results.Add(new LearningEnrollmentSummary(
+                reader.GetGuid(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc)),
+                reader.GetInt64(5),
+                reader.GetInt64(6),
+                reader.GetDecimal(7),
+                reader.IsDBNull(8) ? null
+                    : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
         }
         return results;
     }
