@@ -724,13 +724,18 @@ app.MapGet("/api/v1/admin/academies/{academyId}/manual-payments/pending", async 
 
 app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:guid}/review", async (
     string academyId, Guid submissionId, ReviewManualPaymentRequest request,
-    ClaimsPrincipal principal, IdentityStore identity, MarketplaceCheckoutStore checkout,
-    CancellationToken ct) =>
+    ClaimsPrincipal principal, IdentityStore identity, CourseContentStore content,
+    MarketplaceCheckoutStore checkout, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var reviewerId = ActorId(principal);
     if (reviewerId is null) return Results.Unauthorized();
+    var pendingItems = await checkout.ListPendingManualPaymentsAsync(academyId, ct);
+    var pendingItem = pendingItems.FirstOrDefault(item => item.Id == submissionId);
+    if (pendingItem is null) return Results.NotFound(new { code = "submission_not_found" });
+    if (request.Approve && await content.ReadCourseAsync(academyId, pendingItem.CourseId, ct) is null)
+        return Results.Conflict(new { code = "course_not_published" });
     var note = request.ReviewNote?.Trim() ?? "";
     if (note.Length > 1000 || (!request.Approve && note.Length < 3))
         return Results.BadRequest(new { code = "review_note_required_or_too_long" });
