@@ -245,6 +245,35 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
     id.dispose(); title.dispose(); url.dispose(); start.dispose(); duration.dispose();
   }
 
+  Future<void> _publishCourse() async {
+    if (!await _confirm(
+      'نشر الدورة؟',
+      'سيتم طلب نشر الدورة كاملة. يجب أن تكون جميع المستويات والمحتويات مستوفية لشروط الاعتماد، ويتطلب الإجراء صلاحية مدير الأكاديمية.',
+    )) return;
+    setState(() { _saving = true; _error = null; _message = null; });
+    try {
+      final r = await http.post(
+        _uri(_base + '/publish'),
+        headers: {'Authorization': 'Bearer ' + await _token()},
+      ).timeout(const Duration(seconds: 30));
+      final v = r.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(r.bodyBytes));
+      if (r.statusCode != 200 || v is! Map) {
+        throw Exception(_apiError(v, r.statusCode));
+      }
+      if (mounted) {
+        setState(() {
+          _course = Map<String, dynamic>.from(v);
+          _message = 'تم نشر الدورة بنجاح.';
+        });
+      }
+    } catch (e) {
+      _showError(e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    if (_selectedLevelId != null) await _loadLevel(_selectedLevelId!);
+  }
+
   Future<void> _approve() async {
     if (_selectedLevelId == null || !await _confirm('اعتماد المستوى؟', 'يتطلب هذا الإجراء صلاحية مدير الأكاديمية.')) return;
     setState(() { _saving = true; _error = null; });
@@ -278,6 +307,7 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
           OutlinedButton.icon(onPressed: _saving ? null : _upload, icon: const Icon(Icons.attach_file), label: const Text('رفع PDF أو فيديو')),
           OutlinedButton.icon(onPressed: _saving ? null : _meeting, icon: const Icon(Icons.video_call_outlined), label: const Text('Google Meet')),
           FilledButton.tonalIcon(onPressed: _saving ? null : _approve, icon: const Icon(Icons.verified_outlined), label: const Text('اعتماد المستوى')),
+          FilledButton.icon(onPressed: _saving ? null : _publishCourse, icon: const Icon(Icons.publish_outlined), label: const Text('نشر الدورة')),
         ]),
         for (final session in (_level!['liveSessions'] as List? ?? const []).whereType<Map>())
           ListTile(leading: const Icon(Icons.video_call_outlined), title: Text(_localized(session['title'])), subtitle: Text((session['startsAt'] ?? '').toString() + ' → ' + (session['endsAt'] ?? '').toString()),
