@@ -132,6 +132,17 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 var isDevelopment = app.Environment.IsDevelopment();
 app.UseExceptionHandler();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/v1/auth", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+        context.Response.Headers["Pragma"] = "no-cache";
+        context.Response.Headers["Expires"] = "0";
+    }
+
+    await next();
+});
 app.UseHttpsRedirection();
 app.UseCors("ClientApps");
 app.UseAuthentication();
