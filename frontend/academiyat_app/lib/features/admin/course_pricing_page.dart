@@ -143,7 +143,7 @@ class _CoursePricingPageState extends State<CoursePricingPage> {
           if (_current != null) Card(
             child: ListTile(
               title: Text('السعر الحالي: ${_current!['amountMinor'] ?? '—'} ${_current!['currencyCode'] ?? ''}'),
-              subtitle: Text('البلد: ${_current!['countryCode'] ?? 'عام'} • إصدار: ${_current!['version'] ?? '—'}'),
+              subtitle: Text('البلد: ${_current!['countryCode'] ?? 'عام'} • إصدار: ${_current!['effectiveFrom'] ?? '—'}'),
             ),
           ),
           const Divider(height: 28),
