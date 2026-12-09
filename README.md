@@ -119,3 +119,7 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 - `academiyat-ios-unsigned-candidate`: حزمة iOS غير موقعة؛ تحتاج توقيع Apple provisioning لتثبيتها/توزيعها بالطريقة الرسمية.
 
 هذه الحزم لا تصبح تسليم إنتاج نهائياً إلا بعد نجاح CI، وفحص التشغيل مع عنوان API حقيقي، واختبار الدخول والأدوار والشراء والتعلم والوسائط على الأجهزة المستهدفة. لا تُضمّن أسراراً أو بيانات اعتماد داخل ملفات البناء.
+
+### إعداد عنوان API قبل إنشاء إصدار قابل للاستخدام
+
+تتطلب حزم Release عنوان API منشوراً فعلياً. أضف متغير GitHub Actions باسم `ACADEMIYAT_API_URL` من إعدادات المستودع (Settings → Secrets and variables → Actions → Variables)، بقيمة عنوان HTTPS للخادم المنشور. يمنع فاحص الإصدار العناوين الوهمية مثل `example.invalid` وعناوين loopback. لا تضع كلمات مرور أو مفاتيح سرية داخل هذا المتغير أو داخل `--dart-define`.
