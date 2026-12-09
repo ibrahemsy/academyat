@@ -348,6 +348,35 @@ public sealed partial class MarketplaceCheckoutStore
                 return (null, "submission_state_conflict");
         }
 
+
+        // Keep the review decision, payment capture, enrollment activation and audit
+        // event in one transaction. A failed audit insert must not leave a paid order
+        // or active enrollment behind while the API reports an error.
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @actor, @academy, @action,
+                    'manual_payment', @resource, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", reviewerUserId);
+            audit.Parameters.AddWithValue("academy", academyId);
+            audit.Parameters.AddWithValue("action",
+                approve ? "manual_payment.approved" : "manual_payment.rejected");
+            audit.Parameters.AddWithValue("resource", submissionId.ToString("D"));
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    orderId = orderId.ToString("D"),
+                    providerKey = provider,
+                    approved = approve,
+                    hasPayerReference = !string.IsNullOrWhiteSpace(payer),
+                    hasEvidenceReference = !string.IsNullOrWhiteSpace(evidence)
+                });
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+        }
+
         await transaction.CommitAsync(cancellationToken);
         return (new ManualPaymentSubmissionRecord(
             submissionId, orderId, learnerId, provider, payer, evidence,
