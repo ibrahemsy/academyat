@@ -8,15 +8,27 @@ MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
 
+
 class RuntimeDependencyPolicyTests(unittest.TestCase):
     def test_remote_script_is_detected(self):
-        self.assertIsNotNone(MODULE.REMOTE_CODE.search('<script src="https://cdn.example/lib.js"></script>'))
+        self.assertIsNotNone(MODULE.REMOTE_HTML_RESOURCE.search('<script src="https://cdn.example/lib.js"></script>'))
+
+    def test_protocol_relative_module_preload_is_detected(self):
+        self.assertIsNotNone(MODULE.REMOTE_HTML_RESOURCE.search('<link rel="modulepreload" href="//cdn.example/app.js">'))
 
     def test_remote_stylesheet_is_detected(self):
-        self.assertIsNotNone(MODULE.REMOTE_CODE.search('<link rel="stylesheet" href="https://cdn.example/app.css">'))
+        self.assertIsNotNone(MODULE.REMOTE_HTML_RESOURCE.search('<link rel="stylesheet" href="https://cdn.example/app.css">'))
+
+    def test_remote_css_import_and_asset_are_detected(self):
+        self.assertIsNotNone(MODULE.REMOTE_CSS_RESOURCE.search('@import url("https://cdn.example/theme.css");'))
+        self.assertIsNotNone(MODULE.REMOTE_CSS_RESOURCE.search('background: url(//cdn.example/image.png)'))
+
+    def test_remote_module_import_is_detected(self):
+        self.assertIsNotNone(MODULE.REMOTE_JS_MODULE.search('import("https://cdn.example/module.js")'))
 
     def test_local_bootstrap_is_allowed(self):
-        self.assertIsNone(MODULE.REMOTE_CODE.search('<script src="flutter_bootstrap.js" async></script>'))
+        self.assertIsNone(MODULE.REMOTE_HTML_RESOURCE.search('<script src="flutter_bootstrap.js" async></script>'))
+
 
 if __name__ == "__main__":
     unittest.main()
