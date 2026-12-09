@@ -3904,6 +3904,7 @@ class _ManualPaymentReviewPageState extends State<ManualPaymentReviewPage> {
                           children: [
                             Text('الدورة: ${item['courseId']}', style: Theme.of(context).textTheme.titleMedium),
                             Text('الطالب: ${item['learnerUserId']}'),
+                            Text('قيمة الطلب: ${item['totalAmountMinor']} ${item['currencyCode']} (وحدات صغرى)'),
                             Text('طريقة الدفع: ${item['providerKey']}'),
                             if ((item['payerReference'] ?? '').toString().isNotEmpty)
                               SelectableText('مرجع الدفع: ${item['payerReference']}'),
