@@ -1073,7 +1073,8 @@ app.MapPost("/api/v1/learning/checkout/orders", async (
         if (error is not null)
             return error switch
             {
-                "idempotency_key_reused" or "idempotency_conflict" =>
+                "idempotency_key_reused" or "idempotency_conflict"
+                    or "already_enrolled" or "checkout_already_open" =>
                     Results.Conflict(new { code = error }),
                 _ => Results.Problem(title: "Could not create checkout order", statusCode: 503)
             };
