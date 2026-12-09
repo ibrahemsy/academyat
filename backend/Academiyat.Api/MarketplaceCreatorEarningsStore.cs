@@ -127,8 +127,8 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
                 FROM marketplace_commission_entries e
                 WHERE e.creator_profile_id=@creator
                   AND e.currency_code=@currency
-                  AND e.status IN ('pending','available')
-                  AND e.available_at <= now()
+                  AND (e.status='available'
+                       OR (e.status='pending' AND (e.available_at IS NULL OR e.available_at <= now())))
             ),
             ordered AS (
                 SELECT id, remaining,
