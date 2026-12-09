@@ -744,6 +744,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         }),
       ).timeout(const Duration(seconds: 15));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 402 && body is Map && body['code'] == 'payment_required') {
+        await _startPaidCheckout(token);
+        return;
+      }
       if (response.statusCode != 201) {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر الالتحاق بالدورة');
       }
@@ -760,6 +764,183 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       if (mounted) setState(() => _enrollmentMessage = error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _enrolling = false);
+    }
+  }
+
+
+  Future<void> _startPaidCheckout(String token) async {
+    final currencyController = TextEditingController();
+    final countryController = TextEditingController();
+    final checkoutDetails = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('شراء الدورة'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('أدخل العملة ورمز الدولة لعرض السعر المعتمد لهذه الدورة.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: currencyController,
+              textCapitalization: TextCapitalization.characters,
+              maxLength: 3,
+              decoration: const InputDecoration(
+                labelText: 'رمز العملة (مثال GBP أو USD)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            TextField(
+              controller: countryController,
+              textCapitalization: TextCapitalization.characters,
+              maxLength: 2,
+              decoration: const InputDecoration(
+                labelText: 'رمز الدولة (اختياري، مثال GB)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final currency = currencyController.text.trim().toUpperCase();
+              final country = countryController.text.trim().toUpperCase();
+              if (currency.length != 3 || (country.isNotEmpty && country.length != 2)) return;
+              Navigator.pop(dialogContext, {'currencyCode': currency, 'countryCode': country});
+            },
+            child: const Text('متابعة'),
+          ),
+        ],
+      ),
+    );
+    currencyController.dispose();
+    countryController.dispose();
+    if (checkoutDetails == null) return;
+
+    final orderResponse = await http.post(
+      Uri.parse('$apiBaseUrl/api/v1/learning/checkout/orders'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'academyId': widget.academyId,
+        'courseId': widget.courseId,
+        'currencyCode': checkoutDetails['currencyCode'],
+        'countryCode': checkoutDetails['countryCode']!.isEmpty ? null : checkoutDetails['countryCode'],
+        'idempotencyKey': 'course-${widget.academyId}-${widget.courseId}-${DateTime.now().microsecondsSinceEpoch}',
+      }),
+    ).timeout(const Duration(seconds: 20));
+    final orderBody = jsonDecode(utf8.decode(orderResponse.bodyBytes));
+    if (orderResponse.statusCode != 200 || orderBody is! Map) {
+      throw Exception(orderBody is Map
+          ? orderBody['code'] ?? orderBody['title'] ?? 'تعذر إنشاء طلب الشراء'
+          : 'تعذر إنشاء طلب الشراء');
+    }
+
+    final orderId = orderBody['id'].toString();
+    final totalMinor = orderBody['totalAmountMinor'] ?? orderBody['total_amount_minor'];
+    final currency = orderBody['currencyCode'] ?? orderBody['currency_code'] ?? checkoutDetails['currencyCode'];
+    final providerController = TextEditingController(text: 'sham_cash');
+    final payerController = TextEditingController();
+    final evidenceController = TextEditingController();
+    final noteController = TextEditingController();
+    final proof = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إرسال إثبات الدفع'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('قيمة الطلب: $totalMinor $currency (بوحدات العملة الصغرى)'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: providerController,
+                decoration: const InputDecoration(
+                  labelText: 'طريقة الدفع',
+                  helperText: 'sham_cash أو in_person أو bank_transfer أو other_local',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              TextField(
+                controller: payerController,
+                decoration: const InputDecoration(
+                  labelText: 'رقم الحوالة أو مرجع الدفع',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              TextField(
+                controller: evidenceController,
+                decoration: const InputDecoration(
+                  labelText: 'مرجع الإثبات (إن وجد)',
+                  helperText: 'أدخل مرجع ملف محفوظ مسبقاً، لا رابطاً عاماً',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              TextField(
+                controller: noteController,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'ملاحظة للإدارة',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('لاحقاً'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final provider = providerController.text.trim().toLowerCase();
+              const providers = {'sham_cash', 'in_person', 'bank_transfer', 'other_local'};
+              if (!providers.contains(provider)
+                  || (payerController.text.trim().isEmpty && evidenceController.text.trim().isEmpty)) return;
+              Navigator.pop(dialogContext, {
+                'providerKey': provider,
+                'payerReference': payerController.text.trim(),
+                'evidenceReference': evidenceController.text.trim(),
+                'learnerNote': noteController.text.trim(),
+              });
+            },
+            child: const Text('إرسال للمراجعة'),
+          ),
+        ],
+      ),
+    );
+    providerController.dispose();
+    payerController.dispose();
+    evidenceController.dispose();
+    noteController.dispose();
+    if (proof == null) {
+      if (mounted) setState(() => _enrollmentMessage = 'تم إنشاء طلب الشراء. يمكنك إرسال إثبات الدفع لاحقاً من تفاصيل الطلب.');
+      return;
+    }
+
+    final proofResponse = await http.post(
+      Uri.parse('$apiBaseUrl/api/v1/learning/checkout/orders/$orderId/manual-payment'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode(proof),
+    ).timeout(const Duration(seconds: 20));
+    final proofBody = jsonDecode(utf8.decode(proofResponse.bodyBytes));
+    if (proofResponse.statusCode != 201) {
+      throw Exception(proofBody is Map
+          ? proofBody['code'] ?? proofBody['title'] ?? 'تعذر إرسال إثبات الدفع'
+          : 'تعذر إرسال إثبات الدفع');
+    }
+    if (mounted) {
+      setState(() => _enrollmentMessage = 'تم إرسال إثبات الدفع بنجاح. سيُفعّل التسجيل بعد موافقة إدارة الأكاديمية.');
     }
   }
 
