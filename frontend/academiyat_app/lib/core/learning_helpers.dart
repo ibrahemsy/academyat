@@ -36,3 +36,30 @@ double calculateWeightedLearningProgress(
   }
   return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
 }
+
+/// Formats an integer amount stored in ISO-4217 minor units.
+/// Currencies not listed here use the standard two-decimal exponent.
+String formatMinorCurrency(num amountMinor, String currencyCode) {
+  final code = currencyCode.trim().toUpperCase();
+  const zeroDecimal = {'BIF', 'CLP', 'DJF', 'GNF', 'ISK', 'JPY', 'KMF', 'KRW', 'PYG', 'RWF', 'UGX', 'UYI', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'};
+  const threeDecimal = {'BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'};
+  const fourDecimal = {'CLF', 'UYW'};
+  final exponent = zeroDecimal.contains(code)
+      ? 0
+      : threeDecimal.contains(code)
+          ? 3
+          : fourDecimal.contains(code)
+              ? 4
+              : 2;
+  final value = amountMinor.round();
+  final negative = value < 0;
+  final digits = value.abs().toString().padLeft(exponent + 1, '0');
+  final split = digits.length - exponent;
+  final whole = exponent == 0 ? digits : digits.substring(0, split);
+  final grouped = whole.replaceAllMapped(
+    RegExp(r'(\\d)(?=(\\d{3})+(?!\\d))'),
+    (match) => '${match[1]},',
+  );
+  final fraction = exponent == 0 ? '' : '.${digits.substring(split)}';
+  return '${negative ? '-' : ''}$grouped$fraction $code';
+}
