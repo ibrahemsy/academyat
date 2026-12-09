@@ -94,10 +94,9 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
 
         var newRefunded = checked(alreadyRefunded + amountMinor);
         var fullyRefunded = newRefunded == gross;
-        var targetCreatorRefund = commissionEntryId is null ? 0
-            : fullyRefunded ? creatorShare
-            : (long)Math.Floor((decimal)newRefunded * creatorShare / gross);
-        var creatorRefund = targetCreatorRefund - priorCreatorRefund;
+        var creatorRefund = commissionEntryId is null ? 0
+            : MarketplaceCommissionMath.CalculateCreatorRefundIncrement(
+                gross, creatorShare, alreadyRefunded, amountMinor);
         if (creatorRefund < 0 || creatorRefund > amountMinor)
             return (null, "commission_refund_invariant_failed");
         var platformRefund = amountMinor - creatorRefund;
