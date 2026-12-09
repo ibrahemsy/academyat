@@ -20,6 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Enforce built-in runtime dependency policy
+        run: python tools/quality/validate_runtime_dependencies.py
+      - name: Test built-in runtime policy guard
+        run: python -m unittest tools.quality.test_runtime_dependencies
       - name: Convert legacy curriculum into split course and level files
         run: python tools/content/import_legacy_curriculum.py
       - name: Test curriculum conversion
