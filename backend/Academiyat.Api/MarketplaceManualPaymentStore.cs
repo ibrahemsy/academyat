@@ -246,9 +246,9 @@ public sealed partial class MarketplaceCheckoutStore
                 await using var commission = new NpgsqlCommand("""
                     INSERT INTO marketplace_commission_entries
                         (id, transaction_id, creator_profile_id, rule_id, currency_code,
-                         gross_amount_minor, platform_amount_minor, creator_amount_minor, status)
+                         gross_amount_minor, platform_amount_minor, creator_amount_minor, status, available_at)
                     VALUES (@id, @transaction, @creator, @rule, @currency,
-                            @gross, @platform, @creatorAmount, 'pending')
+                            @gross, @platform, @creatorAmount, 'pending', now() + interval '14 days')
                     ON CONFLICT (transaction_id) DO NOTHING;
                     """, connection, transaction);
                 commission.Parameters.AddWithValue("id", Guid.NewGuid());
