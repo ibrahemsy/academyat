@@ -32,6 +32,20 @@ class CoursePublicationUiTests(unittest.TestCase):
                 self.assertIn(ui_suffix, ui)
                 self.assertIn(api_route, api)
 
+    def test_assessment_update_route_matches_authoring_method(self):
+        ui = UI.read_text(encoding="utf-8")
+        api = API.read_text(encoding="utf-8")
+        self.assertIn("_write('PUT', '/levels/' + _selectedLevelId! + '/assessments/'", ui)
+        self.assertIn('app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}"', api)
+
+    def test_instructor_content_edits_are_checked_against_server_review_state(self):
+        api = API.read_text(encoding="utf-8")
+        self.assertIn("static async Task<bool> CanEditContentWithoutPublishingAsync(", api)
+        self.assertIn("var courseJson = await authoring.ReadCourseForEditingAsync(academyId, courseId, cancellationToken);", api)
+        self.assertIn('return (status is "draft" or "review")', api)
+        self.assertIn('&& visibility == "private"', api)
+        self.assertIn('["academy_admin"]', api)
+
     def test_publication_endpoint_requires_academy_admin(self):
         source = API.read_text(encoding="utf-8")
         route = 'app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/publish"'
