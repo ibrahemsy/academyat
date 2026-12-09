@@ -52,6 +52,27 @@ public sealed partial class MarketplaceCheckoutStore
             return (null, "order_expired");
         }
 
+        if (!string.IsNullOrWhiteSpace(evidenceReference)
+            && evidenceReference.StartsWith("payment-evidence:", StringComparison.Ordinal))
+        {
+            var rawEvidenceId = evidenceReference["payment-evidence:".Length..];
+            if (!Guid.TryParse(rawEvidenceId, out var evidenceId))
+                return (null, "evidence_reference_invalid");
+            await using var evidenceCheck = new NpgsqlCommand("""
+                SELECT EXISTS (
+                    SELECT 1 FROM marketplace_payment_evidence
+                    WHERE id=@evidence AND order_id=@order
+                      AND learner_user_id=@learner AND academy_id=@academy
+                );
+                """, connection, transaction);
+            evidenceCheck.Parameters.AddWithValue("evidence", evidenceId);
+            evidenceCheck.Parameters.AddWithValue("order", orderId);
+            evidenceCheck.Parameters.AddWithValue("learner", learnerUserId);
+            evidenceCheck.Parameters.AddWithValue("academy", academyId);
+            if (await evidenceCheck.ExecuteScalarAsync(cancellationToken) is not true)
+                return (null, "evidence_reference_not_found");
+        }
+
         var submissionId = Guid.NewGuid();
         const string insertSql = """
             INSERT INTO marketplace_manual_payment_submissions
