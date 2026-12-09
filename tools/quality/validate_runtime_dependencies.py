@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB_ROOT = ROOT / "frontend" / "academiyat_app" / "web"
+# This legacy standalone page is explicitly copied into the Flutter Web release artifact.
+RUNTIME_HTML_FILES = (ROOT / "certificate.html",)
 DOCKERFILE = ROOT / "Dockerfile"
 
 REMOTE_HTML_RESOURCE = re.compile(
@@ -32,8 +34,10 @@ def validate() -> list[str]:
     if not WEB_ROOT.is_dir():
         return [f"Flutter web source directory not found: {WEB_ROOT}"]
 
-    for path in sorted(WEB_ROOT.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in {".html", ".css", ".js", ".mjs"}:
+    runtime_files = set(path for path in WEB_ROOT.rglob("*") if path.is_file())
+    runtime_files.update(path for path in RUNTIME_HTML_FILES if path.is_file())
+    for path in sorted(runtime_files):
+        if path.suffix.lower() not in {".html", ".css", ".js", ".mjs"}:
             continue
         try:
             content = path.read_text(encoding="utf-8")
