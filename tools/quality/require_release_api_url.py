@@ -9,22 +9,23 @@ def validate_api_url(value: str) -> str | None:
     value = value.strip()
     if not value:
         return "ACADEMIYAT_API_URL is missing. Set the repository Actions variable before producing release artifacts."
-    parsed = urlparse(value)
-    if parsed.scheme != "https" or not parsed.netloc or not parsed.hostname:
+    try:
+        parsed = urlparse(value)
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError:
+        return "ACADEMIYAT_API_URL is malformed."
+    if parsed.scheme != "https" or not parsed.netloc or not hostname:
         return "ACADEMIYAT_API_URL must be an absolute HTTPS URL."
     if parsed.username or parsed.password or parsed.fragment:
         return "ACADEMIYAT_API_URL must not contain credentials or a URL fragment."
-    hostname = parsed.hostname.lower().rstrip(".")
+    hostname = hostname.lower().rstrip(".")
     if (
         hostname == "example.invalid"
         or hostname.endswith(".example.invalid")
         or hostname in {"localhost", "127.0.0.1", "::1"}
     ):
         return "ACADEMIYAT_API_URL must point to a deployed API, not a placeholder or loopback address."
-    try:
-        parsed.port
-    except ValueError:
-        return "ACADEMIYAT_API_URL contains an invalid port."
     return None
 
 
