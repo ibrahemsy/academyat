@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Fail CI when the shipped web shell or production container fetches code at runtime."""
+"""Reject remote executable/style resources in the Flutter Web shell and runtime installs in production."""
 from __future__ import annotations
+
 import re
 import sys
 from pathlib import Path
@@ -8,10 +9,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WEB_ROOT = ROOT / "frontend" / "academiyat_app" / "web"
 DOCKERFILE = ROOT / "Dockerfile"
-REMOTE_CODE = re.compile(
-    r"<script\b[^>]*\bsrc\s*=\s*['\"]https?://|"
-    r"<link\b(?=[^>]*\brel\s*=\s*['\"]stylesheet['\"])[^>]*"
-    r"\bhref\s*=\s*['\"]https?://",
+
+REMOTE_HTML_RESOURCE = re.compile(
+    r"<script\b[^>]*\bsrc\s*=\s*['\"](?:https?:)?//|"
+    r"<link\b(?=[^>]*\brel\s*=\s*['\"](?:stylesheet|modulepreload|preload)['\"])[^>]*"
+    r"\b(?:href|imagesrcset)\s*=\s*['\"](?:https?:)?//",
+    re.IGNORECASE,
+)
+REMOTE_CSS_RESOURCE = re.compile(
+    r"@import\s+(?:url\(\s*)?['\"]?(?:https?:)?//|"
+    r"url\(\s*['\"]?(?:https?:)?//",
+    re.IGNORECASE,
+)
+REMOTE_JS_MODULE = re.compile(
+    r"\b(?:import|export)\s+(?:[^;]*?\s+from\s+)?['\"](?:https?:)?//|"
+    r"\bimport\(\s*['\"](?:https?:)?//",
     re.IGNORECASE,
 )
 
@@ -19,9 +31,23 @@ def validate() -> list[str]:
     errors: list[str] = []
     if not WEB_ROOT.is_dir():
         return [f"Flutter web source directory not found: {WEB_ROOT}"]
-    for path in sorted(WEB_ROOT.rglob("*.html")):
-        if REMOTE_CODE.search(path.read_text(encoding="utf-8")):
-            errors.append(f"{path.relative_to(ROOT)} loads a remote script or stylesheet")
+
+    for path in sorted(WEB_ROOT.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in {".html", ".css", ".js", ".mjs"}:
+            continue
+        try:
+            content = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            errors.append(f"{path.relative_to(ROOT)} is not valid UTF-8 text")
+            continue
+        relative = path.relative_to(ROOT)
+        if path.suffix.lower() == ".html" and REMOTE_HTML_RESOURCE.search(content):
+            errors.append(f"{relative} references a remote script or executable/style preload")
+        if path.suffix.lower() == ".css" and REMOTE_CSS_RESOURCE.search(content):
+            errors.append(f"{relative} imports remote CSS or assets")
+        if path.suffix.lower() in {".js", ".mjs"} and REMOTE_JS_MODULE.search(content):
+            errors.append(f"{relative} imports executable modules from a remote origin")
+
     if not DOCKERFILE.is_file():
         return errors + ["Dockerfile is missing"]
     docker = DOCKERFILE.read_text(encoding="utf-8")
@@ -29,8 +55,8 @@ def validate() -> list[str]:
     if len(stages) < 3 or not stages[-1].lower().startswith("mcr.microsoft.com/dotnet/runtime-deps:"):
         errors.append("Final API image must use the .NET runtime-deps base image")
     final_stage = stages[-1] if len(stages) >= 2 else ""
-    if "dotnet restore" in final_stage or "dotnet publish" in final_stage:
-        errors.append("Production image must not restore or publish packages")
+    if re.search(r"(?im)^\s*RUN\s+.*(?:dotnet restore|dotnet publish|pip install|npm install|flutter pub get)", final_stage):
+        errors.append("Production image must not install or publish packages in its runtime stage")
     if 'ENTRYPOINT ["./Academiyat.Api"]' not in final_stage:
         errors.append("Self-contained API must start its bundled executable")
     if "--self-contained true" not in docker or "--runtime linux-x64" not in docker:
@@ -42,4 +68,4 @@ if __name__ == "__main__":
     if problems:
         print("\n".join(f"ERROR: {item}" for item in problems), file=sys.stderr)
         raise SystemExit(1)
-    print("Runtime dependency policy passed: no remote web scripts/styles; API image is self-contained.")
+    print("Runtime dependency policy passed for checked web source files and production API image.")
