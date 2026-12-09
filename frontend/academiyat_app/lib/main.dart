@@ -781,7 +781,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         final decoded = jsonDecode(utf8.decode(savedResponse.bodyBytes));
         if (decoded is Map) {
           final saved = Map<String, dynamic>.from(decoded);
-          if (saved['status'] == 'paid') {\n            if (mounted) setState(() => _enrollmentMessage = 'تم اعتماد الدفع وتفعيل التسجيل. حدّث الصفحة لعرض الدورة ضمن دوراتك.');\n            return;\n          }\n          if (saved['status'] == 'payment_review') {
+          if (saved['status'] == 'paid') {
+            if (mounted) setState(() => _enrollmentMessage = 'تم اعتماد الدفع وتفعيل التسجيل. حدّث الصفحة لعرض الدورة ضمن دوراتك.');
+            return;
+          }\n          if (saved['status'] == 'payment_review') {
             if (mounted) setState(() => _enrollmentMessage = 'إثبات الدفع لهذا الطلب قيد مراجعة الإدارة.');
             return;
           }
