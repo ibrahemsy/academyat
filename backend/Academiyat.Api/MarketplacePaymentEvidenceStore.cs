@@ -16,7 +16,13 @@ public sealed partial class MarketplaceCheckoutStore
         if (file.Length <= 0 || file.Length > 10L * 1024 * 1024)
             return (null, "evidence_file_size_invalid");
 
-        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        // Browser-supplied filenames are untrusted. Normalize both path separators
+        // before extracting a basename, then remove control characters and cap length.
+        var safeFileName = Path.GetFileName(file.FileName.Replace('\\\\', '/'));
+        safeFileName = new string(safeFileName.Where(character => !char.IsControl(character)).Take(180).ToArray());
+        if (string.IsNullOrWhiteSpace(safeFileName)) safeFileName = "payment-evidence";
+
+        var extension = Path.GetExtension(safeFileName).ToLowerInvariant();
         var valid = (extension is ".pdf" && file.ContentType == "application/pdf")
             || (extension is ".jpg" or ".jpeg" && file.ContentType == "image/jpeg")
             || (extension == ".png" && file.ContentType == "image/png");
@@ -68,7 +74,7 @@ public sealed partial class MarketplaceCheckoutStore
             insert.Parameters.AddWithValue("learner", learnerUserId);
             insert.Parameters.AddWithValue("academy", academyId);
             insert.Parameters.AddWithValue("storage", stored.StorageKey);
-            insert.Parameters.AddWithValue("name", Path.GetFileName(file.FileName));
+            insert.Parameters.AddWithValue("name", safeFileName);
             insert.Parameters.AddWithValue("type", file.ContentType);
             insert.Parameters.AddWithValue("size", stored.SizeBytes);
             insert.Parameters.AddWithValue("sha", stored.Sha256);
@@ -76,7 +82,7 @@ public sealed partial class MarketplaceCheckoutStore
             await transaction.CommitAsync(cancellationToken);
             return (new PaymentEvidenceRecord(
                 evidenceId, orderId, academyId, stored.StorageKey,
-                Path.GetFileName(file.FileName), file.ContentType, stored.SizeBytes, stored.Sha256), null);
+                safeFileName, file.ContentType, stored.SizeBytes, stored.Sha256), null);
         }
         catch
         {
