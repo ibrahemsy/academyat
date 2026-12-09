@@ -821,6 +821,76 @@ app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:g
     });
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/creator/payout-requests", async (
+    CreateCreatorPayoutRequest request, ClaimsPrincipal principal,
+    MarketplaceCreatorEarningsStore earnings, CancellationToken ct) =>
+{
+    var creatorUserId = ActorId(principal);
+    if (creatorUserId is null) return Results.Unauthorized();
+    var currency = request.CurrencyCode?.Trim().ToUpperInvariant() ?? "";
+    var provider = request.PayoutProvider?.Trim().ToLowerInvariant() ?? "";
+    var destination = request.DestinationReference?.Trim() ?? "";
+    if (!System.Text.RegularExpressions.Regex.IsMatch(currency, "^[A-Z]{3}$"))
+        return Results.BadRequest(new { code = "invalid_currency" });
+    if (request.AmountMinor <= 0)
+        return Results.BadRequest(new { code = "invalid_amount" });
+    if (provider is not ("bank_transfer" or "sham_cash" or "paypal" or "wise" or "other"))
+        return Results.BadRequest(new { code = "unsupported_payout_provider" });
+    if (destination.Length is < 4 or > 200 || destination.Any(char.IsControl))
+        return Results.BadRequest(new { code = "invalid_payout_destination" });
+    var result = await earnings.RequestPayoutAsync(
+        creatorUserId.Value, request.AmountMinor, currency, provider, destination, ct);
+    if (result.Error == "insufficient_available_balance")
+        return Results.Conflict(new { code = result.Error });
+    if (result.Error == "active_creator_workspace_required")
+        return Results.Forbid();
+    if (result.Error is not null)
+        return Results.Problem(title = "Payout request could not be created", statusCode = 503);
+    return Results.Created($"/api/v1/creator/payout-requests/{result.RequestId}",
+        new { requestId = result.RequestId, status = "requested" });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/creator-payouts", async (
+    MarketplaceCreatorEarningsStore earnings, CancellationToken ct) =>
+{
+    if (!earnings.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        return Results.Ok(new { payouts = await earnings.GetPendingPayoutsAsync(ct) });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/creator-payouts/{requestId:guid}/review", async (
+    Guid requestId, ReviewCreatorPayoutRequest request, ClaimsPrincipal principal,
+    MarketplaceCreatorEarningsStore earnings, CancellationToken ct) =>
+{
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    var status = request.Status?.Trim().ToLowerInvariant() ?? "";
+    if (status is not ("under_review" or "approved" or "processing" or "paid" or "rejected" or "failed" or "cancelled"))
+        return Results.BadRequest(new { code = "invalid_payout_status" });
+    var note = request.ReviewNote?.Trim();
+    if (note?.Length > 1000)
+        return Results.BadRequest(new { code = "review_note_too_long" });
+    var providerReference = request.ProviderPayoutReference?.Trim();
+    if (providerReference?.Length > 200)
+        return Results.BadRequest(new { code = "provider_reference_too_long" });
+    var error = await earnings.ReviewPayoutAsync(
+        requestId, reviewerId.Value, status, providerReference, note, ct);
+    if (error == "payout_request_not_found") return Results.NotFound(new { code = error });
+    if (error == "invalid_payout_status_transition"
+        || error == "provider_payout_reference_required")
+        return Results.Conflict(new { code = error });
+    if (error is not null)
+        return Results.Problem(title: "Payout review unavailable", statusCode: 503);
+    return Results.Ok(new { requestId, status });
+}).RequireAuthorization("SuperAdmin");
+
 app.MapGet("/api/v1/creator/earnings", async (
     ClaimsPrincipal principal, MarketplaceCreatorEarningsStore earnings, CancellationToken ct) =>
 {
@@ -1916,6 +1986,9 @@ public sealed record SubmitAssessmentRequest(Dictionary<string, string[]> Answer
 
 public sealed record CourseInstructorRequest(string Email);
 public sealed record AddLiveSessionRequest(JsonObject Session, int ExpectedVersion);
+
+public sealed record CreateCreatorPayoutRequest(string CurrencyCode, long AmountMinor, string PayoutProvider, string DestinationReference);
+public sealed record ReviewCreatorPayoutRequest(string Status, string? ProviderPayoutReference, string? ReviewNote);
 
 public sealed record SetCoursePriceRequest(string CurrencyCode, long AmountMinor, string? CountryCode, string Reason);
 
