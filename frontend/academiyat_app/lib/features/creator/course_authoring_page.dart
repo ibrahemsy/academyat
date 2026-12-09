@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:file_picker/file_picker.dart';
 
 /// Dedicated authoring workspace for lesson and assessment content.
 /// Course and level documents remain separate JSON files on the content store.
@@ -308,6 +309,301 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
       }
     }
     controller.dispose();
+  }
+
+  Future<void> _uploadMedia({String? unitId, String? lessonId}) async {
+    if (_selectedLevelId == null || _level == null) return;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(leading: const Icon(Icons.picture_as_pdf), title: const Text('رفع ملف PDF'), onTap: () => Navigator.pop(context, 'pdf')),
+        ListTile(leading: const Icon(Icons.video_library_outlined), title: const Text('رفع فيديو MP4 أو WebM'), onTap: () => Navigator.pop(context, 'video')),
+      ])),
+    );
+    if (choice == null) return;
+    final picked = await FilePicker.platform.pickFiles(
+      type: choice == 'pdf' ? FileType.custom : FileType.video,
+      allowedExtensions: choice == 'pdf' ? ['pdf'] : ['mp4', 'webm'],
+      withData: true,
+    );
+    if (picked == null || picked.files.isEmpty) return;
+    final file = picked.files.single;
+    final bytes = file.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      setState(() => _error = 'تعذر قراءة الملف. أعد اختياره من الجهاز.');
+      return;
+    }
+    final token = await _token();
+    final uri = Uri.parse(
+      '${widget.apiBaseUrl}/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/$_selectedLevelId/media',
+    );
+    final request = http.MultipartRequest('POST', uri)
+      ..headers['Authorization'] = 'Bearer $token'
+      ..fields['kind'] = choice
+      ..fields['expectedVersion'] = '${_level!['version'] ?? 1}'
+      ..files.add(http.MultipartFile.fromBytes(
+        'file', bytes, filename: file.name,
+        contentType: choice == 'pdf'
+            ? MediaType('application', 'pdf')
+            : MediaType('video', file.extension?.toLowerCase() == 'webm' ? 'webm' : 'mp4'),
+      ));
+    if (unitId != null) request.fields['unitId'] = unitId;
+    if (lessonId != null) request.fields['lessonId'] = lessonId;
+    setState(() { _saving = true; _error = null; _message = null; });
+    try {
+      final streamed = await request.send().timeout(const Duration(minutes: 30));
+      final response = await http.Response.fromStream(streamed);
+      final decoded = response.body.isEmpty ? null : jsonDecode(response.body);
+      if (response.statusCode != 201) {
+        throw Exception(decoded is Map
+            ? decoded['code'] ?? decoded['title'] ?? decoded['detail'] ?? 'فشل رفع الملف'
+            : 'فشل رفع الملف (HTTP ${response.statusCode})');
+      }
+      if (mounted) setState(() => _message = 'تم رفع الملف وربطه بالمحتوى بنجاح.');
+      await _refreshLevel();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _addMeetSession() async {
+    if (_selectedLevelId == null || _level == null) return;
+    final id = TextEditingController(text: 'meet-${DateTime.now().millisecondsSinceEpoch}');
+    final title = TextEditingController();
+    final url = TextEditingController();
+    final startsAt = TextEditingController();
+    final duration = TextEditingController(text: '60');
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('إضافة جلسة Google Meet'),
+          content: SizedBox(width: 560, child: SingleChildScrollView(child: Column(children: [
+            TextField(controller: id, decoration: const InputDecoration(labelText: 'المعرّف')),
+            TextField(controller: title, decoration: const InputDecoration(labelText: 'عنوان الجلسة')),
+            TextField(controller: url, decoration: const InputDecoration(labelText: 'رابط Google Meet')),
+            TextField(controller: startsAt, decoration: const InputDecoration(labelText: 'موعد البداية ISO 8601 (مثال: 2026-12-15T18:00:00+03:00)')),
+            TextField(controller: duration, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المدة بالدقائق')),
+          ]))),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('حفظ الجلسة')),
+          ],
+        ),
+      ),
+    );
+    if (accepted == true) {
+      final parsed = Uri.tryParse(url.text.trim());
+      final minutes = int.tryParse(duration.text.trim());
+      final date = DateTime.tryParse(startsAt.text.trim());
+      if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}    required String method,
+    required String path,
+    required Map<String, dynamic> body,
+  }) async {
+    if (_saving) return;
+    setState(() { _saving = true; _error = null; _message = null; });
+    try {
+      final token = await _token();
+      final uri = Uri.parse(
+        '${widget.apiBaseUrl}/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}$path',
+      );
+      final response = method == 'POST'
+          ? await http.post(uri, headers: {
+              'Authorization': 'Bearer $token', 'Content-Type': 'application/json',
+            }, body: jsonEncode(body)).timeout(const Duration(seconds: 25))
+          : await http.put(uri, headers: {
+              'Authorization': 'Bearer $token', 'Content-Type': 'application/json',
+            }, body: jsonEncode(body)).timeout(const Duration(seconds: 25));
+      final decoded = response.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception(decoded is Map
+            ? decoded['code'] ?? decoded['title'] ?? decoded['detail'] ?? 'فشل الحفظ'
+            : 'فشل الحفظ (HTTP ${response.statusCode})');
+      }
+      setState(() => _message = 'تم الحفظ كمسودة، وتحتاج التغييرات إلى المراجعة قبل النشر.');
+      await _refreshLevel();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('استوديو إعداد المحتوى'),
+        actions: [
+          IconButton(
+            tooltip: 'تحديث المستوى',
+            onPressed: _loading || _selectedLevelId == null ? null : _refreshLevel,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Text('الدورة: ${widget.courseId}', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 12),
+                if (_levels.isEmpty)
+                  const Text('لا توجد مستويات في هذه الدورة. أضف مستوى من شاشة إدارة الدورة أولاً.'),
+                for (final level in _levels)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.layers_outlined),
+                      title: Text(_localized(level['title']) ?? level['id'].toString()),
+                      subtitle: Text('الحالة: ${level['status'] ?? 'draft'} • المراجعة: ${level['reviewStatus'] ?? 'needs_review'}'),
+                      trailing: const Icon(Icons.chevron_left),
+                      selected: _selectedLevelId == level['id'],
+                      onTap: () => _loadLevel(level['id'].toString()),
+                    ),
+                  ),
+                if (_error != null) _notice(_error!, isError: true),
+                if (_message != null) _notice(_message!),
+                if (_level != null) ...[
+                  const Divider(height: 28),
+                  Text(_localized(_level!['title']) ?? _selectedLevelId!,
+                      style: Theme.of(context).textTheme.headlineSmall),
+                  Text('إصدار المحتوى: ${_level!['version'] ?? 1} • الحالة: ${_level!['status'] ?? 'draft'}'),
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    OutlinedButton.icon(
+                      onPressed: _saving ? null : () => _uploadMedia(),
+                      icon: const Icon(Icons.attach_file),
+                      label: const Text('إرفاق PDF أو فيديو بالمستوى'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _saving ? null : _addMeetSession,
+                      icon: const Icon(Icons.video_call_outlined),
+                      label: const Text('إضافة Google Meet'),
+                    ),
+                  ]),
+                  if ((_level!['liveSessions'] as List? ?? const []).isNotEmpty)
+                    ...(_level!['liveSessions'] as List).whereType<Map>().map((session) => ListTile(
+                      leading: const Icon(Icons.video_call_outlined),
+                      title: Text(_localized(session['title']) ?? session['id'].toString()),
+                      subtitle: Text('${session['startsAt'] ?? ''} • ${session['durationMinutes'] ?? 60} دقيقة'),
+                      trailing: IconButton(
+                        tooltip: 'فتح رابط الجلسة',
+                        onPressed: () => launchUrl(Uri.parse(session['url'].toString()), mode: LaunchMode.externalApplication),
+                        icon: const Icon(Icons.open_in_new),
+                      ),
+                    )),
+                  const SizedBox(height: 12),
+                  for (final unit in (_level!['units'] as List? ?? const []).whereType<Map>())
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Row(children: [
+                            Expanded(child: Text(_localized(unit['title']) ?? unit['id'].toString(),
+                                style: Theme.of(context).textTheme.titleMedium)),
+                            IconButton(
+                              tooltip: 'إضافة درس',
+                              onPressed: _saving ? null : () => _addLesson(unit['id'].toString()),
+                              icon: const Icon(Icons.add_circle_outline),
+                            ),
+                          ]),
+                          for (final lesson in (unit['lessons'] as List? ?? const []).whereType<Map>())
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.menu_book_outlined),
+                              title: Text(_localized(lesson['title']) ?? lesson['id'].toString()),
+                              subtitle: Text('الحالة: ${lesson['status'] ?? 'draft'} • ${lesson['id']}'),
+                              trailing: Wrap(spacing: 0, children: [
+                                IconButton(
+                                  tooltip: 'إرفاق ملف بالدرس',
+                                  onPressed: _saving ? null : () => _uploadMedia(unitId: unit['id'].toString(), lessonId: lesson['id'].toString()),
+                                  icon: const Icon(Icons.attach_file),
+                                ),
+                                IconButton(
+                                  tooltip: 'تحرير الدرس',
+                                  onPressed: _saving ? null : () => _editLesson(Map<String, dynamic>.from(lesson)),
+                                  icon: const Icon(Icons.edit_outlined),
+                                ),
+                              ]),
+                            ),
+                          if ((unit['lessons'] as List? ?? const []).isEmpty)
+                            const Text('لا توجد دروس بعد. استخدم زر + لإضافة أول درس.'),
+                        ]),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(child: Text('اختبارات المستوى', style: Theme.of(context).textTheme.titleLarge)),
+                    FilledButton.tonalIcon(
+                      onPressed: _saving ? null : _addAssessment,
+                      icon: const Icon(Icons.add),
+                      label: const Text('إضافة اختبار'),
+                    ),
+                  ]),
+                  for (final assessment in (_level!['assessments'] as List? ?? const []).whereType<Map>())
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.quiz_outlined),
+                        title: Text(_localized(assessment['title']) ?? assessment['id'].toString()),
+                        subtitle: Text('الأسئلة: ${(assessment['questions'] as List? ?? const []).length} • المحاولات: ${assessment['maxAttempts'] ?? 3} • ${assessment['status'] ?? 'draft'}'),
+                        trailing: IconButton(
+                          tooltip: 'تحرير الاختبار',
+                          onPressed: _saving ? null : () => _editAssessment(Map<String, dynamic>.from(assessment)),
+                          icon: const Icon(Icons.edit_outlined),
+                        ),
+                      ),
+                    ),
+                  if (_saving) const LinearProgressIndicator(),
+                ],
+              ],
+            ),
+    ),
+  );
+
+  Widget _notice(String message, {bool isError = false}) => Card(
+    color: isError ? Theme.of(context).colorScheme.errorContainer : Theme.of(context).colorScheme.secondaryContainer,
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Text(message),
+    ),
+  );
+
+  String? _localized(dynamic value) {
+    if (value is String) return value;
+    if (value is Map) return value['ar']?.toString() ?? value['en']?.toString();
+    return null;
+  }
+}
+).hasMatch(id.text.trim())
+          || title.text.trim().isEmpty
+          || parsed == null || parsed.scheme != 'https' || parsed.host != 'meet.google.com'
+          || date == null || minutes == null || minutes < 5 || minutes > 720) {
+        setState(() => _error = 'تحقق من العنوان والرابط الرسمي وموعد الجلسة والمدة (5–720 دقيقة).');
+      } else {
+        await _write(
+          method: 'POST',
+          path: '/levels/$_selectedLevelId/live-sessions',
+          body: {
+            'expectedVersion': _level!['version'] ?? 1,
+            'session': {
+              'id': id.text.trim(),
+              'title': {'ar': title.text.trim(), 'en': title.text.trim()},
+              'provider': 'google_meet',
+              'url': parsed.toString(),
+              'startsAt': date.toIso8601String(),
+              'durationMinutes': minutes,
+              'status': 'scheduled',
+            },
+          },
+        );
+      }
+    }
+    id.dispose(); title.dispose(); url.dispose(); startsAt.dispose(); duration.dispose();
   }
 
   Future<void> _write({
