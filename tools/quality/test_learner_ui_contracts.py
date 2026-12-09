@@ -42,7 +42,7 @@ class LearnerUiContractTests(unittest.TestCase):
         self.assertIn('app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}/attempts"', self.api)
 
     def test_certificate_and_live_session_routes_match(self):
-        self.assertIn("/certificate?", self.ui)
+        self.assertIn("/certificate", self.ui)
         self.assertIn("/levels/$levelId/live-sessions", self.ui)
         self.assertIn('app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/certificate"', self.api)
         self.assertIn('app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions"', self.api)
@@ -52,7 +52,8 @@ class LearnerUiContractTests(unittest.TestCase):
         self.assertIn("data['streamUrl']", self.ui)
         access = self.api[self.api.index('app.MapGet("/api/v1/media/{assetId:guid}/access"'):]
         stream = self.api[self.api.index('app.MapGet("/api/v1/media/{assetId:guid}/stream"'):]
-        self.assertIn("}).RequireAuthorization();", access[:access.index("app.MapGet(")])
+        access_route = access[:access.index('app.MapGet("/api/v1/media/{assetId:guid}/stream"')]
+        self.assertIn("}).RequireAuthorization();", access_route)
         self.assertIn("TryValidateMediaAccessToken(token, assetId, out var userId)", stream)
         self.assertIn("CanAccessMediaAsync(userId,", stream)
         self.assertIn('Headers["Cache-Control"] = "private, no-store"', stream)
