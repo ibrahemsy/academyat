@@ -23,7 +23,7 @@ jobs:
       - name: Enforce built-in runtime dependency policy
         run: python tools/quality/validate_runtime_dependencies.py
       - name: Test built-in runtime, release configuration and learner authorization guards
-        run: python -m unittest tools.quality.test_runtime_dependencies tools.quality.test_release_api_url tools.quality.test_learning_route_authorization tools.quality.test_educator_profile_structure tools.quality.test_creator_earnings_structure
+        run: python -m unittest tools.quality.test_runtime_dependencies tools.quality.test_release_api_url tools.quality.test_learning_route_authorization tools.quality.test_educator_profile_structure tools.quality.test_creator_earnings_structure tools.quality.test_course_publication_ui
       - name: Convert legacy curriculum into split course and level files
         run: python tools/content/import_legacy_curriculum.py
       - name: Test curriculum conversion
