@@ -2180,7 +2180,7 @@ app.MapPut("/api/v1/educator/profile", async (
                     or "invalid_display_name" or "biography_too_long"
                     => Results.BadRequest(new { code = error }),
                 "user_not_found" => Results.NotFound(new { code = error }),
-                _ => Results.Problem(title = "Could not save educator profile", statusCode = 503)
+                _ => Results.Problem(title: "Could not save educator profile", statusCode: 503)
             };
         await identity.RecordAuditEventAsync(userId, null, "educator.profile.updated",
             "educator_profile", userId.Value.ToString("D"), null, ct);
