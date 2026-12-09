@@ -114,9 +114,15 @@ jobs:
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
         run: flutter analyze
+      - name: Require production API URL
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: python tools/quality/require_release_api_url.py
       - name: Build Flutter Web release
         working-directory: frontend/academiyat_app
-        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
       - name: Include the verified certificate page in the web artifact
         working-directory: frontend/academiyat_app
         run: cp ../../certificate.html build/web/certificate.html
@@ -139,9 +145,15 @@ jobs:
           path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
 
+      - name: Require production API URL
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: python tools/quality/require_release_api_url.py
       - name: Build Android release APK
         working-directory: frontend/academiyat_app
-        run: flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build apk --release --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
       - name: Upload Android release candidate APK
         uses: actions/upload-artifact@v4
         with:
@@ -184,9 +196,15 @@ jobs:
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
         run: flutter analyze
+      - name: Require production API URL
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: python tools/quality/require_release_api_url.py
       - name: Build Windows release
         working-directory: frontend/academiyat_app
-        run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=http://127.0.0.1:8080
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
       - name: Upload Windows release candidate
         uses: actions/upload-artifact@v4
         with:
@@ -211,9 +229,15 @@ jobs:
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
         run: flutter analyze
+      - name: Require production API URL
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: python tools/quality/require_release_api_url.py
       - name: Build iOS without code signing
         working-directory: frontend/academiyat_app
-        run: flutter build ios --release --no-codesign --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build ios --release --no-codesign --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
       - name: Upload iOS app bundle candidate
         uses: actions/upload-artifact@v4
         with:
