@@ -63,6 +63,24 @@ void main() {
     });
   });
 
+
+  group('formatMinorCurrency', () {
+    test('formats standard two-decimal currencies', () {
+      expect(formatMinorCurrency(1250, 'USD'), '12.50 USD');
+      expect(formatMinorCurrency(123456789, 'eur'), '1,234,567.89 EUR');
+    });
+
+    test('respects zero and three decimal currency exponents', () {
+      expect(formatMinorCurrency(1250, 'JPY'), '1,250 JPY');
+      expect(formatMinorCurrency(1250, 'KWD'), '1.250 KWD');
+    });
+
+    test('pads fractional digits and handles negative values', () {
+      expect(formatMinorCurrency(5, 'USD'), '0.05 USD');
+      expect(formatMinorCurrency(-1250, 'USD'), '-12.50 USD');
+    });
+  });
+
   group('lessonPlaybackPercent', () {
     test('returns zero for an unknown or zero duration', () {
       expect(lessonPlaybackPercent(Duration(seconds: 10), Duration.zero), 0);
