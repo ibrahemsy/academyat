@@ -926,9 +926,65 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 controller: evidenceController,
                 decoration: const InputDecoration(
                   labelText: 'مرجع الإثبات (إن وجد)',
-                  helperText: 'أدخل مرجع ملف محفوظ مسبقاً، لا رابطاً عاماً',
+                  helperText: 'ارفع صورة أو PDF، وسيُملأ المرجع تلقائياً',
                   border: OutlineInputBorder(),
                 ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final picked = await FilePicker.platform.pickFiles(
+                    type: FileType.custom,
+                    allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+                    withReadStream: true,
+                    withData: false,
+                  );
+                  if (picked == null || picked.files.isEmpty) return;
+                  final file = picked.files.single;
+                  final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
+                  final contentType = extension == 'pdf'
+                      ? 'application/pdf'
+                      : extension == 'png'
+                          ? 'image/png'
+                          : extension == 'jpg' || extension == 'jpeg'
+                              ? 'image/jpeg'
+                              : null;
+                  final stream = file.readStream ??
+                      (file.bytes == null ? null : Stream<List<int>>.value(file.bytes!));
+                  if (contentType == null || stream == null) return;
+                  final token = await _tokenStorage.read(key: 'access_token');
+                  if (token == null) return;
+                  try {
+                    final upload = http.MultipartRequest(
+                      'POST',
+                      Uri.parse('$apiBaseUrl/api/v1/learning/checkout/orders/$orderId/evidence'),
+                    );
+                    upload.headers['Authorization'] = 'Bearer $token';
+                    upload.files.add(http.MultipartFile(
+                      'file', stream, file.size, filename: file.name,
+                      contentType: MediaType.parse(contentType),
+                    ));
+                    final sent = await upload.send().timeout(const Duration(minutes: 2));
+                    final response = await http.Response.fromStream(sent);
+                    final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
+                    if (response.statusCode != 201 || body is! Map) {
+                      throw Exception(body is Map ? body['code'] ?? 'تعذر رفع الإثبات' : 'تعذر رفع الإثبات');
+                    }
+                    evidenceController.text = body['evidenceReference'].toString();
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('تم رفع الإثبات بشكل خاص وآمن.')),
+                      );
+                    }
+                  } catch (error) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+                      );
+                    }
+                  }
+                },
+                icon: const Icon(Icons.upload_file),
+                label: const Text('رفع صورة أو PDF لإثبات الدفع'),
               ),
               TextField(
                 controller: noteController,
@@ -3806,6 +3862,37 @@ class _ManualPaymentReviewPageState extends State<ManualPaymentReviewPage> {
         .toList();
   }
 
+  Future<void> _downloadEvidence(Map<String, dynamic> item) async {
+    final reference = (item['evidenceReference'] ?? '').toString();
+    const prefix = 'payment-evidence:';
+    if (!reference.startsWith(prefix)) return;
+    final evidenceId = reference.substring(prefix.length);
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    setState(() => _busy = true);
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/manual-payments/evidence/$evidenceId'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تنزيل الإثبات (HTTP ${response.statusCode})');
+      }
+      final filename = 'payment-evidence-$evidenceId';
+      final saved = await FilePicker.platform.saveFile(
+        fileName: filename,
+        bytes: response.bodyBytes,
+      );
+      if (mounted) setState(() => _message = saved == null
+          ? 'تم تحميل الإثبات، لكن لم يتم اختيار مكان حفظه.'
+          : 'تم تنزيل ملف الإثبات.');
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _review(Map<String, dynamic> item, bool approve) async {
     final noteController = TextEditingController();
     final note = await showDialog<String>(
@@ -3909,7 +3996,13 @@ class _ManualPaymentReviewPageState extends State<ManualPaymentReviewPage> {
                             Text('طريقة الدفع: ${item['providerKey']}'),
                             if ((item['payerReference'] ?? '').toString().isNotEmpty)
                               SelectableText('مرجع الدفع: ${item['payerReference']}'),
-                            if ((item['evidenceReference'] ?? '').toString().isNotEmpty)
+                            if ((item['evidenceReference'] ?? '').toString().startsWith('payment-evidence:'))
+                              OutlinedButton.icon(
+                                onPressed: _busy ? null : () => _downloadEvidence(item),
+                                icon: const Icon(Icons.download),
+                                label: const Text('تنزيل إثبات الدفع'),
+                              )
+                            else if ((item['evidenceReference'] ?? '').toString().isNotEmpty)
                               SelectableText('مرجع الإثبات: ${item['evidenceReference']}'),
                             if ((item['learnerNote'] ?? '').toString().isNotEmpty)
                               Text('ملاحظة الطالب: ${item['learnerNote']}'),
