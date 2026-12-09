@@ -19,6 +19,40 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
 
     public bool IsAvailable => _dataSource is not null;
 
+    public async Task<IReadOnlyList<object>> ListRecentPaymentsAsync(CancellationToken ct)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("Database unavailable.");
+        const string sql = """
+            SELECT p.id, p.provider_key, p.gross_amount_minor, p.refunded_amount_minor,
+                   p.currency_code, p.status, p.created_at,
+                   o.academy_id, o.course_id
+            FROM marketplace_payment_transactions p
+            LEFT JOIN marketplace_course_orders o ON o.id=p.course_order_id
+            ORDER BY p.created_at DESC
+            LIMIT 100;
+            """;
+        await using var connection = await _dataSource.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var rows = new List<object>();
+        while (await reader.ReadAsync(ct))
+        {
+            rows.Add(new
+            {
+                paymentTransactionId = reader.GetGuid(0),
+                providerKey = reader.GetString(1),
+                grossAmountMinor = reader.GetInt64(2),
+                refundedAmountMinor = reader.GetInt64(3),
+                currencyCode = reader.GetString(4).Trim(),
+                status = reader.GetString(5),
+                createdAt = reader.GetDateTime(6),
+                academyId = reader.IsDBNull(7) ? null : reader.GetString(7),
+                courseId = reader.IsDBNull(8) ? null : reader.GetString(8)
+            });
+        }
+        return rows;
+    }
+
     public async Task<(MarketplaceRefundResult? Result, string? Error)> RecordRefundAsync(
         Guid paymentId, long amountMinor, string providerReference, string reason,
         string idempotencyKey, Guid reviewerId, CancellationToken ct)
