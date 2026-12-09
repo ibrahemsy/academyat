@@ -28,14 +28,21 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
         if (_dataSource is null) throw new InvalidOperationException("Database unavailable.");
 
         const string sql = """
+            WITH allocated AS (
+                SELECT a.commission_entry_id, SUM(a.amount_minor)::bigint AS amount_minor
+                FROM creator_payout_allocations a
+                JOIN creator_payout_requests p ON p.id=a.payout_request_id
+                WHERE p.status NOT IN ('rejected','failed','cancelled')
+                GROUP BY a.commission_entry_id
+            )
             SELECT e.currency_code,
                    COALESCE(SUM(e.gross_amount_minor),0)::bigint,
                    COALESCE(SUM(e.platform_amount_minor),0)::bigint,
                    COALESCE(SUM(e.creator_amount_minor),0)::bigint,
-                   COALESCE(SUM(e.creator_amount_minor) FILTER (
+                   COALESCE(SUM(e.creator_amount_minor - COALESCE(a.amount_minor,0)) FILTER (
                        WHERE e.status='pending' AND (e.available_at IS NULL OR e.available_at > now())
                    ),0)::bigint,
-                   COALESCE(SUM(e.creator_amount_minor) FILTER (
+                   COALESCE(SUM(e.creator_amount_minor - COALESCE(a.amount_minor,0)) FILTER (
                        WHERE e.status='available'
                           OR (e.status='pending' AND e.available_at <= now())
                    ),0)::bigint,
@@ -43,6 +50,7 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
                    COALESCE(SUM(e.creator_amount_minor) FILTER (WHERE e.status='paid'),0)::bigint
             FROM creator_workspaces w
             JOIN marketplace_commission_entries e ON e.creator_profile_id=w.id
+            LEFT JOIN allocated a ON a.commission_entry_id=e.id
             WHERE w.user_id=@user AND w.status='active'
               AND e.status <> 'reversed'
             GROUP BY e.currency_code
