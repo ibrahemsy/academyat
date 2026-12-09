@@ -54,12 +54,8 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
 
         Guid? commissionEntryId = null;
         long creatorShare = 0;
-        long priorCreatorRefund = 0;
         await using (var commission = new NpgsqlCommand("""
-            SELECT e.id, e.creator_amount_minor,
-                   COALESCE((SELECT SUM(a.creator_refund_amount_minor)
-                             FROM marketplace_commission_refund_adjustments a
-                             WHERE a.commission_entry_id=e.id),0)::bigint
+            SELECT e.id, e.creator_amount_minor
             FROM marketplace_commission_entries e
             WHERE e.transaction_id=@payment
             FOR UPDATE;
@@ -71,7 +67,6 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
             {
                 commissionEntryId = reader.GetGuid(0);
                 creatorShare = reader.GetInt64(1);
-                priorCreatorRefund = reader.GetInt64(2);
                 if (await reader.ReadAsync(ct))
                     return (null, "multiple_commission_entries_require_manual_settlement");
             }
