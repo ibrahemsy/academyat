@@ -59,4 +59,51 @@ public sealed class MarketplaceCommissionMathTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             MarketplaceCommissionMath.CalculateCreatorRefundIncrement(100, 80, 90, 11));
     }
+
+    [Fact]
+    public void Sequential_partial_refunds_are_non_negative_and_reconcile_exactly()
+    {
+        for (long gross = 1; gross <= 100; gross++)
+        {
+            for (long creatorShare = 0; creatorShare <= gross; creatorShare++)
+            {
+                long refundedGross = 0;
+                long refundedCreator = 0;
+
+                while (refundedGross < gross)
+                {
+                    const long nextRefund = 1;
+                    var creatorIncrement = MarketplaceCommissionMath.CalculateCreatorRefundIncrement(
+                        gross, creatorShare, refundedGross, nextRefund);
+
+                    Assert.InRange(creatorIncrement, 0, nextRefund);
+                    refundedGross += nextRefund;
+                    refundedCreator += creatorIncrement;
+                }
+
+                Assert.Equal(creatorShare, refundedCreator);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(101, 67, 17, 23, 61)]
+    [InlineData(997, 333, 200, 300, 497)]
+    [InlineData(1000, 999, 333, 333, 334)]
+    public void Refund_result_is_independent_of_partial_refund_partition(
+        long gross, long creatorShare, long first, long second, long third)
+    {
+        Assert.Equal(gross, first + second + third);
+
+        var firstIncrement = MarketplaceCommissionMath.CalculateCreatorRefundIncrement(
+            gross, creatorShare, 0, first);
+        var secondIncrement = MarketplaceCommissionMath.CalculateCreatorRefundIncrement(
+            gross, creatorShare, first, second);
+        var thirdIncrement = MarketplaceCommissionMath.CalculateCreatorRefundIncrement(
+            gross, creatorShare, first + second, third);
+
+        Assert.Equal(creatorShare, firstIncrement + secondIncrement + thirdIncrement);
+        Assert.All(new[] { firstIncrement, secondIncrement, thirdIncrement },
+            increment => Assert.True(increment >= 0));
+    }
 }
