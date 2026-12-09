@@ -646,7 +646,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             'id': levelId,
             'courseId': widget.courseId,
             'title': {'ar': titleAr.text.trim(), 'en': titleEn.text.trim()},
-            'description': {'ar': '', 'en': ''},
+            'description': {'ar': _courseDescriptionAr.text.trim(), 'en': _courseDescriptionEn.text.trim()},
             'units': [
               {
                 'id': '${levelId}-unit-01',
@@ -4372,7 +4372,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
           'id': id,
           'slug': id.toLowerCase().replaceAll('_', '-'),
           'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
-          'description': {'ar': '', 'en': ''},
+          'description': {'ar': _levelDescriptionAr.text.trim(), 'en': _levelDescriptionEn.text.trim()},
           'academic': {
             'stage': stage,
             'gradeOrYear': null,
@@ -4952,9 +4952,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _courseId = TextEditingController();
   final _courseTitleAr = TextEditingController();
   final _courseTitleEn = TextEditingController();
+  final _courseDescriptionAr = TextEditingController();
+  final _courseDescriptionEn = TextEditingController();
   final _levelId = TextEditingController();
   final _levelTitleAr = TextEditingController();
   final _levelTitleEn = TextEditingController();
+  final _levelDescriptionAr = TextEditingController();
+  final _levelDescriptionEn = TextEditingController();
   String _stage = 'professional';
   String _registrationMode = 'approval';
   String _membershipRole = 'student';
@@ -4988,7 +4992,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     for (final controller in [
       _academyId, _academyAr, _academyEn, _userEmail, _userPassword,
       _userAcademy, _courseId, _courseTitleAr, _courseTitleEn,
+      _courseDescriptionAr, _courseDescriptionEn,
       _levelId, _levelTitleAr, _levelTitleEn,
+      _levelDescriptionAr, _levelDescriptionEn,
     ]) {
       controller.dispose();
     }
@@ -5031,6 +5037,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   }
 
   Future<void> _createAcademy() => _run(() async {
+    if ([_academyId.text, _academyAr.text, _academyEn.text].any((value) => value.trim().isEmpty)) {
+      throw Exception('أدخل معرّف الأكاديمية واسمها بالعربية والإنجليزية.');
+    }
     final result = await _post('/api/v1/admin/academies', {
       'id': _academyId.text.trim(),
       'title': {'ar': _academyAr.text.trim(), 'en': _academyEn.text.trim()},
@@ -5044,6 +5053,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   });
 
   Future<void> _createUser() => _run(() async {
+    final email = _userEmail.text.trim();
+    if (!email.contains('@') || email.startsWith('@') || email.endsWith('@')) {
+      throw Exception('أدخل بريداً إلكترونياً صحيحاً.');
+    }
+    if (_userPassword.text.length < 12) throw Exception('كلمة المرور المؤقتة يجب ألا تقل عن 12 محرفاً.');
+    if (_userAcademy.text.trim().isEmpty) throw Exception('أدخل معرّف الأكاديمية لإسناد الحساب إليها.');
     final result = await _post('/api/v1/admin/users', {
       'email': _userEmail.text.trim(),
       'password': _userPassword.text,
@@ -5056,6 +5071,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   Future<void> _createCourse() => _run(() async {
     final id = _courseId.text.trim();
+    if (_academyId.text.trim().isEmpty || id.isEmpty ||
+        _courseTitleAr.text.trim().isEmpty || _courseTitleEn.text.trim().isEmpty ||
+        _courseDescriptionAr.text.trim().isEmpty || _courseDescriptionEn.text.trim().isEmpty) {
+      throw Exception('أكمل معرّف الأكاديمية والدورة والعنوان والوصف باللغتين قبل إنشاء المسودة.');
+    }
     final result = await _post('/api/v1/admin/academies/${_academyId.text.trim()}/courses', {
       'schemaVersion': '1.0.0',
       'documentType': 'course',
@@ -5089,6 +5109,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   Future<void> _createLevel() => _run(() async {
     final levelId = _levelId.text.trim();
+    if (_academyId.text.trim().isEmpty || _courseId.text.trim().isEmpty || levelId.isEmpty ||
+        _levelTitleAr.text.trim().isEmpty || _levelTitleEn.text.trim().isEmpty ||
+        _levelDescriptionAr.text.trim().isEmpty || _levelDescriptionEn.text.trim().isEmpty) {
+      throw Exception('أكمل معرّفات الدورة والمستوى والعنوان والوصف باللغتين قبل إنشاء المستوى.');
+    }
     final result = await _post(
       '/api/v1/admin/academies/${_academyId.text.trim()}/courses/${_courseId.text.trim()}/levels',
       {
@@ -5276,12 +5301,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 _field(_courseId, 'معرّف الدورة'),
                 _field(_courseTitleAr, 'اسم الدورة بالعربية'),
                 _field(_courseTitleEn, 'اسم الدورة بالإنجليزية'),
+                _field(_courseDescriptionAr, 'وصف الدورة بالعربية'),
+                _field(_courseDescriptionEn, 'وصف الدورة بالإنجليزية'),
                 FilledButton(onPressed: _busy ? null : _createCourse, child: const Text('إنشاء دورة مسودة')),
               ]),
               _section('4. إنشاء مستوى للدورة', [
                 _field(_levelId, 'معرّف المستوى'),
                 _field(_levelTitleAr, 'اسم المستوى بالعربية'),
                 _field(_levelTitleEn, 'اسم المستوى بالإنجليزية'),
+                _field(_levelDescriptionAr, 'وصف المستوى بالعربية'),
+                _field(_levelDescriptionEn, 'وصف المستوى بالإنجليزية'),
                 Text('إصدار الدورة المتوقع: $_courseVersion'),
                 const SizedBox(height: 12),
                 FilledButton(onPressed: _busy ? null : _createLevel, child: const Text('إنشاء المستوى')),
