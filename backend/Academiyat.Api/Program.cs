@@ -681,6 +681,58 @@ app.MapGet("/api/v1/learning/checkout/orders/{orderId:guid}", async (
     return order is null ? Results.NotFound(new { code = "order_not_found" }) : Results.Ok(order);
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/evidence", async (
+    Guid orderId, HttpRequest request, ClaimsPrincipal principal,
+    MarketplaceCheckoutStore checkout, PrivateMediaStore media, CancellationToken ct) =>
+{
+    var learnerId = ActorId(principal);
+    if (learnerId is null) return Results.Unauthorized();
+    var form = await request.ReadFormAsync(ct);
+    var file = form.Files.GetFile("file");
+    if (file is null) return Results.BadRequest(new { code = "evidence_file_required" });
+    if (file.Length > 10L * 1024 * 1024)
+        return Results.BadRequest(new { code = "evidence_file_too_large", maximumBytes = 10L * 1024 * 1024 });
+
+    try
+    {
+        var (evidence, error) = await checkout.StorePaymentEvidenceAsync(
+            orderId, learnerId.Value, file, media, ct);
+        if (error is not null)
+            return error switch
+            {
+                "order_not_found" => Results.NotFound(new { code = error }),
+                "order_not_payable" or "order_expired" => Results.Conflict(new { code = error }),
+                "evidence_file_size_invalid" or "unsupported_evidence_type"
+                    or "evidence_signature_mismatch" => Results.BadRequest(new { code = error }),
+                _ => Results.Problem(title = "Could not store payment evidence", statusCode = 503)
+            };
+        return Results.Created($"/api/v1/learning/checkout/orders/{orderId}/evidence/{evidence!.Id}",
+            new { evidenceId = evidence.Id, evidenceReference = $"payment-evidence:{evidence.Id}",
+                evidence.ContentType, evidence.SizeBytes, evidence.Sha256 });
+    }
+    catch (IOException)
+    {
+        return Results.Problem(title: "Private evidence storage is unavailable", statusCode: 503);
+    }
+}).RequireAuthorization().RequireRateLimiting("media-upload").DisableAntiforgery();
+
+app.MapGet("/api/v1/admin/academies/{academyId}/manual-payments/evidence/{evidenceId:guid}", async (
+    string academyId, Guid evidenceId, ClaimsPrincipal principal, IdentityStore identity,
+    MarketplaceCheckoutStore checkout, PrivateMediaStore media, HttpContext context, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var evidence = await checkout.GetPendingPaymentEvidenceAsync(evidenceId, academyId, ct);
+    if (evidence is null) return Results.NotFound(new { code = "payment_evidence_not_found" });
+    var stream = media.OpenRead(evidence.StorageKey);
+    if (stream is null) return Results.NotFound(new { code = "payment_evidence_file_missing" });
+    context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    return Results.File(stream, evidence.ContentType,
+        fileDownloadName: Path.GetFileName(evidence.OriginalFileName));
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/manual-payment", async (
     Guid orderId, SubmitManualPaymentRequest request, ClaimsPrincipal principal,
     MarketplaceCheckoutStore checkout, CancellationToken ct) =>
