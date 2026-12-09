@@ -87,8 +87,11 @@ public sealed partial class MarketplaceCheckoutStore(IConfiguration configuratio
             SELECT EXISTS (
                 SELECT 1 FROM marketplace_course_orders
                 WHERE learner_user_id=@learner AND academy_id=@academy AND course_id=@course
-                  AND status IN ('pending_payment','payment_review')
-                  AND (expires_at IS NULL OR expires_at > now())
+                  AND (
+                      status = 'payment_review'
+                      OR (status = 'pending_payment'
+                          AND (expires_at IS NULL OR expires_at > now()))
+                  )
             );
             """, connection, transaction))
         {
