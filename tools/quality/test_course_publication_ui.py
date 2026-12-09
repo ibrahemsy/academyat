@@ -32,6 +32,33 @@ class CoursePublicationUiTests(unittest.TestCase):
                 self.assertIn(ui_suffix, ui)
                 self.assertIn(api_route, api)
 
+    def test_media_upload_contract_enforces_private_review_gate_and_file_limits(self):
+        ui = UI.read_text(encoding="utf-8")
+        api = API.read_text(encoding="utf-8")
+        self.assertIn("req.fields['kind'] = kind", ui)
+        self.assertIn("req.fields['expectedVersion']", ui)
+        self.assertIn("http.MultipartFile.fromBytes('file'", ui)
+        route = 'app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/media"'
+        self.assertIn(route, api)
+        start = api.index(route)
+        section = api[start:api.index("}).RequireAuthorization()", start)]
+        self.assertIn("CanEditContentWithoutPublishingAsync", section)
+        self.assertIn('form.Files.GetFile("file")', section)
+        self.assertIn("2L * 1024 * 1024 * 1024", section)
+        self.assertIn("50L * 1024 * 1024", section)
+        self.assertIn("HasValidSignatureAsync", section)
+
+    def test_live_meeting_links_are_restricted_to_google_meet(self):
+        ui = UI.read_text(encoding="utf-8")
+        api = API.read_text(encoding="utf-8")
+        self.assertIn("u.host != 'meet.google.com'", ui)
+        route = 'app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions"'
+        self.assertIn(route, api)
+        start = api.index(route)
+        section = api[start:api.index("}).RequireAuthorization()", start)]
+        self.assertIn("CanEditContentWithoutPublishingAsync", section)
+        self.assertIn('"provider"] = "google_meet"', section)
+
     def test_assessment_update_route_matches_authoring_method(self):
         ui = UI.read_text(encoding="utf-8")
         api = API.read_text(encoding="utf-8")
