@@ -239,47 +239,76 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
       setState(() => _error = 'الرابط المختصر يجب أن يتكون من 3 إلى 64 حرفاً أو رقماً أو شرطة.');
       return;
     }
-      setState(() => _error = 'الرابط المختصر يجب أن يتكون من 3 إلى 64 حرفاً أو رقماً أو شرطة.');
-      return;
-    }
-    if (_creatorTypes.isEmpty) {
-      setState(() => _error = 'اختر نوعاً واحداً على الأقل من أنواع المبدعين.');
-      return;
-    }
-    setState(() {
-      _creatingWorkspace = true;
-      _error = null;
-      _message = null;
-    });
-    try {
-      final token = await _token();
-      final response = await http.post(
-        Uri.parse('${widget.apiBaseUrl}/api/v1/creator/workspace'),
-        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
-        body: jsonEncode({'publicSlug': slug, 'creatorTypes': _creatorTypes.toList()}),
-      ).timeout(const Duration(seconds: 20));
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode != 201) {
-        final code = decoded is Map ? decoded['code'] ?? decoded['title'] : null;
-        throw Exception(code?.toString() ?? 'تعذر إنشاء مساحة المبدع (HTTP ${response.statusCode})');
-      }
-      if (mounted) setState(() {
-        _workspaceStatus = decoded is Map ? decoded['status']?.toString() : 'pending_review';
-        _message = 'تم إنشاء مساحة المبدع وإرسالها إلى الإدارة للمراجعة.';
-      });
-    } catch (error) {
-      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
-    } finally {
-      if (mounted) setState(() => _creatingWorkspace = false);
-    }
-  }
+                                  }),
+                                ),
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: _creatingWorkspace || _saving ? null : _createWorkspace,
+                                icon: _creatingWorkspace
+                                    ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                    : const Icon(Icons.storefront_outlined),
+                                label: const Text('إنشاء مساحة المبدع'),
+                              ),
+                            ] else
+                              const Text('تم تسجيل مساحة المبدع. ستتمكن من استخدامها وفق حالة اعتماد الإدارة.'),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (_workspaceStatus != null) ...[
+                      const SizedBox(height: 18),
+                      Text('قنوات المحتوى المرتبطة', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      if (_channels.isEmpty)
+                        const Text('لم يتم ربط قنوات خارجية بعد.')
+                      else
+                        for (final channel in _channels)
+                          Card(
+                            child: ListTile(
+                              leading: const Icon(Icons.play_circle_outline),
+                              title: Text(channel['channelTitle']?.toString() ?? 'قناة تعليمية'),
+                              subtitle: Text('${channel['verificationStatus'] ?? 'pending'} • ${channel['channelUrl'] ?? ''}'),
+                            ),
+                          ),
+                      const SizedBox(height: 8),
+                      _field(_channelId, 'معرّف قناة YouTube'),
+                      _field(_channelTitle, 'اسم القناة'),
+                      _field(_channelUrl, 'رابط القناة', hint: 'https://www.youtube.com/@channel'),
+                      OutlinedButton.icon(
+                        onPressed: _linkingChannel ? null : _linkChannel,
+                        icon: _linkingChannel
+                            ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.add_link),
+                        label: const Text('ربط قناة YouTube'),
+                      ),
+                    ],
+                    if (_error != null) ...[
+                      const SizedBox(height: 12),
+                      Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    ],
+                    if (_message != null) ...[
+                      const SizedBox(height: 12),
+                      Text(_message!, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                    ],
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _saving || _submitting ? null : _save,
+                      icon: _saving ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
+                      label: const Text('حفظ الملف'),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _saving || _submitting || _status == 'approved' ? null : _submit,
+                      icon: _submitting ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send_outlined),
+                      label: const Text('إرسال الملف للمراجعة'),
+                    ),
+                  ],
+                ),
+        ),
+      );
+}
+}
 
-  Future<void> _linkChannel() async {
-    if (_linkingChannel) return;
-    setState(() {
-      _linkingChannel = true;
-      _error = null;
-      _message = null;
     });
     try {
       final token = await _token();
@@ -446,77 +475,4 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
                                   title: Text(option.$2),
                                   value: _creatorTypes.contains(option.$1),
                                   onChanged: (checked) => setState(() {
-                                    if (checked == true) {
-                                      _creatorTypes.add(option.$1);
-                                    } else {
-                                      _creatorTypes.remove(option.$1);
-                                    }
-                                  }),
-                                ),
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: _creatingWorkspace || _saving ? null : _createWorkspace,
-                                icon: _creatingWorkspace
-                                    ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                                    : const Icon(Icons.storefront_outlined),
-                                label: const Text('إنشاء مساحة المبدع'),
-                              ),
-                            ] else
-                              const Text('تم تسجيل مساحة المبدع. ستتمكن من استخدامها وفق حالة اعتماد الإدارة.'),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (_workspaceStatus != null) ...[
-                      const SizedBox(height: 18),
-                      Text('قنوات المحتوى المرتبطة', style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      if (_channels.isEmpty)
-                        const Text('لم يتم ربط قنوات خارجية بعد.')
-                      else
-                        for (final channel in _channels)
-                          Card(
-                            child: ListTile(
-                              leading: const Icon(Icons.play_circle_outline),
-                              title: Text(channel['channelTitle']?.toString() ?? 'قناة تعليمية'),
-                              subtitle: Text('${channel['verificationStatus'] ?? 'pending'} • ${channel['channelUrl'] ?? ''}'),
-                            ),
-                          ),
-                      const SizedBox(height: 8),
-                      _field(_channelId, 'معرّف قناة YouTube'),
-                      _field(_channelTitle, 'اسم القناة'),
-                      _field(_channelUrl, 'رابط القناة', hint: 'https://www.youtube.com/@channel'),
-                      OutlinedButton.icon(
-                        onPressed: _linkingChannel ? null : _linkChannel,
-                        icon: _linkingChannel
-                            ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.add_link),
-                        label: const Text('ربط قناة YouTube'),
-                      ),
-                    ],
-                    if (_error != null) ...[
-                      const SizedBox(height: 12),
-                      Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                    ],
-                    if (_message != null) ...[
-                      const SizedBox(height: 12),
-                      Text(_message!, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-                    ],
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: _saving || _submitting ? null : _save,
-                      icon: _saving ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
-                      label: const Text('حفظ الملف'),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: _saving || _submitting || _status == 'approved' ? null : _submit,
-                      icon: _submitting ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send_outlined),
-                      label: const Text('إرسال الملف للمراجعة'),
-                    ),
-                  ],
-                ),
-        ),
-      );
-}
 }
