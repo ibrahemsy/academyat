@@ -45,8 +45,16 @@ def validate() -> list[str]:
             errors.append(f"{path.relative_to(ROOT)} is not valid UTF-8 text")
             continue
         relative = path.relative_to(ROOT)
-        if path.suffix.lower() == ".html" and REMOTE_HTML_RESOURCE.search(content):
-            errors.append(f"{relative} references a remote script or executable/style preload")
+        if path.suffix.lower() == ".html":
+            if REMOTE_HTML_RESOURCE.search(content):
+                errors.append(f"{relative} references a remote script or executable/style preload")
+            # Inline code is runtime code too; inspect it instead of checking only src/href attributes.
+            for inline_style in re.findall(r"<style\\b[^>]*>(.*?)</style\\s*>", content, re.IGNORECASE | re.DOTALL):
+                if REMOTE_CSS_RESOURCE.search(inline_style):
+                    errors.append(f"{relative} contains inline CSS that imports remote styles or assets")
+            for inline_script in re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", content, re.IGNORECASE | re.DOTALL):
+                if REMOTE_JS_MODULE.search(inline_script):
+                    errors.append(f"{relative} contains inline JavaScript that imports remote modules")
         if path.suffix.lower() == ".css" and REMOTE_CSS_RESOURCE.search(content):
             errors.append(f"{relative} imports remote CSS or assets")
         if path.suffix.lower() in {".js", ".mjs"} and REMOTE_JS_MODULE.search(content):
