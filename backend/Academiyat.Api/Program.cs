@@ -1954,6 +1954,7 @@ app.MapPost("/api/v1/admin/marketplace/payments/{paymentId:guid}/refunds", async
     if (error is "invalid_refund_amount" or "refund_exceeds_remaining_amount"
         or "payment_not_refundable" or "creator_payout_allocation_requires_manual_settlement"
         or "multiple_commission_entries_require_manual_settlement"
+        or "creator_workspace_not_found"
         or "commission_refund_invariant_failed" or "refund_reference_or_idempotency_conflict")
         return Results.Conflict(new { code = error });
     if (error is not null)
