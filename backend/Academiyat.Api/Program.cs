@@ -714,7 +714,8 @@ app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/evidence", async (
     {
         return Results.Problem(title: "Private evidence storage is unavailable", statusCode: 503);
     }
-}).RequireAuthorization().RequireRateLimiting("media-upload").DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").DisableAntiforgery()
+  .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(11L * 1024 * 1024));
 
 app.MapGet("/api/v1/admin/academies/{academyId}/manual-payments/evidence/{evidenceId:guid}", async (
     string academyId, Guid evidenceId, ClaimsPrincipal principal, IdentityStore identity,
