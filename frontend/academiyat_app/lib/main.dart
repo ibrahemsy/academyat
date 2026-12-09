@@ -769,19 +769,19 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
 
   Future<void> _startPaidCheckout(String token) async {
-    final pendingOrderKey = 'pending-order:\u0024{widget.academyId}:\u0024{widget.courseId}';
+    final pendingOrderKey = 'pending-order:${widget.academyId}:${widget.courseId}';
     Map<String, dynamic>? orderBody;
     final savedOrderId = await _tokenStorage.read(key: pendingOrderKey);
     if (savedOrderId != null) {
       final savedResponse = await http.get(
-        Uri.parse('\u0024apiBaseUrl/api/v1/learning/checkout/orders/\u0024savedOrderId'),
-        headers: {'Authorization': 'Bearer \u0024token'},
+        Uri.parse('$apiBaseUrl/api/v1/learning/checkout/orders/$savedOrderId'),
+        headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
       if (savedResponse.statusCode == 200) {
         final decoded = jsonDecode(utf8.decode(savedResponse.bodyBytes));
         if (decoded is Map) {
           final saved = Map<String, dynamic>.from(decoded);
-          if (saved['status'] == 'payment_review') {
+          if (saved['status'] == 'paid') {\n            if (mounted) setState(() => _enrollmentMessage = 'تم اعتماد الدفع وتفعيل التسجيل. حدّث الصفحة لعرض الدورة ضمن دوراتك.');\n            return;\n          }\n          if (saved['status'] == 'payment_review') {
             if (mounted) setState(() => _enrollmentMessage = 'إثبات الدفع لهذا الطلب قيد مراجعة الإدارة.');
             return;
           }
@@ -837,14 +837,14 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       if (checkoutDetails == null) return;
 
       final orderResponse = await http.post(
-        Uri.parse('\u0024apiBaseUrl/api/v1/learning/checkout/orders'),
-        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer \u0024token'},
+        Uri.parse('$apiBaseUrl/api/v1/learning/checkout/orders'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode({
           'academyId': widget.academyId,
           'courseId': widget.courseId,
           'currencyCode': checkoutDetails['currencyCode'],
           'countryCode': checkoutDetails['countryCode']!.isEmpty ? null : checkoutDetails['countryCode'],
-          'idempotencyKey': 'course-\u0024{widget.academyId}-\u0024{widget.courseId}-\u0024{DateTime.now().microsecondsSinceEpoch}',
+          'idempotencyKey': 'course-${widget.academyId}-${widget.courseId}-${DateTime.now().microsecondsSinceEpoch}',
         }),
       ).timeout(const Duration(seconds: 20));
       final decodedOrder = jsonDecode(utf8.decode(orderResponse.bodyBytes));
