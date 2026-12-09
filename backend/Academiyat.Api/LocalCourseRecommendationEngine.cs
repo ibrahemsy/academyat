@@ -8,6 +8,13 @@ namespace Academiyat.Api;
 /// </summary>
 public static class LocalCourseRecommendationEngine
 {
+    private static readonly HashSet<string> StopWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "أريد", "اريد", "أرغب", "ارغب", "تعلم", "التعلم", "دورة", "دورات",
+        "من", "في", "على", "عن", "إلى", "الى", "مع", "هذا", "هذه",
+        "learn", "learning", "course", "courses", "want", "need", "please", "the", "for"
+    };
+
     public static CourseRecommendationResponse Rank(
         string goal,
         IReadOnlyList<string> interests,
@@ -15,6 +22,7 @@ public static class LocalCourseRecommendationEngine
     {
         var terms = Tokenize(goal)
             .Concat(interests.SelectMany(Tokenize))
+            .Where(term => !StopWords.Contains(term))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Take(80)
             .ToArray();
