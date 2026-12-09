@@ -139,6 +139,16 @@ jobs:
           path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
 
+      - name: Build Android release APK
+        working-directory: frontend/academiyat_app
+        run: flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+      - name: Upload Android release candidate APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-android-release-candidate
+          path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
   test-learning-ai:
     runs-on: ubuntu-latest
     defaults:
@@ -156,3 +166,57 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Run learning-intelligence service tests
         run: python -m pytest -q
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Windows platform scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=windows --project-name academiyat_app --org com.academiyat .
+      - name: Resolve Flutter dependencies
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Analyze Flutter client
+        working-directory: frontend/academiyat_app
+        run: flutter analyze
+      - name: Build Windows release
+        working-directory: frontend/academiyat_app
+        run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=http://127.0.0.1:8080
+      - name: Upload Windows release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-windows-release-candidate
+          path: frontend/academiyat_app/build/windows/x64/runner/Release/
+          if-no-files-found: error
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate iOS platform scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=ios --project-name academiyat_app --org com.academiyat .
+      - name: Resolve Flutter dependencies
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Analyze Flutter client
+        working-directory: frontend/academiyat_app
+        run: flutter analyze
+      - name: Build iOS without code signing
+        working-directory: frontend/academiyat_app
+        run: flutter build ios --release --no-codesign --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+      - name: Upload iOS app bundle candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-ios-unsigned-candidate
+          path: frontend/academiyat_app/build/ios/iphoneos/Runner.app/
+          if-no-files-found: error
