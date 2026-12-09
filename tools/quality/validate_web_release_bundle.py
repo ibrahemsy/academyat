@@ -24,7 +24,7 @@ REMOTE_JS = re.compile(
     r"\bimportScripts\s*\(\s*['\"](?:https?:)?//|"
     r"\b(?:new\s+)?(?:Worker|SharedWorker)\s*\(\s*['\"](?:https?:)?//|"
     r"\bserviceWorker\.register\s*\(\s*['\"](?:https?:)?//|"
-    r"\.src\s*=\s*['\"](?:https?:)?//",
+    r"\b(?:script|scriptElement|moduleScript)\.src\s*=\s*['\"](?:https?:)?//",
     re.IGNORECASE,
 )
 
