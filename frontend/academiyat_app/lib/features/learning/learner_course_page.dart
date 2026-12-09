@@ -70,11 +70,16 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     return _getJson(path);
   }
 
-  Future<void> _saveProgress(String levelId, String lessonId, {required String state, required int percent}) async {
+  Future<void> _saveProgress(String levelId, String lessonId, {required String state, required int percent, int? lastPositionSeconds}) async {
     final key = '$levelId/$lessonId';
     if (_saving.contains(key)) return;
     setState(() => _saving.add(key));
     try {
+      final previous = lastPositionSeconds == null
+          ? await _progress(levelId, lessonId)
+          : const <String, dynamic>{};
+      final savedPosition = lastPositionSeconds ??
+          (previous['lastPositionSeconds'] as num?)?.toInt() ?? 0;
       final response = await http.put(
         Uri.parse('${widget.apiBaseUrl}/api/v1/learning/enrollments/${widget.enrollmentId}/progress'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ${await _token()}'},
@@ -85,7 +90,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
           'lessonId': lessonId,
           'state': state,
           'progressPercent': percent,
-          'lastPositionSeconds': 0,
+          'lastPositionSeconds': savedPosition,
         }),
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode != 204) {
@@ -245,11 +250,16 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     }
   }
 
-  Future<void> _playVideo(String assetId, String title) async {
+  Future<void> _playVideo(String assetId, String title, String levelId, String lessonId) async {
     VideoPlayerController? player;
     try {
+      final savedProgress = await _progress(levelId, lessonId);
       player = VideoPlayerController.networkUrl(await _mediaStreamUri(assetId));
       await player.initialize();
+      final resumeAt = (savedProgress['lastPositionSeconds'] as num?)?.toInt() ?? 0;
+      if (resumeAt > 0 && resumeAt < player.value.duration.inSeconds) {
+        await player.seekTo(Duration(seconds: resumeAt));
+      }
       if (!mounted) return;
       await showDialog<void>(context: context, builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
@@ -268,6 +278,15 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
           ],
         ),
       ));
+      if (mounted && player != null && player.value.isInitialized) {
+        final position = player.value.position.inSeconds;
+        final duration = player.value.duration.inSeconds;
+        final percent = duration > 0
+            ? ((position / duration) * 100).round().clamp(0, 99)
+            : 0;
+        await _saveProgress(levelId, lessonId,
+            state: 'in_progress', percent: percent, lastPositionSeconds: position);
+      }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر تشغيل الفيديو: $error')));
     } finally {
@@ -275,7 +294,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     }
   }
 
-  Widget _buildMedia(dynamic value) {
+  Widget _buildMedia(dynamic value, String levelId, String lessonId) {
     if (value is! Map) return const SizedBox.shrink();
     final media = Map<String, dynamic>.from(value);
     final videos = (media['videos'] as List? ?? const []).whereType<Map>().toList();
@@ -291,7 +310,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
             icon: const Icon(Icons.play_arrow),
             onPressed: () {
               final id = item['assetId']?.toString() ?? '';
-              if (id.isNotEmpty) _playVideo(id, _text(item['title']).isEmpty ? 'فيديو الدرس' : _text(item['title']));
+              if (id.isNotEmpty) _playVideo(id, _text(item['title']).isEmpty ? 'فيديو الدرس' : _text(item['title']), levelId, lessonId);
             },
           ),
         ),
@@ -481,7 +500,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
               ],
             ),
           ),
-          _buildMedia(lesson['media']),
+          _buildMedia(lesson['media'], levelId, lessonId),
         ]);
       },
     );
