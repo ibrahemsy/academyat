@@ -100,13 +100,29 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
         Uri.parse('${widget.apiBaseUrl}/api/v1/educator/profile'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode != 200 || decoded is! Map) {
+      Map<String, dynamic>? profile;
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is! Map) {
+          throw Exception('استجابة ملف المدرّس غير صالحة.');
+        }
+        profile = Map<String, dynamic>.from(decoded);
+      } else if (response.statusCode != 404) {
+        final decoded = response.bodyBytes.isEmpty
+            ? null
+            : jsonDecode(utf8.decode(response.bodyBytes));
         final code = decoded is Map ? decoded['code'] ?? decoded['title'] : null;
         throw Exception(code?.toString() ?? 'تعذر تحميل ملف المدرّس (HTTP ${response.statusCode})');
       }
-      final profile = decoded['profile'];
-      final categories = (decoded['categories'] as List? ?? const [])
+      final categoryResponse = await http.get(
+        Uri.parse('${widget.apiBaseUrl}/api/v1/educator/categories'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (categoryResponse.statusCode != 200) {
+        throw Exception('تعذر تحميل مجالات التدريس (HTTP ${categoryResponse.statusCode})');
+      }
+      final categoryBody = jsonDecode(utf8.decode(categoryResponse.bodyBytes));
+      final categories = (categoryBody as List? ?? const [])
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
           .toList();
@@ -155,7 +171,7 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
         _workspaceStatus = workspaceStatus;
         if (workspaceSlug != null) _publicSlug.text = workspaceSlug;
         _categories = categories;
-        if (profile is Map) {
+        if (profile != null) {
           _name.text = profile['displayName']?.toString() ?? '';
           _bio.text = profile['biography']?.toString() ?? '';
           _country.text = profile['countryCode']?.toString() ?? '';
@@ -197,7 +213,7 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
     });
     try {
       final token = await _token();
-      final response = await http.put(
+      final response = await http.post(
         Uri.parse('${widget.apiBaseUrl}/api/v1/educator/profile'),
         headers: {
           'Authorization': 'Bearer $token',
@@ -212,7 +228,7 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
           'teachingModes': _csv(_modes.text),
           'experienceYears': experience,
           'publicProfile': _publicProfile,
-          'categories': _selectedCategories.toList(),
+          'categoryCodes': _selectedCategories.toList(),
         }),
       ).timeout(const Duration(seconds: 20));
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
@@ -281,7 +297,7 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
     try {
       final token = await _token();
       final response = await http.post(
-        Uri.parse('${widget.apiBaseUrl}/api/v1/creator/channels'),
+        Uri.parse('${widget.apiBaseUrl}/api/v1/creator/channels/youtube'),
         headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
         body: jsonEncode({
           'externalChannelId': _channelId.text.trim(),
