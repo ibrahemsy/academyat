@@ -54,6 +54,19 @@ public sealed class MarketplaceCommissionRulesStore(IConfiguration configuration
             await advisory.ExecuteNonQueryAsync(ct);
         }
 
+        if (creatorProfileId is not null)
+        {
+            await using var creatorCheck = new NpgsqlCommand("""
+                SELECT EXISTS (
+                    SELECT 1 FROM creator_workspaces
+                    WHERE id=@creator AND status='active'
+                );
+                """, connection, transaction);
+            creatorCheck.Parameters.AddWithValue("creator", creatorProfileId.Value);
+            if (await creatorCheck.ExecuteScalarAsync(ct) is not true)
+                return (null, "creator_profile_not_active");
+        }
+
         await using (var future = new NpgsqlCommand("""
             SELECT EXISTS (
                 SELECT 1 FROM marketplace_commission_rules
