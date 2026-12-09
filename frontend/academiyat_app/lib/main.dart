@@ -19,6 +19,7 @@ import 'features/creator/educator_profile_page.dart';
 import 'features/creator/course_authoring_page.dart';
 import 'features/creator/creator_payout_admin_page.dart';
 import 'features/admin/commission_rules_page.dart';
+import 'features/admin/course_pricing_page.dart';
 import 'features/admin/marketplace_refund_admin_page.dart';
 import 'features/admin/creator_workspace_review_page.dart';
 import 'features/learning/my_courses_page.dart';
@@ -456,6 +457,11 @@ class _Navigation extends StatelessWidget {
           leading: const Icon(Icons.percent_outlined),
           title: const Text('قواعد العمولات'),
           onTap: () => _open(context, CommissionRulesPage(apiBaseUrl: apiBaseUrl)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.price_change_outlined),
+          title: const Text('تسعير الدورات'),
+          onTap: () => _open(context, CoursePricingPage(apiBaseUrl: apiBaseUrl)),
         ),
         ListTile(
           leading: const Icon(Icons.payments_outlined),
