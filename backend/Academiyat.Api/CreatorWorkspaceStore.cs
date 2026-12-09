@@ -271,11 +271,12 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             return "invalid_status";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         // Ownership or super_admin
         await using (var ownerCheck = new NpgsqlCommand("""
-            SELECT user_id FROM creator_workspaces WHERE id = @id;
-            """, connection))
+            SELECT user_id FROM creator_workspaces WHERE id = @id FOR UPDATE;
+            """, connection, transaction))
         {
             ownerCheck.Parameters.AddWithValue("id", workspaceId);
             var owner = await ownerCheck.ExecuteScalarAsync(cancellationToken);
@@ -288,14 +289,36 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         if (newStatus is "active" or "suspended" or "closed" && !isSuperAdmin)
             return "forbidden_status_change";
 
-        await using var update = new NpgsqlCommand("""
+        await using (var update = new NpgsqlCommand("""
             UPDATE creator_workspaces
             SET status = @status, updated_at = now()
             WHERE id = @id;
-            """, connection);
-        update.Parameters.AddWithValue("id", workspaceId);
-        update.Parameters.AddWithValue("status", newStatus);
-        await update.ExecuteNonQueryAsync(cancellationToken);
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("id", workspaceId);
+            update.Parameters.AddWithValue("status", newStatus);
+            await update.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var profileUpdate = new NpgsqlCommand("""
+            UPDATE educator_profiles
+            SET status = CASE
+                WHEN @status = 'active' THEN 'published'
+                WHEN @status IN ('suspended', 'closed') THEN 'suspended'
+                ELSE status
+            END,
+            updated_at = now()
+            WHERE user_id = (
+                SELECT user_id FROM creator_workspaces WHERE id = @id
+            );
+            """, connection, transaction))
+        {
+            profileUpdate.Parameters.AddWithValue("id", workspaceId);
+            profileUpdate.Parameters.AddWithValue("status", newStatus);
+            await profileUpdate.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
         return null;
     }
 
