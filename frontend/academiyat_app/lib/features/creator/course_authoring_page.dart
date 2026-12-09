@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:file_picker/file_picker.dart';
+import 'package:http_parser/http_parser.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Dedicated authoring workspace for lesson and assessment content.
 /// Course and level documents remain separate JSON files on the content store.
@@ -490,10 +492,10 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
                     ...(_level!['liveSessions'] as List).whereType<Map>().map((session) => ListTile(
                       leading: const Icon(Icons.video_call_outlined),
                       title: Text(_localized(session['title']) ?? session['id'].toString()),
-                      subtitle: Text('${session['startsAt'] ?? ''} • ${session['durationMinutes'] ?? 60} دقيقة'),
+                      subtitle: Text('${session['startsAt'] ?? ''} → ${session['endsAt'] ?? ''}'),
                       trailing: IconButton(
                         tooltip: 'فتح رابط الجلسة',
-                        onPressed: () => launchUrl(Uri.parse(session['url'].toString()), mode: LaunchMode.externalApplication),
+                        onPressed: () => launchUrl(Uri.parse(session['meetingUrl'].toString()), mode: LaunchMode.externalApplication),
                         icon: const Icon(Icons.open_in_new),
                       ),
                     )),
@@ -594,9 +596,9 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
               'id': id.text.trim(),
               'title': {'ar': title.text.trim(), 'en': title.text.trim()},
               'provider': 'google_meet',
-              'url': parsed.toString(),
+              'meetingUrl': parsed.toString(),
               'startsAt': date.toIso8601String(),
-              'durationMinutes': minutes,
+              'endsAt': date.add(Duration(minutes: minutes)).toIso8601String(),
               'status': 'scheduled',
             },
           },
