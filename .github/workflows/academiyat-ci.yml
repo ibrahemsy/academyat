@@ -78,8 +78,10 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Restore API for self-contained Linux publishing
+        run: dotnet restore backend/Academiyat.Api/Academiyat.Api.csproj --runtime linux-x64
       - name: Build API
-        run: dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release
+        run: dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --no-restore
       - name: Run API security and grading tests
         run: dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release
       - name: Publish API
