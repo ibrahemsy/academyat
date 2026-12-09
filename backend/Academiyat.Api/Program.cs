@@ -771,7 +771,7 @@ app.MapGet("/api/v1/learning/checkout/orders/{orderId:guid}", async (
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/evidence", async (
-    Guid orderId, HttpRequest request, ClaimsPrincipal principal,
+    Guid orderId, HttpRequest request, ClaimsPrincipal principal, IdentityStore identity,
     MarketplaceCheckoutStore checkout, PrivateMediaStore media, CancellationToken ct) =>
 {
     var learnerId = ActorId(principal);
@@ -796,7 +796,15 @@ app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/evidence", async (
                     or "evidence_signature_mismatch" => Results.BadRequest(new { code = error }),
                 _ => Results.Problem(title: "Could not store payment evidence", statusCode: 503)
             };
-        return Results.Created($"/api/v1/learning/checkout/orders/{orderId}/evidence/{evidence!.Id}",
+        await identity.RecordAuditEventAsync(learnerId, evidence!.AcademyId,
+            "payment_evidence.uploaded", "payment_evidence", evidence.Id.ToString(),
+            new JsonObject
+            {
+                ["orderId"] = orderId.ToString(),
+                ["sizeBytes"] = evidence.SizeBytes,
+                ["contentType"] = evidence.ContentType
+            }, ct);
+        return Results.Created($"/api/v1/learning/checkout/orders/{orderId}/evidence/{evidence.Id}",
             new { evidenceId = evidence.Id, evidenceReference = $"payment-evidence:{evidence.Id}",
                 evidence.ContentType, evidence.SizeBytes, evidence.Sha256 });
     }
