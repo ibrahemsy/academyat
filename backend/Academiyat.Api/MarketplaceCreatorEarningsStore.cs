@@ -29,7 +29,9 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
 
         const string sql = """
             WITH allocated AS (
-                SELECT a.commission_entry_id, SUM(a.amount_minor)::bigint AS amount_minor
+                SELECT a.commission_entry_id,
+                       SUM(a.amount_minor)::bigint AS reserved_minor,
+                       SUM(a.amount_minor) FILTER (WHERE p.status='paid')::bigint AS paid_minor
                 FROM creator_payout_allocations a
                 JOIN creator_payout_requests p ON p.id=a.payout_request_id
                 WHERE p.status NOT IN ('rejected','failed','cancelled')
@@ -39,15 +41,16 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
                    COALESCE(SUM(e.gross_amount_minor),0)::bigint,
                    COALESCE(SUM(e.platform_amount_minor),0)::bigint,
                    COALESCE(SUM(e.creator_amount_minor),0)::bigint,
-                   COALESCE(SUM(e.creator_amount_minor - COALESCE(a.amount_minor,0)) FILTER (
+                   COALESCE(SUM(GREATEST(e.creator_amount_minor - COALESCE(a.reserved_minor,0),0)) FILTER (
                        WHERE e.status='pending' AND (e.available_at IS NULL OR e.available_at > now())
                    ),0)::bigint,
-                   COALESCE(SUM(e.creator_amount_minor - COALESCE(a.amount_minor,0)) FILTER (
+                   COALESCE(SUM(GREATEST(e.creator_amount_minor - COALESCE(a.reserved_minor,0),0)) FILTER (
                        WHERE e.status='available'
                           OR (e.status='pending' AND e.available_at <= now())
                    ),0)::bigint,
                    COALESCE(SUM(e.creator_amount_minor) FILTER (WHERE e.status='held'),0)::bigint,
-                   COALESCE(SUM(e.creator_amount_minor) FILTER (WHERE e.status='paid'),0)::bigint
+                   (COALESCE(SUM(e.creator_amount_minor) FILTER (WHERE e.status='paid'),0)
+                    + COALESCE(SUM(a.paid_minor) FILTER (WHERE e.status <> 'paid'),0))::bigint
             FROM creator_workspaces w
             JOIN marketplace_commission_entries e ON e.creator_profile_id=w.id
             LEFT JOIN allocated a ON a.commission_entry_id=e.id
@@ -55,7 +58,7 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
               AND e.status <> 'reversed'
             GROUP BY e.currency_code
             ORDER BY e.currency_code;
-            """;
+
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand(sql, connection);
         command.Parameters.AddWithValue("user", creatorUserId);
