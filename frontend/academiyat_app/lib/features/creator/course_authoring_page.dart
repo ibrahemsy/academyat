@@ -561,6 +561,11 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
                               icon: const Icon(Icons.edit_outlined),
                             ),
                             IconButton(
+                              tooltip: 'حذف الوحدة ودروسها',
+                              onPressed: _saving ? null : () => _deleteUnit(Map<String, dynamic>.from(unit)),
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                            IconButton(
                               tooltip: 'إضافة درس',
                               onPressed: _saving ? null : () => _addLesson(unit['id'].toString()),
                               icon: const Icon(Icons.add_circle_outline),
@@ -594,6 +599,11 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
                                   tooltip: 'تحرير الدرس',
                                   onPressed: _saving ? null : () => _editLesson(Map<String, dynamic>.from(lesson)),
                                   icon: const Icon(Icons.edit_outlined),
+                                ),
+                                IconButton(
+                                  tooltip: 'حذف الدرس',
+                                  onPressed: _saving ? null : () => _deleteLesson(unit['id'].toString(), lesson['id'].toString()),
+                                  icon: const Icon(Icons.delete_outline),
                                 ),
                               ]),
                             );
@@ -901,6 +911,68 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
       if (index >= 0) { units[index]['title'] = {'ar': ar.text.trim(), 'en': en.text.trim()}; document['units'] = units; await _saveLevelDocument(document); }
     }
     ar.dispose(); en.dispose();
+  }
+
+  Future<void> _deleteUnit(Map<String, dynamic> unit) async {
+    final hasLessons = (unit['lessons'] as List? ?? const []).isNotEmpty;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('حذف الوحدة؟'),
+          content: Text(hasLessons
+              ? 'ستُحذف الوحدة وجميع دروسها من محتوى المستوى. لا يمكن التراجع عن الحفظ.'
+              : 'سيتم حذف هذه الوحدة من المستوى.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('حذف الوحدة')),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || _level == null) return;
+    final document = Map<String, dynamic>.from(jsonDecode(jsonEncode(_level!)) as Map);
+    final units = (document['units'] as List? ?? const [])
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .where((item) => item['id'] != unit['id']).toList();
+    for (var i = 0; i < units.length; i++) {
+      units[i]['order'] = (i + 1) * 1000;
+    }
+    document['units'] = units;
+    await _saveLevelDocument(document);
+  }
+
+  Future<void> _deleteLesson(String unitId, String lessonId) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('حذف الدرس؟'),
+          content: const Text('سيُحذف الدرس من الوحدة. لا يمكن التراجع عن الحفظ.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('حذف الدرس')),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || _level == null) return;
+    final document = Map<String, dynamic>.from(jsonDecode(jsonEncode(_level!)) as Map);
+    final units = (document['units'] as List? ?? const [])
+        .map((item) => Map<String, dynamic>.from(item as Map)).toList();
+    final ui = units.indexWhere((item) => item['id'] == unitId);
+    if (ui < 0) return;
+    final lessons = (units[ui]['lessons'] as List? ?? const [])
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .where((item) => item['id'] != lessonId).toList();
+    for (var i = 0; i < lessons.length; i++) {
+      lessons[i]['order'] = (i + 1) * 1000;
+    }
+    units[ui]['lessons'] = lessons;
+    document['units'] = units;
+    await _saveLevelDocument(document);
   }
 
   Future<void> _addLesson(String unitId) async {
