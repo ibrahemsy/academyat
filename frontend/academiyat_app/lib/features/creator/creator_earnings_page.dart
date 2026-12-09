@@ -21,6 +21,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
   bool _submitting = false;
   String? _error;
   List<Map<String, dynamic>> _currencies = [];
+  List<Map<String, dynamic>> _requests = [];
 
   @override
   void initState() {
@@ -52,12 +53,23 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
         final code = decoded is Map ? decoded['code'] ?? decoded['title'] : null;
         throw Exception(code?.toString() ?? 'تعذر تحميل الأرباح (HTTP ${response.statusCode})');
       }
+      final historyResponse = await http.get(
+        Uri.parse('${widget.apiBaseUrl}/api/v1/creator/payout-requests'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      final historyDecoded = jsonDecode(utf8.decode(historyResponse.bodyBytes));
+      if (historyResponse.statusCode != 200) {
+        throw Exception('تعذر تحميل سجل طلبات السحب (HTTP ${historyResponse.statusCode})');
+      }
       final rows = decoded is Map ? decoded['currencies'] as List? ?? const [] : const [];
+      final historyRows = historyDecoded is Map ? historyDecoded['requests'] as List? ?? const [] : const [];
       if (!mounted) return;
-      setState(() => _currencies = rows
-          .whereType<Map>()
-          .map((row) => Map<String, dynamic>.from(row))
-          .toList());
+      setState(() {
+        _currencies = rows.whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row)).toList();
+        _requests = historyRows.whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row)).toList();
+      });
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -216,6 +228,18 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     }
   }
 
+  String _payoutStatusLabel(String status) => switch (status) {
+    'requested' => 'بانتظار المراجعة',
+    'under_review' => 'قيد المراجعة',
+    'approved' => 'تم الاعتماد',
+    'processing' => 'قيد التحويل',
+    'paid' => 'تم الدفع',
+    'rejected' => 'مرفوض',
+    'failed' => 'فشل التحويل',
+    'cancelled' => 'ملغى',
+    _ => status,
+  };
+
   Widget _metric(String title, int amount, String currency, IconData icon) {
     return Card(
       child: Padding(
@@ -291,6 +315,30 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                           _metric('محتجز', (row['heldMinor'] as num?)?.toInt() ?? 0, row['currencyCode'].toString(), Icons.lock_outline),
                           _metric('تم دفعه', (row['paidMinor'] as num?)?.toInt() ?? 0, row['currencyCode'].toString(), Icons.check_circle_outline),
                         ],
+                        const SizedBox(height: 24),
+                        Text('سجل طلبات السحب', style: Theme.of(context).textTheme.titleLarge),
+                        if (_requests.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Text('لم ترسل طلبات سحب حتى الآن.'),
+                          ),
+                        for (final request in _requests)
+                          Card(
+                            child: ListTile(
+                              leading: const Icon(Icons.receipt_long_outlined),
+                              title: Text(formatMinorCurrency(
+                                (request['amountMinor'] as num?)?.toInt() ?? 0,
+                                request['currencyCode']?.toString() ?? 'USD',
+                              )),
+                              subtitle: Text(
+                                '${request['payoutProvider']} • ${_payoutStatusLabel(request['status']?.toString() ?? '')}',
+                              ),
+                              trailing: Text(
+                                request['createdAt']?.toString().split('T').first ?? '',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                          ),
                         const SizedBox(height: 16),
                         FilledButton.icon(
                           onPressed: _submitting || _currencies.isEmpty ? null : _requestPayout,
