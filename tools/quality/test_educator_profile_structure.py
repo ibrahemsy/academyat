@@ -34,6 +34,22 @@ class EducatorProfileStructureTests(unittest.TestCase):
         self.assertIn("/api/v1/creator/channels", SOURCE)
         self.assertIn("/api/v1/educator/profile/submit", SOURCE)
 
+    def test_profile_api_contract_matches_backend_routes_and_payload(self):
+        backend = Path("backend/Academiyat.Api/EducatorCreatorEndpoints.cs").read_text(encoding="utf-8")
+        self.assertIn("http.post(", SOURCE)
+        self.assertIn("'/api/v1/educator/profile'", SOURCE)
+        self.assertIn("'categoryCodes': _selectedCategories.toList()", SOURCE)
+        self.assertIn('MapPost("/api/v1/educator/profile"', backend)
+        self.assertIn('MapGet("/api/v1/educator/profile"', backend)
+        self.assertIn('MapGet("/api/v1/educator/categories"', backend)
+
+    def test_new_profiles_can_load_and_youtube_channel_uses_backend_route(self):
+        self.assertIn("response.statusCode != 404", SOURCE)
+        self.assertIn("'/api/v1/educator/categories'", SOURCE)
+        self.assertIn("'/api/v1/creator/channels/youtube'", SOURCE)
+        backend = Path("backend/Academiyat.Api/EducatorCreatorEndpoints.cs").read_text(encoding="utf-8")
+        self.assertIn('MapPost("/api/v1/creator/channels/youtube"', backend)
+
 
 if __name__ == "__main__":
     unittest.main()
