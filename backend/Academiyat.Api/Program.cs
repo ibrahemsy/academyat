@@ -1913,6 +1913,22 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/price", async
 }).RequireAuthorization();
 
 
+app.MapGet("/api/v1/admin/marketplace/payments", async (
+    MarketplaceRefundStore refunds, CancellationToken ct) =>
+{
+    if (!refunds.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        return Results.Ok(new { payments = await refunds.ListRecentPaymentsAsync(ct) });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
+}).RequireAuthorization("SuperAdmin");
+
+
 app.MapPost("/api/v1/admin/marketplace/payments/{paymentId:guid}/refunds", async (
     Guid paymentId, RecordMarketplaceRefundRequest request, ClaimsPrincipal principal,
     MarketplaceRefundStore refunds, IdentityStore identity, CancellationToken ct) =>
