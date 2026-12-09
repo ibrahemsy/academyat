@@ -15,14 +15,20 @@ class ReleaseApiUrlTests(unittest.TestCase):
 
     def test_placeholder_and_loopback_are_rejected(self):
         self.assertIsNotNone(MODULE.validate_api_url("https://api.example.invalid"))
-        self.assertIsNotNone(MODULE.validate_api_url("http://localhost:8080"))
-        self.assertIsNotNone(MODULE.validate_api_url("http://127.0.0.1:8080"))
+        self.assertIsNotNone(MODULE.validate_api_url("https://localhost:8080"))
+        self.assertIsNotNone(MODULE.validate_api_url("https://127.0.0.1:8080"))
 
-    def test_relative_or_non_http_url_is_rejected(self):
+    def test_relative_non_https_and_non_http_urls_are_rejected(self):
         self.assertIsNotNone(MODULE.validate_api_url("/api"))
-        self.assertIsNotNone(MODULE.validate_api_url("ftp://api.example.com"))
+        self.assertIsNotNone(MODULE.validate_api_url("http://api.academiyat.example"))
+        self.assertIsNotNone(MODULE.validate_api_url("ftp://api.academiyat.example"))
 
-    def test_deployed_http_endpoint_is_accepted(self):
+    def test_credentials_fragments_and_invalid_ports_are_rejected(self):
+        self.assertIsNotNone(MODULE.validate_api_url("https://user:pass@api.academiyat.example"))
+        self.assertIsNotNone(MODULE.validate_api_url("https://api.academiyat.example/#token"))
+        self.assertIsNotNone(MODULE.validate_api_url("https://api.academiyat.example:bad"))
+
+    def test_deployed_https_endpoint_is_accepted(self):
         self.assertIsNone(MODULE.validate_api_url("https://api.academiyat.example"))
 
 
