@@ -32,6 +32,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<MarketplacePricingStore>();
 builder.Services.AddSingleton<MarketplaceCommissionRulesStore>();
+builder.Services.AddSingleton<MarketplaceRefundStore>();
 builder.Services.AddSingleton<MarketplaceCheckoutStore>();
 builder.Services.AddSingleton<MarketplaceCreatorEarningsStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
@@ -1912,6 +1913,48 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/price", async
 }).RequireAuthorization();
 
 
+app.MapPost("/api/v1/admin/marketplace/payments/{paymentId:guid}/refunds", async (
+    Guid paymentId, RecordMarketplaceRefundRequest request, ClaimsPrincipal principal,
+    MarketplaceRefundStore refunds, IdentityStore identity, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var providerReference = request.ProviderRefundReference?.Trim() ?? "";
+    var reason = request.Reason?.Trim() ?? "";
+    var idempotencyKey = request.IdempotencyKey?.Trim() ?? "";
+    if (request.AmountMinor <= 0)
+        return Results.BadRequest(new { code = "invalid_refund_amount" });
+    if (providerReference.Length is < 4 or > 200 || providerReference.Any(char.IsControl))
+        return Results.BadRequest(new { code = "invalid_provider_refund_reference" });
+    if (reason.Length is < 5 or > 1000 || reason.Any(char.IsControl))
+        return Results.BadRequest(new { code = "invalid_refund_reason" });
+    if (idempotencyKey.Length is < 12 or > 128 || idempotencyKey.Any(char.IsControl))
+        return Results.BadRequest(new { code = "invalid_idempotency_key" });
+    if (!refunds.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    var (result, error) = await refunds.RecordRefundAsync(
+        paymentId, request.AmountMinor, providerReference, reason, idempotencyKey, actorId.Value, ct);
+    if (error == "payment_not_found") return Results.NotFound(new { code = error });
+    if (error is "invalid_refund_amount" or "refund_exceeds_remaining_amount"
+        or "payment_not_refundable" or "creator_payout_allocation_requires_manual_settlement"
+        or "commission_refund_invariant_failed" or "refund_reference_or_idempotency_conflict")
+        return Results.Conflict(new { code = error });
+    if (error is not null)
+        return Results.Problem(title = "Refund could not be recorded", statusCode: 503);
+    await identity.RecordAuditEventAsync(actorId, null, "marketplace.payment.refund_recorded",
+        "payment_transaction", paymentId.ToString("D"), new JsonObject
+        {
+            ["refundId"] = result!.RefundId.ToString("D"),
+            ["amountMinor"] = result.AmountMinor,
+            ["cumulativeRefundedMinor"] = result.CumulativeRefundedMinor,
+            ["currencyCode"] = result.CurrencyCode,
+            ["fullyRefunded"] = result.FullyRefunded,
+            ["providerRefundReference"] = providerReference
+        }, ct);
+    return Results.Created($"/api/v1/admin/marketplace/refunds/{result!.RefundId:D}", result);
+}).RequireAuthorization("SuperAdmin");
+
+
 app.MapGet("/api/v1/admin/commission-rules", async (
     MarketplaceCommissionRulesStore rules, CancellationToken ct) =>
 {
@@ -2087,6 +2130,7 @@ public sealed record AddLiveSessionRequest(JsonObject Session, int ExpectedVersi
 
 public sealed record CreateCreatorPayoutRequest(string CurrencyCode, long AmountMinor, string PayoutProvider, string DestinationReference);
 public sealed record ReviewCreatorPayoutRequest(string Status, string? ProviderPayoutReference, string? ReviewNote);\n\npublic sealed record CreateCommissionRuleRequest(Guid? CreatorProfileId, string ProductType, int CommissionBasisPoints, DateTimeOffset? EffectiveFrom);
+public sealed record RecordMarketplaceRefundRequest(long AmountMinor, string ProviderRefundReference, string Reason, string IdempotencyKey);
 
 public sealed record SetCoursePriceRequest(string CurrencyCode, long AmountMinor, string? CountryCode, string Reason);
 
