@@ -1322,6 +1322,10 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (!await identity.HasActiveEnrollmentAsync(userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
     var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
     if (courseJson is null) return Results.NotFound(new { code = "published_course_not_found" });
     if (!LearningContentLookup.ContainsAssessment(courseJson, assessmentId))
@@ -1366,6 +1370,10 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (!await identity.HasActiveEnrollmentAsync(userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
     var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
     if (courseJson is null) return Results.NotFound(new { code = "published_course_not_found" });
     if (!LearningContentLookup.ContainsLevel(courseJson, levelId))
