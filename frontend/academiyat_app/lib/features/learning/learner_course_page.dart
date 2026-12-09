@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -88,7 +89,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
           'inProgress': inProgress, 'percent': percent};
       });
 
-  Future<void> _saveProgress(String levelId, String lessonId, {required String state, required int percent, int? lastPositionSeconds}) async {
+  Future<void> _saveProgress(String levelId, String lessonId, {required String state, required int percent, int? lastPositionSeconds, bool showFeedback = true}) async {
     final key = '$levelId/$lessonId';
     if (_saving.contains(key)) return;
     setState(() => _saving.add(key));
@@ -116,8 +117,10 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر حفظ تقدم الدرس');
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(state == 'completed' ? 'تم تسجيل إكمال الدرس.' : 'تم حفظ تقدم الدرس.')));
+        if (showFeedback) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(state == 'completed' ? 'تم تسجيل إكمال الدرس.' : 'تم حفظ تقدم الدرس.')));
+        }
         setState(() {
           _progresses.remove(key);
           _levelSummaries.remove(levelId);
@@ -274,6 +277,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
 
   Future<void> _playVideo(String assetId, String title, {String? levelId, String? lessonId}) async {
     VideoPlayerController? player;
+    Timer? progressTimer;
     try {
       final hasLessonProgress = levelId != null && lessonId != null;
       final savedProgress = hasLessonProgress
@@ -286,6 +290,19 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
         await player.seekTo(Duration(seconds: resumeAt));
       }
       if (!mounted) return;
+      if (hasLessonProgress) {
+        progressTimer = Timer.periodic(const Duration(seconds: 15), (_) async {
+          final current = player;
+          if (!mounted || current == null || !current.value.isInitialized || !current.value.isPlaying) return;
+          final position = current.value.position.inSeconds;
+          final duration = current.value.duration.inSeconds;
+          final percent = duration > 0
+              ? ((position / duration) * 100).round().clamp(0, 99).toInt()
+              : 0;
+          await _saveProgress(levelId!, lessonId!, state: 'in_progress',
+              percent: percent, lastPositionSeconds: position, showFeedback: false);
+        });
+      }
       await showDialog<void>(context: context, builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, refreshDialog) => Directionality(
           textDirection: TextDirection.rtl,
@@ -309,7 +326,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
                           : 0;
                       await _saveProgress(levelId!, lessonId!,
                           state: 'in_progress', percent: percent,
-                          lastPositionSeconds: position);
+                          lastPositionSeconds: position, showFeedback: false);
                     }
                   } else {
                     await player.play();
@@ -336,6 +353,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر تشغيل الفيديو: $error')));
     } finally {
+      progressTimer?.cancel();
       await player?.dispose();
     }
   }
