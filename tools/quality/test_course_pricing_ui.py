@@ -29,7 +29,7 @@ class CoursePricingUiContractTests(unittest.TestCase):
         self.assertNotIn("'checkoutTotal':", self.ui)
 
     def test_backend_price_routes_require_academy_admin_and_validate_amount(self):
-        get_route = self.api[self.api.index('app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/price?currency={currency}"'):]
+        get_route = self.api[self.api.index('app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/price"'):]
         self.assertIn('app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/price"', self.api)
         self.assertIn('CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"]', get_route)
         self.assertIn("request.AmountMinor <= 0", get_route)
