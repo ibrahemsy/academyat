@@ -83,7 +83,7 @@ jobs:
       - name: Run API security and grading tests
         run: dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release
       - name: Publish API
-        run: dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --output artifacts/api
+        run: dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --runtime linux-x64 --self-contained true --output artifacts/api
       - name: Upload API artifact
         uses: actions/upload-artifact@v4
         with:
