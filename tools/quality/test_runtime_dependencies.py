@@ -32,6 +32,14 @@ class RuntimeDependencyPolicyTests(unittest.TestCase):
     def test_certificate_page_is_in_runtime_scan_scope(self):
         self.assertIn(MODULE.ROOT / "certificate.html", MODULE.RUNTIME_HTML_FILES)
 
+    def test_inline_html_script_remote_import_is_detected(self):
+        inline_script = 'import("https://cdn.example/module.js")'
+        self.assertIsNotNone(MODULE.REMOTE_JS_MODULE.search(inline_script))
+
+    def test_inline_html_style_remote_import_is_detected(self):
+        inline_style = '@import url("https://cdn.example/theme.css");'
+        self.assertIsNotNone(MODULE.REMOTE_CSS_RESOURCE.search(inline_style))
+
 
 if __name__ == "__main__":
     unittest.main()
