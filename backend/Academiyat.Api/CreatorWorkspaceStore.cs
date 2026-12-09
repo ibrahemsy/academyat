@@ -286,7 +286,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         }
 
         // Only super_admin can set active/suspended/closed from pending_review
-        if (newStatus is "active" or "suspended" or "closed" && !isSuperAdmin)
+        if ((newStatus is "active" or "suspended" or "closed") && !isSuperAdmin)
             return "forbidden_status_change";
 
         await using (var update = new NpgsqlCommand("""
