@@ -23,6 +23,11 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
   final _modes = TextEditingController(text: 'self_paced,live');
   final _experience = TextEditingController();
   final _publicSlug = TextEditingController();
+  final _channelId = TextEditingController();
+  final _channelTitle = TextEditingController();
+  final _channelUrl = TextEditingController();
+  List<Map<String, dynamic>> _channels = [];
+  bool _linkingChannel = false;
   final Set<String> _creatorTypes = {'independent_teacher'};
   String? _workspaceStatus;
   bool _creatingWorkspace = false;
@@ -52,6 +57,9 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
     _modes.dispose();
     _experience.dispose();
     _publicSlug.dispose();
+    _channelId.dispose();
+    _channelTitle.dispose();
+    _channelUrl.dispose();
     super.dispose();
   }
 
@@ -122,8 +130,27 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
       } catch (_) {
         // The educator profile remains usable if workspace lookup is temporarily unavailable.
       }
+      List<Map<String, dynamic>> channels = [];
+      if (workspaceStatus != null) {
+        try {
+          final channelResponse = await http.get(
+            Uri.parse('${widget.apiBaseUrl}/api/v1/creator/channels'),
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 15));
+          if (channelResponse.statusCode == 200) {
+            final channelBody = jsonDecode(utf8.decode(channelResponse.bodyBytes));
+            channels = (channelBody is Map ? channelBody['channels'] as List? : null ?? const [])
+                .whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item))
+                .toList();
+          }
+        } catch (_) {
+          // Channel linking can be retried without blocking profile editing.
+        }
+      }
       if (!mounted) return;
       setState(() {
+        _channels = channels;
         _workspaceStatus = workspaceStatus;
         if (workspaceSlug != null) _publicSlug.text = workspaceSlug;
         _categories = categories;
@@ -367,6 +394,33 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
                         ),
                       ),
                     ),
+                    if (_workspaceStatus != null) ...[
+                      const SizedBox(height: 18),
+                      Text('قنوات المحتوى المرتبطة', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      if (_channels.isEmpty)
+                        const Text('لم يتم ربط قنوات خارجية بعد.')
+                      else
+                        for (final channel in _channels)
+                          Card(
+                            child: ListTile(
+                              leading: const Icon(Icons.play_circle_outline),
+                              title: Text(channel['channelTitle']?.toString() ?? 'قناة تعليمية'),
+                              subtitle: Text('${channel['verificationStatus'] ?? 'pending'} • ${channel['channelUrl'] ?? ''}'),
+                            ),
+                          ),
+                      const SizedBox(height: 8),
+                      _field(_channelId, 'معرّف قناة YouTube'),
+                      _field(_channelTitle, 'اسم القناة'),
+                      _field(_channelUrl, 'رابط القناة', hint: 'https://www.youtube.com/@channel'),
+                      OutlinedButton.icon(
+                        onPressed: _linkingChannel ? null : _linkChannel,
+                        icon: _linkingChannel
+                            ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.add_link),
+                        label: const Text('ربط قناة YouTube'),
+                      ),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: 12),
                       Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -425,6 +479,41 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _creatingWorkspace = false);
+    }
+  }
+
+  Future<void> _linkChannel() async {
+    if (_linkingChannel) return;
+    setState(() {
+      _linkingChannel = true;
+      _error = null;
+      _message = null;
+    });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('${widget.apiBaseUrl}/api/v1/creator/channels'),
+        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'externalChannelId': _channelId.text.trim(),
+          'channelTitle': _channelTitle.text.trim(),
+          'channelUrl': _channelUrl.text.trim(),
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 201) {
+        final code = decoded is Map ? decoded['code'] ?? decoded['title'] : null;
+        throw Exception(code?.toString() ?? 'تعذر ربط القناة (HTTP ${response.statusCode})');
+      }
+      _channelId.clear();
+      _channelTitle.clear();
+      _channelUrl.clear();
+      if (mounted) setState(() => _message = 'تم تسجيل القناة بانتظار التحقق.');
+      await _load();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _linkingChannel = false);
     }
   }
 
