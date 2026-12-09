@@ -72,6 +72,8 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
                 commissionEntryId = reader.GetGuid(0);
                 creatorShare = reader.GetInt64(1);
                 priorCreatorRefund = reader.GetInt64(2);
+                if (await reader.ReadAsync(ct))
+                    return (null, "multiple_commission_entries_require_manual_settlement");
             }
         }
 
@@ -170,6 +172,20 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
                 """, connection, transaction);
             order.Parameters.AddWithValue("payment", paymentId);
             await order.ExecuteNonQueryAsync(ct);
+
+            await using var cancelEnrollment = new NpgsqlCommand("""
+                UPDATE course_enrollments e
+                SET status='cancelled'
+                WHERE (e.academy_id, e.course_id, e.user_id) = (
+                    SELECT o.academy_id, o.course_id, o.learner_user_id
+                    FROM marketplace_course_orders o
+                    JOIN marketplace_payment_transactions p ON p.course_order_id=o.id
+                    WHERE p.id=@payment
+                )
+                AND e.status IN ('pending','active','completed');
+                """, connection, transaction);
+            cancelEnrollment.Parameters.AddWithValue("payment", paymentId);
+            await cancelEnrollment.ExecuteNonQueryAsync(ct);
         }
 
         await transaction.CommitAsync(ct);
