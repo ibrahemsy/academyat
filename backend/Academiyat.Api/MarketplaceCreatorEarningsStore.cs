@@ -167,6 +167,35 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
         return (payoutId, null);
     }
 
+    public async Task<IReadOnlyList<object>> GetCreatorPayoutRequestsAsync(
+        Guid creatorUserId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("Database unavailable.");
+        const string sql = """
+            SELECT p.id, p.currency_code, p.amount_minor, p.payout_provider,
+                   p.status, p.created_at, p.updated_at, p.provider_payout_reference
+            FROM creator_payout_requests p
+            JOIN creator_workspaces w ON w.id=p.creator_profile_id
+            WHERE w.user_id=@user
+            ORDER BY p.created_at DESC
+            LIMIT 100;
+            """;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("user", creatorUserId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var rows = new List<object>();
+        while (await reader.ReadAsync(cancellationToken))
+            rows.Add(new {
+                requestId = reader.GetGuid(0), currencyCode = reader.GetString(1).Trim(),
+                amountMinor = reader.GetInt64(2), payoutProvider = reader.GetString(3),
+                status = reader.GetString(4), createdAt = reader.GetDateTime(5),
+                updatedAt = reader.GetDateTime(6),
+                providerPayoutReference = reader.IsDBNull(7) ? null : reader.GetString(7)
+            });
+        return rows;
+    }
+
     public async Task<IReadOnlyList<object>> GetPendingPayoutsAsync(CancellationToken cancellationToken)
     {
         if (_dataSource is null) throw new InvalidOperationException("Database unavailable.");
