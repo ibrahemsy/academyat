@@ -861,6 +861,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       await _tokenStorage.write(key: pendingOrderKey, value: orderBody['id'].toString());
     }
 
+    if (!mounted) return;
     final orderId = orderBody['id'].toString();
     final totalMinor = orderBody['totalAmountMinor'] ?? orderBody['total_amount_minor'];
     final currency = orderBody['currencyCode'] ?? orderBody['currency_code'] ?? currencyFallback ?? '';
