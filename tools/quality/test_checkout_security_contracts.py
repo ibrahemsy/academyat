@@ -39,6 +39,16 @@ class CheckoutSecurityContracts(unittest.TestCase):
         self.assertIn("ON CONFLICT (idempotency_key) DO NOTHING", self.checkout)
         self.assertIn("idempotency_key_reused", self.checkout)
 
+    def test_checkout_blocks_existing_enrollment_and_duplicate_open_orders(self):
+        route = block(self.api, 'app.MapPost("/api/v1/learning/checkout/orders"')
+        self.assertIn('"already_enrolled"', route)
+        self.assertIn('"checkout_already_open"', route)
+        self.assertIn('Results.Conflict(new { code = error })', route)
+        self.assertIn('pg_advisory_xact_lock(hashtextextended(@lock_key, 0))', self.checkout)
+        self.assertIn("status IN ('active','completed')", self.checkout)
+        self.assertIn("status IN ('pending_payment','payment_review')", self.checkout)
+        self.assertIn("expires_at > now()", self.checkout)
+
     def test_payment_evidence_is_private_scoped_and_signature_checked(self):
         route = block(self.api, 'app.MapPost("/api/v1/learning/checkout/orders/{orderId:guid}/evidence"')
         self.assertIn("RequireAuthorization()", route)
