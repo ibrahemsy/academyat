@@ -6,11 +6,11 @@ on:
       - main
       - 'feat/**'
       - 'fix/**'
+  # Feature and fix branches with open PRs are validated by pull_request;
+  # avoid launching a duplicate full matrix for the same commit on push.
   push:
     branches:
       - feature/platform-multitenant-foundation
-      - 'feat/**'
-      - 'fix/**'
 
 permissions:
   contents: read
