@@ -203,12 +203,12 @@ public sealed partial class MarketplaceCheckoutStore
                 payment.Parameters.AddWithValue("id", Guid.NewGuid());
                 payment.Parameters.AddWithValue("learner", learnerId);
                 payment.Parameters.AddWithValue("provider", provider);
-                payment.Parameters.AddWithValue("providerRef", (object?)payer ?? DBNull.Value);
+                payment.Parameters.AddWithValue("providerRef", $"manual-submission-{submissionId:D}");
                 payment.Parameters.AddWithValue("key", $"manual-course-order-{orderId}");
                 payment.Parameters.AddWithValue("currency", currency);
                 payment.Parameters.AddWithValue("amount", totalAmount);
                 payment.Parameters.AddWithValue("metadata",
-                    System.Text.Json.JsonSerializer.Serialize(new { submissionId, evidence, reviewerUserId }));
+                    System.Text.Json.JsonSerializer.Serialize(new { submissionId, evidence, reviewerUserId, payerReference = payer }));
                 payment.Parameters.AddWithValue("order", orderId);
                 await using var paymentReader = await payment.ExecuteReaderAsync(cancellationToken);
                 if (!await paymentReader.ReadAsync(cancellationToken))
