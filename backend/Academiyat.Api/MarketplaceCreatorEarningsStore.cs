@@ -7,7 +7,7 @@ public sealed record CreatorEarningsSummary(
     long CreatorNetMinor, long PendingMinor, long AvailableMinor,
     long HeldMinor, long PaidMinor);
 
-public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration)
+public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration) : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource = CreateDataSource(configuration);
 
@@ -61,5 +61,10 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
                 reader.GetInt64(6), reader.GetInt64(7)));
         }
         return results;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_dataSource is not null) await _dataSource.DisposeAsync();
     }
 }
