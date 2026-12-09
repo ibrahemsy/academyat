@@ -3657,6 +3657,176 @@ class AcademyWorkspacePage extends StatelessWidget {
       );
 }
 
+class ManualPaymentReviewPage extends StatefulWidget {
+  const ManualPaymentReviewPage({required this.academyId, super.key});
+  final String academyId;
+
+  @override
+  State<ManualPaymentReviewPage> createState() => _ManualPaymentReviewPageState();
+}
+
+class _ManualPaymentReviewPageState extends State<ManualPaymentReviewPage> {
+  late Future<List<Map<String, dynamic>>> _pending;
+  bool _busy = false;
+  String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    _pending = _loadPending();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadPending() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/manual-payments/pending'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل طلبات الدفع (HTTP ${response.statusCode})');
+    }
+    return (jsonDecode(utf8.decode(response.bodyBytes)) as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+  }
+
+  Future<void> _review(Map<String, dynamic> item, bool approve) async {
+    final noteController = TextEditingController();
+    final note = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(approve ? 'اعتماد الدفع' : 'رفض إثبات الدفع'),
+        content: TextField(
+          controller: noteController,
+          maxLines: 3,
+          decoration: InputDecoration(
+            labelText: approve ? 'ملاحظة (اختيارية)' : 'سبب الرفض (مطلوب)',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: () {
+              final value = noteController.text.trim();
+              if (!approve && value.length < 3) return;
+              Navigator.pop(dialogContext, value);
+            },
+            child: Text(approve ? 'اعتماد' : 'رفض'),
+          ),
+        ],
+      ),
+    );
+    noteController.dispose();
+    if (note == null) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/manual-payments/${item['id']}/review'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'approve': approve, 'reviewNote': note}),
+      ).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] ?? 'تعذر حفظ قرار المراجعة' : 'تعذر حفظ قرار المراجعة');
+      }
+      if (mounted) {
+        setState(() {
+          _message = approve
+              ? 'تم اعتماد الدفع وتفعيل تسجيل الطالب.'
+              : 'تم رفض الإثبات وإعادة الطلب إلى حالة انتظار الدفع.';
+          _pending = _loadPending();
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('مراجعة إثباتات الدفع'),
+            actions: [
+              IconButton(
+                tooltip: 'تحديث',
+                onPressed: _busy ? null : () => setState(() => _pending = _loadPending()),
+                icon: const Icon(Icons.refresh),
+              ),
+            ],
+          ),
+          body: FutureBuilder<List<Map<String, dynamic>>>(
+            future: _pending,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) return Center(child: Text(snapshot.error.toString()));
+              final items = snapshot.data ?? const <Map<String, dynamic>>[];
+              if (items.isEmpty) return const Center(child: Text('لا توجد إثباتات دفع بانتظار المراجعة.'));
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (_message != null) Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(_message!),
+                  ),
+                  for (final item in items)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text('الدورة: ${item['courseId']}', style: Theme.of(context).textTheme.titleMedium),
+                            Text('الطالب: ${item['learnerUserId']}'),
+                            Text('طريقة الدفع: ${item['providerKey']}'),
+                            if ((item['payerReference'] ?? '').toString().isNotEmpty)
+                              SelectableText('مرجع الدفع: ${item['payerReference']}'),
+                            if ((item['evidenceReference'] ?? '').toString().isNotEmpty)
+                              SelectableText('مرجع الإثبات: ${item['evidenceReference']}'),
+                            if ((item['learnerNote'] ?? '').toString().isNotEmpty)
+                              Text('ملاحظة الطالب: ${item['learnerNote']}'),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              alignment: WrapAlignment.start,
+                              spacing: 8,
+                              children: [
+                                FilledButton.icon(
+                                  onPressed: _busy ? null : () => _review(item, true),
+                                  icon: const Icon(Icons.check_circle_outline),
+                                  label: const Text('اعتماد وتفعيل التسجيل'),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: _busy ? null : () => _review(item, false),
+                                  icon: const Icon(Icons.cancel_outlined),
+                                  label: const Text('رفض الإثبات'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+}
+
 class AcademyCoursesPage extends StatefulWidget {
   const AcademyCoursesPage({required this.academyId, required this.role, super.key});
   final String academyId;
