@@ -811,7 +811,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             await _tokenStorage.delete(key: pendingOrderKey);
             if (mounted) setState(() => _enrollmentMessage = 'تم اعتماد الدفع وتفعيل التسجيل.');
             return;
-          }\n          if (saved['status'] == 'payment_review') {
+          }
+          if (saved['status'] == 'payment_review') {
             if (mounted) setState(() => _enrollmentMessage = 'إثبات الدفع لهذا الطلب قيد مراجعة الإدارة.');
             return;
           }
