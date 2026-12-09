@@ -249,7 +249,7 @@ public sealed partial class MarketplaceCheckoutStore
                          gross_amount_minor, platform_amount_minor, creator_amount_minor, status, available_at)
                     VALUES (@id, @transaction, @creator, @rule, @currency,
                             @gross, @platform, @creatorAmount, 'pending', now() + interval '14 days')
-                    ON CONFLICT (transaction_id) DO NOTHING;
+                    ; -- Payment and commission ledger are committed atomically under the locked order.
                     """, connection, transaction);
                 commission.Parameters.AddWithValue("id", Guid.NewGuid());
                 commission.Parameters.AddWithValue("transaction", paymentId);
