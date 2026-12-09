@@ -1019,7 +1019,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     if (values == null) return;
     try {
       final response = await http.put(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/\u0024{widget.academyId}/courses/\u0024{widget.courseId}/price'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/price'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode({
           'currencyCode': values['currencyCode'],
