@@ -32,6 +32,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<MarketplacePricingStore>();
 builder.Services.AddSingleton<MarketplaceCheckoutStore>();
+builder.Services.AddSingleton<MarketplaceCreatorEarningsStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
@@ -818,6 +819,24 @@ app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:g
         submission.Id, submission.OrderId, submission.Status,
         enrollmentActivated = request.Approve
     });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/creator/earnings", async (
+    ClaimsPrincipal principal, MarketplaceCreatorEarningsStore earnings, CancellationToken ct) =>
+{
+    var creatorUserId = ActorId(principal);
+    if (creatorUserId is null) return Results.Unauthorized();
+    if (!earnings.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    try
+    {
+        var summary = await earnings.GetSummaryAsync(creatorUserId.Value, ct);
+        return Results.Ok(new { currencies = summary });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    }
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/learning/checkout/orders", async (
