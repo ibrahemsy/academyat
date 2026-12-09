@@ -103,3 +103,8 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 و[طلب التطوير رقم 1](https://github.com/ibrahemsy/academyat/pull/1) ما زال Draft.
 
 لم تنجح GitHub Actions في بدء خطوات الوظائف حتى الآن؛ لا تظهر سجلات أو runner ID، لذلك لا أعتبر بناء Flutter أو .NET ناجحاً قبل تحقق فعلي.
+
+
+## سياسة التطبيق المدمج (Built-in)
+
+يلتزم المشروع بعدم تنزيل مكتبات أو شيفرات تنفيذية من الإنترنت أثناء تشغيل التطبيق. تُحل تبعيات Flutter وNuGet في مرحلة البناء وتُضمّن في حزم الإصدار، ويُنشر API على Linux بنمط self-contained ليحمل معه .NET runtime. لا تُحمّل مكتبات JavaScript/CSS من CDN. خدمة الذكاء التعليمي Python اختيارية ومنفصلة ولا يجوز أن تعطل الوظائف الأساسية عند غيابها. راجع سياسة تبعيات وقت التشغيل في docs/architecture/built-in-runtime-dependencies.md.
