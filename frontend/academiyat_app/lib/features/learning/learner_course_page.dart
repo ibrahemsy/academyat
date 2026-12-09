@@ -1,0 +1,252 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+
+const _learnerStorage = FlutterSecureStorage();
+
+class LearnerCoursePage extends StatefulWidget {
+  const LearnerCoursePage({
+    required this.apiBaseUrl,
+    required this.academyId,
+    required this.courseId,
+    required this.enrollmentId,
+    super.key,
+  });
+
+  final String apiBaseUrl;
+  final String academyId;
+  final String courseId;
+  final String enrollmentId;
+
+  @override
+  State<LearnerCoursePage> createState() => _LearnerCoursePageState();
+}
+
+class _LearnerCoursePageState extends State<LearnerCoursePage> {
+  late Future<Map<String, dynamic>> _course;
+  final Map<String, Future<Map<String, dynamic>>> _levels = {};
+  final Set<String> _saving = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _course = _getJson('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}');
+  }
+
+  Future<String> _token() async {
+    final token = await _learnerStorage.read(key: 'access_token');
+    if (token == null) throw Exception('انتهت جلسة الدخول. يرجى تسجيل الدخول مجدداً.');
+    return token;
+  }
+
+  Future<Map<String, dynamic>> _getJson(String path) async {
+    final response = await http.get(Uri.parse('${widget.apiBaseUrl}$path'),
+      headers: {'Authorization': 'Bearer ${await _token()}'}).timeout(const Duration(seconds: 20));
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200 || decoded is! Map) {
+      throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'تعذر تحميل المحتوى' : 'استجابة غير صحيحة');
+    }
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  Future<Map<String, dynamic>> _loadLevel(String levelId) =>
+      _levels.putIfAbsent(levelId, () => _getJson('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}/levels/${Uri.encodeComponent(levelId)}'));
+
+  String _text(dynamic value) {
+    if (value is Map) return (value['ar'] ?? value['en'] ?? '').toString();
+    return value?.toString() ?? '';
+  }
+
+  Future<Map<String, dynamic>> _progress(String levelId, String lessonId) async {
+    final path = '/api/v1/learning/enrollments/${widget.enrollmentId}/progress'
+        '?academyId=${Uri.encodeQueryComponent(widget.academyId)}'
+        '&courseId=${Uri.encodeQueryComponent(widget.courseId)}'
+        '&levelId=${Uri.encodeQueryComponent(levelId)}'
+        '&lessonId=${Uri.encodeQueryComponent(lessonId)}';
+    return _getJson(path);
+  }
+
+  Future<void> _saveProgress(String levelId, String lessonId, {required String state, required int percent}) async {
+    final key = '$levelId/$lessonId';
+    if (_saving.contains(key)) return;
+    setState(() => _saving.add(key));
+    try {
+      final response = await http.put(
+        Uri.parse('${widget.apiBaseUrl}/api/v1/learning/enrollments/${widget.enrollmentId}/progress'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ${await _token()}'},
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+          'levelId': levelId,
+          'lessonId': lessonId,
+          'state': state,
+          'progressPercent': percent,
+          'lastPositionSeconds': 0,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 204) {
+        final body = response.body.isEmpty ? null : jsonDecode(response.body);
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر حفظ تقدم الدرس');
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(state == 'completed' ? 'تم تسجيل إكمال الدرس.' : 'تم حفظ تقدم الدرس.')));
+        setState(() => _levels[levelId] = _loadLevel(levelId));
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _saving.remove(key));
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _sessions(String levelId) async {
+    final path = '/api/v1/learning/enrollments/${widget.enrollmentId}/academies/${widget.academyId}/courses/${widget.courseId}/levels/$levelId/live-sessions';
+    final response = await http.get(Uri.parse('${widget.apiBaseUrl}$path'),
+      headers: {'Authorization': 'Bearer ${await _token()}'}).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('تعذر تحميل الجلسات المباشرة (HTTP ${response.statusCode})');
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) return [];
+    return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  Future<void> _openLink(String value) async {
+    final uri = Uri.tryParse(value);
+    if (uri == null || !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر فتح الرابط.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(title: const Text('مساحة التعلم')),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: _course,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) return Center(child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('تعذر تحميل الدورة: ${snapshot.error}', textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              FilledButton.icon(onPressed: () => setState(() => _course = _getJson('/api/v1/academies/${widget.academyId}/courses/${widget.courseId}')),
+                icon: const Icon(Icons.refresh), label: const Text('إعادة المحاولة')),
+            ]),
+          ));
+          final course = snapshot.data!;
+          final levels = (course['levelRefs'] as List? ?? const []).whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e)).toList();
+          final title = _text(course['title']).isEmpty ? widget.courseId : _text(course['title']);
+          return ListView(padding: const EdgeInsets.all(18), children: [
+            Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 8),
+                Text(_text(course['description'])),
+                const SizedBox(height: 10),
+                const Chip(avatar: Icon(Icons.verified_user_outlined), label: Text('تسجيل نشط')),
+              ],
+            ))),
+            const SizedBox(height: 12),
+            Text('المستويات والدروس', style: Theme.of(context).textTheme.titleLarge),
+            if (levels.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(18), child: Text('لا توجد مستويات منشورة لهذه الدورة بعد.'))),
+            for (final level in levels)
+              _buildLevelCard(level),
+          ]);
+        },
+      ),
+    ),
+  );
+
+  Widget _buildLevelCard(Map<String, dynamic> levelRef) {
+    final levelId = levelRef['id']?.toString() ?? '';
+    if (levelId.isEmpty) return const SizedBox.shrink();
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _loadLevel(levelId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) return const Card(child: ListTile(leading: CircularProgressIndicator(), title: Text('تحميل المستوى...')));
+        if (snapshot.hasError) return Card(child: ListTile(
+          title: Text(_text(levelRef['title']).isEmpty ? levelId : _text(levelRef['title'])),
+          subtitle: Text(snapshot.error.toString()),
+          trailing: IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(() => _levels[levelId] = _loadLevel(levelId))),
+        ));
+        final doc = snapshot.data!;
+        final units = (doc['units'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        final sessions = (doc['liveSessions'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        final assessments = (doc['assessments'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        return Card(child: ExpansionTile(
+          leading: const Icon(Icons.layers_outlined),
+          title: Text(_text(doc['title']).isEmpty ? levelId : _text(doc['title'])),
+          subtitle: Text('${units.length} وحدة • ${assessments.length} اختبار • ${sessions.length} جلسة'),
+          children: [
+            for (final unit in units) ...[
+              ListTile(title: Text(_text(unit['title']).isEmpty ? unit['id']?.toString() ?? 'وحدة' : _text(unit['title']),
+                style: Theme.of(context).textTheme.titleMedium)),
+              for (final lesson in (unit['lessons'] as List? ?? const []).whereType<Map>())
+                _buildLesson(levelId, Map<String, dynamic>.from(lesson)),
+            ],
+            if (assessments.isNotEmpty)
+              const ListTile(leading: Icon(Icons.quiz_outlined), title: Text('الاختبارات'),
+                subtitle: Text('تظهر الاختبارات في هذه المرحلة للعرض؛ سيتم تفعيل شاشة الحل والنتائج في المرحلة التالية.')),
+            if (sessions.isNotEmpty) ...[
+              const Divider(),
+              const ListTile(leading: Icon(Icons.video_camera_front_outlined), title: Text('الجلسات المباشرة')),
+              for (final session in sessions)
+                ListTile(
+                  title: Text(_text(session['title']).isEmpty ? 'جلسة مباشرة' : _text(session['title'])),
+                  subtitle: Text('${session['startsAt'] ?? ''} • ${session['durationMinutes'] ?? ''} دقيقة'),
+                  trailing: IconButton(icon: const Icon(Icons.open_in_new),
+                    onPressed: () => _openLink(session['meetingUrl']?.toString() ?? '')),
+                ),
+            ],
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: _sessions(levelId),
+              builder: (context, sessionSnapshot) {
+                if (!sessionSnapshot.hasData || sessionSnapshot.data!.isEmpty) return const SizedBox.shrink();
+                return const SizedBox.shrink();
+              },
+            ),
+          ],
+        ));
+      },
+    );
+  }
+
+  Widget _buildLesson(String levelId, Map<String, dynamic> lesson) {
+    final lessonId = lesson['id']?.toString() ?? '';
+    if (lessonId.isEmpty) return const SizedBox.shrink();
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _progress(levelId, lessonId),
+      builder: (context, snapshot) {
+        final progress = snapshot.data ?? const <String, dynamic>{};
+        final state = progress['state']?.toString() ?? 'not_started';
+        final percent = (progress['progressPercent'] as num?)?.toInt() ?? 0;
+        return ListTile(
+          leading: Icon(state == 'completed' ? Icons.check_circle : Icons.play_circle_outline,
+            color: state == 'completed' ? Colors.green : null),
+          title: Text(_text(lesson['title']).isEmpty ? lessonId : _text(lesson['title'])),
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (_text(lesson['content']).isNotEmpty) Text(_text(lesson['content']), maxLines: 3, overflow: TextOverflow.ellipsis),
+            if (snapshot.connectionState == ConnectionState.waiting) const LinearProgressIndicator(),
+            if (snapshot.hasError) const Text('تعذر قراءة تقدم الدرس.'),
+            Text(state == 'completed' ? 'مكتمل' : 'التقدم: $percent%'),
+          ]),
+          trailing: _saving.contains('$levelId/$lessonId') ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator())
+            : PopupMenuButton<String>(
+              tooltip: 'تحديث حالة الدرس',
+              onSelected: (value) => _saveProgress(levelId, lessonId, state: value, percent: value == 'completed' ? 100 : 50),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'in_progress', child: Text('بدأت الدرس')),
+                PopupMenuItem(value: 'completed', child: Text('إكمال الدرس')),
+              ],
+            ),
+        );
+      },
+    );
+  }
+}
