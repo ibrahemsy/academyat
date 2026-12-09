@@ -89,7 +89,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
           'inProgress': inProgress, 'percent': percent};
       });
 
-  Future<void> _saveProgress(String levelId, String lessonId, {required String state, required int percent, int? lastPositionSeconds, bool showFeedback = true}) async {
+  Future<void> _saveProgress(String levelId, String lessonId, {required String state, required int percent, int? lastPositionSeconds, bool showFeedback = true, bool refreshLevel = true}) async {
     final key = '$levelId/$lessonId';
     if (_saving.contains(key)) return;
     setState(() => _saving.add(key));
@@ -124,11 +124,11 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
         setState(() {
           _progresses.remove(key);
           _levelSummaries.remove(levelId);
-          _levels[levelId] = _loadLevel(levelId);
+          if (refreshLevel) _levels[levelId] = _loadLevel(levelId);
         });
       }
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted && showFeedback) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => _saving.remove(key));
     }
@@ -300,7 +300,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
               ? ((position / duration) * 100).round().clamp(0, 99).toInt()
               : 0;
           await _saveProgress(levelId!, lessonId!, state: 'in_progress',
-              percent: percent, lastPositionSeconds: position, showFeedback: false);
+              percent: percent, lastPositionSeconds: position, showFeedback: false, refreshLevel: false);
         });
       }
       await showDialog<void>(context: context, builder: (dialogContext) => StatefulBuilder(
@@ -326,7 +326,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
                           : 0;
                       await _saveProgress(levelId!, lessonId!,
                           state: 'in_progress', percent: percent,
-                          lastPositionSeconds: position, showFeedback: false);
+                          lastPositionSeconds: position, showFeedback: false, refreshLevel: false);
                     }
                   } else {
                     await player.play();
