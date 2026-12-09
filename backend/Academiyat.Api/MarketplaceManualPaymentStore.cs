@@ -185,13 +185,18 @@ public sealed partial class MarketplaceCheckoutStore
 
         if (approve)
         {
+            Guid paymentId;
+            Guid? creatorProfileId;
             const string paymentSql = """
                 INSERT INTO marketplace_payment_transactions
-                    (id, learner_user_id, provider_key, provider_transaction_id,
+                    (id, learner_user_id, creator_profile_id, provider_key, provider_transaction_id,
                      idempotency_key, currency_code, gross_amount_minor,
                      refunded_amount_minor, status, metadata, course_order_id)
-                VALUES (@id, @learner, @provider, @providerRef, @key, @currency,
-                        @amount, 0, 'captured', @metadata::jsonb, @order);
+                SELECT @id, @learner, o.creator_profile_id, @provider, @providerRef, @key,
+                       @currency, @amount, 0, 'captured', @metadata::jsonb, @order
+                FROM marketplace_course_orders o
+                WHERE o.id=@order
+                RETURNING id, creator_profile_id;
                 """;
             await using (var payment = new NpgsqlCommand(paymentSql, connection, transaction))
             {
@@ -205,7 +210,57 @@ public sealed partial class MarketplaceCheckoutStore
                 payment.Parameters.AddWithValue("metadata",
                     System.Text.Json.JsonSerializer.Serialize(new { submissionId, evidence, reviewerUserId }));
                 payment.Parameters.AddWithValue("order", orderId);
-                await payment.ExecuteNonQueryAsync(cancellationToken);
+                await using var paymentReader = await payment.ExecuteReaderAsync(cancellationToken);
+                if (!await paymentReader.ReadAsync(cancellationToken))
+                    return (null, "order_not_found");
+                paymentId = paymentReader.GetGuid(0);
+                creatorProfileId = paymentReader.IsDBNull(1) ? null : paymentReader.GetGuid(1);
+            }
+
+            if (creatorProfileId is not null)
+            {
+                Guid? commissionRuleId = null;
+                var commissionBasisPoints = 0;
+                await using (var rule = new NpgsqlCommand("""
+                    SELECT id, commission_basis_points
+                    FROM marketplace_commission_rules
+                    WHERE product_type='course'
+                      AND (creator_profile_id=@creator OR creator_profile_id IS NULL)
+                      AND (country_code IS NULL)
+                      AND effective_from <= now()
+                      AND (effective_until IS NULL OR effective_until > now())
+                    ORDER BY (creator_profile_id=@creator) DESC, effective_from DESC
+                    LIMIT 1;
+                    """, connection, transaction))
+                {
+                    rule.Parameters.AddWithValue("creator", creatorProfileId.Value);
+                    await using var ruleReader = await rule.ExecuteReaderAsync(cancellationToken);
+                    if (await ruleReader.ReadAsync(cancellationToken))
+                    {
+                        commissionRuleId = ruleReader.GetGuid(0);
+                        commissionBasisPoints = ruleReader.GetInt32(1);
+                    }
+                }
+
+                var platformAmount = (long)(((decimal)totalAmount * commissionBasisPoints) / 10000m);
+                var creatorAmount = totalAmount - platformAmount;
+                await using var commission = new NpgsqlCommand("""
+                    INSERT INTO marketplace_commission_entries
+                        (id, transaction_id, creator_profile_id, rule_id, currency_code,
+                         gross_amount_minor, platform_amount_minor, creator_amount_minor, status)
+                    VALUES (@id, @transaction, @creator, @rule, @currency,
+                            @gross, @platform, @creatorAmount, 'pending')
+                    ON CONFLICT (transaction_id) DO NOTHING;
+                    """, connection, transaction);
+                commission.Parameters.AddWithValue("id", Guid.NewGuid());
+                commission.Parameters.AddWithValue("transaction", paymentId);
+                commission.Parameters.AddWithValue("creator", creatorProfileId.Value);
+                commission.Parameters.AddWithValue("rule", (object?)commissionRuleId ?? DBNull.Value);
+                commission.Parameters.AddWithValue("currency", currency);
+                commission.Parameters.AddWithValue("gross", totalAmount);
+                commission.Parameters.AddWithValue("platform", platformAmount);
+                commission.Parameters.AddWithValue("creatorAmount", creatorAmount);
+                await commission.ExecuteNonQueryAsync(cancellationToken);
             }
 
             const string enrollmentSql = """
