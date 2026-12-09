@@ -906,10 +906,6 @@ app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:g
         };
     if (!string.Equals(submission!.AcademyId, academyId, StringComparison.Ordinal))
         return Results.NotFound(new { code = "submission_not_found" });
-    await identity.RecordAuditEventAsync(reviewerId, academyId,
-        request.Approve ? "manual_payment.approved" : "manual_payment.rejected",
-        "manual_payment", submissionId.ToString(),
-        new JsonObject { ["orderId"] = submission.OrderId.ToString(), ["reviewNote"] = note }, ct);
     return Results.Ok(new
     {
         submission.Id, submission.OrderId, submission.Status,
