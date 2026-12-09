@@ -282,7 +282,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
         final position = player.value.position.inSeconds;
         final duration = player.value.duration.inSeconds;
         final percent = duration > 0
-            ? ((position / duration) * 100).round().clamp(0, 99)
+            ? ((position / duration) * 100).round().clamp(0, 99).toInt()
             : 0;
         await _saveProgress(levelId, lessonId,
             state: 'in_progress', percent: percent, lastPositionSeconds: position);
