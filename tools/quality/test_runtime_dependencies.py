@@ -29,6 +29,9 @@ class RuntimeDependencyPolicyTests(unittest.TestCase):
     def test_local_bootstrap_is_allowed(self):
         self.assertIsNone(MODULE.REMOTE_HTML_RESOURCE.search('<script src="flutter_bootstrap.js" async></script>'))
 
+    def test_certificate_page_is_in_runtime_scan_scope(self):
+        self.assertIn(MODULE.ROOT / "certificate.html", MODULE.RUNTIME_HTML_FILES)
+
 
 if __name__ == "__main__":
     unittest.main()
