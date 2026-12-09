@@ -845,7 +845,7 @@ app.MapPost("/api/v1/creator/payout-requests", async (
     if (result.Error == "active_creator_workspace_required")
         return Results.Forbid();
     if (result.Error is not null)
-        return Results.Problem(title = "Payout request could not be created", statusCode = 503);
+        return Results.Problem(title: "Payout request could not be created", statusCode: 503);
     return Results.Created($"/api/v1/creator/payout-requests/{result.RequestId}",
         new { requestId = result.RequestId, status = "requested" });
 }).RequireAuthorization();
