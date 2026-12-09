@@ -56,6 +56,19 @@ public sealed class LocalCourseRecommendationEngineTests
     }
 
     [Fact]
+    public void Ignores_generic_request_words_without_subject_terms()
+    {
+        CourseRecommendationCandidate[] candidates =
+        [
+            new("academy-a", "generic", "دورة تعليمية للمبتدئين", "تعلم أساسيات عامة", [], "beginner")
+        ];
+
+        var result = LocalCourseRecommendationEngine.Rank("أريد تعلم دورة", [], candidates);
+
+        Assert.Empty(result.Recommendations);
+    }
+
+    [Fact]
     public void Limits_recommendations_to_ten()
     {
         var candidates = Enumerable.Range(1, 15)
