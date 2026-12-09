@@ -15,6 +15,7 @@ import 'core/catalogue_models.dart';
 import 'core/catalogue_filter.dart';
 import 'features/catalogue/catalogue_service.dart';
 import 'features/creator/creator_earnings_page.dart';
+import 'features/creator/creator_payout_admin_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -4907,7 +4908,19 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          appBar: AppBar(title: const Text('إدارة الأكاديميات والمناهج')),
+          appBar: AppBar(
+            title: const Text('إدارة الأكاديميات والمناهج'),
+            actions: [
+              IconButton(
+                tooltip: 'طلبات سحب المبدعين',
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const CreatorPayoutAdminPage(apiBaseUrl: apiBaseUrl),
+                )),
+                icon: const Icon(Icons.payments_outlined),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
