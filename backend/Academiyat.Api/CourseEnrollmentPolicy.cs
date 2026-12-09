@@ -3,10 +3,9 @@ using System.Text.Json;
 namespace Academiyat.Api;
 
 /// <summary>
-/// Enrollment must never infer that a course is free from a missing price.
-/// Only an explicit isFree=true flag in the published course document enables
-/// direct enrollment. Paid/unpriced courses remain blocked until payment capture
-/// or a reviewed manual-payment workflow is integrated.
+/// Direct enrollment is permitted only when the public course document is
+/// explicitly published and explicitly marked isFree=true. Missing prices,
+/// draft content, and malformed documents must fail closed.
 /// </summary>
 public static class CourseEnrollmentPolicy
 {
@@ -16,8 +15,12 @@ public static class CourseEnrollmentPolicy
         try
         {
             using var document = JsonDocument.Parse(courseJson);
-            return document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("isFree", out var isFree)
+            var root = document.RootElement;
+            return root.ValueKind == JsonValueKind.Object
+                && root.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && string.Equals(status.GetString(), "published", StringComparison.Ordinal)
+                && root.TryGetProperty("isFree", out var isFree)
                 && isFree.ValueKind == JsonValueKind.True;
         }
         catch (JsonException)
