@@ -2253,6 +2253,47 @@ app.MapPost("/api/v1/creator/workspace", async (
 }).RequireAuthorization();
 
 
+
+app.MapGet("/api/v1/creator/channels", async (
+    ClaimsPrincipal principal, CreatorWorkspaceStore workspaces, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!workspaces.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    return Results.Ok(new { channels = await workspaces.ListChannelsAsync(userId.Value, ct) });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/creator/channels", async (
+    CreateCreatorChannelRequest request, ClaimsPrincipal principal,
+    CreatorWorkspaceStore workspaces, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!workspaces.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    var (channel, error) = await workspaces.LinkYouTubeChannelAsync(
+        userId.Value, request.ExternalChannelId ?? "", request.ChannelTitle ?? "",
+        request.ChannelUrl ?? "", ct);
+    if (error is not null)
+        return error switch
+        {
+            "workspace_required" => Results.Conflict(new { code = error }),
+            "channel_already_linked" => Results.Conflict(new { code = error }),
+            "invalid_channel_id" or "invalid_channel_title" or "invalid_channel_url"
+                => Results.BadRequest(new { code = error }),
+            _ => Results.Problem(title: "Could not link creator channel", statusCode: 503)
+        };
+    await identity.RecordAuditEventAsync(userId, null, "creator.channel.linked",
+        "creator_external_channel", channel!.Id.ToString("D"), new JsonObject
+        {
+            ["provider"] = channel.Provider,
+            ["externalChannelId"] = channel.ExternalChannelId
+        }, ct);
+    return Results.Created($"/api/v1/creator/channels/{channel!.Id:D}", channel);
+}).RequireAuthorization();
+
+
 app.Run();
 
 public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
@@ -2294,3 +2335,5 @@ public sealed record ReviewManualPaymentRequest(bool Approve, string? ReviewNote
 public sealed record EducatorProfileRequest(string? DisplayName, string? Biography, string? CountryCode, string? TimeZone, string[]? Languages, string[]? TeachingModes, short? ExperienceYears, bool PublicProfile, string[]? Categories);
 
 public sealed record CreateCreatorWorkspaceRequest(string? PublicSlug, string[]? CreatorTypes);
+
+public sealed record CreateCreatorChannelRequest(string? ExternalChannelId, string? ChannelTitle, string? ChannelUrl);
