@@ -1036,6 +1036,16 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       countryController.dispose();
       if (checkoutDetails == null) return;
 
+      // Persist the idempotency key before sending the request. If the server
+      // creates the order but the response is lost, the next attempt reuses this key
+      // and receives the original order instead of getting stuck behind an open order.
+      final idempotencyStorageKey =
+          'pending-order-idempotency:${widget.academyId}:${widget.courseId}';
+      var idempotencyKey = await _tokenStorage.read(key: idempotencyStorageKey);
+      if (idempotencyKey == null || idempotencyKey.isEmpty) {
+        idempotencyKey = 'checkout-${DateTime.now().microsecondsSinceEpoch}';
+        await _tokenStorage.write(key: idempotencyStorageKey, value: idempotencyKey);
+      }
       final orderResponse = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/learning/checkout/orders'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
@@ -1044,7 +1054,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           'courseId': widget.courseId,
           'currencyCode': checkoutDetails['currencyCode'],
           'countryCode': checkoutDetails['countryCode']!.isEmpty ? null : checkoutDetails['countryCode'],
-          'idempotencyKey': 'checkout-${DateTime.now().microsecondsSinceEpoch}',
+          'idempotencyKey': idempotencyKey,
         }),
       ).timeout(const Duration(seconds: 20));
       final decodedOrder = jsonDecode(utf8.decode(orderResponse.bodyBytes));
@@ -1056,6 +1066,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       orderBody = Map<String, dynamic>.from(decodedOrder);
       currencyFallback = checkoutDetails['currencyCode'];
       await _tokenStorage.write(key: pendingOrderKey, value: orderBody['id'].toString());
+      await _tokenStorage.delete(key: idempotencyStorageKey);
     }
 
     if (!mounted) return;
