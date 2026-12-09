@@ -29,6 +29,7 @@ class LearnerCoursePage extends StatefulWidget {
 class _LearnerCoursePageState extends State<LearnerCoursePage> {
   late Future<Map<String, dynamic>> _course;
   final Map<String, Future<Map<String, dynamic>>> _levels = {};
+  final Map<String, Future<Map<String, dynamic>>> _progresses = {};
   final Set<String> _saving = {};
 
   @override
@@ -70,6 +71,9 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     return _getJson(path);
   }
 
+  Future<Map<String, dynamic>> _loadProgress(String levelId, String lessonId) =>
+      _progresses.putIfAbsent('$levelId/$lessonId', () => _progress(levelId, lessonId));
+
   Future<void> _saveProgress(String levelId, String lessonId, {required String state, required int percent, int? lastPositionSeconds}) async {
     final key = '$levelId/$lessonId';
     if (_saving.contains(key)) return;
@@ -100,7 +104,10 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(state == 'completed' ? 'تم تسجيل إكمال الدرس.' : 'تم حفظ تقدم الدرس.')));
-        setState(() => _levels[levelId] = _loadLevel(levelId));
+        setState(() {
+          _progresses.remove(key);
+          _levels[levelId] = _loadLevel(levelId);
+        });
       }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -264,21 +271,31 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
         await player.seekTo(Duration(seconds: resumeAt));
       }
       if (!mounted) return;
-      await showDialog<void>(context: context, builder: (dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: Text(title),
-          content: AspectRatio(
-            aspectRatio: player!.value.aspectRatio > 0 ? player.value.aspectRatio : 16 / 9,
-            child: VideoPlayer(player),
-          ),
-          actions: [
-            IconButton(
-              onPressed: () => player!.value.isPlaying ? player!.pause() : player!.play(),
-              icon: Icon(player!.value.isPlaying ? Icons.pause : Icons.play_arrow),
+      await showDialog<void>(context: context, builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, refreshDialog) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: Text(title),
+            content: AspectRatio(
+              aspectRatio: player!.value.aspectRatio > 0 ? player.value.aspectRatio : 16 / 9,
+              child: VideoPlayer(player),
             ),
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق')),
-          ],
+            actions: [
+              IconButton(
+                tooltip: player!.value.isPlaying ? 'إيقاف مؤقت' : 'متابعة التشغيل',
+                onPressed: () async {
+                  if (player!.value.isPlaying) {
+                    await player.pause();
+                  } else {
+                    await player.play();
+                  }
+                  refreshDialog(() {});
+                },
+                icon: Icon(player!.value.isPlaying ? Icons.pause : Icons.play_arrow),
+              ),
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق')),
+            ],
+          ),
         ),
       ));
       if (mounted && player != null && player.value.isInitialized &&
@@ -481,7 +498,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     final lessonId = lesson['id']?.toString() ?? '';
     if (lessonId.isEmpty) return const SizedBox.shrink();
     return FutureBuilder<Map<String, dynamic>>(
-      future: _progress(levelId, lessonId),
+      future: _loadProgress(levelId, lessonId),
       builder: (context, snapshot) {
         final progress = snapshot.data ?? const <String, dynamic>{};
         final state = progress['state']?.toString() ?? 'not_started';
