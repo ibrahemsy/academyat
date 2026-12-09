@@ -18,7 +18,7 @@ public sealed partial class MarketplaceCheckoutStore
 
         // Browser-supplied filenames are untrusted. Normalize both path separators
         // before extracting a basename, then remove control characters and cap length.
-        var safeFileName = Path.GetFileName(file.FileName.Replace('\\\\', '/'));
+        var safeFileName = Path.GetFileName(file.FileName.Replace('\\', '/'));
         safeFileName = new string(safeFileName.Where(character => !char.IsControl(character)).Take(180).ToArray());
         if (string.IsNullOrWhiteSpace(safeFileName)) safeFileName = "payment-evidence";
 
