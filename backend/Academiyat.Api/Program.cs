@@ -648,6 +648,19 @@ app.MapGet("/api/v1/learning/enrollments", async (
         }
     }
 
+    static string? DisplayTitle(System.Text.Json.JsonElement title)
+    {
+        if (title.ValueKind == System.Text.Json.JsonValueKind.String)
+            return title.GetString();
+        if (title.ValueKind != System.Text.Json.JsonValueKind.Object) return null;
+        foreach (var language in new[] { "ar", "en" })
+            if (title.TryGetProperty(language, out var localized)
+                && localized.ValueKind == System.Text.Json.JsonValueKind.String
+                && !string.IsNullOrWhiteSpace(localized.GetString()))
+                return localized.GetString();
+        return null;
+    }
+
     var enriched = enrollments.Select(enrollment =>
     {
         // Keep the enrollment query as the authority for access; titles are display-only catalogue metadata.
@@ -668,8 +681,10 @@ app.MapGet("/api/v1/learning/enrollments", async (
             averageProgressPercent = json.GetProperty("averageProgressPercent").GetDecimal(),
             lastActivityAt = json.GetProperty("lastActivityAt").ValueKind == System.Text.Json.JsonValueKind.Null
                 ? (DateTime?)null : json.GetProperty("lastActivityAt").GetDateTime(),
-            courseTitle = courseTitles.TryGetValue(courseId, out var courseTitle) ? courseTitle : default,
-            academyTitle = academyTitles.TryGetValue(academyId, out var academyTitle) ? academyTitle : default
+            courseTitle = courseTitles.TryGetValue(courseId, out var courseTitle)
+                ? DisplayTitle(courseTitle) : null,
+            academyTitle = academyTitles.TryGetValue(academyId, out var academyTitle)
+                ? DisplayTitle(academyTitle) : null
         };
     }).ToArray();
     return Results.Ok(enriched);
