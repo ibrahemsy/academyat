@@ -139,7 +139,8 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
           ).timeout(const Duration(seconds: 15));
           if (channelResponse.statusCode == 200) {
             final channelBody = jsonDecode(utf8.decode(channelResponse.bodyBytes));
-            channels = (channelBody is Map ? channelBody['channels'] as List? : null ?? const [])
+            final channelRows = channelBody is Map ? channelBody['channels'] as List? ?? const [] : const [];
+            channels = channelRows
                 .whereType<Map>()
                 .map((item) => Map<String, dynamic>.from(item))
                 .toList();
