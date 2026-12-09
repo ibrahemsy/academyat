@@ -16,6 +16,7 @@ import 'core/catalogue_filter.dart';
 import 'features/catalogue/catalogue_service.dart';
 import 'features/creator/creator_earnings_page.dart';
 import 'features/creator/educator_profile_page.dart';
+import 'features/creator/course_authoring_page.dart';
 import 'features/creator/creator_payout_admin_page.dart';
 import 'features/admin/commission_rules_page.dart';
 import 'features/admin/marketplace_refund_admin_page.dart';
@@ -1648,6 +1649,37 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                           ],
                         );
                       },
+                    ),
+                  ],
+                  if (_canEditCourse || _isAssignedInstructor) ...[
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        await Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => CourseAuthoringPage(
+                            apiBaseUrl: apiBaseUrl,
+                            academyId: widget.academyId,
+                            courseId: widget.courseId,
+                            course: course,
+                          ),
+                        ));
+                        if (mounted) {
+                          final token = await _tokenStorage.read(key: 'access_token');
+                          if (token != null) {
+                            final refreshed = await http.get(
+                              Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
+                              headers: {'Authorization': 'Bearer $token'},
+                            ).timeout(const Duration(seconds: 15));
+                            if (refreshed.statusCode == 200 && mounted) {
+                              setState(() => _course = Future.value(
+                                Map<String, dynamic>.from(jsonDecode(utf8.decode(refreshed.bodyBytes)) as Map),
+                              ));
+                            }
+                          }
+                        }
+                      },
+                      icon: const Icon(Icons.edit_note_outlined),
+                      label: const Text('استوديو إعداد الدروس والاختبارات'),
                     ),
                   ],
                   if (_canEditCourse) ...[
