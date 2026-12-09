@@ -20,7 +20,7 @@ public sealed class LocalCourseRecommendationEngineTests
             candidates);
 
         Assert.Equal("built-in-keyword-v1", result.RankingMethod);
-        Assert.Equal("title-match", Assert.First(result.Recommendations).CourseId);
+        Assert.Equal("title-match", result.Recommendations[0].CourseId);
     }
 
     [Fact]
