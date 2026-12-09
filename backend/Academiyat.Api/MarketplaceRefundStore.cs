@@ -87,9 +87,10 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
             return (null, "refund_exceeds_remaining_amount");
 
         Guid? commissionEntryId = null;
+        Guid? creatorProfileId = null;
         long creatorShare = 0;
         await using (var commission = new NpgsqlCommand("""
-            SELECT e.id, e.creator_amount_minor
+            SELECT e.id, e.creator_profile_id, e.creator_amount_minor
             FROM marketplace_commission_entries e
             WHERE e.transaction_id=@payment
             FOR UPDATE;
@@ -100,14 +101,26 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
             if (await reader.ReadAsync(ct))
             {
                 commissionEntryId = reader.GetGuid(0);
-                creatorShare = reader.GetInt64(1);
+                creatorProfileId = reader.GetGuid(1);
+                creatorShare = reader.GetInt64(2);
                 if (await reader.ReadAsync(ct))
                     return (null, "multiple_commission_entries_require_manual_settlement");
             }
         }
 
-        if (commissionEntryId is not null)
+        if (commissionEntryId is not null && creatorProfileId is not null)
         {
+            // Serialize refund processing with payout allocation, which locks this same
+            // creator workspace before reserving any commission balance.
+            await using (var workspace = new NpgsqlCommand("""
+                SELECT id FROM creator_workspaces WHERE id=@creator FOR UPDATE;
+                """, connection, transaction))
+            {
+                workspace.Parameters.AddWithValue("creator", creatorProfileId.Value);
+                if (await workspace.ExecuteScalarAsync(ct) is not Guid)
+                    return (null, "creator_workspace_not_found");
+            }
+
             await using var allocated = new NpgsqlCommand("""
                 SELECT EXISTS (
                     SELECT 1 FROM creator_payout_allocations a
