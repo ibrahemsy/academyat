@@ -17,10 +17,12 @@ public sealed class CourseEnrollmentPolicyTests
     [InlineData("""{"status":"published","isFree":false}""")]
     [InlineData("""{"status":"published","isFree":"true"}""")]
     [InlineData("""{"status":"draft","isFree":true}""")]
+    [InlineData("""{"status":"Published","isFree":true}""")]
+    [InlineData("""{"isFree":true}""")]
     [InlineData("""{"status":"published","price":{"amountMinor":0}}""")]
     [InlineData("""not-json""")]
     [InlineData("")]
-    public void Fails_closed_when_free_status_is_not_explicit_boolean_true(string courseJson)
+    public void Fails_closed_when_publication_or_free_status_is_not_explicit(string courseJson)
     {
         Assert.False(CourseEnrollmentPolicy.IsExplicitlyFree(courseJson));
     }
