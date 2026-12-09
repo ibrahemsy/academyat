@@ -89,7 +89,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
 
   int? _parseMajorAmount(String input, String currency) {
     final value = input.trim().replaceAll(',', '');
-    if (!RegExp(r'^\d+(?:\.\d+)?.hasMatch(value)) return null;
+    if (!RegExp(r'^\d+(?:\.\d+)?').hasMatch(value)) return null;
     final exponent = _currencyExponent(currency);
     final parts = value.split('.');
     final fraction = parts.length == 2 ? parts[1] : '';
