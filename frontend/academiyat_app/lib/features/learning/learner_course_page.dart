@@ -76,7 +76,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     setState(() => _saving.add(key));
     try {
       final previous = lastPositionSeconds == null
-          ? await _progress(levelId, lessonId)
+          ? await _progress(levelId!, lessonId!)
           : const <String, dynamic>{};
       final savedPosition = lastPositionSeconds ??
           (previous['lastPositionSeconds'] as num?)?.toInt() ?? 0;
