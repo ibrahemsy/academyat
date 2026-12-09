@@ -1819,7 +1819,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
@@ -1832,7 +1832,8 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     string academyId, string courseId, string levelId, AddLessonRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanEditContentWithoutPublishingAsync(
+            principal, identity, store, academyId, courseId, request.Lesson, ct))
         return Results.Forbid();
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
     if (result.Success)
@@ -1847,7 +1848,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
@@ -1862,7 +1863,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, request.Document, ct))
         return Results.Forbid();
     var result = await store.AddAssessmentAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
@@ -1878,7 +1879,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
@@ -2160,8 +2161,8 @@ static async Task<bool> CanAccessCourseAsync(
 }
 
 static async Task<bool> CanEditContentWithoutPublishingAsync(
-    ClaimsPrincipal principal, IdentityStore store, string academyId, string courseId,
-    JsonObject document, CancellationToken cancellationToken)
+    ClaimsPrincipal principal, IdentityStore store, ContentAuthoringStore authoring,
+    string academyId, string courseId, JsonObject document, CancellationToken cancellationToken)
 {
     if (!await CanAccessCourseAsync(principal, store, academyId, courseId, cancellationToken))
         return false;
@@ -2172,11 +2173,30 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
     if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
 
-    var status = document["status"]?.GetValue<string>();
-    var reviewStatus = document["reviewStatus"]?.GetValue<string>()
-        ?? document["provenance"]?["reviewStatus"]?.GetValue<string>();
-    return (status is "draft" or "review")
-        && (reviewStatus is null or "needs_review" or "in_review");
+    // Never authorize from client-supplied status fields: an instructor could otherwise
+    // downgrade a published document to "draft" in the request and bypass the review gate.
+    var courseJson = await authoring.ReadCourseForEditingAsync(academyId, courseId, cancellationToken);
+    if (courseJson is null) return false;
+    try
+    {
+        using var course = JsonDocument.Parse(courseJson);
+        var root = course.RootElement;
+        var status = root.TryGetProperty("status", out var statusValue) && statusValue.ValueKind == JsonValueKind.String
+            ? statusValue.GetString() : null;
+        var visibility = root.TryGetProperty("visibility", out var visibilityValue) && visibilityValue.ValueKind == JsonValueKind.String
+            ? visibilityValue.GetString() : null;
+        var reviewStatus = root.TryGetProperty("provenance", out var provenance)
+            && provenance.ValueKind == JsonValueKind.Object
+            && provenance.TryGetProperty("reviewStatus", out var reviewValue)
+            && reviewValue.ValueKind == JsonValueKind.String ? reviewValue.GetString() : null;
+        return (status is "draft" or "review")
+            && visibility == "private"
+            && (reviewStatus is null or "needs_review" or "in_review");
+    }
+    catch (JsonException)
+    {
+        return false;
+    }
 }
 
 static IResult ToWriteResult(ContentWriteResult result)
