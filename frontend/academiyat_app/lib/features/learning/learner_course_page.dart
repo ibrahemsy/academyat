@@ -204,13 +204,6 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
                     onPressed: () => _openLink(session['meetingUrl']?.toString() ?? '')),
                 ),
             ],
-            FutureBuilder<List<Map<String, dynamic>>>(
-              future: _sessions(levelId),
-              builder: (context, sessionSnapshot) {
-                if (!sessionSnapshot.hasData || sessionSnapshot.data!.isEmpty) return const SizedBox.shrink();
-                return const SizedBox.shrink();
-              },
-            ),
           ],
         ));
       },
