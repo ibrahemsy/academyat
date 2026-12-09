@@ -3404,7 +3404,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
             future: _initialized,
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
-                if (snapshot.hasError) return Center(child: Text('تعذر تشغيل الفيديو: ${snapshot.error}'));
+                if (snapshot.hasError) return const Center(child: Text('تعذر تشغيل الفيديو. تحقق من الاتصال أو صلاحية الوصول ثم أعد المحاولة.'));
                 return const Center(child: CircularProgressIndicator());
               }
               return Center(
@@ -3447,12 +3447,69 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                         allowScrubbing: true,
                         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                       ),
-                      IconButton.filledTonal(
-                        iconSize: 32,
-                        onPressed: () => setState(() {
-                          _controller.value.isPlaying ? _controller.pause() : _controller.play();
-                        }),
-                        icon: Icon(_controller.value.isPlaying ? Icons.pause : Icons.play_arrow),
+                      ValueListenableBuilder<VideoPlayerValue>(
+                        valueListenable: _controller,
+                        builder: (context, value, child) {
+                          final position = value.position;
+                          final duration = value.duration;
+                          final elapsed = '${position.inMinutes.toString().padLeft(2, '0')}:${(position.inSeconds % 60).toString().padLeft(2, '0')}';
+                          final total = '${duration.inMinutes.toString().padLeft(2, '0')}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            child: Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              children: [
+                                IconButton(
+                                  tooltip: 'تقديم 10 ثوانٍ',
+                                  onPressed: duration > Duration.zero
+                                      ? () => _controller.seekTo(
+                                            position + const Duration(seconds: 10) > duration
+                                                ? duration
+                                                : position + const Duration(seconds: 10),
+                                          )
+                                      : null,
+                                  icon: const Icon(Icons.forward_10),
+                                ),
+                                IconButton.filledTonal(
+                                  tooltip: value.isPlaying ? 'إيقاف مؤقت' : 'تشغيل',
+                                  iconSize: 32,
+                                  onPressed: value.isPlaying ? _controller.pause : _controller.play,
+                                  icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
+                                ),
+                                IconButton(
+                                  tooltip: 'ترجيع 10 ثوانٍ',
+                                  onPressed: position > Duration.zero
+                                      ? () => _controller.seekTo(
+                                            position - const Duration(seconds: 10) < Duration.zero
+                                                ? Duration.zero
+                                                : position - const Duration(seconds: 10),
+                                          )
+                                      : null,
+                                  icon: const Icon(Icons.replay_10),
+                                ),
+                                Text('$elapsed / $total', textDirection: TextDirection.ltr),
+                                PopupMenuButton<double>(
+                                  tooltip: 'سرعة التشغيل',
+                                  initialValue: value.playbackSpeed,
+                                  onSelected: _controller.setPlaybackSpeed,
+                                  itemBuilder: (context) => const [
+                                    PopupMenuItem(value: 0.75, child: Text('0.75×')),
+                                    PopupMenuItem(value: 1.0, child: Text('1.0×')),
+                                    PopupMenuItem(value: 1.25, child: Text('1.25×')),
+                                    PopupMenuItem(value: 1.5, child: Text('1.5×')),
+                                    PopupMenuItem(value: 2.0, child: Text('2.0×')),
+                                  ],
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: Text('${value.playbackSpeed.toStringAsFixed(2)}×'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
