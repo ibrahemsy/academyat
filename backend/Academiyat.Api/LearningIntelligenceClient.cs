@@ -17,7 +17,8 @@ public sealed class LearningIntelligenceClient(
         var baseUrl = configuration["LearningIntelligence:BaseUrl"];
         var serviceToken = configuration["LearningIntelligence:ServiceToken"];
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var serviceUri)
-            || serviceUri.Scheme != Uri.UriSchemeHttp && serviceUri.Scheme != Uri.UriSchemeHttps
+            || serviceUri.Scheme != Uri.UriSchemeHttps
+                && !(serviceUri.Scheme == Uri.UriSchemeHttp && serviceUri.IsLoopback)
             || string.IsNullOrWhiteSpace(serviceToken) || serviceToken.Length < 32)
             return null;
 
