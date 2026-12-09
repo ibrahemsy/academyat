@@ -242,8 +242,7 @@ public sealed partial class MarketplaceCheckoutStore
                     }
                 }
 
-                var platformAmount = (long)(((decimal)totalAmount * commissionBasisPoints) / 10000m);
-                var creatorAmount = totalAmount - platformAmount;
+                var split = MarketplaceCommissionMath.Calculate(totalAmount, commissionBasisPoints);
                 await using var commission = new NpgsqlCommand("""
                     INSERT INTO marketplace_commission_entries
                         (id, transaction_id, creator_profile_id, rule_id, currency_code,
@@ -257,9 +256,9 @@ public sealed partial class MarketplaceCheckoutStore
                 commission.Parameters.AddWithValue("creator", creatorProfileId.Value);
                 commission.Parameters.AddWithValue("rule", (object?)commissionRuleId ?? DBNull.Value);
                 commission.Parameters.AddWithValue("currency", currency);
-                commission.Parameters.AddWithValue("gross", totalAmount);
-                commission.Parameters.AddWithValue("platform", platformAmount);
-                commission.Parameters.AddWithValue("creatorAmount", creatorAmount);
+                commission.Parameters.AddWithValue("gross", split.GrossAmountMinor);
+                commission.Parameters.AddWithValue("platform", split.PlatformAmountMinor);
+                commission.Parameters.AddWithValue("creatorAmount", split.CreatorAmountMinor);
                 await commission.ExecuteNonQueryAsync(cancellationToken);
             }
 
