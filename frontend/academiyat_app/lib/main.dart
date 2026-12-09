@@ -1501,13 +1501,20 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                 ),
                               ),
                             FilledButton.icon(
-                              onPressed: () => _runCourseGovernanceAction(
-                                '/publish',
-                                'تم نشر الدورة بنجاح.',
-                              ),
+                              onPressed: levels.isEmpty || levels.any((level) => level['reviewStatus'] != 'approved')
+                                  ? null
+                                  : () => _runCourseGovernanceAction(
+                                      '/publish',
+                                      'تم نشر الدورة بنجاح.',
+                                    ),
                               icon: const Icon(Icons.publish_outlined),
                               label: const Text('نشر الدورة بعد اكتمال الاعتمادات'),
                             ),
+                            if (levels.isEmpty || levels.any((level) => level['reviewStatus'] != 'approved'))
+                              const Padding(
+                                padding: EdgeInsets.only(top: 6),
+                                child: Text('لن يتاح النشر حتى اعتماد جميع المستويات.'),
+                              ),
                           ],
                         ),
                       ),
