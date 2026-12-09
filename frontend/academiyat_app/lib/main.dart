@@ -3658,6 +3658,67 @@ class _AuthPageState extends State<AuthPage> {
                               style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 8),
                           Text('الدور: ${_profile!['role'] ?? 'student'}', textAlign: TextAlign.center),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                _profile!['emailConfirmed'] == true
+                                    ? Icons.verified_outlined
+                                    : Icons.info_outline,
+                                size: 18,
+                                color: _profile!['emailConfirmed'] == true
+                                    ? Colors.green
+                                    : Theme.of(context).colorScheme.secondary,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                _profile!['emailConfirmed'] == true
+                                    ? 'البريد الإلكتروني مؤكد'
+                                    : 'البريد الإلكتروني غير مؤكد',
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              'عضويات الأكاديميات',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          if ((_profile!['memberships'] as List? ?? const []).isEmpty)
+                            const Card(
+                              child: ListTile(
+                                leading: Icon(Icons.school_outlined),
+                                title: Text('لا توجد عضويات مرتبطة بهذا الحساب'),
+                                subtitle: Text('يمكنك الانضمام إلى أكاديمية عند توفر التسجيل.'),
+                              ),
+                            )
+                          else
+                            for (final membership in (_profile!['memberships'] as List).whereType<Map>())
+                              Card(
+                                child: ListTile(
+                                  leading: const Icon(Icons.school_outlined),
+                                  title: Text(
+                                    membership['academyName']?.toString()
+                                        ?? membership['academyId']?.toString()
+                                        ?? 'أكاديمية',
+                                  ),
+                                  subtitle: Text(
+                                    'الدور: ${membership['role'] ?? 'member'} • الحالة: ${membership['status'] ?? 'unknown'}',
+                                  ),
+                                  trailing: Icon(
+                                    membership['status'] == 'active'
+                                        ? Icons.check_circle_outline
+                                        : Icons.schedule_outlined,
+                                    color: membership['status'] == 'active'
+                                        ? Colors.green
+                                        : Theme.of(context).colorScheme.secondary,
+                                  ),
+                                ),
+                              ),
                           if (_profile!['role'] == 'super_admin') ...[
                             const SizedBox(height: 16),
                             FilledButton.icon(
