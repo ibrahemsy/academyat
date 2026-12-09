@@ -22,6 +22,7 @@ import 'features/admin/commission_rules_page.dart';
 import 'features/admin/marketplace_refund_admin_page.dart';
 import 'features/admin/creator_workspace_review_page.dart';
 import 'features/learning/my_courses_page.dart';
+import 'features/learning/learner_course_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -109,11 +110,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => MyCoursesPage(
                   apiBaseUrl: apiBaseUrl,
-                  onOpenCourse: (academyId, courseId) {
+                  onOpenCourse: (academyId, courseId, enrollmentId) {
                     Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => CourseDetailPage(
+                      builder: (_) => LearnerCoursePage(
+                        apiBaseUrl: apiBaseUrl,
                         academyId: academyId,
                         courseId: courseId,
+                        enrollmentId: enrollmentId,
                       ),
                     ));
                   },
