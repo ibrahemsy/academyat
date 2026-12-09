@@ -123,7 +123,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الاختبار لا يحتوي أسئلة صالحة.')));
       return;
     }
-    final answers = <String, String>{};
+    final answers = <String, List<String>>{};
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) => Directionality(
@@ -144,7 +144,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
                     groupValue: answers[questions[index]['id']?.toString() ?? ''],
                     title: Text(_text(option['text'])),
                     onChanged: (value) => refresh(() {
-                      if (value != null) answers[questions[index]['id']?.toString() ?? ''] = value;
+                      if (value != null) answers[questions[index]['id']?.toString() ?? ''] = [value];
                     }),
                   ),
                 const Divider(),
