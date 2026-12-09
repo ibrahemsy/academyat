@@ -38,6 +38,14 @@ class CheckoutSecurityContracts(unittest.TestCase):
         self.assertNotIn("request.AmountMinor", route)
         self.assertIn("ON CONFLICT (idempotency_key) DO NOTHING", self.checkout)
         self.assertIn("idempotency_key_reused", self.checkout)
+        idempotency_guard = self.checkout.index("Idempotent retries must return the original order")
+        enrollment_guard = self.checkout.index("SELECT EXISTS (", idempotency_guard)
+        duplicate_guard = self.checkout.index("checkout_already_open", enrollment_guard)
+        insert_order = self.checkout.index("INSERT INTO marketplace_course_orders", duplicate_guard)
+        self.assertLess(idempotency_guard, enrollment_guard)
+        self.assertLess(enrollment_guard, duplicate_guard)
+        self.assertLess(duplicate_guard, insert_order)
+        self.assertIn("await transaction.CommitAsync(cancellationToken)", self.checkout[idempotency_guard:enrollment_guard])
 
     def test_checkout_blocks_existing_enrollment_and_duplicate_open_orders(self):
         route = block(self.api, 'app.MapPost("/api/v1/learning/checkout/orders"')
