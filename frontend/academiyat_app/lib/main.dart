@@ -905,7 +905,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('قيمة الطلب: $totalMinor $currency (بوحدات العملة الصغرى)'),
+              Text('قيمة الطلب: ${formatMinorCurrency((totalMinor as num?) ?? 0, currency.toString())}'),
               const SizedBox(height: 12),
               TextField(
                 controller: providerController,
@@ -3905,7 +3905,7 @@ class _ManualPaymentReviewPageState extends State<ManualPaymentReviewPage> {
                           children: [
                             Text('الدورة: ${item['courseId']}', style: Theme.of(context).textTheme.titleMedium),
                             Text('الطالب: ${item['learnerUserId']}'),
-                            Text('قيمة الطلب: ${item['totalAmountMinor']} ${item['currencyCode']} (وحدات صغرى)'),
+                            Text('قيمة الطلب: ${formatMinorCurrency((item['totalAmountMinor'] as num?) ?? 0, (item['currencyCode'] ?? '').toString())}'),
                             Text('طريقة الدفع: ${item['providerKey']}'),
                             if ((item['payerReference'] ?? '').toString().isNotEmpty)
                               SelectableText('مرجع الدفع: ${item['payerReference']}'),
