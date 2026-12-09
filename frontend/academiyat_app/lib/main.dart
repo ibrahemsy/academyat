@@ -4376,6 +4376,14 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   ],
                   if (widget.role == 'academy_admin') ...[
                     const Divider(height: 32),
+                    FilledButton.tonalIcon(
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => ManualPaymentReviewPage(academyId: widget.academyId),
+                      )),
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      label: const Text('مراجعة إثباتات الدفع وتفعيل التسجيل'),
+                    ),
+                    const SizedBox(height: 12),
                     Text('أعضاء الأكاديمية وطلبات الانضمام', style: Theme.of(context).textTheme.titleLarge),
                     FutureBuilder<List<Map<String, dynamic>>>(
                       future: _members,
