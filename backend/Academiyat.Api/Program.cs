@@ -31,6 +31,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<EducatorStore>();
+builder.Services.AddSingleton<CreatorWorkspaceStore>();
 builder.Services.AddSingleton<MarketplacePricingStore>();
 builder.Services.AddSingleton<MarketplaceCommissionRulesStore>();
 builder.Services.AddSingleton<MarketplaceRefundStore>();
@@ -2210,6 +2211,48 @@ app.MapPost("/api/v1/educator/profile/submit", async (
 }).RequireAuthorization();
 
 
+
+app.MapGet("/api/v1/creator/workspace", async (
+    ClaimsPrincipal principal, CreatorWorkspaceStore workspaces, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!workspaces.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    var workspace = await workspaces.GetByUserIdAsync(userId.Value, ct);
+    return workspace is null ? Results.NotFound(new { code = "creator_workspace_not_found" })
+        : Results.Ok(workspace);
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/creator/workspace", async (
+    CreateCreatorWorkspaceRequest request, ClaimsPrincipal principal,
+    CreatorWorkspaceStore workspaces, IdentityStore identity, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!workspaces.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    var (workspace, error) = await workspaces.CreateWorkspaceAsync(
+        userId.Value, request.PublicSlug ?? "", request.CreatorTypes ?? [], ct);
+    if (error is not null)
+        return error switch
+        {
+            "educator_profile_required" => Results.Conflict(new { code = error, message = "أنشئ ملف المدرّس واحفظه أولاً." }),
+            "workspace_already_exists" or "slug_or_workspace_conflict" => Results.Conflict(new { code = error }),
+            "invalid_slug" or "invalid_slug_format" or "at_least_one_creator_type_required"
+                => Results.BadRequest(new { code = error }),
+            _ => Results.Problem(title: "Could not create creator workspace", statusCode: 503)
+        };
+    await identity.RecordAuditEventAsync(userId, null, "creator.workspace.created",
+        "creator_workspace", workspace!.Id.ToString("D"), new JsonObject
+        {
+            ["publicSlug"] = workspace.PublicSlug,
+            ["creatorTypes"] = JsonSerializer.SerializeToNode(workspace.CreatorTypes)
+        }, ct);
+    return Results.Created($"/api/v1/creator/workspace", workspace);
+}).RequireAuthorization();
+
+
 app.Run();
 
 public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
@@ -2249,3 +2292,5 @@ public sealed record SubmitManualPaymentRequest(string ProviderKey, string? Paye
 public sealed record ReviewManualPaymentRequest(bool Approve, string? ReviewNote);
 
 public sealed record EducatorProfileRequest(string? DisplayName, string? Biography, string? CountryCode, string? TimeZone, string[]? Languages, string[]? TeachingModes, short? ExperienceYears, bool PublicProfile, string[]? Categories);
+
+public sealed record CreateCreatorWorkspaceRequest(string? PublicSlug, string[]? CreatorTypes);
