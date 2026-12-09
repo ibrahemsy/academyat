@@ -44,7 +44,7 @@ class LearnerRouteAuthorizationTests(unittest.TestCase):
     def test_assessment_history_routes_check_database_and_enrollment_first(self):
         course_block = route_block(
             'app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/assessments/',
-            'app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/',
+            'app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/',
         )
         level_block = route_block(
             'app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/',
