@@ -250,10 +250,13 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     }
   }
 
-  Future<void> _playVideo(String assetId, String title, String levelId, String lessonId) async {
+  Future<void> _playVideo(String assetId, String title, {String? levelId, String? lessonId}) async {
     VideoPlayerController? player;
     try {
-      final savedProgress = await _progress(levelId, lessonId);
+      final hasLessonProgress = levelId != null && lessonId != null;
+      final savedProgress = hasLessonProgress
+          ? await _progress(levelId, lessonId)
+          : const <String, dynamic>{};
       player = VideoPlayerController.networkUrl(await _mediaStreamUri(assetId));
       await player.initialize();
       final resumeAt = (savedProgress['lastPositionSeconds'] as num?)?.toInt() ?? 0;
@@ -278,7 +281,8 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
           ],
         ),
       ));
-      if (mounted && player != null && player.value.isInitialized) {
+      if (mounted && player != null && player.value.isInitialized &&
+          levelId != null && lessonId != null) {
         final position = player.value.position.inSeconds;
         final duration = player.value.duration.inSeconds;
         final percent = duration > 0
@@ -294,7 +298,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     }
   }
 
-  Widget _buildMedia(dynamic value, String levelId, String lessonId) {
+  Widget _buildMedia(dynamic value, {String? levelId, String? lessonId}) {
     if (value is! Map) return const SizedBox.shrink();
     final media = Map<String, dynamic>.from(value);
     final videos = (media['videos'] as List? ?? const []).whereType<Map>().toList();
@@ -310,7 +314,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
             icon: const Icon(Icons.play_arrow),
             onPressed: () {
               final id = item['assetId']?.toString() ?? '';
-              if (id.isNotEmpty) _playVideo(id, _text(item['title']).isEmpty ? 'فيديو الدرس' : _text(item['title']), levelId, lessonId);
+              if (id.isNotEmpty) _playVideo(id, _text(item['title']).isEmpty ? 'مشاهدة الفيديو' : _text(item['title']), levelId: levelId, lessonId: lessonId);
             },
           ),
         ),
@@ -370,6 +374,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
                 const Chip(avatar: Icon(Icons.verified_user_outlined), label: Text('تسجيل نشط')),
               ],
             ))),
+            _buildMedia(course['media']),
             const SizedBox(height: 12),
             Text('المستويات والدروس', style: Theme.of(context).textTheme.titleLarge),
             if (levels.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(18), child: Text('لا توجد مستويات منشورة لهذه الدورة بعد.'))),
@@ -408,9 +413,11 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
           title: Text(_text(doc['title']).isEmpty ? levelId : _text(doc['title'])),
           subtitle: Text('${units.length} وحدة • ${assessments.length} اختبار • ${sessions.length} جلسة'),
           children: [
+            _buildMedia(doc['media']),
             for (final unit in units) ...[
               ListTile(title: Text(_text(unit['title']).isEmpty ? unit['id']?.toString() ?? 'وحدة' : _text(unit['title']),
                 style: Theme.of(context).textTheme.titleMedium)),
+              _buildMedia(unit['media']),
               for (final lesson in (unit['lessons'] as List? ?? const []).whereType<Map>())
                 _buildLesson(levelId, Map<String, dynamic>.from(lesson)),
             ],
@@ -500,7 +507,7 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
               ],
             ),
           ),
-          _buildMedia(lesson['media'], levelId, lessonId),
+          _buildMedia(lesson['media'], levelId: levelId, lessonId: lessonId),
         ]);
       },
     );
