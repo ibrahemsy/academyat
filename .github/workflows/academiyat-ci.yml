@@ -142,7 +142,9 @@ jobs:
         run: flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
       - name: Build Android QA APK
         working-directory: frontend/academiyat_app
-        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
       - name: Upload Android QA APK
         uses: actions/upload-artifact@v4
         with:
