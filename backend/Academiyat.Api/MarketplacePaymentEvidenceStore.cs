@@ -81,7 +81,7 @@ public sealed partial class MarketplaceCheckoutStore
         catch
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            if (storedOrNull: false) { }
+            await media.DeleteAsync($"{academyId}/{evidenceId:N}{extension}");
             throw;
         }
     }
