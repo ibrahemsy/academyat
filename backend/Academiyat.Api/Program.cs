@@ -821,6 +821,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:g
     });
 }).RequireAuthorization();
 
+// Creator payout requests reserve cleared ledger amounts; only super admins may advance settlement states.
 app.MapPost("/api/v1/creator/payout-requests", async (
     CreateCreatorPayoutRequest request, ClaimsPrincipal principal,
     MarketplaceCreatorEarningsStore earnings, IdentityStore identity, CancellationToken ct) =>
