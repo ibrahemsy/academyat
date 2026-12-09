@@ -804,7 +804,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:g
             "submission_not_found" => Results.NotFound(new { code = error }),
             "submission_already_reviewed" or "order_state_conflict" or "submission_state_conflict" =>
                 Results.Conflict(new { code = error }),
-            "active_student_membership_required" =>
+            "active_student_membership_required" or "commission_rule_not_configured" =>
                 Results.Conflict(new { code = error }),
             _ => Results.Problem(title: "Could not review payment", statusCode: 503)
         };
