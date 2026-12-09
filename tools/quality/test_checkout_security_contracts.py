@@ -4,6 +4,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 API = ROOT / "backend/Academiyat.Api/Program.cs"
+APP_MAIN = ROOT / "frontend/academiyat_app/lib/main.dart"
 CHECKOUT = ROOT / "backend/Academiyat.Api/MarketplaceCheckoutStore.cs"
 MANUAL = ROOT / "backend/Academiyat.Api/MarketplaceManualPaymentStore.cs"
 EVIDENCE = ROOT / "backend/Academiyat.Api/MarketplacePaymentEvidenceStore.cs"
@@ -20,6 +21,7 @@ class CheckoutSecurityContracts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.api = API.read_text(encoding="utf-8")
+        cls.app_main = APP_MAIN.read_text(encoding="utf-8")
         cls.checkout = CHECKOUT.read_text(encoding="utf-8")
         cls.manual = MANUAL.read_text(encoding="utf-8")
         cls.evidence = EVIDENCE.read_text(encoding="utf-8")
@@ -47,6 +49,19 @@ class CheckoutSecurityContracts(unittest.TestCase):
         self.assertLess(enrollment_guard, duplicate_guard)
         self.assertLess(duplicate_guard, insert_order)
         self.assertIn("await transaction.CommitAsync(cancellationToken)", self.checkout[idempotency_guard:enrollment_guard])
+
+    def test_flutter_checkout_persists_idempotency_key_before_network_request(self):
+        start = self.app_main.index("Future<void> _startPaidCheckout(String token)")
+        end = self.app_main.index("Future<void> _manageCoursePrice", start)
+        checkout = self.app_main[start:end]
+        key_write = checkout.index("_tokenStorage.write(key: idempotencyStorageKey, value: idempotencyKey)")
+        request = checkout.index("http.post(", key_write)
+        self.assertLess(key_write, request)
+        self.assertIn("'idempotencyKey': idempotencyKey", checkout)
+        order_save = checkout.index("_tokenStorage.write(key: pendingOrderKey")
+        key_cleanup = checkout.index("_tokenStorage.delete(key: idempotencyStorageKey)", order_save)
+        self.assertLess(request, order_save)
+        self.assertLess(order_save, key_cleanup)
 
     def test_checkout_blocks_existing_enrollment_and_duplicate_open_orders(self):
         route = block(self.api, 'app.MapPost("/api/v1/learning/checkout/orders"')
