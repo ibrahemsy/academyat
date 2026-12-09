@@ -646,7 +646,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             'id': levelId,
             'courseId': widget.courseId,
             'title': {'ar': titleAr.text.trim(), 'en': titleEn.text.trim()},
-            'description': {'ar': _courseDescriptionAr.text.trim(), 'en': _courseDescriptionEn.text.trim()},
+            'description': {'ar': '', 'en': ''},
             'units': [
               {
                 'id': '${levelId}-unit-01',
@@ -4372,7 +4372,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
           'id': id,
           'slug': id.toLowerCase().replaceAll('_', '-'),
           'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
-          'description': {'ar': _levelDescriptionAr.text.trim(), 'en': _levelDescriptionEn.text.trim()},
+          'description': {'ar': '', 'en': ''},
           'academic': {
             'stage': stage,
             'gradeOrYear': null,
