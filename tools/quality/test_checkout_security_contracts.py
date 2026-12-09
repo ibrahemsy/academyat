@@ -50,18 +50,23 @@ class CheckoutSecurityContracts(unittest.TestCase):
         self.assertLess(duplicate_guard, insert_order)
         self.assertIn("await transaction.CommitAsync(cancellationToken)", self.checkout[idempotency_guard:enrollment_guard])
 
-    def test_flutter_checkout_persists_idempotency_key_before_network_request(self):
+    def test_flutter_checkout_persists_complete_intent_before_network_request(self):
         start = self.app_main.index("Future<void> _startPaidCheckout(String token)")
         end = self.app_main.index("Future<void> _manageCoursePrice", start)
         checkout = self.app_main[start:end]
-        key_write = checkout.index("_tokenStorage.write(key: idempotencyStorageKey, value: idempotencyKey)")
-        request = checkout.index("http.post(", key_write)
-        self.assertLess(key_write, request)
+        intent_read = checkout.index("_tokenStorage.read(key: intentStorageKey)")
+        intent_write = checkout.index("_tokenStorage.write(", checkout.index("Persist the complete request intent"))
+        request = checkout.index("http.post(", intent_write)
+        self.assertLess(intent_read, intent_write)
+        self.assertLess(intent_write, request)
+        self.assertIn("'currencyCode': checkoutDetails['currencyCode']", checkout)
+        self.assertIn("'countryCode': checkoutDetails['countryCode']", checkout)
         self.assertIn("'idempotencyKey': idempotencyKey", checkout)
+        self.assertIn("checkoutDetails = {", checkout)
         order_save = checkout.index("_tokenStorage.write(key: pendingOrderKey")
-        key_cleanup = checkout.index("_tokenStorage.delete(key: idempotencyStorageKey)", order_save)
+        intent_cleanup = checkout.index("_tokenStorage.delete(key: intentStorageKey)", order_save)
         self.assertLess(request, order_save)
-        self.assertLess(order_save, key_cleanup)
+        self.assertLess(order_save, intent_cleanup)
 
     def test_checkout_blocks_existing_enrollment_and_duplicate_open_orders(self):
         route = block(self.api, 'app.MapPost("/api/v1/learning/checkout/orders"')
