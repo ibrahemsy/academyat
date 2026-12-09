@@ -37,4 +37,26 @@ public sealed class MarketplaceCommissionMathTests
         Assert.Throws<ArgumentOutOfRangeException>(
             () => MarketplaceCommissionMath.Calculate(1000, basisPoints));
     }
+
+    [Theory]
+    [InlineData(100, 80, 0, 50, 40)]
+    [InlineData(100, 80, 50, 50, 40)]
+    [InlineData(100, 80, 0, 33, 26)]
+    [InlineData(100, 0, 0, 100, 0)]
+    public void Refund_split_is_cumulative_and_exact_on_full_refund(
+        long gross, long creatorShare, long previousRefund, long refund,
+        long expectedCreatorRefund)
+    {
+        var actual = MarketplaceCommissionMath.CalculateCreatorRefundIncrement(
+            gross, creatorShare, previousRefund, refund);
+
+        Assert.Equal(expectedCreatorRefund, actual);
+    }
+
+    [Fact]
+    public void Refund_split_rejects_refunds_beyond_remaining_gross()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            MarketplaceCommissionMath.CalculateCreatorRefundIncrement(100, 80, 90, 11));
+    }
 }
