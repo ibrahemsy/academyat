@@ -14,6 +14,7 @@ import 'core/learning_helpers.dart';
 import 'core/catalogue_models.dart';
 import 'core/catalogue_filter.dart';
 import 'features/catalogue/catalogue_service.dart';
+import 'features/creator/creator_earnings_page.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'ACADEMIYAT_API_URL',
@@ -3693,6 +3694,14 @@ class _AuthPageState extends State<AuthPage> {
                               label: const Text('تعلمي ودوراتي'),
                             ),
                           ],
+                          const SizedBox(height: 16),
+                          FilledButton.tonalIcon(
+                            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const CreatorEarningsPage(apiBaseUrl: apiBaseUrl),
+                            )),
+                            icon: const Icon(Icons.account_balance_wallet_outlined),
+                            label: const Text('أرباح المبدع وطلب السحب'),
+                          ),
                           const SizedBox(height: 24),
                           OutlinedButton.icon(
                             onPressed: _busy ? null : _changePassword,
