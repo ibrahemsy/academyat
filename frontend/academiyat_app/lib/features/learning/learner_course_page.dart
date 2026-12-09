@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 
 const _learnerStorage = FlutterSecureStorage();
 
@@ -220,6 +221,97 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
   }
 
+  Future<Uri> _mediaStreamUri(String assetId) async {
+    final response = await http.get(
+      Uri.parse('${widget.apiBaseUrl}/api/v1/media/${Uri.encodeComponent(assetId)}/access'),
+      headers: {'Authorization': 'Bearer ${await _token()}'},
+    ).timeout(const Duration(seconds: 20));
+    final data = response.body.isEmpty ? <String, dynamic>{}
+      : Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
+    if (response.statusCode != 200 || data['streamUrl'] == null) {
+      throw Exception(data['title'] ?? data['code'] ?? 'تعذر الحصول على رابط الوسيط');
+    }
+    final uri = Uri.tryParse(data['streamUrl'].toString());
+    if (uri == null || !uri.hasScheme) throw Exception('رابط الوسيط غير صالح');
+    return uri;
+  }
+
+  Future<void> _openPdf(String assetId) async {
+    try {
+      final uri = await _mediaStreamUri(assetId);
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) throw Exception('تعذر فتح ملف PDF');
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _playVideo(String assetId, String title) async {
+    VideoPlayerController? player;
+    try {
+      player = VideoPlayerController.networkUrl(await _mediaStreamUri(assetId));
+      await player.initialize();
+      if (!mounted) return;
+      await showDialog<void>(context: context, builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text(title),
+          content: AspectRatio(
+            aspectRatio: player!.value.aspectRatio > 0 ? player.value.aspectRatio : 16 / 9,
+            child: VideoPlayer(player),
+          ),
+          actions: [
+            IconButton(
+              onPressed: () => player!.value.isPlaying ? player!.pause() : player!.play(),
+              icon: Icon(player!.value.isPlaying ? Icons.pause : Icons.play_arrow),
+            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق')),
+          ],
+        ),
+      ));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر تشغيل الفيديو: $error')));
+    } finally {
+      await player?.dispose();
+    }
+  }
+
+  Widget _buildMedia(dynamic value) {
+    if (value is! Map) return const SizedBox.shrink();
+    final media = Map<String, dynamic>.from(value);
+    final videos = (media['videos'] as List? ?? const []).whereType<Map>().toList();
+    final pdfs = (media['pdfs'] as List? ?? const []).whereType<Map>().toList();
+    if (videos.isEmpty && pdfs.isEmpty) return const SizedBox.shrink();
+    return Column(children: [
+      for (final item in videos)
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.play_circle_outline),
+          title: Text(_text(item['title']).isEmpty ? 'مشاهدة الفيديو' : _text(item['title'])),
+          trailing: IconButton(
+            icon: const Icon(Icons.play_arrow),
+            onPressed: () {
+              final id = item['assetId']?.toString() ?? '';
+              if (id.isNotEmpty) _playVideo(id, _text(item['title']).isEmpty ? 'فيديو الدرس' : _text(item['title']));
+            },
+          ),
+        ),
+      for (final item in pdfs)
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.picture_as_pdf_outlined),
+          title: Text(_text(item['title']).isEmpty ? 'ملف PDF' : _text(item['title'])),
+          subtitle: const Text('عرض عبر رابط محمي'),
+          trailing: IconButton(
+            icon: const Icon(Icons.open_in_new),
+            onPressed: () {
+              final id = item['assetId']?.toString() ?? '';
+              if (id.isNotEmpty) _openPdf(id);
+            },
+          ),
+        ),
+    ]);
+  }
+
   Future<void> _openLink(String value) async {
     final uri = Uri.tryParse(value);
     if (uri == null || !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
@@ -368,7 +460,8 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
         final progress = snapshot.data ?? const <String, dynamic>{};
         final state = progress['state']?.toString() ?? 'not_started';
         final percent = (progress['progressPercent'] as num?)?.toInt() ?? 0;
-        return ListTile(
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ListTile(
           leading: Icon(state == 'completed' ? Icons.check_circle : Icons.play_circle_outline,
             color: state == 'completed' ? Colors.green : null),
           title: Text(_text(lesson['title']).isEmpty ? lessonId : _text(lesson['title'])),
@@ -387,7 +480,9 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
                 PopupMenuItem(value: 'completed', child: Text('إكمال الدرس')),
               ],
             ),
-        );
+          ),
+          _buildMedia(lesson['media']),
+        ]);
       },
     );
   }
