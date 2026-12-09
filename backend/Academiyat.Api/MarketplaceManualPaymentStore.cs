@@ -229,7 +229,7 @@ public sealed partial class MarketplaceCheckoutStore
                       AND (country_code IS NULL)
                       AND effective_from <= now()
                       AND (effective_until IS NULL OR effective_until > now())
-                    ORDER BY (creator_profile_id=@creator) DESC, effective_from DESC
+                    ORDER BY (creator_profile_id=@creator) DESC, effective_from DESC, created_at DESC, id
                     LIMIT 1;
                     """, connection, transaction))
                 {
@@ -241,6 +241,11 @@ public sealed partial class MarketplaceCheckoutStore
                         commissionBasisPoints = ruleReader.GetInt32(1);
                     }
                 }
+
+                // Never silently pay 100% to a creator because an administrator forgot
+                // to configure the platform commission policy for this creator/course.
+                if (commissionRuleId is null)
+                    return (null, "commission_rule_not_configured");
 
                 var split = MarketplaceCommissionMath.Calculate(totalAmount, commissionBasisPoints);
                 await using var commission = new NpgsqlCommand("""
