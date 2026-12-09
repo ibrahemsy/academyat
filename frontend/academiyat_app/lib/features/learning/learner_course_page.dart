@@ -494,9 +494,19 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
                                 content: SizedBox(width: 420, child: attempts.isEmpty
                                   ? const Text('لا توجد محاولات مسجلة.')
                                   : ListView(shrinkWrap: true, children: [
-                                      for (final attempt in attempts)
-                                        ListTile(title: Text('الدرجة: ${attempt['score'] ?? '—'}'),
-                                          subtitle: Text('النتيجة: ${attempt['passed'] == true ? 'ناجح' : 'غير ناجح'} • ${attempt['submittedAt'] ?? ''}')),
+                                      for (var index = 0; index < attempts.length; index++) ...[
+                                        ListTile(
+                                          leading: CircleAvatar(child: Text('${attempts.length - index}')),
+                                          title: Text('الدرجة: ${attempts[index]['score'] ?? '—'} من ${attempts[index]['maxScore'] ?? '—'}'),
+                                          subtitle: Text([
+                                            'النتيجة: ${attempts[index]['passed'] == true ? 'ناجح' : attempts[index]['passed'] == false ? 'غير ناجح' : 'لم تُسلّم بعد'}',
+                                            'نسخة الاختبار: ${attempts[index]['assessmentVersion'] ?? '—'}',
+                                            'بدأت: ${attempts[index]['startedAt'] ?? '—'}',
+                                            if (attempts[index]['submittedAt'] != null) 'سُلّمت: ${attempts[index]['submittedAt']}',
+                                          ].join(' • ')),
+                                        ),
+                                        if (index < attempts.length - 1) const Divider(height: 1),
+                                      ],
                                     ])),
                                 actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق'))],
                               ),
