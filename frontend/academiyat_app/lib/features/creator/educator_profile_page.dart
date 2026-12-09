@@ -70,7 +70,7 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
     if (value is Map) {
       return value['ar']?.toString()
           ?? value['en']?.toString()
-          ?? value.values.firstOrNull?.toString()
+          ?? (value.values.isEmpty ? '' : value.values.first.toString())
           ?? '';
     }
     return value?.toString() ?? '';
