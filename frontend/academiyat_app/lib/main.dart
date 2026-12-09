@@ -808,6 +808,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           final saved = Map<String, dynamic>.from(decoded);
           if (saved['status'] == 'paid') {
             await _loadEnrollment();
+            await _tokenStorage.delete(key: pendingOrderKey);
             if (mounted) setState(() => _enrollmentMessage = 'تم اعتماد الدفع وتفعيل التسجيل.');
             return;
           }\n          if (saved['status'] == 'payment_review') {
@@ -985,7 +986,6 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           ? proofBody['code'] ?? proofBody['title'] ?? 'تعذر إرسال إثبات الدفع'
           : 'تعذر إرسال إثبات الدفع');
     }
-    await _tokenStorage.delete(key: pendingOrderKey);
     if (mounted) {
       setState(() => _enrollmentMessage = 'تم إرسال إثبات الدفع بنجاح. سيُفعّل التسجيل بعد موافقة إدارة الأكاديمية.');
     }
