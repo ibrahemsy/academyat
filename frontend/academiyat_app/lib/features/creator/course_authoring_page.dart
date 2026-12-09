@@ -546,18 +546,45 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
                             Expanded(child: Text(_localized(unit['title']) ?? unit['id'].toString(),
                                 style: Theme.of(context).textTheme.titleMedium)),
                             IconButton(
+                              tooltip: 'رفع الوحدة',
+                              onPressed: _saving || (_level!['units'] as List).indexOf(unit) == 0 ? null : () => _moveUnit(unit['id'].toString(), -1),
+                              icon: const Icon(Icons.arrow_upward),
+                            ),
+                            IconButton(
+                              tooltip: 'خفض الوحدة',
+                              onPressed: _saving || (_level!['units'] as List).indexOf(unit) == (_level!['units'] as List).length - 1 ? null : () => _moveUnit(unit['id'].toString(), 1),
+                              icon: const Icon(Icons.arrow_downward),
+                            ),
+                            IconButton(
+                              tooltip: 'تعديل الوحدة',
+                              onPressed: _saving ? null : () => _editUnit(Map<String, dynamic>.from(unit)),
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                            IconButton(
                               tooltip: 'إضافة درس',
                               onPressed: _saving ? null : () => _addLesson(unit['id'].toString()),
                               icon: const Icon(Icons.add_circle_outline),
                             ),
                           ]),
-                          for (final lesson in (unit['lessons'] as List? ?? const []).whereType<Map>())
-                            ListTile(
+                          for (var lessonIndex = 0; lessonIndex < (unit['lessons'] as List? ?? const []).length; lessonIndex++)
+                            Builder(builder: (context) {
+                              final lesson = (unit['lessons'] as List)[lessonIndex] as Map;
+                              return ListTile(
                               contentPadding: EdgeInsets.zero,
                               leading: const Icon(Icons.menu_book_outlined),
                               title: Text(_localized(lesson['title']) ?? lesson['id'].toString()),
                               subtitle: Text('الحالة: ${lesson['status'] ?? 'draft'} • ${lesson['id']}'),
                               trailing: Wrap(spacing: 0, children: [
+                                IconButton(
+                                  tooltip: 'رفع الدرس',
+                                  onPressed: _saving || lessonIndex == 0 ? null : () => _moveLesson(unit['id'].toString(), lesson['id'].toString(), -1),
+                                  icon: const Icon(Icons.keyboard_arrow_up),
+                                ),
+                                IconButton(
+                                  tooltip: 'خفض الدرس',
+                                  onPressed: _saving || lessonIndex == (unit['lessons'] as List).length - 1 ? null : () => _moveLesson(unit['id'].toString(), lesson['id'].toString(), 1),
+                                  icon: const Icon(Icons.keyboard_arrow_down),
+                                ),
                                 IconButton(
                                   tooltip: 'إرفاق ملف بالدرس',
                                   onPressed: _saving ? null : () => _uploadMedia(unitId: unit['id'].toString(), lessonId: lesson['id'].toString()),
@@ -569,7 +596,8 @@ class _CourseAuthoringPageState extends State<CourseAuthoringPage> {
                                   icon: const Icon(Icons.edit_outlined),
                                 ),
                               ]),
-                            ),
+                            );
+                            }),
                           if ((unit['lessons'] as List? ?? const []).isEmpty)
                             const Text('لا توجد دروس بعد. استخدم زر + لإضافة أول درس.'),
                         ]),
