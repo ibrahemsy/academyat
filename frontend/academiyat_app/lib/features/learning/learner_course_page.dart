@@ -103,6 +103,113 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
     }
   }
 
+  Future<List<Map<String, dynamic>>> _assessmentAttempts(String levelId, String assessmentId) async {
+    final path = '/api/v1/learning/enrollments/${widget.enrollmentId}/academies/${widget.academyId}/courses/${widget.courseId}/levels/$levelId/assessments/${Uri.encodeComponent(assessmentId)}/attempts';
+    final response = await http.get(Uri.parse('${widget.apiBaseUrl}$path'),
+      headers: {'Authorization': 'Bearer ${await _token()}'}).timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) throw Exception('تعذر تحميل المحاولات (HTTP ${response.statusCode})');
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is Map && decoded['attempts'] is List) {
+      return (decoded['attempts'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    }
+    return [];
+  }
+
+  Future<void> _takeAssessment(String levelId, Map<String, dynamic> assessment) async {
+    final id = assessment['id']?.toString() ?? '';
+    final questions = (assessment['questions'] as List? ?? const [])
+      .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    if (id.isEmpty || questions.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الاختبار لا يحتوي أسئلة صالحة.')));
+      return;
+    }
+    final answers = <String, String>{};
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text(_text(assessment['title']).isEmpty ? 'حل الاختبار' : _text(assessment['title'])),
+          content: SizedBox(width: 620, child: SingleChildScrollView(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var index = 0; index < questions.length; index++) ...[
+                Text('${index + 1}. ${_text(questions[index]['prompt'])}',
+                  style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 6),
+                for (final option in (questions[index]['options'] as List? ?? const []).whereType<Map>())
+                  RadioListTile<String>(
+                    dense: true,
+                    value: option['id']?.toString() ?? '',
+                    groupValue: answers[questions[index]['id']?.toString() ?? ''],
+                    title: Text(_text(option['text'])),
+                    onChanged: (value) => refresh(() {
+                      if (value != null) answers[questions[index]['id']?.toString() ?? ''] = value;
+                    }),
+                  ),
+                const Divider(),
+              ],
+            ],
+          ))),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: answers.length == questions.length ? () => Navigator.pop(dialogContext, true) : null,
+              child: const Text('تسليم الإجابات')),
+          ],
+        ),
+      )),
+    );
+    if (accepted != true || !mounted) return;
+    try {
+      final path = '/api/v1/learning/enrollments/${widget.enrollmentId}/academies/${widget.academyId}/courses/${widget.courseId}/levels/$levelId/assessments/${Uri.encodeComponent(id)}/attempts';
+      final response = await http.post(Uri.parse('${widget.apiBaseUrl}$path'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ${await _token()}'},
+        body: jsonEncode({'answers': answers})).timeout(const Duration(seconds: 30));
+      final result = response.body.isEmpty ? <String, dynamic>{}
+        : Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
+      if (response.statusCode != 200) throw Exception(result['code'] ?? result['title'] ?? 'تعذر تسليم الاختبار');
+      if (!mounted) return;
+      await showDialog<void>(context: context, builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('نتيجة الاختبار'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('الدرجة: ${result['score'] ?? '—'} من ${result['maxScore'] ?? '—'}'),
+            Text('النتيجة: ${result['passed'] == true ? 'ناجح' : 'لم تحقق درجة النجاح'}'),
+            Text('درجة النجاح المطلوبة: ${result['passThresholdPercent'] ?? '—'}%'),
+          ]),
+          actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('حسناً'))],
+        ),
+      ));
+      if (mounted) setState(() {});
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  Future<void> _requestCertificate() async {
+    try {
+      final path = '/api/v1/learning/enrollments/${widget.enrollmentId}/certificate'
+        '?academyId=${Uri.encodeQueryComponent(widget.academyId)}&courseId=${Uri.encodeQueryComponent(widget.courseId)}';
+      final response = await http.post(Uri.parse('${widget.apiBaseUrl}$path'),
+        headers: {'Authorization': 'Bearer ${await _token()}'}).timeout(const Duration(seconds: 20));
+      final data = response.body.isEmpty ? <String, dynamic>{}
+        : Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
+      if (response.statusCode != 200) throw Exception(data['code'] ?? data['title'] ?? 'لم تستوفِ شروط إصدار الشهادة بعد');
+      if (!mounted) return;
+      await showDialog<void>(context: context, builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('شهادة إتمام الدورة'),
+          content: SelectableText('رقم الشهادة: ${data['certificateNumber'] ?? '—'}\nالحالة: ${data['status'] ?? '—'}'),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق'))],
+        ),
+      ));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
   Future<List<Map<String, dynamic>>> _sessions(String levelId) async {
     final path = '/api/v1/learning/enrollments/${widget.enrollmentId}/academies/${widget.academyId}/courses/${widget.courseId}/levels/$levelId/live-sessions';
     final response = await http.get(Uri.parse('${widget.apiBaseUrl}$path'),
@@ -157,6 +264,12 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
             if (levels.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(18), child: Text('لا توجد مستويات منشورة لهذه الدورة بعد.'))),
             for (final level in levels)
               _buildLevelCard(level),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _requestCertificate,
+              icon: const Icon(Icons.workspace_premium_outlined),
+              label: const Text('طلب إصدار شهادة إتمام الدورة'),
+            ),
           ]);
         },
       ),
@@ -190,9 +303,45 @@ class _LearnerCoursePageState extends State<LearnerCoursePage> {
               for (final lesson in (unit['lessons'] as List? ?? const []).whereType<Map>())
                 _buildLesson(levelId, Map<String, dynamic>.from(lesson)),
             ],
-            if (assessments.isNotEmpty)
-              const ListTile(leading: Icon(Icons.quiz_outlined), title: Text('الاختبارات'),
-                subtitle: Text('تظهر الاختبارات في هذه المرحلة للعرض؛ سيتم تفعيل شاشة الحل والنتائج في المرحلة التالية.')),
+            if (assessments.isNotEmpty) ...[
+              const Divider(),
+              const ListTile(leading: Icon(Icons.quiz_outlined), title: Text('الاختبارات والتقييمات')),
+              for (final assessment in assessments)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.assignment_outlined),
+                    title: Text(_text(assessment['title']).isEmpty ? assessment['id']?.toString() ?? 'اختبار' : _text(assessment['title'])),
+                    subtitle: Text('الأسئلة: ${(assessment['questions'] as List? ?? const []).length} • المحاولات القصوى: ${assessment['maxAttempts'] ?? '—'}'),
+                    trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(tooltip: 'سجل المحاولات', icon: const Icon(Icons.history),
+                        onPressed: () async {
+                          try {
+                            final attempts = await _assessmentAttempts(levelId, assessment['id'].toString());
+                            if (!context.mounted) return;
+                            await showDialog<void>(context: context, builder: (ctx) => Directionality(
+                              textDirection: TextDirection.rtl,
+                              child: AlertDialog(
+                                title: const Text('محاولات الاختبار'),
+                                content: SizedBox(width: 420, child: attempts.isEmpty
+                                  ? const Text('لا توجد محاولات مسجلة.')
+                                  : ListView(shrinkWrap: true, children: [
+                                      for (final attempt in attempts)
+                                        ListTile(title: Text('الدرجة: ${attempt['score'] ?? '—'}'),
+                                          subtitle: Text('النتيجة: ${attempt['passed'] == true ? 'ناجح' : 'غير ناجح'} • ${attempt['submittedAt'] ?? ''}')),
+                                    ])),
+                                actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق'))],
+                              ),
+                            ));
+                          } catch (error) {
+                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+                          }
+                        }),
+                      IconButton(tooltip: 'بدء الاختبار', icon: const Icon(Icons.play_arrow),
+                        onPressed: () => _takeAssessment(levelId, assessment)),
+                    ]),
+                  ),
+                ),
+            ],
             if (sessions.isNotEmpty) ...[
               const Divider(),
               const ListTile(leading: Icon(Icons.video_camera_front_outlined), title: Text('الجلسات المباشرة')),
