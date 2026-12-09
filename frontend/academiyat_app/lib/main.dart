@@ -847,7 +847,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           'courseId': widget.courseId,
           'currencyCode': checkoutDetails['currencyCode'],
           'countryCode': checkoutDetails['countryCode']!.isEmpty ? null : checkoutDetails['countryCode'],
-          'idempotencyKey': 'course-${widget.academyId}-${widget.courseId}-${DateTime.now().microsecondsSinceEpoch}',
+          'idempotencyKey': 'checkout-${DateTime.now().microsecondsSinceEpoch}',
         }),
       ).timeout(const Duration(seconds: 20));
       final decodedOrder = jsonDecode(utf8.decode(orderResponse.bodyBytes));
