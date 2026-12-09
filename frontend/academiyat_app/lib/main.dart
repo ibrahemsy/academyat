@@ -924,8 +924,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               ),
               TextField(
                 controller: evidenceController,
+                readOnly: true,
                 decoration: const InputDecoration(
-                  labelText: 'مرجع الإثبات (إن وجد)',
+                  labelText: 'مرجع ملف الإثبات',
                   helperText: 'ارفع صورة أو PDF، وسيُملأ المرجع تلقائياً',
                   border: OutlineInputBorder(),
                 ),
