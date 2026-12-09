@@ -30,6 +30,48 @@ public sealed partial class MarketplaceCheckoutStore(IConfiguration configuratio
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
+        // Serialize checkout attempts for one learner/course pair. This prevents two
+        // concurrent requests with different idempotency keys from creating parallel orders.
+        var lockKey = $"{learnerUserId:N}:{academyId}:{courseId}";
+        await using (var courseLock = new NpgsqlCommand(
+            "SELECT pg_advisory_xact_lock(hashtextextended(@lock_key, 0));",
+            connection, transaction))
+        {
+            courseLock.Parameters.AddWithValue("lock_key", lockKey);
+            await courseLock.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var enrollmentCheck = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM course_enrollments
+                WHERE user_id=@learner AND academy_id=@academy AND course_id=@course
+                  AND status IN ('active','completed')
+            );
+            """, connection, transaction))
+        {
+            enrollmentCheck.Parameters.AddWithValue("learner", learnerUserId);
+            enrollmentCheck.Parameters.AddWithValue("academy", academyId);
+            enrollmentCheck.Parameters.AddWithValue("course", courseId);
+            if (await enrollmentCheck.ExecuteScalarAsync(cancellationToken) is true)
+                return (null, "already_enrolled");
+        }
+
+        await using (var openOrderCheck = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM marketplace_course_orders
+                WHERE learner_user_id=@learner AND academy_id=@academy AND course_id=@course
+                  AND status IN ('pending_payment','payment_review')
+                  AND (expires_at IS NULL OR expires_at > now())
+            );
+            """, connection, transaction))
+        {
+            openOrderCheck.Parameters.AddWithValue("learner", learnerUserId);
+            openOrderCheck.Parameters.AddWithValue("academy", academyId);
+            openOrderCheck.Parameters.AddWithValue("course", courseId);
+            if (await openOrderCheck.ExecuteScalarAsync(cancellationToken) is true)
+                return (null, "checkout_already_open");
+        }
+
         const string insertSql = """
             INSERT INTO marketplace_course_orders
                 (id, learner_user_id, academy_id, course_id, creator_profile_id, currency_code,
