@@ -3878,7 +3878,11 @@ class _ManualPaymentReviewPageState extends State<ManualPaymentReviewPage> {
       if (response.statusCode != 200) {
         throw Exception('تعذر تنزيل الإثبات (HTTP ${response.statusCode})');
       }
-      final filename = 'payment-evidence-$evidenceId';
+      final disposition = response.headers['content-disposition'] ?? '';
+      final filename = RegExp(r'filename="?([^";]+)"?')
+              .firstMatch(disposition)
+              ?.group(1) ??
+          'payment-evidence-$evidenceId.pdf';
       final saved = await FilePicker.platform.saveFile(
         fileName: filename,
         bytes: response.bodyBytes,
