@@ -2294,6 +2294,39 @@ app.MapPost("/api/v1/creator/channels", async (
 }).RequireAuthorization();
 
 
+
+app.MapGet("/api/v1/admin/creator-workspaces", async (
+    CreatorWorkspaceStore workspaces, CancellationToken ct) =>
+{
+    if (!workspaces.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    return Results.Ok(new { workspaces = await workspaces.ListPendingAsync(ct) });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/creator-workspaces/{workspaceId:guid}/review", async (
+    Guid workspaceId, ReviewCreatorWorkspaceRequest request,
+    ClaimsPrincipal principal, CreatorWorkspaceStore workspaces,
+    IdentityStore identity, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (request.Status is not ("active" or "closed"))
+        return Results.BadRequest(new { code = "invalid_review_status" });
+    if (!workspaces.IsAvailable)
+        return Results.Problem(title: "Database unavailable", statusCode: 503);
+    var error = await workspaces.UpdateStatusAsync(workspaceId, actorId.Value, request.Status, true, ct);
+    if (error == "workspace_not_found") return Results.NotFound(new { code = error });
+    if (error is not null) return Results.Conflict(new { code = error });
+    await identity.RecordAuditEventAsync(actorId, null, "creator.workspace.reviewed",
+        "creator_workspace", workspaceId.ToString("D"), new JsonObject
+        {
+            ["status"] = request.Status,
+            ["reviewNote"] = request.ReviewNote
+        }, ct);
+    return Results.Ok(new { workspaceId, status = request.Status });
+}).RequireAuthorization("SuperAdmin");
+
+
 app.Run();
 
 public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
@@ -2337,3 +2370,5 @@ public sealed record EducatorProfileRequest(string? DisplayName, string? Biograp
 public sealed record CreateCreatorWorkspaceRequest(string? PublicSlug, string[]? CreatorTypes);
 
 public sealed record CreateCreatorChannelRequest(string? ExternalChannelId, string? ChannelTitle, string? ChannelUrl);
+
+public sealed record ReviewCreatorWorkspaceRequest(string Status, string? ReviewNote);
