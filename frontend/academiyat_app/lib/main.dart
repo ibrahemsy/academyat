@@ -15,6 +15,7 @@ import 'core/catalogue_models.dart';
 import 'core/catalogue_filter.dart';
 import 'features/catalogue/catalogue_service.dart';
 import 'features/creator/creator_earnings_page.dart';
+import 'features/creator/educator_profile_page.dart';
 import 'features/creator/creator_payout_admin_page.dart';
 import 'features/admin/commission_rules_page.dart';
 import 'features/admin/marketplace_refund_admin_page.dart';
@@ -3767,6 +3768,14 @@ class _AuthPageState extends State<AuthPage> {
                               label: const Text('تعلمي ودوراتي'),
                             ),
                           ],
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const EducatorProfilePage(apiBaseUrl: apiBaseUrl),
+                            )),
+                            icon: const Icon(Icons.co_present_outlined),
+                            label: const Text('ملف المدرّس والمبدع'),
+                          ),
                           const SizedBox(height: 16),
                           FilledButton.tonalIcon(
                             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
