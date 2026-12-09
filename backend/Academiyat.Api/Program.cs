@@ -1948,7 +1948,7 @@ app.MapPost("/api/v1/admin/commission-rules", async (
         var (rule, error) = await rules.CreateAsync(
             request.CreatorProfileId, null, productType, request.CommissionBasisPoints,
             effectiveFrom, actorId.Value, ct);
-        if (error == "future_rule_conflict")
+        if (error == "future_rule_conflict" || error == "creator_profile_not_active")
             return Results.Conflict(new { code = error });
         if (error is not null)
             return Results.Problem(title: "Could not create commission rule", statusCode: 503);
