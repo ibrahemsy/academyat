@@ -242,7 +242,7 @@ public static class EducatorCreatorEndpoints
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
             var list = await creator.ListChannelsAsync(userId.Value, ct);
-            return Results.Ok(list);
+            return Results.Ok(new { channels = list });
         }).RequireAuthorization();
     }
 

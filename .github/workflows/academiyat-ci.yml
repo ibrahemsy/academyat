@@ -1,10 +1,23 @@
 name: Academiyat CI
 
 on:
+  workflow_dispatch:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - 'feat/**'
+      - 'fix/**'
+  # Validate feature/fix branch commits directly as well as pull requests,
+  # so branch pushes always produce build, test, and release-artifact evidence.
   push:
-    branches: [feature/platform-multitenant-foundation]
+    branches:
+      - 'feat/**'
+      - 'fix/**'
+      - feature/platform-multitenant-foundation
+
+concurrency:
+  group: academiyat-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -14,6 +27,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Enforce built-in runtime dependency policy
+        run: python tools/quality/validate_runtime_dependencies.py
+      - name: Test built-in runtime, release configuration and learner authorization guards
+        run: python -m unittest tools.quality.test_runtime_dependencies tools.quality.test_web_release_bundle tools.quality.test_release_api_url tools.quality.test_learning_route_authorization tools.quality.test_educator_profile_structure tools.quality.test_creator_earnings_structure tools.quality.test_course_publication_ui tools.quality.test_creator_admin_route_contracts tools.quality.test_learner_ui_contracts tools.quality.test_course_pricing_ui tools.quality.test_checkout_security_contracts tools.quality.test_creator_payout_destination_ui
       - name: Convert legacy curriculum into split course and level files
         run: python tools/content/import_legacy_curriculum.py
       - name: Test curriculum conversion
@@ -72,12 +89,14 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Restore API for self-contained Linux publishing
+        run: dotnet restore backend/Academiyat.Api/Academiyat.Api.csproj --runtime linux-x64
       - name: Build API
-        run: dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release
+        run: dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --no-restore
       - name: Run API security and grading tests
         run: dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release
       - name: Publish API
-        run: dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --output artifacts/api
+        run: dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --runtime linux-x64 --self-contained true --output artifacts/api
       - name: Upload API artifact
         uses: actions/upload-artifact@v4
         with:
@@ -102,12 +121,21 @@ jobs:
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
         run: flutter analyze
+      - name: Require production API URL
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: python tools/quality/require_release_api_url.py
       - name: Build Flutter Web release
         working-directory: frontend/academiyat_app
-        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
       - name: Include the verified certificate page in the web artifact
         working-directory: frontend/academiyat_app
         run: cp ../../certificate.html build/web/certificate.html
+      - name: Scan generated Web release for remote runtime dependencies
+        working-directory: frontend/academiyat_app
+        run: python ../../tools/quality/validate_web_release_bundle.py build/web
       - name: Upload Flutter Web artifact
         uses: actions/upload-artifact@v4
         with:
@@ -119,12 +147,30 @@ jobs:
         run: flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
       - name: Build Android QA APK
         working-directory: frontend/academiyat_app
-        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=https://api.example.invalid
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
       - name: Upload Android QA APK
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-android-qa
           path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+
+      - name: Require production API URL
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: python tools/quality/require_release_api_url.py
+      - name: Build Android release APK
+        working-directory: frontend/academiyat_app
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build apk --release --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
+      - name: Upload Android release candidate APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-android-release-candidate
+          path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
 
   test-learning-ai:
@@ -144,3 +190,72 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Run learning-intelligence service tests
         run: python -m pytest -q
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Windows platform scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=windows --project-name academiyat_app --org com.academiyat .
+      - name: Resolve Flutter dependencies
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Analyze Flutter client
+        working-directory: frontend/academiyat_app
+        run: flutter analyze
+      - name: Require production API URL
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: python tools/quality/require_release_api_url.py
+      - name: Build Windows release
+        working-directory: frontend/academiyat_app
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
+      - name: Upload Windows release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-windows-release-candidate
+          path: frontend/academiyat_app/build/windows/x64/runner/Release/
+          if-no-files-found: error
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate iOS platform scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=ios --project-name academiyat_app --org com.academiyat .
+      - name: Resolve Flutter dependencies
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Resolve Flutter dependencies
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Analyze Flutter client
+        working-directory: frontend/academiyat_app
+        run: flutter analyze
+      - name: Require production API URL
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: python tools/quality/require_release_api_url.py
+      - name: Build iOS without code signing
+        working-directory: frontend/academiyat_app
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: flutter build ios --release --no-codesign --dart-define=ACADEMIYAT_API_URL=${{ vars.ACADEMIYAT_API_URL }}
+      - name: Upload iOS app bundle candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-ios-unsigned-candidate
+          path: frontend/academiyat_app/build/ios/iphoneos/Runner.app/
+          if-no-files-found: error

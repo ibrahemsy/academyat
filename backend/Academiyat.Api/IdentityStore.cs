@@ -12,6 +12,17 @@ public sealed record AcademyUser(
     bool EmailConfirmed,
     DateTimeOffset CreatedAt);
 
+public sealed record LearningEnrollmentSummary(
+    Guid EnrollmentId,
+    string AcademyId,
+    string CourseId,
+    string Status,
+    DateTimeOffset EnrolledAt,
+    long TrackedLessons,
+    long CompletedLessons,
+    decimal AverageProgressPercent,
+    DateTimeOffset? LastActivityAt);
+
 public sealed record CourseLearnerProgressRecord(
     Guid EnrollmentId,
     Guid UserId,
@@ -25,6 +36,22 @@ public sealed record CourseLearnerProgressRecord(
     long AssessmentAttempts,
     decimal? AverageAssessmentScore,
     bool HasIssuedCertificate);
+
+public sealed class AssessmentAttemptLimitExceededException : Exception
+{
+    public AssessmentAttemptLimitExceededException()
+        : base("The configured maximum number of assessment attempts has been reached.") { }
+}
+
+public sealed record AssessmentAttemptSummary(
+    Guid AttemptId,
+    string AssessmentId,
+    int AssessmentVersion,
+    decimal? Score,
+    decimal? MaxScore,
+    bool? Passed,
+    DateTimeOffset StartedAt,
+    DateTimeOffset? SubmittedAt);
 
 public sealed class IdentityStore : IAsyncDisposable
 {
@@ -1140,8 +1167,109 @@ public sealed class IdentityStore : IAsyncDisposable
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
+    public async Task<IReadOnlyList<CourseAssessmentProgressRecord>> ListCourseAssessmentProgressAsync(
+        Guid actorId, string academyId, string courseId, bool canManageAcademy,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CourseAssessmentProgressRecord>();
+        var results = new List<CourseAssessmentProgressRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT a.assessment_id,
+                   COUNT(*) AS attempts,
+                   COUNT(DISTINCT e.user_id) AS students_with_attempts,
+                   ROUND(AVG(CASE WHEN a.max_score > 0
+                       THEN a.score * 100 / a.max_score END), 2) AS average_score_percent,
+                   COUNT(*) FILTER (WHERE a.passed = true) AS passed_attempts,
+                   COUNT(*) FILTER (WHERE a.passed IS NOT NULL) AS graded_attempts,
+                   MAX(a.submitted_at) AS last_submission_at
+            FROM assessment_attempts a
+            JOIN course_enrollments e ON e.id = a.enrollment_id
+            LEFT JOIN academy_course_instructors assigned
+              ON assigned.academy_id = e.academy_id
+             AND assigned.course_id = e.course_id
+             AND assigned.user_id = @actor
+            JOIN academy_memberships student_membership
+              ON student_membership.academy_id = e.academy_id
+             AND student_membership.user_id = e.user_id
+             AND student_membership.role = 'student'
+             AND student_membership.status = 'active'
+            JOIN academy_users u ON u.id = e.user_id AND u.is_active = true
+            WHERE e.academy_id = @academy
+              AND e.course_id = @course
+              AND e.status IN ('active', 'completed')
+              AND a.submitted_at IS NOT NULL
+              AND (@can_manage = true OR assigned.user_id IS NOT NULL)
+            GROUP BY a.assessment_id
+            ORDER BY a.assessment_id;
+            """, connection);
+        command.Parameters.AddWithValue("actor", actorId);
+        command.Parameters.AddWithValue("can_manage", canManageAcademy);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var lastSubmission = reader.GetDateTime(6);
+            results.Add(new CourseAssessmentProgressRecord(
+                reader.GetString(0), reader.GetInt64(1), reader.GetInt64(2),
+                reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                reader.GetInt64(4), reader.GetInt64(5),
+                new DateTimeOffset(DateTime.SpecifyKind(lastSubmission, DateTimeKind.Utc))));
+        }
+        return results;
+    }
+
+    public async Task<IReadOnlyList<CourseLevelProgressRecord>> ListCourseLevelProgressAsync(
+        Guid actorId, string academyId, string courseId, bool canManageAcademy,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CourseLevelProgressRecord>();
+        var results = new List<CourseLevelProgressRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT p.level_id,
+                   COUNT(*) AS tracked_lessons,
+                   COUNT(*) FILTER (WHERE p.state = 'completed') AS completed_lessons,
+                   COUNT(DISTINCT e.user_id) AS students_with_progress,
+                   ROUND(AVG(p.progress_percent), 2) AS average_progress,
+                   MAX(p.updated_at) AS last_activity_at
+            FROM lesson_progress p
+            JOIN course_enrollments e ON e.id = p.enrollment_id
+            LEFT JOIN academy_course_instructors assigned
+              ON assigned.academy_id = e.academy_id
+             AND assigned.course_id = e.course_id
+             AND assigned.user_id = @actor
+            JOIN academy_memberships student_membership
+              ON student_membership.academy_id = e.academy_id
+             AND student_membership.user_id = e.user_id
+             AND student_membership.role = 'student'
+             AND student_membership.status = 'active'
+            JOIN academy_users u ON u.id = e.user_id AND u.is_active = true
+            WHERE e.academy_id = @academy
+              AND e.course_id = @course
+              AND e.status IN ('active', 'completed')
+              AND (@can_manage = true OR assigned.user_id IS NOT NULL)
+            GROUP BY p.level_id
+            ORDER BY p.level_id;
+            """, connection);
+        command.Parameters.AddWithValue("actor", actorId);
+        command.Parameters.AddWithValue("can_manage", canManageAcademy);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            results.Add(new CourseLevelProgressRecord(
+                reader.GetString(0), reader.GetInt64(1), reader.GetInt64(2),
+                reader.GetInt64(3), reader.GetDecimal(4),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc))));
+        }
+        return results;
+    }
+
     public async Task<IReadOnlyList<CourseLearnerProgressRecord>> ListCourseLearnerProgressAsync(
-        Guid instructorId, string academyId, string courseId,
+        Guid actorId, string academyId, string courseId, bool canManageAcademy,
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) return Array.Empty<CourseLearnerProgressRecord>();
@@ -1185,18 +1313,11 @@ public sealed class IdentityStore : IAsyncDisposable
                        SELECT 1 FROM course_certificates cert
                        WHERE cert.enrollment_id = e.id AND cert.status = 'issued'
                    )
-            FROM academy_course_instructors assigned
-            JOIN academy_memberships instructor_membership
-              ON instructor_membership.academy_id = assigned.academy_id
-             AND instructor_membership.user_id = assigned.user_id
-             AND instructor_membership.role = 'instructor'
-             AND instructor_membership.status = 'active'
-            JOIN academy_users instructor_user
-              ON instructor_user.id = assigned.user_id AND instructor_user.is_active = true
-            JOIN course_enrollments e
-              ON e.academy_id = assigned.academy_id
-             AND e.course_id = assigned.course_id
-             AND e.status IN ('active', 'completed')
+            FROM course_enrollments e
+            LEFT JOIN academy_course_instructors assigned
+              ON assigned.academy_id = e.academy_id
+             AND assigned.course_id = e.course_id
+             AND assigned.user_id = @actor
             JOIN academy_memberships student_membership
               ON student_membership.academy_id = e.academy_id
              AND student_membership.user_id = e.user_id
@@ -1205,12 +1326,14 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_users u ON u.id = e.user_id AND u.is_active = true
             LEFT JOIN learner_progress p ON p.enrollment_id = e.id
             LEFT JOIN learner_assessments a ON a.enrollment_id = e.id
-            WHERE assigned.user_id = @instructor
-              AND assigned.academy_id = @academy
-              AND assigned.course_id = @course
+            WHERE e.academy_id = @academy
+              AND e.course_id = @course
+              AND e.status IN ('active', 'completed')
+              AND (@can_manage = true OR assigned.user_id IS NOT NULL)
             ORDER BY COALESCE(p.last_activity_at, e.enrolled_at) DESC, lower(u.email);
             """, connection);
-        command.Parameters.AddWithValue("instructor", instructorId);
+        command.Parameters.AddWithValue("actor", actorId);
+        command.Parameters.AddWithValue("can_manage", canManageAcademy);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -1233,11 +1356,11 @@ public sealed class IdentityStore : IAsyncDisposable
         return results;
     }
 
-    public async Task<IReadOnlyList<object>> ListEnrollmentsAsync(
+    public async Task<IReadOnlyList<LearningEnrollmentSummary>> ListEnrollmentsAsync(
         Guid userId, CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return Array.Empty<object>();
-        var results = new List<object>();
+        if (_dataSource is null) return Array.Empty<LearningEnrollmentSummary>();
+        var results = new List<LearningEnrollmentSummary>();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             SELECT e.id, e.academy_id, e.course_id, e.status, e.enrolled_at,
@@ -1258,18 +1381,17 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            results.Add(new
-            {
-                enrollmentId = reader.GetGuid(0),
-                academyId = reader.GetString(1),
-                courseId = reader.GetString(2),
-                status = reader.GetString(3),
-                enrolledAt = reader.GetDateTime(4),
-                trackedLessons = reader.GetInt64(5),
-                completedLessons = reader.GetInt64(6),
-                averageProgressPercent = reader.GetDecimal(7),
-                lastActivityAt = reader.IsDBNull(8) ? (DateTime?)null : reader.GetDateTime(8)
-            });
+            results.Add(new LearningEnrollmentSummary(
+                reader.GetGuid(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc)),
+                reader.GetInt64(5),
+                reader.GetInt64(6),
+                reader.GetDecimal(7),
+                reader.IsDBNull(8) ? null
+                    : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))));
         }
         return results;
     }
@@ -1433,6 +1555,49 @@ public sealed class IdentityStore : IAsyncDisposable
         return certificates;
     }
 
+    public async Task<IReadOnlyList<AssessmentAttemptSummary>> GetAssessmentAttemptsAsync(
+        Guid userId, Guid enrollmentId, string academyId, string courseId,
+        string assessmentId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) throw new InvalidOperationException("Identity database is not configured.");
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT a.id, a.assessment_id, a.assessment_version, a.score, a.max_score,
+                   a.passed, a.started_at, a.submitted_at
+            FROM assessment_attempts a
+            JOIN course_enrollments e ON e.id = a.enrollment_id
+            JOIN academy_memberships m
+              ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+             AND m.status = 'active' AND m.role = 'student'
+            WHERE e.id = @enrollment AND e.user_id = @user
+              AND e.academy_id = @academy AND e.course_id = @course
+              AND a.assessment_id = @assessment
+            ORDER BY a.started_at DESC
+            LIMIT 100;
+            """, connection);
+        command.Parameters.AddWithValue("enrollment", enrollmentId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        command.Parameters.AddWithValue("assessment", assessmentId);
+        var attempts = new List<AssessmentAttemptSummary>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var startedAt = reader.GetDateTime(6);
+            var submittedAt = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7);
+            attempts.Add(new AssessmentAttemptSummary(
+                reader.GetGuid(0), reader.GetString(1), reader.GetInt32(2),
+                reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                reader.IsDBNull(4) ? null : reader.GetDecimal(4),
+                reader.IsDBNull(5) ? null : reader.GetBoolean(5),
+                new DateTimeOffset(DateTime.SpecifyKind(startedAt, DateTimeKind.Utc)),
+                submittedAt is null ? null : new DateTimeOffset(DateTime.SpecifyKind(
+                    submittedAt.Value, DateTimeKind.Utc))));
+        }
+        return attempts;
+    }
+
     public async Task<Guid> RecordAssessmentAttemptAsync(
         Guid userId, Guid enrollmentId, string academyId, string courseId,
         string assessmentId, AssessmentGrade grade,
@@ -1441,30 +1606,59 @@ public sealed class IdentityStore : IAsyncDisposable
         if (_dataSource is null) throw new InvalidOperationException("Identity database is not configured.");
         var attemptId = Guid.NewGuid();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("""
-            INSERT INTO assessment_attempts
-                (id, enrollment_id, assessment_id, assessment_version, answers, score, max_score, passed, submitted_at)
-            SELECT @id, e.id, @assessment, @version, @answers, @score, @maximum, @passed, now()
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        await using (var enrollment = new NpgsqlCommand("""
+            SELECT e.id
             FROM course_enrollments e
             JOIN academy_memberships m
               ON m.academy_id = e.academy_id AND m.user_id = e.user_id
              AND m.status = 'active' AND m.role = 'student'
             WHERE e.id = @enrollment AND e.user_id = @user
-              AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active';
-            """, connection);
-        command.Parameters.AddWithValue("id", attemptId);
-        command.Parameters.AddWithValue("enrollment", enrollmentId);
-        command.Parameters.AddWithValue("user", userId);
-        command.Parameters.AddWithValue("academy", academyId);
-        command.Parameters.AddWithValue("course", courseId);
-        command.Parameters.AddWithValue("assessment", assessmentId);
-        command.Parameters.AddWithValue("version", grade.AssessmentVersion);
-        command.Parameters.Add("answers", NpgsqlDbType.Jsonb).Value = grade.AnswersJson;
-        command.Parameters.AddWithValue("score", grade.Score);
-        command.Parameters.AddWithValue("maximum", grade.MaxScore);
-        command.Parameters.AddWithValue("passed", grade.Passed);
-        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
-        if (changed != 1) throw new InvalidOperationException("Active enrollment is required to submit an assessment.");
+              AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active'
+            FOR UPDATE OF e;
+            """, connection, transaction))
+        {
+            enrollment.Parameters.AddWithValue("enrollment", enrollmentId);
+            enrollment.Parameters.AddWithValue("user", userId);
+            enrollment.Parameters.AddWithValue("academy", academyId);
+            enrollment.Parameters.AddWithValue("course", courseId);
+            if (await enrollment.ExecuteScalarAsync(cancellationToken) is null)
+                throw new InvalidOperationException("Active enrollment is required to submit an assessment.");
+        }
+
+        if (grade.MaxAttempts is int maxAttempts)
+        {
+            await using var count = new NpgsqlCommand("""
+                SELECT COUNT(*)
+                FROM assessment_attempts
+                WHERE enrollment_id = @enrollment AND assessment_id = @assessment;
+                """, connection, transaction);
+            count.Parameters.AddWithValue("enrollment", enrollmentId);
+            count.Parameters.AddWithValue("assessment", assessmentId);
+            var attempts = Convert.ToInt32(await count.ExecuteScalarAsync(cancellationToken));
+            if (attempts >= maxAttempts)
+                throw new AssessmentAttemptLimitExceededException();
+        }
+
+        await using (var command = new NpgsqlCommand("""
+            INSERT INTO assessment_attempts
+                (id, enrollment_id, assessment_id, assessment_version, answers, score, max_score, passed, submitted_at)
+            VALUES (@id, @enrollment, @assessment, @version, @answers, @score, @maximum, @passed, now());
+            """, connection, transaction))
+        {
+            command.Parameters.AddWithValue("id", attemptId);
+            command.Parameters.AddWithValue("enrollment", enrollmentId);
+            command.Parameters.AddWithValue("assessment", assessmentId);
+            command.Parameters.AddWithValue("version", grade.AssessmentVersion);
+            command.Parameters.Add("answers", NpgsqlDbType.Jsonb).Value = grade.AnswersJson;
+            command.Parameters.AddWithValue("score", grade.Score);
+            command.Parameters.AddWithValue("maximum", grade.MaxScore);
+            command.Parameters.AddWithValue("passed", grade.Passed);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
         return attemptId;
     }
 
@@ -1534,6 +1728,15 @@ public sealed record LessonProgressRecord(
     string State, decimal ProgressPercent, int LastPositionSeconds, DateTimeOffset UpdatedAt);
 
 public sealed record CourseInstructorAssignmentRecord(string Email, DateTimeOffset AssignedAt);
+
+public sealed record CourseAssessmentProgressRecord(
+    string AssessmentId, long Attempts, long StudentsWithAttempts,
+    decimal? AverageScorePercent, long PassedAttempts, long GradedAttempts,
+    DateTimeOffset LastSubmissionAt);
+
+public sealed record CourseLevelProgressRecord(
+    string LevelId, long TrackedLessons, long CompletedLessons,
+    long StudentsWithProgress, decimal AverageProgressPercent, DateTimeOffset LastActivityAt);
 
 public sealed record CourseCertificateRecord(
     Guid Id, string CertificateNumber, string AcademyId, string CourseId,

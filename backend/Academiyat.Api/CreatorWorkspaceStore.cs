@@ -233,6 +233,32 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             types);
     }
 
+    public async Task<IReadOnlyList<CreatorWorkspaceRecord>> ListPendingAsync(CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<CreatorWorkspaceRecord>();
+        var list = new List<CreatorWorkspaceRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT w.id, w.user_id, w.public_slug, w.status, w.created_at, w.updated_at,
+                   COALESCE(array_agg(t.creator_type) FILTER (WHERE t.creator_type IS NOT NULL), ARRAY[]::text[])
+            FROM creator_workspaces w
+            LEFT JOIN creator_profile_types t ON t.creator_profile_id = w.id
+            WHERE w.status = 'pending_review'
+            GROUP BY w.id
+            ORDER BY w.created_at ASC;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            list.Add(new CreatorWorkspaceRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
+                reader.GetFieldValue<string[]>(6)));
+        }
+        return list;
+    }
+
     public async Task<(string? Error)> UpdateStatusAsync(
         Guid workspaceId,
         Guid actorUserId,
@@ -245,11 +271,12 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             return "invalid_status";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         // Ownership or super_admin
         await using (var ownerCheck = new NpgsqlCommand("""
-            SELECT user_id FROM creator_workspaces WHERE id = @id;
-            """, connection))
+            SELECT user_id FROM creator_workspaces WHERE id = @id FOR UPDATE;
+            """, connection, transaction))
         {
             ownerCheck.Parameters.AddWithValue("id", workspaceId);
             var owner = await ownerCheck.ExecuteScalarAsync(cancellationToken);
@@ -259,17 +286,39 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         }
 
         // Only super_admin can set active/suspended/closed from pending_review
-        if (newStatus is "active" or "suspended" or "closed" && !isSuperAdmin)
+        if ((newStatus is "active" or "suspended" or "closed") && !isSuperAdmin)
             return "forbidden_status_change";
 
-        await using var update = new NpgsqlCommand("""
+        await using (var update = new NpgsqlCommand("""
             UPDATE creator_workspaces
             SET status = @status, updated_at = now()
             WHERE id = @id;
-            """, connection);
-        update.Parameters.AddWithValue("id", workspaceId);
-        update.Parameters.AddWithValue("status", newStatus);
-        await update.ExecuteNonQueryAsync(cancellationToken);
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("id", workspaceId);
+            update.Parameters.AddWithValue("status", newStatus);
+            await update.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var profileUpdate = new NpgsqlCommand("""
+            UPDATE educator_profiles
+            SET status = CASE
+                WHEN @status = 'active' THEN 'published'
+                WHEN @status IN ('suspended', 'closed') THEN 'suspended'
+                ELSE status
+            END,
+            updated_at = now()
+            WHERE user_id = (
+                SELECT user_id FROM creator_workspaces WHERE id = @id
+            );
+            """, connection, transaction))
+        {
+            profileUpdate.Parameters.AddWithValue("id", workspaceId);
+            profileUpdate.Parameters.AddWithValue("status", newStatus);
+            await profileUpdate.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
         return null;
     }
 

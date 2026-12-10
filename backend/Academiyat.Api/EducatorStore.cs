@@ -139,6 +139,10 @@ public sealed class EducatorStore : IAsyncDisposable
                     teaching_modes = EXCLUDED.teaching_modes,
                     experience_years = EXCLUDED.experience_years,
                     public_profile = EXCLUDED.public_profile,
+                    status = CASE
+                        WHEN educator_profiles.status = 'suspended' THEN 'suspended'
+                        ELSE 'draft'
+                    END,
                     updated_at = now()
                 RETURNING status, created_at, updated_at;
                 """, connection, transaction))
@@ -256,7 +260,7 @@ public sealed class EducatorStore : IAsyncDisposable
             categories);
     }
 
-    public async Task<(string? Error)> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<string?> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
 
