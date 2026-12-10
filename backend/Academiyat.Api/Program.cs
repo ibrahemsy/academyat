@@ -919,7 +919,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/manual-payments/{submissionId:g
 // Creator payout requests reserve cleared ledger amounts; only super admins may advance settlement states.
 app.MapPost("/api/v1/creator/payout-requests", async (
     CreateCreatorPayoutRequest request, ClaimsPrincipal principal,
-    MarketplaceCreatorEarningsStore earnings, IdentityStore identity, CancellationToken ct) =>
+    MarketplaceCreatorEarningsStore earnings, CancellationToken ct) =>
 {
     var creatorUserId = ActorId(principal);
     if (creatorUserId is null) return Results.Unauthorized();
@@ -942,10 +942,6 @@ app.MapPost("/api/v1/creator/payout-requests", async (
         return Results.Forbid();
     if (result.Error is not null)
         return Results.Problem(title: "Payout request could not be created", statusCode: 503);
-    await identity.RecordAuditEventAsync(creatorUserId, null, "creator.payout.requested",
-        "creator_payout", result.RequestId!.Value.ToString(),
-        new JsonObject { ["currencyCode"] = currency, ["amountMinor"] = request.AmountMinor,
-            ["provider"] = provider }, ct);
     return Results.Created($"/api/v1/creator/payout-requests/{result.RequestId}",
         new { requestId = result.RequestId, status = "requested" });
 }).RequireAuthorization();
@@ -984,7 +980,7 @@ app.MapGet("/api/v1/admin/creator-payouts", async (
 
 app.MapPost("/api/v1/admin/creator-payouts/{requestId:guid}/review", async (
     Guid requestId, ReviewCreatorPayoutRequest request, ClaimsPrincipal principal,
-    MarketplaceCreatorEarningsStore earnings, IdentityStore identity, CancellationToken ct) =>
+    MarketplaceCreatorEarningsStore earnings, CancellationToken ct) =>
 {
     var reviewerId = ActorId(principal);
     if (reviewerId is null) return Results.Unauthorized();
@@ -1005,9 +1001,6 @@ app.MapPost("/api/v1/admin/creator-payouts/{requestId:guid}/review", async (
         return Results.Conflict(new { code = error });
     if (error is not null)
         return Results.Problem(title: "Payout review unavailable", statusCode: 503);
-    await identity.RecordAuditEventAsync(reviewerId, null, "creator.payout." + status,
-        "creator_payout", requestId.ToString(),
-        new JsonObject { ["providerReference"] = providerReference, ["reviewNote"] = note }, ct);
     return Results.Ok(new { requestId, status });
 }).RequireAuthorization("SuperAdmin");
 
