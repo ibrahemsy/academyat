@@ -99,6 +99,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("sensitive-data", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
     options.AddPolicy("learning-recommendations", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -993,7 +1004,7 @@ app.MapPost("/api/v1/admin/creator-payouts/{requestId:guid}/reveal-destination",
     context.Response.Headers["Pragma"] = "no-cache";
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     return Results.Ok(new { destinationReference = destination });
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization("SuperAdmin").RequireRateLimiting("sensitive-data");
 
 app.MapPost("/api/v1/admin/creator-payouts/{requestId:guid}/review", async (
     Guid requestId, ReviewCreatorPayoutRequest request, ClaimsPrincipal principal,
