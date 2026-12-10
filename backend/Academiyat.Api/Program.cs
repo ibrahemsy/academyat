@@ -70,7 +70,9 @@ builder.Services.AddRateLimiter(options =>
             }));
     options.AddPolicy("media-upload", context =>
         RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            // Authenticated users keep one upload budget across changing IP addresses.
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 5,
