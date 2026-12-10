@@ -102,6 +102,8 @@ class CheckoutSecurityContracts(unittest.TestCase):
         self.assertIn('Guid.TryParseExact(evidenceReference[evidencePrefix.Length..], "D", out var evidenceId)', submit)
         self.assertIn('"evidence_reference_invalid"', submit)
         self.assertIn("WHERE id=@evidence AND order_id=@order", submit)
+        self.assertIn('"evidence_reference_invalid" or "evidence_reference_not_found"', route)
+        self.assertIn("Results.BadRequest(new { code = error })", route)
         self.assertIn("FOR UPDATE", self.manual)
         self.assertIn("status='payment_review'", self.manual)
 
