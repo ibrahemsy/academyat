@@ -30,13 +30,19 @@ flutter run -d android
 
 ## بناء APK لجهاز Android فعلي
 
-يجب أن يكون الهاتف والحاسوب على شبكة محلية موثوقة، وأن يكون عنوان API قابلاً للوصول من الهاتف. مرّر العنوان وقت البناء:
+للاختبار المؤقت على شبكة محلية موثوقة، يمكن بناء نسخة debug مع عنوان الحاسوب المحلي:
 
 ```powershell
-flutter build apk --release --dart-define=ACADEMIYAT_API_URL=http://192.168.1.20:8080
+flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=http://192.168.1.20:8080
 ```
 
-استبدل العنوان بعنوان الحاسوب الفعلي. لا تستخدم HTTP على شبكة عامة أو غير موثوقة؛ عند النشر أو الاتصال عبر شبكة غير موثوقة استخدم HTTPS وشهادة موثوقة.
+استبدل العنوان بعنوان الحاسوب الفعلي. يسمح إعداد الشبكة غير المشفرة في نسخة debug فقط. لا تستخدم HTTP في نسخة release أو على شبكة عامة. لبناء release، جهّز HTTPS وشهادة موثوقة للـ API ثم نفّذ:
+
+```powershell
+flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://academy-api.local
+```
+
+يتطلب التوزيع النهائي توقيع APK بمفتاح release خاص.
 
 ## التحقق
 
