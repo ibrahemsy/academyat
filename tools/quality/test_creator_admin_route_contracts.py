@@ -16,6 +16,18 @@ class CreatorAdminRouteContractTests(unittest.TestCase):
         self.assertIn("return Results.Ok(new { payouts = await earnings.GetPendingPayoutsAsync(ct) });", API)
         self.assertIn('}).RequireAuthorization("SuperAdmin");', API)
 
+    def test_payout_destination_is_only_exposed_to_superadmin_route(self):
+        store = (ROOT / "backend/Academiyat.Api/MarketplaceCreatorEarningsStore.cs").read_text(encoding="utf-8")
+        creator_start = store.index("GetCreatorPayoutRequestsAsync(")
+        admin_start = store.index("GetPendingPayoutsAsync(", creator_start)
+        creator_query = store[creator_start:admin_start]
+        self.assertNotIn("destination_reference", creator_query)
+        admin_start = API.index('app.MapGet("/api/v1/admin/creator-payouts"')
+        admin_end = API.index('app.MapPost("/api/v1/admin/creator-payouts/{requestId:guid}/review"', admin_start)
+        admin_route = API[admin_start:admin_end]
+        self.assertIn("GetPendingPayoutsAsync", admin_route)
+        self.assertIn('}).RequireAuthorization("SuperAdmin");', admin_route)
+
     def test_creator_workspace_review_route_and_envelope_match_flutter(self):
         ui = (UI_ROOT / "admin/creator_workspace_review_page.dart").read_text(encoding="utf-8")
         self.assertIn("/api/v1/admin/creator-workspaces", ui)
