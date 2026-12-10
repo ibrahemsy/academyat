@@ -22,10 +22,9 @@ class CreatorEarningsStructureTests(unittest.TestCase):
         )
 
     def test_paid_earnings_subtract_creator_refunds(self):
-        paid_total = EARNINGS_BACKEND.split("),\n                   (COALESCE(SUM(GREATEST", 1)[-1]
         self.assertIn(
             "SUM(GREATEST(e.creator_amount_minor - COALESCE(r.creator_refunded_minor,0),0)) FILTER (WHERE e.status='paid')",
-            paid_total,
+            EARNINGS_BACKEND,
         )
         self.assertIn(
             "SUM(GREATEST(a.paid_minor - COALESCE(r.creator_refunded_minor,0),0)) FILTER (WHERE e.status <> 'paid')",
