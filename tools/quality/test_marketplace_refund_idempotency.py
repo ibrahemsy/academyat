@@ -16,6 +16,13 @@ class MarketplaceRefundIdempotencyTests(unittest.TestCase):
         self.assertIn('return (null, "refund_idempotency_key_reused")', STORE)
         self.assertIn("new MarketplaceRefundResult(existingRefundId, paymentId, existingAmount", STORE)
 
+    def test_concurrent_retry_is_rechecked_after_payment_row_lock(self):
+        payment_lock = STORE.index("WHERE p.id=@id FOR UPDATE OF p;")
+        retry_lookup = STORE.index("var concurrentRetry = new NpgsqlCommand")
+        self.assertLess(payment_lock, retry_lookup)
+        self.assertIn("existingPaymentId != paymentId || existingAmount != amountMinor", STORE[retry_lookup:])
+        self.assertIn("new MarketplaceRefundResult(existingRefundId, paymentId, existingAmount", STORE[retry_lookup:])
+
     def test_api_maps_key_reuse_to_conflict(self):
         self.assertIn('"refund_idempotency_key_reused"', API)
 
