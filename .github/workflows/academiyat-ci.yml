@@ -106,7 +106,7 @@ jobs:
         run: flutter analyze
       - name: Build Flutter Web release
         working-directory: frontend/academiyat_app
-        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=https://academy-api.local
       - name: Include the verified certificate page in the web artifact
         working-directory: frontend/academiyat_app
         run: cp ../../certificate.html build/web/certificate.html
@@ -130,6 +130,15 @@ jobs:
         with:
           name: academiyat-android-qa
           path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+      - name: Build Android release-mode APK (unsigned distribution candidate)
+        working-directory: frontend/academiyat_app
+        run: flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://academy-api.local
+      - name: Upload Android release-mode APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-android-release-unsigned
+          path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
 
   test-learning-ai:
