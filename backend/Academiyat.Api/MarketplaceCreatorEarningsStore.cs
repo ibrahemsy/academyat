@@ -231,7 +231,7 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
         if (_dataSource is null) throw new InvalidOperationException("Database unavailable.");
         const string sql = """
             SELECT p.id, p.creator_profile_id, w.user_id, p.currency_code,
-                   p.amount_minor, p.payout_provider, p.destination_reference,
+                   p.amount_minor, p.payout_provider,
                    p.status, p.created_at
             FROM creator_payout_requests p
             JOIN creator_workspaces w ON w.id=p.creator_profile_id
@@ -247,10 +247,50 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
                 requestId = reader.GetGuid(0), creatorProfileId = reader.GetGuid(1),
                 creatorUserId = reader.GetGuid(2), currencyCode = reader.GetString(3).Trim(),
                 amountMinor = reader.GetInt64(4), payoutProvider = reader.GetString(5),
-                destinationReference = reader.GetString(6), status = reader.GetString(7),
-                createdAt = reader.GetDateTime(8)
+                status = reader.GetString(6), createdAt = reader.GetDateTime(7),
+                destinationReferenceAvailable = true
             });
         return rows;
+    }
+
+    public async Task<(string? DestinationReference, string? Error)> RevealPayoutDestinationAsync(
+        Guid requestId, Guid reviewerUserId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        string destination;
+        await using (var read = new NpgsqlCommand("""
+            SELECT destination_reference
+            FROM creator_payout_requests
+            WHERE id=@id AND status IN ('requested','under_review','approved','processing')
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            read.Parameters.AddWithValue("id", requestId);
+            var value = await read.ExecuteScalarAsync(cancellationToken);
+            if (value is not string reference) return (null, "payout_destination_not_available");
+            destination = reference;
+        }
+
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @actor, NULL, 'creator.payout.destination_revealed',
+                    'creator_payout', @resource, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", reviewerUserId);
+            audit.Parameters.AddWithValue("resource", requestId.ToString("D"));
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                System.Text.Json.JsonSerializer.Serialize(new { requestId });
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return (destination, null);
     }
 
     public async Task<string?> ReviewPayoutAsync(
