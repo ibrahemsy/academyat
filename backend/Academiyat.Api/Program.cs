@@ -157,6 +157,9 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     if (request.ContentLength > maxMediaUploadBytes)
         return Results.BadRequest(new { code = "media_request_too_large", maximumBytes = maxMediaUploadBytes });
 
+    if (request.ContentLength > maxMediaUploadBytes)
+        return Results.BadRequest(new { code = "media_request_too_large", maximumBytes = maxMediaUploadBytes });
+
     var form = await request.ReadFormAsync(ct);
     var file = form.Files.GetFile("file");
     if (file is null || file.Length <= 0)
@@ -342,7 +345,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         sha256 = stored.Sha256,
         attachedDocumentVersion = attached.Document?["version"]?.GetValue<int>()
     });
-}).RequireAuthorization().RequireRateLimiting("media-upload").DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").WithRequestSizeLimit(maxMediaUploadBytes).DisableAntiforgery();
 
 
 
