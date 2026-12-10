@@ -28,6 +28,22 @@ class CreatorAdminRouteContractTests(unittest.TestCase):
         self.assertIn("GetPendingPayoutsAsync", admin_route)
         self.assertIn('}).RequireAuthorization("SuperAdmin");', admin_route)
 
+    def test_payout_destination_requires_audited_explicit_reveal(self):
+        store = (ROOT / "backend/Academiyat.Api/MarketplaceCreatorEarningsStore.cs").read_text(encoding="utf-8")
+        ui = (UI_ROOT / "creator/creator_payout_admin_page.dart").read_text(encoding="utf-8")
+        list_start = store.index("GetPendingPayoutsAsync(")
+        reveal_start = store.index("RevealPayoutDestinationAsync(", list_start)
+        listing = store[list_start:reveal_start]
+        reveal = store[reveal_start:store.index("ReviewPayoutAsync(", reveal_start)]
+        self.assertNotIn("destination_reference", listing)
+        self.assertIn("creator.payout.destination_revealed", reveal)
+        self.assertIn("await transaction.CommitAsync", reveal)
+        self.assertIn("/reveal-destination", API)
+        self.assertIn("RequireAuthorization(\"SuperAdmin\")", API)
+        self.assertIn("CacheControl = \"private, no-store\"", API)
+        self.assertIn("_revealDestination(id)", ui)
+        self.assertIn("وجهة الاستلام: مخفية لحماية البيانات", ui)
+
     def test_creator_workspace_review_route_and_envelope_match_flutter(self):
         ui = (UI_ROOT / "admin/creator_workspace_review_page.dart").read_text(encoding="utf-8")
         self.assertIn("/api/v1/admin/creator-workspaces", ui)
