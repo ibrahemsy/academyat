@@ -117,6 +117,40 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
             academyId = reader.IsDBNull(4) ? null : reader.GetString(4);
         }
 
+        // A concurrent request with the same key may have committed while this
+        // request waited for the payment row lock. Re-check after acquiring the lock
+        // so that concurrent retries replay the committed result instead of surfacing
+        // a misleading unique-key conflict.
+        await using (var concurrentRetry = new NpgsqlCommand("""
+            SELECT r.id, r.payment_transaction_id, r.amount_minor,
+                   r.provider_refund_reference, r.reason, p.refunded_amount_minor,
+                   r.currency_code, p.status
+            FROM marketplace_refund_records r
+            JOIN marketplace_payment_transactions p ON p.id=r.payment_transaction_id
+            WHERE r.idempotency_key=@key;
+            """, connection, transaction))
+        {
+            concurrentRetry.Parameters.AddWithValue("key", idempotencyKey);
+            await using var reader = await concurrentRetry.ExecuteReaderAsync(ct);
+            if (await reader.ReadAsync(ct))
+            {
+                var existingRefundId = reader.GetGuid(0);
+                var existingPaymentId = reader.GetGuid(1);
+                var existingAmount = reader.GetInt64(2);
+                var existingProviderReference = reader.GetString(3);
+                var existingReason = reader.GetString(4);
+                var currentRefunded = reader.GetInt64(5);
+                var existingCurrency = reader.GetString(6).Trim();
+                var currentStatus = reader.GetString(7);
+                if (existingPaymentId != paymentId || existingAmount != amountMinor
+                    || !string.Equals(existingProviderReference, providerReference, StringComparison.Ordinal)
+                    || !string.Equals(existingReason, reason, StringComparison.Ordinal))
+                    return (null, "refund_idempotency_key_reused");
+                return (new MarketplaceRefundResult(existingRefundId, paymentId, existingAmount,
+                    currentRefunded, existingCurrency, currentStatus == "refunded"), null);
+            }
+        }
+
         if (paymentStatus is not ("captured" or "partially_refunded"))
             return (null, "payment_not_refundable");
         if (amountMinor > gross - alreadyRefunded)
