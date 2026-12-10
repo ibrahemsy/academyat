@@ -27,11 +27,26 @@ String resolveApiBaseUrl({
       override = override.substring(0, override.length - 1);
     }
     final parsed = Uri.tryParse(override);
-    if (parsed == null || !parsed.hasScheme || parsed.host.isEmpty) {
-      throw ArgumentError.value(configured, 'configured', 'Must be an absolute API URL.');
+    final scheme = parsed?.scheme.toLowerCase();
+    if (parsed == null ||
+        !parsed.hasScheme ||
+        parsed.host.isEmpty ||
+        (scheme != 'http' && scheme != 'https') ||
+        parsed.userInfo.isNotEmpty ||
+        parsed.hasQuery ||
+        parsed.hasFragment) {
+      throw ArgumentError.value(
+        configured,
+        'configured',
+        'API URL must be an absolute HTTP(S) URL without credentials, query, or fragment.',
+      );
     }
-    if (requireHttps && parsed.scheme.toLowerCase() != 'https') {
-      throw ArgumentError.value(configured, 'configured', 'Release builds require an HTTPS API URL.');
+    if (requireHttps && scheme != 'https') {
+      throw ArgumentError.value(
+        configured,
+        'configured',
+        'Release builds require an HTTPS API URL.',
+      );
     }
     return override;
   }
