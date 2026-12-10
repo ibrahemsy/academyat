@@ -40,7 +40,7 @@ class CreatorAdminRouteContractTests(unittest.TestCase):
         self.assertIn("await transaction.CommitAsync", reveal)
         self.assertIn("/reveal-destination", API)
         self.assertIn("RequireAuthorization(\"SuperAdmin\")", API)
-        self.assertIn("CacheControl = \"private, no-store\"", API)
+        self.assertIn('context.Response.Headers["Cache-Control"] = "private, no-store"', API)
         self.assertIn("_revealDestination(id)", ui)
         self.assertIn("وجهة الاستلام: مخفية لحماية البيانات", ui)
 
