@@ -45,6 +45,8 @@ class CreatorAdminRouteContractTests(unittest.TestCase):
         self.assertIn('.RequireRateLimiting("sensitive-data")', API)
         self.assertIn("_revealDestination(id)", ui)
         self.assertIn("وجهة الاستلام: مخفية لحماية البيانات", ui)
+        self.assertIn("destinationReferenceAvailable = reader.GetBoolean(8)", store)
+        self.assertIn("item['destinationReferenceAvailable'] == true", ui)
 
     def test_creator_workspace_review_route_and_envelope_match_flutter(self):
         ui = (UI_ROOT / "admin/creator_workspace_review_page.dart").read_text(encoding="utf-8")
