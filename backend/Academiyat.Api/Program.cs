@@ -989,8 +989,8 @@ app.MapPost("/api/v1/admin/creator-payouts/{requestId:guid}/reveal-destination",
         return Results.NotFound(new { code = error });
     if (error is not null)
         return Results.Problem(title: "Payout destination unavailable", statusCode: 503);
-    context.Response.Headers.CacheControl = "private, no-store";
-    context.Response.Headers.Pragma = "no-cache";
+    context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["Pragma"] = "no-cache";
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     return Results.Ok(new { destinationReference = destination });
 }).RequireAuthorization("SuperAdmin");
