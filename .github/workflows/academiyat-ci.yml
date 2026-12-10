@@ -7,10 +7,12 @@ on:
       - main
       - 'feat/**'
       - 'fix/**'
-  # Feature and fix branches with open PRs are validated by pull_request;
-  # avoid launching a duplicate full matrix for the same commit on push.
+  # Validate feature/fix branch commits directly as well as pull requests,
+  # so branch pushes always produce build, test, and release-artifact evidence.
   push:
     branches:
+      - 'feat/**'
+      - 'fix/**'
       - feature/platform-multitenant-foundation
 
 concurrency:
