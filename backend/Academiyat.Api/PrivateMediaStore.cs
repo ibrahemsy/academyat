@@ -41,29 +41,47 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             academyId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"))
             throw new InvalidOperationException("Invalid academy identifier.");
 
+        var maximumBytes = extension switch
+        {
+            ".pdf" => 50L * 1024 * 1024,
+            ".mp4" or ".webm" => 2L * 1024 * 1024 * 1024,
+            _ => throw new InvalidOperationException("Unsupported media extension.")
+        };
+        if (file.Length <= 0 || file.Length > maximumBytes)
+            throw new InvalidOperationException("Media file size is outside the permitted limit.");
+
         var directory = Path.Combine(Root, academyId);
         Directory.CreateDirectory(directory);
         var fileName = $"{assetId:N}{extension}";
         var fullPath = Path.Combine(directory, fileName);
         try
         {
+            long written = 0;
+            using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            var buffer = new byte[128 * 1024];
+            await using (var input = file.OpenReadStream())
             await using (var output = new FileStream(
                 fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-                1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                buffer.Length, FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
-                await file.CopyToAsync(output, cancellationToken);
+                while (true)
+                {
+                    var read = await input.ReadAsync(buffer.AsMemory(), cancellationToken);
+                    if (read == 0) break;
+                    written += read;
+                    if (written > maximumBytes)
+                        throw new InvalidOperationException("Media file exceeded its permitted size while being stored.");
+                    hasher.AppendData(buffer, 0, read);
+                    await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                }
                 await output.FlushAsync(cancellationToken);
             }
 
-            await using var input = new FileStream(
-                fullPath, FileMode.Open, FileAccess.Read, FileShare.Read,
-                1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
-            var hash = await SHA256.HashDataAsync(input, cancellationToken);
             return new StoredMediaFile(
                 $"{academyId}/{fileName}",
                 file.ContentType,
-                file.Length,
-                Convert.ToHexString(hash).ToLowerInvariant());
+                written,
+                Convert.ToHexString(hasher.GetHashAndReset()).ToLowerInvariant());
         }
         catch
         {
