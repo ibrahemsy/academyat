@@ -160,6 +160,9 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
                   TextField(
                     controller: destination,
                     maxLength: 200,
+                    obscureText: true,
+                    enableSuggestions: false,
+                    autocorrect: false,
                     decoration: const InputDecoration(
                       labelText: 'بيانات الاستلام / مرجع الوجهة',
                       helperText: 'أدخل مرجع الاستلام فقط، ولا تضع كلمات مرور أو رموز تحقق.',
