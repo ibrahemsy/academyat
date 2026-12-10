@@ -1,8 +1,44 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:academiyat_app/main.dart';
 
 void main() {
-  test('default API origin matches the local Compose API port', () {
-    expect(apiBaseUrl, 'http://localhost:8080');
+  test('Android emulator uses the host bridge for the local API', () {
+    expect(
+      resolveApiBaseUrl(isWeb: false, platform: TargetPlatform.android),
+      'http://10.0.2.2:8080',
+    );
+  });
+
+  test('desktop and web use the local loopback API by default', () {
+    expect(
+      resolveApiBaseUrl(isWeb: true, platform: TargetPlatform.android),
+      'http://localhost:8080',
+    );
+    expect(
+      resolveApiBaseUrl(isWeb: false, platform: TargetPlatform.windows),
+      'http://localhost:8080',
+    );
+  });
+
+  test('an explicit local network API address overrides defaults', () {
+    expect(
+      resolveApiBaseUrl(
+        isWeb: false,
+        platform: TargetPlatform.android,
+        configured: 'http://192.168.1.20:8080/',
+      ),
+      'http://192.168.1.20:8080',
+    );
+  });
+
+  test('weighted progress ignores enrollments without tracked lessons', () {
+    expect(
+      calculateWeightedLearningProgress([
+        {'trackedLessons': 10, 'averageProgressPercent': 50},
+        {'trackedLessons': 0, 'averageProgressPercent': 100},
+      ]),
+      50,
+    );
   });
 }
