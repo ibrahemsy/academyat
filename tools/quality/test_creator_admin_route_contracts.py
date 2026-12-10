@@ -41,6 +41,8 @@ class CreatorAdminRouteContractTests(unittest.TestCase):
         self.assertIn("/reveal-destination", API)
         self.assertIn("RequireAuthorization(\"SuperAdmin\")", API)
         self.assertIn('context.Response.Headers["Cache-Control"] = "private, no-store"', API)
+        self.assertIn('options.AddPolicy("sensitive-data"', API)
+        self.assertIn('.RequireRateLimiting("sensitive-data")', API)
         self.assertIn("_revealDestination(id)", ui)
         self.assertIn("وجهة الاستلام: مخفية لحماية البيانات", ui)
 
