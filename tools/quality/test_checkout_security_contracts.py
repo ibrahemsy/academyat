@@ -97,6 +97,11 @@ class CheckoutSecurityContracts(unittest.TestCase):
         self.assertIn("evidenceReference?.Length > 500", route)
         self.assertIn("note.Length > 1000", route)
         self.assertIn("payment_reference_or_evidence_required", route)
+        submit = self.manual[self.manual.index("SubmitManualPaymentAsync"):self.manual.index("ListPendingManualPaymentsAsync")]
+        self.assertIn('const string evidencePrefix = "payment-evidence:"', submit)
+        self.assertIn('Guid.TryParseExact(evidenceReference[evidencePrefix.Length..], "D", out var evidenceId)', submit)
+        self.assertIn('"evidence_reference_invalid"', submit)
+        self.assertIn("WHERE id=@evidence AND order_id=@order", submit)
         self.assertIn("FOR UPDATE", self.manual)
         self.assertIn("status='payment_review'", self.manual)
 
