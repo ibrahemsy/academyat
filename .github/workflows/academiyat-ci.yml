@@ -238,6 +238,9 @@ jobs:
       - name: Resolve Flutter dependencies
         working-directory: frontend/academiyat_app
         run: flutter pub get
+      - name: Resolve Flutter dependencies
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
         run: flutter analyze
