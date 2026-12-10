@@ -32,6 +32,42 @@ void main() {
     );
   });
 
+
+  test('release builds reject non-HTTPS API endpoints', () {
+    expect(
+      () => resolveApiBaseUrl(
+        isWeb: false,
+        platform: TargetPlatform.android,
+        configured: 'http://academy-api.local',
+        requireHttps: true,
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('release builds require an explicitly configured API endpoint', () {
+    expect(
+      () => resolveApiBaseUrl(
+        isWeb: false,
+        platform: TargetPlatform.android,
+        requireHttps: true,
+      ),
+      throwsStateError,
+    );
+  });
+
+  test('release builds accept an explicit HTTPS API endpoint', () {
+    expect(
+      resolveApiBaseUrl(
+        isWeb: false,
+        platform: TargetPlatform.android,
+        configured: 'https://academy-api.example',
+        requireHttps: true,
+      ),
+      'https://academy-api.example',
+    );
+  });
+
   test('weighted progress ignores enrollments without tracked lessons', () {
     expect(
       calculateWeightedLearningProgress([
