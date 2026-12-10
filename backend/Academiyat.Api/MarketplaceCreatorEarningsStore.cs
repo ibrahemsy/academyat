@@ -232,7 +232,9 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
         const string sql = """
             SELECT p.id, p.creator_profile_id, w.user_id, p.currency_code,
                    p.amount_minor, p.payout_provider,
-                   p.status, p.created_at
+                   p.status, p.created_at,
+                   (p.destination_reference IS NOT NULL AND btrim(p.destination_reference) <> '')
+                       AS destination_reference_available
             FROM creator_payout_requests p
             JOIN creator_workspaces w ON w.id=p.creator_profile_id
             WHERE p.status IN ('requested','under_review','approved','processing')
@@ -248,7 +250,7 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
                 creatorUserId = reader.GetGuid(2), currencyCode = reader.GetString(3).Trim(),
                 amountMinor = reader.GetInt64(4), payoutProvider = reader.GetString(5),
                 status = reader.GetString(6), createdAt = reader.GetDateTime(7),
-                destinationReferenceAvailable = true
+                destinationReferenceAvailable = reader.GetBoolean(8)
             });
         return rows;
     }
