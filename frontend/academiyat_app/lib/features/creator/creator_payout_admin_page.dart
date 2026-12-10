@@ -250,17 +250,20 @@ class _CreatorPayoutAdminPageState extends State<CreatorPayoutAdminPage> {
                                     const SizedBox(height: 6),
                                     SelectableText('معرّف المبدع: ${item['creatorUserId']}'),
                                     Text('طريقة الاستلام: ${item['payoutProvider']}'),
-                                    Text(_revealedDestinations.containsKey(id)
-                                        ? 'وجهة الاستلام: ${_revealedDestinations[id]}'
-                                        : 'وجهة الاستلام: مخفية لحماية البيانات'),
-                                    Align(
-                                      alignment: AlignmentDirectional.centerStart,
-                                      child: TextButton.icon(
-                                        onPressed: _busyIds.contains('reveal:$id') ? null : () => _revealDestination(id),
-                                        icon: Icon(_revealedDestinations.containsKey(id) ? Icons.visibility_off : Icons.visibility),
-                                        label: Text(_revealedDestinations.containsKey(id) ? 'إخفاء الوجهة' : 'كشف وجهة الاستلام'),
+                                    Text(item['destinationReferenceAvailable'] == true
+                                        ? (_revealedDestinations.containsKey(id)
+                                            ? 'وجهة الاستلام: ${_revealedDestinations[id]}'
+                                            : 'وجهة الاستلام: مخفية لحماية البيانات')
+                                        : 'لم تُسجّل وجهة استلام لهذا الطلب.'),
+                                    if (item['destinationReferenceAvailable'] == true)
+                                      Align(
+                                        alignment: AlignmentDirectional.centerStart,
+                                        child: TextButton.icon(
+                                          onPressed: _busyIds.contains('reveal:$id') ? null : () => _revealDestination(id),
+                                          icon: Icon(_revealedDestinations.containsKey(id) ? Icons.visibility_off : Icons.visibility),
+                                          label: Text(_revealedDestinations.containsKey(id) ? 'إخفاء الوجهة' : 'كشف وجهة الاستلام'),
+                                        ),
                                       ),
-                                    ),
                                     Text('الحالة: ${_label(status)}'),
                                     const SizedBox(height: 12),
                                     Wrap(
