@@ -35,7 +35,8 @@ class CreatorAdminRouteContractTests(unittest.TestCase):
         reveal_start = store.index("RevealPayoutDestinationAsync(", list_start)
         listing = store[list_start:reveal_start]
         reveal = store[reveal_start:store.index("ReviewPayoutAsync(", reveal_start)]
-        self.assertNotIn("destination_reference", listing)
+        self.assertNotIn("p.destination_reference,\\n", listing)
+        self.assertIn("AS destination_reference_available", listing)
         self.assertIn("creator.payout.destination_revealed", reveal)
         self.assertIn("await transaction.CommitAsync", reveal)
         self.assertIn("/reveal-destination", API)
