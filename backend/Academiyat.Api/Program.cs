@@ -157,9 +157,6 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     if (request.ContentLength > maxMediaUploadBytes)
         return Results.BadRequest(new { code = "media_request_too_large", maximumBytes = maxMediaUploadBytes });
 
-    if (request.ContentLength > maxMediaUploadBytes)
-        return Results.BadRequest(new { code = "media_request_too_large", maximumBytes = maxMediaUploadBytes });
-
     var form = await request.ReadFormAsync(ct);
     var file = form.Files.GetFile("file");
     if (file is null || file.Length <= 0)
@@ -263,6 +260,9 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         return Results.Forbid();
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
+
+    if (request.ContentLength > maxMediaUploadBytes)
+        return Results.BadRequest(new { code = "media_request_too_large", maximumBytes = maxMediaUploadBytes });
 
     var form = await request.ReadFormAsync(ct);
     var file = form.Files.GetFile("file");
