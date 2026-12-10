@@ -39,9 +39,9 @@ if not PUBSPEC.is_file():
     FAILURES.append("Flutter app pubspec.yaml is missing")
 else:
     manifest = PUBSPEC.read_text(encoding="utf-8")
-    if re.search(r"(?m)^\\s*(?:git|path|url)\\s*:", manifest):
+    if re.search(r"(?m)^\s*(?:git|path|url)\s*:", manifest):
         FAILURES.append("pubspec.yaml contains a non-hosted dependency source; vendor it at build time instead")
-    if re.search(r"(?m)^dependency_overrides\\s*:", manifest):
+    if re.search(r"(?m)^dependency_overrides\s*:", manifest):
         FAILURES.append("pubspec.yaml contains dependency_overrides; resolve and lock dependencies explicitly")
 if not LOCKFILE.is_file():
     FAILURES.append("pubspec.lock is missing; resolve dependencies with Flutter and commit the generated lockfile")
