@@ -558,7 +558,7 @@ public sealed class CourseSecurityTests : IDisposable
     {
         public string ApplicationName { get; set; } = "Academiyat.Api.Tests";
         public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-        public string WebRootPath { get; set; } = contentRoot;
+        public string WebRootPath { get; set; } = Path.Combine(contentRoot, "wwwroot");
         public string EnvironmentName { get; set; } = "Development";
         public string ContentRootPath { get; set; } = contentRoot;
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
