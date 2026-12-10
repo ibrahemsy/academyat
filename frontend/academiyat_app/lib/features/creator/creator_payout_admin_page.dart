@@ -21,6 +21,7 @@ class _CreatorPayoutAdminPageState extends State<CreatorPayoutAdminPage> {
   String? _error;
   List<Map<String, dynamic>> _requests = [];
   final Set<String> _busyIds = {};
+  final Map<String, String> _revealedDestinations = {};
 
   Future<String> _token() async {
     final token = await _storage.read(key: 'access_token');
@@ -59,6 +60,35 @@ class _CreatorPayoutAdminPageState extends State<CreatorPayoutAdminPage> {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _revealDestination(String requestId) async {
+    if (_revealedDestinations.containsKey(requestId)) {
+      setState(() => _revealedDestinations.remove(requestId));
+      return;
+    }
+    setState(() => _busyIds.add('reveal:$requestId'));
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('${widget.apiBaseUrl}/api/v1/admin/creator-payouts/$requestId/reveal-destination'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map || decoded['destinationReference'] is! String) {
+        final code = decoded is Map ? decoded['code'] ?? decoded['title'] : null;
+        throw Exception(code?.toString() ?? 'تعذر كشف وجهة الاستلام.');
+      }
+      if (mounted) setState(() => _revealedDestinations[requestId] = decoded['destinationReference'] as String);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    } finally {
+      if (mounted) setState(() => _busyIds.remove('reveal:$requestId'));
     }
   }
 
@@ -219,7 +249,17 @@ class _CreatorPayoutAdminPageState extends State<CreatorPayoutAdminPage> {
                                     const SizedBox(height: 6),
                                     SelectableText('معرّف المبدع: ${item['creatorUserId']}'),
                                     Text('طريقة الاستلام: ${item['payoutProvider']}'),
-                                    SelectableText('وجهة الاستلام: ${item['destinationReference']}'),
+                                    Text(_revealedDestinations.containsKey(id)
+                                        ? 'وجهة الاستلام: ${_revealedDestinations[id]}'
+                                        : 'وجهة الاستلام: مخفية لحماية البيانات'),
+                                    Align(
+                                      alignment: AlignmentDirectional.centerStart,
+                                      child: TextButton.icon(
+                                        onPressed: _busyIds.contains('reveal:$id') ? null : () => _revealDestination(id),
+                                        icon: Icon(_revealedDestinations.containsKey(id) ? Icons.visibility_off : Icons.visibility),
+                                        label: Text(_revealedDestinations.containsKey(id) ? 'إخفاء الوجهة' : 'كشف وجهة الاستلام'),
+                                      ),
+                                    ),
                                     Text('الحالة: ${_label(status)}'),
                                     const SizedBox(height: 12),
                                     Wrap(
