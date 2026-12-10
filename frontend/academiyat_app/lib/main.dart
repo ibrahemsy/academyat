@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -19,13 +19,26 @@ String resolveApiBaseUrl({
   required bool isWeb,
   required TargetPlatform platform,
   String configured = '',
+  bool requireHttps = kReleaseMode,
 }) {
   var override = configured.trim();
   if (override.isNotEmpty) {
     while (override.endsWith('/')) {
       override = override.substring(0, override.length - 1);
     }
+    final parsed = Uri.tryParse(override);
+    if (parsed == null || !parsed.hasScheme || parsed.host.isEmpty) {
+      throw ArgumentError.value(configured, 'configured', 'Must be an absolute API URL.');
+    }
+    if (requireHttps && parsed.scheme.toLowerCase() != 'https') {
+      throw ArgumentError.value(configured, 'configured', 'Release builds require an HTTPS API URL.');
+    }
     return override;
+  }
+  if (requireHttps) {
+    throw StateError(
+      'Release builds require --dart-define=ACADEMIYAT_API_URL=https://your-api-host',
+    );
   }
   if (isWeb || platform != TargetPlatform.android) {
     return 'http://localhost:8080';
