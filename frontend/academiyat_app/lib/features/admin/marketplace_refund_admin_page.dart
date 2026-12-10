@@ -95,6 +95,7 @@ class _MarketplaceRefundAdminPageState extends State<MarketplaceRefundAdminPage>
                   ),
                   TextFormField(
                     controller: reference,
+                    maxLength: 40,
                     decoration: const InputDecoration(labelText: 'مرجع الاسترداد لدى مزود الدفع'),
                     validator: (v) => (v?.trim().length ?? 0) < 4 ? 'أدخل مرجعاً صحيحاً.' : null,
                   ),
@@ -132,7 +133,7 @@ class _MarketplaceRefundAdminPageState extends State<MarketplaceRefundAdminPage>
     setState(() { _loading = true; _message = null; });
     try {
       final paymentId = payment['paymentTransactionId'].toString();
-      final idempotencyKey = 'admin-refund-$paymentId-${DateTime.now().microsecondsSinceEpoch}';
+      final idempotencyKey = 'refund-$paymentId-${amount.text.trim()}-${reference.text.trim()}';
       final response = await http.post(
         Uri.parse('${widget.apiBaseUrl}/api/v1/admin/marketplace/payments/$paymentId/refunds'),
         headers: await _headers(),
