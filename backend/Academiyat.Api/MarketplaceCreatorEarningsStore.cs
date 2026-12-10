@@ -56,8 +56,8 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
                           OR (e.status='pending' AND e.available_at <= now())
                    ),0)::bigint,
                    COALESCE(SUM(GREATEST(e.creator_amount_minor - COALESCE(r.creator_refunded_minor,0),0)) FILTER (WHERE e.status='held'),0)::bigint,
-                   (COALESCE(SUM(e.creator_amount_minor) FILTER (WHERE e.status='paid'),0)
-                    + COALESCE(SUM(a.paid_minor) FILTER (WHERE e.status <> 'paid'),0))::bigint
+                   (COALESCE(SUM(GREATEST(e.creator_amount_minor - COALESCE(r.creator_refunded_minor,0),0)) FILTER (WHERE e.status='paid'),0)
+                    + COALESCE(SUM(GREATEST(a.paid_minor - COALESCE(r.creator_refunded_minor,0),0)) FILTER (WHERE e.status <> 'paid'),0))::bigint
             FROM creator_workspaces w
             JOIN marketplace_commission_entries e ON e.creator_profile_id=w.id
             LEFT JOIN allocated a ON a.commission_entry_id=e.id
