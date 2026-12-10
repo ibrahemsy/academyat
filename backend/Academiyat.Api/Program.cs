@@ -978,6 +978,23 @@ app.MapGet("/api/v1/admin/creator-payouts", async (
     }
 }).RequireAuthorization("SuperAdmin");
 
+app.MapPost("/api/v1/admin/creator-payouts/{requestId:guid}/reveal-destination", async (
+    Guid requestId, ClaimsPrincipal principal, MarketplaceCreatorEarningsStore earnings, HttpContext context,
+    CancellationToken ct) =>
+{
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    var (destination, error) = await earnings.RevealPayoutDestinationAsync(requestId, reviewerId.Value, ct);
+    if (error == "payout_destination_not_available")
+        return Results.NotFound(new { code = error });
+    if (error is not null)
+        return Results.Problem(title: "Payout destination unavailable", statusCode: 503);
+    context.Response.Headers.CacheControl = "private, no-store";
+    context.Response.Headers.Pragma = "no-cache";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    return Results.Ok(new { destinationReference = destination });
+}).RequireAuthorization("SuperAdmin");
+
 app.MapPost("/api/v1/admin/creator-payouts/{requestId:guid}/review", async (
     Guid requestId, ReviewCreatorPayoutRequest request, ClaimsPrincipal principal,
     MarketplaceCreatorEarningsStore earnings, CancellationToken ct) =>
