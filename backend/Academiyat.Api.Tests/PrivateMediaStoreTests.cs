@@ -138,9 +138,8 @@ public sealed class PrivateMediaStoreTests : IDisposable
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             store.SaveAsync(formFile, "programming", Guid.NewGuid(), ".exe", CancellationToken.None));
-        Assert.Empty(Directory.Exists(_mediaRoot)
-            ? Directory.EnumerateFiles(_mediaRoot, "*", SearchOption.AllDirectories)
-            : []);
+        if (Directory.Exists(_mediaRoot))
+            Assert.Empty(Directory.EnumerateFiles(_mediaRoot, "*", SearchOption.AllDirectories));
     }
 
     [Fact]
