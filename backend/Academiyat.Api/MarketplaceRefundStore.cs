@@ -62,6 +62,38 @@ public sealed class MarketplaceRefundStore(IConfiguration configuration) : IAsyn
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
 
+        // An idempotent retry returns the original refund instead of creating a second
+        // ledger entry. Reusing the key for different request data is rejected.
+        await using (var existing = new NpgsqlCommand("""
+            SELECT r.id, r.payment_transaction_id, r.amount_minor,
+                   r.provider_refund_reference, r.reason, p.refunded_amount_minor,
+                   r.currency_code, p.status
+            FROM marketplace_refund_records r
+            JOIN marketplace_payment_transactions p ON p.id=r.payment_transaction_id
+            WHERE r.idempotency_key=@key;
+            """, connection, transaction))
+        {
+            existing.Parameters.AddWithValue("key", idempotencyKey);
+            await using var reader = await existing.ExecuteReaderAsync(ct);
+            if (await reader.ReadAsync(ct))
+            {
+                var existingRefundId = reader.GetGuid(0);
+                var existingPaymentId = reader.GetGuid(1);
+                var existingAmount = reader.GetInt64(2);
+                var existingProviderReference = reader.GetString(3);
+                var existingReason = reader.GetString(4);
+                var currentRefunded = reader.GetInt64(5);
+                var existingCurrency = reader.GetString(6).Trim();
+                var currentStatus = reader.GetString(7);
+                if (existingPaymentId != paymentId || existingAmount != amountMinor
+                    || !string.Equals(existingProviderReference, providerReference, StringComparison.Ordinal)
+                    || !string.Equals(existingReason, reason, StringComparison.Ordinal))
+                    return (null, "refund_idempotency_key_reused");
+                return (new MarketplaceRefundResult(existingRefundId, paymentId, existingAmount,
+                    currentRefunded, existingCurrency, currentStatus == "refunded"), null);
+            }
+        }
+
         long gross;
         long alreadyRefunded;
         string currency;
