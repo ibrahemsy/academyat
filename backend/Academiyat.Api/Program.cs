@@ -10,9 +10,11 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+const long defaultMaxRequestBodyBytes = 64L * 1024 * 1024;
 const long maxMediaUploadBytes = 2L * 1024 * 1024 * 1024 + 10L * 1024 * 1024;
+// Keep ordinary API requests bounded; only the authenticated media endpoints opt into the larger upload limit.
 builder.WebHost.ConfigureKestrel(options =>
-    options.Limits.MaxRequestBodySize = maxMediaUploadBytes);
+    options.Limits.MaxRequestBodySize = defaultMaxRequestBodyBytes);
 builder.Services.Configure<FormOptions>(options =>
     options.MultipartBodyLengthLimit = maxMediaUploadBytes);
 var signingKey = builder.Configuration["Auth:SigningKey"];
@@ -152,6 +154,9 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
 
+    if (request.ContentLength > maxMediaUploadBytes)
+        return Results.BadRequest(new { code = "media_request_too_large", maximumBytes = maxMediaUploadBytes });
+
     var form = await request.ReadFormAsync(ct);
     var file = form.Files.GetFile("file");
     if (file is null || file.Length <= 0)
@@ -228,7 +233,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         sha256 = stored.Sha256,
         attachedDocumentVersion = attached.Document?["contentVersion"]?.GetValue<int>()
     });
-}).RequireAuthorization().RequireRateLimiting("media-upload").DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").WithRequestSizeLimit(maxMediaUploadBytes).DisableAntiforgery();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
     string academyId, string courseId, string levelId, AddLiveSessionRequest request,
