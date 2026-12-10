@@ -367,6 +367,64 @@ public sealed class CourseSecurityTests : IDisposable
         Assert.False(lesson.TryGetProperty("review", out _));
     }
 
+
+    [Fact]
+    public async Task Private_media_store_rejects_storage_inside_web_root()
+    {
+        var webRoot = Path.Combine(_root, "wwwroot");
+        var environment = new TestEnvironment(_root) { WebRootPath = webRoot };
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Media:Root"] = Path.Combine(webRoot, "uploads")
+            })
+            .Build();
+        var store = new PrivateMediaStore(environment, configuration);
+        await using var stream = new MemoryStream("%PDF-test"u8.ToArray());
+        var file = new FormFile(stream, 0, stream.Length, "file", "lesson.pdf")
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "application/pdf"
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            store.SaveAsync(file, "programming", Guid.NewGuid(), ".pdf", CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData("../outside.pdf")]
+    [InlineData("programming/../../outside.pdf")]
+    [InlineData("programming/not-a-guid.pdf")]
+    public void Private_media_store_rejects_untrusted_storage_keys(string storageKey)
+    {
+        var store = new PrivateMediaStore(_environment, _configuration);
+        Assert.Null(store.OpenRead(storageKey));
+    }
+
+    [Fact]
+    public async Task Private_media_store_saves_pdf_outside_web_root_and_verifies_signature()
+    {
+        var store = new PrivateMediaStore(_environment, _configuration);
+        await using var stream = new MemoryStream("%PDF-1.7 test document"u8.ToArray());
+        var file = new FormFile(stream, 0, stream.Length, "file", "uploaded-name.pdf")
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "application/pdf"
+        };
+        var assetId = Guid.NewGuid();
+
+        var stored = await store.SaveAsync(
+            file, "programming", assetId, ".pdf", CancellationToken.None);
+
+        Assert.Equal($"programming/{assetId:N}.pdf", stored.StorageKey);
+        Assert.Equal(stream.Length, stored.SizeBytes);
+        Assert.True(await store.HasValidSignatureAsync(
+            stored.StorageKey, ".pdf", CancellationToken.None));
+        using (store.OpenRead(stored.StorageKey)) { }
+        await store.DeleteAsync(stored.StorageKey);
+        Assert.Null(store.OpenRead(stored.StorageKey));
+    }
+
     private void WriteDocuments(string status = "published")
     {
         var coursePath = Path.Combine(_root, "academies", "programming", "courses", "sample-course");
