@@ -68,6 +68,25 @@ void main() {
     );
   });
 
+
+  test('API endpoint rejects unsupported schemes and embedded credentials', () {
+    for (final endpoint in [
+      'ftp://academy-api.example',
+      'https://user:password@academy-api.example',
+      'https://academy-api.example?token=secret',
+      'https://academy-api.example#fragment',
+    ]) {
+      expect(
+        () => resolveApiBaseUrl(
+          isWeb: false,
+          platform: TargetPlatform.android,
+          configured: endpoint,
+        ),
+        throwsArgumentError,
+      );
+    }
+  });
+
   test('weighted progress ignores enrollments without tracked lessons', () {
     expect(
       calculateWeightedLearningProgress([
