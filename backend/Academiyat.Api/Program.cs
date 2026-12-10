@@ -2065,7 +2065,8 @@ app.MapPost("/api/v1/admin/marketplace/payments/{paymentId:guid}/refunds", async
         or "payment_not_refundable" or "creator_payout_allocation_requires_manual_settlement"
         or "multiple_commission_entries_require_manual_settlement"
         or "creator_workspace_not_found"
-        or "commission_refund_invariant_failed" or "refund_reference_or_idempotency_conflict")
+        or "commission_refund_invariant_failed" or "refund_reference_or_idempotency_conflict"
+        or "refund_idempotency_key_reused")
         return Results.Conflict(new { code = error });
     if (error is not null)
         return Results.Problem(title: "Refund could not be recorded", statusCode: 503);
