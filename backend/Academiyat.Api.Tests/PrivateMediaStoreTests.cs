@@ -125,6 +125,25 @@ public sealed class PrivateMediaStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Unsupported_media_extension_is_rejected_before_storage()
+    {
+        var bytes = Encoding.ASCII.GetBytes("not allowed");
+        await using var source = new MemoryStream(bytes);
+        var formFile = new FormFile(source, 0, bytes.Length, "file", "payload.exe")
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "application/octet-stream"
+        };
+        var store = new PrivateMediaStore(_environment, _configuration);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            store.SaveAsync(formFile, "programming", Guid.NewGuid(), ".exe", CancellationToken.None));
+        Assert.Empty(Directory.Exists(_mediaRoot)
+            ? Directory.EnumerateFiles(_mediaRoot, "*", SearchOption.AllDirectories)
+            : []);
+    }
+
+    [Fact]
     public void Storage_key_cannot_escape_private_root()
     {
         var store = new PrivateMediaStore(_environment, _configuration);
