@@ -117,6 +117,9 @@ jobs:
       - name: Generate Android platform scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
+      - name: Allow local HTTP only for the Android debug QA build
+        working-directory: frontend/academiyat_app
+        run: python ../../tools/mobile/configure_android_debug_manifest.py
       - name: Build Android QA APK
         working-directory: frontend/academiyat_app
         run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=http://10.0.2.2:8080
