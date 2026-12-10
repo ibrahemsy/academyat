@@ -106,7 +106,17 @@ jobs:
         run: flutter analyze
       - name: Build Flutter Web release
         working-directory: frontend/academiyat_app
-        run: flutter build web --release --dart-define=ACADEMIYAT_API_URL=https://academy-api.local
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          value = os.environ.get("ACADEMIYAT_API_URL", "").strip()
+          if urlparse(value).scheme != "https" or not urlparse(value).netloc:
+              raise SystemExit("Set the repository Actions variable ACADEMIYAT_API_URL to the real HTTPS API origin before building release clients.")
+          PY
+          flutter build web --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
       - name: Include the verified certificate page in the web artifact
         working-directory: frontend/academiyat_app
         run: cp ../../certificate.html build/web/certificate.html
@@ -133,7 +143,17 @@ jobs:
           if-no-files-found: error
       - name: Build Android release-mode APK (unsigned distribution candidate)
         working-directory: frontend/academiyat_app
-        run: flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://academy-api.local
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          value = os.environ.get("ACADEMIYAT_API_URL", "").strip()
+          if urlparse(value).scheme != "https" or not urlparse(value).netloc:
+              raise SystemExit("Set the repository Actions variable ACADEMIYAT_API_URL to the real HTTPS API origin before building release clients.")
+          PY
+          flutter build apk --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
       - name: Upload Android release-mode APK
         uses: actions/upload-artifact@v4
         with:
