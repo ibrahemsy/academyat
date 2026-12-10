@@ -28,7 +28,7 @@ class CreatorEarningsStructureTests(unittest.TestCase):
         )
         self.assertIn(
             "SUM(GREATEST(a.paid_minor - COALESCE(r.creator_refunded_minor,0),0)) FILTER (WHERE e.status <> 'paid')",
-            paid_total,
+            EARNINGS_BACKEND,
         )
 
     def test_payout_api_contract_matches_backend(self):
