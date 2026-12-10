@@ -175,6 +175,24 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
                 return (null, "insufficient_available_balance");
         }
 
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @actor, NULL, 'creator.payout.requested',
+                    'creator_payout', @resource, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", creatorUserId);
+            audit.Parameters.AddWithValue("resource", payoutId.ToString("D"));
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    currencyCode, amountMinor, provider = payoutProvider
+                });
+            await audit.ExecuteNonQueryAsync(cancellationToken);
+        }
+
         await transaction.CommitAsync(cancellationToken);
         return (payoutId, null);
     }
@@ -290,6 +308,25 @@ public sealed class MarketplaceCreatorEarningsStore(IConfiguration configuration
                 """, connection, transaction);
             markPaid.Parameters.AddWithValue("id", requestId);
             await markPaid.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @actor, NULL, @action,
+                    'creator_payout', @resource, @metadata);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", reviewerUserId);
+            audit.Parameters.AddWithValue("action", "creator.payout." + nextStatus);
+            audit.Parameters.AddWithValue("resource", requestId.ToString("D"));
+            audit.Parameters.Add("metadata", NpgsqlTypes.NpgsqlDbType.Jsonb).Value =
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    providerReference, reviewNote, status = nextStatus
+                });
+            await audit.ExecuteNonQueryAsync(cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
