@@ -39,6 +39,7 @@ class _CreatorPayoutAdminPageState extends State<CreatorPayoutAdminPage> {
     setState(() {
       _loading = true;
       _error = null;
+      _revealedDestinations.clear();
     });
     try {
       final token = await _token();
