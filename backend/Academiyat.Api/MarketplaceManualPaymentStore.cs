@@ -52,11 +52,11 @@ public sealed partial class MarketplaceCheckoutStore
             return (null, "order_expired");
         }
 
-        if (!string.IsNullOrWhiteSpace(evidenceReference)
-            && evidenceReference.StartsWith("payment-evidence:", StringComparison.Ordinal))
+        if (!string.IsNullOrWhiteSpace(evidenceReference))
         {
-            var rawEvidenceId = evidenceReference["payment-evidence:".Length..];
-            if (!Guid.TryParse(rawEvidenceId, out var evidenceId))
+            const string evidencePrefix = "payment-evidence:";
+            if (!evidenceReference.StartsWith(evidencePrefix, StringComparison.Ordinal)
+                || !Guid.TryParseExact(evidenceReference[evidencePrefix.Length..], "D", out var evidenceId))
                 return (null, "evidence_reference_invalid");
             await using var evidenceCheck = new NpgsqlCommand("""
                 SELECT EXISTS (
