@@ -93,6 +93,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Audit built-in runtime dependency policy
+        run: python tools/mobile/verify_builtin_runtime.py
       - name: Get Flutter dependencies
         working-directory: frontend/academiyat_app
         run: flutter pub get
