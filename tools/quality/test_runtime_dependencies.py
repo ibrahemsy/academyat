@@ -36,6 +36,12 @@ class RuntimeDependencyPolicyTests(unittest.TestCase):
     def test_dynamic_remote_script_source_is_detected(self):
         self.assertIsNotNone(MODULE.REMOTE_JS_EXECUTOR.search('script.src = "https://cdn.example/runtime.js"'))
 
+    def test_remote_lesson_media_url_is_allowed(self):
+        self.assertIsNone(MODULE.REMOTE_JS_EXECUTOR.search('video.src = "https://media.example/lesson.mp4"'))
+
+    def test_remote_script_element_source_is_rejected(self):
+        self.assertIsNotNone(MODULE.REMOTE_JS_EXECUTOR.search('scriptElement.src = "https://cdn.example/runtime.js"'))
+
     def test_local_bootstrap_is_allowed(self):
         self.assertIsNone(MODULE.REMOTE_HTML_RESOURCE.search('<script src="flutter_bootstrap.js" async></script>'))
 
