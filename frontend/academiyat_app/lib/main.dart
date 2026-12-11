@@ -104,8 +104,14 @@ Uri buildCertificatePageUri({
   }
 
   final configuredPage = pageUrl?.trim() ?? '';
-  final apiDirectory = apiUri.replace(
-    path: '${apiUri.path.replaceFirst(RegExp(r'/+
+  var apiDirectoryPath = apiUri.path;
+  while (apiDirectoryPath.endsWith('/')) {
+    apiDirectoryPath = apiDirectoryPath.substring(0, apiDirectoryPath.length - 1);
+  }
+  final apiDirectory = apiUri.replace(path: apiDirectoryPath + '/');
+  final targetUri = configuredPage.isEmpty
+      ? apiDirectory.resolve('certificate.html')
+      : Uri.tryParse(configuredPage);
   if (targetUri == null ||
       !targetUri.hasScheme ||
       targetUri.host.isEmpty ||
