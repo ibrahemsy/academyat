@@ -371,6 +371,13 @@ app.MapGet("/api/v1/media/{assetId:guid}/access", async (
             return Results.Problem(title: "Configure Media:PublicBaseUrl with the public HTTPS API origin", statusCode: 503);
         publicOrigin = $"{request.Scheme}://{request.Host}";
     }
+    // The short-lived stream URL contains a bearer-like capability token.
+    // Never let browsers or intermediary caches retain this response, and prevent
+    // the page URL from being sent as a referrer to another origin.
+    request.HttpContext.Response.Headers["Cache-Control"] = "private, no-store";
+    request.HttpContext.Response.Headers["Pragma"] = "no-cache";
+    request.HttpContext.Response.Headers["Referrer-Policy"] = "no-referrer";
+    request.HttpContext.Response.Headers["X-Content-Type-Options"] = "nosniff";
     var streamUrl = $"{publicOrigin}/api/v1/media/{assetId}/stream?token={Uri.EscapeDataString(token)}";
     return Results.Ok(new
     {
