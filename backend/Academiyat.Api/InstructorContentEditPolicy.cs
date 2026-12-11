@@ -1,0 +1,55 @@
+using System.Text.Json.Nodes;
+
+namespace Academiyat.Api;
+
+/// <summary>
+/// Restricts instructors to editing content that is still in draft/review,
+/// based on both the persisted resource and the submitted replacement.
+/// </summary>
+public static class InstructorContentEditPolicy
+{
+    public static bool CanEditWithoutPublishing(
+        JsonObject persistedLevel, string documentType, JsonObject requestedDocument)
+    {
+        try
+        {
+            var documentId = requestedDocument["id"]?.GetValue<string>();
+            if (string.IsNullOrWhiteSpace(documentId)) return false;
+
+            JsonObject? persistedDocument = documentType switch
+            {
+                "level" when persistedLevel["id"]?.GetValue<string>() == documentId => persistedLevel,
+                "lesson" => (persistedLevel["units"] as JsonArray ?? new JsonArray())
+                    .OfType<JsonObject>()
+                    .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
+                "assessment" => (persistedLevel["assessments"] as JsonArray ?? new JsonArray())
+                    .OfType<JsonObject>()
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
+                _ => null
+            };
+
+            if (persistedDocument is null) return false;
+
+            var persistedStatus = persistedDocument["status"]?.GetValue<string>();
+            var persistedReview = persistedDocument["reviewStatus"]?.GetValue<string>()
+                ?? persistedDocument["provenance"]?["reviewStatus"]?.GetValue<string>();
+            var requestedStatus = requestedDocument["status"]?.GetValue<string>();
+            var requestedReview = requestedDocument["reviewStatus"]?.GetValue<string>()
+                ?? requestedDocument["provenance"]?["reviewStatus"]?.GetValue<string>();
+
+            return (persistedStatus is "draft" or "review")
+                && (persistedReview is null or "needs_review" or "in_review")
+                && (requestedStatus is "draft" or "review")
+                && (requestedReview is null or "needs_review" or "in_review");
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return false;
+        }
+    }
+}
