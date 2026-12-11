@@ -2809,9 +2809,9 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   Future<void> _loadProfile() async {
-    final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null || token.isEmpty) return;
     try {
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (token == null || token.isEmpty) return;
       final response = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/auth/me'),
         headers: {'Authorization': 'Bearer $token'},
@@ -2822,7 +2822,7 @@ class _AuthPageState extends State<AuthPage> {
         await _tokenStorage.delete(key: 'access_token');
       }
     } catch (_) {
-      // Keep the screen usable when the API is temporarily offline.
+      // Keep the screen usable when secure storage or the API is temporarily unavailable.
     }
   }
 
@@ -2855,6 +2855,12 @@ class _AuthPageState extends State<AuthPage> {
       if (!mounted) return;
       setState(() => _profile = Map<String, dynamic>.from(jsonDecode(profileResponse.body) as Map));
     } catch (error) {
+      // A token is useful only after the authenticated profile has loaded successfully.
+      try {
+        await _tokenStorage.delete(key: 'access_token');
+      } catch (_) {
+        // Preserve the original authentication error.
+      }
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -2904,6 +2910,12 @@ class _AuthPageState extends State<AuthPage> {
         });
       }
     } catch (error) {
+      // Do not retain a partially established session after registration/profile loading fails.
+      try {
+        await _tokenStorage.delete(key: 'access_token');
+      } catch (_) {
+        // Preserve the original registration error.
+      }
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _busy = false);
