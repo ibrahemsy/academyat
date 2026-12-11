@@ -26,6 +26,43 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Create_course_rejects_stage_mismatch_without_creating_orphan_file()
+    {
+        var catalog = new JsonObject
+        {
+            ["academies"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "academy-one",
+                    ["title"] = new JsonObject { ["ar"] = "أكاديمية الاختبار" },
+                    ["stage"] = "university"
+                }
+            },
+            ["courses"] = new JsonArray()
+        };
+        await File.WriteAllTextAsync(CatalogPath(), catalog.ToJsonString());
+
+        var result = await _store.CreateCourseAsync(
+            "academy-one",
+            new JsonObject
+            {
+                ["documentType"] = "course",
+                ["id"] = "wrong-stage-course",
+                ["title"] = new JsonObject { ["ar"] = "دورة بمرحلة خاطئة" },
+                ["academic"] = new JsonObject { ["stage"] = "secondary" }
+            },
+            CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("academy_stage_mismatch", result.Error);
+        Assert.False(File.Exists(Path.Combine(_root, "academies", "academy-one", "courses",
+            "wrong-stage-course", "course.json")));
+        var savedCatalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        Assert.Empty(savedCatalog["courses"]!.AsArray());
+    }
+
+    [Fact]
     public async Task Create_level_updates_course_and_catalog_together()
     {
         await SeedAcademyAndCourseAsync();
