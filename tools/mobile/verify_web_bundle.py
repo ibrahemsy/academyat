@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Verify the generated Flutter Web entry page loads executable assets locally."""
+"""Verify Flutter Web executable entry assets are bundled in the build output."""
 from __future__ import annotations
 
 import re
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "frontend" / "academiyat_app" / "build" / "web"
 INDEX = WEB / "index.html"
 
@@ -29,22 +29,53 @@ for tag in re.finditer(r"<(script|link)\b[^>]*>", html, flags=re.IGNORECASE):
         executable_refs.append(match.group(1))
 
 if not executable_refs:
-    raise SystemExit("No local executable Flutter Web entry assets were found in index.html")
+    raise SystemExit("No executable Flutter Web entry assets were found in index.html")
 
 failures = []
+web_root = WEB.resolve()
 for reference in executable_refs:
     parsed = urlsplit(reference)
     if parsed.scheme or parsed.netloc or reference.startswith("//"):
         failures.append(f"Remote executable asset reference: {reference}")
         continue
-    local_path = (WEB / parsed.path).resolve()
+    relative_path = unquote(parsed.path).lstrip("/")
+    local_path = (WEB / relative_path).resolve()
     try:
-        local_path.relative_to(WEB.resolve())
+        local_path.relative_to(web_root)
     except ValueError:
         failures.append(f"Executable asset escapes the build directory: {reference}")
         continue
     if not local_path.is_file():
         failures.append(f"Referenced executable asset is missing: {reference}")
+
+# Inspect generated application/loader scripts for common remote code-loading paths.
+remote_module = re.compile(
+    r"""(?:\bimport\s*\(|\bfrom\s*)\s*["']\s*(?:https?:)?//""",
+    re.IGNORECASE,
+)
+remote_script_assignment = re.compile(
+    r"""(?:\.\s*src\s*=|\[\s*["']src["']\s*\]\s*=|\.setAttribute\s*\(\s*["']src["']\s*,)\s*["']\s*(?:https?:)?//""",
+    re.IGNORECASE,
+)
+remote_script_element = re.compile(
+    r"""<script\b[^>]*\bsrc\s*=\s*["']\s*(?:https?:)?//""",
+    re.IGNORECASE,
+)
+for script in WEB.rglob("*"):
+    if not script.is_file() or script.suffix.lower() not in {".js", ".mjs"}:
+        continue
+    try:
+        source = script.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        failures.append(f"Unable to inspect generated executable asset: {script.relative_to(WEB)}")
+        continue
+    relative = script.relative_to(WEB)
+    if remote_module.search(source):
+        failures.append(f"{relative}: remote executable module import")
+    if remote_script_assignment.search(source):
+        failures.append(f"{relative}: dynamically assigned remote script URL")
+    if remote_script_element.search(source):
+        failures.append(f"{relative}: remote script element")
 
 if failures:
     print("Flutter Web bundled-runtime verification failed:")
@@ -52,4 +83,7 @@ if failures:
         print(f" - {failure}")
     sys.exit(1)
 
-print(f"Flutter Web bundle verified: {len(executable_refs)} executable asset reference(s) are local and present.")
+print(
+    f"Flutter Web bundle verified: {len(executable_refs)} local entry asset(s); "
+    "generated JavaScript contains no detected remote executable loaders."
+)
