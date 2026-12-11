@@ -301,6 +301,20 @@ public sealed class CourseSecurityTests : IDisposable
         using var saved = JsonDocument.Parse(await File.ReadAllTextAsync(levelPath));
         Assert.Equal(1, saved.RootElement.GetProperty("version").GetInt32());
         Assert.False(saved.RootElement.TryGetProperty("media", out _));
+
+        var replacementDocument = System.Text.Json.Nodes.JsonNode.Parse(
+            await File.ReadAllTextAsync(levelPath))!.AsObject();
+        replacementDocument["title"]!["ar"] = "عنوان معدل";
+        var updateResult = await store.UpdateLevelAsync(
+            "programming", "sample-course", "level-1", replacementDocument,
+            1, CancellationToken.None);
+
+        Assert.False(updateResult.Success);
+        Assert.Equal("course_level_reference_missing", updateResult.Error);
+        using var afterUpdate = JsonDocument.Parse(await File.ReadAllTextAsync(levelPath));
+        Assert.Equal("المستوى الأول", afterUpdate.RootElement
+            .GetProperty("title").GetProperty("ar").GetString());
+        Assert.Equal(1, afterUpdate.RootElement.GetProperty("version").GetInt32());
     }
 
     [Fact]
