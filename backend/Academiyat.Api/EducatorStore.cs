@@ -262,14 +262,39 @@ public sealed class EducatorStore : IAsyncDisposable
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            UPDATE educator_profiles
+            UPDATE educator_profiles AS profile
             SET status = 'submitted', updated_at = now()
-            WHERE user_id = @user_id AND status IN ('draft', 'submitted')
+            WHERE profile.user_id = @user_id
+              AND profile.status IN ('draft', 'submitted')
+              AND length(btrim(profile.display_name)) > 0
+              AND cardinality(profile.languages) > 0
+              AND cardinality(profile.teaching_modes) > 0
+              AND EXISTS (
+                  SELECT 1
+                  FROM educator_profile_categories AS profile_category
+                  JOIN educator_categories AS category
+                    ON category.code = profile_category.category_code
+                  WHERE profile_category.user_id = profile.user_id
+                    AND category.is_active = true
+              )
             RETURNING status;
             """, connection);
         command.Parameters.AddWithValue("user_id", userId);
         var result = await command.ExecuteScalarAsync(cancellationToken);
-        return result is null ? "profile_not_found_or_invalid_state" : null;
+        if (result is not null) return null;
+
+        // Distinguish an incomplete draft from a missing profile or a terminal state.
+        await using var check = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM educator_profiles
+                WHERE user_id = @user_id AND status IN ('draft', 'submitted')
+            );
+            """, connection);
+        check.Parameters.AddWithValue("user_id", userId);
+        var hasSubmittableProfile = await check.ExecuteScalarAsync(cancellationToken);
+        return hasSubmittableProfile is true
+            ? "profile_incomplete"
+            : "profile_not_found_or_invalid_state";
     }
 
     public async Task<(EducatorCredentialRecord? Credential, string? Error)> AddCredentialAsync(
