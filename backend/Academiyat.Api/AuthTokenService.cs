@@ -29,20 +29,27 @@ public sealed class AuthTokenService(IConfiguration configuration)
     {
         userId = Guid.Empty;
         if (string.IsNullOrWhiteSpace(token) || token.Length > 512) return false;
-        var parts = token.Split('.', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length != 2) return false;
+        // Do not normalize malformed separators: only the exact payload.signature
+        // representation emitted by CreateMediaAccessToken is accepted.
+        var separator = token.IndexOf('.');
+        if (separator <= 0 || separator != token.LastIndexOf('.') || separator == token.Length - 1)
+            return false;
+
         byte[] payloadBytes;
         byte[] suppliedSignature;
         try
         {
-            payloadBytes = WebEncoders.Base64UrlDecode(parts[0]);
-            suppliedSignature = WebEncoders.Base64UrlDecode(parts[1]);
+            payloadBytes = WebEncoders.Base64UrlDecode(token[..separator]);
+            suppliedSignature = WebEncoders.Base64UrlDecode(token[(separator + 1)..]);
         }
         catch (FormatException)
         {
             return false;
         }
 
+        // HMAC-SHA256 signatures are exactly 32 bytes. Reject other lengths
+        // before comparison so malformed encodings never reach token parsing.
+        if (suppliedSignature.Length != 32) return false;
         var expectedSignature = HMACSHA256.HashData(_key.Key, payloadBytes);
         if (!CryptographicOperations.FixedTimeEquals(expectedSignature, suppliedSignature))
             return false;
