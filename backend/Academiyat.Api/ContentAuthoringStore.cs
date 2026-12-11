@@ -690,6 +690,8 @@ public sealed class ContentAuthoringStore(
 
                 var version = root["version"]?.GetValue<int>() ?? 1;
                 if (version != expectedVersion) return Fail("version_conflict");
+
+                var originalLevel = (JsonObject)root.DeepClone();
                 var error = mutation(root);
                 if (error is not null) return Fail(error);
 
@@ -703,7 +705,24 @@ public sealed class ContentAuthoringStore(
                 course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
 
                 await WriteAtomicallyAsync(path, root, cancellationToken);
-                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+                try
+                {
+                    await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+                }
+                catch
+                {
+                    // Keep the level document and its course reference in sync
+                    // if the second write fails after the level was persisted.
+                    try
+                    {
+                        await WriteAtomicallyAsync(path, originalLevel, CancellationToken.None);
+                    }
+                    catch
+                    {
+                        // Best-effort rollback; preserve the original persistence error.
+                    }
+                    throw;
+                }
                 return new ContentWriteResult(true, null, root);
             }
             finally
