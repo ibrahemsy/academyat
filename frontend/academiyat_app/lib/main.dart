@@ -804,6 +804,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   Future<void> _enroll() async {
     if (_enrolling || _enrollmentId != null) return;
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null) {
       await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => const AuthPage(),
@@ -1543,6 +1544,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) {
+      titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
+      return;
+    }
     if (token == null) {
       setState(() => _authoringMessage = 'انتهت جلسة الدخول.');
       titleAr.dispose(); titleEn.dispose(); meetingUrl.dispose(); startsAt.dispose(); endsAt.dispose();
@@ -1940,7 +1945,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) {
+    if (!mounted || token == null) {
       id.dispose(); titleAr.dispose(); titleEn.dispose(); contentAr.dispose();
       return;
     }
@@ -2572,6 +2577,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
     final enrollmentId = await _tokenStorage.read(
       key: 'enrollment:${widget.academyId}:${widget.courseId}',
     );
+    if (!mounted) return;
     if (token == null || enrollmentId == null) {
       setState(() => _error = 'سجّل الدخول والتحق بالدورة قبل تقديم الاختبار');
       return;
@@ -3179,7 +3185,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
 
   Future<void> _createAcademyCourse(String stage) async {
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     setState(() {
       _savingMember = true;
       _message = null;
@@ -3278,7 +3284,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   Future<void> _addMember() async {
     if (_savingMember) return;
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     setState(() {
       _savingMember = true;
       _message = null;
