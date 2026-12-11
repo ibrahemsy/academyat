@@ -345,7 +345,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
     }
 
 
-    private static bool IsValidYouTubeChannelUrl(string? channelUrl)
+    public static bool IsValidYouTubeChannelUrl(string? channelUrl)
     {
         if (string.IsNullOrWhiteSpace(channelUrl) || channelUrl.Length > 2048
             || !Uri.TryCreate(channelUrl.Trim(), UriKind.Absolute, out var uri))
