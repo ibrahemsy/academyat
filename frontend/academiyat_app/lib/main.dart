@@ -973,7 +973,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       withReadStream: true,
       withData: false,
     );
-    if (picked == null || picked.files.isEmpty) return;
+    if (!mounted || picked == null || picked.files.isEmpty) return;
     final file = picked.files.single;
     final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
     final contentType = extension == 'mp4'
@@ -989,6 +989,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null) {
       setState(() => _courseEditorMessage = 'انتهت جلسة الدخول.');
       return;
@@ -1014,7 +1015,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         contentType: MediaType.parse(contentType),
       ));
       final sent = await request.send().timeout(const Duration(minutes: 20));
+      if (!mounted) return;
       final response = await http.Response.fromStream(sent);
+      if (!mounted) return;
       final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
       if (response.statusCode != 201) {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'فشل رفع الملف');
@@ -1023,6 +1026,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
+      if (!mounted) return;
       if (refreshed.statusCode != 200) throw Exception('تم رفع الملف لكن تعذر تحديث الدورة.');
       if (mounted) setState(() {
         _course = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
