@@ -398,8 +398,8 @@ public sealed class CourseSecurityTests : IDisposable
         };
         foreach (var field in sensitiveAnswerKeyFields)
         {
-            Assert.DoesNotContain($"\\\"{field}\\\"", courseJson, StringComparison.Ordinal);
-            Assert.DoesNotContain($"\\\"{field}\\\"", levelJson, StringComparison.Ordinal);
+            Assert.DoesNotContain($"\"{field}\"", courseJson);
+            Assert.DoesNotContain($"\"{field}\"", levelJson);
         }
         Assert.Contains("option-1", courseJson);
         Assert.Contains("option-2", courseJson);
