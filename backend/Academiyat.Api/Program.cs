@@ -159,36 +159,35 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     if (request.ContentLength > maxMediaUploadBytes)
         return Results.BadRequest(new { code = "media_request_too_large", maximumBytes = maxMediaUploadBytes });
 
-    var form = await request.ReadFormAsync(ct);
-    var file = form.Files.GetFile("file");
-    if (file is null || file.Length <= 0)
-        return Results.BadRequest(new { code = "media_file_required" });
-
-    var kind = form["kind"].ToString().Trim().ToLowerInvariant();
-    var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-    var validVideo = kind == "video"
-        && ((extension == ".mp4" && file.ContentType == "video/mp4")
-            || (extension == ".webm" && file.ContentType == "video/webm"));
-    var validPdf = kind == "pdf" && extension == ".pdf"
-        && file.ContentType == "application/pdf";
-    if (!validVideo && !validPdf)
-        return Results.BadRequest(new { code = "unsupported_media_type" });
-    var maximumBytes = validVideo ? 2L * 1024 * 1024 * 1024 : 50L * 1024 * 1024;
-    if (file.Length > maximumBytes)
-        return Results.BadRequest(new { code = "media_file_too_large", maximumBytes });
-    if (!int.TryParse(form["expectedVersion"], out var expectedVersion) || expectedVersion < 1)
-        return Results.BadRequest(new { code = "expected_version_required" });
-
     var assetId = Guid.NewGuid();
-    StoredMediaFile stored;
+    MultipartMediaUpload upload;
     try
     {
-        stored = await media.SaveAsync(file, academyId, assetId, extension, ct);
+        upload = await MultipartMediaUploadReader.ReadAndStoreAsync(request, media, academyId, assetId, ct);
+    }
+    catch (InvalidDataException)
+    {
+        return Results.BadRequest(new { code = "invalid_media_multipart" });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.BadRequest(new { code = "invalid_media_upload" });
     }
     catch (IOException)
     {
         return Results.Problem(title: "Private media storage is unavailable", statusCode: 503);
     }
+
+    if (upload.LessonId is not null || upload.UnitId is not null)
+    {
+        await media.DeleteAsync(upload.Stored.StorageKey);
+        return Results.BadRequest(new { code = "course_media_cannot_target_lesson_or_unit" });
+    }
+
+    var kind = upload.Kind;
+    var extension = upload.Extension;
+    var expectedVersion = upload.ExpectedVersion;
+    var stored = upload.Stored;
 
     if (!await media.HasValidSignatureAsync(stored.StorageKey, extension, ct))
     {
@@ -200,7 +199,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     try
     {
         inserted = await identity.CreateMediaAssetAsync(
-            assetId, academyId, courseId, null, null, null, kind, file.FileName,
+            assetId, academyId, courseId, null, null, null, kind, upload.OriginalFileName,
             validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
             stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
     }
@@ -266,41 +265,36 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     if (request.ContentLength > maxMediaUploadBytes)
         return Results.BadRequest(new { code = "media_request_too_large", maximumBytes = maxMediaUploadBytes });
 
-    var form = await request.ReadFormAsync(ct);
-    var file = form.Files.GetFile("file");
-    if (file is null || file.Length <= 0)
-        return Results.BadRequest(new { code = "media_file_required" });
-
-    var kind = form["kind"].ToString().Trim().ToLowerInvariant();
-    var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-    var validVideo = kind == "video"
-        && ((extension == ".mp4" && file.ContentType == "video/mp4")
-            || (extension == ".webm" && file.ContentType == "video/webm"));
-    var validPdf = kind == "pdf" && extension == ".pdf"
-        && file.ContentType == "application/pdf";
-    if (!validVideo && !validPdf)
-        return Results.BadRequest(new { code = "unsupported_media_type" });
-    var maximumBytes = validVideo ? 2L * 1024 * 1024 * 1024 : 50L * 1024 * 1024;
-    if (file.Length > maximumBytes)
-        return Results.BadRequest(new { code = "media_file_too_large", maximumBytes });
-
-    var lessonId = string.IsNullOrWhiteSpace(form["lessonId"]) ? null : form["lessonId"].ToString();
-    var unitId = string.IsNullOrWhiteSpace(form["unitId"]) ? null : form["unitId"].ToString();
-    if (lessonId is not null && unitId is not null)
-        return Results.BadRequest(new { code = "choose_one_media_target" });
-    if (!int.TryParse(form["expectedVersion"], out var expectedVersion) || expectedVersion < 1)
-        return Results.BadRequest(new { code = "expected_version_required" });
-
     var assetId = Guid.NewGuid();
-    StoredMediaFile stored;
+    MultipartMediaUpload upload;
     try
     {
-        stored = await media.SaveAsync(file, academyId, assetId, extension, ct);
+        upload = await MultipartMediaUploadReader.ReadAndStoreAsync(request, media, academyId, assetId, ct);
+    }
+    catch (InvalidDataException)
+    {
+        return Results.BadRequest(new { code = "invalid_media_multipart" });
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.BadRequest(new { code = "invalid_media_upload" });
     }
     catch (IOException)
     {
         return Results.Problem(title: "Private media storage is unavailable", statusCode: 503);
     }
+
+    var kind = upload.Kind;
+    var extension = upload.Extension;
+    var expectedVersion = upload.ExpectedVersion;
+    var lessonId = upload.LessonId;
+    var unitId = upload.UnitId;
+    if (lessonId is not null && unitId is not null)
+    {
+        await media.DeleteAsync(upload.Stored.StorageKey);
+        return Results.BadRequest(new { code = "choose_one_media_target" });
+    }
+    var stored = upload.Stored;
 
     if (!await media.HasValidSignatureAsync(stored.StorageKey, extension, ct))
     {
@@ -312,7 +306,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     try
     {
         inserted = await identity.CreateMediaAssetAsync(
-            assetId, academyId, courseId, levelId, unitId, lessonId, kind, file.FileName,
+            assetId, academyId, courseId, levelId, unitId, lessonId, kind, upload.OriginalFileName,
             validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
             stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
     }
