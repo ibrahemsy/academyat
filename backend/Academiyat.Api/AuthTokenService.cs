@@ -16,6 +16,9 @@ public sealed class AuthTokenService(IConfiguration configuration)
             ?? throw new InvalidOperationException("Auth:SigningKey is required.")));
 
 
+    public static bool AllowsQueryStringMediaToken(string contentType) =>
+        !contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
+
     public string CreateMediaAccessToken(Guid assetId, Guid userId, TimeSpan? lifetime = null)
     {
         var expires = DateTimeOffset.UtcNow.Add(lifetime ?? TimeSpan.FromHours(2)).ToUnixTimeSeconds();
