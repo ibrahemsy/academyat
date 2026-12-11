@@ -70,13 +70,15 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         };
         if (creatorTypes is null || creatorTypes.Count == 0)
             return (null, "at_least_one_creator_type_required");
-        // Bound raw input size, then validate the normalized distinct selections.
-        // Repeated values should not be mistaken for too many selected creator types.
+        // Bound both collection size and individual values before normalization.
+        // Reject malformed entries instead of silently dropping them from the request.
         if (creatorTypes.Count > 25)
             return (null, "too_many_creator_types");
+        if (creatorTypes.Any(t => string.IsNullOrWhiteSpace(t) || t.Length > 64))
+            return (null, "invalid_creator_type");
 
+        // Repeated values should not be mistaken for too many selected creator types.
         var requestedTypes = creatorTypes
-            .Where(t => !string.IsNullOrWhiteSpace(t))
             .Select(t => t.Trim().ToLowerInvariant())
             .Distinct(StringComparer.Ordinal)
             .ToArray();
