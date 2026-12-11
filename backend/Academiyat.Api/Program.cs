@@ -6,7 +6,6 @@ using System.Text.Json.Nodes;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.AspNetCore.Http.Features;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,8 +14,6 @@ const long maxMediaUploadBytes = 2L * 1024 * 1024 * 1024 + 10L * 1024 * 1024;
 // Keep ordinary API requests bounded; only the authenticated media endpoints opt into the larger upload limit.
 builder.WebHost.ConfigureKestrel(options =>
     options.Limits.MaxRequestBodySize = defaultMaxRequestBodyBytes);
-builder.Services.Configure<FormOptions>(options =>
-    options.MultipartBodyLengthLimit = maxMediaUploadBytes);
 var signingKey = builder.Configuration["Auth:SigningKey"];
 if (string.IsNullOrWhiteSpace(signingKey))
 {
