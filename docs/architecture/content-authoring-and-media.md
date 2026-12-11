@@ -12,6 +12,12 @@ Question types: single choice, multiple choice, true/false, short answer, essay,
 ## Video by level and lesson
 A level and a lesson can each reference multiple media assets: overview, lecture, demonstration, recap, caption track and transcript. Upload flow: create authorized upload session -> direct resumable upload to private object storage -> scan -> transcode -> generate HLS/DASH renditions and thumbnails -> publish asset metadata. JSON contains asset IDs and playback policy, not raw file bytes.
 
+## Current protected media delivery implementation
+
+The current API stores uploaded media outside the web root and issues a short-lived, asset- and user-bound HMAC capability after checking academy/course access. Native video playback receives the capability separately and sends it in the HTTP `Authorization: Bearer` header; the video stream endpoint validates that header and does not put the capability in the playback URL. Query-string capability tokens remain as a compatibility path for external PDF viewers that cannot attach custom headers. Access and stream responses use private/no-store cache directives and a no-referrer policy.
+
+This is not DRM and does not prevent an authorized learner from recording or capturing displayed content. The planned malware scanning, transcoding, HLS/DASH pipeline, dynamic per-user watermarking and hardened in-app PDF viewer are not yet implemented. Treat the query-token PDF path as more exposed to URL logging than header-authenticated video playback; production reverse proxies and observability pipelines should redact the `token` query parameter.
+
 ## Google Meet
 For an online course or level session, instructor schedules a live session and the backend uses an authorized Google OAuth integration to create a Calendar event with Google Meet conference data. Save event ID, join URL, start/end, timezone, organizer and visibility policy. Only enrolled learners and assigned instructors can retrieve the join URL. A Google Meet link is not treated as a video upload and attendance is not assumed unless supported by an authorized integration.
 
