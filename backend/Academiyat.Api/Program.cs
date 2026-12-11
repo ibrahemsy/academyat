@@ -200,7 +200,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     {
         inserted = await identity.CreateMediaAssetAsync(
             assetId, academyId, courseId, null, null, null, kind, upload.OriginalFileName,
-            validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
+            stored.ContentType,
             stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
     }
     catch
@@ -307,7 +307,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     {
         inserted = await identity.CreateMediaAssetAsync(
             assetId, academyId, courseId, levelId, unitId, lessonId, kind, upload.OriginalFileName,
-            validVideo ? "video/" + (extension == ".mp4" ? "mp4" : "webm") : "application/pdf",
+            stored.ContentType,
             stored.StorageKey, stored.SizeBytes, stored.Sha256, userId.Value, ct);
     }
     catch
