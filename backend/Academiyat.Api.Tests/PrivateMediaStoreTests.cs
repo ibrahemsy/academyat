@@ -183,6 +183,27 @@ public sealed class PrivateMediaStoreTests : IDisposable
             Assert.Empty(Directory.EnumerateFiles(_mediaRoot, "*", SearchOption.AllDirectories));
     }
 
+    [Fact]
+    public async Task Create_new_collision_does_not_delete_existing_media()
+    {
+        var assetId = Guid.NewGuid();
+        var directory = Path.Combine(_mediaRoot, "programming");
+        Directory.CreateDirectory(directory);
+        var existingPath = Path.Combine(directory, $"{assetId:N}.pdf");
+        var existingBytes = Encoding.ASCII.GetBytes("%PDF-1.7\\nexisting asset");
+        await File.WriteAllBytesAsync(existingPath, existingBytes);
+
+        var incomingBytes = Encoding.ASCII.GetBytes("%PDF-1.7\\nincoming asset");
+        await using var source = new MemoryStream(incomingBytes);
+        var store = new PrivateMediaStore(_environment, _configuration);
+
+        await Assert.ThrowsAsync<IOException>(() => store.SaveAsync(
+            source, "application/pdf", incomingBytes.Length,
+            "programming", assetId, ".pdf", CancellationToken.None));
+
+        Assert.Equal(existingBytes, await File.ReadAllBytesAsync(existingPath));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
