@@ -33,10 +33,28 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
         }
     }
 
-    public async Task<StoredMediaFile> SaveAsync(
+    public Task<StoredMediaFile> SaveAsync(
         IFormFile file, string academyId, Guid assetId, string extension,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(file);
+        if (file.Length <= 0)
+            throw new InvalidOperationException("Media file must not be empty.");
+        return SaveAsync(file.OpenReadStream(), file.ContentType, file.Length,
+            academyId, assetId, extension, cancellationToken);
+    }
+
+    // Stream overload is used by multipart streaming endpoints so request bodies
+    // can be written directly to private storage without buffering the full file.
+    // The caller owns the input stream; this method only owns the destination file.
+    public async Task<StoredMediaFile> SaveAsync(
+        Stream input, string contentType, long? declaredLength,
+        string academyId, Guid assetId, string extension,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (!input.CanRead)
+            throw new ArgumentException("Media input stream must be readable.", nameof(input));
         if (!System.Text.RegularExpressions.Regex.IsMatch(
             academyId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"))
             throw new InvalidOperationException("Invalid academy identifier.");
@@ -47,7 +65,7 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             ".mp4" or ".webm" => 2L * 1024 * 1024 * 1024,
             _ => throw new InvalidOperationException("Unsupported media extension.")
         };
-        if (file.Length <= 0 || file.Length > maximumBytes)
+        if (declaredLength is <= 0 || declaredLength > maximumBytes)
             throw new InvalidOperationException("Media file size is outside the permitted limit.");
 
         var directory = Path.Combine(Root, academyId);
@@ -59,7 +77,6 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             long written = 0;
             using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             var buffer = new byte[128 * 1024];
-            await using (var input = file.OpenReadStream())
             await using (var output = new FileStream(
                 fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 buffer.Length, FileOptions.Asynchronous | FileOptions.SequentialScan))
@@ -69,17 +86,20 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
                     var read = await input.ReadAsync(buffer.AsMemory(), cancellationToken);
                     if (read == 0) break;
                     written += read;
-                    if (written > maximumBytes)
-                        throw new InvalidOperationException("Media file exceeded its permitted size while being stored.");
+                    if (written > maximumBytes || (declaredLength.HasValue && written > declaredLength.Value))
+                        throw new InvalidOperationException("Media file exceeded its declared or permitted size.");
                     hasher.AppendData(buffer, 0, read);
                     await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                 }
                 await output.FlushAsync(cancellationToken);
             }
 
+            if (written <= 0 || (declaredLength.HasValue && written != declaredLength.Value))
+                throw new InvalidOperationException("Media stream length did not match its declared length.");
+
             return new StoredMediaFile(
                 $"{academyId}/{fileName}",
-                file.ContentType,
+                contentType,
                 written,
                 Convert.ToHexString(hasher.GetHashAndReset()).ToLowerInvariant());
         }
