@@ -76,6 +76,56 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal(1, course["contentVersion"]!.GetValue<int>());
     }
 
+    [Fact]
+    public async Task Update_course_updates_catalog_without_losing_level_count()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["levelRefs"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "existing-level",
+            ["path"] = "levels/existing-level.json",
+            ["title"] = new JsonObject { ["ar"] = "مستوى قائم" },
+            ["order"] = 1000,
+            ["version"] = 1
+        });
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+        var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        catalog["courses"]![0]!["levelCount"] = 1;
+        await File.WriteAllTextAsync(CatalogPath(), catalog.ToJsonString());
+
+        course["title"] = new JsonObject { ["ar"] = "عنوان محدث" };
+        var result = await _store.UpdateCourseAsync(
+            "academy-one", "course-one", course, 1, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        var savedCatalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        Assert.Equal(2, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Equal("عنوان محدث", savedCatalog["courses"]![0]!["title"]!["ar"]!.GetValue<string>());
+        Assert.Equal(1, savedCatalog["courses"]![0]!["levelCount"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public async Task Update_course_rolls_back_when_catalog_entry_is_missing()
+    {
+        await SeedAcademyAndCourseAsync();
+        var original = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        catalog["courses"]!.AsArray().Clear();
+        await File.WriteAllTextAsync(CatalogPath(), catalog.ToJsonString());
+        original["title"] = new JsonObject { ["ar"] = "يجب ألا يُحفظ" };
+
+        var result = await _store.UpdateCourseAsync(
+            "academy-one", "course-one", original, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("catalog_course_missing", result.Error);
+        var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Equal("دورة اختبار", savedCourse["title"]!["ar"]!.GetValue<string>());
+    }
+
     private async Task SeedAcademyAndCourseAsync()
     {
         var catalog = new JsonObject
