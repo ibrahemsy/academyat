@@ -88,6 +88,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("assessment-submit", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
     options.AddPolicy("sensitive-account", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -936,7 +947,7 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
     {
         return Results.Forbid();
     }
-}).RequireAuthorization();
+}).RequireAuthorization().RequireRateLimiting("assessment-submit");
 
 app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}/attempts", async (
     Guid enrollmentId, string academyId, string courseId, string levelId, string assessmentId,
@@ -980,58 +991,9 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
     {
         return Results.Forbid();
     }
-}).RequireAuthorization();
+}).RequireAuthorization().RequireRateLimiting("assessment-submit");
 
-app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/assessments/{assessmentId}/attempts", async (
-    Guid enrollmentId, string academyId, string courseId, string assessmentId,
-    SubmitAssessmentRequest request, ClaimsPrincipal principal, CourseContentStore content,
-    AssessmentGradingService grader, IdentityStore identity, CancellationToken ct) =>
-{
-    var userId = ActorId(principal);
-    if (userId is null) return Results.Unauthorized();
-    var courseJson = await content.ReadCourseAsync(academyId, courseId, ct);
-    if (courseJson is null) return Results.NotFound(new { code = "published_course_not_found" });
-    using (var course = System.Text.Json.JsonDocument.Parse(courseJson))
-    {
-        if (!course.RootElement.TryGetProperty("assessments", out var assessments)
-            || assessments.ValueKind != System.Text.Json.JsonValueKind.Array
-            || !assessments.EnumerateArray().Any(item =>
-                item.ValueKind == System.Text.Json.JsonValueKind.Object
-                && item.TryGetProperty("id", out var id)
-                && id.ValueKind == System.Text.Json.JsonValueKind.String
-                && id.GetString() == assessmentId))
-            return Results.NotFound(new { code = "published_assessment_not_found" });
-    }
 
-    var (grade, error) = await grader.GradeCourseAssessmentAsync(
-        academyId, courseId, assessmentId, request.Answers, ct);
-    if (error is not null)
-        return error is "course_not_found" or "course_not_published" or "assessment_not_found" or "assessment_not_published"
-            ? Results.NotFound(new { code = error })
-            : Results.BadRequest(new { code = error });
-
-    try
-    {
-        var attemptId = await identity.RecordAssessmentAttemptAsync(
-            userId.Value, enrollmentId, academyId, courseId, assessmentId, grade!, ct);
-        await identity.RecordAuditEventAsync(userId, academyId, "assessment.submitted", "assessment_attempt",
-            attemptId.ToString(), new JsonObject { ["assessmentId"] = assessmentId, ["scope"] = "course", ["passed"] = grade!.Passed }, ct);
-        return Results.Ok(new
-        {
-            attemptId,
-            assessmentId,
-            assessmentVersion = grade!.AssessmentVersion,
-            score = grade.Score,
-            maxScore = grade.MaxScore,
-            passed = grade.Passed,
-            passThresholdPercent = grade.PassThresholdPercent
-        });
-    }
-    catch (InvalidOperationException)
-    {
-        return Results.Forbid();
-    }
-}).RequireAuthorization();
 
 // Public documents contain catalogue metadata only. Private lesson assets and all
 // authoring, learner and institution operations must be protected by authorization.
