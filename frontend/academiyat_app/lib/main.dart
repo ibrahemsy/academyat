@@ -1713,7 +1713,9 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         contentType: MediaType.parse(contentType),
       ));
       final sent = await request.send().timeout(const Duration(minutes: 20));
+      if (!mounted) return;
       final response = await http.Response.fromStream(sent);
+      if (!mounted) return;
       final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
       if (response.statusCode != 201) {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'فشل رفع الملف');
@@ -1722,6 +1724,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
+      if (!mounted) return;
       if (refreshed.statusCode != 200) throw Exception('تم رفع الملف لكن تعذر تحديث المستوى.');
       if (mounted) setState(() {
         _level = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
@@ -6128,7 +6131,9 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         contentType: MediaType.parse(contentType),
       ));
       final sent = await request.send().timeout(const Duration(minutes: 20));
+      if (!mounted) return;
       final response = await http.Response.fromStream(sent);
+      if (!mounted) return;
       final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
       if (response.statusCode != 201) {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'فشل رفع الملف');
@@ -6137,6 +6142,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
+      if (!mounted) return;
       if (refreshed.statusCode != 200) throw Exception('تم رفع الملف لكن تعذر تحديث المستوى.');
       if (mounted) setState(() {
         _level = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
