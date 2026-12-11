@@ -45,6 +45,20 @@ else:
         FAILURES.append("pubspec.yaml contains dependency_overrides; resolve and lock dependencies explicitly")
 if not LOCKFILE.is_file():
     FAILURES.append("pubspec.lock is missing; resolve dependencies with Flutter and commit the generated lockfile")
+else:
+    # A transient lockfile created by flutter pub get in CI is not reproducible.
+    # Require the resolved dependency graph to be committed to source control.
+    import subprocess
+
+    tracked = subprocess.run(
+        ["git", "ls-files", "--error-unmatch", str(LOCKFILE.relative_to(ROOT))],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if tracked.returncode != 0:
+        FAILURES.append("pubspec.lock exists but is not tracked by Git; commit the generated lockfile")
 
 for path in APP.rglob("*"):
     if not path.is_file() or path.suffix.lower() not in SOURCE_SUFFIXES:
