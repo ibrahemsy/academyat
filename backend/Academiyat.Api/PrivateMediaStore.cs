@@ -33,14 +33,15 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
         }
     }
 
-    public Task<StoredMediaFile> SaveAsync(
+    public async Task<StoredMediaFile> SaveAsync(
         IFormFile file, string academyId, Guid assetId, string extension,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(file);
         if (file.Length <= 0)
             throw new InvalidOperationException("Media file must not be empty.");
-        return SaveAsync(file.OpenReadStream(), file.ContentType, file.Length,
+        await using var input = file.OpenReadStream();
+        return await SaveAsync(input, file.ContentType, file.Length,
             academyId, assetId, extension, cancellationToken);
     }
 
