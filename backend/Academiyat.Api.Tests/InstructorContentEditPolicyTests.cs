@@ -1,0 +1,87 @@
+using System.Text.Json.Nodes;
+using Academiyat.Api;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class InstructorContentEditPolicyTests
+{
+    [Theory]
+    [InlineData("published", "needs_review")]
+    [InlineData("draft", "approved")]
+    [InlineData("approved", "approved")]
+    public void Rejects_persisted_published_or_approved_content_even_if_request_downgrades_it(
+        string persistedStatus, string persistedReviewStatus)
+    {
+        var level = SeedLevel("lesson", persistedStatus, persistedReviewStatus);
+        var request = Lesson("lesson", "draft", "needs_review");
+
+        Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "lesson", request));
+    }
+
+    [Fact]
+    public void Allows_draft_lesson_to_remain_in_draft_review_flow()
+    {
+        var level = SeedLevel("lesson", "draft", "needs_review");
+        var request = Lesson("lesson", "review", "in_review");
+
+        Assert.True(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "lesson", request));
+    }
+
+    [Fact]
+    public void Applies_same_persisted_state_check_to_assessments()
+    {
+        var level = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["assessments"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "assessment-one",
+                    ["status"] = "published",
+                    ["reviewStatus"] = "approved"
+                }
+            }
+        };
+        var request = new JsonObject
+        {
+            ["id"] = "assessment-one",
+            ["status"] = "draft",
+            ["reviewStatus"] = "needs_review"
+        };
+
+        Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "assessment", request));
+    }
+
+    [Fact]
+    public void Rejects_unknown_resource_or_missing_identifier()
+    {
+        var level = SeedLevel("lesson", "draft", "needs_review");
+        Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "unknown", Lesson("lesson", "draft", "needs_review")));
+        Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "lesson", new JsonObject()));
+    }
+
+    private static JsonObject SeedLevel(string lessonId, string status, string reviewStatus) => new()
+    {
+        ["id"] = "level-one",
+        ["units"] = new JsonArray
+        {
+            new JsonObject
+            {
+                ["id"] = "unit-one",
+                ["lessons"] = new JsonArray
+                {
+                    Lesson(lessonId, status, reviewStatus)
+                }
+            }
+        }
+    };
+
+    private static JsonObject Lesson(string id, string status, string reviewStatus) => new()
+    {
+        ["id"] = id,
+        ["status"] = status,
+        ["reviewStatus"] = reviewStatus
+    };
+}
