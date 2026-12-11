@@ -1,0 +1,137 @@
+using System.Text.Json.Nodes;
+using Academiyat.Api;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.FileProviders;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class ContentAuthoringStoreTests : IDisposable
+{
+    private readonly string _root;
+    private readonly ContentAuthoringStore _store;
+
+    public ContentAuthoringStoreTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "academiyat-content-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(_root, "catalog"));
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Content:Root"] = _root
+            })
+            .Build();
+        _store = new ContentAuthoringStore(new TestEnvironment(_root), configuration);
+    }
+
+    [Fact]
+    public async Task Create_level_updates_course_and_catalog_together()
+    {
+        await SeedAcademyAndCourseAsync();
+        var result = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        Assert.Equal(2, course["contentVersion"]!.GetValue<int>());
+        Assert.Contains(course["levelRefs"]!.AsArray(),
+            item => item?["id"]?.GetValue<string>() == "level-one");
+        Assert.Equal(1, catalog["courses"]![0]!["levelCount"]!.GetValue<int>());
+        Assert.True(File.Exists(LevelPath("level-one")));
+    }
+
+    [Fact]
+    public async Task Create_level_rolls_back_course_and_level_when_catalog_entry_is_missing()
+    {
+        await SeedAcademyAndCourseAsync();
+        var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        catalog["courses"]!.AsArray().Clear();
+        await File.WriteAllTextAsync(CatalogPath(), catalog.ToJsonString());
+
+        var result = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("orphan-level"), 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("catalog_course_missing", result.Error);
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, course["contentVersion"]!.GetValue<int>());
+        Assert.Empty(course["levelRefs"]!.AsArray());
+        Assert.False(File.Exists(LevelPath("orphan-level")));
+    }
+
+    [Fact]
+    public async Task Create_level_rejects_stale_course_version_without_writing_files()
+    {
+        await SeedAcademyAndCourseAsync();
+
+        var result = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("stale-level"), 9, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("version_conflict", result.Error);
+        Assert.False(File.Exists(LevelPath("stale-level")));
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, course["contentVersion"]!.GetValue<int>());
+    }
+
+    private async Task SeedAcademyAndCourseAsync()
+    {
+        var catalog = new JsonObject
+        {
+            ["academies"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "academy-one",
+                    ["title"] = new JsonObject { ["ar"] = "أكاديمية الاختبار" },
+                    ["stage"] = "university",
+                    ["registrationMode"] = "approval"
+                }
+            },
+            ["courses"] = new JsonArray()
+        };
+        await File.WriteAllTextAsync(CatalogPath(), catalog.ToJsonString());
+
+        var result = await _store.CreateCourseAsync(
+            "academy-one",
+            new JsonObject
+            {
+                ["documentType"] = "course",
+                ["id"] = "course-one",
+                ["title"] = new JsonObject { ["ar"] = "دورة اختبار" },
+                ["description"] = new JsonObject { ["ar"] = "وصف" },
+                ["academic"] = new JsonObject { ["stage"] = "university" }
+            },
+            CancellationToken.None);
+        Assert.True(result.Success);
+    }
+
+    private static JsonObject NewLevel(string id) => new()
+    {
+        ["documentType"] = "level",
+        ["id"] = id,
+        ["courseId"] = "course-one",
+        ["title"] = new JsonObject { ["ar"] = "المستوى الأول" }
+    };
+
+    private string CatalogPath() => Path.Combine(_root, "catalog", "courses-index.json");
+    private string CoursePath() => Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "course.json");
+    private string LevelPath(string id) => Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "levels", id + ".json");
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
+    }
+
+    private sealed class TestEnvironment(string contentRoot) : IWebHostEnvironment
+    {
+        public string ApplicationName { get; set; } = "Academiyat.Api.Tests";
+        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+        public string WebRootPath { get; set; } = Path.Combine(contentRoot, "wwwroot");
+        public string EnvironmentName { get; set; } = "Development";
+        public string ContentRootPath { get; set; } = contentRoot;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+}
