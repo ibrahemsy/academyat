@@ -190,10 +190,10 @@ public sealed class PrivateMediaStoreTests : IDisposable
         var directory = Path.Combine(_mediaRoot, "programming");
         Directory.CreateDirectory(directory);
         var existingPath = Path.Combine(directory, $"{assetId:N}.pdf");
-        var existingBytes = Encoding.ASCII.GetBytes("%PDF-1.7\\nexisting asset");
+        var existingBytes = Encoding.ASCII.GetBytes("%PDF-1.7\nexisting asset");
         await File.WriteAllBytesAsync(existingPath, existingBytes);
 
-        var incomingBytes = Encoding.ASCII.GetBytes("%PDF-1.7\\nincoming asset");
+        var incomingBytes = Encoding.ASCII.GetBytes("%PDF-1.7\nincoming asset");
         await using var source = new MemoryStream(incomingBytes);
         var store = new PrivateMediaStore(_environment, _configuration);
 
@@ -208,18 +208,18 @@ public sealed class PrivateMediaStoreTests : IDisposable
     public async Task Multipart_reader_streams_pdf_after_bounded_metadata_fields()
     {
         const string boundary = "academiyat-test-boundary";
-        var payload = "%PDF-1.7\\nstreamed multipart pdf";
-        var body = $"--{boundary}\\r\\n" +
-            "Content-Disposition: form-data; name=\\"kind\\"\\r\\n\\r\\n" +
-            "pdf\\r\\n" +
-            $"--{boundary}\\r\\n" +
-            "Content-Disposition: form-data; name=\\"expectedVersion\\"\\r\\n\\r\\n" +
-            "1\\r\\n" +
-            $"--{boundary}\\r\\n" +
-            "Content-Disposition: form-data; name=\\"file\\"; filename=\\"lesson.pdf\\"\\r\\n" +
-            "Content-Type: application/pdf\\r\\n\\r\\n" +
-            payload + "\\r\\n" +
-            $"--{boundary}--\\r\\n";
+        var payload = "%PDF-1.7\nstreamed multipart pdf";
+        var body = $"--{boundary}\r\n" +
+            "Content-Disposition: form-data; name=\"kind\"\r\n\r\n" +
+            "pdf\r\n" +
+            $"--{boundary}\r\n" +
+            "Content-Disposition: form-data; name=\"expectedVersion\"\r\n\r\n" +
+            "1\r\n" +
+            $"--{boundary}\r\n" +
+            "Content-Disposition: form-data; name=\"file\"; filename=\"lesson.pdf\"\r\n" +
+            "Content-Type: application/pdf\r\n\r\n" +
+            payload + "\r\n" +
+            $"--{boundary}--\r\n";
         var context = new DefaultHttpContext();
         context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
         context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
@@ -242,11 +242,11 @@ public sealed class PrivateMediaStoreTests : IDisposable
     public async Task Multipart_reader_rejects_file_before_required_metadata()
     {
         const string boundary = "academiyat-invalid-order";
-        var body = $"--{boundary}\\r\\n" +
-            "Content-Disposition: form-data; name=\\"file\\"; filename=\\"lesson.pdf\\"\\r\\n" +
-            "Content-Type: application/pdf\\r\\n\\r\\n" +
-            "%PDF-1.7\\r\\n" +
-            $"--{boundary}--\\r\\n";
+        var body = $"--{boundary}\r\n" +
+            "Content-Disposition: form-data; name=\"file\"; filename=\"lesson.pdf\"\r\n" +
+            "Content-Type: application/pdf\r\n\r\n" +
+            "%PDF-1.7\r\n" +
+            $"--{boundary}--\r\n";
         var context = new DefaultHttpContext();
         context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
         context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
