@@ -151,6 +151,29 @@ public sealed class PrivateMediaStoreTests : IDisposable
         Assert.Null(store.OpenRead("programming/not-a-random-name.pdf"));
     }
 
+    [Theory]
+    [InlineData(".pdf", 52428801L)]
+    [InlineData(".mp4", 2147483649L)]
+    [InlineData(".webm", 2147483649L)]
+    public async Task Direct_stream_save_rejects_declared_size_above_format_limit(
+        string extension, long declaredLength)
+    {
+        await using var source = new MemoryStream(Encoding.ASCII.GetBytes("small input"));
+        var store = new PrivateMediaStore(_environment, _configuration);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveAsync(
+            source,
+            extension == ".pdf" ? "application/pdf" : "video/" + extension[1..],
+            declaredLength,
+            "programming",
+            Guid.NewGuid(),
+            extension,
+            CancellationToken.None));
+
+        if (Directory.Exists(_mediaRoot))
+            Assert.Empty(Directory.EnumerateFiles(_mediaRoot, "*", SearchOption.AllDirectories));
+    }
+
     [Fact]
     public async Task Direct_stream_save_verifies_declared_length_and_hash()
     {
