@@ -363,7 +363,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
 
         // This endpoint links creator channels, not arbitrary YouTube videos.
         var path = uri.AbsolutePath.Trim('/');
-        if (path.StartsWith('@', StringComparison.Ordinal))
+        if (path.StartsWith("@", StringComparison.Ordinal))
             return path.Length > 1;
 
         var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
