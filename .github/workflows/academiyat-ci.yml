@@ -120,6 +120,8 @@ jobs:
               raise SystemExit("Set the repository Actions variable ACADEMIYAT_API_URL to the real HTTPS API origin before building release clients.")
           PY
           flutter build web --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
+      - name: Verify generated Web executable assets are bundled locally
+        run: python tools/mobile/verify_web_bundle.py
       - name: Include the verified certificate page in the web artifact
         working-directory: frontend/academiyat_app
         run: cp ../../certificate.html build/web/certificate.html
