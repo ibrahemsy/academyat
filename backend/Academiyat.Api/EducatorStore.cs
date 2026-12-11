@@ -292,9 +292,40 @@ public sealed class EducatorStore : IAsyncDisposable
             return (null, "invalid_issuing_organization");
         if (expiresOn.HasValue && issuedOn.HasValue && expiresOn < issuedOn)
             return (null, "invalid_date_range");
+        if (!string.IsNullOrWhiteSpace(evidenceStorageKey))
+        {
+            if (evidenceStorageKey.Length > 512
+                || !System.Text.RegularExpressions.Regex.IsMatch(
+                    evidenceStorageKey,
+                    "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}/[a-fA-F0-9]{32}\\.pdf$"))
+                return (null, "invalid_evidence_storage_key");
+        }
+        else
+        {
+            evidenceStorageKey = null;
+        }
 
         var id = Guid.NewGuid();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        // A credential may only reference a ready PDF uploaded by this same educator.
+        // Never trust a client-supplied storage key as proof of ownership.
+        if (evidenceStorageKey is not null)
+        {
+            await using var evidenceCheck = new NpgsqlCommand("""
+                SELECT EXISTS (
+                    SELECT 1 FROM academy_media_assets
+                    WHERE storage_key = @storage_key
+                      AND uploaded_by = @user_id
+                      AND kind = 'pdf'
+                      AND status = 'ready'
+                );
+                """, connection);
+            evidenceCheck.Parameters.AddWithValue("storage_key", evidenceStorageKey);
+            evidenceCheck.Parameters.AddWithValue("user_id", userId);
+            if (await evidenceCheck.ExecuteScalarAsync(cancellationToken) is not true)
+                return (null, "evidence_not_owned_or_not_ready");
+        }
 
         // Ensure profile exists
         await using (var check = new NpgsqlCommand(
