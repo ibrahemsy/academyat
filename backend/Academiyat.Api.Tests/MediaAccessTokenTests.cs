@@ -17,6 +17,17 @@ public sealed class MediaAccessTokenTests
             })
             .Build());
 
+    [Theory]
+    [InlineData("video/mp4", false)]
+    [InlineData("VIDEO/webm", false)]
+    [InlineData("application/pdf", true)]
+    [InlineData("image/png", true)]
+    public void Query_string_media_tokens_are_allowed_only_for_non_video_content(
+        string contentType, bool expected)
+    {
+        Assert.Equal(expected, AuthTokenService.AllowsQueryStringMediaToken(contentType));
+    }
+
     [Fact]
     public void Media_token_is_bound_to_asset_and_user_and_expires()
     {
