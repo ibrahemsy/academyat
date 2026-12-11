@@ -765,6 +765,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     try {
       final document = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
       final token = await _tokenStorage.read(key: 'access_token');
+      if (!mounted) return;
       if (token == null) throw Exception('انتهت جلسة المدير.');
       final response = await http.put(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
@@ -869,7 +870,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     );
     if (accepted != true || !mounted) return;
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     try {
       final response = await http.delete(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors/${Uri.encodeComponent(email)}'),
@@ -904,7 +905,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   Future<void> _assignInstructor() async {
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     try {
       final response = await http.put(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors'),
@@ -1767,6 +1768,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     try {
       final replacement = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
       final token = await _tokenStorage.read(key: 'access_token');
+      if (!mounted) return;
       if (token == null) throw Exception('انتهت جلسة الدخول.');
       final response = await http.put(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
@@ -1833,7 +1835,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
 
   Future<void> _saveLessonDocument(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     try {
       final lessonId = lesson['id'].toString();
       final response = await http.put(
@@ -2023,6 +2025,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     try {
       final replacement = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
       final token = await _tokenStorage.read(key: 'access_token');
+      if (!mounted) return;
       if (token == null) throw Exception('انتهت جلسة المدير.');
       final assessmentId = assessment['id'].toString();
       final response = await http.put(
@@ -5177,6 +5180,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     try {
       final document = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
       final token = await _tokenStorage.read(key: 'access_token');
+      if (!mounted) return;
       if (token == null) throw Exception('انتهت جلسة المدير.');
       final response = await http.put(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
@@ -5281,7 +5285,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     );
     if (accepted != true || !mounted) return;
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     try {
       final response = await http.delete(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors/${Uri.encodeComponent(email)}'),
@@ -5316,7 +5320,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   Future<void> _assignInstructor() async {
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     try {
       final response = await http.put(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors'),
@@ -6179,6 +6183,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     try {
       final replacement = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
       final token = await _tokenStorage.read(key: 'access_token');
+      if (!mounted) return;
       if (token == null) throw Exception('انتهت جلسة الدخول.');
       final response = await http.put(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
@@ -6245,7 +6250,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
 
   Future<void> _saveLessonDocument(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) return;
+    if (!mounted || token == null) return;
     try {
       final lessonId = lesson['id'].toString();
       final response = await http.put(
@@ -6435,6 +6440,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     try {
       final replacement = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
       final token = await _tokenStorage.read(key: 'access_token');
+      if (!mounted) return;
       if (token == null) throw Exception('انتهت جلسة المدير.');
       final assessmentId = assessment['id'].toString();
       final response = await http.put(
