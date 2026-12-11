@@ -191,6 +191,7 @@ public sealed class ContentAuthoringStore(
             if (course is null) return Fail("course_not_found");
             var version = course["contentVersion"]?.GetValue<int>() ?? 1;
             if (version != expectedCourseVersion) return Fail("version_conflict");
+            var originalCourse = (JsonObject)course.DeepClone();
             if (course["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
             if (references.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == levelId))
                 return Fail("level_already_exists");
@@ -246,27 +247,43 @@ public sealed class ContentAuthoringStore(
 
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
             var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
-            await catalogGate.WaitAsync(cancellationToken);
+            var catalogGateHeld = false;
             try
             {
+                await catalogGate.WaitAsync(cancellationToken);
+                catalogGateHeld = true;
                 var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
-                if (catalog?["courses"] is JsonArray courses)
+                if (catalog?["courses"] is not JsonArray courses)
+                    throw new InvalidDataException("catalog_courses_missing");
+                var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
+                    item["academyId"]?.GetValue<string>() == academyId
+                    && item["id"]?.GetValue<string>() == courseId);
+                if (entry is null)
+                    throw new InvalidDataException("catalog_course_missing");
+
+                entry["levelCount"] = (entry["levelCount"]?.GetValue<int>() ?? 0) + 1;
+                entry["status"] = course["status"]?.DeepClone();
+                entry["visibility"] = course["visibility"]?.DeepClone();
+                catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+            }
+            catch
+            {
+                // A level is not committed unless its course and catalog indexes agree.
+                try
                 {
-                    var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
-                        item["academyId"]?.GetValue<string>() == academyId
-                        && item["id"]?.GetValue<string>() == courseId);
-                    if (entry is not null)
-                    {
-                        entry["levelCount"] = (entry["levelCount"]?.GetValue<int>() ?? 0) + 1;
-                        entry["status"] = course["status"]?.DeepClone();
-                        entry["visibility"] = course["visibility"]?.DeepClone();
-                        await WriteAtomicallyAsync(catalogPath, catalog!, cancellationToken);
-                    }
+                    await WriteAtomicallyAsync(coursePath, originalCourse, CancellationToken.None);
+                    if (File.Exists(levelPath)) File.Delete(levelPath);
                 }
+                catch
+                {
+                    // Preserve the catalog persistence error; recovery can reconcile files.
+                }
+                throw;
             }
             finally
             {
-                catalogGate.Release();
+                if (catalogGateHeld) catalogGate.Release();
             }
             return new ContentWriteResult(true, null, document);
         }
