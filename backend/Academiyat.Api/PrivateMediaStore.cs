@@ -69,8 +69,12 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
         if (declaredLength is <= 0 || declaredLength > maximumBytes)
             throw new InvalidOperationException("Media file size is outside the permitted limit.");
 
-        var directory = Path.Combine(Root, academyId);
+        var root = Root;
+        Directory.CreateDirectory(root);
+        EnsureNotReparsePoint(root);
+        var directory = Path.Combine(root, academyId);
         Directory.CreateDirectory(directory);
+        EnsureNotReparsePoint(directory);
         var fileName = $"{assetId:N}{extension}";
         var fullPath = Path.Combine(directory, fileName);
         try
@@ -142,13 +146,33 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             || !System.Text.RegularExpressions.Regex.IsMatch(parts[1], "^[a-fA-F0-9]{32}[.](mp4|webm|pdf)$"))
             return null;
 
-        var path = Path.GetFullPath(Path.Combine(Root, parts[0], parts[1]));
-        if (!path.StartsWith(Path.GetFullPath(Root) + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        var root = Path.GetFullPath(Root);
+        var directory = Path.Combine(root, parts[0]);
+        if (IsReparsePoint(root) || IsReparsePoint(directory))
+            return null;
+
+        var path = Path.GetFullPath(Path.Combine(directory, parts[1]));
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison))
             return null;
         return File.Exists(path)
             ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
                 1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan)
             : null;
+    }
+
+    private static bool IsReparsePoint(string path)
+    {
+        if (!Directory.Exists(path)) return false;
+        return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+    }
+
+    private static void EnsureNotReparsePoint(string path)
+    {
+        if (IsReparsePoint(path))
+            throw new InvalidOperationException("Private media storage cannot use symbolic links or junctions.");
     }
 
     public Task DeleteAsync(string storageKey)
