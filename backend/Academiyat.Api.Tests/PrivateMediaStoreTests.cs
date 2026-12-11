@@ -239,6 +239,38 @@ public sealed class PrivateMediaStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Multipart_reader_deletes_stored_file_when_trailing_section_is_present()
+    {
+        const string boundary = "academiyat-trailing-section";
+        var payload = "%PDF-1.7\\ntrailing field test";
+        var body = $"--{boundary}\\r\\n" +
+            "Content-Disposition: form-data; name=\\"kind\\"\\r\\n\\r\\n" +
+            "pdf\\r\\n" +
+            $"--{boundary}\\r\\n" +
+            "Content-Disposition: form-data; name=\\"expectedVersion\\"\\r\\n\\r\\n" +
+            "1\\r\\n" +
+            $"--{boundary}\\r\\n" +
+            "Content-Disposition: form-data; name=\\"file\\"; filename=\\"lesson.pdf\\"\\r\\n" +
+            "Content-Type: application/pdf\\r\\n\\r\\n" +
+            payload + "\\r\\n" +
+            $"--{boundary}\\r\\n" +
+            "Content-Disposition: form-data; name=\\"unexpected\\"\\r\\n\\r\\n" +
+            "no\\r\\n" +
+            $"--{boundary}--\\r\\n";
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
+        context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
+        var store = new PrivateMediaStore(_environment, _configuration);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            MultipartMediaUploadReader.ReadAndStoreAsync(
+                context.Request, store, "programming", Guid.NewGuid(), CancellationToken.None));
+
+        if (Directory.Exists(_mediaRoot))
+            Assert.Empty(Directory.EnumerateFiles(_mediaRoot, "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
     public async Task Multipart_reader_rejects_file_before_required_metadata()
     {
         const string boundary = "academiyat-invalid-order";
