@@ -1669,7 +1669,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       withReadStream: true,
       withData: false,
     );
-    if (picked == null || picked.files.isEmpty) return;
+    if (!mounted || picked == null || picked.files.isEmpty) return;
     final file = picked.files.single;
     final extension = (file.extension ?? file.name.split('.').last).toLowerCase();
     final contentType = extension == 'mp4'
@@ -1685,6 +1685,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null) {
       setState(() => _authoringMessage = 'انتهت جلسة الدخول.');
       return;
@@ -1934,7 +1935,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         ),
       ),
     );
-    if (request == null) {
+    if (request == null || !mounted) {
       id.dispose(); titleAr.dispose(); titleEn.dispose(); contentAr.dispose();
       return;
     }
