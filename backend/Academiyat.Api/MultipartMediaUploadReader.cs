@@ -78,9 +78,7 @@ public static class MultipartMediaUploadReader
             var suppliedName = HeaderUtilities.RemoveQuotes(
                 disposition.FileNameStar.HasValue ? disposition.FileNameStar : disposition.FileName).Value ?? "";
             var originalFileName = Path.GetFileName(suppliedName.Replace('\\', '/'));
-            if (string.IsNullOrWhiteSpace(originalFileName)
-                || originalFileName.Length > 255
-                || originalFileName.Any(char.IsControl))
+            if (!IsValidOriginalFileName(originalFileName))
                 throw new InvalidDataException("Invalid original file name.");
             var extension = Path.GetExtension(originalFileName).ToLowerInvariant();
             var contentType = section.ContentType ?? "";
@@ -125,6 +123,12 @@ public static class MultipartMediaUploadReader
 
         throw new InvalidDataException("Media file is required.");
     }
+
+    public static bool IsValidOriginalFileName(string? fileName) =>
+        !string.IsNullOrWhiteSpace(fileName)
+        && fileName.Length <= 255
+        && fileName is not "." and not ".."
+        && !fileName.Any(char.IsControl);
 
     private static async Task<string> ReadBoundedFieldAsync(
         Stream input, CancellationToken cancellationToken)
