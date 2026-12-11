@@ -78,6 +78,10 @@ public static class MultipartMediaUploadReader
             var suppliedName = HeaderUtilities.RemoveQuotes(
                 disposition.FileNameStar.HasValue ? disposition.FileNameStar : disposition.FileName).Value ?? "";
             var originalFileName = Path.GetFileName(suppliedName.Replace('\\', '/'));
+            if (string.IsNullOrWhiteSpace(originalFileName)
+                || originalFileName.Length > 255
+                || originalFileName.Any(char.IsControl))
+                throw new InvalidDataException("Invalid original file name.");
             var extension = Path.GetExtension(originalFileName).ToLowerInvariant();
             var contentType = section.ContentType ?? "";
             var validVideo = kind == "video"
