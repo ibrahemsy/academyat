@@ -99,6 +99,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("media-access", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
 });
 builder.Services.AddSingleton<CourseContentStore>();
 builder.Services.AddCors(options =>
@@ -403,7 +414,7 @@ app.MapGet("/api/v1/media/{assetId:guid}/access", async (
         mediaAccessToken = token,
         expiresAt = DateTimeOffset.UtcNow.AddHours(2)
     });
-}).RequireAuthorization();
+}).RequireAuthorization().RequireRateLimiting("media-access");
 
 app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
     Guid assetId, HttpContext context, IdentityStore identity,
