@@ -20,8 +20,8 @@ for tag in re.finditer(r"<(script|link)\b[^>]*>", html, flags=re.IGNORECASE):
     markup = tag.group(0)
     is_script = tag.group(1).lower() == "script"
     is_module_preload = is_script or re.search(
-        r"""\brel\s*=\s*["']modulepreload["']""", markup, re.IGNORECASE
-    )
+        r"""\brel\s*=\s*["'](?:modulepreload|preload)["']""", markup, re.IGNORECASE
+    ) and re.search(r"""\bas\s*=\s*["']script["']""", markup, re.IGNORECASE)
     if not is_module_preload:
         continue
     match = re.search(r"""\b(?:src|href)\s*=\s*["']([^"']+)["']""", markup, re.IGNORECASE)
@@ -48,7 +48,6 @@ for reference in executable_refs:
     if not local_path.is_file():
         failures.append(f"Referenced executable asset is missing: {reference}")
 
-# Inspect generated application/loader scripts for common remote code-loading paths.
 remote_module = re.compile(
     r"""(?:\bimport\s*\(|\bfrom\s*)\s*["']\s*(?:https?:)?//""",
     re.IGNORECASE,
@@ -61,6 +60,23 @@ remote_script_element = re.compile(
     r"""<script\b[^>]*\bsrc\s*=\s*["']\s*(?:https?:)?//""",
     re.IGNORECASE,
 )
+
+def inspect_executable_source(label: str, source: str) -> None:
+    if remote_module.search(source):
+        failures.append(f"{label}: remote executable module import")
+    if remote_script_assignment.search(source):
+        failures.append(f"{label}: dynamically assigned remote script URL")
+    if remote_script_element.search(source):
+        failures.append(f"{label}: remote script element")
+
+# Inline scripts execute as part of index.html and must be checked too.
+for index, match in enumerate(
+    re.finditer(r"<script\b[^>]*>([\s\S]*?)</script\s*>", html, re.IGNORECASE),
+    start=1,
+):
+    if match.group(1).strip():
+        inspect_executable_source(f"index.html inline script #{index}", match.group(1))
+
 for script in WEB.rglob("*"):
     if not script.is_file() or script.suffix.lower() not in {".js", ".mjs"}:
         continue
@@ -69,13 +85,7 @@ for script in WEB.rglob("*"):
     except UnicodeDecodeError:
         failures.append(f"Unable to inspect generated executable asset: {script.relative_to(WEB)}")
         continue
-    relative = script.relative_to(WEB)
-    if remote_module.search(source):
-        failures.append(f"{relative}: remote executable module import")
-    if remote_script_assignment.search(source):
-        failures.append(f"{relative}: dynamically assigned remote script URL")
-    if remote_script_element.search(source):
-        failures.append(f"{relative}: remote script element")
+    inspect_executable_source(str(script.relative_to(WEB)), source)
 
 if failures:
     print("Flutter Web bundled-runtime verification failed:")
@@ -85,5 +95,5 @@ if failures:
 
 print(
     f"Flutter Web bundle verified: {len(executable_refs)} local entry asset(s); "
-    "generated JavaScript contains no detected remote executable loaders."
+    "inline and generated JavaScript contain no detected remote executable loaders."
 )
