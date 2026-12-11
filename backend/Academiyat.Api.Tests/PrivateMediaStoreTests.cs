@@ -143,6 +143,37 @@ public sealed class PrivateMediaStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_rejects_symlinked_academy_storage_directory()
+    {
+        var outside = Path.Combine(_root, "outside");
+        Directory.CreateDirectory(outside);
+        Directory.CreateDirectory(_mediaRoot);
+        var linkedDirectory = Path.Combine(_mediaRoot, "programming");
+        try
+        {
+            Directory.CreateSymbolicLink(linkedDirectory, outside);
+        }
+        catch (Exception exception) when (
+            exception is UnauthorizedAccessException
+            or PlatformNotSupportedException
+            or IOException)
+        {
+            // Some Windows and restricted CI environments do not permit symlink creation.
+            return;
+        }
+
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7\\nsymlink test");
+        await using var source = new MemoryStream(bytes);
+        var store = new PrivateMediaStore(_environment, _configuration);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveAsync(
+            source, "application/pdf", bytes.Length,
+            "programming", Guid.NewGuid(), ".pdf", CancellationToken.None));
+
+        Assert.Empty(Directory.EnumerateFiles(outside));
+    }
+
+    [Fact]
     public void Storage_key_cannot_escape_private_root()
     {
         var store = new PrivateMediaStore(_environment, _configuration);
