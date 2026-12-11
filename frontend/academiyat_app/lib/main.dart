@@ -2996,8 +2996,17 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   Future<void> _logout() async {
-    await _tokenStorage.delete(key: 'access_token');
-    if (mounted) setState(() => _profile = null);
+    try {
+      await _tokenStorage.delete(key: 'access_token');
+      if (mounted) setState(() => _profile = null);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تعذر إنهاء الجلسة بأمان. تحقق من صلاحية التخزين ثم أعد المحاولة.'),
+        ),
+      );
+    }
   }
 
   @override
