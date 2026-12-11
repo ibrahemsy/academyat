@@ -132,6 +132,8 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         await File.WriteAllTextAsync(CatalogPath(), catalog.ToJsonString());
 
         course["title"] = new JsonObject { ["ar"] = "عنوان محدث" };
+        // A client must not be able to erase server-managed level references.
+        course["levelRefs"] = new JsonArray();
         var result = await _store.UpdateCourseAsync(
             "academy-one", "course-one", course, 1, CancellationToken.None);
 
