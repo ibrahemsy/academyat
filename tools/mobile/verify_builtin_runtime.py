@@ -82,6 +82,8 @@ for path in APP.rglob("*"):
             FAILURES.append(f"{relative}: forbidden {label}")
     if path.suffix.lower() == ".html" and REMOTE_SCRIPT.search(source):
         FAILURES.append(f"{relative}: remote executable script URL")
+    if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_SCRIPT_ASSIGNMENT.search(source):
+        FAILURES.append(f"{relative}: dynamically assigned remote executable script URL")
     if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_MODULE.search(source):
         FAILURES.append(f"{relative}: remote executable module URL")
 
