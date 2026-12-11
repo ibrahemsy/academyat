@@ -138,5 +138,31 @@ void main() {
       expect(uri.queryParameters['api'], 'https://api.example.test');
       expect(uri.queryParameters['code'], 'AC/2026 001');
     });
+
+    test('rejects unsafe certificate page and API URLs', () {
+      expect(
+        () => buildCertificatePageUri(
+          apiUrl: 'https://api.example.test',
+          certificateNumber: 'AC-1',
+          pageUrl: 'javascript:alert(1)',
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => buildCertificatePageUri(
+          apiUrl: 'https://user:secret@api.example.test',
+          certificateNumber: 'AC-1',
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => buildCertificatePageUri(
+          apiUrl: 'https://api.example.test',
+          certificateNumber: 'AC-1',
+          pageUrl: 'https://user:secret@cert.example.test/certificate.html',
+        ),
+        throwsArgumentError,
+      );
+    });
   });
 }
