@@ -1324,7 +1324,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, store, academyId, courseId, levelId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, "level", request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
@@ -1352,7 +1352,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, store, academyId, courseId, levelId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, "lesson", request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
@@ -1367,7 +1367,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, store, academyId, courseId, levelId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, "assessment", request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
@@ -1423,8 +1423,8 @@ static async Task<bool> CanAccessCourseAsync(
 
 static async Task<bool> CanEditContentWithoutPublishingAsync(
     ClaimsPrincipal principal, IdentityStore store, ContentAuthoringStore content,
-    string academyId, string courseId, string levelId, JsonObject document,
-    CancellationToken cancellationToken)
+    string academyId, string courseId, string levelId, string expectedDocumentType,
+    JsonObject document, CancellationToken cancellationToken)
 {
     if (!await CanAccessCourseAsync(principal, store, academyId, courseId, cancellationToken))
         return false;
@@ -1446,7 +1446,7 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
     try
     {
         var level = JsonNode.Parse(levelJson)?.AsObject();
-        var documentType = document["documentType"]?.GetValue<string>();
+        var documentType = expectedDocumentType;
         var documentId = document["id"]?.GetValue<string>();
         if (level is null || string.IsNullOrWhiteSpace(documentId)) return false;
 
