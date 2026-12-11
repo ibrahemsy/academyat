@@ -432,6 +432,8 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
     // Query tokens remain supported for external PDF viewers that cannot attach
     // custom request headers; keep those tokens short-lived and no-store.
     var authorization = context.Request.Headers.Authorization.ToString();
+    var usesQueryToken = string.IsNullOrWhiteSpace(authorization)
+        && !string.IsNullOrWhiteSpace(context.Request.Query["token"]);
     var token = authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
         ? authorization["Bearer ".Length..].Trim()
         : string.IsNullOrWhiteSpace(authorization)
@@ -442,6 +444,10 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
         return Results.Unauthorized();
     var asset = await identity.GetMediaAssetAsync(assetId, ct);
     if (asset is null || asset.Status != "ready") return Results.NotFound();
+    // Query-string capabilities are retained only for external PDF viewers.
+    // Video playback must use the Authorization header to avoid URL/history/log leakage.
+    if (usesQueryToken && asset.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
+        return Results.Unauthorized();
     if (!await identity.CanAccessMediaAsync(userId, asset.AcademyId, asset.CourseId, ct))
         return Results.Forbid();
     var stream = media.OpenRead(asset.StorageKey);
