@@ -76,12 +76,16 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
         try
         {
             long written = 0;
+            var ownsPartialFile = false;
             using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             var buffer = new byte[128 * 1024];
             await using (var output = new FileStream(
                 fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 buffer.Length, FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
+                // Only remove the destination on failure if this invocation created it.
+                // A CreateNew collision must never delete another upload's existing file.
+                ownsPartialFile = true;
                 while (true)
                 {
                     var read = await input.ReadAsync(buffer.AsMemory(), cancellationToken);
@@ -106,7 +110,7 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
         }
         catch
         {
-            if (File.Exists(fullPath)) File.Delete(fullPath);
+            if (ownsPartialFile && File.Exists(fullPath)) File.Delete(fullPath);
             throw;
         }
     }
