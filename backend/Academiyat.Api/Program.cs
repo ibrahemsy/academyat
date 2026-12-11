@@ -1442,26 +1442,11 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
         academyId, courseId, levelId, cancellationToken);
     if (levelJson is null) return false;
 
-    JsonObject? current;
     try
     {
         var level = JsonNode.Parse(levelJson)?.AsObject();
-        var documentType = expectedDocumentType;
-        var documentId = document["id"]?.GetValue<string>();
-        if (level is null || string.IsNullOrWhiteSpace(documentId)) return false;
-
-        current = documentType switch
-        {
-            "level" when level["id"]?.GetValue<string>() == documentId => level,
-            "lesson" => level["units"]?.AsArray()
-                .OfType<JsonObject>()
-                .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
-                .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
-            "assessment" => (level["assessments"] as JsonArray ?? new JsonArray())
-                .OfType<JsonObject>()
-                .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
-            _ => null
-        };
+        return level is not null
+            && InstructorContentEditPolicy.CanEditWithoutPublishing(level, expectedDocumentType, document);
     }
     catch (InvalidOperationException)
     {
@@ -1471,19 +1456,6 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
     {
         return false;
     }
-
-    if (current is null) return false;
-    var currentStatus = current["status"]?.GetValue<string>();
-    var currentReviewStatus = current["reviewStatus"]?.GetValue<string>()
-        ?? current["provenance"]?["reviewStatus"]?.GetValue<string>();
-    var requestedStatus = document["status"]?.GetValue<string>();
-    var requestedReviewStatus = document["reviewStatus"]?.GetValue<string>()
-        ?? document["provenance"]?["reviewStatus"]?.GetValue<string>();
-
-    return (currentStatus is "draft" or "review")
-        && (currentReviewStatus is null or "needs_review" or "in_review")
-        && (requestedStatus is "draft" or "review")
-        && (requestedReviewStatus is null or "needs_review" or "in_review");
 }
 
 static IResult ToWriteResult(ContentWriteResult result)
