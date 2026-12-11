@@ -93,6 +93,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Verify Flutter entry point and class declarations
+        run: python tools/mobile/verify_flutter_source.py
       - name: Audit built-in runtime dependency policy and committed lockfile
         run: python tools/mobile/verify_builtin_runtime.py
       - name: Get Flutter dependencies from the committed lockfile
