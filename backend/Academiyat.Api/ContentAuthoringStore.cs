@@ -353,6 +353,9 @@ public sealed class ContentAuthoringStore(
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
             var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
             var updatedCourse = (JsonObject)replacement.DeepClone();
+            // Level references are server-managed: a course edit must not be able to
+            // detach existing level documents by submitting a shortened or empty array.
+            updatedCourse["levelRefs"] = originalCourse["levelRefs"]?.DeepClone() ?? new JsonArray();
             updatedCourse["contentVersion"] = currentVersion + 1;
             updatedCourse["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
             var courseWritten = false;
