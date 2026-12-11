@@ -283,6 +283,27 @@ public sealed class CourseSecurityTests : IDisposable
     }
 
     [Fact]
+    public async Task Level_mutation_rejects_orphaned_level_without_changing_its_file()
+    {
+        var coursePath = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "course.json");
+        var course = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(coursePath))!.AsObject();
+        course["levelRefs"] = new System.Text.Json.Nodes.JsonArray();
+        await File.WriteAllTextAsync(coursePath, course.ToJsonString());
+
+        var store = new ContentAuthoringStore(_environment, _configuration);
+        var result = await store.AttachMediaAssetAsync(
+            "programming", "sample-course", "level-1", null, null,
+            Guid.NewGuid(), "pdf", 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("course_level_reference_missing", result.Error);
+        var levelPath = Path.Combine(_root, "academies", "programming", "courses", "sample-course", "levels", "level-1.json");
+        using var saved = JsonDocument.Parse(await File.ReadAllTextAsync(levelPath));
+        Assert.Equal(1, saved.RootElement.GetProperty("version").GetInt32());
+        Assert.False(saved.RootElement.TryGetProperty("media", out _));
+    }
+
+    [Fact]
     public async Task Live_meeting_url_is_returned_only_by_the_enrollment_session_feed()
     {
         var store = new CourseContentStore(_environment, _configuration);
