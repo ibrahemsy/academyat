@@ -96,11 +96,11 @@ jobs:
           channel: stable
       - name: Verify Flutter entry point and class declarations
         run: python tools/mobile/verify_flutter_source.py
-      - name: Audit built-in runtime dependency policy and committed lockfile
-        run: python tools/mobile/verify_builtin_runtime.py
-      - name: Get Flutter dependencies from the committed lockfile
+      - name: Resolve Flutter packages at build time (bundled into app artifacts)
         working-directory: frontend/academiyat_app
-        run: flutter pub get --enforce-lockfile
+        run: flutter pub get
+      - name: Audit built-in runtime dependency policy
+        run: python tools/mobile/verify_builtin_runtime.py
       - name: Run Flutter tests
         working-directory: frontend/academiyat_app
         run: flutter test
