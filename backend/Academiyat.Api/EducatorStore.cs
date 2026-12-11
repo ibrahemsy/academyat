@@ -139,6 +139,8 @@ public sealed class EducatorStore : IAsyncDisposable
                     teaching_modes = EXCLUDED.teaching_modes,
                     experience_years = EXCLUDED.experience_years,
                     public_profile = EXCLUDED.public_profile,
+                    -- Any edit invalidates the previous review submission.
+                    status = 'draft',
                     updated_at = now()
                 RETURNING status, created_at, updated_at;
                 """, connection, transaction))
