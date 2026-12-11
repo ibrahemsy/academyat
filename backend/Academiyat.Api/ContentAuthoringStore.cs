@@ -225,7 +225,24 @@ public sealed class ContentAuthoringStore(
             });
             course["contentVersion"] = version + 1;
             course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+            try
+            {
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+            }
+            catch
+            {
+                // The level file must not remain orphaned if the course reference
+                // cannot be persisted. Preserve the original failure.
+                try
+                {
+                    if (File.Exists(levelPath)) File.Delete(levelPath);
+                }
+                catch
+                {
+                    // Best-effort rollback; the original persistence error is authoritative.
+                }
+                throw;
+            }
 
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
             var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
