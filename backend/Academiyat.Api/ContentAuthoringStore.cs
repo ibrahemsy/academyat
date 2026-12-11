@@ -657,7 +657,9 @@ public sealed class ContentAuthoringStore(
         string path, string academyId, string courseId, string levelId, int expectedVersion,
         Func<JsonObject, string?> mutation, CancellationToken cancellationToken)
     {
-        if (!Safe(courseId) || !Safe(levelId)) return Fail("invalid_identifier");
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId))
+            return Fail("invalid_identifier");
+
         var gate = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(cancellationToken);
         try
@@ -668,13 +670,6 @@ public sealed class ContentAuthoringStore(
                 || root["id"]?.GetValue<string>() != levelId
                 || root["courseId"]?.GetValue<string>() != courseId)
                 return Fail("document_identity_mismatch");
-            var version = root["version"]?.GetValue<int>() ?? 1;
-            if (version != expectedVersion) return Fail("version_conflict");
-            var error = mutation(root);
-            if (error is not null) return Fail(error);
-            root["version"] = version + 1;
-            root["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            await WriteAtomicallyAsync(path, root, cancellationToken);
 
             var coursePath = CoursePath(academyId, courseId);
             var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
@@ -682,25 +677,36 @@ public sealed class ContentAuthoringStore(
             try
             {
                 var course = await ReadObjectAsync(coursePath, cancellationToken);
-                if (course?["levelRefs"] is JsonArray references) {
-                    var reference = references.OfType<JsonObject>()
-                        .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
-                    if (reference is not null) {
-                        reference["version"] = version + 1;
-                        reference["status"] = root["status"]?.DeepClone();
-                        reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
-                        reference["title"] = root["title"]?.DeepClone();
-                        course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
-                        course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-                        await WriteAtomicallyAsync(coursePath, course, cancellationToken);
-                    }
-                }
+                if (course is null) return Fail("course_not_found");
+                if (course["levelRefs"] is not JsonArray references)
+                    return Fail("course_levels_missing");
+
+                var reference = references.OfType<JsonObject>()
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
+                if (reference is null) return Fail("course_level_reference_missing");
+
+                var version = root["version"]?.GetValue<int>() ?? 1;
+                if (version != expectedVersion) return Fail("version_conflict");
+                var error = mutation(root);
+                if (error is not null) return Fail(error);
+
+                root["version"] = version + 1;
+                root["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                reference["version"] = version + 1;
+                reference["status"] = root["status"]?.DeepClone();
+                reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
+                reference["title"] = root["title"]?.DeepClone();
+                course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+
+                await WriteAtomicallyAsync(path, root, cancellationToken);
+                await WriteAtomicallyAsync(coursePath, course, cancellationToken);
+                return new ContentWriteResult(true, null, root);
             }
             finally
             {
                 courseGate.Release();
             }
-            return new ContentWriteResult(true, null, root);
         }
         catch (JsonException)
         {
