@@ -22,6 +22,8 @@ DYNAMIC_CODE_PATTERNS = {
     "Dart mirrors": re.compile(r"\bdart:mirrors\b"),
     "JavaScript eval": re.compile(r"\beval\s*\("),
     "JavaScript Function constructor": re.compile(r"\bnew\s+Function\s*\("),
+    "JavaScript dynamic script element": re.compile(r"""document\s*\.\s*createElement\s*\(\s*[\'"]script[\'"]\s*\)""", re.IGNORECASE),
+    "JavaScript module loader": re.compile(r"\bSystem\s*\.\s*import\s*\("),
     "worker script loader": re.compile(r"\bimportScripts\s*\("),
 }
 REMOTE_SCRIPT = re.compile(
