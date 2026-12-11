@@ -9,8 +9,6 @@ public sealed class CreatorWorkspaceValidationTests
     [InlineData("https://youtube.com/@academy")]
     [InlineData("https://www.youtube.com/channel/UC123")]
     [InlineData("https://m.youtube.com/@academy")]
-    [InlineData("https://youtu.be/abc123")]
-    [InlineData("https://www.youtu.be/abc123")]
     public void YouTube_channel_url_accepts_supported_https_hosts(string value)
     {
         Assert.True(CreatorWorkspaceStore.IsValidYouTubeChannelUrl(value));
@@ -27,6 +25,10 @@ public sealed class CreatorWorkspaceValidationTests
     [InlineData("https://user:password@youtube.com/@academy")]
     [InlineData("https://youtube.com:8443/@academy")]
     [InlineData("ftp://youtube.com/@academy")]
+    [InlineData("https://youtu.be/abc123")]
+    [InlineData("https://www.youtu.be/abc123")]
+    [InlineData("https://youtube.com/")]
+    [InlineData("https://youtube.com/watch?v=abc123")]
     public void YouTube_channel_url_rejects_unsafe_or_unsupported_values(string value)
     {
         Assert.False(CreatorWorkspaceStore.IsValidYouTubeChannelUrl(value));
