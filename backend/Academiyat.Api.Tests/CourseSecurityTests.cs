@@ -391,11 +391,20 @@ public sealed class CourseSecurityTests : IDisposable
 
         Assert.NotNull(courseJson);
         Assert.NotNull(levelJson);
-        Assert.DoesNotContain("correctOptionIds", courseJson);
-        Assert.DoesNotContain("correctTextAnswers", courseJson);
-        Assert.DoesNotContain("explanation", courseJson);
-        Assert.DoesNotContain("correctOptionIds", levelJson);
-        Assert.DoesNotContain("correctTextAnswers", levelJson);
+        var sensitiveAnswerKeyFields = new[]
+        {
+            "correctOptionId", "correctOptionIds", "correctIndex", "answer", "answers",
+            "correctAnswer", "correctAnswers", "correctTextAnswers", "solution", "explanation"
+        };
+        foreach (var field in sensitiveAnswerKeyFields)
+        {
+            Assert.DoesNotContain($"\\\"{field}\\\"", courseJson, StringComparison.Ordinal);
+            Assert.DoesNotContain($"\\\"{field}\\\"", levelJson, StringComparison.Ordinal);
+        }
+        Assert.Contains("option-1", courseJson);
+        Assert.Contains("option-2", courseJson);
+        Assert.Contains("option-1", levelJson);
+        Assert.Contains("option-2", levelJson);
         Assert.DoesNotContain("private reviewer note", levelJson);
         using var level = JsonDocument.Parse(levelJson);
         var lesson = level.RootElement.GetProperty("units")[0].GetProperty("lessons")[0];
@@ -543,8 +552,15 @@ public sealed class CourseSecurityTests : IDisposable
                     new { id = "option-1", text = new { ar = "صحيح", en = "Correct" } },
                     new { id = "option-2", text = new { ar = "خطأ", en = "Wrong" } }
                 },
+                correctOptionId = "option-1",
                 correctOptionIds = new[] { "option-1" },
-                correctTextAnswers = Array.Empty<string>(),
+                correctIndex = 0,
+                answer = "option-1",
+                answers = new[] { "option-1" },
+                correctAnswer = "option-1",
+                correctAnswers = new[] { "option-1" },
+                correctTextAnswers = new[] { "الإجابة السرية" },
+                solution = new { ar = "حل داخلي", en = "Private solution" },
                 explanation = new { ar = "شرح داخلي", en = "Private explanation" },
                 points = 10
             }
