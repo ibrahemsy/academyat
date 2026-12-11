@@ -78,7 +78,52 @@ Uri buildCertificatePageUri({
   required String certificateNumber,
   String? pageUrl,
 }) {
-  final normalizedApi = apiUrl.trim().replaceFirst(RegExp(r'/+
+  final normalizedApi = apiUrl.trim().replaceFirst(RegExp(r'/+$'), '');
+  final apiUri = Uri.tryParse(normalizedApi);
+  if (apiUri == null ||
+      !apiUri.hasScheme ||
+      apiUri.host.isEmpty ||
+      !{'http', 'https'}.contains(apiUri.scheme.toLowerCase()) ||
+      apiUri.userInfo.isNotEmpty ||
+      apiUri.hasQuery ||
+      apiUri.hasFragment) {
+    throw ArgumentError.value(
+      apiUrl,
+      'apiUrl',
+      'API URL must be an absolute HTTP(S) URL without credentials, query, or fragment.',
+    );
+  }
+
+  final code = certificateNumber.trim();
+  if (code.isEmpty) {
+    throw ArgumentError.value(
+      certificateNumber,
+      'certificateNumber',
+      'Certificate number must not be empty.',
+    );
+  }
+
+  final configuredPage = pageUrl?.trim() ?? '';
+  final targetUri = configuredPage.isEmpty
+      ? apiUri.resolve('certificate.html')
+      : Uri.tryParse(configuredPage);
+  if (targetUri == null ||
+      !targetUri.hasScheme ||
+      targetUri.host.isEmpty ||
+      !{'http', 'https'}.contains(targetUri.scheme.toLowerCase()) ||
+      targetUri.userInfo.isNotEmpty) {
+    throw ArgumentError.value(
+      pageUrl,
+      'pageUrl',
+      'Certificate page URL must be an absolute HTTP(S) URL.',
+    );
+  }
+
+  return targetUri.replace(queryParameters: {
+    ...targetUri.queryParameters,
+    'api': normalizedApi,
+    'code': code,
+  });
 }
 
 double lessonPlaybackPercent(Duration position, Duration duration, {bool completed = false}) {
