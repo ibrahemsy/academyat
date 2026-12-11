@@ -43,6 +43,29 @@ public sealed class IdentityInputValidationTests
     }
 
     [Fact]
+    public async Task Login_rejects_oversized_password_before_database_access()
+    {
+        await using var store = CreateStore();
+        var result = await store.ValidateCredentialsAsync(
+            "student@example.org", new string('x', 257), CancellationToken.None);
+
+        Assert.Null(result.User);
+        Assert.Equal("invalid_credentials", result.Error);
+    }
+
+    [Fact]
+    public async Task Academy_registration_rejects_oversized_password_before_database_access()
+    {
+        await using var store = CreateStore();
+        var result = await store.RegisterForAcademyAsync(
+            "student@example.org", new string('x', 257), "academy", CancellationToken.None);
+
+        Assert.Null(result.User);
+        Assert.Null(result.MembershipStatus);
+        Assert.Equal("password_policy", result.Error);
+    }
+
+    [Fact]
     public async Task Password_change_requires_current_password_before_database_access()
     {
         await using var store = CreateStore();
