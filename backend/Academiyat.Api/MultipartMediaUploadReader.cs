@@ -28,7 +28,7 @@ public static class MultipartMediaUploadReader
         Guid assetId,
         CancellationToken cancellationToken)
     {
-        if (request.ContentLength is > 2_158_919_680L)
+        if (request.ContentLength is > 2_157_969_408L)
             throw new InvalidDataException("Media request is too large.");
 
         if (!MediaTypeHeaderValue.TryParse(request.ContentType, out var mediaType)
