@@ -362,15 +362,19 @@ public sealed class IdentityStore : IAsyncDisposable
             return "current_password_incorrect";
 
         var replacement = _passwordHasher.HashPassword(user, newPassword);
+        // Re-check the account state and old hash in the write itself. This prevents
+        // a concurrent password change or account deactivation from being overwritten
+        // after the password was verified above.
         await using var update = new NpgsqlCommand("""
             UPDATE academy_users
             SET password_hash = @hash, failed_login_count = 0, lockout_until = NULL
-            WHERE id = @id;
+            WHERE id = @id AND is_active = true AND password_hash = @current_hash;
             """, connection);
         update.Parameters.AddWithValue("hash", replacement);
         update.Parameters.AddWithValue("id", userId);
-        await update.ExecuteNonQueryAsync(cancellationToken);
-        return null;
+        update.Parameters.AddWithValue("current_hash", hash);
+        var updated = await update.ExecuteNonQueryAsync(cancellationToken);
+        return updated == 1 ? null : "current_password_incorrect";
     }
 
     public async Task<AcademyUser?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
