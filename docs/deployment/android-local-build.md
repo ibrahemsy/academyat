@@ -39,10 +39,10 @@ flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=http://192.168.1.20:8
 استبدل العنوان بعنوان الحاسوب الفعلي. يسمح إعداد الشبكة غير المشفرة في نسخة debug فقط. لا تستخدم HTTP في نسخة release أو على شبكة عامة. لبناء release، جهّز HTTPS وشهادة موثوقة للـ API ثم نفّذ:
 
 ```powershell
-flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://academy-api.local
+flutter build apk --release --dart-define=ACADEMIYAT_API_URL=https://api.your-domain.tld
 ```
 
-يتطلب التوزيع النهائي توقيع APK بمفتاح release خاص.
+استبدل `api.your-domain.tld` باسم نطاق API الحقيقي القابل للوصول من أجهزة المستخدمين، مع شهادة TLS موثوقة صادرة لذلك النطاق. هذا العنوان مثال توضيحي فقط؛ لا تستخدم نطاقاً وهمياً أو عنوان `.local` في نسخة release، ولا تضع أسراراً داخل `--dart-define`. يتطلب التوزيع النهائي توقيع APK بمفتاح release خاص.
 
 ## التحقق
 
