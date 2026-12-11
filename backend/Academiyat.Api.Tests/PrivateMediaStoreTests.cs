@@ -204,6 +204,62 @@ public sealed class PrivateMediaStoreTests : IDisposable
         Assert.Equal(existingBytes, await File.ReadAllBytesAsync(existingPath));
     }
 
+    [Fact]
+    public async Task Multipart_reader_streams_pdf_after_bounded_metadata_fields()
+    {
+        const string boundary = "academiyat-test-boundary";
+        var payload = "%PDF-1.7\\nstreamed multipart pdf";
+        var body = $"--{boundary}\\r\\n" +
+            "Content-Disposition: form-data; name=\\"kind\\"\\r\\n\\r\\n" +
+            "pdf\\r\\n" +
+            $"--{boundary}\\r\\n" +
+            "Content-Disposition: form-data; name=\\"expectedVersion\\"\\r\\n\\r\\n" +
+            "1\\r\\n" +
+            $"--{boundary}\\r\\n" +
+            "Content-Disposition: form-data; name=\\"file\\"; filename=\\"lesson.pdf\\"\\r\\n" +
+            "Content-Type: application/pdf\\r\\n\\r\\n" +
+            payload + "\\r\\n" +
+            $"--{boundary}--\\r\\n";
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
+        context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
+        context.Request.ContentLength = context.Request.Body.Length;
+        var store = new PrivateMediaStore(_environment, _configuration);
+
+        var upload = await MultipartMediaUploadReader.ReadAndStoreAsync(
+            context.Request, store, "programming", Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal("pdf", upload.Kind);
+        Assert.Equal(1, upload.ExpectedVersion);
+        Assert.Equal("lesson.pdf", upload.OriginalFileName);
+        Assert.Equal(Encoding.UTF8.GetByteCount(payload), upload.Stored.SizeBytes);
+        Assert.True(await store.HasValidSignatureAsync(
+            upload.Stored.StorageKey, ".pdf", CancellationToken.None));
+        await store.DeleteAsync(upload.Stored.StorageKey);
+    }
+
+    [Fact]
+    public async Task Multipart_reader_rejects_file_before_required_metadata()
+    {
+        const string boundary = "academiyat-invalid-order";
+        var body = $"--{boundary}\\r\\n" +
+            "Content-Disposition: form-data; name=\\"file\\"; filename=\\"lesson.pdf\\"\\r\\n" +
+            "Content-Type: application/pdf\\r\\n\\r\\n" +
+            "%PDF-1.7\\r\\n" +
+            $"--{boundary}--\\r\\n";
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
+        context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
+        var store = new PrivateMediaStore(_environment, _configuration);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            MultipartMediaUploadReader.ReadAndStoreAsync(
+                context.Request, store, "programming", Guid.NewGuid(), CancellationToken.None));
+
+        if (Directory.Exists(_mediaRoot))
+            Assert.Empty(Directory.EnumerateFiles(_mediaRoot, "*", SearchOption.AllDirectories));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
