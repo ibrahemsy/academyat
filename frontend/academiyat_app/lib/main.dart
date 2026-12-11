@@ -992,8 +992,15 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       }
       final streamUrl = (body as Map)['streamUrl'].toString();
       if (kind == 'video') {
+        // Keep the short-lived media capability out of the URL. The native
+        // video request sends it as an Authorization header instead.
+        final playbackUri = Uri.parse(streamUrl).replace(queryParameters: const {});
         if (mounted) await Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => VideoPlayerPage(title: 'فيديو الدورة', streamUrl: streamUrl),
+          builder: (_) => VideoPlayerPage(
+            title: 'فيديو الدورة',
+            streamUrl: playbackUri.toString(),
+            accessToken: token,
+          ),
         ));
       } else {
         final opened = await launchUrl(Uri.parse(streamUrl), mode: LaunchMode.externalApplication);
@@ -2418,7 +2425,12 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.streamUrl));
+    _controller = VideoPlayerController.networkUrl(
+      Uri.parse(widget.streamUrl),
+      httpHeaders: widget.accessToken == null
+          ? const {}
+          : {'Authorization': 'Bearer ${widget.accessToken}'},
+    );
     _controller.addListener(_handlePlaybackChange);
     _initialized = _initializePlayer();
   }
