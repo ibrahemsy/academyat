@@ -46,12 +46,27 @@ public sealed class MediaAccessTokenTests
     [InlineData("")]
     [InlineData("not-a-token")]
     [InlineData("a.b.c")]
+    [InlineData(".a.b")]
+    [InlineData("a..b")]
+    [InlineData("a.b.")]
     [InlineData("!.!")]
+    [InlineData("YQ.YQ")]
     public void Malformed_media_tokens_are_rejected(string token)
     {
         var service = CreateService();
 
         Assert.False(service.TryValidateMediaAccessToken(token, Guid.NewGuid(), out _));
+    }
+
+    [Fact]
+    public void Valid_media_token_with_extra_separator_is_rejected()
+    {
+        var service = CreateService();
+        var assetId = Guid.NewGuid();
+        var token = service.CreateMediaAccessToken(assetId, Guid.NewGuid(), TimeSpan.FromMinutes(5));
+
+        Assert.False(service.TryValidateMediaAccessToken(token + ".", assetId, out _));
+        Assert.False(service.TryValidateMediaAccessToken(token.Replace(".", ".."), assetId, out _));
     }
 
     [Fact]
