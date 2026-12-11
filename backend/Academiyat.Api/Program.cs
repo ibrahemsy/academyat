@@ -1324,7 +1324,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
@@ -1352,7 +1352,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
@@ -1367,7 +1367,7 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, academyId, courseId, request.Document, ct))
+            principal, identity, store, academyId, courseId, levelId, request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
@@ -1422,8 +1422,9 @@ static async Task<bool> CanAccessCourseAsync(
 }
 
 static async Task<bool> CanEditContentWithoutPublishingAsync(
-    ClaimsPrincipal principal, IdentityStore store, string academyId, string courseId,
-    JsonObject document, CancellationToken cancellationToken)
+    ClaimsPrincipal principal, IdentityStore store, ContentAuthoringStore content,
+    string academyId, string courseId, string levelId, JsonObject document,
+    CancellationToken cancellationToken)
 {
     if (!await CanAccessCourseAsync(principal, store, academyId, courseId, cancellationToken))
         return false;
@@ -1434,11 +1435,55 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
     if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
 
-    var status = document["status"]?.GetValue<string>();
-    var reviewStatus = document["reviewStatus"]?.GetValue<string>()
+    // Instructor permissions must be based on the persisted document, not only on
+    // client-submitted status fields: otherwise a published item could be downgraded
+    // in the request body and edited without an academy administrator.
+    var levelJson = await content.ReadLevelForEditingAsync(
+        academyId, courseId, levelId, cancellationToken);
+    if (levelJson is null) return false;
+
+    JsonObject? current;
+    try
+    {
+        var level = JsonNode.Parse(levelJson)?.AsObject();
+        var documentType = document["documentType"]?.GetValue<string>();
+        var documentId = document["id"]?.GetValue<string>();
+        if (level is null || string.IsNullOrWhiteSpace(documentId)) return false;
+
+        current = documentType switch
+        {
+            "level" when level["id"]?.GetValue<string>() == documentId => level,
+            "lesson" => level["units"]?.AsArray()
+                .OfType<JsonObject>()
+                .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
+            "assessment" => (level["assessments"] as JsonArray ?? new JsonArray())
+                .OfType<JsonObject>()
+                .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
+            _ => null
+        };
+    }
+    catch (InvalidOperationException)
+    {
+        return false;
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return false;
+    }
+
+    if (current is null) return false;
+    var currentStatus = current["status"]?.GetValue<string>();
+    var currentReviewStatus = current["reviewStatus"]?.GetValue<string>()
+        ?? current["provenance"]?["reviewStatus"]?.GetValue<string>();
+    var requestedStatus = document["status"]?.GetValue<string>();
+    var requestedReviewStatus = document["reviewStatus"]?.GetValue<string>()
         ?? document["provenance"]?["reviewStatus"]?.GetValue<string>();
-    return (status is "draft" or "review")
-        && (reviewStatus is null or "needs_review" or "in_review");
+
+    return (currentStatus is "draft" or "review")
+        && (currentReviewStatus is null or "needs_review" or "in_review")
+        && (requestedStatus is "draft" or "review")
+        && (requestedReviewStatus is null or "needs_review" or "in_review");
 }
 
 static IResult ToWriteResult(ContentWriteResult result)
