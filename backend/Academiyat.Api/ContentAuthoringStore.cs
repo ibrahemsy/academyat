@@ -267,7 +267,7 @@ public sealed class ContentAuthoringStore(
                 catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                 await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
             }
-            catch
+            catch (Exception exception)
             {
                 // A level is not committed unless its course and catalog indexes agree.
                 try
@@ -279,6 +279,9 @@ public sealed class ContentAuthoringStore(
                 {
                     // Preserve the catalog persistence error; recovery can reconcile files.
                 }
+
+                if (exception is InvalidDataException)
+                    return Fail(exception.Message);
                 throw;
             }
             finally
