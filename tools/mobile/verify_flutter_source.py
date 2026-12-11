@@ -14,9 +14,9 @@ if not ENTRYPOINT.is_file():
     raise SystemExit(f"Flutter entry point is missing: {ENTRYPOINT}")
 
 source = ENTRYPOINT.read_text(encoding="utf-8")
-main_count = len(re.findall(r"(?m)^void\\s+main\\s*\\(", source))
+main_count = len(re.findall(r"(?m)^void\s+main\s*\(", source))
 class_names = re.findall(
-    r"(?m)^(?:abstract\\s+)?class\\s+([A-Za-z_$][A-Za-z0-9_$]*)\\b",
+    r"(?m)^(?:abstract\s+)?class\s+([A-Za-z_$][A-Za-z0-9_$]*)\b",
     source,
 )
 duplicates = sorted(name for name, count in Counter(class_names).items() if count > 1)
