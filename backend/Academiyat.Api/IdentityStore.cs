@@ -30,11 +30,17 @@ public sealed class IdentityStore : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource;
     private readonly PasswordHasher<AcademyUser> _passwordHasher = new();
+    private readonly AcademyUser _timingCheckUser =
+        new(Guid.Empty, "timing-check@invalid.local", "student", false, DateTimeOffset.UnixEpoch);
+    private readonly string _timingCheckPasswordHash;
     private readonly ILogger<IdentityStore> _logger;
 
     public IdentityStore(IConfiguration configuration, ILogger<IdentityStore> logger)
     {
         _logger = logger;
+        // Use the same password-hash verification work for unknown email addresses.
+        _timingCheckPasswordHash = _passwordHasher.HashPassword(
+            _timingCheckUser, "Academiyat timing-only password that is never accepted.");
         var connectionString = configuration.GetConnectionString("Academiyat")
             ?? configuration["Database:ConnectionString"];
         if (!string.IsNullOrWhiteSpace(connectionString))
@@ -261,7 +267,7 @@ public sealed class IdentityStore : IAsyncDisposable
         string password,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password) || password.Length > 256)
             return (null, "invalid_credentials");
         if (_dataSource is null) return (null, "database_unavailable");
         const string sql = """
@@ -275,7 +281,11 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var command = new NpgsqlCommand(sql, connection);
         command.Parameters.AddWithValue("email", NormalizeEmail(email));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        if (!await reader.ReadAsync(cancellationToken)) return (null, "invalid_credentials");
+        if (!await reader.ReadAsync(cancellationToken))
+        {
+            _passwordHasher.VerifyHashedPassword(_timingCheckUser, _timingCheckPasswordHash, password);
+            return (null, "invalid_credentials");
+        }
 
         var id = reader.GetGuid(0);
         var storedEmail = reader.GetString(1);
@@ -287,13 +297,13 @@ public sealed class IdentityStore : IAsyncDisposable
         var createdAt = reader.GetDateTime(8);
         await reader.CloseAsync();
 
-        if (!active) return (null, "account_disabled");
-        if (lockout.HasValue && lockout.Value > DateTime.UtcNow) return (null, "account_temporarily_locked");
-
         var user = new AcademyUser(
             id, storedEmail, role, confirmed,
             new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)));
         var verification = _passwordHasher.VerifyHashedPassword(user, hash, password);
+        // Do not disclose whether an account is disabled or currently locked.
+        if (!active || (lockout.HasValue && lockout.Value > DateTime.UtcNow))
+            return (null, "invalid_credentials");
         if (verification == PasswordVerificationResult.Failed)
         {
             await using var failed = new NpgsqlCommand("""
