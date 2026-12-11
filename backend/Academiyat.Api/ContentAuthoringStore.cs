@@ -310,38 +310,24 @@ public sealed class ContentAuthoringStore(
         }
     }
 
-    public async Task<ContentWriteResult> UpdateLevelAsync(
+    public Task<ContentWriteResult> UpdateLevelAsync(
         string academyId, string courseId, string levelId, JsonObject replacement,
         int expectedVersion, CancellationToken cancellationToken)
     {
-        var result = await UpdateDocumentAsync(
-            LevelPath(academyId, courseId, levelId), "level", levelId, "version",
-            replacement, expectedVersion, cancellationToken, courseId);
-        if (!result.Success) return result;
+        if (replacement["id"]?.GetValue<string>() != levelId
+            || replacement["courseId"]?.GetValue<string>() != courseId)
+            return Task.FromResult(Fail("document_identity_mismatch"));
 
-        var coursePath = CoursePath(academyId, courseId);
-        var gate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
-        await gate.WaitAsync(cancellationToken);
-        try
-        {
-            var course = await ReadObjectAsync(coursePath, cancellationToken);
-            if (course?["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
-            var reference = references.OfType<JsonObject>()
-                .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
-            if (reference is null) return Fail("course_level_reference_missing");
-            reference["title"] = result.Document?["title"]?.DeepClone();
-            reference["status"] = result.Document?["status"]?.DeepClone();
-            reference["version"] = result.Document?["version"]?.DeepClone();
-            reference["reviewStatus"] = result.Document?["provenance"]?["reviewStatus"]?.DeepClone();
-            course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
-            course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            await WriteAtomicallyAsync(coursePath, course, cancellationToken);
-            return result;
-        }
-        finally
-        {
-            gate.Release();
-        }
+        return MutateLevelAsync(
+            LevelPath(academyId, courseId, levelId), academyId, courseId, levelId,
+            expectedVersion, root =>
+            {
+                var updated = (JsonObject)replacement.DeepClone();
+                root.Clear();
+                foreach (var property in updated)
+                    root[property.Key] = property.Value?.DeepClone();
+                return null;
+            }, cancellationToken);
     }
 
     public async Task<ContentWriteResult> AttachCourseMediaAssetAsync(
