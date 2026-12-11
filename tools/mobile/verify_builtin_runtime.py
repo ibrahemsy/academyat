@@ -27,7 +27,7 @@ DYNAMIC_CODE_PATTERNS = {
     "worker script loader": re.compile(r"\bimportScripts\s*\("),
 }
 REMOTE_SCRIPT_ASSIGNMENT = re.compile(
-    r"""(?:\\.src\\s*=|\\.setAttribute\\s*\\(\\s*[\'"]src[\'"]\\s*,)\\s*[\'"]\\s*(?:https?:)?//""",
+    r"""(?:\.src\s*=|\.setAttribute\s*\(\s*['"]src['"]\s*,)\s*['"]\s*(?:https?:)?//""",
     re.IGNORECASE,
 )
 REMOTE_SCRIPT = re.compile(
