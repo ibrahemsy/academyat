@@ -285,8 +285,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             return (null, "invalid_channel_id");
         if (string.IsNullOrWhiteSpace(channelTitle) || channelTitle.Length > 300)
             return (null, "invalid_channel_title");
-        if (string.IsNullOrWhiteSpace(channelUrl) || !Uri.TryCreate(channelUrl, UriKind.Absolute, out var uri)
-            || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+        if (!IsValidYouTubeChannelUrl(channelUrl))
             return (null, "invalid_channel_url");
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -329,6 +328,24 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         {
             return (null, "channel_already_linked");
         }
+    }
+
+
+    private static bool IsValidYouTubeChannelUrl(string? channelUrl)
+    {
+        if (string.IsNullOrWhiteSpace(channelUrl) || channelUrl.Length > 2048
+            || !Uri.TryCreate(channelUrl.Trim(), UriKind.Absolute, out var uri))
+            return false;
+
+        // Only accept HTTPS links hosted by YouTube; reject lookalike domains,
+        // embedded credentials, and non-standard ports.
+        if (uri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(uri.UserInfo)
+            || !uri.IsDefaultPort)
+            return false;
+
+        var host = uri.IdnHost.TrimEnd('.').ToLowerInvariant();
+        return host is "youtube.com" or "www.youtube.com" or "m.youtube.com"
+            or "youtu.be" or "www.youtu.be";
     }
 
     public async Task<IReadOnlyList<CreatorExternalChannelRecord>> ListChannelsAsync(
