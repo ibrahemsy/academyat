@@ -990,16 +990,20 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       if (response.statusCode != 200) {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر فتح الوسائط');
       }
-      final streamUrl = (body as Map)['streamUrl'].toString();
+      final mediaResponse = body as Map;
+      final streamUrl = mediaResponse['streamUrl'].toString();
       if (kind == 'video') {
         // Keep the short-lived media capability out of the URL. The native
-        // video request sends it as an Authorization header instead.
-        final playbackUri = Uri.parse(streamUrl).replace(queryParameters: const {});
+        // video request sends the dedicated media token as an Authorization header.
+        final mediaToken = mediaResponse['mediaAccessToken']?.toString();
+        if (mediaToken == null || mediaToken.isEmpty) {
+          throw Exception('استجابة الوصول إلى الفيديو غير مكتملة');
+        }
         if (mounted) await Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => VideoPlayerPage(
             title: 'فيديو الدورة',
-            streamUrl: playbackUri.toString(),
-            accessToken: token,
+            streamUrl: streamUrl,
+            accessToken: mediaToken,
           ),
         ));
       } else {
