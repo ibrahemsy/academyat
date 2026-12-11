@@ -151,6 +151,38 @@ public sealed class PrivateMediaStoreTests : IDisposable
         Assert.Null(store.OpenRead("programming/not-a-random-name.pdf"));
     }
 
+    [Fact]
+    public async Task Direct_stream_save_verifies_declared_length_and_hash()
+    {
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7\nstreamed content");
+        await using var source = new MemoryStream(bytes);
+        var store = new PrivateMediaStore(_environment, _configuration);
+
+        var saved = await store.SaveAsync(
+            source, "application/pdf", bytes.Length,
+            "programming", Guid.NewGuid(), ".pdf", CancellationToken.None);
+
+        Assert.Equal(bytes.Length, saved.SizeBytes);
+        Assert.Equal(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant(), saved.Sha256);
+        Assert.True(await store.HasValidSignatureAsync(saved.StorageKey, ".pdf", CancellationToken.None));
+        await store.DeleteAsync(saved.StorageKey);
+    }
+
+    [Fact]
+    public async Task Direct_stream_save_rejects_length_mismatch_and_removes_partial_file()
+    {
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7\nshort");
+        await using var source = new MemoryStream(bytes);
+        var store = new PrivateMediaStore(_environment, _configuration);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveAsync(
+            source, "application/pdf", bytes.Length + 3L,
+            "programming", Guid.NewGuid(), ".pdf", CancellationToken.None));
+
+        if (Directory.Exists(_mediaRoot))
+            Assert.Empty(Directory.EnumerateFiles(_mediaRoot, "*", SearchOption.AllDirectories));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
