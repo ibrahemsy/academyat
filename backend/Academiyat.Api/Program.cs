@@ -397,7 +397,16 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
     context.Response.Headers["Referrer-Policy"] = "no-referrer";
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
 
-    var token = context.Request.Query["token"].ToString();
+    // Prefer the Authorization header for native playback so the bearer-like
+    // capability is not embedded in video URLs, browser history, or URL logs.
+    // Query tokens remain supported for external PDF viewers that cannot attach
+    // custom request headers; keep those tokens short-lived and no-store.
+    var authorization = context.Request.Headers.Authorization.ToString();
+    var token = authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+        ? authorization["Bearer ".Length..].Trim()
+        : string.IsNullOrWhiteSpace(authorization)
+            ? context.Request.Query["token"].ToString()
+            : string.Empty;
     if (string.IsNullOrWhiteSpace(token)
         || !tokens.TryValidateMediaAccessToken(token, assetId, out var userId))
         return Results.Unauthorized();
