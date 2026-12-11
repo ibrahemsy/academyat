@@ -242,21 +242,21 @@ public sealed class PrivateMediaStoreTests : IDisposable
     public async Task Multipart_reader_deletes_stored_file_when_trailing_section_is_present()
     {
         const string boundary = "academiyat-trailing-section";
-        var payload = "%PDF-1.7\\ntrailing field test";
-        var body = $"--{boundary}\\r\\n" +
-            "Content-Disposition: form-data; name=\\"kind\\"\\r\\n\\r\\n" +
-            "pdf\\r\\n" +
-            $"--{boundary}\\r\\n" +
-            "Content-Disposition: form-data; name=\\"expectedVersion\\"\\r\\n\\r\\n" +
-            "1\\r\\n" +
-            $"--{boundary}\\r\\n" +
-            "Content-Disposition: form-data; name=\\"file\\"; filename=\\"lesson.pdf\\"\\r\\n" +
-            "Content-Type: application/pdf\\r\\n\\r\\n" +
-            payload + "\\r\\n" +
-            $"--{boundary}\\r\\n" +
-            "Content-Disposition: form-data; name=\\"unexpected\\"\\r\\n\\r\\n" +
-            "no\\r\\n" +
-            $"--{boundary}--\\r\\n";
+        var payload = "%PDF-1.7\ntrailing field test";
+        var body = $"--{boundary}\r\n" +
+            "Content-Disposition: form-data; name=\"kind\"\r\n\r\n" +
+            "pdf\r\n" +
+            $"--{boundary}\r\n" +
+            "Content-Disposition: form-data; name=\"expectedVersion\"\r\n\r\n" +
+            "1\r\n" +
+            $"--{boundary}\r\n" +
+            "Content-Disposition: form-data; name=\"file\"; filename=\"lesson.pdf\"\r\n" +
+            "Content-Type: application/pdf\r\n\r\n" +
+            payload + "\r\n" +
+            $"--{boundary}\r\n" +
+            "Content-Disposition: form-data; name=\"unexpected\"\r\n\r\n" +
+            "no\r\n" +
+            $"--{boundary}--\r\n";
         var context = new DefaultHttpContext();
         context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
         context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
