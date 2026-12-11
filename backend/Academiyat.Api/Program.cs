@@ -390,6 +390,13 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
     Guid assetId, HttpContext context, IdentityStore identity,
     AuthTokenService tokens, PrivateMediaStore media, CancellationToken ct) =>
 {
+    // Apply privacy headers before authorization so error responses carrying a
+    // capability URL are not cached or exposed through cross-origin referrers.
+    context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["Pragma"] = "no-cache";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+
     var token = context.Request.Query["token"].ToString();
     if (string.IsNullOrWhiteSpace(token)
         || !tokens.TryValidateMediaAccessToken(token, assetId, out var userId))
@@ -401,9 +408,6 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();
     context.Response.Headers["Content-Disposition"] = "inline";
-    context.Response.Headers["Cache-Control"] = "private, no-store";
-    context.Response.Headers["Referrer-Policy"] = "no-referrer";
-    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
 });
 
