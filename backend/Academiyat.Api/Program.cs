@@ -511,8 +511,7 @@ app.MapPost("/api/v1/auth/login", async (
         return error switch
         {
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
-            "account_disabled" => Results.Problem(title: "Account is disabled", statusCode: 403),
-            "account_temporarily_locked" => Results.Problem(title: "Account temporarily locked", statusCode: 429),
+            // Invalid password, unknown account, disabled account and lockout intentionally share one response.
             _ => Results.Unauthorized()
         };
     return Results.Ok(new
