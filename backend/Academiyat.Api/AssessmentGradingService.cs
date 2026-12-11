@@ -110,9 +110,25 @@ public sealed class AssessmentGradingService(
     private static (AssessmentGrade? Grade, string? Error) GradeAssessment(
         JsonElement root, string assessmentId, Dictionary<string, string[]> answers)
     {
-        if (answers is null || answers.Any(pair =>
-            string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
+        // Bound untrusted submission work before normalization, set creation, or grading.
+        // These limits prevent oversized answer payloads from consuming disproportionate CPU/memory.
+        if (answers is null || answers.Count > 500
+            || answers.Any(pair => string.IsNullOrWhiteSpace(pair.Key)
+                || pair.Key.Length > 80 || pair.Value is null
+                || pair.Value.Length > 20
+                || pair.Value.Any(value => value is null || value.Length > 2048)))
             return (null, "invalid_answers");
+
+        var submittedTextLength = 0L;
+        foreach (var pair in answers)
+        {
+            foreach (var value in pair.Value)
+            {
+                submittedTextLength += value.Length;
+                if (submittedTextLength > 65_536)
+                    return (null, "invalid_answers");
+            }
+        }
 
         if (!root.TryGetProperty("assessments", out var assessments)
             || assessments.ValueKind != JsonValueKind.Array)
