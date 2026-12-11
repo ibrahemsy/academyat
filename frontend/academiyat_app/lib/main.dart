@@ -3931,8 +3931,9 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     final courseId = enrollment['courseId']?.toString();
     if (enrollmentId == null || academyId == null || courseId == null) return;
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null || token.isEmpty) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('انتهت جلسة الدخول. سجّل الدخول مجدداً.')),
       );
       return;
@@ -8342,8 +8343,9 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     final courseId = enrollment['courseId']?.toString();
     if (enrollmentId == null || academyId == null || courseId == null) return;
     final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
     if (token == null || token.isEmpty) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('انتهت جلسة الدخول. سجّل الدخول مجدداً.')),
       );
       return;
