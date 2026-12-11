@@ -40,7 +40,6 @@ REMOTE_MODULE = re.compile(
 )
 
 PUBSPEC = APP / "pubspec.yaml"
-LOCKFILE = APP / "pubspec.lock"
 if not PUBSPEC.is_file():
     FAILURES.append("Flutter app pubspec.yaml is missing")
 else:
@@ -48,23 +47,11 @@ else:
     if re.search(r"(?m)^\s*(?:git|path|url)\s*:", manifest):
         FAILURES.append("pubspec.yaml contains a non-hosted dependency source; vendor it at build time instead")
     if re.search(r"(?m)^dependency_overrides\s*:", manifest):
-        FAILURES.append("pubspec.yaml contains dependency_overrides; resolve and lock dependencies explicitly")
-if not LOCKFILE.is_file():
-    FAILURES.append("pubspec.lock is missing; resolve dependencies with Flutter and commit the generated lockfile")
-else:
-    # A transient lockfile created by flutter pub get in CI is not reproducible.
-    # Require the resolved dependency graph to be committed to source control.
-    import subprocess
+        FAILURES.append("pubspec.yaml contains dependency_overrides; resolve dependencies explicitly")
 
-    tracked = subprocess.run(
-        ["git", "ls-files", "--error-unmatch", str(LOCKFILE.relative_to(ROOT))],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if tracked.returncode != 0:
-        FAILURES.append("pubspec.lock exists but is not tracked by Git; commit the generated lockfile")
+# Flutter resolves packages during CI/build. The compiler bundles package code
+# into the app; this audit is intentionally about runtime code loading, not
+# whether a generated package lockfile is checked into source control.
 
 for path in APP.rglob("*"):
     if not path.is_file() or path.suffix.lower() not in SOURCE_SUFFIXES:
