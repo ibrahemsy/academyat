@@ -446,7 +446,7 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
     if (asset is null || asset.Status != "ready") return Results.NotFound();
     // Query-string capabilities are retained only for external PDF viewers.
     // Video playback must use the Authorization header to avoid URL/history/log leakage.
-    if (usesQueryToken && asset.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
+    if (usesQueryToken && !AuthTokenService.AllowsQueryStringMediaToken(asset.ContentType))
         return Results.Unauthorized();
     if (!await identity.CanAccessMediaAsync(userId, asset.AcademyId, asset.CourseId, ct))
         return Results.Forbid();
