@@ -15,21 +15,16 @@ if not INDEX.is_file():
     raise SystemExit(f"Flutter Web output is missing: {INDEX}")
 
 html = INDEX.read_text(encoding="utf-8")
-references = re.findall(
-    r"""<(?:script|link)\\b[^>]*?\\b(?:src|href)\\s*=\\s*["']([^"']+)["'][^>]*>""",
-    html,
-    flags=re.IGNORECASE,
-)
 executable_refs = []
-for tag in re.finditer(r"<(script|link)\\b[^>]*>", html, flags=re.IGNORECASE):
+for tag in re.finditer(r"<(script|link)\b[^>]*>", html, flags=re.IGNORECASE):
     markup = tag.group(0)
     is_script = tag.group(1).lower() == "script"
     is_module_preload = is_script or re.search(
-        r"""\\brel\\s*=\\s*["']modulepreload["']""", markup, re.IGNORECASE
+        r"""\brel\s*=\s*["']modulepreload["']""", markup, re.IGNORECASE
     )
     if not is_module_preload:
         continue
-    match = re.search(r"""\\b(?:src|href)\\s*=\\s*["']([^"']+)["']""", markup, re.IGNORECASE)
+    match = re.search(r"""\b(?:src|href)\s*=\s*["']([^"']+)["']""", markup, re.IGNORECASE)
     if match:
         executable_refs.append(match.group(1))
 
