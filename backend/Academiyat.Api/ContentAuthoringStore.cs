@@ -288,6 +288,13 @@ public sealed class ContentAuthoringStore(
             Path.Combine(ContentRoot, "catalog", "courses-index.json"), cancellationToken);
         if (catalogSnapshot?["academies"] is not JsonArray academyEntries)
             return Fail("catalog_academies_missing");
+        if (catalogSnapshot["courses"] is not JsonArray indexedCourses)
+            return Fail("catalog_courses_missing");
+        if (!indexedCourses.OfType<JsonObject>().Any(item =>
+            item["academyId"]?.GetValue<string>() == academyId
+            && item["id"]?.GetValue<string>() == courseId))
+            return Fail("catalog_course_missing");
+
         var academy = academyEntries.OfType<JsonObject>()
             .FirstOrDefault(item => item["id"]?.GetValue<string>() == academyId);
         var academyStage = academy?["stage"]?.GetValue<string>();
