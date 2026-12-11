@@ -358,8 +358,18 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             return false;
 
         var host = uri.IdnHost.TrimEnd('.').ToLowerInvariant();
-        return host is "youtube.com" or "www.youtube.com" or "m.youtube.com"
-            or "youtu.be" or "www.youtu.be";
+        if (host is not ("youtube.com" or "www.youtube.com" or "m.youtube.com"))
+            return false;
+
+        // This endpoint links creator channels, not arbitrary YouTube videos.
+        var path = uri.AbsolutePath.Trim('/');
+        if (path.StartsWith('@', StringComparison.Ordinal))
+            return path.Length > 1;
+
+        var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return segments.Length == 2
+            && segments[1].Length > 0
+            && segments[0] is "channel" or "c" or "user";
     }
 
     public async Task<IReadOnlyList<CreatorExternalChannelRecord>> ListChannelsAsync(
