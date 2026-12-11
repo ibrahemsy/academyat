@@ -19,9 +19,13 @@ executable_refs = []
 for tag in re.finditer(r"<(script|link)\b[^>]*>", html, flags=re.IGNORECASE):
     markup = tag.group(0)
     is_script = tag.group(1).lower() == "script"
-    is_module_preload = is_script or re.search(
-        r"""\brel\s*=\s*["'](?:modulepreload|preload)["']""", markup, re.IGNORECASE
-    ) and re.search(r"""\bas\s*=\s*["']script["']""", markup, re.IGNORECASE)
+    is_module_preload = is_script or bool(
+        re.search(r"""\brel\s*=\s*["']modulepreload["']""", markup, re.IGNORECASE)
+        or (
+            re.search(r"""\brel\s*=\s*["']preload["']""", markup, re.IGNORECASE)
+            and re.search(r"""\bas\s*=\s*["']script["']""", markup, re.IGNORECASE)
+        )
+    )
     if not is_module_preload:
         continue
     match = re.search(r"""\b(?:src|href)\s*=\s*["']([^"']+)["']""", markup, re.IGNORECASE)
