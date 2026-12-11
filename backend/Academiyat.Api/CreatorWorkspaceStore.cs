@@ -70,17 +70,21 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         };
         if (creatorTypes is null || creatorTypes.Count == 0)
             return (null, "at_least_one_creator_type_required");
-        if (creatorTypes.Count > allowedTypes.Count)
+        // Bound raw input size, then validate the normalized distinct selections.
+        // Repeated values should not be mistaken for too many selected creator types.
+        if (creatorTypes.Count > 25)
             return (null, "too_many_creator_types");
 
         var requestedTypes = creatorTypes
             .Where(t => !string.IsNullOrWhiteSpace(t))
             .Select(t => t.Trim().ToLowerInvariant())
-            .Distinct()
+            .Distinct(StringComparer.Ordinal)
             .ToArray();
 
         if (requestedTypes.Length == 0)
             return (null, "at_least_one_creator_type_required");
+        if (requestedTypes.Length > allowedTypes.Count)
+            return (null, "too_many_creator_types");
         if (requestedTypes.Any(type => !allowedTypes.Contains(type)))
             return (null, "invalid_creator_type");
 
