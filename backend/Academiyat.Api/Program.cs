@@ -378,10 +378,18 @@ app.MapGet("/api/v1/media/{assetId:guid}/access", async (
     request.HttpContext.Response.Headers["Pragma"] = "no-cache";
     request.HttpContext.Response.Headers["Referrer-Policy"] = "no-referrer";
     request.HttpContext.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    var streamUrl = $"{publicOrigin}/api/v1/media/{assetId}/stream?token={Uri.EscapeDataString(token)}";
+    var streamPath = $"{publicOrigin}/api/v1/media/{assetId}/stream";
+    // Native video playback can attach Authorization headers. PDF viewers
+    // launched outside the app generally cannot, so retain the short-lived
+    // query capability only for that compatibility path.
+    var isVideo = asset.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
+    var streamUrl = isVideo
+        ? streamPath
+        : $"{streamPath}?token={Uri.EscapeDataString(token)}";
     return Results.Ok(new
     {
         streamUrl,
+        mediaAccessToken = token,
         expiresAt = DateTimeOffset.UtcNow.AddHours(2)
     });
 }).RequireAuthorization();
