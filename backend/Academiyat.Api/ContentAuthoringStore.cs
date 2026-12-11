@@ -108,9 +108,11 @@ public sealed class ContentAuthoringStore(
             {
                 var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
                 if (catalog?["academies"] is not JsonArray academies
-                    || !academies.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == academyId))
-                    return Fail("academy_not_found");
-                if (catalog["courses"] is not JsonArray courses) return Fail("catalog_courses_missing");
+                    || catalog["courses"] is not JsonArray courses)
+                    return Fail("catalog_invalid");
+                var academy = academies.OfType<JsonObject>()
+                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == academyId);
+                if (academy is null) return Fail("academy_not_found");
                 if (courses.OfType<JsonObject>().Any(item =>
                     item["academyId"]?.GetValue<string>() == academyId
                     && item["id"]?.GetValue<string>() == courseId))
@@ -129,33 +131,59 @@ public sealed class ContentAuthoringStore(
                     ["license"] = "unknown",
                     ["reviewStatus"] = "needs_review"
                 };
-                await WriteAtomicallyAsync(coursePath, document, cancellationToken);
 
-                var academy = academies.OfType<JsonObject>()
-                    .First(item => item["id"]?.GetValue<string>() == academyId);
                 var academyStage = academy["stage"]?.GetValue<string>();
                 var courseStage = document["academic"]?["stage"]?.GetValue<string>();
                 if (academyStage is null || courseStage != academyStage)
-                {
-                    File.Delete(coursePath);
                     return Fail("academy_stage_mismatch");
-                }
-                courses.Add(new JsonObject
+
+                var originalCatalog = (JsonObject)catalog.DeepClone();
+                var courseWritten = false;
+                try
                 {
-                    ["id"] = courseId,
-                    ["academyId"] = academyId,
-                    ["title"] = document["title"]?.DeepClone(),
-                    ["description"] = document["description"]?.DeepClone(),
-                    ["path"] = $"academies/{academyId}/courses/{courseId}/course.json",
-                    ["levelCount"] = 0,
-                    ["stage"] = academy["stage"]?.DeepClone(),
-                    ["status"] = "draft",
-                    ["visibility"] = "private",
-                    ["reviewStatus"] = "needs_review"
-                });
-                catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-                await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
-                return new ContentWriteResult(true, null, document);
+                    await WriteAtomicallyAsync(coursePath, document, cancellationToken);
+                    courseWritten = true;
+                    courses.Add(new JsonObject
+                    {
+                        ["id"] = courseId,
+                        ["academyId"] = academyId,
+                        ["title"] = document["title"]?.DeepClone(),
+                        ["description"] = document["description"]?.DeepClone(),
+                        ["path"] = $"academies/{academyId}/courses/{courseId}/course.json",
+                        ["levelCount"] = 0,
+                        ["stage"] = academy["stage"]?.DeepClone(),
+                        ["status"] = "draft",
+                        ["visibility"] = "private",
+                        ["reviewStatus"] = "needs_review"
+                    });
+                    catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                    await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+                    return new ContentWriteResult(true, null, document);
+                }
+                catch
+                {
+                    // Keep the course file and catalog index atomic from the caller's perspective.
+                    try
+                    {
+                        await WriteAtomicallyAsync(catalogPath, originalCatalog, CancellationToken.None);
+                    }
+                    catch
+                    {
+                        // Preserve the original failure; reconciliation can repair a failed rollback.
+                    }
+                    if (courseWritten)
+                    {
+                        try
+                        {
+                            if (File.Exists(coursePath)) File.Delete(coursePath);
+                        }
+                        catch
+                        {
+                            // Preserve the original failure; reconciliation can remove an orphan.
+                        }
+                    }
+                    throw;
+                }
             }
             finally
             {
