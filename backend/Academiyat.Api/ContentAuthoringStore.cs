@@ -305,91 +305,97 @@ public sealed class ContentAuthoringStore(
         CancellationToken cancellationToken)
     {
         if (!Safe(academyId) || !Safe(courseId)) return Fail("invalid_identifier");
-
-        var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
-        var catalogSnapshot = await ReadObjectAsync(catalogPath, cancellationToken);
-        if (catalogSnapshot?["academies"] is not JsonArray academyEntries)
-            return Fail("catalog_academies_missing");
-        if (catalogSnapshot["courses"] is not JsonArray indexedCourses)
-            return Fail("catalog_courses_missing");
-        var academy = academyEntries.OfType<JsonObject>()
-            .FirstOrDefault(item => item["id"]?.GetValue<string>() == academyId);
-        if (!indexedCourses.OfType<JsonObject>().Any(item =>
-            item["academyId"]?.GetValue<string>() == academyId
-            && item["id"]?.GetValue<string>() == courseId))
-            return Fail("catalog_course_missing");
-
-        var academyStage = academy?["stage"]?.GetValue<string>();
-        var requestedStage = replacement["academic"]?["stage"]?.GetValue<string>();
-        if (academyStage is null || requestedStage != academyStage)
-            return Fail("academy_stage_mismatch");
+        if (replacement["documentType"]?.GetValue<string>() != "course"
+            || replacement["id"]?.GetValue<string>() != courseId)
+            return Fail("document_identity_mismatch");
 
         var coursePath = CoursePath(academyId, courseId);
-        var originalCourse = await ReadObjectAsync(coursePath, cancellationToken);
-        if (originalCourse is null) return Fail("document_not_found");
-        if (originalCourse["documentType"]?.GetValue<string>() != "course"
-            || originalCourse["id"]?.GetValue<string>() != courseId)
-            return Fail("document_identity_mismatch");
-        if ((originalCourse["contentVersion"]?.GetValue<int>() ?? 1) != expectedVersion)
-            return Fail("version_conflict", 409);
-
-        var result = await UpdateDocumentAsync(
-            coursePath, "course", courseId, "contentVersion",
-            replacement, expectedVersion, cancellationToken);
-        if (!result.Success) return result;
-
-        var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
+        var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+        await courseGate.WaitAsync(cancellationToken);
         try
         {
-            await catalogGate.WaitAsync(cancellationToken);
+            var originalCourse = await ReadObjectAsync(coursePath, cancellationToken);
+            if (originalCourse is null) return Fail("document_not_found");
+            if (originalCourse["documentType"]?.GetValue<string>() != "course"
+                || originalCourse["id"]?.GetValue<string>() != courseId)
+                return Fail("document_identity_mismatch");
+            var currentVersion = originalCourse["contentVersion"]?.GetValue<int>() ?? 1;
+            if (currentVersion != expectedVersion) return Fail("version_conflict", 409);
+
+            var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+            var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
+            var updatedCourse = (JsonObject)replacement.DeepClone();
+            updatedCourse["contentVersion"] = currentVersion + 1;
+            updatedCourse["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+            var courseWritten = false;
             try
             {
-                var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
-                if (catalog?["courses"] is not JsonArray courses)
-                    throw new InvalidDataException("catalog_courses_missing");
-                var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
-                    item["academyId"]?.GetValue<string>() == academyId
-                    && item["id"]?.GetValue<string>() == courseId);
-                if (entry is null)
-                    throw new InvalidDataException("catalog_course_missing");
+                await WriteAtomicallyAsync(coursePath, updatedCourse, cancellationToken);
+                courseWritten = true;
 
-                entry["title"] = result.Document?["title"]?.DeepClone();
-                entry["description"] = result.Document?["description"]?.DeepClone();
-                entry["stage"] = result.Document?["academic"]?["stage"]?.DeepClone();
-                entry["status"] = result.Document?["status"]?.DeepClone();
-                entry["visibility"] = result.Document?["visibility"]?.DeepClone();
-                entry["reviewStatus"] = result.Document?["provenance"]?["reviewStatus"]?.DeepClone();
-                entry["levelCount"] = (result.Document?["levelRefs"] as JsonArray)?.Count ?? 0;
-                catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
-                await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+                await catalogGate.WaitAsync(cancellationToken);
+                try
+                {
+                    var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
+                    if (catalog?["academies"] is not JsonArray academies)
+                        throw new InvalidDataException("catalog_academies_missing");
+                    if (catalog["courses"] is not JsonArray courses)
+                        throw new InvalidDataException("catalog_courses_missing");
+
+                    var academy = academies.OfType<JsonObject>()
+                        .FirstOrDefault(item => item["id"]?.GetValue<string>() == academyId);
+                    var academyStage = academy?["stage"]?.GetValue<string>();
+                    var requestedStage = updatedCourse["academic"]?["stage"]?.GetValue<string>();
+                    if (academyStage is null || requestedStage != academyStage)
+                        throw new InvalidDataException("academy_stage_mismatch");
+
+                    var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
+                        item["academyId"]?.GetValue<string>() == academyId
+                        && item["id"]?.GetValue<string>() == courseId);
+                    if (entry is null)
+                        throw new InvalidDataException("catalog_course_missing");
+
+                    entry["title"] = updatedCourse["title"]?.DeepClone();
+                    entry["description"] = updatedCourse["description"]?.DeepClone();
+                    entry["stage"] = updatedCourse["academic"]?["stage"]?.DeepClone();
+                    entry["status"] = updatedCourse["status"]?.DeepClone();
+                    entry["visibility"] = updatedCourse["visibility"]?.DeepClone();
+                    entry["reviewStatus"] = updatedCourse["provenance"]?["reviewStatus"]?.DeepClone();
+                    entry["levelCount"] = (updatedCourse["levelRefs"] as JsonArray)?.Count ?? 0;
+                    catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                    await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+                }
+                finally
+                {
+                    catalogGate.Release();
+                }
+
+                return new ContentWriteResult(true, null, updatedCourse);
             }
-            finally
+            catch (Exception exception)
             {
-                catalogGate.Release();
+                if (courseWritten)
+                {
+                    try
+                    {
+                        await WriteAtomicallyAsync(coursePath, originalCourse, CancellationToken.None);
+                    }
+                    catch
+                    {
+                        // Preserve the catalog failure; recovery can reconcile a failed rollback.
+                    }
+                }
+
+                if (exception is InvalidDataException)
+                    return Fail(exception.Message);
+                if (exception is JsonException)
+                    return Fail("catalog_invalid_json");
+                throw;
             }
-            return result;
         }
-        catch (Exception exception)
+        finally
         {
-            // The course write is reverted if its catalog update cannot be committed.
-            try
-            {
-                var updatedVersion = result.Document?["contentVersion"]?.GetValue<int>()
-                    ?? expectedVersion + 1;
-                await UpdateDocumentAsync(
-                    coursePath, "course", courseId, "contentVersion",
-                    originalCourse, updatedVersion, CancellationToken.None);
-            }
-            catch
-            {
-                // Preserve the catalog failure; reconciliation can repair a failed rollback.
-            }
-
-            if (exception is InvalidDataException)
-                return Fail(exception.Message);
-            if (exception is JsonException)
-                return Fail("catalog_invalid_json");
-            throw;
+            courseGate.Release();
         }
     }
 
