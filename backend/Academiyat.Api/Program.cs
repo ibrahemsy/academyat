@@ -1439,19 +1439,21 @@ static async Task<bool> CanManageAcademyAsync(
     ClaimsPrincipal principal, IdentityStore store, string academyId,
     string[] allowedRoles, CancellationToken cancellationToken)
 {
-    if (principal.IsInRole("super_admin")) return true;
     var userId = ActorId(principal);
-    return userId is not null
-        && await store.HasAcademyRoleAsync(userId.Value, academyId, allowedRoles, cancellationToken);
+    if (userId is null || !await store.IsActiveUserAsync(userId.Value, cancellationToken))
+        return false;
+    if (principal.IsInRole("super_admin")) return true;
+    return await store.HasAcademyRoleAsync(userId.Value, academyId, allowedRoles, cancellationToken);
 }
 
 static async Task<bool> CanAccessCourseAsync(
     ClaimsPrincipal principal, IdentityStore store, string academyId, string courseId,
     CancellationToken cancellationToken)
 {
-    if (principal.IsInRole("super_admin")) return true;
     var userId = ActorId(principal);
-    if (userId is null) return false;
+    if (userId is null || !await store.IsActiveUserAsync(userId.Value, cancellationToken))
+        return false;
+    if (principal.IsInRole("super_admin")) return true;
     if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
     return await store.IsInstructorAssignedAsync(userId.Value, academyId, courseId, cancellationToken);
