@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [feature/platform-multitenant-foundation]
+  workflow_dispatch:
 
 permissions:
   contents: read
