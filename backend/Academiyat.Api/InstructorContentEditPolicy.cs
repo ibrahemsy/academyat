@@ -14,11 +14,18 @@ public static class InstructorContentEditPolicy
         if (!string.IsNullOrWhiteSpace(unitId)) return false;
         var documentType = string.IsNullOrWhiteSpace(lessonId) ? "level" : "lesson";
         var targetId = documentType == "level" ? levelId : lessonId!;
+        var persistedDocument = FindPersistedDocument(persistedLevel, documentType, targetId);
+        if (persistedDocument is null) return false;
+
+        // Media attachment does not change the editorial state. Preserve the
+        // persisted review metadata when applying the same edit policy used by
+        // content updates.
         var requestedDocument = new JsonObject
         {
             ["id"] = targetId,
-            ["status"] = "draft",
-            ["reviewStatus"] = "needs_review"
+            ["status"] = persistedDocument["status"]?.DeepClone(),
+            ["reviewStatus"] = persistedDocument["reviewStatus"]?.DeepClone(),
+            ["provenance"] = persistedDocument["provenance"]?.DeepClone()
         };
         return CanEditWithoutPublishing(persistedLevel, documentType, requestedDocument);
     }
@@ -36,6 +43,21 @@ public static class InstructorContentEditPolicy
         return CanEditWithoutPublishing(persistedLevel, "level", requestedLevel);
     }
 
+    private static JsonObject? FindPersistedDocument(
+        JsonObject persistedLevel, string documentType, string documentId) =>
+        documentType switch
+        {
+            "level" when persistedLevel["id"]?.GetValue<string>() == documentId => persistedLevel,
+            "lesson" => (persistedLevel["units"] as JsonArray ?? new JsonArray())
+                .OfType<JsonObject>()
+                .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
+            "assessment" => (persistedLevel["assessments"] as JsonArray ?? new JsonArray())
+                .OfType<JsonObject>()
+                .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
+            _ => null
+        };
+
     public static bool CanEditWithoutPublishing(
         JsonObject persistedLevel, string documentType, JsonObject requestedDocument)
     {
@@ -44,18 +66,7 @@ public static class InstructorContentEditPolicy
             var documentId = requestedDocument["id"]?.GetValue<string>();
             if (string.IsNullOrWhiteSpace(documentId)) return false;
 
-            JsonObject? persistedDocument = documentType switch
-            {
-                "level" when persistedLevel["id"]?.GetValue<string>() == documentId => persistedLevel,
-                "lesson" => (persistedLevel["units"] as JsonArray ?? new JsonArray())
-                    .OfType<JsonObject>()
-                    .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
-                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
-                "assessment" => (persistedLevel["assessments"] as JsonArray ?? new JsonArray())
-                    .OfType<JsonObject>()
-                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
-                _ => null
-            };
+            var persistedDocument = FindPersistedDocument(persistedLevel, documentType, documentId);
 
             if (persistedDocument is null) return false;
 
@@ -69,7 +80,10 @@ public static class InstructorContentEditPolicy
             return (persistedStatus is "draft" or "review")
                 && (persistedReview is null or "needs_review" or "in_review")
                 && (requestedStatus is "draft" or "review")
-                && (requestedReview is null or "needs_review" or "in_review");
+                && (requestedReview is null or "needs_review" or "in_review")
+                // An instructor may move an item through the review states, but
+                // must not erase review tracking that already exists.
+                && (persistedReview is null || requestedReview is not null);
         }
         catch (InvalidOperationException)
         {
