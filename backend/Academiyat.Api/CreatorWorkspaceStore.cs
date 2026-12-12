@@ -318,6 +318,31 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             types);
     }
 
+    public async Task<string?> ResubmitWorkspaceAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_workspaces
+            SET status = 'pending_review',
+                review_notes = NULL,
+                reviewed_by = NULL,
+                reviewed_at = NULL,
+                updated_at = now()
+            WHERE user_id = @user_id AND status IN ('rejected', 'draft')
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        if (await command.ExecuteScalarAsync(cancellationToken) is not null) return null;
+
+        await using var exists = new NpgsqlCommand(
+            "SELECT status FROM creator_workspaces WHERE user_id = @user_id;", connection);
+        exists.Parameters.AddWithValue("user_id", userId);
+        var status = await exists.ExecuteScalarAsync(cancellationToken) as string;
+        return status is null ? "workspace_not_found" : "workspace_not_resubmittable";
+    }
+
     public async Task<string?> ReviewWorkspaceAsync(
         Guid workspaceId, Guid reviewerUserId, string decision, string? notes,
         CancellationToken cancellationToken)
