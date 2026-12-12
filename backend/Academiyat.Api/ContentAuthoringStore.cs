@@ -497,20 +497,21 @@ public sealed class ContentAuthoringStore(
                 || ReadString(original["id"]) != courseId)
                 return Fail("document_identity_mismatch");
             var version = ReadInt(original["contentVersion"], 1);
-            if (version != expectedVersion) return new ContentWriteResult(false, "version_conflict", null, 409);
+            if (version != expectedVersion) return Fail("version_conflict");
             if (version < 1 || version == int.MaxValue) return Fail("version_exhausted");
 
             var provenance = original["provenance"] as JsonObject;
             var reviewStatus = ReadString(provenance?["reviewStatus"])
                 ?? ReadString(original["reviewStatus"]);
-            if (reviewStatus is not ("needs_review" or "in_review"))
-                return Fail("course_not_awaiting_review", 409);
+            if (reviewStatus is not ("needs_review" or "in_review")
+                || ReadString(original["status"]) is not ("draft" or "review"))
+                return Fail("course_not_awaiting_review");
 
             var createdBy = ReadString(provenance?["createdByUserId"]);
             if (Guid.TryParse(createdBy, out var creatorId)
                 && Guid.TryParse(reviewerId, out var reviewerGuid)
                 && creatorId == reviewerGuid)
-                return Fail("creator_cannot_review_own_course", 403);
+                return Fail("creator_cannot_review_own_course");
 
             var updated = (JsonObject)original.DeepClone();
             var updatedProvenance = updated["provenance"] as JsonObject ?? new JsonObject();
