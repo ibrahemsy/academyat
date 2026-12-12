@@ -2914,7 +2914,7 @@ class _AuthPageState extends State<AuthPage> {
 
 
   Future<void> _register() async {
-    if (_busy) return;
+    if (_busy || _checkingSession) return;
     setState(() {
       _busy = true;
       _error = null;
