@@ -70,6 +70,22 @@ void main() {
     });
   });
 
+  group('Academy selection after catalogue refresh', () {
+    test('clears a selection when its academy is no longer available', () {
+      final academies = [
+        Academy.fromJson({
+          'id': 'languages',
+          'title': {'ar': 'اللغات'},
+          'stage': 'professional',
+        }),
+      ];
+
+      expect(resolveSelectedAcademyId(academies, 'languages'), 'languages');
+      expect(resolveSelectedAcademyId(academies, 'programming'), isNull);
+      expect(resolveSelectedAcademyId(academies, null), isNull);
+    });
+  });
+
   group('Learning progress calculations', () {
     test('does not mark an unfinished lesson as fully complete', () {
       expect(
