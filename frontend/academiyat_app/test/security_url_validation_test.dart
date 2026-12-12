@@ -225,6 +225,17 @@ void main() {
       );
     });
 
+    test('release certificate URLs reject an HTTP API origin', () {
+      expect(
+        () => buildCertificatePageUri(
+          apiUrl: 'http://api.example.org',
+          certificateNumber: 'CERT-001',
+          requireHttps: true,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('can enforce HTTPS for certificate pages independently of build mode', () {
       expect(
         () => buildCertificatePageUri(
