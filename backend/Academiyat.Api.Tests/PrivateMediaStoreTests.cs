@@ -174,6 +174,37 @@ public sealed class PrivateMediaStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Open_read_rejects_a_media_file_replaced_with_a_symbolic_link()
+    {
+        var store = new PrivateMediaStore(_environment, _configuration);
+        var assetId = Guid.NewGuid();
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7\\nsymlink target test");
+        await using var source = new MemoryStream(bytes);
+        var saved = await store.SaveAsync(
+            source, "application/pdf", bytes.Length,
+            "programming", assetId, ".pdf", CancellationToken.None);
+        var storedPath = Path.Combine(_mediaRoot, saved.StorageKey.Replace('/', Path.DirectorySeparatorChar));
+        var outsidePath = Path.Combine(_root, "outside.pdf");
+        await File.WriteAllBytesAsync(outsidePath, bytes);
+        File.Delete(storedPath);
+
+        try
+        {
+            File.CreateSymbolicLink(storedPath, outsidePath);
+        }
+        catch (Exception exception) when (
+            exception is UnauthorizedAccessException
+            or PlatformNotSupportedException
+            or IOException)
+        {
+            return;
+        }
+
+        Assert.Null(store.OpenRead(saved.StorageKey));
+        Assert.True(File.Exists(outsidePath));
+    }
+
+    [Fact]
     public void Storage_key_cannot_escape_private_root()
     {
         var store = new PrivateMediaStore(_environment, _configuration);
