@@ -1406,6 +1406,24 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
 {
     if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
         return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!principal.IsInRole("super_admin")
+        && !await identity.HasAcademyRoleAsync(actorId.Value, academyId, ["academy_admin"], ct))
+    {
+        var levelJson = await store.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
+        if (levelJson is null) return Results.NotFound(new { code = "level_not_found" });
+        try
+        {
+            var level = JsonNode.Parse(levelJson)?.AsObject();
+            if (level is null || !InstructorContentEditPolicy.CanAddLesson(level, levelId))
+                return Results.Forbid();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return Results.Problem(title: "Level content is invalid", statusCode: 500);
+        }
+    }
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
     if (result.Success)
         await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.created", "lesson",
