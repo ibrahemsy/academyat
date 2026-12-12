@@ -983,7 +983,8 @@ app.MapPost("/api/v1/learning/checkout/manual", async (
     if (string.IsNullOrWhiteSpace(request.AcademyId) || request.AcademyId.Length > 128
         || string.IsNullOrWhiteSpace(request.CourseId) || request.CourseId.Length > 128
         || request.PaymentMethod is not ("in_person" or "sham_cash")
-        || (request.EvidenceReference?.Length ?? 0) > 500)
+        || (request.EvidenceReference?.Length ?? 0) > 500
+        || (request.PaymentMethod == "sham_cash" && string.IsNullOrWhiteSpace(request.EvidenceReference)))
         return Results.BadRequest(new { code = "invalid_checkout_request" });
 
     var idempotencyKey = httpRequest.Headers["Idempotency-Key"].ToString().Trim();
