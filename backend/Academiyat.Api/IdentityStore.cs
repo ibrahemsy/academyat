@@ -852,8 +852,8 @@ public sealed class IdentityStore : IAsyncDisposable
         string academyId, string courseId, string email, Guid assignedBy,
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return "database_unavailable";
         if (!MembershipEmailPolicy.IsValid(email)) return "invalid_instructor_email";
+        if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             INSERT INTO academy_course_instructors (academy_id, course_id, user_id, assigned_by)
