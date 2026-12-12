@@ -373,6 +373,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       }
 
                       final catalogue = snapshot.data!;
+                      final effectiveAcademyId = resolveSelectedAcademyId(
+                        catalogue.academies,
+                        _selectedAcademyId,
+                      );
                       final selectedStage = switch (_selectedIndex) {
                         1 => 'basic',
                         2 => 'secondary',
@@ -383,7 +387,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       final visibleCourses = filterCourseCatalogue(
                         catalogue.courses,
                         stage: selectedStage,
-                        academyId: _selectedAcademyId,
+                        academyId: effectiveAcademyId,
                         query: _searchQuery,
                       );
                       return Column(
@@ -432,7 +436,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                             ),
                           const SizedBox(height: 24),
                           DropdownButtonFormField<String?>(
-                            value: _selectedAcademyId,
+                            value: effectiveAcademyId,
                             decoration: const InputDecoration(
                               labelText: 'تصفية حسب الأكاديمية',
                               border: OutlineInputBorder(),
@@ -594,6 +598,16 @@ String _allLocalizedText(Object? value) {
     return value.values.whereType<String>().join(' ');
   }
   return value?.toString() ?? '';
+}
+
+String? resolveSelectedAcademyId(
+  Iterable<Academy> academies,
+  String? selectedAcademyId,
+) {
+  if (selectedAcademyId == null) return null;
+  return academies.any((academy) => academy.id == selectedAcademyId)
+      ? selectedAcademyId
+      : null;
 }
 
 List<Map<String, dynamic>> filterCourseCatalogue(
