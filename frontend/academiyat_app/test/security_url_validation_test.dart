@@ -111,4 +111,67 @@ void main() {
       );
     });
   });
+  group('learning progress calculations', () {
+    test('playback percentage remains below completion until explicitly completed', () {
+      expect(
+        lessonPlaybackPercent(
+          const Duration(seconds: 99),
+          const Duration(seconds: 100),
+        ),
+        closeTo(99.0, 0.001),
+      );
+      expect(
+        lessonPlaybackPercent(
+          const Duration(seconds: 100),
+          const Duration(seconds: 100),
+        ),
+        99.9,
+      );
+      expect(
+        lessonPlaybackPercent(
+          const Duration(seconds: 100),
+          const Duration(seconds: 100),
+          completed: true,
+        ),
+        100,
+      );
+    });
+
+    test('playback handles zero duration and clamps out-of-range positions', () {
+      expect(
+        lessonPlaybackPercent(Duration.zero, Duration.zero),
+        0,
+      );
+      expect(
+        lessonPlaybackPercent(
+          const Duration(seconds: 120),
+          const Duration(seconds: 100),
+        ),
+        99.9,
+      );
+    });
+
+    test('enrollment progress is weighted by tracked lesson count', () {
+      expect(
+        calculateWeightedLearningProgress([
+          {'trackedLessons': 2, 'averageProgressPercent': 50},
+          {'trackedLessons': 6, 'averageProgressPercent': 100},
+        ]),
+        87.5,
+      );
+    });
+
+    test('ignores enrollments without tracked lessons and clamps invalid percentages', () {
+      expect(
+        calculateWeightedLearningProgress([
+          {'trackedLessons': 0, 'averageProgressPercent': 100},
+          {'trackedLessons': 2, 'averageProgressPercent': 150},
+          {'trackedLessons': 2, 'averageProgressPercent': -20},
+        ]),
+        50,
+      );
+      expect(calculateWeightedLearningProgress([]), 0);
+    });
+  });
+
 }
