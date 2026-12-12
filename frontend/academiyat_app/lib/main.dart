@@ -614,10 +614,67 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
     final courseId = _courseId.text.trim();
     final titleAr = _courseTitleAr.text.trim();
     final titleEn = _courseTitleEn.text.trim();
-    final safeId = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}
+    final safeId = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$');
+    if (!safeId.hasMatch(academyId) || !safeId.hasMatch(courseId) || titleAr.isEmpty || titleEn.isEmpty) {
+      setState(() { _message = 'أدخل معرّف الأكاديمية والدورة والاسمين بالعربية والإنجليزية.'; _error = true; });
+      return;
+    }
+    setState(() { _saving = true; _message = null; });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/educator/academies/' + academyId + '/courses'),
+        headers: _headers(token, jsonBody: true),
+        body: jsonEncode({
+          'schemaVersion': '1.0.0',
+          'documentType': 'course',
+          'id': courseId,
+          'slug': courseId.toLowerCase().replaceAll('_', '-'),
+          'title': {'ar': titleAr, 'en': titleEn},
+          'description': {'ar': '', 'en': ''},
+          'academic': {
+            'stage': _courseStage,
+            'gradeOrYear': null,
+            'subjectId': courseId,
+            'specialtyId': null,
+            'qualificationLevel': null,
+            'jurisdiction': null,
+          },
+          'delivery': {'mode': 'self_paced', 'liveProvider': null},
+          'language': 'ar',
+          'supportedLanguages': ['ar', 'en'],
+          'levelRefs': [],
+          'assessments': [],
+          'instructorIds': [],
+          'mediaPolicy': {'streamingOnly': true, 'allowDownload': false, 'watermark': true},
+          'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
+        }),
+      ).timeout(const Duration(seconds: 25));
+      if (response.statusCode != 201) throw Exception(_failure(response, 'تعذر إنشاء مسودة الدورة'));
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (!mounted) return;
+      setState(() {
+        _message = 'تم إنشاء الدورة كمسودة خاصة. يمكنك الآن فتح مساحة الأكاديمية لإضافة المستويات والدروس.';
+        _error = false;
+        if (data is Map && data['id'] != null) _courseId.text = data['id'].toString();
+      });
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => AcademyCoursesPage(academyId: academyId, role: 'instructor'),
+      ));
+    } catch (e) {
+      if (mounted) setState(() { _message = e.toString().replaceFirst('Exception: ', ''); _error = true; });
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _submitCredential(Map<String, dynamic> credential) async {
     if (_saving) return;
     final id = credential['id']?.toString() ?? '';
-    if (id.length != 36) { setState(() { _message = 'معرّف المؤهل غير صالح.'; _error = true; }); return; }
+    if (id.length != 36) {
+      setState(() { _message = 'معرّف المؤهل غير صالح.'; _error = true; });
+      return;
+    }
     setState(() { _saving = true; _message = null; });
     try {
       final token = await _token();
@@ -625,12 +682,16 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
         Uri.parse('$apiBaseUrl/api/v1/educator/credentials/' + id + '/submit'),
         headers: _headers(token),
       ).timeout(const Duration(seconds: 20));
-      if (response.statusCode != 200) throw Exception(_failure(response, 'تعذر إرسال المؤهل للمراجعة'));
+      if (response.statusCode != 200) {
+        throw Exception(_failure(response, 'تعذر إرسال المؤهل للمراجعة'));
+      }
       await _load();
       if (mounted) setState(() { _message = 'تم إرسال المؤهل إلى الإدارة للتحقق.'; _error = false; });
     } catch (e) {
       if (mounted) setState(() { _message = e.toString().replaceFirst('Exception: ', ''); _error = true; });
-    } finally { if (mounted) setState(() => _saving = false); }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _requestAffiliation() async {
