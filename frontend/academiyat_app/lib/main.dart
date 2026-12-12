@@ -643,13 +643,24 @@ bool isValidAcademyMemberEmail(String value) {
       : null;
 }
 
+String _normalizeCatalogueSearch(String value) {
+  return value
+      .toLowerCase()
+      .replaceAll(RegExp(r'[\\u064B-\\u065F\\u0670\\u0640]'), '')
+      .replaceAll(RegExp(r'[\\u0622\\u0623\\u0625\\u0671]'), 'ا')
+      .replaceAll('ى', 'ي')
+      .replaceAll('ک', 'ك')
+      .replaceAll('ی', 'ي')
+      .trim();
+}
+
 List<Map<String, dynamic>> filterCourseCatalogue(
   Iterable<Map<String, dynamic>> courses, {
   String? stage,
   String? academyId,
   String query = '',
 }) {
-  final normalizedQuery = query.trim().toLowerCase();
+  final normalizedQuery = _normalizeCatalogueSearch(query);
   return courses.where((course) {
     if (stage != null && course['stage'] != stage) return false;
     if (academyId != null && course['academyId'] != academyId) return false;
@@ -659,8 +670,8 @@ List<Map<String, dynamic>> filterCourseCatalogue(
       _allLocalizedText(course['description']),
       course['id']?.toString() ?? '',
       course['academyId']?.toString() ?? '',
-    ].join(' ').toLowerCase();
-    return searchable.contains(normalizedQuery);
+    ].join(' ');
+    return _normalizeCatalogueSearch(searchable).contains(normalizedQuery);
   }).toList();
 }
 
