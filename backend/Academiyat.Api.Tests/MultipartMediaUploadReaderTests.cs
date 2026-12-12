@@ -129,14 +129,14 @@ public sealed class MultipartMediaUploadReaderTests
     {
         const string boundary = "academiyat-target-boundary";
         var body = "--academiyat-target-boundary\r\n"
-            + "Content-Disposition: form-data; name=\\"kind\\"\r\n\r\nvideo\r\n"
+            + "Content-Disposition: form-data; name=\"kind\"\r\n\r\nvideo\r\n"
             + "--academiyat-target-boundary\r\n"
-            + "Content-Disposition: form-data; name=\\"expectedVersion\\"\r\n\r\n1\r\n"
-            + $"--academiyat-target-boundary\r\nContent-Disposition: form-data; name=\\"{targetField}\\"\r\n\r\n{targetValue}\r\n";
+            + "Content-Disposition: form-data; name=\"expectedVersion\"\r\n\r\n1\r\n"
+            + $"--academiyat-target-boundary\r\nContent-Disposition: form-data; name=\"{targetField}\"\r\n\r\n{targetValue}\r\n";
         if (conflictingField is not null)
-            body += $"--academiyat-target-boundary\r\nContent-Disposition: form-data; name=\\"{conflictingField}\\"\r\n\r\nunit-one\r\n";
+            body += $"--academiyat-target-boundary\r\nContent-Disposition: form-data; name=\"{conflictingField}\"\r\n\r\nunit-one\r\n";
         body += "--academiyat-target-boundary\r\n"
-            + "Content-Disposition: form-data; name=\\"file\\"; filename=\\"lecture.mp4\\"\r\n"
+            + "Content-Disposition: form-data; name=\"file\"; filename=\"lecture.mp4\"\r\n"
             + "Content-Type: video/mp4\r\n\r\nvideo-data\r\n"
             + "--academiyat-target-boundary--\r\n";
         var context = new DefaultHttpContext();
@@ -200,7 +200,7 @@ public sealed class MultipartMediaUploadReaderTests
     {
         const string boundary = "academiyat-size-boundary";
         var body = "--academiyat-size-boundary\r\n"
-            + "Content-Disposition: form-data; name=\\"kind\\"\r\n\r\n"
+            + "Content-Disposition: form-data; name=\"kind\"\r\n\r\n"
             + new string('x', 4097) + "\r\n"
             + "--academiyat-size-boundary--\r\n";
         var context = new DefaultHttpContext();
