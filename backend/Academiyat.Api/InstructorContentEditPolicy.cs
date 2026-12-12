@@ -8,6 +8,21 @@ namespace Academiyat.Api;
 /// </summary>
 public static class InstructorContentEditPolicy
 {
+    public static bool CanAttachMedia(
+        JsonObject persistedLevel, string levelId, string? lessonId, string? unitId)
+    {
+        if (!string.IsNullOrWhiteSpace(unitId)) return false;
+        var documentType = string.IsNullOrWhiteSpace(lessonId) ? "level" : "lesson";
+        var targetId = documentType == "level" ? levelId : lessonId!;
+        var requestedDocument = new JsonObject
+        {
+            ["id"] = targetId,
+            ["status"] = "draft",
+            ["reviewStatus"] = "needs_review"
+        };
+        return CanEditWithoutPublishing(persistedLevel, documentType, requestedDocument);
+    }
+
     public static bool CanEditWithoutPublishing(
         JsonObject persistedLevel, string documentType, JsonObject requestedDocument)
     {
