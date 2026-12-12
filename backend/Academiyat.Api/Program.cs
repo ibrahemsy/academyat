@@ -226,7 +226,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
     ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
     PrivateMediaStore media, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -367,6 +367,12 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     var expectedVersion = upload.ExpectedVersion;
     var lessonId = upload.LessonId;
     var unitId = upload.UnitId;
+    if (!await CanAttachMediaAsync(
+            principal, identity, authoring, academyId, courseId, levelId, lessonId, unitId, ct))
+    {
+        await media.DeleteAsync(upload.Stored.StorageKey);
+        return Results.Forbid();
+    }
     if (lessonId is not null && unitId is not null)
     {
         await media.DeleteAsync(upload.Stored.StorageKey);
@@ -1482,6 +1488,53 @@ static async Task<bool> CanAccessCourseAsync(
     if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
     return await store.IsInstructorAssignedAsync(userId.Value, academyId, courseId, cancellationToken);
+}
+
+static async Task<bool> CanAttachMediaAsync(
+    ClaimsPrincipal principal, IdentityStore store, ContentAuthoringStore content,
+    string academyId, string courseId, string levelId, string? lessonId, string? unitId,
+    CancellationToken cancellationToken)
+{
+    if (!await CanAccessCourseAsync(principal, store, academyId, courseId, cancellationToken))
+        return false;
+
+    var userId = ActorId(principal);
+    if (userId is null) return false;
+    if (principal.IsInRole("super_admin")
+        || await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
+        return true;
+
+    // Instructors may attach media only to a draft level or draft lesson.
+    // Unit and course-level media remain administrator-managed because those
+    // resources do not have an instructor edit policy of their own.
+    if (unitId is not null) return false;
+
+    var levelJson = await content.ReadLevelForEditingAsync(
+        academyId, courseId, levelId, cancellationToken);
+    if (levelJson is null) return false;
+
+    try
+    {
+        var level = JsonNode.Parse(levelJson)?.AsObject();
+        if (level is null) return false;
+        var targetId = lessonId ?? levelId;
+        var documentType = lessonId is null ? "level" : "lesson";
+        var requested = new JsonObject
+        {
+            ["id"] = targetId,
+            ["status"] = "draft",
+            ["reviewStatus"] = "needs_review"
+        };
+        return InstructorContentEditPolicy.CanEditWithoutPublishing(level, documentType, requested);
+    }
+    catch (InvalidOperationException)
+    {
+        return false;
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return false;
+    }
 }
 
 static async Task<bool> CanEditContentWithoutPublishingAsync(
