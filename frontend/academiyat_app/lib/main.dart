@@ -3916,6 +3916,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   late Future<List<Map<String, dynamic>>> _enrollments;
   Map<String, String> _courseTitles = {};
   String? _certificateRequestingFor;
+  bool _refreshing = false;
   late Future<List<Map<String, dynamic>>> _certificates;
   bool _recommendationsLoading = false;
   bool _recommendationsLoaded = false;
@@ -3976,13 +3977,28 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   }
 
   Future<void> _refresh() async {
+    if (!mounted || _refreshing) return;
     final refreshed = _loadEnrollments();
     final refreshedCertificates = _loadCertificates();
     setState(() {
+      _refreshing = true;
       _enrollments = refreshed;
       _certificates = refreshedCertificates;
     });
-    await Future.wait([refreshed, refreshedCertificates]);
+    try {
+      await Future.wait([refreshed, refreshedCertificates]);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تعذر تحديث جميع بيانات التعلم: ${error.toString().replaceFirst('Exception: ', '')}'),
+            action: SnackBarAction(label: 'إعادة المحاولة', onPressed: _refresh),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
   }
 
   Future<void> _openCertificate(Map<String, dynamic> certificate) async {
@@ -4014,7 +4030,12 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     final enrollmentId = enrollment['enrollmentId']?.toString();
     final academyId = enrollment['academyId']?.toString();
     final courseId = enrollment['courseId']?.toString();
-    if (enrollmentId == null || academyId == null || courseId == null) return;
+    if (_certificateRequestingFor != null ||
+        enrollmentId == null || enrollmentId.isEmpty || enrollmentId == 'null' ||
+        academyId == null || academyId.isEmpty || academyId == 'null' ||
+        courseId == null || courseId.isEmpty || courseId == 'null') {
+      return;
+    }
     final token = await _tokenStorage.read(key: 'access_token');
     if (!mounted) return;
     if (token == null || token.isEmpty) {
@@ -4027,7 +4048,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     setState(() => _certificateRequestingFor = enrollmentId);
     try {
       final uri = Uri.parse(
-        '$apiBaseUrl/api/v1/learning/enrollments/$enrollmentId/certificate',
+        '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}/certificate',
       ).replace(queryParameters: {'academyId': academyId, 'courseId': courseId});
       final response = await http.post(uri, headers: {
         'Authorization': 'Bearer $token',
@@ -4094,6 +4115,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   }
 
   Future<void> _requestCourseRecommendations() async {
+    if (_recommendationsLoading) return;
     final goalController = TextEditingController();
     final interestsController = TextEditingController();
     final request = await showDialog<Map<String, String>>(
