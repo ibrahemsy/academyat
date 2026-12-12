@@ -166,6 +166,37 @@ public sealed class PrivateMediaStoreTests : IDisposable
         Assert.False(Directory.Exists(_mediaRoot));
     }
 
+    [Theory]
+    [InlineData(".pdf", "video/mp4")]
+    [InlineData(".mp4", "application/pdf")]
+    [InlineData(".webm", "video/mp4")]
+    public async Task Save_rejects_content_type_that_does_not_match_extension(
+        string extension, string contentType)
+    {
+        var store = new PrivateMediaStore(_environment, _configuration);
+        var bytes = Encoding.ASCII.GetBytes("media");
+        await using var source = new MemoryStream(bytes);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveAsync(
+            source, contentType, bytes.Length,
+            "programming", Guid.NewGuid(), extension, CancellationToken.None));
+
+        Assert.False(Directory.Exists(_mediaRoot));
+    }
+
+    [Fact]
+    public async Task Save_accepts_matching_content_type_with_parameters()
+    {
+        var store = new PrivateMediaStore(_environment, _configuration);
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7\\ncontent type parameters");
+        await using var source = new MemoryStream(bytes);
+        var saved = await store.SaveAsync(source, "Application/PDF; charset=binary", bytes.Length,
+            "programming", Guid.NewGuid(), ".PDF", CancellationToken.None);
+
+        Assert.Equal("Application/PDF; charset=binary", saved.ContentType);
+        await store.DeleteAsync(saved.StorageKey);
+    }
+
     [Fact]
     public async Task Unsupported_media_extension_is_rejected_before_storage()
     {
