@@ -49,6 +49,27 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             await _dataSource.DisposeAsync();
     }
 
+    public async Task<bool> EnsureEducatorProfileAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO educator_profiles (user_id)
+            SELECT id FROM academy_users
+            WHERE id = @user_id AND is_active = true
+            ON CONFLICT (user_id) DO NOTHING;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+
+        await using var check = new NpgsqlCommand(
+            "SELECT EXISTS (SELECT 1 FROM educator_profiles WHERE user_id = @user_id);",
+            connection);
+        check.Parameters.AddWithValue("user_id", userId);
+        return (bool)(await check.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
     public async Task<(CreatorWorkspaceRecord? Workspace, string? Error)> CreateWorkspaceAsync(
         Guid userId,
         string publicSlug,
