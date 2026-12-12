@@ -123,6 +123,7 @@ Uri buildCertificatePageUri({
       !apiUri.hasScheme ||
       apiUri.host.isEmpty ||
       !{'http', 'https'}.contains(apiUri.scheme.toLowerCase()) ||
+      (requireHttps && apiUri.scheme.toLowerCase() != 'https') ||
       apiUri.userInfo.isNotEmpty ||
       apiUri.hasQuery ||
       apiUri.hasFragment) {
