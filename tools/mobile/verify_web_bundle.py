@@ -56,6 +56,10 @@ remote_module = re.compile(
     r"""(?:\bimport\s*\(|\bfrom\s*)\s*["']\s*(?:https?:)?//""",
     re.IGNORECASE,
 )
+remote_side_effect_import = re.compile(
+    r"""\bimport\s*["']\s*(?:https?:)?//""",
+    re.IGNORECASE,
+)
 remote_script_assignment = re.compile(
     r"""(?:\.\s*src\s*=|\[\s*["']src["']\s*\]\s*=|\.setAttribute\s*\(\s*["']src["']\s*,)\s*["']\s*(?:https?:)?//""",
     re.IGNORECASE,
@@ -66,12 +70,24 @@ remote_script_element = re.compile(
 )
 
 def inspect_executable_source(label: str, source: str) -> None:
-    if remote_module.search(source):
+    if remote_module.search(source) or remote_side_effect_import.search(source):
         failures.append(f"{label}: remote executable module import")
     if remote_script_assignment.search(source):
         failures.append(f"{label}: dynamically assigned remote script URL")
     if remote_script_element.search(source):
         failures.append(f"{label}: remote script element")
+
+# Guard the scanner itself against regressions in common module syntaxes.
+_scanner_fixtures = (
+    ('import "https://cdn.example/module.js";', True),
+    ('import("https://cdn.example/module.js");', True),
+    ('export { value } from "https://cdn.example/module.js";', True),
+    ('import localModule from "./local-module.js";', False),
+)
+for _fixture, _must_reject in _scanner_fixtures:
+    _detected = bool(remote_module.search(_fixture) or remote_side_effect_import.search(_fixture))
+    if _detected != _must_reject:
+        raise SystemExit(f"Remote module scanner self-test failed for: {_fixture}")
 
 # Inline scripts execute as part of index.html and must be checked too.
 for index, match in enumerate(
