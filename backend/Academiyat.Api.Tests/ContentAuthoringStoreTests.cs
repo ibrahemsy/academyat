@@ -257,6 +257,25 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Rejected_course_can_be_resubmitted_and_old_review_notes_are_cleared()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["provenance"]!["reviewStatus"] = "rejected";
+        course["provenance"]!["reviewNotes"] = "يرجى إضافة مراجع";
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.SubmitCourseForReviewAsync(
+            "academy-one", "course-one", Guid.NewGuid().ToString("D"), 1, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("in_review", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Null(saved["provenance"]!["reviewNotes"]);
+        Assert.Equal("review", saved["status"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Submit_course_for_review_rejects_stale_version_without_changing_course()
     {
         await SeedAcademyAndCourseAsync();
