@@ -949,64 +949,145 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
   Future<void> _editCourse(Map<String, dynamic> course) async {
-    final controller = TextEditingController(
-      text: const JsonEncoder.withIndent('  ').convert(course),
+    final title = Map<String, dynamic>.from(
+      course['title'] is Map ? course['title'] as Map : const {},
     );
+    final description = Map<String, dynamic>.from(
+      course['description'] is Map ? course['description'] as Map : const {},
+    );
+    final titleAr = TextEditingController(text: title['ar']?.toString() ?? '');
+    final titleEn = TextEditingController(text: title['en']?.toString() ?? '');
+    final descriptionAr = TextEditingController(text: description['ar']?.toString() ?? '');
+    final descriptionEn = TextEditingController(text: description['en']?.toString() ?? '');
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          title: const Text('تحرير الدورة وإعدادات النشر'),
+          title: const Text('تحرير بيانات الدورة'),
           content: SizedBox(
-            width: 680,
-            child: TextField(
-              controller: controller,
-              minLines: 14,
-              maxLines: 28,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                helperText: 'يمكن تعديل الوصف والمستويات والاختبارات وإعدادات النشر وحالة المراجعة.',
+            width: 620,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: titleAr,
+                    maxLength: 180,
+                    decoration: const InputDecoration(
+                      labelText: 'اسم الدورة بالعربية',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: titleEn,
+                    maxLength: 180,
+                    decoration: const InputDecoration(
+                      labelText: 'اسم الدورة بالإنجليزية',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: descriptionAr,
+                    minLines: 3,
+                    maxLines: 6,
+                    maxLength: 5000,
+                    decoration: const InputDecoration(
+                      labelText: 'وصف الدورة بالعربية',
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: descriptionEn,
+                    minLines: 3,
+                    maxLines: 6,
+                    maxLength: 5000,
+                    decoration: const InputDecoration(
+                      labelText: 'وصف الدورة بالإنجليزية',
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'لن يغيّر هذا النموذج حالة النشر أو المراجعة أو هوية المنشئ. تبقى المستويات والدروس والاختبارات والوسائط محفوظة.',
+                  ),
+                ],
               ),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ الدورة')),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('حفظ البيانات'),
+            ),
           ],
         ),
       ),
     );
     if (accepted != true) {
-      controller.dispose();
+      titleAr.dispose();
+      titleEn.dispose();
+      descriptionAr.dispose();
+      descriptionEn.dispose();
       return;
     }
     try {
-      final document = Map<String, dynamic>.from(jsonDecode(controller.text) as Map);
+      final arTitle = titleAr.text.trim();
+      final enTitle = titleEn.text.trim();
+      final arDescription = descriptionAr.text.trim();
+      final enDescription = descriptionEn.text.trim();
+      if (arTitle.isEmpty || enTitle.isEmpty || arTitle.length > 180 ||
+          enTitle.length > 180 || arDescription.length > 5000 ||
+          enDescription.length > 5000) {
+        throw Exception('أدخل اسمي الدورة، وتأكد من أن أطوال الحقول ضمن الحدود المسموحة.');
+      }
+      final document = Map<String, dynamic>.from(course);
+      document['title'] = {'ar': arTitle, 'en': enTitle};
+      document['description'] = {'ar': arDescription, 'en': enDescription};
       final token = await _tokenStorage.read(key: 'access_token');
       if (!mounted) return;
-      if (token == null) throw Exception('انتهت جلسة المدير.');
+      if (token == null || token.isEmpty) throw Exception('انتهت جلسة المدير.');
       final response = await http.put(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
-        body: jsonEncode({'expectedVersion': course['contentVersion'], 'document': document}),
+        body: jsonEncode({
+          'expectedVersion': course['contentVersion'],
+          'document': document,
+        }),
       ).timeout(const Duration(seconds: 20));
-      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      final body = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode == 409) {
         await _reloadCourseAfterConflict(token);
         return;
       }
       if (response.statusCode != 200) {
-        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ الدورة');
+        throw Exception(body is Map
+            ? body['message'] ?? body['code'] ?? body['title'] ?? 'تعذر حفظ بيانات الدورة'
+            : 'تعذر حفظ بيانات الدورة');
       }
       if (mounted) setState(() {
         _course = Future.value(Map<String, dynamic>.from(body as Map));
-        _courseEditorMessage = 'تم حفظ الدورة وتحديث فهرسها';
+        _courseEditorMessage = 'تم حفظ بيانات الدورة دون تغيير حالة النشر أو المراجعة';
       });
     } catch (error) {
-      if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() =>
+          _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
     } finally {
-      controller.dispose();
+      titleAr.dispose();
+      titleEn.dispose();
+      descriptionAr.dispose();
+      descriptionEn.dispose();
     }
   }
 
