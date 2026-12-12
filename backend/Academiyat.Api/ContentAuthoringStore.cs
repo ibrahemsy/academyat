@@ -583,7 +583,10 @@ public sealed class ContentAuthoringStore(
             return Fail("invalid_identifier");
         if (decision is not ("approve" or "reject")) return Fail("invalid_review_decision");
         if (expectedVersion < 1) return Fail("invalid_expected_version");
-        if (notes is { Length: > 2000 }) return Fail("review_notes_too_long");
+        var normalizedNotes = notes?.Trim();
+        if (decision == "reject" && string.IsNullOrWhiteSpace(normalizedNotes))
+            return Fail("review_rejection_reason_required");
+        if (normalizedNotes is { Length: > 2000 }) return Fail("review_notes_too_long");
 
         var coursePath = CoursePath(academyId, courseId);
         var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
@@ -623,7 +626,7 @@ public sealed class ContentAuthoringStore(
             updatedProvenance["reviewStatus"] = approved ? "approved" : "rejected";
             updatedProvenance["reviewedByUserId"] = reviewerId;
             updatedProvenance["reviewedAt"] = DateTimeOffset.UtcNow.ToString("O");
-            updatedProvenance["reviewNotes"] = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+            updatedProvenance["reviewNotes"] = normalizedNotes;
             updated["status"] = approved ? "published" : "draft";
             updated["visibility"] = approved ? "public" : "private";
             updated["contentVersion"] = version + 1;
