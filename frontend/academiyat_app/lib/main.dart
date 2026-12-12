@@ -4271,7 +4271,17 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
           appBar: AppBar(
             title: const Text('تعلمي ودوراتي'),
             actions: [
-              IconButton(onPressed: _refresh, tooltip: 'تحديث', icon: const Icon(Icons.refresh)),
+              IconButton(
+                onPressed: _refreshing ? null : _refresh,
+                tooltip: 'تحديث',
+                icon: _refreshing
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh),
+              ),
             ],
           ),
           body: FutureBuilder<List<Map<String, dynamic>>>(
