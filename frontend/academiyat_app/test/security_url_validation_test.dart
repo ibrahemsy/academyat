@@ -103,6 +103,17 @@ void main() {
       }
     });
 
+    test('can enforce HTTPS independently of build mode', () {
+      expect(
+        () => validateMediaStreamUri(
+          apiUrl: 'http://api.example.org',
+          streamUrl: 'http://api.example.org$path',
+          requireHttps: true,
+        ),
+        throwsFormatException,
+      );
+    });
+
     test('requires the exact API origin including port', () {
       expect(
         () => validateMediaStreamUri(
