@@ -1982,12 +1982,13 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<IReadOnlyList<object>> ListAcademyCourseOrdersAsync(
-        Guid reviewerId, string academyId, string? status, int limit,
+        Guid reviewerId, string academyId, string? status, int limit, int offset,
         CancellationToken cancellationToken)
     {
         if (_dataSource is null || reviewerId == Guid.Empty || string.IsNullOrWhiteSpace(academyId))
             return [];
-        if (limit is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(limit));
+        if (limit is < 1 or > 101) throw new ArgumentOutOfRangeException(nameof(limit));
+        if (offset is < 0 or > 1_000_000) throw new ArgumentOutOfRangeException(nameof(offset));
         var allowedStatuses = new HashSet<string>(StringComparer.Ordinal)
         {
             "pending_payment", "pending_manual_review", "paid", "failed",
@@ -2018,12 +2019,13 @@ public sealed class IdentityStore : IAsyncDisposable
                     AND m.role = 'academy_admin' AND m.status = 'active'
               )
             ORDER BY o.created_at DESC, o.id DESC
-            LIMIT @limit;
+            LIMIT @limit OFFSET @offset;
             """, connection);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("reviewer", reviewerId);
         command.Parameters.Add("status", NpgsqlDbType.Text).Value = (object?)status ?? DBNull.Value;
         command.Parameters.AddWithValue("limit", limit);
+        command.Parameters.AddWithValue("offset", offset);
 
         var orders = new List<object>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
