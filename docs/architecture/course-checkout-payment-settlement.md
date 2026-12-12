@@ -10,6 +10,7 @@ It deliberately does **not** enable a payment provider, create a checkout endpoi
 
 - The server resolves the learner identity from the authenticated principal. Never accept a learner ID as authority from the client.
 - The order schema enforces a composite foreign key from `(academy_id, learner_user_id)` to `academy_memberships(academy_id, user_id)`. The checkout service must additionally require an active `student` membership; referential membership alone is not authorization.
+- Database constraints also bind each payment attempt's amount and currency to its immutable order total, and bind a manual-payment submission to the learner who owns that order. Paid checkout orders must have a positive payable amount; zero-price courses use the explicit free-enrollment path instead.
 - The server reads the current course price, currency, discount eligibility, academy policy, and creator/platform commission policy. Client-submitted totals are never authoritative.
 - Each order stores an immutable course/title/price snapshot so later catalogue edits cannot rewrite an existing purchase.
 - The idempotency key is scoped to one logical checkout request and must be persisted before any provider call. Reusing it with different learner, course, amount, or currency must return a conflict.
