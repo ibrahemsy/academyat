@@ -29,6 +29,19 @@ public sealed class InstructorContentEditPolicyTests
     }
 
     [Fact]
+    public void Rejects_instructor_removing_existing_review_tracking_state()
+    {
+        var level = SeedLevel("lesson-one", "draft", "needs_review");
+        var request = new JsonObject
+        {
+            ["id"] = "lesson-one",
+            ["status"] = "draft"
+        };
+
+        Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "lesson", request));
+    }
+
+    [Fact]
     public void Applies_same_persisted_state_check_to_assessments()
     {
         var level = new JsonObject
@@ -152,6 +165,33 @@ public sealed class InstructorContentEditPolicyTests
 
         Assert.True(InstructorContentEditPolicy.CanAttachMedia(draft, "level-one", "lesson-one", null));
         Assert.False(InstructorContentEditPolicy.CanAttachMedia(published, "level-one", "lesson-one", null));
+    }
+
+    [Fact]
+    public void Allows_media_attachment_without_erasing_nested_review_tracking()
+    {
+        var level = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["units"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "unit-one",
+                    ["lessons"] = new JsonArray
+                    {
+                        new JsonObject
+                        {
+                            ["id"] = "lesson-one",
+                            ["status"] = "draft",
+                            ["provenance"] = new JsonObject { ["reviewStatus"] = "in_review" }
+                        }
+                    }
+                }
+            }
+        };
+
+        Assert.True(InstructorContentEditPolicy.CanAttachMedia(level, "level-one", "lesson-one", null));
     }
 
     [Fact]
