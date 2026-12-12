@@ -213,6 +213,24 @@ double calculateWeightedLearningProgress(
   return weightedProgress;
 }
 
+String? findActiveEnrollmentId(
+  Iterable<Map<String, dynamic>> enrollments, {
+  required String academyId,
+  required String courseId,
+}) {
+  if (academyId.trim().isEmpty || courseId.trim().isEmpty) return null;
+  for (final enrollment in enrollments) {
+    if (enrollment['academyId'] != academyId
+        || enrollment['courseId'] != courseId
+        || enrollment['status'] != 'active') {
+      continue;
+    }
+    final id = enrollment['enrollmentId'];
+    if (id is String && id.trim().isNotEmpty) return id.trim();
+  }
+  return null;
+}
+
 void main() {
   runApp(const AcademiyatApp());
 }
@@ -957,18 +975,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       if (decoded is! List) {
         throw const FormatException('صيغة تسجيلات الطالب غير صحيحة.');
       }
-      Map<String, dynamic>? matchingEnrollment;
-      for (final item in decoded.whereType<Map>()) {
-        final enrollment = Map<String, dynamic>.from(item);
-        if (enrollment['academyId'] == widget.academyId
-            && enrollment['courseId'] == widget.courseId
-            && enrollment['status'] == 'active') {
-          matchingEnrollment = enrollment;
-          break;
-        }
-      }
-      final serverEnrollmentId =
-          matchingEnrollment?['enrollmentId']?.toString();
+      final serverEnrollmentId = findActiveEnrollmentId(
+        decoded.whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)),
+        academyId: widget.academyId,
+        courseId: widget.courseId,
+      );
       if (serverEnrollmentId == null || serverEnrollmentId.isEmpty) {
         await _tokenStorage.delete(key: storageKey);
         if (mounted) setState(() {
