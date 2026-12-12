@@ -79,6 +79,32 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.True(File.Exists(LevelPath("level-one")));
     }
 
+    [Theory]
+    [InlineData("../outside", null, "video", false, 1)]
+    [InlineData(null, "lesson/escape", "pdf", false, 1)]
+    [InlineData("unit-one", "lesson-one", "video", false, 1)]
+    [InlineData(null, null, "image", false, 1)]
+    [InlineData(null, null, "pdf", true, 1)]
+    [InlineData(null, null, "video", false, 0)]
+    public async Task Attach_media_rejects_invalid_target_identity_before_mutating_level(
+        string? unitId, string? lessonId, string kind, bool emptyAsset, int expectedVersion)
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var result = await _store.AttachMediaAssetAsync(
+            "academy-one", "course-one", "level-one", unitId, lessonId,
+            emptyAsset ? Guid.Empty : Guid.NewGuid(), kind, expectedVersion, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_media_target", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        Assert.Equal(1, saved["version"]!.GetValue<int>());
+        Assert.Null(saved["media"]);
+    }
+
     [Fact]
     public async Task Create_level_rolls_back_course_and_level_when_catalog_entry_is_missing()
     {
