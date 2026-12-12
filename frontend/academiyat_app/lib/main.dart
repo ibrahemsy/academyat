@@ -2912,6 +2912,18 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
     return value?.toString() ?? 'دورة تعليمية';
   }
 
+  String _orderItemsTitle(Map<String, dynamic> order) {
+    final items = order['items'];
+    if (items is List && items.isNotEmpty) {
+      final titles = items.map((item) {
+        if (item is Map) return _orderTitle(item['courseTitle']);
+        return 'دورة تعليمية';
+      }).toList(growable: false);
+      return titles.join('، ');
+    }
+    return _orderTitle(order['courseTitle']);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -2960,7 +2972,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                           itemBuilder: (context, index) {
                             final order = _orders[index];
                             final orderId = order['orderId']?.toString() ?? '';
-                            final title = _orderTitle(order['courseTitle']);
+                            final title = _orderItemsTitle(order);
                             final amount = order['totalMinor']?.toString() ?? '—';
                             final currency = order['currencyCode']?.toString() ?? '';
                             final method = order['paymentMethod'] == 'sham_cash'
