@@ -21,7 +21,12 @@ public sealed class AuthTokenService(IConfiguration configuration)
 
     public string CreateMediaAccessToken(Guid assetId, Guid userId, TimeSpan? lifetime = null)
     {
-        var expires = DateTimeOffset.UtcNow.Add(lifetime ?? TimeSpan.FromHours(2)).ToUnixTimeSeconds();
+        var effectiveLifetime = lifetime ?? TimeSpan.FromHours(2);
+        if (effectiveLifetime <= TimeSpan.Zero || effectiveLifetime > TimeSpan.FromHours(24))
+            throw new ArgumentOutOfRangeException(nameof(lifetime), "Media access tokens must expire within 24 hours.");
+        if (assetId == Guid.Empty || userId == Guid.Empty)
+            throw new ArgumentException("Media access tokens require valid asset and user identifiers.");
+        var expires = DateTimeOffset.UtcNow.Add(effectiveLifetime).ToUnixTimeSeconds();
         var payload = $"{assetId:N}|{userId:N}|{expires}";
         var payloadBytes = Encoding.UTF8.GetBytes(payload);
         var signature = HMACSHA256.HashData(_key.Key, payloadBytes);
