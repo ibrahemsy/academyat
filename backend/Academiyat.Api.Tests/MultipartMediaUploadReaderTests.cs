@@ -16,6 +16,35 @@ public sealed class MultipartMediaUploadReaderTests
     }
 
     [Theory]
+    [InlineData("lesson-01")]
+    [InlineData("Level_2")]
+    [InlineData("123")]
+    public void Content_identifiers_accept_bounded_ascii_keys(string value)
+    {
+        Assert.True(MultipartMediaUploadReader.IsValidContentIdentifier(value));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("../lesson")]
+    [InlineData("lesson/one")]
+    [InlineData("lesson\\\\one")]
+    [InlineData("lesson one")]
+    [InlineData("lesson.one")]
+    [InlineData("lesson?x=1")]
+    public void Content_identifiers_reject_path_and_delimiter_characters(string value)
+    {
+        Assert.False(MultipartMediaUploadReader.IsValidContentIdentifier(value));
+    }
+
+    [Fact]
+    public void Content_identifiers_reject_values_longer_than_eighty_characters()
+    {
+        Assert.False(MultipartMediaUploadReader.IsValidContentIdentifier(new string('a', 81)));
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData(".")]
