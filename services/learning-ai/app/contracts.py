@@ -1,6 +1,7 @@
+import re
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
 
@@ -26,6 +27,13 @@ class CourseCandidate(ContractModel):
     topics: list[ShortText] = Field(default_factory=list, max_length=30)
     level: CourseLevel = "all_levels"
 
+    @field_validator("academy_id", "course_id")
+    @classmethod
+    def validate_identifier(cls, value: str) -> str:
+        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", value) is None:
+            raise ValueError("identifier_format_invalid")
+        return value
+
 
 class CourseRecommendationRequest(ContractModel):
     goal: str = Field(min_length=2, max_length=300)
@@ -33,6 +41,13 @@ class CourseRecommendationRequest(ContractModel):
     learner_level: LearnerLevel = "unknown"
     # The caller must supply only published courses visible to this user.
     candidates: list[CourseCandidate] = Field(min_length=1, max_length=100)
+
+    @model_validator(mode="after")
+    def reject_duplicate_candidates(self):
+        identities = [(item.academy_id.casefold(), item.course_id.casefold()) for item in self.candidates]
+        if len(identities) != len(set(identities)):
+            raise ValueError("duplicate_course_candidate")
+        return self
 
 
 class CourseRecommendation(ContractModel):
