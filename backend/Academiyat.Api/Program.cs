@@ -548,14 +548,14 @@ app.MapGet("/api/v1/media/{assetId:guid}", async (
     return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
 }).RequireAuthorization().RequireRateLimiting("media-access");
 
-app.MapGet("/api/v1/health/ready", (IdentityStore store) =>
+app.MapGet("/api/v1/health/ready", async (IdentityStore store, CancellationToken ct) =>
 {
-    var isReady = store.IsAvailable;
+    var isReady = await store.CanConnectAsync(ct);
     return Results.Json(new
     {
         status = isReady ? "ready" : "degraded",
         service = "academiyat-api",
-        database = isReady ? "configured" : "not_configured",
+        database = isReady ? "connected" : store.IsAvailable ? "unreachable" : "not_configured",
         version = "v1"
     }, statusCode: ApiReadinessPolicy.GetStatusCode(isReady));
 });
