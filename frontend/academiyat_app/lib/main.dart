@@ -1769,9 +1769,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     final amount = pricing['amountMinor'];
     final discount = pricing['discountMinor'] is int ? pricing['discountMinor'] as int : 0;
     final currency = pricing['currencyCode']?.toString() ?? '';
-    if (amount is! int || amount < 0 || currency.length != 3) return 'بيانات السعر غير صالحة';
+    if (amount is! int || amount < 0 || currency.length != 3
+        || discount < 0 || discount >= amount) return 'بيانات السعر غير صالحة';
     final total = amount - discount;
-    return '${(total / 100).toStringAsFixed(2)} $currency';
+    // The ISO currency exponent is not yet configured per academy; display the
+    // stored minor-unit amount without guessing that every currency has 2 decimals.
+    return '$total وحدة صغرى من $currency';
   }
 
   Future<Map<String, String>?> _showManualPaymentDialog(Map<String, dynamic> course) async {
@@ -1880,10 +1883,30 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       _enrollmentMessage = null;
     });
     try {
+      final requestStorageKey = 'course-checkout-request:${widget.academyId}:${widget.courseId}';
+      final previousRequestJson = await _tokenStorage.read(key: requestStorageKey);
+      Map<String, dynamic>? previousRequest;
+      if (previousRequestJson != null) {
+        try {
+          final decoded = jsonDecode(previousRequestJson);
+          if (decoded is Map) previousRequest = Map<String, dynamic>.from(decoded);
+        } catch (_) {}
+      }
+      final sameRequest = previousRequest?['method'] == payment['method']
+          && previousRequest?['evidence'] == payment['evidence']
+          && previousRequest?['idempotencyKey'] is String;
       final random = math.Random.secure();
-      final idempotencyKey = List.generate(
-        32, (_) => random.nextInt(16).toRadixString(16),
-      ).join();
+      final idempotencyKey = sameRequest
+          ? previousRequest!['idempotencyKey'].toString()
+          : List.generate(32, (_) => random.nextInt(16).toRadixString(16)).join();
+      await _tokenStorage.write(
+        key: requestStorageKey,
+        value: jsonEncode({
+          'method': payment['method'],
+          'evidence': payment['evidence'],
+          'idempotencyKey': idempotencyKey,
+        }),
+      );
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/learning/checkout/manual'),
         headers: {
@@ -1916,6 +1939,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         throw const FormatException('لم يرجع الخادم رقم طلب الدفع.');
       }
       final orderId = body['orderId'].toString();
+      await _tokenStorage.delete(key: requestStorageKey);
       await _tokenStorage.write(
         key: 'course-order:${widget.academyId}:${widget.courseId}',
         value: orderId,
@@ -1965,6 +1989,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         };
       });
       if (status == 'paid') await _loadEnrollment();
+      if (status == 'failed' || status == 'cancelled') {
+        await _tokenStorage.delete(
+          key: 'course-checkout-request:${widget.academyId}:${widget.courseId}',
+        );
+      }
     } catch (error) {
       if (mounted) setState(() =>
           _enrollmentMessage = error.toString().replaceFirst('Exception: ', ''));
@@ -2561,6 +2590,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   if (!_canViewPrivate)
                     FilledButton.icon(
                       onPressed: _enrolling || _enrollmentId != null
+                          || (_manualOrderId != null
+                              && _manualOrderStatus != 'failed'
+                              && _manualOrderStatus != 'cancelled')
                           ? null
                           : () => _startEnrollmentOrCheckout(course),
                       icon: _enrolling
