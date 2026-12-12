@@ -1551,13 +1551,19 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
-                      onPressed: _assignInstructor,
-                      icon: const Icon(Icons.person_add_alt_1),
-                      label: const Text('إسناد المدرب لهذه الدورة'),
+                      onPressed: _instructorSaving ? null : _assignInstructor,
+                      icon: _instructorSaving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.person_add_alt_1),
+                      label: Text(_instructorSaving ? 'جارٍ حفظ الإسناد...' : 'إسناد المدرب لهذه الدورة'),
                     ),
                     const SizedBox(height: 4),
                     OutlinedButton.icon(
-                      onPressed: _unassignInstructor,
+                      onPressed: _instructorSaving ? null : _unassignInstructor,
                       icon: const Icon(Icons.person_remove_alt_1),
                       label: const Text('إلغاء إسناد المدرب من الدورة'),
                     ),
