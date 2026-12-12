@@ -95,4 +95,33 @@ public sealed class IdentityInputValidationTests
         Assert.Null(result.User);
         Assert.Equal("password_policy", result.Error);
     }
+    [Theory]
+    [InlineData("student@example.org")]
+    [InlineData("teacher.name+academy@example.co.uk")]
+    [InlineData("  student@example.org  ")]
+    public void Membership_email_policy_accepts_valid_addresses(string email)
+    {
+        Assert.True(MembershipEmailPolicy.IsValid(email));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("student")]
+    [InlineData("student@@example.org")]
+    [InlineData("student @example.org")]
+    [InlineData("student@example")]
+    public void Membership_email_policy_rejects_invalid_addresses(string? email)
+    {
+        Assert.False(MembershipEmailPolicy.IsValid(email));
+    }
+
+    [Fact]
+    public void Membership_email_policy_rejects_addresses_over_254_characters()
+    {
+        var email = new string('a', 243) + "@example.org";
+        Assert.False(MembershipEmailPolicy.IsValid(email));
+    }
+
 }
