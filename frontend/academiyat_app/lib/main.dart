@@ -5157,10 +5157,12 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                           spacing: 2,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (widget.role == 'academy_admin'
-                                && course['status'] == 'draft'
-                                && (course['reviewStatus'] == 'needs_review'
-                                    || course['reviewStatus'] == 'rejected'))
+                            if (course['status'] == 'draft'
+                                && ((widget.role == 'academy_admin'
+                                        && (course['reviewStatus'] == 'needs_review'
+                                            || course['reviewStatus'] == 'rejected'))
+                                    || (widget.role == 'instructor'
+                                        && course['reviewStatus'] == 'needs_review')))
                               IconButton(
                                 tooltip: 'إرسال للمراجعة',
                                 onPressed: _savingMember ? null : () => _submitCourseForReview(course),
