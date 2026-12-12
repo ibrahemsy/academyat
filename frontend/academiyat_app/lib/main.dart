@@ -3590,7 +3590,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     });
   });
 
-    Future<void> _createUser() => _run(() async {
+  Future<void> _createUser() => _run(() async {
     final email = _userEmail.text.trim();
     final academyId = _userAcademy.text.trim();
     if (!isValidAcademyMemberEmail(email)
@@ -3609,7 +3609,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     if (mounted) setState(() => _message = 'تم إنشاء الحساب ${result['email']} بدور ${result['academyRole']}');
   });
 
-    Future<void> _createCourse() => _run(() async {
+  Future<void> _createCourse() => _run(() async {
     final id = _courseId.text.trim();
     final academyId = _academyId.text.trim();
     final titleAr = _courseTitleAr.text.trim();
@@ -3650,7 +3650,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     });
   });
 
-    Future<void> _createLevel() => _run(() async {
+  Future<void> _createLevel() => _run(() async {
     final academyId = _academyId.text.trim();
     final courseId = _courseId.text.trim();
     final levelId = _levelId.text.trim();
@@ -3727,7 +3727,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     });
   });
 
-    Widget _field(TextEditingController controller, String label, {bool secret = false}) =>
+  Widget _field(TextEditingController controller, String label, {bool secret = false}) =>
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: TextField(
