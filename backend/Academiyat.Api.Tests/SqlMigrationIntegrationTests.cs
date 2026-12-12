@@ -37,12 +37,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261212_checkout_cross_record_integrity',
                 '20261212_checkout_order_item_integrity',
                 '20261212_checkout_enrollment_link_integrity',
-                '20261212_checkout_event_immutability'
+                '20261212_checkout_event_immutability',
+                '20261213_checkout_order_list_index'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(7L, appliedCount);
+            Assert.Equal(8L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -51,6 +52,13 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var orderListIndex = new NpgsqlCommand("""
+            SELECT to_regclass('public.ix_marketplace_course_orders_academy_created') IS NOT NULL;
+            """, connection))
+        {
+            Assert.True((bool)(await orderListIndex.ExecuteScalarAsync() ?? false));
         }
 
         await using (var checkoutConstraints = new NpgsqlCommand("""
