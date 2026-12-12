@@ -1203,6 +1203,11 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var provenance = course["provenance"] as JsonObject ?? new JsonObject();
+    course["provenance"] = provenance;
+    provenance["createdByUserId"] = actorId.Value.ToString("D");
     var result = await content.CreateCourseAsync(academyId, course, ct);
     if (!result.Success) return ToWriteResult(result);
     var createdCourseId = result.Document?["id"]?.ToString() ?? "unknown";
@@ -1615,6 +1620,7 @@ static IResult ToWriteResult(ContentWriteResult result)
         "creator_cannot_review_own_course" => Results.Json(
             new { code = result.Error, message = "لا يمكن لمنشئ الدورة اعتماد محتواه بنفسه." },
             statusCode: StatusCodes.Status403Forbidden),
+        "course_not_awaiting_review" => Results.Conflict(new { code = result.Error, message = "هذه الدورة ليست ضمن قائمة انتظار المراجعة." }),
         "version_conflict" => Results.Conflict(new { code = result.Error, message = "أُجري تعديل أحدث على المحتوى. أعد تحميله ثم حاول مجدداً." }),
         "version_exhausted" => Results.Conflict(new { code = result.Error, message = "تعذر حفظ التعديل لأن عدّاد إصدار هذا المستند بلغ الحد الأقصى. يلزم إجراء صيانة للمستند قبل متابعة التحرير." }),
         "level_order_exhausted" or "catalog_level_count_exhausted" => Results.Conflict(new { code = result.Error, message = "تعذر إضافة المستوى لأن عدّاد ترتيب المستويات أو عددها بلغ الحد الأقصى. يلزم إجراء صيانة للفهرس." }),
