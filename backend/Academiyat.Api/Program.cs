@@ -47,6 +47,37 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromSeconds(30)
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var subject = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (!Guid.TryParse(subject, out var userId))
+                {
+                    context.Fail("The access token does not identify a valid account.");
+                    return;
+                }
+
+                try
+                {
+                    var store = context.HttpContext.RequestServices.GetRequiredService<IdentityStore>();
+                    if (!await store.IsActiveUserAsync(userId, context.HttpContext.RequestAborted))
+                        context.Fail("The account is inactive or could not be verified.");
+                }
+                catch (OperationCanceledException) when (context.HttpContext.RequestAborted.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception exception)
+                {
+                    var logger = context.HttpContext.RequestServices
+                        .GetRequiredService<ILoggerFactory>()
+                        .CreateLogger("Academiyat.Authentication");
+                    logger.LogError(exception, "Unable to verify the active state for authenticated account {UserId}.", userId);
+                    context.Fail("The account status could not be verified.");
+                }
+            }
+        };
     });
 builder.Services.AddAuthorization(options =>
 {
