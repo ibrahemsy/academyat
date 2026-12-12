@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 from app.contracts import (
     CourseRecommendation,
@@ -6,13 +7,32 @@ from app.contracts import (
 )
 
 
-TOKEN_PATTERN = re.compile(r"[^\W_]+", re.UNICODE)
+TOKEN_PATTERN = re.compile(r"[^\\W_]+", re.UNICODE)
+ARABIC_TRANSLATION = str.maketrans({
+    "أ": "ا",
+    "إ": "ا",
+    "آ": "ا",
+    "ٱ": "ا",
+    "ؤ": "و",
+    "ئ": "ي",
+    "ى": "ي",
+})
+
+
+def _normalize_text(value: str) -> str:
+    # Normalize common Arabic spelling variants and remove optional marks.
+    without_marks = "".join(
+        character
+        for character in unicodedata.normalize("NFKC", value)
+        if unicodedata.category(character) != "Mn" and character != "ـ"
+    )
+    return without_marks.translate(ARABIC_TRANSLATION).casefold()
 
 
 def _tokens(value: str) -> set[str]:
     return {
         token
-        for token in TOKEN_PATTERN.findall(value.casefold())
+        for token in TOKEN_PATTERN.findall(_normalize_text(value))
         if len(token) > 1
     }
 
