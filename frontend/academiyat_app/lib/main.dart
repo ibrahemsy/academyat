@@ -4379,7 +4379,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   bool _busy = false;
   String? _message;
   late Future<Catalogue> _adminCatalogue;
-  late Future<List<Map<String, dynamic>>> _courseReviewQueue;
+  int _courseReviewQueueOffset = 0;
+  late Future<Map<String, dynamic>> _courseReviewQueue;
   late Future<List<Map<String, dynamic>>> _creatorReviewQueue;
   late Future<List<Map<String, dynamic>>> _educatorReviewQueue;
   late Future<List<Map<String, dynamic>>> _credentialReviewQueue;
@@ -4591,41 +4592,41 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     }
   }
 
-  Future<List<Map<String, dynamic>>> _loadCourseReviewQueue() async {
+  Future<Map<String, dynamic>> _loadCourseReviewQueue({int offset = 0}) async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null || token.isEmpty) {
       throw Exception('سجّل الدخول بحساب المدير العام.');
     }
-    const pageSize = 100;
-    var offset = 0;
-    int? total;
-    final courses = <Map<String, dynamic>>[];
-    while (total == null || courses.length < total) {
-      final uri = Uri.parse('$apiBaseUrl/api/v1/admin/course-review-queue')
-          .replace(queryParameters: {'limit': '$pageSize', 'offset': '$offset'});
-      final response = await http.get(uri, headers: {
-        'Authorization': 'Bearer $token',
-      }).timeout(const Duration(seconds: 20));
-      if (response.statusCode != 200) {
-        throw Exception('تعذر تحميل قائمة مراجعة الدورات (HTTP ${response.statusCode}).');
-      }
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is! Map || decoded['items'] is! List || decoded['total'] is! int) {
-        throw const FormatException('صيغة قائمة مراجعة الدورات غير صحيحة.');
-      }
-      total = decoded['total'] as int;
-      final page = (decoded['items'] as List)
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList(growable: false);
-      courses.addAll(page);
-      if (page.isEmpty || courses.length >= total) break;
-      offset += page.length;
-      if (offset > 1000000) {
-        throw Exception('تجاوزت قائمة المراجعة الحد الأقصى للتحميل.');
-      }
+    const pageSize = 50;
+    if (offset < 0 || offset > 1000000) {
+      throw ArgumentError.value(offset, 'offset', 'خارج حدود قائمة المراجعة.');
     }
-    return courses;
+    final uri = Uri.parse('$apiBaseUrl/api/v1/admin/course-review-queue')
+        .replace(queryParameters: {'limit': '$pageSize', 'offset': '$offset'});
+    final response = await http.get(uri, headers: {
+      'Authorization': 'Bearer $token',
+    }).timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل قائمة مراجعة الدورات (HTTP ${response.statusCode}).');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map
+        || decoded['items'] is! List
+        || decoded['total'] is! int
+        || decoded['limit'] is! int
+        || decoded['offset'] is! int) {
+      throw const FormatException('صيغة قائمة مراجعة الدورات غير صحيحة.');
+    }
+    final page = (decoded['items'] as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
+    return <String, dynamic>{
+      'items': page,
+      'total': decoded['total'] as int,
+      'limit': decoded['limit'] as int,
+      'offset': decoded['offset'] as int,
+    };
   }
 
   Future<Catalogue> _loadAdminCatalogue() async {
@@ -4795,7 +4796,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ? 'تم اعتماد الدورة ونشرها بنجاح.'
               : 'تم رفض الدورة وحفظ ملاحظات المراجعة.';
           _adminCatalogue = _loadAdminCatalogue();
-          _courseReviewQueue = _loadCourseReviewQueue();
+          _courseReviewQueueOffset = 0;
+          _courseReviewQueue = _loadCourseReviewQueue(offset: _courseReviewQueueOffset);
         });
       });
     } finally {
@@ -5189,10 +5191,20 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       children: [
                         Text('${catalogue.academies.length} أكاديمية • ${catalogue.courses.length} دورة'),
                         const SizedBox(height: 8),
-                        FutureBuilder<List<Map<String, dynamic>>>(
+                        FutureBuilder<Map<String, dynamic>>(
                           future: _courseReviewQueue,
                           builder: (context, reviewSnapshot) {
-                            final pending = reviewSnapshot.data ?? const <Map<String, dynamic>>[];
+                            final queue = reviewSnapshot.data;
+                            final pending = (queue?['items'] as List<dynamic>? ?? const <dynamic>[])
+                                .whereType<Map<String, dynamic>>()
+                                .toList(growable: false);
+                            final total = queue?['total'] is int ? queue!['total'] as int : 0;
+                            final offset = queue?['offset'] is int
+                                ? queue!['offset'] as int
+                                : _courseReviewQueueOffset;
+                            final shownEnd = offset + pending.length < total
+                                ? offset + pending.length
+                                : total;
                             return Card(
                               color: Theme.of(context).colorScheme.secondaryContainer,
                               child: Padding(
@@ -5216,7 +5228,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                                         IconButton(
                                           tooltip: 'تحديث قائمة المراجعة',
                                           onPressed: () => setState(() {
-                                            _courseReviewQueue = _loadCourseReviewQueue();
+                                            _courseReviewQueue = _loadCourseReviewQueue(offset: _courseReviewQueueOffset);
                                           }),
                                           icon: const Icon(Icons.refresh),
                                         ),
@@ -5234,7 +5246,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                                         padding: EdgeInsets.symmetric(vertical: 12),
                                         child: Text('لا توجد دورات تنتظر قرار المراجعة حالياً.'),
                                       )
-                                    else
+                                    else if (pending.isNotEmpty)
                                       for (final course in pending)
                                         Card(
                                           child: Padding(
@@ -5276,6 +5288,37 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                                             ),
                                           ),
                                         ),
+                                    if (!reviewSnapshot.hasError && reviewSnapshot.connectionState != ConnectionState.waiting)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 8),
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              total == 0 ? '0 من 0' : '${offset + 1}–$shownEnd من $total',
+                                              style: Theme.of(context).textTheme.bodySmall,
+                                            ),
+                                            const Spacer(),
+                                            IconButton(
+                                              tooltip: 'الصفحة السابقة',
+                                              onPressed: _busy || offset <= 0 ? null : () => setState(() {
+                                                _courseReviewQueueOffset = offset >= 50 ? offset - 50 : 0;
+                                                _courseReviewQueue = _loadCourseReviewQueue(offset: _courseReviewQueueOffset);
+                                              }),
+                                              icon: const Icon(Icons.chevron_right),
+                                            ),
+                                            IconButton(
+                                              tooltip: 'الصفحة التالية',
+                                              onPressed: _busy || offset + pending.length >= total || pending.isEmpty
+                                                  ? null
+                                                  : () => setState(() {
+                                                        _courseReviewQueueOffset = offset + 50;
+                                                        _courseReviewQueue = _loadCourseReviewQueue(offset: _courseReviewQueueOffset);
+                                                      }),
+                                              icon: const Icon(Icons.chevron_left),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                   ],
                                 ),
                               ),
