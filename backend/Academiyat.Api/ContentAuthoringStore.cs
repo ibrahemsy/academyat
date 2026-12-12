@@ -45,8 +45,8 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId)) return null;
         var path = LevelPath(academyId, courseId, levelId);
-        if (!IsSafeContentPath(path) || !File.Exists(path)) return null;
-        return await File.ReadAllTextAsync(path, cancellationToken);
+        if (!IsSafeContentPath(path)) return null;
+        return await ReadTextBoundedAsync(path, cancellationToken);
     }
 
     public async Task<ContentWriteResult> CreateAcademyAsync(
