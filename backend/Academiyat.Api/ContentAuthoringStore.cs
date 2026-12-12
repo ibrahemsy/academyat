@@ -45,7 +45,7 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId)) return null;
         var path = LevelPath(academyId, courseId, levelId);
-        if (!File.Exists(path)) return null;
+        if (!IsSafeContentPath(path) || !File.Exists(path)) return null;
         return await File.ReadAllTextAsync(path, cancellationToken);
     }
 
