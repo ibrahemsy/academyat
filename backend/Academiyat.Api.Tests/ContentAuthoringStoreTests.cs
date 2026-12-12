@@ -234,6 +234,23 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_course_rejects_oversized_replacement_without_mutating_persisted_document()
+    {
+        await SeedAcademyAndCourseAsync();
+        var replacement = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        replacement["largeField"] = new string('x', 32 * 1024 * 1024);
+
+        var result = await _store.UpdateCourseAsync(
+            "academy-one", "course-one", replacement, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("document_too_large", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, saved["contentVersion"]!.GetValue<int>());
+        Assert.Null(saved["largeField"]);
+    }
+
+    [Fact]
     public async Task Oversized_course_and_level_documents_are_rejected_before_reading()
     {
         await SeedAcademyAndCourseAsync();
