@@ -88,6 +88,34 @@ public sealed class MultipartMediaUploadReaderTests
         }
     }
 
+    [Theory]
+    [InlineData("lessonId", "../outside", null)]
+    [InlineData("unitId", "unit/escape", null)]
+    [InlineData("lessonId", "lesson-one", "unitId")]
+    public async Task Reader_rejects_invalid_or_conflicting_media_target_before_storage(
+        string targetField, string targetValue, string? conflictingField)
+    {
+        const string boundary = "academiyat-target-boundary";
+        var body = "--academiyat-target-boundary\\r\\n"
+            + "Content-Disposition: form-data; name=\\"kind\\"\\r\\n\\r\\nvideo\\r\\n"
+            + "--academiyat-target-boundary\\r\\n"
+            + "Content-Disposition: form-data; name=\\"expectedVersion\\"\\r\\n\\r\\n1\\r\\n"
+            + $"--academiyat-target-boundary\\r\\nContent-Disposition: form-data; name=\\"{targetField}\\"\\r\\n\\r\\n{targetValue}\\r\\n";
+        if (conflictingField is not null)
+            body += $"--academiyat-target-boundary\\r\\nContent-Disposition: form-data; name=\\"{conflictingField}\\"\\r\\n\\r\\nunit-one\\r\\n";
+        body += "--academiyat-target-boundary\\r\\n"
+            + "Content-Disposition: form-data; name=\\"file\\"; filename=\\"lecture.mp4\\"\\r\\n"
+            + "Content-Type: video/mp4\\r\\n\\r\\nvideo-data\\r\\n"
+            + "--academiyat-target-boundary--\\r\\n";
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
+        context.Request.Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(body));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            MultipartMediaUploadReader.ReadAndStoreAsync(
+                context.Request, null!, "academy", Guid.NewGuid(), CancellationToken.None));
+    }
+
     [Fact]
     public async Task Reader_rejects_file_before_required_metadata_without_opening_storage()
     {
