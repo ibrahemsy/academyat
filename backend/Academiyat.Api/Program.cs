@@ -548,13 +548,17 @@ app.MapGet("/api/v1/media/{assetId:guid}", async (
     return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
 }).RequireAuthorization().RequireRateLimiting("media-access");
 
-app.MapGet("/api/v1/health/ready", (IdentityStore store) => Results.Ok(new
+app.MapGet("/api/v1/health/ready", (IdentityStore store) =>
 {
-    status = store.IsAvailable ? "ready" : "degraded",
-    service = "academiyat-api",
-    database = store.IsAvailable ? "configured" : "not_configured",
-    version = "v1"
-}));
+    var isReady = store.IsAvailable;
+    return Results.Json(new
+    {
+        status = isReady ? "ready" : "degraded",
+        service = "academiyat-api",
+        database = isReady ? "configured" : "not_configured",
+        version = "v1"
+    }, statusCode: ApiReadinessPolicy.GetStatusCode(isReady));
+});
 
 
 app.MapPost("/api/v1/auth/register", async (
