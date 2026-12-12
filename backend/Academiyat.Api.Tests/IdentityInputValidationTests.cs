@@ -137,6 +137,21 @@ public sealed class IdentityInputValidationTests
         Assert.Equal("invalid_instructor_email", result);
     }
 
+    [Theory]
+    [InlineData(" ", "lesson-1")]
+    [InlineData("level-1", "")]
+    public async Task Certificate_issuance_rejects_blank_required_lesson_identity_before_database_access(
+        string levelId, string lessonId)
+    {
+        await using var store = CreateStore();
+        var result = await store.IssueCertificateAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "academy", "course",
+            new[] { (LevelId: levelId, LessonId: lessonId) }, CancellationToken.None);
+
+        Assert.Null(result.Certificate);
+        Assert.Equal("course_has_invalid_published_lessons", result.Error);
+    }
+
     [Fact]
     public async Task Certificate_issuance_rejects_duplicate_required_lessons_before_database_access()
     {
