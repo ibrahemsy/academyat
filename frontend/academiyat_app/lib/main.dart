@@ -1256,8 +1256,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       final response = await http.Response.fromStream(sent);
       if (!mounted) return;
       final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
+      if (response.statusCode == 409) {
+        await _reloadLevelAfterConflict(token);
+        return;
+      }
       if (response.statusCode != 201) {
-        throw Exception(body is Map ? body['code'] ?? body['title'] : 'فشل رفع الملف');
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'فشل رفع الملف');
       }
       final refreshed = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
