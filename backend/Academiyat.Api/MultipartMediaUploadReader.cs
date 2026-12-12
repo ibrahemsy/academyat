@@ -98,16 +98,16 @@ public static class MultipartMediaUploadReader
                 declaredLength = parsedLength;
             }
 
-                var lessonId = fields.TryGetValue("lessonId", out var lesson) && !string.IsNullOrWhiteSpace(lesson)
-                    ? lesson.Trim() : null;
-                var unitId = fields.TryGetValue("unitId", out var unit) && !string.IsNullOrWhiteSpace(unit)
-                    ? unit.Trim() : null;
-                if ((lessonId is not null && !IsValidContentIdentifier(lessonId))
-                    || (unitId is not null && !IsValidContentIdentifier(unitId))
-                    || (lessonId is not null && unitId is not null))
-                {
-                    throw new InvalidDataException("Invalid or conflicting media target.");
-                }
+            var lessonId = fields.TryGetValue("lessonId", out var lesson) && !string.IsNullOrWhiteSpace(lesson)
+                ? lesson.Trim() : null;
+            var unitId = fields.TryGetValue("unitId", out var unit) && !string.IsNullOrWhiteSpace(unit)
+                ? unit.Trim() : null;
+            if ((lessonId is not null && !IsValidContentIdentifier(lessonId))
+                || (unitId is not null && !IsValidContentIdentifier(unitId))
+                || (lessonId is not null && unitId is not null))
+            {
+                throw new InvalidDataException("Invalid or conflicting media target.");
+            }
 
             var stored = await media.SaveAsync(
                 section.Body, contentType, declaredLength,
