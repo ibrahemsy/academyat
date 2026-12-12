@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS marketplace_course_orders (
     paid_at timestamptz NULL,
     CHECK (discount_minor <= subtotal_minor),
     CHECK (total_minor = subtotal_minor - discount_minor),
-    CHECK ((status = 'paid') = (paid_at IS NOT NULL))
+    CHECK ((status IN ('paid','partially_refunded','refunded')) = (paid_at IS NOT NULL))
 );
 
 CREATE INDEX IF NOT EXISTS ix_marketplace_course_orders_learner
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS marketplace_course_payment_attempts (
     updated_at timestamptz NOT NULL DEFAULT now(),
     captured_at timestamptz NULL,
     UNIQUE (provider_key, provider_payment_id),
-    CHECK ((status = 'captured') = (captured_at IS NOT NULL))
+    CHECK ((status IN ('captured','partially_refunded','refunded')) = (captured_at IS NOT NULL))
 );
 
 CREATE INDEX IF NOT EXISTS ix_course_payment_attempts_order
