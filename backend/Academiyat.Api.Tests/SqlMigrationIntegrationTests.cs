@@ -32,12 +32,13 @@ public sealed class SqlMigrationIntegrationTests
             FROM public.academiyat_schema_migrations
             WHERE version IN (
                 '20261206_educator_lifecycle',
-                '20261206_z_creator_marketplace_billing'
+                '20261206_z_creator_marketplace_billing',
+                '20261212_course_checkout_foundation'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(2L, appliedCount);
+            Assert.Equal(3L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -46,6 +47,31 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var checkoutConstraints = new NpgsqlCommand("""
+            SELECT
+                EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_orders'::regclass
+                      AND contype = 'f'
+                      AND pg_get_constraintdef(oid) LIKE '%(academy_id, learner_user_id)%'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_payment_attempts'::regclass
+                      AND contype = 'f'
+                      AND pg_get_constraintdef(oid) LIKE '%(order_id, amount_minor, currency_code)%'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND contype = 'f'
+                      AND pg_get_constraintdef(oid) LIKE '%(order_id, submitted_by)%'
+                );
+            """, connection))
+        {
+            Assert.True((bool)(await checkoutConstraints.ExecuteScalarAsync() ?? false));
         }
     }
 }
