@@ -70,6 +70,12 @@ remote_script_element = re.compile(
     re.IGNORECASE,
 )
 
+remote_css_import = re.compile(
+    r"""@import\s+(?:url\(\s*)?["']?\s*(?:https?:)?//""",
+    re.IGNORECASE,
+)
+
+
 remote_css_font = re.compile(
     r"""@font-face\s*\{[^}]*\bsrc\s*:\s*[^;}]*url\(\s*["']?\s*(?:https?:)?//""",
     re.IGNORECASE | re.DOTALL,
@@ -180,6 +186,8 @@ for stylesheet in WEB.rglob("*.css"):
         continue
     if remote_css_font.search(css_source):
         failures.append(f"{stylesheet.relative_to(WEB)}: remote runtime font URL")
+    if remote_css_import.search(css_source):
+        failures.append(f"{stylesheet.relative_to(WEB)}: remote runtime stylesheet import")
 
 # Import maps can redirect otherwise-local module specifiers to remote code.
 inspect_importmaps(html)
