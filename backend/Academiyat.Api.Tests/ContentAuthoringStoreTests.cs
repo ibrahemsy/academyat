@@ -653,6 +653,42 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Empty(saved["units"]![0]!["lessons"]!.AsArray());
     }
 
+    [Fact]
+    public async Task Content_writes_reject_malformed_persisted_version_values_without_throwing()
+    {
+        await SeedAcademyAndCourseAsync();
+
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["contentVersion"] = "not-a-number";
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var courseUpdate = await _store.UpdateCourseAsync(
+            "academy-one", "course-one", course, 1, CancellationToken.None);
+        var levelCreate = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("blocked-level"), 1, CancellationToken.None);
+
+        Assert.Equal("version_conflict", courseUpdate.Error);
+        Assert.Equal("version_conflict", levelCreate.Error);
+        Assert.False(File.Exists(LevelPath("blocked-level")));
+
+        course["contentVersion"] = 1;
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var levelPath = LevelPath("level-one");
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        level["version"] = "not-a-number";
+        await File.WriteAllTextAsync(levelPath, level.ToJsonString());
+        var levelUpdate = await _store.UpdateLevelAsync(
+            "academy-one", "course-one", "level-one", level, 1, CancellationToken.None);
+
+        Assert.Equal("version_conflict", levelUpdate.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        Assert.Equal("not-a-number", saved["version"]!.GetValue<string>());
+    }
+
     private async Task SeedAcademyAndCourseAsync()
     {
         var catalog = new JsonObject
