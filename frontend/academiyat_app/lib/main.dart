@@ -536,7 +536,7 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
         })).timeout(const Duration(seconds:20));
       if(response.statusCode!=200) throw Exception(_failure(response,'تعذر حفظ ملف المدرّس'));
       final value=jsonDecode(utf8.decode(response.bodyBytes));
-      if(mounted) setState(() { _status=value is Map?value['status']?.toString():_status; _message='تم حفظ ملف المدرّس بنجاح.'; _error=false; });
+      if(mounted) setState(() { _status=value is Map?value['status']?.toString():_status; _reviewNotes=null; _message='تم حفظ ملف المدرّس بنجاح.'; _error=false; });
     } catch(e) {
       if(mounted) setState(() { _message=e.toString().replaceFirst('Exception: ',''); _error=true; });
     } finally { if(mounted) setState(()=>_saving=false); }
@@ -544,6 +544,10 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
 
   Future<void> _submit() async {
     if(_saving) return;
+    if(_status=='rejected') {
+      setState(() { _message='عدّل بيانات الملف ثم احفظها أولاً لإعادة إرساله للمراجعة.'; _error=true; });
+      return;
+    }
     setState(() { _saving=true; _message=null; });
     try {
       final token=await _token();
