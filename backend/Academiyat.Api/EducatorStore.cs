@@ -622,6 +622,135 @@ public sealed class EducatorStore : IAsyncDisposable
         return list;
     }
 
+
+    public async Task<IReadOnlyList<EducatorCredentialRecord>> ListPendingCredentialsAsync(CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<EducatorCredentialRecord>();
+        var list = new List<EducatorCredentialRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, user_id, credential_type, title, issuing_organization, issuing_country,
+                   issued_on, expires_on, verification_status, evidence_storage_key,
+                   reviewer_user_id, reviewed_at, reviewer_note, created_at, updated_at
+            FROM educator_credentials
+            WHERE verification_status = 'pending_review'
+            ORDER BY created_at ASC
+            LIMIT 500;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            list.Add(new EducatorCredentialRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+                reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetString(5),
+                reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6)),
+                reader.IsDBNull(7) ? null : DateOnly.FromDateTime(reader.GetDateTime(7)),
+                reader.GetString(8), reader.IsDBNull(9) ? null : reader.GetString(9),
+                reader.IsDBNull(10) ? null : reader.GetGuid(10),
+                reader.IsDBNull(11) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(11), DateTimeKind.Utc)),
+                reader.IsDBNull(12) ? null : reader.GetString(12),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(13), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(14), DateTimeKind.Utc))));
+        return list;
+    }
+
+    public async Task<string?> SubmitCredentialForReviewAsync(Guid userId, Guid credentialId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE educator_credentials
+            SET verification_status = 'pending_review', reviewer_user_id = NULL,
+                reviewed_at = NULL, reviewer_note = NULL, updated_at = now()
+            WHERE id = @id AND user_id = @user_id
+              AND verification_status IN ('unsubmitted','rejected')
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", credentialId);
+        command.Parameters.AddWithValue("user_id", userId);
+        if (await command.ExecuteScalarAsync(cancellationToken) is not null) return null;
+        await using var check = new NpgsqlCommand(
+            "SELECT verification_status FROM educator_credentials WHERE id = @id AND user_id = @user_id;", connection);
+        check.Parameters.AddWithValue("id", credentialId);
+        check.Parameters.AddWithValue("user_id", userId);
+        var status = await check.ExecuteScalarAsync(cancellationToken) as string;
+        return status is null ? "credential_not_found" : "credential_not_submittable";
+    }
+
+    public async Task<string?> ReviewCredentialAsync(Guid credentialId, Guid reviewerId, string decision, string? notes, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (decision is not ("verify" or "reject")) return "invalid_review_decision";
+        var normalized = notes?.Trim();
+        if (decision == "reject" && string.IsNullOrWhiteSpace(normalized)) return "review_rejection_reason_required";
+        if (normalized?.Length > 2000) return "review_notes_too_long";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE educator_credentials
+            SET verification_status = @status, reviewer_user_id = @reviewer,
+                reviewed_at = now(), reviewer_note = @notes, updated_at = now()
+            WHERE id = @id AND verification_status = 'pending_review' AND user_id <> @reviewer
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", credentialId);
+        command.Parameters.AddWithValue("reviewer", reviewerId);
+        command.Parameters.AddWithValue("status", decision == "verify" ? "verified" : "rejected");
+        command.Parameters.AddWithValue("notes", (object?)normalized ?? DBNull.Value);
+        if (await command.ExecuteScalarAsync(cancellationToken) is not null) return null;
+        await using var check = new NpgsqlCommand("SELECT user_id FROM educator_credentials WHERE id = @id;", connection);
+        check.Parameters.AddWithValue("id", credentialId);
+        var owner = await check.ExecuteScalarAsync(cancellationToken);
+        if (owner is null) return "credential_not_found";
+        return owner is Guid ownerId && ownerId == reviewerId
+            ? "educator_cannot_review_own_credential" : "credential_not_awaiting_review";
+    }
+
+    public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListPendingAffiliationsAsync(CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<EducatorAffiliationRecord>();
+        var list = new List<EducatorAffiliationRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, user_id, academy_id, role, status, approved_by, approved_at, starts_at, ends_at, created_at
+            FROM educator_affiliations WHERE status = 'pending'
+            ORDER BY created_at ASC LIMIT 500;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            list.Add(new EducatorAffiliationRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3), reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetGuid(5),
+                reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                reader.IsDBNull(8) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc))));
+        return list;
+    }
+
+    public async Task<string?> ReviewAffiliationAsync(Guid affiliationId, Guid reviewerId, string decision, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (decision is not ("approve" or "reject")) return "invalid_review_decision";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE educator_affiliations
+            SET status = @status, approved_by = @reviewer, approved_at = now(),
+                starts_at = CASE WHEN @status = 'active' THEN now() ELSE starts_at END,
+                ends_at = NULL
+            WHERE id = @id AND status = 'pending' AND user_id <> @reviewer
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", affiliationId);
+        command.Parameters.AddWithValue("reviewer", reviewerId);
+        command.Parameters.AddWithValue("status", decision == "approve" ? "active" : "rejected");
+        if (await command.ExecuteScalarAsync(cancellationToken) is not null) return null;
+        await using var check = new NpgsqlCommand("SELECT user_id FROM educator_affiliations WHERE id = @id;", connection);
+        check.Parameters.AddWithValue("id", affiliationId);
+        var owner = await check.ExecuteScalarAsync(cancellationToken);
+        if (owner is null) return "affiliation_not_found";
+        return owner is Guid ownerId && ownerId == reviewerId
+            ? "educator_cannot_review_own_affiliation" : "affiliation_not_pending";
+    }
+
     public async Task<IReadOnlyList<object>> ListActiveCategoriesAsync(CancellationToken cancellationToken)
     {
         if (_dataSource is null) return Array.Empty<object>();
