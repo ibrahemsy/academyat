@@ -164,3 +164,29 @@ def test_recommendation_allows_same_course_id_in_different_academies(monkeypatch
         },
     )
     assert response.status_code == 200
+
+
+def test_arabic_recommendations_ignore_diacritics_and_normalize_alef_variants(monkeypatch) -> None:
+    token = "arabic-normalization-service-token-with-at-least-thirty-two"
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", token)
+    response = client.post(
+        "/internal/v1/recommendations/courses",
+        headers={"X-Academiyat-Service-Token": token},
+        json={
+            "goal": "تعلم الذكاء الاصطناعي",
+            "candidates": [
+                {
+                    "academyId": "technology",
+                    "courseId": "ai-basics",
+                    "title": "الذَّكاء الإصطناعي",
+                    "summary": "مقدمة في تعلم الآلة",
+                }
+            ],
+        },
+    )
+
+    assert response.status_code == 200
+    recommendation = response.json()["recommendations"][0]
+    assert recommendation["courseId"] == "ai-basics"
+    assert "الذكاء" in recommendation["matchedTerms"]
+    assert "الاصطناعي" in recommendation["matchedTerms"]
