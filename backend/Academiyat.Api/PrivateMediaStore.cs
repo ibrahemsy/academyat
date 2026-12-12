@@ -59,6 +59,9 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
         if (!System.Text.RegularExpressions.Regex.IsMatch(
             academyId, "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"))
             throw new InvalidOperationException("Invalid academy identifier.");
+        if (assetId == Guid.Empty)
+            throw new InvalidOperationException("Invalid media asset identifier.");
+        extension = extension?.ToLowerInvariant() ?? "";
 
         var maximumBytes = extension switch
         {
