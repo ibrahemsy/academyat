@@ -78,6 +78,20 @@ void main() {
     expect(result.map((course) => course['id']), ['python-basics']);
   });
 
+  test('matches all search terms regardless of their order', () {
+    final result = filterCourseCatalogue(
+      courses,
+      query: 'BASICS   PYTHON',
+    );
+    expect(result.map((course) => course['id']), ['python-basics']);
+
+    final incomplete = filterCourseCatalogue(
+      courses,
+      query: 'PYTHON ADVANCED',
+    );
+    expect(incomplete, isEmpty);
+  });
+
   test('returns all courses when filters are empty', () {
     expect(filterCourseCatalogue(courses), hasLength(3));
     expect(filterCourseCatalogue(courses, query: '   '), hasLength(3));
