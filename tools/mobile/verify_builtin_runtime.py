@@ -34,6 +34,10 @@ REMOTE_SCRIPT = re.compile(
     r"""<script\b[^>]*\bsrc\s*=\s*["']\s*(?:https?:)?//""",
     re.IGNORECASE,
 )
+REMOTE_WORKER = re.compile(
+    r"""(?:new\s+(?:Shared)?Worker\s*\(\s*|serviceWorker\s*\.\s*register\s*\(\s*)["']\s*(?:https?:)?//""",
+    re.IGNORECASE,
+)
 REMOTE_MODULE = re.compile(
     # Catch static bare imports, dynamic imports, and remote re-exports.
     r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["']\s*(?:https?:)?//""",
@@ -74,6 +78,8 @@ for path in APP.rglob("*"):
         FAILURES.append(f"{relative}: dynamically assigned remote executable script URL")
     if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_MODULE.search(source):
         FAILURES.append(f"{relative}: remote executable module URL")
+    if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_WORKER.search(source):
+        FAILURES.append(f"{relative}: remote executable worker/service-worker URL")
 
 # Regression checks for static and dynamic remote module syntax.
 REMOTE_MODULE_SELF_TESTS = {
@@ -81,11 +87,16 @@ REMOTE_MODULE_SELF_TESTS = {
     "dynamic import": 'import("https://cdn.example.invalid/module.js");',
     "remote re-export": 'export { value } from "https://cdn.example.invalid/module.js";',
     "local package import": 'import "package:collection/collection.dart";',
+    "remote worker": 'new Worker("https://cdn.example.invalid/worker.js");',
+    "remote service worker": 'navigator.serviceWorker.register("https://cdn.example.invalid/sw.js");',
 }
 for label, sample in REMOTE_MODULE_SELF_TESTS.items():
-    expected = label != "local package import"
-    if bool(REMOTE_MODULE.search(sample)) != expected:
-        FAILURES.append(f"remote module detector self-test failed: {label}")
+    if label in {"static import", "dynamic import", "remote re-export", "local package import"}:
+        expected = label != "local package import"
+        if bool(REMOTE_MODULE.search(sample)) != expected:
+            FAILURES.append(f"remote module detector self-test failed: {label}")
+    elif not REMOTE_WORKER.search(sample):
+        FAILURES.append(f"remote worker detector self-test failed: {label}")
 
 if FAILURES:
     print("Built-in runtime dependency audit failed:")
