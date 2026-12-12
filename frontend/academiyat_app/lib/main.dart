@@ -3186,6 +3186,10 @@ class _AuthPageState extends State<AuthPage> {
                               prefixIcon: Icon(Icons.lock_outline),
                             ),
                           ),
+                          if (_notice != null) ...[
+                            const SizedBox(height: 12),
+                            Text(_notice!),
+                          ],
                           if (_error != null) ...[
                             const SizedBox(height: 12),
                             Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
