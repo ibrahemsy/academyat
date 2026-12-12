@@ -83,6 +83,20 @@ public sealed class IdentityInputValidationTests
         Assert.Equal("invalid_credentials", result.Error);
     }
 
+    [Theory]
+    [InlineData("student @example.org")]
+    [InlineData("student@@example.org")]
+    [InlineData("student@example")]
+    public async Task Login_rejects_malformed_email_before_database_access(string email)
+    {
+        await using var store = CreateStore();
+        var result = await store.ValidateCredentialsAsync(
+            email, "A-long-enough-password!", CancellationToken.None);
+
+        Assert.Null(result.User);
+        Assert.Equal("invalid_credentials", result.Error);
+    }
+
     [Fact]
     public async Task Login_rejects_oversized_password_before_database_access()
     {
