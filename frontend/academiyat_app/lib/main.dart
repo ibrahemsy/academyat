@@ -4124,6 +4124,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   late Future<Catalogue> _adminCatalogue;
   late Future<List<Map<String, dynamic>>> _creatorReviewQueue;
   late Future<List<Map<String, dynamic>>> _educatorReviewQueue;
+  late Future<List<Map<String, dynamic>>> _credentialReviewQueue;
+  late Future<List<Map<String, dynamic>>> _affiliationReviewQueue;
 
   @override
   void initState() {
@@ -4131,6 +4133,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     _adminCatalogue = _loadAdminCatalogue();
     _creatorReviewQueue = _loadCreatorReviewQueue();
     _educatorReviewQueue = _loadEducatorReviewQueue();
+    _credentialReviewQueue = _loadCredentialReviewQueue();
+    _affiliationReviewQueue = _loadAffiliationReviewQueue();
   }
 
   Future<List<Map<String, dynamic>>> _loadEducatorReviewQueue() async {
@@ -4147,6 +4151,71 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     if (decoded is! List) throw const FormatException('صيغة قائمة مراجعة المدرّسين غير صحيحة.');
     return decoded.whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item)).toList(growable: false);
+  }
+
+
+  Future<List<Map<String, dynamic>>> _loadCredentialReviewQueue() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول بحساب المدير العام.');
+    final response = await http.get(Uri.parse('$apiBaseUrl/api/v1/admin/educators/credentials/review-queue'),
+      headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('تعذر تحميل الشهادات (HTTP ${response.statusCode})');
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الشهادات غير صحيحة.');
+    return decoded.whereType<Map>().map((x) => Map<String, dynamic>.from(x)).toList(growable: false);
+  }
+
+  Future<List<Map<String, dynamic>>> _loadAffiliationReviewQueue() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول بحساب المدير العام.');
+    final response = await http.get(Uri.parse('$apiBaseUrl/api/v1/admin/educators/affiliations/review-queue'),
+      headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) throw Exception('تعذر تحميل طلبات الانتساب (HTTP ${response.statusCode})');
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الانتساب غير صحيحة.');
+    return decoded.whereType<Map>().map((x) => Map<String, dynamic>.from(x)).toList(growable: false);
+  }
+
+  Future<void> _reviewCredential(Map<String, dynamic> credential, String decision) async {
+    final id = credential['id']?.toString() ?? '';
+    if (id.length != 36) { if (mounted) setState(() => _message = 'معرّف الشهادة غير صالح.'); return; }
+    final notes = TextEditingController();
+    try {
+      final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+        title: Text(decision == 'verify' ? 'توثيق الشهادة' : 'رفض الشهادة'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(decision == 'verify' ? 'سيتم اعتماد هذا المؤهل بعد التحقق من مستنده.' : 'أدخل سبب رفض الشهادة.'),
+          if (decision == 'reject') TextField(controller: notes, minLines: 2, maxLines: 4, maxLength: 2000,
+            decoration: const InputDecoration(labelText: 'سبب الرفض')),
+        ]),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('تأكيد'))],
+      ));
+      if (confirmed != true || !mounted) return;
+      if (decision == 'reject' && notes.text.trim().isEmpty) { setState(() => _message = 'سبب الرفض إلزامي.'); return; }
+      await _run(() async {
+        await _post('/api/v1/admin/educators/credentials/' + id + '/review',
+          {'decision': decision, 'notes': decision == 'reject' ? notes.text.trim() : null});
+        if (!mounted) return;
+        setState(() {
+          _message = decision == 'verify' ? 'تم توثيق الشهادة.' : 'تم رفض الشهادة وحفظ السبب.';
+          _credentialReviewQueue = _loadCredentialReviewQueue();
+        });
+      });
+    } finally { notes.dispose(); }
+  }
+
+  Future<void> _reviewAffiliation(Map<String, dynamic> affiliation, String decision) async {
+    final id = affiliation['id']?.toString() ?? '';
+    if (id.length != 36) { if (mounted) setState(() => _message = 'معرّف طلب الانتساب غير صالح.'); return; }
+    await _run(() async {
+      await _post('/api/v1/admin/educators/affiliations/' + id + '/review', {'decision': decision});
+      if (!mounted) return;
+      setState(() {
+        _message = decision == 'approve' ? 'تم اعتماد الانتساب.' : 'تم رفض طلب الانتساب.';
+        _affiliationReviewQueue = _loadAffiliationReviewQueue();
+      });
+    });
   }
 
   Future<List<Map<String, dynamic>>> _loadCreatorReviewQueue() async {
@@ -4666,6 +4735,69 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                                 icon: const Icon(Icons.check), label: const Text('اعتماد ونشر')),
                             ]),
                           ]))),
+                    ]);
+                  },
+                ),
+              ]),
+
+              _section('طلبات توثيق شهادات المدرّسين', [
+                FutureBuilder<List<Map<String, dynamic>>>(
+                  future: _credentialReviewQueue,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                    if (snapshot.hasError) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text('تعذر تحميل الشهادات: ${snapshot.error}'),
+                      TextButton.icon(onPressed: () => setState(() => _credentialReviewQueue = _loadCredentialReviewQueue()),
+                        icon: const Icon(Icons.refresh), label: const Text('إعادة المحاولة')),
+                    ]);
+                    final items = snapshot.data ?? const <Map<String, dynamic>>[];
+                    if (items.isEmpty) return const Text('لا توجد شهادات بانتظار التوثيق.');
+                    return Column(children: [
+                      Align(alignment: AlignmentDirectional.centerStart, child: Chip(label: Text('شهادات معلّقة: ${items.length}'))),
+                      for (final item in items) Card(child: Padding(padding: const EdgeInsets.all(12),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Text(item['title']?.toString() ?? 'مؤهل', style: Theme.of(context).textTheme.titleMedium),
+                          Text('صاحب الشهادة: ${item['userId'] ?? '—'}'),
+                          Text('الجهة المانحة: ${item['issuingOrganization'] ?? '—'}'),
+                          Text('النوع: ${item['credentialType'] ?? '—'}'),
+                          Text('ملف الإثبات: ${item['evidenceStorageKey'] ?? 'غير مرفق'}'),
+                          Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+                            OutlinedButton.icon(onPressed: _busy ? null : () => _reviewCredential(item, 'reject'),
+                              icon: const Icon(Icons.close), label: const Text('رفض مع السبب')),
+                            FilledButton.icon(onPressed: _busy ? null : () => _reviewCredential(item, 'verify'),
+                              icon: const Icon(Icons.verified), label: const Text('توثيق الشهادة')),
+                          ]),
+                        ]))),
+                    ]);
+                  },
+                ),
+              ]),
+              _section('طلبات الانتساب إلى الأكاديميات', [
+                FutureBuilder<List<Map<String, dynamic>>>(
+                  future: _affiliationReviewQueue,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                    if (snapshot.hasError) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text('تعذر تحميل طلبات الانتساب: ${snapshot.error}'),
+                      TextButton.icon(onPressed: () => setState(() => _affiliationReviewQueue = _loadAffiliationReviewQueue()),
+                        icon: const Icon(Icons.refresh), label: const Text('إعادة المحاولة')),
+                    ]);
+                    final items = snapshot.data ?? const <Map<String, dynamic>>[];
+                    if (items.isEmpty) return const Text('لا توجد طلبات انتساب معلّقة.');
+                    return Column(children: [
+                      Align(alignment: AlignmentDirectional.centerStart, child: Chip(label: Text('طلبات معلّقة: ${items.length}'))),
+                      for (final item in items) Card(child: Padding(padding: const EdgeInsets.all(12),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Text('الأكاديمية: ${item['academyId'] ?? '—'}', style: Theme.of(context).textTheme.titleMedium),
+                          Text('حساب المدرّس: ${item['userId'] ?? '—'}'),
+                          Text('الدور المطلوب: ${item['role'] ?? '—'}'),
+                          Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+                            OutlinedButton.icon(onPressed: _busy ? null : () => _reviewAffiliation(item, 'reject'),
+                              icon: const Icon(Icons.close), label: const Text('رفض')),
+                            FilledButton.icon(onPressed: _busy ? null : () => _reviewAffiliation(item, 'approve'),
+                              icon: const Icon(Icons.check), label: const Text('اعتماد الانتساب')),
+                          ]),
+                        ]))),
                     ]);
                   },
                 ),
