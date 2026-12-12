@@ -1612,7 +1612,7 @@ public sealed class IdentityStore : IAsyncDisposable
               AND NOT EXISTS (
                   SELECT 1 FROM course_enrollments e
                   WHERE e.academy_id = m.academy_id AND e.course_id = @course
-                    AND e.user_id = m.user_id AND e.status IN ('active','completed')
+                    AND e.user_id = m.user_id
               )
             ON CONFLICT (idempotency_key) DO NOTHING
             RETURNING id;
@@ -1658,7 +1658,7 @@ public sealed class IdentityStore : IAsyncDisposable
                             EXISTS (
                                 SELECT 1 FROM course_enrollments e
                                 WHERE e.academy_id = @academy AND e.course_id = @course
-                                  AND e.user_id = @learner AND e.status IN ('active','completed')
+                                  AND e.user_id = @learner
                             );
                         """, connection, transaction);
                     eligibility.Parameters.AddWithValue("academy", academyId);
@@ -1672,7 +1672,7 @@ public sealed class IdentityStore : IAsyncDisposable
                     await transaction.RollbackAsync(cancellationToken);
                     return (null, null, false,
                         !hasMembership ? "active_student_membership_required"
-                        : alreadyEnrolled ? "course_already_enrolled"
+                        : alreadyEnrolled ? "course_enrollment_exists"
                         : "checkout_order_not_created");
                 }
                 var existingId = reader.GetGuid(0);
@@ -1848,10 +1848,8 @@ public sealed class IdentityStore : IAsyncDisposable
                 JOIN academies a ON a.id = o.academy_id AND a.status = 'active'
                 WHERE o.id = @order AND o.status = 'paid'
                 ON CONFLICT (academy_id, course_id, user_id)
-                DO UPDATE SET status = CASE
-                    WHEN course_enrollments.status = 'completed' THEN 'completed'
-                    ELSE 'active'
-                END
+                DO UPDATE SET status = course_enrollments.status
+                WHERE course_enrollments.status IN ('active', 'completed')
                 RETURNING id;
                 """, connection, transaction))
             {
