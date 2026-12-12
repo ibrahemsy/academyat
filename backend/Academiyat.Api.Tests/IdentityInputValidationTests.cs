@@ -22,6 +22,47 @@ public sealed class IdentityInputValidationTests
         Assert.Equal("invalid_email", result.Error);
     }
 
+    [Theory]
+    [InlineData("student @example.org")]
+    [InlineData("student@@example.org")]
+    [InlineData("student@example")]
+    public async Task Registration_rejects_malformed_email_before_database_access(string email)
+    {
+        await using var store = CreateStore();
+        var result = await store.RegisterAsync(email, "A-long-enough-password!", CancellationToken.None);
+
+        Assert.Null(result.User);
+        Assert.Equal("invalid_email", result.Error);
+    }
+
+    [Theory]
+    [InlineData("student @example.org")]
+    [InlineData("student@@example.org")]
+    [InlineData("student@example")]
+    public async Task Academy_registration_rejects_malformed_email_before_database_access(string email)
+    {
+        await using var store = CreateStore();
+        var result = await store.RegisterForAcademyAsync(
+            email, "A-long-enough-password!", "academy", CancellationToken.None);
+
+        Assert.Null(result.User);
+        Assert.Equal("invalid_email", result.Error);
+    }
+
+    [Theory]
+    [InlineData("student @example.org")]
+    [InlineData("student@@example.org")]
+    [InlineData("student@example")]
+    public async Task Administrative_user_creation_rejects_malformed_email_before_database_access(string email)
+    {
+        await using var store = CreateStore();
+        var result = await store.CreateUserForAcademyAsync(
+            email, "A-long-enough-password!", "academy", "student", "active", CancellationToken.None);
+
+        Assert.Null(result.User);
+        Assert.Equal("invalid_email", result.Error);
+    }
+
     [Fact]
     public async Task Registration_rejects_null_password_without_throwing()
     {
