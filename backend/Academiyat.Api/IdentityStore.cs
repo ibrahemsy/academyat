@@ -784,6 +784,7 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var command = new NpgsqlCommand("""
             SELECT
               EXISTS (SELECT 1 FROM academy_users WHERE id = @user AND is_active = true)
+              AND EXISTS (SELECT 1 FROM academies WHERE id = @academy AND status = 'active')
               AND (
                 EXISTS (SELECT 1 FROM academy_users WHERE id = @user AND global_role = 'super_admin')
                 OR EXISTS (
@@ -835,6 +836,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 JOIN academy_users u ON u.id = i.user_id AND u.is_active = true
                 JOIN academy_memberships m
                   ON m.academy_id = i.academy_id AND m.user_id = i.user_id
+                JOIN academies a ON a.id = i.academy_id AND a.status = 'active'
                 WHERE i.user_id = @user AND i.academy_id = @academy
                   AND i.course_id = @course AND m.status = 'active' AND m.role = 'instructor'
             );
@@ -970,6 +972,7 @@ public sealed class IdentityStore : IAsyncDisposable
             SELECT EXISTS (
                 SELECT 1 FROM academy_memberships m
                 JOIN academy_users u ON u.id = m.user_id AND u.is_active = true
+                JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
                 WHERE m.user_id = @user AND m.academy_id = @academy
                   AND m.status = 'active' AND m.role = ANY(@roles)
             );
