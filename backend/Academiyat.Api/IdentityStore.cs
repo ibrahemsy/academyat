@@ -940,6 +940,17 @@ public sealed class IdentityStore : IAsyncDisposable
         return ids;
     }
 
+    public async Task<bool> IsAcademyActiveAsync(string academyId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            "SELECT EXISTS (SELECT 1 FROM academies WHERE id = @academy AND status = 'active');",
+            connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
     public async Task<bool> IsActiveUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return false;
