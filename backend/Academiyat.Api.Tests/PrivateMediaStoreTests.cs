@@ -83,6 +83,34 @@ public sealed class PrivateMediaStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Duplicate_asset_write_does_not_delete_the_existing_media_file()
+    {
+        var store = new PrivateMediaStore(_environment, _configuration);
+        var assetId = Guid.NewGuid();
+        var originalBytes = Encoding.ASCII.GetBytes("%PDF-1.7\\noriginal");
+        await using (var original = new MemoryStream(originalBytes))
+        {
+            await store.SaveAsync(original, "application/pdf", originalBytes.Length,
+                "programming", assetId, ".pdf", CancellationToken.None);
+        }
+
+        var replacementBytes = Encoding.ASCII.GetBytes("%PDF-1.7\\nreplacement");
+        await using var replacement = new MemoryStream(replacementBytes);
+        await Assert.ThrowsAsync<IOException>(() => store.SaveAsync(
+            replacement, "application/pdf", replacementBytes.Length,
+            "programming", assetId, ".pdf", CancellationToken.None));
+
+        var stored = store.OpenRead($"programming/{assetId:N}.pdf");
+        Assert.NotNull(stored);
+        await using (stored)
+        {
+            using var result = new MemoryStream();
+            await stored!.CopyToAsync(result);
+            Assert.Equal(originalBytes, result.ToArray());
+        }
+    }
+
+    [Fact]
     public async Task File_extension_does_not_override_invalid_content_signature()
     {
         var bytes = Encoding.ASCII.GetBytes("not a real PDF document");
