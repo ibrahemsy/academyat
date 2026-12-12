@@ -12,9 +12,9 @@ CREATE TABLE IF NOT EXISTS marketplace_course_orders (
         REFERENCES academy_memberships(academy_id, user_id) ON DELETE RESTRICT,
     idempotency_key text NOT NULL UNIQUE,
     currency_code char(3) NOT NULL CHECK (currency_code ~ '^[A-Z]{3}$'),
-    subtotal_minor bigint NOT NULL CHECK (subtotal_minor >= 0),
+    subtotal_minor bigint NOT NULL CHECK (subtotal_minor > 0),
     discount_minor bigint NOT NULL DEFAULT 0 CHECK (discount_minor >= 0),
-    total_minor bigint NOT NULL CHECK (total_minor >= 0),
+    total_minor bigint NOT NULL CHECK (total_minor > 0),
     status text NOT NULL DEFAULT 'pending_payment'
         CHECK (status IN ('pending_payment','pending_manual_review','paid','failed','cancelled','partially_refunded','refunded')),
     payment_method text NOT NULL
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS marketplace_course_orders (
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     paid_at timestamptz NULL,
-    CHECK (discount_minor <= subtotal_minor),
+    CHECK (discount_minor < subtotal_minor),
     CHECK (total_minor = subtotal_minor - discount_minor),
     CHECK ((status IN ('paid','partially_refunded','refunded')) = (paid_at IS NOT NULL)),
     UNIQUE (id, learner_user_id),
