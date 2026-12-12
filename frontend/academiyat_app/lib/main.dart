@@ -836,18 +836,32 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       ),
     );
     if (accepted != true) {
-      id.dispose(); titleAr.dispose(); titleEn.dispose();
+      id.dispose();
+      titleAr.dispose();
+      titleEn.dispose();
       return;
     }
-    final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) {
-      id.dispose(); titleAr.dispose(); titleEn.dispose();
+    final levelId = id.text.trim();
+    final arabicTitle = titleAr.text.trim();
+    final englishTitle = titleEn.text.trim();
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$').hasMatch(levelId) ||
+        arabicTitle.isEmpty || englishTitle.isEmpty ||
+        course['contentVersion'] is! int) {
+      if (mounted) {
+        setState(() => _courseEditorMessage =
+            'أدخل معرّفاً صالحاً للمستوى واسميه بالعربية والإنجليزية، وتأكد من تحميل إصدار الدورة.');
+      }
+      id.dispose();
+      titleAr.dispose();
+      titleEn.dispose();
       return;
     }
     try {
-      final levelId = id.text.trim();
+      final token = await _tokenStorage.read(key: 'access_token');
+      if (!mounted) return;
+      if (token == null || token.isEmpty) throw Exception('انتهت جلسة المدير.');
       final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode({
           'expectedCourseVersion': course['contentVersion'],
@@ -856,7 +870,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             'documentType': 'level',
             'id': levelId,
             'courseId': widget.courseId,
-            'title': {'ar': titleAr.text.trim(), 'en': titleEn.text.trim()},
+            'title': {'ar': arabicTitle, 'en': englishTitle},
             'description': {'ar': '', 'en': ''},
             'units': [
               {
@@ -872,24 +886,39 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           },
         }),
       ).timeout(const Duration(seconds: 20));
-      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      final body = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 409) {
+        await _reloadCourseAfterConflict(token);
+        return;
+      }
       if (response.statusCode != 201) {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إنشاء المستوى');
       }
       final refreshed = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
-      if (refreshed.statusCode == 200 && mounted) {
+      if (refreshed.statusCode != 200) {
+        throw Exception('تم إنشاء المستوى لكن تعذر تحديث بيانات الدورة.');
+      }
+      if (mounted) {
         setState(() {
-          _course = Future.value(Map<String, dynamic>.from(jsonDecode(refreshed.body) as Map));
+          _course = Future.value(Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(refreshed.bodyBytes)) as Map));
           _courseEditorMessage = 'تم إنشاء المستوى وإضافته إلى الدورة';
         });
       }
     } catch (error) {
-      if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+      if (mounted) {
+        setState(() => _courseEditorMessage =
+            error.toString().replaceFirst('Exception: ', ''));
+      }
     } finally {
-      id.dispose(); titleAr.dispose(); titleEn.dispose();
+      id.dispose();
+      titleAr.dispose();
+      titleEn.dispose();
     }
   }
 
