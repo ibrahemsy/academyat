@@ -60,6 +60,9 @@ public sealed class AssessmentGradingService(
         {
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("id", out var levelIdValue)
+            || levelIdValue.ValueKind != JsonValueKind.String
+            || !string.Equals(levelIdValue.GetString(), levelId, StringComparison.Ordinal)
             || !root.TryGetProperty("status", out var levelStatus)
             || levelStatus.ValueKind != JsonValueKind.String
             || levelStatus.GetString() != "published"
@@ -94,6 +97,9 @@ public sealed class AssessmentGradingService(
         {
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("id", out var courseIdValue)
+            || courseIdValue.ValueKind != JsonValueKind.String
+            || !string.Equals(courseIdValue.GetString(), courseId, StringComparison.Ordinal)
             || !root.TryGetProperty("status", out var courseStatus)
             || courseStatus.ValueKind != JsonValueKind.String
             || courseStatus.GetString() != "published"
