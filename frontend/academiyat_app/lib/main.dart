@@ -2752,6 +2752,9 @@ class AcademyPaymentOrdersPage extends StatefulWidget {
 
 class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
   List<Map<String, dynamic>> _orders = [];
+  int _offset = 0;
+  bool _hasMore = false;
+  static const int _pageSize = 50;
   bool _loading = true;
   String? _error;
   String? _savingOrderId;
@@ -2770,13 +2773,18 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
     return token;
   }
 
-  Future<void> _loadOrders() async {
+  Future<void> _loadOrders({int? requestedOffset}) async {
+    final pageOffset = requestedOffset ?? _offset;
     if (mounted) setState(() { _loading = true; _error = null; });
     try {
       final token = await _accessToken();
       final uri = Uri.parse(
         '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/orders',
-      ).replace(queryParameters: {'status': 'pending_manual_review', 'limit': '100'});
+      ).replace(queryParameters: {
+        'status': 'pending_manual_review',
+        'limit': _pageSize.toString(),
+        'offset': pageOffset.toString(),
+      });
       final response = await http.get(
         uri,
         headers: {'Authorization': 'Bearer $token'},
@@ -2792,12 +2800,26 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
           .toList(growable: false);
-      if (mounted) setState(() => _orders = orders);
+      if (mounted) setState(() {
+        _orders = orders;
+        _offset = pageOffset;
+        _hasMore = decoded['hasMore'] == true;
+      });
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  void _previousPage() {
+    if (_loading || _offset == 0) return;
+    _loadOrders(requestedOffset: (_offset - _pageSize).clamp(0, 1000000));
+  }
+
+  void _nextPage() {
+    if (_loading || !_hasMore) return;
+    _loadOrders(requestedOffset: (_offset + _pageSize).clamp(0, 1000000));
   }
 
   Future<void> _reviewOrder(Map<String, dynamic> order, String decision) async {
@@ -2900,7 +2922,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
           actions: [
             IconButton(
               tooltip: 'تحديث القائمة',
-              onPressed: _loading ? null : _loadOrders,
+              onPressed: _loading ? null : () => _loadOrders(requestedOffset: 0),
               icon: const Icon(Icons.refresh),
             ),
           ],
@@ -2922,9 +2944,15 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                     ),
                   )
                 : _orders.isEmpty
-                    ? const Center(child: Text('لا توجد طلبات دفع معلّقة للمراجعة.'))
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text('لا توجد طلبات دفع معلّقة في هذه الصفحة.'),
+                          if (_offset > 0) TextButton(onPressed: _previousPage, child: const Text('العودة إلى الصفحة السابقة')),
+                        ],
+                      )
                     : RefreshIndicator(
-                        onRefresh: _loadOrders,
+                        onRefresh: () => _loadOrders(requestedOffset: 0),
                         child: ListView.separated(
                           padding: const EdgeInsets.all(16),
                           itemCount: _orders.length,
@@ -2984,10 +3012,30 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                         ),
                       ),
       ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: !_loading && _offset > 0 ? _previousPage : null,
+                  icon: const Icon(Icons.chevron_right),
+                  label: const Text('السابقة'),
+                ),
+                Text('صفحة ${(_offset ~/ _pageSize) + 1}'),
+                FilledButton.icon(
+                  onPressed: !_loading && _hasMore ? _nextPage : null,
+                  icon: const Icon(Icons.chevron_left),
+                  label: const Text('التالية'),
+                ),
+              ],
+            ),
+          ),
+        ),
     );
   }
 }
-
 class LevelDetailPage extends StatefulWidget {
   const LevelDetailPage({
     required this.academyId,
