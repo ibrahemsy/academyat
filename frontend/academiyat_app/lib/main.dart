@@ -3331,7 +3331,33 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     final id = _courseId.text.trim();
     final titleAr = _courseTitleAr.text.trim();
     final titleEn = _courseTitleEn.text.trim();
-    final validId = RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}
+    final first = id.isEmpty ? -1 : id.codeUnitAt(0);
+    final startsWithLetterOrDigit =
+        (first >= 48 && first <= 57) || (first >= 65 && first <= 90) || (first >= 97 && first <= 122);
+    final validId = id.length <= 80 && startsWithLetterOrDigit && id.codeUnits.every((unit) =>
+        (unit >= 48 && unit <= 57) ||
+        (unit >= 65 && unit <= 90) ||
+        (unit >= 97 && unit <= 122) ||
+        unit == 95 || unit == 45);
+    if (!validId || titleAr.isEmpty || titleEn.isEmpty) {
+      if (mounted) {
+        setState(() => _message =
+            'أدخل معرّفاً صحيحاً للدورة (حتى 80 محرفاً إنجليزياً أو رقماً أو _ أو -) والاسم بالعربية والإنجليزية.');
+      }
+      return;
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
+    if (token == null || token.isEmpty) {
+      setState(() => _message = 'انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      return;
+    }
+    setState(() {
+      _savingMember = true;
+      _message = null;
+    });
+    try {
+      final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode({
@@ -3360,7 +3386,9 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
         }),
       ).timeout(const Duration(seconds: 20));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode != 201) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إنشاء الدورة');
+      if (response.statusCode != 201) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إنشاء الدورة');
+      }
       if (mounted) setState(() {
         _message = 'تم إنشاء الدورة كمسودة خاصة';
         _catalogue = _loadCatalogue();
