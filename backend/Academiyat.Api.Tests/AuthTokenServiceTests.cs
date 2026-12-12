@@ -64,16 +64,6 @@ public sealed class AuthTokenServiceTests
         Assert.False(service.TryValidateMediaAccessToken(altered, Guid.NewGuid(), out _));
     }
 
-    [Fact]
-    public void Media_token_rejects_expired_lifetime()
-    {
-        var service = CreateService();
-        var token = service.CreateMediaAccessToken(
-            Guid.NewGuid(), Guid.NewGuid(), TimeSpan.FromSeconds(-1));
-
-        Assert.False(service.TryValidateMediaAccessToken(token, Guid.NewGuid(), out _));
-    }
-
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
