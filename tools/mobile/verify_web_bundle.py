@@ -70,6 +70,16 @@ remote_script_element = re.compile(
     re.IGNORECASE,
 )
 
+remote_css_font = re.compile(
+    r"""@font-face\s*\{[^}]*\bsrc\s*:\s*[^;}]*url\(\s*["']?\s*(?:https?:)?//""",
+    re.IGNORECASE | re.DOTALL,
+)
+remote_stylesheet_link = re.compile(
+    r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*\bstylesheet\b)(?=[^>]*\bhref\s*=\s*["']\s*(?:https?:)?//)[^>]*>""",
+    re.IGNORECASE,
+)
+
+
 remote_wasm_runtime = re.compile(
     r"""\bWebAssembly\s*\.\s*(?:compile|compileStreaming|instantiate|instantiateStreaming)\s*\(""",
     re.IGNORECASE,
@@ -112,6 +122,8 @@ def inspect_importmaps(document: str) -> None:
 
 
 def inspect_executable_source(label: str, source: str) -> None:
+    if remote_css_font.search(source):
+        failures.append(f"{label}: remote runtime font URL")
     if remote_module.search(source) or remote_side_effect_import.search(source):
         failures.append(f"{label}: remote executable module import")
     if remote_script_assignment.search(source):
@@ -156,6 +168,18 @@ for _fixture, _must_reject in _scanner_fixtures:
     )
     if _detected != _must_reject:
         raise SystemExit(f"Remote module scanner self-test failed for: {_fixture}")
+
+# Stylesheets and their font-face URLs are executable presentation dependencies too.
+if remote_stylesheet_link.search(html):
+    failures.append("index.html: remote runtime stylesheet URL")
+for stylesheet in WEB.rglob("*.css"):
+    try:
+        css_source = stylesheet.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        failures.append(f"Unable to inspect generated stylesheet: {stylesheet.relative_to(WEB)}")
+        continue
+    if remote_css_font.search(css_source):
+        failures.append(f"{stylesheet.relative_to(WEB)}: remote runtime font URL")
 
 # Import maps can redirect otherwise-local module specifiers to remote code.
 inspect_importmaps(html)
