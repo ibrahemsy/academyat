@@ -49,6 +49,27 @@ public sealed class IdentityStore : IAsyncDisposable
 
     public bool IsAvailable => _dataSource is not null;
 
+    public async Task<bool> CanConnectAsync(CancellationToken cancellationToken = default)
+    {
+        if (_dataSource is null) return false;
+
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var command = new NpgsqlCommand("SELECT 1;", connection);
+            return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken)) == 1;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Database readiness check failed.");
+            return false;
+        }
+    }
+
     public async Task InitializeAsync(
         IConfiguration configuration,
         CancellationToken cancellationToken = default)
