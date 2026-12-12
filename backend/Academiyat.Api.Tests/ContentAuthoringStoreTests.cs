@@ -725,6 +725,20 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         var saved = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
         Assert.Single(saved["assessments"]!.AsArray());
         Assert.Equal(2, saved["version"]!.GetValue<int>());
+
+        var tooManyQuestions = new JsonArray();
+        for (var index = 0; index < 5001; index++)
+            tooManyQuestions.Add(new JsonObject { ["id"] = $"question-{index}" });
+        var excessive = await _store.AddAssessmentAsync(
+            "academy-one", "course-one", "level-one",
+            new JsonObject { ["id"] = "assessment-three", ["questions"] = tooManyQuestions },
+            2,
+            CancellationToken.None);
+        Assert.False(excessive.Success);
+        Assert.Equal("too_many_assessment_questions", excessive.Error);
+        var unchanged = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        Assert.Single(unchanged["assessments"]!.AsArray());
+        Assert.Equal(2, unchanged["version"]!.GetValue<int>());
     }
 
     [Theory]
