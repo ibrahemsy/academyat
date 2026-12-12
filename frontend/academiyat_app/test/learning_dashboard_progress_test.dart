@@ -52,6 +52,18 @@ void main() {
     );
   });
 
+  test('keeps the weighted mean stable across many course records', () {
+    final records = List.generate(
+      1000,
+      (index) => {
+        'trackedLessons': 1000000,
+        'averageProgressPercent': index.isEven ? 20 : 80,
+      },
+    );
+
+    expect(calculateWeightedLearningProgress(records), closeTo(50, 1e-9));
+  });
+
   test('clamps malformed progress percentages to the valid range', () {
     expect(calculateWeightedLearningProgress([
       {'trackedLessons': 1, 'averageProgressPercent': 140},
