@@ -1928,11 +1928,16 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           if (decoded is Map) previousRequest = Map<String, dynamic>.from(decoded);
         } catch (_) {}
       }
+      final hasPendingRequest = previousRequest?['idempotencyKey'] is String;
       final sameRequest = previousRequest?['method'] == payment['method']
-          && previousRequest?['evidence'] == payment['evidence']
-          && previousRequest?['idempotencyKey'] is String;
+          && previousRequest?['evidence'] == payment['evidence'];
+      if (hasPendingRequest && !sameRequest) {
+        throw Exception(
+          'يوجد طلب إرسال سابق لم تُحسم نتيجته. أعد المحاولة بنفس طريقة الدفع ومرجع التحويل لتجنب إنشاء طلب مكرر.',
+        );
+      }
       final random = math.Random.secure();
-      final idempotencyKey = sameRequest
+      final idempotencyKey = hasPendingRequest
           ? previousRequest!['idempotencyKey'].toString()
           : List.generate(32, (_) => random.nextInt(16).toRadixString(16)).join();
       await _tokenStorage.write(
@@ -1975,11 +1980,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         throw const FormatException('لم يرجع الخادم رقم طلب الدفع.');
       }
       final orderId = body['orderId'].toString();
-      await _tokenStorage.delete(key: requestStorageKey);
       await _tokenStorage.write(
         key: 'course-order:${widget.academyId}:${widget.courseId}',
         value: orderId,
       );
+      await _tokenStorage.delete(key: requestStorageKey);
       if (mounted) setState(() {
         _manualOrderId = orderId;
         _manualOrderStatus = body['status']?.toString() ?? 'pending_manual_review';
