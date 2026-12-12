@@ -222,6 +222,7 @@ public sealed class ContentAuthoringStore(
             if (course is null) return Fail("course_not_found");
             var version = ReadInt(course["contentVersion"], 1);
             if (version != expectedCourseVersion) return Fail("version_conflict");
+            if (version < 1 || version == int.MaxValue) return Fail("version_exhausted");
             var originalCourse = (JsonObject)course.DeepClone();
             if (course["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
             if (references.OfType<JsonObject>().Any(item => ReadString(item["id"]) == levelId))
@@ -356,6 +357,7 @@ public sealed class ContentAuthoringStore(
                 return Fail("document_identity_mismatch");
             var currentVersion = ReadInt(originalCourse["contentVersion"], 1);
             if (currentVersion != expectedVersion) return Fail("version_conflict", 409);
+            if (currentVersion < 1 || currentVersion == int.MaxValue) return Fail("version_exhausted");
 
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
             var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
@@ -711,6 +713,7 @@ public sealed class ContentAuthoringStore(
                 var old = (JsonObject)lessons[index]!;
                 var lessonVersion = ReadInt(old["contentVersion"], 1);
                 if (lessonVersion < 1) return "invalid_lesson_version";
+                if (lessonVersion == int.MaxValue) return "version_exhausted";
                 var updated = (JsonObject)replacement.DeepClone();
                 updated["order"] = old["order"]?.DeepClone();
                 updated["contentVersion"] = lessonVersion + 1;
@@ -751,6 +754,7 @@ public sealed class ContentAuthoringStore(
             var old = (JsonObject)assessments[index]!;
             var assessmentVersion = ReadInt(old["version"], 1);
             if (assessmentVersion < 1) return "invalid_assessment_version";
+            if (assessmentVersion == int.MaxValue) return "version_exhausted";
             var updated = (JsonObject)replacement.DeepClone();
             updated["version"] = assessmentVersion + 1;
             assessments[index] = updated;
@@ -779,6 +783,7 @@ public sealed class ContentAuthoringStore(
                 return Fail("course_identity_mismatch");
             var version = ReadInt(current[versionField], 1);
             if (version != expectedVersion) return Fail("version_conflict");
+            if (version < 1 || version == int.MaxValue) return Fail("version_exhausted");
             if (ReadString(replacement["documentType"]) != documentType
                 || ReadString(replacement["id"]) != id)
                 return Fail("document_identity_mismatch");
@@ -832,6 +837,7 @@ public sealed class ContentAuthoringStore(
                     return Fail("course_levels_missing");
                 var courseVersion = ReadInt(course["contentVersion"], 1);
                 if (courseVersion < 1) return Fail("invalid_document_version");
+                if (courseVersion == int.MaxValue) return Fail("version_exhausted");
 
                 var reference = references.OfType<JsonObject>()
                     .FirstOrDefault(item => ReadString(item["id"]) == levelId);
@@ -839,6 +845,7 @@ public sealed class ContentAuthoringStore(
 
                 var version = ReadInt(root["version"], 1);
                 if (version != expectedVersion) return Fail("version_conflict");
+                if (version < 1 || version == int.MaxValue) return Fail("version_exhausted");
 
                 var originalLevel = (JsonObject)root.DeepClone();
                 var error = mutation(root);
