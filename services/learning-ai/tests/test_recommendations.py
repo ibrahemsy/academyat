@@ -164,6 +164,8 @@ def test_recommendation_allows_same_course_id_in_different_academies(monkeypatch
         },
     )
     assert response.status_code == 200
+    recommendations = response.json()["recommendations"]
+    assert [item["academyId"] for item in recommendations] == ["languages", "programming"]
 
 
 def test_arabic_recommendations_ignore_diacritics_and_normalize_alef_variants(monkeypatch) -> None:
