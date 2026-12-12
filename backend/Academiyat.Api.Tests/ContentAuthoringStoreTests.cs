@@ -791,6 +791,27 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal(int.MaxValue, savedCatalog["courses"]![0]!["levelCount"]!.GetValue<int>());
     }
 
+    [Fact]
+    public async Task Create_level_rolls_back_when_catalog_level_count_is_malformed()
+    {
+        await SeedAcademyAndCourseAsync();
+        var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        catalog["courses"]![0]!["levelCount"] = "invalid-count";
+        await File.WriteAllTextAsync(CatalogPath(), catalog.ToJsonString());
+
+        var result = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("new-level"), 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_catalog_level_count", result.Error);
+        Assert.False(File.Exists(LevelPath("new-level")));
+        var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Empty(savedCourse["levelRefs"]!.AsArray());
+        var savedCatalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        Assert.Equal("invalid-count", savedCatalog["courses"]![0]!["levelCount"]!.GetValue<string>());
+    }
+
     private async Task SeedAcademyAndCourseAsync()
     {
         var catalog = new JsonObject
