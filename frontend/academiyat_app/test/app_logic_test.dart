@@ -50,6 +50,26 @@ void main() {
     });
   });
 
+  group('Academy catalogue models', () {
+    test('preserves academy identity and stage for typed UI selection', () {
+      final catalogue = Catalogue.fromJson({
+        'academies': [
+          {
+            'id': 'languages',
+            'title': {'ar': 'أكاديمية اللغات', 'en': 'Languages Academy'},
+            'stage': 'professional',
+          },
+        ],
+        'courses': [],
+      });
+
+      expect(catalogue.academies, hasLength(1));
+      expect(catalogue.academies.single.id, 'languages');
+      expect(catalogue.academies.single.stage, 'professional');
+      expect(catalogue.academies.single.arabicTitle, 'أكاديمية اللغات');
+    });
+  });
+
   group('Learning progress calculations', () {
     test('does not mark an unfinished lesson as fully complete', () {
       expect(
