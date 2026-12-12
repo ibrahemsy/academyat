@@ -1373,6 +1373,29 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
     return Results.Ok(new { academyId, courseId, instructor = email, status = "unassigned" });
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", async (
+    string academyId, string courseId, ReviewCourseRequest request,
+    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!principal.IsInRole("super_admin"))
+        return Results.Forbid();
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    var result = await store.ReviewCourseAsync(
+        academyId, courseId, request.Decision, reviewerId.Value.ToString("D"),
+        request.Notes, request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(reviewerId, academyId,
+            request.Decision == "approve" ? "course.approved" : "course.rejected",
+            "course", courseId,
+            new JsonObject
+            {
+                ["contentVersion"] = result.Document?["contentVersion"]?.DeepClone(),
+                ["notes"] = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim()
+            }, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization("SuperAdmin");
+
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
@@ -1601,6 +1624,7 @@ static IResult ToWriteResult(ContentWriteResult result)
 app.Run();
 
 public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
+public sealed record ReviewCourseRequest(string Decision, string? Notes, int ExpectedVersion);
 
 
 public sealed record RegisterRequest(string Email, string Password, string AcademyId);
