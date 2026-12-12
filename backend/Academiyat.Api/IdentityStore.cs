@@ -1957,6 +1957,10 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.AddWithValue("learner", learnerId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken)) return null;
+        using var snapshotDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(8));
+        using var titleDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(12));
+        var courseSnapshot = snapshotDocument.RootElement.Clone();
+        var courseTitle = titleDocument.RootElement.Clone();
         return new
         {
             orderId = reader.GetGuid(0),
@@ -1967,11 +1971,11 @@ public sealed class IdentityStore : IAsyncDisposable
             subtotalMinor = reader.GetInt64(5),
             discountMinor = reader.GetInt64(6),
             totalMinor = reader.GetInt64(7),
-            courseSnapshot = reader.GetString(8),
+            courseSnapshot,
             createdAt = reader.GetDateTime(9),
             paidAt = reader.IsDBNull(10) ? (DateTime?)null : reader.GetDateTime(10),
             courseId = reader.GetString(11),
-            courseTitle = reader.GetString(12),
+            courseTitle,
             manualReviewStatus = reader.IsDBNull(13) ? null : reader.GetString(13)
         };
     }
