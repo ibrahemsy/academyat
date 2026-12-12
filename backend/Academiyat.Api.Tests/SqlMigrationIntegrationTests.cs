@@ -120,6 +120,12 @@ public sealed class SqlMigrationIntegrationTests
                     WHERE tgrelid = 'public.marketplace_course_payment_events'::regclass
                       AND tgname = 'trg_marketplace_course_payment_events_immutable'
                       AND NOT tgisinternal
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_payment_events'::regclass
+                      AND tgname = 'trg_marketplace_course_payment_events_no_truncate'
+                      AND NOT tgisinternal
                 );
             """, connection))
         {
