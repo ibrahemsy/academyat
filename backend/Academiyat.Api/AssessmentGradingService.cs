@@ -14,6 +14,10 @@ public sealed class AssessmentGradingService(
     IWebHostEnvironment environment,
     IConfiguration configuration)
 {
+    private const long MaxContentDocumentBytes = 5 * 1024 * 1024;
+    private const int MaxAssessmentQuestions = 500;
+    private const int MaxQuestionOptions = 100;
+
     private static readonly System.Text.RegularExpressions.Regex SafeId = new(
         "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$",
         System.Text.RegularExpressions.RegexOptions.Compiled);
@@ -50,6 +54,8 @@ public sealed class AssessmentGradingService(
         try
         {
             await using var stream = File.OpenRead(path);
+            if (stream.Length > MaxContentDocumentBytes)
+                return (null, "content_document_too_large");
             document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
         }
         catch (JsonException)
@@ -87,6 +93,8 @@ public sealed class AssessmentGradingService(
         try
         {
             await using var stream = File.OpenRead(path);
+            if (stream.Length > MaxContentDocumentBytes)
+                return (null, "content_document_too_large");
             document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
         }
         catch (JsonException)
@@ -152,6 +160,8 @@ public sealed class AssessmentGradingService(
             || questions.ValueKind != JsonValueKind.Array
             || questions.GetArrayLength() == 0)
             return (null, "assessment_has_no_questions");
+        if (questions.GetArrayLength() > MaxAssessmentQuestions)
+            return (null, "assessment_has_too_many_questions");
 
         var assessmentVersion = 1;
         if (assessment.TryGetProperty("version", out var version)
@@ -225,6 +235,8 @@ public sealed class AssessmentGradingService(
             if (!question.TryGetProperty("options", out var options)
                 || options.ValueKind != JsonValueKind.Array)
                 return (null, "choice_question_requires_two_options");
+            if (options.GetArrayLength() > MaxQuestionOptions)
+                return (null, "question_has_too_many_options");
 
             var validOptions = new HashSet<string>(StringComparer.Ordinal);
             foreach (var option in options.EnumerateArray())
