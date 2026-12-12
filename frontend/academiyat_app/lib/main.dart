@@ -186,10 +186,10 @@ double calculateWeightedLearningProgress(
   var totalLessons = 0;
   var weightedProgress = 0.0;
   for (final enrollment in enrollments) {
+    // Lesson counts are discrete identifiers/counts, not percentages:
+    // accept only JSON integer values and never truncate fractional input.
     final trackedValue = enrollment['trackedLessons'];
-    final tracked = trackedValue is num && trackedValue.isFinite
-        ? trackedValue.toInt()
-        : 0;
+    final tracked = trackedValue is int ? trackedValue : 0;
     if (tracked <= 0) continue;
 
     final progressValue = enrollment['averageProgressPercent'];
