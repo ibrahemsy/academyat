@@ -18,6 +18,19 @@ void main() {
     ]), 0);
   });
 
+  test('ignores malformed and non-finite progress values safely', () {
+    expect(
+      calculateWeightedLearningProgress([
+        {'trackedLessons': 'many', 'averageProgressPercent': 100},
+        {'trackedLessons': 2, 'averageProgressPercent': double.nan},
+        {'trackedLessons': 2, 'averageProgressPercent': double.infinity},
+        {'trackedLessons': double.infinity, 'averageProgressPercent': 100},
+        {'trackedLessons': -4, 'averageProgressPercent': 100},
+      ]),
+      0,
+    );
+  });
+
   test('clamps malformed progress percentages to the valid range', () {
     expect(calculateWeightedLearningProgress([
       {'trackedLessons': 1, 'averageProgressPercent': 140},
