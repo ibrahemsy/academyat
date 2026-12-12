@@ -47,6 +47,10 @@ REMOTE_CSS_IMPORT = re.compile(
     r"""@import\s+(?:url\(\s*)?["']?\s*(?:https?:)?//""",
     re.IGNORECASE,
 )
+REMOTE_CSS_FONT = re.compile(
+    r"""@font-face\s*\{[^}]*\bsrc\s*:\s*[^;}]*url\(\s*["']?\s*(?:https?:)?//""",
+    re.IGNORECASE | re.DOTALL,
+)
 REMOTE_WORKER = re.compile(
     r"""(?:new\s+(?:Shared)?Worker\s*\(\s*|serviceWorker\s*\.\s*register\s*\(\s*)["']\s*(?:https?:)?//""",
     re.IGNORECASE,
@@ -107,6 +111,8 @@ for path in APP.rglob("*"):
         FAILURES.append(f"{relative}: remote executable script preload URL")
     if path.suffix.lower() == ".css" and REMOTE_CSS_IMPORT.search(source):
         FAILURES.append(f"{relative}: remote CSS import URL")
+    if path.suffix.lower() == ".css" and REMOTE_CSS_FONT.search(source):
+        FAILURES.append(f"{relative}: remote runtime font URL")
     if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_SCRIPT_ASSIGNMENT.search(source):
         FAILURES.append(f"{relative}: dynamically assigned remote executable script URL")
     if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_MODULE.search(source):
@@ -163,6 +169,8 @@ DETECTOR_SELF_TESTS = [
     ("Dart deferred import", DYNAMIC_CODE_PATTERNS["Dart deferred library loading"], "import 'x.dart' deferred as x;", True),
     ("WebAssembly runtime execution", DYNAMIC_CODE_PATTERNS["runtime WebAssembly compilation or instantiation"], "WebAssembly.instantiate(bytes)", True),
     ("local stylesheet", REMOTE_STYLESHEET, '<link rel="stylesheet" href="/assets/app.css">', False),
+    ("remote CSS font", REMOTE_CSS_FONT, '@font-face { font-family: remote; src: url("https://cdn.example.invalid/font.woff2"); }', True),
+    ("local CSS font", REMOTE_CSS_FONT, '@font-face { font-family: local; src: url("/assets/font.woff2"); }', False),
 ]
 for label, pattern, sample, expected in DETECTOR_SELF_TESTS:
     if bool(pattern.search(sample)) != expected:
