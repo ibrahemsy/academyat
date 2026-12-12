@@ -1366,6 +1366,40 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
     return Results.Created($"/api/v1/academies/{academyId}/courses/{createdCourseId}", result.Document);
 }).RequireAuthorization();
 
+
+app.MapPost("/api/v1/educator/academies/{academyId}/courses", async (
+    string academyId, JsonObject course, ContentAuthoringStore content,
+    EducatorStore educators, IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(actorId.Value, ct)
+        || !await identity.IsAcademyActiveAsync(academyId, ct))
+        return Results.Forbid();
+    if (!educators.IsAvailable)
+        return Results.Problem(title: "Educator database is unavailable", statusCode: 503);
+    if (!await educators.HasActiveTeachingAffiliationAsync(actorId.Value, academyId, ct))
+        return Results.Forbid();
+
+    var provenance = course["provenance"] as JsonObject;
+    if (provenance is null)
+    {
+        provenance = new JsonObject();
+        course["provenance"] = provenance;
+    }
+    provenance["createdByUserId"] = actorId.Value.ToString("D");
+    provenance["license"] ??= "unknown";
+    provenance["reviewStatus"] = "needs_review";
+
+    var result = await content.CreateCourseAsync(academyId, course, ct);
+    if (!result.Success) return ToWriteResult(result);
+    var courseId = result.Document?["id"]?.ToString() ?? "unknown";
+    await identity.RecordAuditEventAsync(actorId, academyId, "educator.course_created",
+        "course", courseId, new JsonObject { ["ownerUserId"] = actorId.Value.ToString("D") }, ct);
+    return Results.Created($"/api/v1/academies/{academyId}/courses/{courseId}", result.Document);
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", async (
     string academyId, string courseId, CreateLevelRequest request, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
