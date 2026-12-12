@@ -125,6 +125,20 @@ public sealed class PrivateMediaStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_rejects_empty_asset_identifier_before_creating_storage_file()
+    {
+        var store = new PrivateMediaStore(_environment, _configuration);
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7");
+        await using var source = new MemoryStream(bytes);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveAsync(
+            source, "application/pdf", bytes.Length,
+            "programming", Guid.Empty, ".pdf", CancellationToken.None));
+
+        Assert.False(Directory.Exists(_mediaRoot));
+    }
+
+    [Fact]
     public async Task Unsupported_media_extension_is_rejected_before_storage()
     {
         var bytes = Encoding.ASCII.GetBytes("not allowed");
