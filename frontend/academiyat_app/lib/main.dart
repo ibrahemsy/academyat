@@ -662,17 +662,20 @@ List<Map<String, dynamic>> filterCourseCatalogue(
   String query = '',
 }) {
   final normalizedQuery = _normalizeCatalogueSearch(query);
+  final queryTerms = normalizedQuery.isEmpty
+      ? const <String>[]
+      : normalizedQuery.split(' ');
   return courses.where((course) {
     if (stage != null && course['stage'] != stage) return false;
     if (academyId != null && course['academyId'] != academyId) return false;
-    if (normalizedQuery.isEmpty) return true;
-    final searchable = <String>[
+    if (queryTerms.isEmpty) return true;
+    final searchable = _normalizeCatalogueSearch(<String>[
       _allLocalizedText(course['title']),
       _allLocalizedText(course['description']),
       course['id']?.toString() ?? '',
       course['academyId']?.toString() ?? '',
-    ].join(' ');
-    return _normalizeCatalogueSearch(searchable).contains(normalizedQuery);
+    ].join(' '));
+    return queryTerms.every(searchable.contains);
   }).toList();
 }
 
