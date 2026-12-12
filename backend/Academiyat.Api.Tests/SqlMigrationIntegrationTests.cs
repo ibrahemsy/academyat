@@ -36,12 +36,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261212_course_checkout_foundation',
                 '20261212_checkout_cross_record_integrity',
                 '20261212_checkout_order_item_integrity',
-                '20261212_checkout_enrollment_link_integrity'
+                '20261212_checkout_enrollment_link_integrity',
+                '20261212_checkout_event_immutability'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(6L, appliedCount);
+            Assert.Equal(7L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -112,6 +113,12 @@ public sealed class SqlMigrationIntegrationTests
                     SELECT 1 FROM pg_trigger
                     WHERE tgrelid = 'public.course_enrollment_payment_links'::regclass
                       AND tgname = 'trg_course_enrollment_payment_link_immutable'
+                      AND NOT tgisinternal
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_payment_events'::regclass
+                      AND tgname = 'trg_marketplace_course_payment_events_immutable'
                       AND NOT tgisinternal
                 );
             """, connection))
