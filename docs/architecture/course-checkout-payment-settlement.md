@@ -10,6 +10,8 @@ The API now implements `POST /api/v1/learning/checkout/manual` for authenticated
 
 The current learner checkout contract is deliberately **single-course per order**: the request accepts one `courseId`, the pricing policy resolves one published course, and the transaction creates one order item. The database and response projections support multiple immutable order items, but that storage capability does not mean multi-course cart creation is implemented. Do not submit several independent checkout requests as a substitute for one cart: they have separate payment decisions, idempotency keys and review outcomes.
 
+Manual settlement also fails closed if the stored order does not contain exactly one item whose course ID matches the immutable order snapshot. This prevents an order with multiple, missing, or mismatched items from being marked paid while only one enrollment is created. It is a safety boundary, not multi-course cart support.
+
 A real cart release requires a dedicated request containing a bounded, duplicate-free list of course IDs; server-side resolution of every published course price; one currency across all lines (or an explicit, reviewed multi-currency design); recalculation of totals and discounts on the server; a canonical request fingerprint for idempotency; and one transaction that inserts the order and every immutable item. Manual review must approve/reject the complete order, and enrollment links must be created for every eligible line atomically. Add tests for duplicate IDs, unpublished/missing courses, mixed currencies, price changes between retries, one invalid line, partial enrollment conflicts, and rollback of the entire cart.
 
 ## Trust boundaries
