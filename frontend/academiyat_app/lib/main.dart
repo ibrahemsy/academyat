@@ -68,20 +68,8 @@ Uri validateMediaStreamUri({
 }) {
   final api = Uri.tryParse(apiUrl.trim());
   final stream = Uri.tryParse(streamUrl.trim());
-  if (api == null ||
-      stream == null ||
-      !api.hasScheme ||
-      api.host.isEmpty ||
-      !stream.hasScheme ||
-      stream.host.isEmpty ||
-      api.userInfo.isNotEmpty ||
-      stream.userInfo.isNotEmpty ||
-      stream.hasFragment ||
-      !{'http', 'https'}.contains(api.scheme.toLowerCase()) ||
-      stream.scheme.toLowerCase() != api.scheme.toLowerCase() ||
-      stream.host.toLowerCase() != api.host.toLowerCase() ||
-      stream.port != api.port ||
-      !RegExp(r'^/api/v1/media/[0-9a-fA-F-]{36}/stream
+  final mediaPath = RegExp(
+    r'^/api/v1/media/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/stream
   isWeb: kIsWeb,
   platform: defaultTargetPlatform,
   configured: _configuredApiBaseUrl,
@@ -1010,7 +998,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر فتح الوسائط');
       }
       final mediaResponse = body as Map;
-      final streamUrl = validateMediaStreamUri(\n        apiUrl: apiBaseUrl,\n        streamUrl: mediaResponse['streamUrl'].toString(),\n      ).toString();
+      final streamUrl = validateMediaStreamUri(
+        apiUrl: apiBaseUrl,
+        streamUrl: mediaResponse['streamUrl'].toString(),
+      ).toString();
       if (kind == 'video') {
         // Keep the short-lived media capability out of the URL. The native
         // video request sends the dedicated media token as an Authorization header.
@@ -1681,7 +1672,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       if (response.statusCode != 200) {
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر فتح الوسائط');
       }
-      final streamUrl = validateMediaStreamUri(\n        apiUrl: apiBaseUrl,\n        streamUrl: (body as Map)['streamUrl'].toString(),\n      ).toString();
+      final streamUrl = validateMediaStreamUri(
+        apiUrl: apiBaseUrl,
+        streamUrl: (body as Map)['streamUrl'].toString(),
+      ).toString();
       if (kind == 'video') {
         if (mounted) await Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => VideoPlayerPage(
@@ -4628,12 +4622,29 @@ double calculateWeightedLearningProgress(
   return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
 }
 
-).hasMatch(stream.path) ||
+,
+  );
+  final tokenValues = stream?.queryParametersAll['token'];
+  final hasValidToken = tokenValues != null &&
+      tokenValues.length == 1 &&
+      tokenValues.single.trim().isNotEmpty;
+  if (api == null ||
+      stream == null ||
+      !api.hasScheme ||
+      api.host.isEmpty ||
+      !stream.hasScheme ||
+      stream.host.isEmpty ||
+      api.userInfo.isNotEmpty ||
+      stream.userInfo.isNotEmpty ||
+      stream.hasFragment ||
+      !{'http', 'https'}.contains(api.scheme.toLowerCase()) ||
+      stream.scheme.toLowerCase() != api.scheme.toLowerCase() ||
+      stream.host.toLowerCase() != api.host.toLowerCase() ||
+      stream.port != api.port ||
+      !mediaPath.hasMatch(stream.path) ||
       stream.queryParameters.keys.any((key) => key != 'token') ||
-      (stream.queryParameters.containsKey('token') &&
-          (stream.queryParameters['token'] == null ||
-              stream.queryParameters['token']!.isEmpty))) {
-    throw const FormatException('رابط الوسائط غير موثوق أو لا يتبع خادم المنصة');
+      (stream.hasQuery && !hasValidToken)) {
+    throw const FormatException('رابط الوسائط غير موثوق أو لا يطابق خادم الأكاديمية.');
   }
   return stream;
 }
