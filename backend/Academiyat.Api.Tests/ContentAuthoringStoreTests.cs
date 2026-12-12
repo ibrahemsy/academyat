@@ -428,7 +428,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("version_conflict", result.Error);
         var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
         Assert.Equal("review", saved["status"]!.GetValue<string>());
-        Assert.Equal("needs_review", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal("in_review", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
     }
 
     [Fact]
