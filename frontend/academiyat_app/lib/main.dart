@@ -7574,11 +7574,16 @@ class Academy {
       ).timeout(const Duration(seconds: 25));
       if (response.statusCode != 201) throw Exception(_failure(response, 'تعذر إنشاء مسودة الدورة'));
       final data = jsonDecode(utf8.decode(response.bodyBytes));
-      if (mounted) setState(() {
-        _message = 'تم إنشاء الدورة كمسودة خاصة. أضف المستويات والدروس ثم أرسلها للمراجعة قبل النشر.';
-        _error = false;
-        if (data is Map && data['id'] != null) _courseId.text = data['id'].toString();
-      });
+      if (mounted) {
+        setState(() {
+          _message = 'تم إنشاء الدورة كمسودة خاصة. يمكنك الآن فتح مساحة الأكاديمية لإضافة المستويات والدروس.';
+          _error = false;
+          if (data is Map && data['id'] != null) _courseId.text = data['id'].toString();
+        });
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => AcademyCoursesPage(academyId: academyId, role: 'instructor'),
+        ));
+      }
     } catch (e) {
       if (mounted) setState(() { _message = e.toString().replaceFirst('Exception: ', ''); _error = true; });
     } finally { if (mounted) setState(() => _saving = false); }
