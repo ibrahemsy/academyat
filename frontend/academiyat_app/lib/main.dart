@@ -388,6 +388,333 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   String get arabicTitle => title['ar'] as String? ?? id;
 }
 
+
+class EducatorProfilePage extends StatefulWidget {
+  const EducatorProfilePage({super.key});
+  @override
+  State<EducatorProfilePage> createState() => _EducatorProfilePageState();
+}
+
+class _EducatorProfilePageState extends State<EducatorProfilePage> {
+  final _name = TextEditingController();
+  final _bio = TextEditingController();
+  final _country = TextEditingController();
+  final _zone = TextEditingController(text: 'Asia/Damascus');
+  final _experience = TextEditingController();
+  final _academyId = TextEditingController();
+  final Set<String> _languages = {'ar'};
+  final Set<String> _modes = {'remote'};
+  final Set<String> _categories = {};
+  List<Map<String, dynamic>> _categoryItems = [];
+  List<Map<String, dynamic>> _credentials = [];
+  List<Map<String, dynamic>> _affiliations = [];
+  bool _public = true, _loading = true, _saving = false;
+  String? _status, _message;
+  bool _error = false;
+
+  static const _languageLabels = {'ar':'العربية','en':'الإنجليزية','fr':'الفرنسية','tr':'التركية','de':'الألمانية'};
+  static const _modeLabels = {'in_person':'حضوري','remote':'عن بُعد','hybrid':'حضوري وعن بُعد'};
+  static const _credentialLabels = {'degree':'شهادة جامعية','teaching_certificate':'شهادة إعداد تربوي','professional_license':'ترخيص مهني','experience':'خبرة عملية','other':'أخرى'};
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  @override
+  void dispose() {
+    _name.dispose(); _bio.dispose(); _country.dispose(); _zone.dispose();
+    _experience.dispose(); _academyId.dispose();
+    super.dispose();
+  }
+
+  Future<String> _token() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً للوصول إلى ملف المدرّس.');
+    return token;
+  }
+
+  Map<String,String> _headers(String token, {bool jsonBody=false}) => {
+    'Authorization':'Bearer $token',
+    if (jsonBody) 'Content-Type':'application/json',
+  };
+
+  String _failure(http.Response response, String fallback) {
+    try {
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (data is Map) {
+        const messages = {
+          'profile_incomplete':'أكمل الاسم واللغات وطرق التدريس واختصاصاً واحداً على الأقل قبل الإرسال.',
+          'invalid_display_name':'اسم المدرّس مطلوب ويجب ألا يتجاوز 200 حرف.',
+          'biography_too_long':'السيرة التعريفية طويلة جداً.',
+          'invalid_country_code':'أدخل رمز الدولة المكوّن من حرفين.',
+          'invalid_experience_years':'سنوات الخبرة يجب أن تكون بين صفر و80.',
+          'invalid_title':'عنوان المؤهل مطلوب.',
+          'invalid_issuing_organization':'جهة إصدار المؤهل مطلوبة.',
+          'educator_profile_required':'احفظ ملف المدرّس أولاً.',
+          'academy_not_found':'الأكاديمية المحددة غير موجودة.',
+          'affiliation_already_exists':'يوجد طلب انتساب سابق لهذه الأكاديمية.',
+        };
+        final code = data['code']?.toString();
+        if (code != null && messages.containsKey(code)) return messages[code]!;
+        return (data['detail'] ?? data['title'] ?? code)?.toString() ?? fallback;
+      }
+    } catch (_) {}
+    return '$fallback (HTTP ${response.statusCode})';
+  }
+
+  Future<void> _load() async {
+    setState(() { _loading=true; _message=null; });
+    try {
+      final token=await _token();
+      final responses=await Future.wait([
+        http.get(Uri.parse('$apiBaseUrl/api/v1/educator/categories'),headers:_headers(token)).timeout(const Duration(seconds:15)),
+        http.get(Uri.parse('$apiBaseUrl/api/v1/educator/profile'),headers:_headers(token)).timeout(const Duration(seconds:15)),
+        http.get(Uri.parse('$apiBaseUrl/api/v1/educator/credentials'),headers:_headers(token)).timeout(const Duration(seconds:15)),
+        http.get(Uri.parse('$apiBaseUrl/api/v1/educator/affiliations'),headers:_headers(token)).timeout(const Duration(seconds:15)),
+      ]);
+      if(responses[0].statusCode!=200) throw Exception(_failure(responses[0],'تعذر تحميل الاختصاصات'));
+      final cat=jsonDecode(utf8.decode(responses[0].bodyBytes));
+      if(cat is! List) throw const FormatException('صيغة الاختصاصات غير صحيحة.');
+      Map<String,dynamic>? profile;
+      if(responses[1].statusCode==200) {
+        final value=jsonDecode(utf8.decode(responses[1].bodyBytes));
+        if(value is Map) profile=Map<String,dynamic>.from(value);
+      } else if(responses[1].statusCode!=404) {
+        throw Exception(_failure(responses[1],'تعذر تحميل ملف المدرّس'));
+      }
+      if(responses[2].statusCode!=200) throw Exception(_failure(responses[2],'تعذر تحميل المؤهلات'));
+      if(responses[3].statusCode!=200) throw Exception(_failure(responses[3],'تعذر تحميل طلبات الانتساب'));
+      final credentials=jsonDecode(utf8.decode(responses[2].bodyBytes));
+      final affiliations=jsonDecode(utf8.decode(responses[3].bodyBytes));
+      if(credentials is! List || affiliations is! List) throw const FormatException('صيغة بيانات المدرّس غير صحيحة.');
+      if(!mounted) return;
+      setState(() {
+        _categoryItems=cat.whereType<Map>().map((x)=>Map<String,dynamic>.from(x)).toList();
+        _credentials=credentials.whereType<Map>().map((x)=>Map<String,dynamic>.from(x)).toList();
+        _affiliations=affiliations.whereType<Map>().map((x)=>Map<String,dynamic>.from(x)).toList();
+        if(profile!=null) {
+          _name.text=profile['displayName']?.toString()??'';
+          _bio.text=profile['biography']?.toString()??'';
+          _country.text=profile['countryCode']?.toString()??'';
+          _zone.text=profile['timeZone']?.toString()??'Asia/Damascus';
+          _experience.text=profile['experienceYears']?.toString()??'';
+          _public=profile['publicProfile']==true;
+          _status=profile['status']?.toString();
+          _languages..clear()..addAll((profile['languages'] as List? ?? const []).map((x)=>x.toString()));
+          _modes..clear()..addAll((profile['teachingModes'] as List? ?? const []).map((x)=>x.toString()));
+          _categories..clear()..addAll((profile['categories'] as List? ?? const []).map((x)=>x.toString()));
+        }
+        _loading=false;
+      });
+    } catch(e) {
+      if(mounted) setState(() { _loading=false; _message=e.toString().replaceFirst('Exception: ',''); _error=true; });
+    }
+  }
+
+  Future<void> _save() async {
+    if(_saving) return;
+    final yearsText=_experience.text.trim();
+    final years=yearsText.isEmpty?null:int.tryParse(yearsText);
+    if(_name.text.trim().isEmpty || (yearsText.isNotEmpty && years==null) || _languages.isEmpty || _modes.isEmpty || _categories.isEmpty) {
+      setState(() { _message='أدخل الاسم واختر لغة وطريقة تدريس واختصاصاً واحداً على الأقل.'; _error=true; });
+      return;
+    }
+    if(years!=null && (years<0 || years>80)) {
+      setState(() { _message='سنوات الخبرة يجب أن تكون بين صفر و80.'; _error=true; }); return;
+    }
+    setState(() { _saving=true; _message=null; });
+    try {
+      final token=await _token();
+      final response=await http.post(Uri.parse('$apiBaseUrl/api/v1/educator/profile'),
+        headers:_headers(token,jsonBody:true),
+        body:jsonEncode({
+          'displayName':_name.text.trim(),'biography':_bio.text.trim(),
+          'countryCode':_country.text.trim().isEmpty?null:_country.text.trim().toUpperCase(),
+          'timeZone':_zone.text.trim().isEmpty?null:_zone.text.trim(),
+          'languages':_languages.toList(),'teachingModes':_modes.toList(),
+          'experienceYears':years,'publicProfile':_public,'categoryCodes':_categories.toList(),
+        })).timeout(const Duration(seconds:20));
+      if(response.statusCode!=200) throw Exception(_failure(response,'تعذر حفظ ملف المدرّس'));
+      final value=jsonDecode(utf8.decode(response.bodyBytes));
+      if(mounted) setState(() { _status=value is Map?value['status']?.toString():_status; _message='تم حفظ ملف المدرّس بنجاح.'; _error=false; });
+    } catch(e) {
+      if(mounted) setState(() { _message=e.toString().replaceFirst('Exception: ',''); _error=true; });
+    } finally { if(mounted) setState(()=>_saving=false); }
+  }
+
+  Future<void> _submit() async {
+    if(_saving) return;
+    setState(() { _saving=true; _message=null; });
+    try {
+      final token=await _token();
+      final response=await http.post(Uri.parse('$apiBaseUrl/api/v1/educator/profile/submit'),headers:_headers(token)).timeout(const Duration(seconds:20));
+      if(response.statusCode!=200) throw Exception(_failure(response,'تعذر إرسال الملف للمراجعة'));
+      if(mounted) setState(() { _status='submitted'; _message='تم إرسال ملفك إلى الإدارة للمراجعة.'; _error=false; });
+    } catch(e) {
+      if(mounted) setState(() { _message=e.toString().replaceFirst('Exception: ',''); _error=true; });
+    } finally { if(mounted) setState(()=>_saving=false); }
+  }
+
+  Future<void> _addCredential() async {
+    if(_saving) return;
+    final title=TextEditingController(), organization=TextEditingController();
+    var type='degree';
+    final confirmed=await showDialog<bool>(context:context,builder:(dialogContext)=>StatefulBuilder(
+      builder:(context,setDialogState)=>AlertDialog(
+        title:const Text('إضافة مؤهل أو شهادة'),
+        content:Column(mainAxisSize:MainAxisSize.min,children:[
+          DropdownButtonFormField<String>(value:type,decoration:const InputDecoration(labelText:'نوع المؤهل'),
+            items:_credentialLabels.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),
+            onChanged:(v)=>setDialogState(()=>type=v??type)),
+          TextField(controller:title,maxLength:300,decoration:const InputDecoration(labelText:'اسم الشهادة أو المؤهل')),
+          TextField(controller:organization,maxLength:300,decoration:const InputDecoration(labelText:'الجهة المانحة')),
+        ]),
+        actions:[
+          TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:const Text('إلغاء')),
+          FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('إضافة')),
+        ],
+      )));
+    if(confirmed!=true) { title.dispose(); organization.dispose(); return; }
+    if(title.text.trim().isEmpty || organization.text.trim().isEmpty) {
+      title.dispose(); organization.dispose();
+      setState(() { _message='اسم المؤهل والجهة المانحة مطلوبان.'; _error=true; }); return;
+    }
+    setState(() { _saving=true; _message=null; });
+    try {
+      final token=await _token();
+      final response=await http.post(Uri.parse('$apiBaseUrl/api/v1/educator/credentials'),
+        headers:_headers(token,jsonBody:true),
+        body:jsonEncode({'credentialType':type,'title':title.text.trim(),'issuingOrganization':organization.text.trim()}))
+        .timeout(const Duration(seconds:20));
+      if(response.statusCode!=201) throw Exception(_failure(response,'تعذر إضافة المؤهل'));
+      await _load();
+      if(mounted) setState(() { _message='تمت إضافة المؤهل، وهو بانتظار التحقق.'; _error=false; });
+    } catch(e) {
+      if(mounted) setState(() { _message=e.toString().replaceFirst('Exception: ',''); _error=true; });
+    } finally {
+      title.dispose(); organization.dispose();
+      if(mounted) setState(()=>_saving=false);
+    }
+  }
+
+  Future<void> _requestAffiliation() async {
+    if(_saving) return;
+    if(_academyId.text.trim().isEmpty) {
+      setState(() { _message='أدخل معرّف الأكاديمية للانتساب إليها.'; _error=true; }); return;
+    }
+    setState(() { _saving=true; _message=null; });
+    try {
+      final token=await _token();
+      final response=await http.post(Uri.parse('$apiBaseUrl/api/v1/educator/affiliations'),
+        headers:_headers(token,jsonBody:true),
+        body:jsonEncode({'academyId':_academyId.text.trim(),'role':'teacher'}))
+        .timeout(const Duration(seconds:20));
+      if(response.statusCode!=201) throw Exception(_failure(response,'تعذر إرسال طلب الانتساب'));
+      _academyId.clear();
+      await _load();
+      if(mounted) setState(() { _message='تم إرسال طلب الانتساب إلى الأكاديمية.'; _error=false; });
+    } catch(e) {
+      if(mounted) setState(() { _message=e.toString().replaceFirst('Exception: ',''); _error=true; });
+    } finally { if(mounted) setState(()=>_saving=false); }
+  }
+
+  String _categoryName(Map<String,dynamic> item) {
+    final value=item['displayName'];
+    if(value is String) return value;
+    if(value is Map) {
+      for(final locale in ['ar','en']) {
+        final label=value[locale];
+        if(label is String && label.trim().isNotEmpty) return label.trim();
+      }
+      for(final label in value.values) { if(label is String && label.trim().isNotEmpty) return label.trim(); }
+    }
+    return item['code']?.toString()??'اختصاص';
+  }
+
+  Widget _section(String title,List<Widget> children)=>Card(
+    margin:const EdgeInsets.only(bottom:16),
+    child:Padding(padding:const EdgeInsets.all(16),child:Column(
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Text(title,style:Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height:12),...children,
+      ])));
+
+  Widget _chips(Map<String,String> options,Set<String> selected,void Function(String,bool) change)=>Wrap(
+    spacing:8,runSpacing:4,children:options.entries.map((e)=>FilterChip(
+      label:Text(e.value),selected:selected.contains(e.key),
+      onSelected:_saving?null:(v)=>setState(()=>change(e.key,v)))).toList());
+
+  @override
+  Widget build(BuildContext context)=>Directionality(
+    textDirection:TextDirection.rtl,
+    child:Scaffold(
+      appBar:AppBar(title:const Text('الملف المهني للمدرّس'),
+        actions:[IconButton(onPressed:_loading||_saving?null:_load,tooltip:'تحديث',icon:const Icon(Icons.refresh))]),
+      body:_loading?const Center(child:CircularProgressIndicator()):ListView(
+        padding:const EdgeInsets.all(16),children:[
+          if(_message!=null) Card(
+            color:_error?Theme.of(context).colorScheme.errorContainer:Theme.of(context).colorScheme.primaryContainer,
+            child:Padding(padding:const EdgeInsets.all(12),child:Text(_message!))),
+          _section('بيانات المدرّس الأساسية',[
+            if(_status!=null) ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.verified_user_outlined),
+              title:const Text('حالة الملف'),subtitle:Text(switch(_status){
+                'draft'=>'مسودة','submitted'=>'قيد مراجعة الإدارة','published'=>'موثّق ومنشور',
+                'suspended'=>'موقوف',_=>'غير مرسل',
+              })),
+            TextField(controller:_name,maxLength:200,decoration:const InputDecoration(labelText:'الاسم المهني')),
+            TextField(controller:_bio,minLines:3,maxLines:6,maxLength:4000,decoration:const InputDecoration(labelText:'نبذة وخبرات التدريس')),
+            Row(children:[
+              Expanded(child:TextField(controller:_country,maxLength:2,textCapitalization:TextCapitalization.characters,decoration:const InputDecoration(labelText:'رمز الدولة (SY)'))),
+              const SizedBox(width:12),
+              Expanded(child:TextField(controller:_experience,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'سنوات الخبرة'))),
+            ]),
+            TextField(controller:_zone,decoration:const InputDecoration(labelText:'المنطقة الزمنية')),
+            const SizedBox(height:10),const Text('لغات التدريس'),
+            _chips(_languageLabels,_languages,(k,v){if(v){_languages.add(k);}else{_languages.remove(k);}}),
+            const SizedBox(height:10),const Text('طرق التدريس'),
+            _chips(_modeLabels,_modes,(k,v){if(v){_modes.add(k);}else{_modes.remove(k);}}),
+            const SizedBox(height:10),const Text('الاختصاصات'),
+            Wrap(spacing:8,runSpacing:4,children:_categoryItems.map((item){
+              final code=item['code']?.toString()??'';
+              return FilterChip(label:Text(_categoryName(item)),selected:_categories.contains(code),
+                onSelected:_saving?null:(v)=>setState(()=>v?_categories.add(code):_categories.remove(code)));
+            }).toList()),
+            SwitchListTile(contentPadding:EdgeInsets.zero,value:_public,title:const Text('إظهار الملف للعامة بعد اعتماده'),
+              onChanged:_saving?null:(v)=>setState(()=>_public=v)),
+            Wrap(alignment:WrapAlignment.end,spacing:8,children:[
+              OutlinedButton.icon(onPressed:_saving?null:_save,icon:const Icon(Icons.save_outlined),label:const Text('حفظ الملف')),
+              FilledButton.icon(onPressed:_saving||_status=='published'||_status=='suspended'?null:_submit,
+                icon:const Icon(Icons.send_outlined),label:const Text('إرسال للمراجعة')),
+            ]),
+          ]),
+          _section('المؤهلات والشهادات',[
+            const Text('تُسجّل المؤهلات الجديدة بانتظار التحقق من الإدارة.'),
+            Align(alignment:AlignmentDirectional.centerStart,
+              child:FilledButton.tonalIcon(onPressed:_saving?null:_addCredential,icon:const Icon(Icons.add),label:const Text('إضافة مؤهل'))),
+            if(_credentials.isEmpty) const Text('لم تتم إضافة مؤهلات بعد.'),
+            for(final item in _credentials) ListTile(contentPadding:EdgeInsets.zero,
+              leading:const Icon(Icons.workspace_premium_outlined),title:Text(item['title']?.toString()??'مؤهل'),
+              subtitle:Text('${item['issuingOrganization']??''} • ${_credentialLabels[item['credentialType']]??item['credentialType']??''} • ${item['verificationStatus']??'unsubmitted'}')),
+          ]),
+          _section('الانتساب إلى أكاديمية',[
+            const Text('أرسل طلب انتساب إلى أكاديمية بصفتك مدرساً. يبقى الطلب بانتظار موافقة إدارتها.'),
+            TextField(controller:_academyId,decoration:const InputDecoration(labelText:'معرّف الأكاديمية')),
+            Align(alignment:AlignmentDirectional.centerStart,
+              child:FilledButton.tonalIcon(onPressed:_saving?null:_requestAffiliation,icon:const Icon(Icons.send),label:const Text('طلب انتساب'))),
+            if(_affiliations.isEmpty) const Text('لا توجد طلبات انتساب بعد.'),
+            for(final item in _affiliations) ListTile(contentPadding:EdgeInsets.zero,
+              leading:const Icon(Icons.account_balance_outlined),title:Text(item['academyId']?.toString()??'أكاديمية'),
+              subtitle:Text('الدور: ${item['role']??'teacher'} • الحالة: ${switch(item['status']){
+                'pending'=>'بانتظار الموافقة','active'=>'مقبول','rejected'=>'مرفوض','suspended'=>'موقوف',
+                _=>item['status']?.toString()??'غير محدد',
+              }}')),
+          ]),
+          if(_saving) const Padding(padding:EdgeInsets.all(16),child:Center(child:CircularProgressIndicator())),
+        ],
+      ),
+    ),
+  );
+}
+
 class Catalogue {
   const Catalogue({required this.academies, required this.courses});
 
@@ -471,6 +798,11 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 builder: (_) => const AuthPage(),
               )),
               icon: const Icon(Icons.account_circle_outlined),
+            ),
+            IconButton(
+              tooltip: 'الملف المهني للمدرّس',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EducatorProfilePage())),
+              icon: const Icon(Icons.badge_outlined),
             ),
             IconButton(
               tooltip: 'مساحة منشئ المحتوى',
