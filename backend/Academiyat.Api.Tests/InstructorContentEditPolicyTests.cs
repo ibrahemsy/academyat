@@ -124,6 +124,44 @@ public sealed class InstructorContentEditPolicyTests
         Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "lesson", request));
     }
 
+    [Fact]
+    public void Allows_media_on_draft_level_but_rejects_published_level()
+    {
+        var draft = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["status"] = "draft",
+            ["reviewStatus"] = "needs_review"
+        };
+        var published = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["status"] = "published",
+            ["reviewStatus"] = "approved"
+        };
+
+        Assert.True(InstructorContentEditPolicy.CanAttachMedia(draft, "level-one", null, null));
+        Assert.False(InstructorContentEditPolicy.CanAttachMedia(published, "level-one", null, null));
+    }
+
+    [Fact]
+    public void Allows_media_on_draft_lesson_but_rejects_published_lesson()
+    {
+        var draft = SeedLevel("lesson-one", "draft", "needs_review");
+        var published = SeedLevel("lesson-one", "published", "approved");
+
+        Assert.True(InstructorContentEditPolicy.CanAttachMedia(draft, "level-one", "lesson-one", null));
+        Assert.False(InstructorContentEditPolicy.CanAttachMedia(published, "level-one", "lesson-one", null));
+    }
+
+    [Fact]
+    public void Rejects_instructor_media_attachment_to_units()
+    {
+        var level = SeedLevel("lesson-one", "draft", "needs_review");
+
+        Assert.False(InstructorContentEditPolicy.CanAttachMedia(level, "level-one", null, "unit-one"));
+    }
+
     private static JsonObject SeedLevel(string lessonId, string status, string reviewStatus) => new()
     {
         ["id"] = "level-one",
