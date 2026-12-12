@@ -1783,6 +1783,7 @@ public sealed class IdentityStore : IAsyncDisposable
              AND reviewer_membership.user_id = @reviewer
              AND reviewer_membership.role = 'academy_admin'
              AND reviewer_membership.status = 'active'
+             AND reviewer_membership.user_id <> o.learner_user_id
             JOIN academy_users reviewer ON reviewer.id = reviewer_membership.user_id
                                       AND reviewer.is_active = true
             JOIN academies a ON a.id = o.academy_id AND a.status = 'active'
