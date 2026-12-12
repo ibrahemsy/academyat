@@ -119,3 +119,48 @@ def test_arabic_learning_goals_match_arabic_course_metadata(monkeypatch) -> None
     recommendation = response.json()["recommendations"][0]
     assert recommendation["courseId"] == "programming-basics"
     assert "البرمجة" in recommendation["matchedTerms"]
+
+def test_recommendation_rejects_unsafe_course_identifiers(monkeypatch) -> None:
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", SERVICE_TOKEN)
+    response = client.post(
+        "/internal/v1/recommendations/courses",
+        headers=_headers(),
+        json={
+            "goal": "learn Python",
+            "candidates": [
+                {"academy_id": "../private", "course_id": "python", "title": "Python"}
+            ],
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_recommendation_rejects_duplicate_academy_course_pairs(monkeypatch) -> None:
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", SERVICE_TOKEN)
+    candidate = {
+        "academy_id": "programming",
+        "course_id": "python",
+        "title": "Python",
+    }
+    response = client.post(
+        "/internal/v1/recommendations/courses",
+        headers=_headers(),
+        json={"goal": "learn Python", "candidates": [candidate, candidate]},
+    )
+    assert response.status_code == 422
+
+
+def test_recommendation_allows_same_course_id_in_different_academies(monkeypatch) -> None:
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", SERVICE_TOKEN)
+    response = client.post(
+        "/internal/v1/recommendations/courses",
+        headers=_headers(),
+        json={
+            "goal": "learn Python",
+            "candidates": [
+                {"academy_id": "programming", "course_id": "intro", "title": "Python"},
+                {"academy_id": "languages", "course_id": "intro", "title": "Python"},
+            ],
+        },
+    )
+    assert response.status_code == 200
