@@ -11,7 +11,7 @@ The API now implements `POST /api/v1/learning/checkout/manual` for authenticated
 - The server resolves the learner identity from the authenticated principal. Never accept a learner ID as authority from the client.
 - The order schema enforces a composite foreign key from `(academy_id, learner_user_id)` to `academy_memberships(academy_id, user_id)`. The checkout service must additionally require an active `student` membership; referential membership alone is not authorization.
 - Database constraints also bind each payment attempt's amount and currency to its immutable order total, and bind a manual-payment submission to the learner who owns that order. Paid checkout orders must have a positive payable amount; zero-price courses use the explicit free-enrollment path instead.
-- The server reads the current course price, currency, discount eligibility, academy policy, and creator/platform commission policy. Client-submitted totals are never authoritative.
+- The manual checkout route currently reads the published course price, discount and currency from the server-side JSON document. Client-submitted totals are never accepted. Academy-specific pricing overrides, creator/platform commission calculation and multi-currency conversion are not implemented in this route.
 - Each order stores an immutable course/title/price snapshot so later catalogue edits cannot rewrite an existing purchase.
 - The idempotency key is scoped to one logical checkout request and must be persisted before any provider call. Reusing it with different learner, course, amount, or currency must return a conflict.
 - A browser/mobile client cannot set an order, payment attempt, or enrollment to `paid`/ `captured`.
@@ -25,7 +25,7 @@ The API now implements `POST /api/v1/learning/checkout/manual` for authenticated
 | In person | `pending_manual_review` | Authorized academy finance/admin reviewer |
 | Sham Cash | `pending_manual_review` | Authorized finance reviewer after independently checking the transfer |
 
-Manual review is not proof of payment. The reviewer must be authorized for the order's academy (or hold an explicitly granted global finance permission), and the learner who submitted the request must never approve it. Record reviewer, timestamp, evidence reference, and reason in the audit/event history.
+Manual review is not proof of payment. The implemented route requires an active `academy_admin` membership in the order's academy. Global finance permissions are not implemented; the learner who submitted the request cannot approve it. Record reviewer, timestamp, evidence reference, and reason in the audit/event history.
 
 Provider webhooks must verify the provider signature against the raw request body, enforce timestamp/replay policy, deduplicate provider event IDs, compare provider payment ID, amount, currency, merchant account and order reference, and process retries idempotently. Do not trust redirect/query parameters from the client as settlement evidence.
 
@@ -48,9 +48,9 @@ Provider webhooks must verify the provider signature against the raw request bod
 - Syria availability must not be promised until a licensed provider confirms merchant onboarding, settlement, compliance and legal eligibility.
 - Finance reconciliation, refund workflows, commission ledger settlement and payout handling remain separate from the learner's enrollment grant.
 
-## Release gates
+## Remaining release gates
 
-This schema is a foundation, not a finished payment feature. Before enabling paid enrollment, implement API services/endpoints and authorization policies, database integration tests for idempotency/concurrency/tenant boundaries, verified provider webhook tests, wallet atomicity tests (if wallet is enabled), manual reviewer authorization tests, refund/chargeback handling, and end-to-end tests proving unpaid/pending/failed orders cannot access course content.
+This is a partial manual-payment feature, not a finished payment platform. Before broad production launch, run PostgreSQL integration tests for idempotency/concurrency/tenant boundaries, reviewer authorization and rollback; add finance order listing, verified provider webhook tests, wallet atomicity tests (if wallet is enabled), refund/chargeback handling, and end-to-end tests proving unpaid/pending/failed orders cannot access course content.
 
 ## API implementation status
 
@@ -61,7 +61,6 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 | `POST /api/v1/learning/checkout/manual` | Authenticated learner | **Implemented.** Accept academy/course IDs and `in_person`/`sham_cash`; require `Idempotency-Key`; resolve learner from token and authoritative price from published course JSON; create order, item snapshot, pending review and event transactionally. Identical retries return the existing order; key reuse with different owner/course/method returns `409`. |
 | `POST /api/v1/admin/academies/{academyId}/orders/{orderId}/manual-review` | Academy administrator | **Implemented.** Require active `academy_admin` membership for the same academy; lock pending order/review; approve or reject. Approval atomically marks paid, creates enrollment and links the order item; rejection marks failed. |
 | `GET /api/v1/learning/orders/{orderId}` | Owning learner or authorized academy finance role | Not implemented. Return only the caller's order, item snapshot, payment status and safe references. |
-| Hosted provider webhook | Verified provider | Not implemented. Verify raw-body signature, timestamp/replay policy, merchant, order, provider payment ID, amount and currency before recording capture. |
 | Provider webhook endpoint (provider-specific) | Verified provider | Verify raw-body signature, timestamp/replay policy, merchant, order, provider payment ID, amount and currency before recording capture. Deduplicate provider event IDs and make retries safe. Never accept browser redirects as proof. |
 
 ### Shared transaction and response rules
