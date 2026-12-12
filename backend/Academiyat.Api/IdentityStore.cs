@@ -1980,6 +1980,76 @@ public sealed class IdentityStore : IAsyncDisposable
         };
     }
 
+    public async Task<IReadOnlyList<object>> ListAcademyCourseOrdersAsync(
+        Guid reviewerId, string academyId, string? status, int limit,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || reviewerId == Guid.Empty || string.IsNullOrWhiteSpace(academyId))
+            return [];
+        if (limit is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(limit));
+        var allowedStatuses = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "pending_payment", "pending_manual_review", "paid", "failed",
+            "cancelled", "partially_refunded", "refunded"
+        };
+        if (status is not null && !allowedStatuses.Contains(status))
+            throw new ArgumentException("Unsupported order status.", nameof(status));
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT o.id, o.learner_user_id, u.email, o.status, o.payment_method,
+                   o.currency_code, o.subtotal_minor, o.discount_minor, o.total_minor,
+                   o.course_snapshot->>'courseId', i.course_title::text,
+                   r.status, r.evidence_reference, o.created_at, r.created_at
+            FROM marketplace_course_orders o
+            JOIN academy_users u ON u.id = o.learner_user_id
+            JOIN marketplace_course_order_items i ON i.order_id = o.id
+            LEFT JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
+            WHERE o.academy_id = @academy
+              AND (@status IS NULL OR o.status = @status)
+              AND EXISTS (
+                  SELECT 1
+                  FROM academy_memberships m
+                  JOIN academy_users reviewer ON reviewer.id = m.user_id AND reviewer.is_active = true
+                  JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
+                  WHERE m.academy_id = o.academy_id AND m.user_id = @reviewer
+                    AND m.role = 'academy_admin' AND m.status = 'active'
+              )
+            ORDER BY o.created_at DESC, o.id DESC
+            LIMIT @limit;
+            """, connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("reviewer", reviewerId);
+        command.Parameters.Add("status", NpgsqlDbType.Text).Value = (object?)status ?? DBNull.Value;
+        command.Parameters.AddWithValue("limit", limit);
+
+        var orders = new List<object>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            using var titleDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(10));
+            orders.Add(new
+            {
+                orderId = reader.GetGuid(0),
+                learnerId = reader.GetGuid(1),
+                learnerEmail = reader.GetString(2),
+                status = reader.GetString(3),
+                paymentMethod = reader.GetString(4),
+                currencyCode = reader.GetString(5).Trim(),
+                subtotalMinor = reader.GetInt64(6),
+                discountMinor = reader.GetInt64(7),
+                totalMinor = reader.GetInt64(8),
+                courseId = reader.GetString(9),
+                courseTitle = titleDocument.RootElement.Clone(),
+                manualReviewStatus = reader.IsDBNull(11) ? null : reader.GetString(11),
+                evidenceReference = reader.IsDBNull(12) ? null : reader.GetString(12),
+                createdAt = reader.GetDateTime(13),
+                reviewSubmittedAt = reader.IsDBNull(14) ? (DateTime?)null : reader.GetDateTime(14)
+            });
+        }
+        return orders;
+    }
+
     public async Task RecordAuditEventAsync(
         Guid? actorUserId, string? academyId, string action,
         string resourceType, string resourceId, JsonObject? metadata,
