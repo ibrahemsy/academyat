@@ -234,6 +234,38 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_course_preserves_persisted_publication_and_review_state()
+    {
+        await SeedAcademyAndCourseAsync();
+        var persisted = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        persisted["status"] = "published";
+        persisted["visibility"] = "public";
+        persisted["provenance"]!["reviewStatus"] = "approved";
+        await File.WriteAllTextAsync(CoursePath(), persisted.ToJsonString());
+
+        var replacement = (JsonObject)persisted.DeepClone();
+        replacement["title"] = new JsonObject { ["ar"] = "عنوان محدث" };
+        replacement["status"] = "draft";
+        replacement["visibility"] = "private";
+        replacement["provenance"]!["reviewStatus"] = "needs_review";
+
+        var result = await _store.UpdateCourseAsync(
+            "academy-one", "course-one", replacement, 1, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("published", saved["status"]!.GetValue<string>());
+        Assert.Equal("public", saved["visibility"]!.GetValue<string>());
+        Assert.Equal("approved", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal("عنوان محدث", saved["title"]!["ar"]!.GetValue<string>());
+
+        var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        Assert.Equal("published", catalog["courses"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("public", catalog["courses"]![0]!["visibility"]!.GetValue<string>());
+        Assert.Equal("approved", catalog["courses"]![0]!["reviewStatus"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Update_course_rejects_oversized_replacement_without_mutating_persisted_document()
     {
         await SeedAcademyAndCourseAsync();
