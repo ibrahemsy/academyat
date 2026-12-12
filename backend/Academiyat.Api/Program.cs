@@ -917,16 +917,22 @@ app.MapGet("/api/v1/learning/orders/{orderId:guid}", async (
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/admin/academies/{academyId}/orders", async (
-    string academyId, string? status, int? limit,
+    string academyId, string? status, int? limit, int? offset,
     ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
 {
     var reviewerId = ActorId(principal);
     if (reviewerId is null) return Results.Unauthorized();
     if (!identity.IsAvailable)
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
-    var pageSize = limit ?? 50;
-    if (pageSize is < 1 or > 100)
-        return Results.BadRequest(new { code = "invalid_page_size", maximum = 100 });
+    if (!CourseOrderListPaginationPolicy.TryResolvePage(limit, offset, out var pageSize, out var pageOffset))
+        return Results.BadRequest(new
+        {
+            code = "invalid_order_pagination",
+            minimumLimit = 1,
+            maximumLimit = CourseOrderListPaginationPolicy.MaximumLimit,
+            minimumOffset = 0,
+            maximumOffset = CourseOrderListPaginationPolicy.MaximumOffset
+        });
     var allowedStatuses = new[]
     {
         "pending_payment", "pending_manual_review", "paid", "failed",
@@ -937,9 +943,11 @@ app.MapGet("/api/v1/admin/academies/{academyId}/orders", async (
     if (!await identity.HasAcademyRoleAsync(
             reviewerId.Value, academyId, ["academy_admin"], ct))
         return Results.Forbid();
-    var orders = await identity.ListAcademyCourseOrdersAsync(
-        reviewerId.Value, academyId, status, pageSize, ct);
-    return Results.Ok(new { academyId, count = orders.Count, orders });
+    var page = await identity.ListAcademyCourseOrdersAsync(
+        reviewerId.Value, academyId, status, pageSize + 1, pageOffset, ct);
+    var hasMore = page.Count > pageSize;
+    var orders = hasMore ? page.Take(pageSize).ToArray() : page;
+    return Results.Ok(new { academyId, count = orders.Count, limit = pageSize, offset = pageOffset, hasMore, orders });
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-review", async (
