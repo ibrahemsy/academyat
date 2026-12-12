@@ -85,6 +85,8 @@ void main() {
         'http://api.example.org$path',
         'https://api.example.org.evil.test$path',
         'https://user@api.example.org$path',
+        'https://api.example.org?tenant=attacker$path',
+        'https://api.example.org#fragment$path',
         'https://api.example.org$path#fragment',
         'https://api.example.org$path?token=one&token=two',
         'https://api.example.org$path?token=',
