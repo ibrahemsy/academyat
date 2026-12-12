@@ -61,7 +61,18 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             throw new InvalidOperationException("Invalid academy identifier.");
         if (assetId == Guid.Empty)
             throw new InvalidOperationException("Invalid media asset identifier.");
-        extension = extension?.ToLowerInvariant() ?? "";
+        extension = extension?.Trim().ToLowerInvariant() ?? "";
+        contentType = contentType?.Split(';', 2)[0].Trim().ToLowerInvariant() ?? "";
+
+        var expectedContentType = extension switch
+        {
+            ".pdf" => "application/pdf",
+            ".mp4" => "video/mp4",
+            ".webm" => "video/webm",
+            _ => throw new InvalidOperationException("Unsupported media extension.")
+        };
+        if (!string.Equals(contentType, expectedContentType, StringComparison.Ordinal))
+            throw new InvalidOperationException("Media content type does not match its file extension.");
 
         var maximumBytes = extension switch
         {
