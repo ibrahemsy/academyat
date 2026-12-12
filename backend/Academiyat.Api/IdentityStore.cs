@@ -929,6 +929,7 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_users u ON u.id = i.user_id AND u.is_active = true
             JOIN academy_memberships m
               ON m.academy_id = i.academy_id AND m.user_id = i.user_id
+            JOIN academies a ON a.id = i.academy_id AND a.status = 'active'
             WHERE i.user_id = @user AND i.academy_id = @academy
               AND m.status = 'active' AND m.role = 'instructor'
             ORDER BY i.assigned_at;
