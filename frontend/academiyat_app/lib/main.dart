@@ -4037,12 +4037,105 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       children: [
                         Text('${catalogue.academies.length} أكاديمية • ${catalogue.courses.length} دورة'),
                         const SizedBox(height: 8),
+                        Builder(builder: (context) {
+                          final pending = catalogue.courses.where((course) =>
+                              course['status'] == 'review'
+                              && course['reviewStatus'] == 'in_review').toList();
+                          return Card(
+                            color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.35),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.fact_check_outlined),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text('قائمة انتظار المراجعة',
+                                            style: Theme.of(context).textTheme.titleMedium),
+                                      ),
+                                      Chip(label: Text('${pending.length}')),
+                                    ],
+                                  ),
+                                  if (pending.isEmpty)
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 12),
+                                      child: Text('لا توجد دورات تنتظر قرار المراجعة حالياً.'),
+                                    )
+                                  else
+                                    for (final course in pending)
+                                      Card(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                                            children: [
+                                              Text(
+                                                _localizedText(course['title']) ?? course['id'].toString(),
+                                                style: Theme.of(context).textTheme.titleSmall,
+                                              ),
+                                              Text('الأكاديمية: ${course['academyId']} • الدورة: ${course['id']}'),
+                                              if (course['reviewNotes'] is String
+                                                  && (course['reviewNotes'] as String).trim().isNotEmpty)
+                                                Text('ملاحظات سابقة: ${(course['reviewNotes'] as String).trim()}'),
+                                              Wrap(
+                                                alignment: WrapAlignment.end,
+                                                spacing: 8,
+                                                children: [
+                                                  OutlinedButton.icon(
+                                                    onPressed: _busy ? null : () => _reviewCourse(course, 'reject'),
+                                                    icon: const Icon(Icons.close),
+                                                    label: const Text('رفض مع توضيح'),
+                                                  ),
+                                                  FilledButton.icon(
+                                                    onPressed: _busy ? null : () => _reviewCourse(course, 'approve'),
+                                                    icon: const Icon(Icons.check),
+                                                    label: const Text('اعتماد ونشر'),
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                                      builder: (_) => CourseDetailPage(
+                                                        academyId: course['academyId'].toString(),
+                                                        courseId: course['id'].toString(),
+                                                      ),
+                                                    )),
+                                                    child: const Text('تفاصيل الدورة'),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                        const Divider(height: 24),
+                        Text('جميع الدورات', style: Theme.of(context).textTheme.titleMedium),
                         for (final course in catalogue.courses)
                           ListTile(
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.menu_book_outlined),
                             title: Text(_localizedText(course['title']) ?? course['id'].toString()),
-                            subtitle: Text('${course['academyId']} • ${course['status']} • ${course['reviewStatus']}'),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${course['academyId']} • ${course['status']} • ${course['reviewStatus']}'),
+                                if (course['reviewStatus'] == 'rejected'
+                                    && course['reviewNotes'] is String
+                                    && (course['reviewNotes'] as String).trim().isNotEmpty)
+                                  Text(
+                                    'سبب الرفض: ${(course['reviewNotes'] as String).trim()}',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                                  ),
+                              ],
+                            ),
                             trailing: const Icon(Icons.chevron_left),
                             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                               builder: (_) => CourseDetailPage(
