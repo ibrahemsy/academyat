@@ -316,7 +316,10 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     ContentAuthoringStore authoring, IdentityStore identity, ClaimsPrincipal principal,
     CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    // Scheduling a live session publishes a learner-facing event and meeting link.
+    // Reserve this operation for academy administrators; assigned instructors can
+    // prepare lesson content through the review workflow instead.
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var result = await authoring.AddLiveSessionAsync(
         academyId, courseId, levelId, request.Session, request.ExpectedVersion, ct);
