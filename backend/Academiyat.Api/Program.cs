@@ -335,7 +335,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/media", async (
     string academyId, string courseId, string levelId, HttpRequest request,
-    ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
+    ClaimsPrincipal principal, IdentityStore identity, EducatorStore educators, ContentAuthoringStore authoring,
     PrivateMediaStore media, CancellationToken ct) =>
 {
     if (!await CanAccessCourseAsync(principal, identity, educators, authoring, academyId, courseId, ct))
@@ -1516,7 +1516,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content, IdentityStore identity,
     EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, content, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, educators, content, academyId, courseId, ct))
         return Results.Forbid();
     var json = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
     return json is null ? Results.NotFound(new { code = "course_not_found" })
@@ -1899,7 +1899,7 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
     string academyId, string courseId, string levelId, string expectedDocumentType,
     JsonObject document, CancellationToken cancellationToken)
 {
-    if (!await CanAccessCourseAsync(principal, store, content, academyId, courseId, cancellationToken))
+    if (!await CanAccessCourseAsync(principal, store, educators, content, academyId, courseId, cancellationToken))
         return false;
     if (principal.IsInRole("super_admin")) return true;
 
