@@ -1591,6 +1591,7 @@ static IResult ToWriteResult(ContentWriteResult result)
             statusCode: StatusCodes.Status413PayloadTooLarge),
         "version_conflict" => Results.Conflict(new { code = result.Error, message = "أُجري تعديل أحدث على المحتوى. أعد تحميله ثم حاول مجدداً." }),
         "version_exhausted" => Results.Conflict(new { code = result.Error, message = "تعذر حفظ التعديل لأن عدّاد إصدار هذا المستند بلغ الحد الأقصى. يلزم إجراء صيانة للمستند قبل متابعة التحرير." }),
+        "level_order_exhausted" or "catalog_level_count_exhausted" => Results.Conflict(new { code = result.Error, message = "تعذر إضافة المستوى لأن عدّاد ترتيب المستويات أو عددها بلغ الحد الأقصى. يلزم إجراء صيانة للفهرس." }),
         "document_not_found" or "level_not_found" or "unit_not_found" or "lesson_not_found" or "assessment_not_found" or "anchor_not_found" => Results.NotFound(new { code = result.Error }),
         "lesson_id_exists" or "live_session_id_exists" => Results.Conflict(new { code = result.Error }),
         _ => Results.BadRequest(new { code = result.Error })
