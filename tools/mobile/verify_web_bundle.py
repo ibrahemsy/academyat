@@ -2,6 +2,7 @@
 """Verify Flutter Web executable entry assets are bundled in the build output."""
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -74,6 +75,37 @@ remote_worker_constructor = re.compile(
     re.IGNORECASE,
 )
 
+def _remote_importmap_values(value: object) -> list[str]:
+    found: list[str] = []
+    if isinstance(value, dict):
+        for nested in value.values():
+            found.extend(_remote_importmap_values(nested))
+    elif isinstance(value, list):
+        for nested in value:
+            found.extend(_remote_importmap_values(nested))
+    elif isinstance(value, str) and re.match(r"^(?:https?:)?//", value.strip(), re.IGNORECASE):
+        found.append(value)
+    return found
+
+
+def inspect_importmaps(document: str) -> None:
+    for index, match in enumerate(
+        re.finditer(
+            r"""<script\\b(?=[^>]*\\btype\\s*=\\s*["']importmap["'])[^>]*>([\\s\\S]*?)</script\\s*>""",
+            document,
+            re.IGNORECASE,
+        ),
+        start=1,
+    ):
+        try:
+            mapping = json.loads(match.group(1))
+        except json.JSONDecodeError as error:
+            failures.append(f"index.html import map #{index} is invalid JSON: {error}")
+            continue
+        for remote_url in _remote_importmap_values(mapping):
+            failures.append(f"index.html import map #{index} points to remote executable module: {remote_url}")
+
+
 def inspect_executable_source(label: str, source: str) -> None:
     if remote_module.search(source) or remote_side_effect_import.search(source):
         failures.append(f"{label}: remote executable module import")
@@ -93,6 +125,19 @@ _scanner_fixtures = (
     ('new Worker("https://cdn.example/module-worker.js");', True),
     ('navigator.serviceWorker.register("https://cdn.example/sw.js");', True),
 )
+_importmap_fixtures = (
+    ('{"imports":{"app":"https://cdn.example/app.js"}}', True),
+    ('{"imports":{"app":"/assets/app.js"}}', False),
+    ('{"scopes":{"/assets/":{"lib":"//cdn.example/lib.js"}}}', True),
+)
+for _fixture, _must_reject in _importmap_fixtures:
+    try:
+        _detected = bool(_remote_importmap_values(json.loads(_fixture)))
+    except json.JSONDecodeError:
+        _detected = True
+    if _detected != _must_reject:
+        raise SystemExit(f"Remote import map scanner self-test failed for: {_fixture}")
+
 for _fixture, _must_reject in _scanner_fixtures:
     _detected = bool(
         remote_module.search(_fixture)
@@ -101,6 +146,9 @@ for _fixture, _must_reject in _scanner_fixtures:
     )
     if _detected != _must_reject:
         raise SystemExit(f"Remote module scanner self-test failed for: {_fixture}")
+
+# Import maps can redirect otherwise-local module specifiers to remote code.
+inspect_importmaps(html)
 
 # Inline scripts execute as part of index.html and must be checked too.
 for index, match in enumerate(
