@@ -41,7 +41,7 @@ Provider webhooks must verify the provider signature against the raw request bod
 
 ## Data and operational rules
 
-- Monetary amounts use integer minor units and ISO 4217 currency codes. Never convert currencies implicitly or compare amounts across currencies.
+- Monetary amounts use integer minor units and uppercase three-letter currency codes. The current route validates the code shape only; a configured ISO 4217 allowlist is still required before production. Never convert currencies implicitly or compare amounts across currencies.
 - Refund amounts cannot exceed captured amounts; partial refunds must preserve the original capture record and create refund references/events.
 - Provider credentials, signing secrets and OAuth tokens belong in a secret manager, not these tables, app settings committed to source control, or Flutter storage.
 - Use explicit provider-country capability flags. Keep unsupported countries and unconfigured providers disabled.
@@ -58,7 +58,7 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 
 | Route | Caller | Required behavior |
 |---|---|---|
-| `POST /api/v1/learning/checkout/manual` | Authenticated learner | **Implemented.** Accept academy/course IDs and `in_person`/`sham_cash`; require `Idempotency-Key`; resolve learner from token and authoritative price from published course JSON; create order, item snapshot, pending review and event transactionally. Identical retries return the existing order; key reuse with different owner/course/method returns `409`. |
+| `POST /api/v1/learning/checkout/manual` | Authenticated learner | **Implemented.** Accept academy/course IDs and `in_person`/`sham_cash`; require `Idempotency-Key`; resolve learner from token and authoritative price from published course JSON; create order, item snapshot, pending review and event transactionally. Identical retries return the existing order; key reuse with different owner/course/method/amount/discount/currency returns `409`. |
 | `POST /api/v1/admin/academies/{academyId}/orders/{orderId}/manual-review` | Academy administrator | **Implemented.** Require active `academy_admin` membership for the same academy; lock pending order/review; approve or reject. Approval atomically marks paid, creates enrollment and links the order item; rejection marks failed. |
 | `GET /api/v1/learning/orders/{orderId}` | Owning learner or authorized academy finance role | Not implemented. Return only the caller's order, item snapshot, payment status and safe references. |
 | Provider webhook endpoint (provider-specific) | Verified provider | Verify raw-body signature, timestamp/replay policy, merchant, order, provider payment ID, amount and currency before recording capture. Deduplicate provider event IDs and make retries safe. Never accept browser redirects as proof. |
@@ -71,4 +71,4 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 - A pending, failed, cancelled, disputed, or merely authorized payment never grants course access. A manual review rejection leaves the order unpaid and records the reason.
 - Every order read, manual review, settlement, enrollment grant, refund and reversal must be scoped to the academy and emit an audit/event record. Cross-academy IDs supplied by a client must not widen authorization.
 - Manual payment requests are pending—not payment proof—and do not grant access until an authorized academy administrator approves them. The legacy enrollment route independently rejects any course not explicitly free.
-- This manual path has received static review only. It still requires .NET/PostgreSQL execution and integration tests for membership boundaries, idempotency races, reviewer authorization, rollback behavior, duplicate enrollment and concurrent approvals. Hosted provider, wallet, order-status read, refunds and finance reconciliation remain unavailable.
+- This manual path has received static review only. It still requires .NET/PostgreSQL execution and integration tests for membership boundaries, idempotency races, reviewer authorization, rollback behavior, duplicate enrollment and concurrent approvals. Hosted provider, wallet, refunds and finance reconciliation remain unavailable.
