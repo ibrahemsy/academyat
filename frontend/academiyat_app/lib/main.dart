@@ -4042,7 +4042,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                               course['status'] == 'review'
                               && course['reviewStatus'] == 'in_review').toList();
                           return Card(
-                            color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.35),
+                            color: Theme.of(context).colorScheme.secondaryContainer,
                             child: Padding(
                               padding: const EdgeInsets.all(12),
                               child: Column(
