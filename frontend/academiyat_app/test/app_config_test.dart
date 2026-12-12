@@ -139,6 +139,23 @@ void main() {
     }
   });
 
+  test('media stream URL requires a canonical GUID and a single non-empty token', () {
+    for (final endpoint in [
+      'https://academy.example/api/v1/media/------------------------------------/stream',
+      'https://academy.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream?token=one&token=two',
+      'https://academy.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream?token=',
+      'https://academy.example/api/v1/media/123e4567e89b12d3a456426614174000/stream',
+    ]) {
+      expect(
+        () => validateMediaStreamUri(
+          apiUrl: 'https://academy.example',
+          streamUrl: endpoint,
+        ),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('weighted progress ignores enrollments without tracked lessons', () {
     expect(
       calculateWeightedLearningProgress([
