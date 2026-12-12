@@ -1774,8 +1774,12 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         string courseId;
         Guid reviewId;
+        int orderItemCount;
+        string? orderItemCourseId;
         await using (var read = new NpgsqlCommand("""
-            SELECT o.course_snapshot->>'courseId', r.id
+            SELECT o.course_snapshot->>'courseId', r.id,
+                   (SELECT count(*)::int FROM marketplace_course_order_items i WHERE i.order_id = o.id),
+                   (SELECT min(i.course_id) FROM marketplace_course_order_items i WHERE i.order_id = o.id)
             FROM marketplace_course_orders o
             JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
             JOIN academy_memberships reviewer_membership
@@ -1803,6 +1807,17 @@ public sealed class IdentityStore : IAsyncDisposable
             }
             courseId = reader.GetString(0);
             reviewId = reader.GetGuid(1);
+            orderItemCount = reader.GetInt32(2);
+            orderItemCourseId = reader.IsDBNull(3) ? null : reader.GetString(3);
+        }
+
+        // The active checkout API creates exactly one item per order. Refuse to
+        // settle malformed or future multi-item orders until cart-wide enrollment
+        // and approval are implemented atomically.
+        if (!CourseOrderReviewGuard.IsSingleMatchingCourse(orderItemCount, courseId, orderItemCourseId))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return "order_items_invalid";
         }
 
         var approved = decision == "approve";
