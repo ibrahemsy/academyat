@@ -1667,6 +1667,10 @@ static IResult ToWriteResult(ContentWriteResult result)
         "creator_cannot_review_own_course" => Results.Json(
             new { code = result.Error, message = "لا يمكن لمنشئ الدورة اعتماد محتواه بنفسه." },
             statusCode: StatusCodes.Status403Forbidden),
+        "review_rejection_reason_required" => Results.BadRequest(
+            new { code = result.Error, message = "يجب إدخال سبب واضح لرفض الدورة." }),
+        "review_notes_too_long" => Results.BadRequest(
+            new { code = result.Error, message = "يجب ألا تتجاوز ملاحظات المراجعة 2000 حرف." }),
         "course_not_resubmittable" or "course_submitter_not_owner" => Results.Conflict(new { code = result.Error, message = "لا يمكن إرسال هذه الدورة للمراجعة بهذه الحالة أو بهذه الصلاحية." }),
         "course_not_awaiting_review" => Results.Conflict(new { code = result.Error, message = "هذه الدورة ليست ضمن قائمة انتظار المراجعة." }),
         "version_conflict" => Results.Conflict(new { code = result.Error, message = "أُجري تعديل أحدث على المحتوى. أعد تحميله ثم حاول مجدداً." }),
