@@ -82,6 +82,8 @@ Uri validateMediaStreamUri({
       !stream.hasScheme ||
       stream.host.isEmpty ||
       api.userInfo.isNotEmpty ||
+      api.hasQuery ||
+      api.hasFragment ||
       stream.userInfo.isNotEmpty ||
       stream.hasFragment ||
       !{'http', 'https'}.contains(api.scheme.toLowerCase()) ||
