@@ -234,6 +234,46 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Submit_course_for_review_moves_owned_draft_into_review_queue()
+    {
+        await SeedAcademyAndCourseAsync();
+        var creatorId = Guid.NewGuid();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["provenance"]!["createdByUserId"] = creatorId.ToString("D");
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.SubmitCourseForReviewAsync(
+            "academy-one", "course-one", creatorId.ToString("D"), 1, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("review", saved["status"]!.GetValue<string>());
+        Assert.Equal("private", saved["visibility"]!.GetValue<string>());
+        Assert.Equal("in_review", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(2, saved["contentVersion"]!.GetValue<int>());
+        var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        Assert.Equal("review", catalog["courses"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("in_review", catalog["courses"]![0]!["reviewStatus"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task Submit_course_for_review_rejects_unrelated_submitter()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["provenance"]!["createdByUserId"] = Guid.NewGuid().ToString("D");
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.SubmitCourseForReviewAsync(
+            "academy-one", "course-one", Guid.NewGuid().ToString("D"), 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("course_submitter_not_owner", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("draft", saved["status"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Review_course_approval_publishes_and_updates_catalog()
     {
         await SeedAcademyAndCourseAsync();
