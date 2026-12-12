@@ -100,6 +100,7 @@ public sealed class ContentAuthoringStore(
         await gate.WaitAsync(cancellationToken);
         try
         {
+            if (!IsSafeContentPath(coursePath)) return Fail("unsafe_content_path");
             if (File.Exists(coursePath)) return Fail("course_already_exists");
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
             var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
@@ -175,7 +176,7 @@ public sealed class ContentAuthoringStore(
                     {
                         try
                         {
-                            if (File.Exists(coursePath)) File.Delete(coursePath);
+                            if (IsSafeContentPath(coursePath) && File.Exists(coursePath)) File.Delete(coursePath);
                         }
                         catch
                         {
@@ -225,6 +226,7 @@ public sealed class ContentAuthoringStore(
                 return Fail("level_already_exists");
 
             var levelPath = LevelPath(academyId, courseId, levelId);
+            if (!IsSafeContentPath(levelPath)) return Fail("unsafe_content_path");
             if (File.Exists(levelPath)) return Fail("level_already_exists");
             var document = (JsonObject)level.DeepClone();
             document["schemaVersion"] ??= "1.0.0";
@@ -264,7 +266,7 @@ public sealed class ContentAuthoringStore(
                 // cannot be persisted. Preserve the original failure.
                 try
                 {
-                    if (File.Exists(levelPath)) File.Delete(levelPath);
+                    if (IsSafeContentPath(levelPath) && File.Exists(levelPath)) File.Delete(levelPath);
                 }
                 catch
                 {
