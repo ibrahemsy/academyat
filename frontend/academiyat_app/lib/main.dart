@@ -152,7 +152,9 @@ Uri buildCertificatePageUri({
       !targetUri.hasScheme ||
       targetUri.host.isEmpty ||
       !{'http', 'https'}.contains(targetUri.scheme.toLowerCase()) ||
-      targetUri.userInfo.isNotEmpty) {
+      (kReleaseMode && targetUri.scheme.toLowerCase() != 'https') ||
+      targetUri.userInfo.isNotEmpty ||
+      targetUri.hasFragment) {
     throw ArgumentError.value(
       pageUrl,
       'pageUrl',
