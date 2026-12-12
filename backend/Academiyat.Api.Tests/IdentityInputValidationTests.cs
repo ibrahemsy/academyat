@@ -155,4 +155,15 @@ public sealed class IdentityInputValidationTests
         Assert.Equal("course_has_duplicate_published_lessons", result.Error);
     }
 
+    [Fact]
+    public async Task Lesson_progress_rejects_missing_identity_before_database_access()
+    {
+        await using var store = CreateStore();
+        var result = await store.SaveLessonProgressAsync(
+            Guid.Empty, Guid.NewGuid(), "academy", "course", "level", "lesson",
+            "in_progress", 25m, 30, CancellationToken.None);
+
+        Assert.Equal("invalid_progress_identity", result);
+    }
+
 }
