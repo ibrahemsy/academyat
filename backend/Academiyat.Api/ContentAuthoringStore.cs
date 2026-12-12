@@ -66,7 +66,7 @@ public sealed class ContentAuthoringStore(
             var catalog = await ReadObjectAsync(path, cancellationToken);
             if (catalog is null) return Fail("catalog_not_found");
             if (catalog["academies"] is not JsonArray academies) return Fail("catalog_academies_missing");
-            if (academies.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == academyId))
+            if (academies.OfType<JsonObject>().Any(item => ReadString(item["id"]) == academyId))
                 return Fail("academy_already_exists");
             academies.Add(new JsonObject
             {
@@ -92,9 +92,9 @@ public sealed class ContentAuthoringStore(
     public async Task<ContentWriteResult> CreateCourseAsync(
         string academyId, JsonObject course, CancellationToken cancellationToken)
     {
-        var courseId = course["id"]?.GetValue<string>() ?? "";
+        var courseId = ReadString(course["id"]) ?? "";
         if (!Safe(academyId) || !Safe(courseId)) return Fail("invalid_identifier");
-        if (course["documentType"]?.GetValue<string>() != "course") return Fail("invalid_course_document");
+        if (ReadString(course["documentType"]) != "course") return Fail("invalid_course_document");
         var coursePath = CoursePath(academyId, courseId);
         var gate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(cancellationToken);
@@ -112,11 +112,11 @@ public sealed class ContentAuthoringStore(
                     || catalog["courses"] is not JsonArray courses)
                     return Fail("catalog_invalid");
                 var academy = academies.OfType<JsonObject>()
-                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == academyId);
+                    .FirstOrDefault(item => ReadString(item["id"]) == academyId);
                 if (academy is null) return Fail("academy_not_found");
                 if (courses.OfType<JsonObject>().Any(item =>
-                    item["academyId"]?.GetValue<string>() == academyId
-                    && item["id"]?.GetValue<string>() == courseId))
+                    ReadString(item["academyId"]) == academyId
+                    && ReadString(item["id"]) == courseId))
                     return Fail("course_already_exists");
 
                 var document = (JsonObject)course.DeepClone();
@@ -135,8 +135,8 @@ public sealed class ContentAuthoringStore(
 
                 if (!IsWithinDocumentLimit(document)) return Fail("document_too_large", 413);
 
-                var academyStage = academy["stage"]?.GetValue<string>();
-                var courseStage = document["academic"]?["stage"]?.GetValue<string>();
+                var academyStage = ReadString(academy["stage"]);
+                var courseStage = ReadString(document["academic"]?["stage"]);
                 if (academyStage is null || courseStage != academyStage)
                     return Fail("academy_stage_mismatch");
 
@@ -207,10 +207,10 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, JsonObject level, int expectedCourseVersion,
         CancellationToken cancellationToken)
     {
-        var levelId = level["id"]?.GetValue<string>() ?? "";
+        var levelId = ReadString(level["id"]) ?? "";
         if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId)) return Fail("invalid_identifier");
-        if (level["documentType"]?.GetValue<string>() != "level"
-            || level["courseId"]?.GetValue<string>() != courseId)
+        if (ReadString(level["documentType"]) != "level"
+            || ReadString(level["courseId"]) != courseId)
             return Fail("invalid_level_document");
 
         var coursePath = CoursePath(academyId, courseId);
@@ -224,7 +224,7 @@ public sealed class ContentAuthoringStore(
             if (version != expectedCourseVersion) return Fail("version_conflict");
             var originalCourse = (JsonObject)course.DeepClone();
             if (course["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
-            if (references.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == levelId))
+            if (references.OfType<JsonObject>().Any(item => ReadString(item["id"]) == levelId))
                 return Fail("level_already_exists");
 
             var levelPath = LevelPath(academyId, courseId, levelId);
@@ -289,8 +289,8 @@ public sealed class ContentAuthoringStore(
                 if (catalog?["courses"] is not JsonArray courses)
                     throw new InvalidDataException("catalog_courses_missing");
                 var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
-                    item["academyId"]?.GetValue<string>() == academyId
-                    && item["id"]?.GetValue<string>() == courseId);
+                    ReadString(item["academyId"]) == academyId
+                    && ReadString(item["id"]) == courseId);
                 if (entry is null)
                     throw new InvalidDataException("catalog_course_missing");
 
@@ -351,8 +351,8 @@ public sealed class ContentAuthoringStore(
         {
             var originalCourse = await ReadObjectAsync(coursePath, cancellationToken);
             if (originalCourse is null) return Fail("document_not_found");
-            if (originalCourse["documentType"]?.GetValue<string>() != "course"
-                || originalCourse["id"]?.GetValue<string>() != courseId)
+            if (ReadString(originalCourse["documentType"]) != "course"
+                || ReadString(originalCourse["id"]) != courseId)
                 return Fail("document_identity_mismatch");
             var currentVersion = originalCourse["contentVersion"]?.GetValue<int>() ?? 1;
             if (currentVersion != expectedVersion) return Fail("version_conflict", 409);
@@ -382,15 +382,15 @@ public sealed class ContentAuthoringStore(
                         throw new InvalidDataException("catalog_courses_missing");
 
                     var academy = academies.OfType<JsonObject>()
-                        .FirstOrDefault(item => item["id"]?.GetValue<string>() == academyId);
-                    var academyStage = academy?["stage"]?.GetValue<string>();
-                    var requestedStage = updatedCourse["academic"]?["stage"]?.GetValue<string>();
+                        .FirstOrDefault(item => ReadString(item["id"]) == academyId);
+                    var academyStage = ReadString(academy?["stage"]);
+                    var requestedStage = ReadString(updatedCourse["academic"]?["stage"]);
                     if (academyStage is null || requestedStage != academyStage)
                         throw new InvalidDataException("academy_stage_mismatch");
 
                     var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
-                        item["academyId"]?.GetValue<string>() == academyId
-                        && item["id"]?.GetValue<string>() == courseId);
+                        ReadString(item["academyId"]) == academyId
+                        && ReadString(item["id"]) == courseId);
                     if (entry is null)
                         throw new InvalidDataException("catalog_course_missing");
 
@@ -484,7 +484,7 @@ public sealed class ContentAuthoringStore(
         var collection = media[kind == "video" ? "videos" : "pdfs"] as JsonArray;
         if (collection is null) return Fail("invalid_media_collection");
         var assetIdText = assetId.ToString("N");
-        if (collection.OfType<JsonObject>().Any(item => item["assetId"]?.GetValue<string>() == assetIdText))
+        if (collection.OfType<JsonObject>().Any(item => ReadString(item["assetId"]) == assetIdText))
             return Fail("media_asset_already_attached");
         if (kind == "video")
         {
@@ -529,7 +529,7 @@ public sealed class ContentAuthoringStore(
                 var lesson = (root["units"] as JsonArray)?.OfType<JsonObject>()
                     .SelectMany(unit => (unit["lessons"] as JsonArray)?.OfType<JsonObject>()
                         ?? Enumerable.Empty<JsonObject>())
-                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == lessonId);
+                    .FirstOrDefault(item => ReadString(item["id"]) == lessonId);
                 if (lesson is null) return "lesson_not_found";
                 target = lesson;
                 placement = "lesson_resource";
@@ -537,7 +537,7 @@ public sealed class ContentAuthoringStore(
             else if (unitId is not null)
             {
                 var unit = (root["units"] as JsonArray)?.OfType<JsonObject>()
-                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == unitId);
+                    .FirstOrDefault(item => ReadString(item["id"]) == unitId);
                 if (unit is null) return "unit_not_found";
                 target = unit;
                 placement = "unit_resource";
@@ -558,7 +558,7 @@ public sealed class ContentAuthoringStore(
             if (collection is null) return "invalid_media_collection";
             var assetIdText = assetId.ToString("N");
             if (collection.OfType<JsonObject>().Any(item =>
-                item["assetId"]?.GetValue<string>() == assetIdText))
+                ReadString(item["assetId"]) == assetIdText))
                 return "media_asset_already_attached";
 
             if (kind == "video")
@@ -588,13 +588,13 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, string levelId, JsonObject session,
         int expectedVersion, CancellationToken cancellationToken)
     {
-        var sessionId = session["id"]?.GetValue<string>() ?? "";
-        var meetingUrl = session["meetingUrl"]?.GetValue<string>() ?? "";
-        var startsAtText = session["startsAt"]?.GetValue<string>() ?? "";
-        var endsAtText = session["endsAt"]?.GetValue<string>() ?? "";
+        var sessionId = ReadString(session["id"]) ?? "";
+        var meetingUrl = ReadString(session["meetingUrl"]) ?? "";
+        var startsAtText = ReadString(session["startsAt"]) ?? "";
+        var endsAtText = ReadString(session["endsAt"]) ?? "";
         if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId) || !Safe(sessionId))
             return Task.FromResult(Fail("invalid_identifier"));
-        if (session["provider"]?.GetValue<string>() != "google_meet")
+        if (ReadString(session["provider"]) != "google_meet")
             return Task.FromResult(Fail("unsupported_live_provider"));
         if (!Uri.TryCreate(meetingUrl, UriKind.Absolute, out var meetingUri)
             || meetingUri.Scheme != Uri.UriSchemeHttps
@@ -605,8 +605,8 @@ public sealed class ContentAuthoringStore(
             || endsAt <= startsAt)
             return Task.FromResult(Fail("invalid_live_session_time"));
         if (session["title"] is not JsonObject title
-            || (string.IsNullOrWhiteSpace(title["ar"]?.GetValue<string>())
-                && string.IsNullOrWhiteSpace(title["en"]?.GetValue<string>())))
+            || (string.IsNullOrWhiteSpace(ReadString(title["ar"]))
+                && string.IsNullOrWhiteSpace(ReadString(title["en"]))))
             return Task.FromResult(Fail("live_session_title_required"));
 
         return MutateLevelAsync(LevelPath(academyId, courseId, levelId), academyId, courseId, levelId, expectedVersion, root =>
@@ -616,7 +616,7 @@ public sealed class ContentAuthoringStore(
                 sessions = new JsonArray();
                 root["liveSessions"] = sessions;
             }
-            if (sessions.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == sessionId))
+            if (sessions.OfType<JsonObject>().Any(item => ReadString(item["id"]) == sessionId))
                 return "live_session_id_exists";
             sessions.Add(new JsonObject
             {
@@ -660,7 +660,7 @@ public sealed class ContentAuthoringStore(
             var newId = lessonId!;
             if (units.OfType<JsonObject>().Any(x =>
                 x["lessons"] is JsonArray list
-                && list.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == newId)))
+                && list.OfType<JsonObject>().Any(item => ReadString(item["id"]) == newId)))
                 return "lesson_id_exists";
 
             var insertAt = lessons.Count;
@@ -668,7 +668,7 @@ public sealed class ContentAuthoringStore(
             {
                 if (string.IsNullOrWhiteSpace(request.AnchorLessonId)) return "anchor_required";
                 var anchorIndex = lessons.ToList().FindIndex(item =>
-                    item is JsonObject obj && obj["id"]?.GetValue<string>() == request.AnchorLessonId);
+                    item is JsonObject obj && ReadString(obj["id"]) == request.AnchorLessonId);
                 if (anchorIndex < 0) return "anchor_not_found";
                 insertAt = request.Placement == "before" ? anchorIndex : anchorIndex + 1;
             }
@@ -706,7 +706,7 @@ public sealed class ContentAuthoringStore(
             {
                 if (unit["lessons"] is not JsonArray lessons) continue;
                 var index = lessons.ToList().FindIndex(item =>
-                    item is JsonObject lesson && lesson["id"]?.GetValue<string>() == lessonId);
+                    item is JsonObject lesson && ReadString(lesson["id"]) == lessonId);
                 if (index < 0) continue;
                 var old = (JsonObject)lessons[index]!;
                 var updated = (JsonObject)replacement.DeepClone();
@@ -736,7 +736,7 @@ public sealed class ContentAuthoringStore(
             foreach (var question in questions)
             {
                 if (question is not JsonObject questionObject) return "invalid_assessment_question";
-                var questionId = questionObject["id"]?.GetValue<string>();
+                var questionId = ReadString(questionObject["id"]);
                 if (!Safe(questionId ?? "")) return "invalid_assessment_question_id";
                 questionIds.Add(questionId);
             }
@@ -744,7 +744,7 @@ public sealed class ContentAuthoringStore(
                 return "question_ids_must_be_unique";
             if (root["assessments"] is not JsonArray assessments) return "assessments_missing";
             var index = assessments.ToList().FindIndex(item =>
-                item is JsonObject assessment && assessment["id"]?.GetValue<string>() == assessmentId);
+                item is JsonObject assessment && ReadString(assessment["id"]) == assessmentId);
             if (index < 0) return "assessment_not_found";
             var old = (JsonObject)assessments[index]!;
             var updated = (JsonObject)replacement.DeepClone();
@@ -828,7 +828,7 @@ public sealed class ContentAuthoringStore(
                     return Fail("course_levels_missing");
 
                 var reference = references.OfType<JsonObject>()
-                    .FirstOrDefault(item => item["id"]?.GetValue<string>() == levelId);
+                    .FirstOrDefault(item => ReadString(item["id"]) == levelId);
                 if (reference is null) return Fail("course_level_reference_missing");
 
                 var version = root["version"]?.GetValue<int>() ?? 1;
