@@ -706,6 +706,45 @@ app.MapPost("/api/v1/creator/channels/youtube", async (
     return Results.Created("/api/v1/creator/channels", channel);
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/admin/creator-workspaces/review-queue", async (
+    CreatorWorkspaceStore creators, CancellationToken ct) =>
+{
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    return Results.Ok(await creators.ListPendingReviewAsync(ct));
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/creator-workspaces/{workspaceId:guid}/review", async (
+    Guid workspaceId, ReviewCreatorWorkspaceRequest request,
+    CreatorWorkspaceStore creators, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(reviewerId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var error = await creators.ReviewWorkspaceAsync(
+        workspaceId, reviewerId.Value, request.Decision, request.Notes, ct);
+    if (error is not null)
+        return error switch
+        {
+            "workspace_not_found" => Results.NotFound(new { code = error }),
+            "workspace_not_awaiting_review" or "creator_cannot_review_own_workspace" =>
+                Results.Conflict(new { code = error }),
+            "review_rejection_reason_required" => Results.BadRequest(new { code = error }),
+            "review_notes_too_long" => Results.BadRequest(new { code = error }),
+            "invalid_review_decision" => Results.BadRequest(new { code = error }),
+            "database_unavailable" => Results.Problem(title = "Creator database is not configured", statusCode = 503),
+            _ => Results.BadRequest(new { code = error })
+        };
+    await identity.RecordAuditEventAsync(reviewerId, null,
+        request.Decision == "approve" ? "creator.workspace_approved" : "creator.workspace_rejected",
+        "creator_workspace", workspaceId.ToString("D"),
+        new JsonObject { ["decision"] = request.Decision, ["notes"] = request.Notes?.Trim() }, ct);
+    return Results.Ok(new { id = workspaceId, status = request.Decision == "approve" ? "active" : "rejected" });
+}).RequireAuthorization("SuperAdmin");
+
 app.MapPost("/api/v1/auth/change-password", async (
     ChangePasswordRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
 {
@@ -1774,6 +1813,7 @@ public sealed record SubmitCourseForReviewRequest(int ExpectedVersion);
 public sealed record RegisterRequest(string Email, string Password, string AcademyId);
 public sealed record CreateCreatorWorkspaceRequest(string PublicSlug, string[]? CreatorTypes);
 public sealed record LinkCreatorYouTubeChannelRequest(string ExternalChannelId, string ChannelTitle, string ChannelUrl);
+public sealed record ReviewCreatorWorkspaceRequest(string Decision, string? Notes);
 public sealed record LoginRequest(string Email, string Password);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
