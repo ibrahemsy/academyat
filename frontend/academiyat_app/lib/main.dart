@@ -3087,14 +3087,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           title: const Text('إنشاء اختبار جديد'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: id, decoration: const InputDecoration(labelText: 'معرّف الاختبار')),
-              TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'اسم الاختبار بالعربية')),
-              TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'اسم الاختبار بالإنجليزية')),
-            ],
-          ),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: id, decoration: const InputDecoration(labelText: 'معرّف الاختبار')),
+            TextField(controller: titleAr, decoration: const InputDecoration(labelText: 'اسم الاختبار بالعربية')),
+            TextField(controller: titleEn, decoration: const InputDecoration(labelText: 'اسم الاختبار بالإنجليزية')),
+          ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
             FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('إنشاء')),
@@ -3102,10 +3099,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         ),
       ),
     );
-    if (accepted != true || !mounted) {
-      id.dispose(); titleAr.dispose(); titleEn.dispose();
-      return;
-    }
+    if (accepted != true || !mounted) { id.dispose(); titleAr.dispose(); titleEn.dispose(); return; }
     final assessmentId = id.text.trim();
     final arabicTitle = titleAr.text.trim();
     final englishTitle = titleEn.text.trim();
@@ -7893,11 +7887,9 @@ class Academy {
 }
 
 ).hasMatch(assessmentId)
-        || arabicTitle.isEmpty || englishTitle.isEmpty
-        || level['version'] is! int) {
+        || arabicTitle.isEmpty || englishTitle.isEmpty || level['version'] is! int) {
       setState(() => _authoringMessage = 'أدخل معرّفاً صالحاً واسم الاختبار باللغتين.');
-      id.dispose(); titleAr.dispose(); titleEn.dispose();
-      return;
+      id.dispose(); titleAr.dispose(); titleEn.dispose(); return;
     }
     try {
       final token = await _tokenStorage.read(key: 'access_token');
@@ -7912,29 +7904,20 @@ class Academy {
             'id': assessmentId,
             'title': {'ar': arabicTitle, 'en': englishTitle},
             'description': {'ar': '', 'en': ''},
-            'type': 'practice',
-            'passingScore': 60,
-            'questions': [],
+            'type': 'practice', 'passingScore': 60, 'questions': [],
           },
         }),
       ).timeout(const Duration(seconds: 20));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode == 409) {
-        await _reloadLevelAfterConflict(token);
-        return;
-      }
-      if (response.statusCode != 200) {
-        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر إنشاء الاختبار');
-      }
+      if (response.statusCode == 409) { await _reloadLevelAfterConflict(token); return; }
+      if (response.statusCode != 200) throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر إنشاء الاختبار');
       if (mounted) setState(() {
         _level = Future.value(Map<String, dynamic>.from(body as Map));
         _authoringMessage = 'تم إنشاء الاختبار. افتح تحرير الاختبار لإضافة الأسئلة والإجابات.';
       });
     } catch (error) {
       if (mounted) setState(() => _authoringMessage = error.toString().replaceFirst('Exception: ', ''));
-    } finally {
-      id.dispose(); titleAr.dispose(); titleEn.dispose();
-    }
+    } finally { id.dispose(); titleAr.dispose(); titleEn.dispose(); }
   }
 
   Future<void> _editAssessment(Map<String, dynamic> level, Map<String, dynamic> assessment) async {
