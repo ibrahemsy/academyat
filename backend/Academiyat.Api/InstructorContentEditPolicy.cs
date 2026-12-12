@@ -11,7 +11,8 @@ public static class InstructorContentEditPolicy
     public static bool CanAttachMedia(
         JsonObject persistedLevel, string levelId, string? lessonId, string? unitId)
     {
-        if (!string.IsNullOrWhiteSpace(unitId)) return false;
+        if (persistedLevel is null || string.IsNullOrWhiteSpace(levelId)
+            || !string.IsNullOrWhiteSpace(unitId)) return false;
         var documentType = string.IsNullOrWhiteSpace(lessonId) ? "level" : "lesson";
         var targetId = documentType == "level" ? levelId : lessonId!;
         var persistedDocument = FindPersistedDocument(persistedLevel, documentType, targetId);
@@ -32,7 +33,7 @@ public static class InstructorContentEditPolicy
 
     public static bool CanAddLesson(JsonObject persistedLevel, string levelId)
     {
-        if (string.IsNullOrWhiteSpace(levelId)) return false;
+        if (persistedLevel is null || string.IsNullOrWhiteSpace(levelId)) return false;
         var requestedLevel = new JsonObject
         {
             ["id"] = levelId,
@@ -47,16 +48,28 @@ public static class InstructorContentEditPolicy
         JsonObject persistedLevel, string documentType, string documentId) =>
         documentType switch
         {
-            "level" when persistedLevel["id"]?.GetValue<string>() == documentId => persistedLevel,
+            "level" when ReadString(persistedLevel["id"]) == documentId => persistedLevel,
             "lesson" => (persistedLevel["units"] as JsonArray ?? new JsonArray())
                 .OfType<JsonObject>()
                 .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
-                .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
+                .FirstOrDefault(item => ReadString(item["id"]) == documentId),
             "assessment" => (persistedLevel["assessments"] as JsonArray ?? new JsonArray())
                 .OfType<JsonObject>()
-                .FirstOrDefault(item => item["id"]?.GetValue<string>() == documentId),
+                .FirstOrDefault(item => ReadString(item["id"]) == documentId),
             _ => null
         };
+
+    private static string? ReadString(JsonNode? value)
+    {
+        try
+        {
+            return value?.GetValue<string>();
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
 
     public static bool CanEditWithoutPublishing(
         JsonObject persistedLevel, string documentType, JsonObject requestedDocument)
@@ -64,19 +77,19 @@ public static class InstructorContentEditPolicy
         if (persistedLevel is null || requestedDocument is null) return false;
         try
         {
-            var documentId = requestedDocument["id"]?.GetValue<string>();
+            var documentId = ReadString(requestedDocument["id"]);
             if (string.IsNullOrWhiteSpace(documentId)) return false;
 
             var persistedDocument = FindPersistedDocument(persistedLevel, documentType, documentId);
 
             if (persistedDocument is null) return false;
 
-            var persistedStatus = persistedDocument["status"]?.GetValue<string>();
-            var persistedReview = persistedDocument["reviewStatus"]?.GetValue<string>()
-                ?? persistedDocument["provenance"]?["reviewStatus"]?.GetValue<string>();
-            var requestedStatus = requestedDocument["status"]?.GetValue<string>();
-            var requestedReview = requestedDocument["reviewStatus"]?.GetValue<string>()
-                ?? requestedDocument["provenance"]?["reviewStatus"]?.GetValue<string>();
+            var persistedStatus = ReadString(persistedDocument["status"]);
+            var persistedReview = ReadString(persistedDocument["reviewStatus"])
+                ?? ReadString(persistedDocument["provenance"]?["reviewStatus"]);
+            var requestedStatus = ReadString(requestedDocument["status"]);
+            var requestedReview = ReadString(requestedDocument["reviewStatus"])
+                ?? ReadString(requestedDocument["provenance"]?["reviewStatus"]);
 
             return (persistedStatus is "draft" or "review")
                 && (persistedReview is null or "needs_review" or "in_review")
