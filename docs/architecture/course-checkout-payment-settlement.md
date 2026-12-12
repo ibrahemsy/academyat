@@ -6,6 +6,12 @@ The migration `20261212_course_checkout_foundation.sql` introduces durable recor
 
 The API now implements `POST /api/v1/learning/checkout/manual` for authenticated learners using `in_person` or `sham_cash`, with server-resolved course pricing, active-student membership checks, idempotency, immutable snapshots, and a pending manual-review state. The Flutter course page now starts this manual checkout, collects the Sham Cash transfer reference, persists the idempotency key across uncertain retries, stores the order ID securely and lets the learner refresh the order status. The academy-admin screen lists pending requests, shows learner/course/amount/method/reference and submits approve/reject decisions with optional reviewer notes. The API review endpoint approves/rejects a pending request and, on approval, marks the order paid and creates the enrollment/link in one PostgreSQL transaction. The legacy enrollment endpoint remains restricted to explicitly free courses. No hosted payment provider or wallet is enabled.
 
+## Multi-course cart boundary
+
+The current learner checkout contract is deliberately **single-course per order**: the request accepts one `courseId`, the pricing policy resolves one published course, and the transaction creates one order item. The database and response projections support multiple immutable order items, but that storage capability does not mean multi-course cart creation is implemented. Do not submit several independent checkout requests as a substitute for one cart: they have separate payment decisions, idempotency keys and review outcomes.
+
+A real cart release requires a dedicated request containing a bounded, duplicate-free list of course IDs; server-side resolution of every published course price; one currency across all lines (or an explicit, reviewed multi-currency design); recalculation of totals and discounts on the server; a canonical request fingerprint for idempotency; and one transaction that inserts the order and every immutable item. Manual review must approve/reject the complete order, and enrollment links must be created for every eligible line atomically. Add tests for duplicate IDs, unpublished/missing courses, mixed currencies, price changes between retries, one invalid line, partial enrollment conflicts, and rollback of the entire cart.
+
 ## Trust boundaries
 
 - The server resolves the learner identity from the authenticated principal. Never accept a learner ID as authority from the client.
