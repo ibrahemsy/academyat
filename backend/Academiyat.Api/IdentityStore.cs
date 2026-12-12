@@ -1234,6 +1234,8 @@ public sealed class IdentityStore : IAsyncDisposable
              AND instructor_membership.status = 'active'
             JOIN academy_users instructor_user
               ON instructor_user.id = assigned.user_id AND instructor_user.is_active = true
+            JOIN academies active_academy
+              ON active_academy.id = assigned.academy_id AND active_academy.status = 'active'
             JOIN course_enrollments e
               ON e.academy_id = assigned.academy_id
              AND e.course_id = assigned.course_id
@@ -1377,6 +1379,10 @@ public sealed class IdentityStore : IAsyncDisposable
             WHERE e.id = @enrollment AND e.user_id = @user
               AND e.academy_id = @academy AND e.course_id = @course
               AND e.status IN ('active','completed')
+              AND EXISTS (
+                  SELECT 1 FROM academies a
+                  WHERE a.id = e.academy_id AND a.status = 'active'
+              )
               AND (
                   SELECT COUNT(*)
                   FROM jsonb_to_recordset(@required_lessons::jsonb)
