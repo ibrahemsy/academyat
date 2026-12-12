@@ -881,9 +881,10 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             DELETE FROM academy_course_instructors i
-            USING academy_users u
+            USING academy_users u, academies a
             WHERE i.academy_id = @academy AND i.course_id = @course
-              AND u.id = i.user_id AND u.normalized_email = @email;
+              AND u.id = i.user_id AND u.normalized_email = @email
+              AND a.id = i.academy_id AND a.status = 'active';
             """, connection);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
