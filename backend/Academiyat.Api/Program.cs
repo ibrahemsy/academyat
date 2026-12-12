@@ -1504,11 +1504,8 @@ static async Task<bool> CanAttachMediaAsync(
         || await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
         return true;
 
-    // Instructors may attach media only to a draft level or draft lesson.
     // Unit and course-level media remain administrator-managed because those
     // resources do not have an instructor edit policy of their own.
-    if (unitId is not null) return false;
-
     var levelJson = await content.ReadLevelForEditingAsync(
         academyId, courseId, levelId, cancellationToken);
     if (levelJson is null) return false;
@@ -1516,16 +1513,8 @@ static async Task<bool> CanAttachMediaAsync(
     try
     {
         var level = JsonNode.Parse(levelJson)?.AsObject();
-        if (level is null) return false;
-        var targetId = lessonId ?? levelId;
-        var documentType = lessonId is null ? "level" : "lesson";
-        var requested = new JsonObject
-        {
-            ["id"] = targetId,
-            ["status"] = "draft",
-            ["reviewStatus"] = "needs_review"
-        };
-        return InstructorContentEditPolicy.CanEditWithoutPublishing(level, documentType, requested);
+        return level is not null
+            && InstructorContentEditPolicy.CanAttachMedia(level, levelId, lessonId, unitId);
     }
     catch (InvalidOperationException)
     {
