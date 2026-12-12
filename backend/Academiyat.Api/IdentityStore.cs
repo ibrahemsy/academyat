@@ -2007,6 +2007,7 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN marketplace_course_order_items i ON i.order_id = o.id
             LEFT JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
             WHERE o.academy_id = @academy
+              AND o.learner_user_id <> @reviewer
               AND (@status IS NULL OR o.status = @status)
               AND EXISTS (
                   SELECT 1
