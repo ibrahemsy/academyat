@@ -153,7 +153,7 @@ public sealed class IdentityInputValidationTests
     public async Task Assessment_submission_rejects_missing_identity_before_database_access()
     {
         await using var store = CreateStore();
-        var grade = new AssessmentGrade(1, "{}", 0, 1, false);
+        var grade = new AssessmentGrade(1, 0m, 1m, false, 50m, "{}");
         await Assert.ThrowsAsync<ArgumentException>(() => store.RecordAssessmentAttemptAsync(
             Guid.Empty, Guid.NewGuid(), "academy", "course", "assessment", grade,
             CancellationToken.None));
