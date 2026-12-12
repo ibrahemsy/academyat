@@ -13,7 +13,7 @@ The API now implements `POST /api/v1/learning/checkout/manual` for authenticated
 - Database constraints also bind each payment attempt's amount and currency to its immutable order total, bind a manual-payment submission to the learner who owns that order, and use a trigger to ensure an enrollment/payment link matches the same academy, course and learner on both sides. Order items and enrollment/payment links are immutable. Paid checkout orders must have a positive payable amount; zero-price courses use the explicit free-enrollment path instead.
 - The manual checkout route currently reads the published course price, discount and currency from the server-side JSON document. Client-submitted totals are never accepted. Academy-specific pricing overrides, creator/platform commission calculation and multi-currency conversion are not implemented in this route.
 - Each order stores an immutable course/title/price snapshot so later catalogue edits cannot rewrite an existing purchase.
-- The idempotency key is scoped to one logical checkout request and must be persisted before any provider call. Reusing it with different learner, course, amount, or currency must return a conflict.
+- The idempotency key is scoped to one logical checkout request and must be persisted before any provider call. Reusing it with different learner, course, payment method, amount, discount, currency, or evidence reference must return a conflict.
 - A browser/mobile client cannot set an order, payment attempt, or enrollment to `paid`/ `captured`.
 
 ## Payment methods and state transitions
@@ -33,7 +33,7 @@ Provider webhooks must verify the provider signature against the raw request bod
 
 1. The implemented manual checkout route creates the order, item snapshot, pending review and payment event in one database transaction. The server loads amount, discount and currency from the published course JSON; the client cannot submit a price.
 2. The implemented manual-review route requires an active `academy_admin` membership scoped to the order's academy. It locks the order/review and rejects anything not pending.
-3. On approval, the same transaction marks the order paid, creates/reuses the learner enrollment, links the order item and enrollment, and appends payment and audit events. On rejection, it marks the order failed and records the decision/event. A failure anywhere rolls back the transaction.
+3. On approval, the same transaction marks the order paid, creates the learner enrollment (or retains an already active/completed enrollment), links the order item and enrollment, and appends payment and audit events. Existing pending, cancelled or expired enrollment records are not reactivated by payment approval; the request is rejected for separate academy review. On rejection, it marks the order failed and records the decision/event. A failure anywhere rolls back the transaction.
 4. Hosted provider capture and wallet debit/settlement are not implemented. They must use verified provider evidence or an atomic wallet ledger before those methods are exposed.
 5. If the academy requires registration approval, payment settlement must not bypass that policy: create a pending enrollment/request and grant learning access only after the academy's configured approval.
 6. Free courses use an explicit server-side zero-price path, with no fabricated payment attempt. Their registration rules still apply.
@@ -58,9 +58,9 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 
 | Route | Caller | Required behavior |
 |---|---|---|
-| `POST /api/v1/learning/checkout/manual` | Authenticated learner | **Implemented.** Accept academy/course IDs and `in_person`/`sham_cash`; require `Idempotency-Key`; resolve learner from token and authoritative price from published course JSON; create order, item snapshot, pending review and event transactionally. Identical retries return the existing order; key reuse with different owner/course/method/amount/discount/currency returns `409`. |
+| `POST /api/v1/learning/checkout/manual` | Authenticated learner | **Implemented.** Accept academy/course IDs and `in_person`/`sham_cash`; require `Idempotency-Key`; resolve learner from token and authoritative price from published course JSON; create order, item snapshot, pending review and event transactionally. Identical retries return the existing order; key reuse with different owner/course/method/amount/discount/currency/evidence reference returns `409`. |
 | `POST /api/v1/admin/academies/{academyId}/orders/{orderId}/manual-review` | Academy administrator | **Implemented.** Require active `academy_admin` membership for the same academy; lock pending order/review; approve or reject. Approval atomically marks paid, creates enrollment and links the order item; rejection marks failed. |
-| `GET /api/v1/learning/orders/{orderId}` | Owning learner or authorized academy finance role | Not implemented. Return only the caller's order, item snapshot, payment status and safe references. |
+| `GET /api/v1/learning/orders/{orderId}` | Owning learner | **Implemented.** Returns only the authenticated learner's order, item/title/price snapshot, order state and manual-review state; other users' orders return not found. |
 | Provider webhook endpoint (provider-specific) | Verified provider | Verify raw-body signature, timestamp/replay policy, merchant, order, provider payment ID, amount and currency before recording capture. Deduplicate provider event IDs and make retries safe. Never accept browser redirects as proof. |
 
 ### Shared transaction and response rules
@@ -68,7 +68,7 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 - Checkout must reject unknown, unpublished, unapproved, inactive-academy, or unpriced courses. The server calculates discounts and totals; clients send no authoritative monetary values.
 - The only free path is a published course whose server-side pricing explicitly declares `isFree=true`, `amountMinor=0`, and `discountMinor=0`. A missing price is not free.
 - A successful settlement and its enrollment grant must commit in one PostgreSQL transaction. Lock the order, verify the exact positive amount/currency and eligible status, create or reuse the enrollment, insert the unique `course_enrollment_payment_links` row, and append the payment event. A repeated callback or approval must return the already-created result without a second grant.
-- A pending, failed, cancelled, disputed, or merely authorized payment never grants course access. A manual review rejection leaves the order unpaid and records the reason.
+- A pending, failed, cancelled, disputed, or merely authorized payment never grants course access. Payment approval must not reactivate an existing pending, cancelled or expired enrollment record; those states require their own authorized enrollment decision. A manual review rejection leaves the order unpaid and records the reason.
 - Every order read, manual review, settlement, enrollment grant, refund and reversal must be scoped to the academy and emit an audit/event record. Cross-academy IDs supplied by a client must not widen authorization.
 - Manual payment requests are pending—not payment proof—and do not grant access until an authorized academy administrator approves them. The legacy enrollment route independently rejects any course not explicitly free.
 - This manual path has received static review only. It still requires .NET/PostgreSQL execution and integration tests for membership boundaries, idempotency races, reviewer authorization, rollback behavior, duplicate enrollment and concurrent approvals. Hosted provider, wallet, refunds and finance reconciliation remain unavailable.
