@@ -176,4 +176,53 @@ void main() {
     });
   });
 
+  group('buildCertificatePageUri', () {
+    test('builds a local certificate page URL with encoded certificate data', () {
+      final uri = buildCertificatePageUri(
+        apiUrl: 'https://api.example.org/v1/',
+        certificateNumber: 'CERT 2026/001',
+      );
+      expect(uri.toString(), contains('/v1/certificate.html?'));
+      expect(uri.queryParameters['api'], 'https://api.example.org/v1');
+      expect(uri.queryParameters['code'], 'CERT 2026/001');
+    });
+
+    test('rejects unsafe API origins and certificate page fragments', () {
+      for (final apiUrl in [
+        'https://user@api.example.org',
+        'https://api.example.org?tenant=other',
+        'https://api.example.org#fragment',
+        'file:///tmp/api',
+      ]) {
+        expect(
+          () => buildCertificatePageUri(
+            apiUrl: apiUrl,
+            certificateNumber: 'CERT-001',
+          ),
+          throwsArgumentError,
+          reason: apiUrl,
+        );
+      }
+
+      expect(
+        () => buildCertificatePageUri(
+          apiUrl: 'https://api.example.org',
+          certificateNumber: 'CERT-001',
+          pageUrl: 'https://certs.example.org/view.html#untrusted',
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects an empty certificate number', () {
+      expect(
+        () => buildCertificatePageUri(
+          apiUrl: 'https://api.example.org',
+          certificateNumber: '  ',
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
 }
