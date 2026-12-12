@@ -42,6 +42,16 @@ void main() {
     );
   });
 
+  test('ignores implausibly large lesson counts before weighted arithmetic', () {
+    expect(
+      calculateWeightedLearningProgress([
+        {'trackedLessons': 1000001, 'averageProgressPercent': 100},
+        {'trackedLessons': 2, 'averageProgressPercent': 25},
+      ]),
+      25,
+    );
+  });
+
   test('clamps malformed progress percentages to the valid range', () {
     expect(calculateWeightedLearningProgress([
       {'trackedLessons': 1, 'averageProgressPercent': 140},
