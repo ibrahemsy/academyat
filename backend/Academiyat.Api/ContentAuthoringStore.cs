@@ -632,19 +632,28 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, string levelId, AddLessonRequest request,
         CancellationToken cancellationToken)
     {
+        if (request is null || request.Lesson is null)
+            return Fail("invalid_lesson_request");
+        var lessonId = ReadString(request.Lesson["id"]);
         if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId)
-            || !Safe(request.UnitId) || !Safe(request.Lesson["id"]?.GetValue<string>() ?? ""))
+            || !Safe(request.UnitId ?? "") || !Safe(lessonId ?? ""))
             return Fail("invalid_identifier");
+        if (request.ExpectedVersion < 1) return Fail("invalid_expected_version");
+        if (request.Placement is not ("end" or "before" or "after"))
+            return Fail("invalid_placement");
+        if (request.Placement is "before" or "after"
+            && !Safe(request.AnchorLessonId ?? ""))
+            return Fail("anchor_required");
 
         var path = LevelPath(academyId, courseId, levelId);
         return await MutateLevelAsync(path, academyId, courseId, levelId, request.ExpectedVersion, root =>
         {
             if (root["units"] is not JsonArray units) return "units_missing";
-            var unit = units.OfType<JsonObject>().FirstOrDefault(x => x["id"]?.GetValue<string>() == request.UnitId);
+            var unit = units.OfType<JsonObject>().FirstOrDefault(x => ReadString(x["id"]) == request.UnitId);
             if (unit is null) return "unit_not_found";
             if (unit["lessons"] is not JsonArray lessons) return "lessons_missing";
 
-            var newId = request.Lesson["id"]!.GetValue<string>();
+            var newId = lessonId!;
             if (units.OfType<JsonObject>().Any(x =>
                 x["lessons"] is JsonArray list
                 && list.OfType<JsonObject>().Any(item => item["id"]?.GetValue<string>() == newId)))
@@ -1000,6 +1009,22 @@ public sealed class ContentAuthoringStore(
         Safe(academyId) && Safe(courseId) && Safe(levelId)
             ? Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json")
             : Path.Combine(ContentRoot, "__invalid__");
+
+    private static string? ReadString(JsonNode? value)
+    {
+        try
+        {
+            return value?.GetValue<string>();
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
 
     private static bool Safe(string value) => SafeId.IsMatch(value);
     private static ContentWriteResult Fail(string error) => new(false, error, null);
