@@ -259,6 +259,31 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Review_course_rejection_keeps_course_private_and_records_reason()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["status"] = "review";
+        course["visibility"] = "private";
+        course["provenance"] = new JsonObject { ["reviewStatus"] = "in_review" };
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.ReviewCourseAsync(
+            "academy-one", "course-one", "reject",
+            Guid.NewGuid().ToString("D"), "يلزم استكمال المصادر", 1, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("draft", saved["status"]!.GetValue<string>());
+        Assert.Equal("private", saved["visibility"]!.GetValue<string>());
+        Assert.Equal("rejected", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal("يلزم استكمال المصادر", saved["provenance"]!["reviewNotes"]!.GetValue<string>());
+        var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        Assert.Equal("draft", catalog["courses"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("rejected", catalog["courses"]![0]!["reviewStatus"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Review_course_rejects_stale_version_and_does_not_publish()
     {
         await SeedAcademyAndCourseAsync();
