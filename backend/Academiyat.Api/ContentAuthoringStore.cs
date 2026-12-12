@@ -714,11 +714,16 @@ public sealed class ContentAuthoringStore(
         {
             if (replacement["id"]?.GetValue<string>() != assessmentId) return "assessment_id_mismatch";
             if (replacement["questions"] is not JsonArray questions) return "questions_required";
-            var questionIds = questions.OfType<JsonObject>()
-                .Select(question => question["id"]?.GetValue<string>())
-                .Where(id => !string.IsNullOrWhiteSpace(id))
-                .ToArray();
-            if (questionIds.Length != questions.Count || questionIds.Distinct(StringComparer.Ordinal).Count() != questionIds.Length)
+            if (questions.Count > 5000) return "too_many_assessment_questions";
+            var questionIds = new List<string>(questions.Count);
+            foreach (var question in questions)
+            {
+                if (question is not JsonObject questionObject) return "invalid_assessment_question";
+                var questionId = questionObject["id"]?.GetValue<string>();
+                if (!Safe(questionId ?? "")) return "invalid_assessment_question_id";
+                questionIds.Add(questionId);
+            }
+            if (questionIds.Distinct(StringComparer.Ordinal).Count() != questionIds.Count)
                 return "question_ids_must_be_unique";
             if (root["assessments"] is not JsonArray assessments) return "assessments_missing";
             var index = assessments.ToList().FindIndex(item =>
