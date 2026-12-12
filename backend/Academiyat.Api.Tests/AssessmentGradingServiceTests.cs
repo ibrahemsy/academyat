@@ -103,17 +103,6 @@ public sealed class AssessmentGradingServiceTests : IDisposable
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
     }
 
-    private sealed class TestEnvironment(string contentRoot) : IWebHostEnvironment
-    {
-        public string ApplicationName { get; set; } = "Academiyat.Api.Tests";
-        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-        public string WebRootPath { get; set; } = Path.Combine(contentRoot, "wwwroot");
-        public string EnvironmentName { get; set; } = "Development";
-        public string ContentRootPath { get; set; } = contentRoot;
-        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-    }
-}
-
 
     [Fact]
     public async Task Rejects_course_document_whose_identity_does_not_match_requested_course()
@@ -188,3 +177,14 @@ public sealed class AssessmentGradingServiceTests : IDisposable
         Assert.Null(result.Grade);
         Assert.Equal("assessment_has_too_many_questions", result.Error);
     }
+
+    private sealed class TestEnvironment(string contentRoot) : IWebHostEnvironment
+    {
+        public string ApplicationName { get; set; } = "Academiyat.Api.Tests";
+        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+        public string WebRootPath { get; set; } = Path.Combine(contentRoot, "wwwroot");
+        public string EnvironmentName { get; set; } = "Development";
+        public string ContentRootPath { get; set; } = contentRoot;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+}
