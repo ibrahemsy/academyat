@@ -804,6 +804,7 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId))
             return Fail("invalid_identifier");
+        if (expectedVersion < 1) return Fail("invalid_expected_version");
 
         var gate = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(cancellationToken);
