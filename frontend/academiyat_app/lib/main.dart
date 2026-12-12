@@ -1343,6 +1343,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   late Future<Map<String, dynamic>> _course;
   bool _canViewPrivate = false;
   bool _canEditCourse = false;
+  bool _canReviewPayments = false;
   bool _canAuthorOwnedCourse = false;
   String? _courseEditorMessage;
   late Future<List<Map<String, dynamic>>> _assignedInstructors;
@@ -1429,6 +1430,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             setState(() {
               _canViewPrivate = true;
               _canEditCourse = superAdmin || membership?['role'] == 'academy_admin';
+              _canReviewPayments = memberships.any((item) =>
+                  item['academyId'] == widget.academyId
+                  && item['status'] == 'active'
+                  && item['role'] == 'academy_admin');
               _isAssignedInstructor = !superAdmin && membership?['role'] == 'instructor';
               if (_canEditCourse) _assignedInstructors = _loadAssignedInstructors();
               if (_isAssignedInstructor) _instructorLearners = _loadInstructorLearners();
@@ -2498,16 +2503,18 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text('تحرير الدورة والمناهج والاختبارات'),
                     ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => AcademyPaymentOrdersPage(academyId: widget.academyId),
+                    if (_canReviewPayments) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => AcademyPaymentOrdersPage(academyId: widget.academyId),
+                          ),
                         ),
+                        icon: const Icon(Icons.receipt_long_outlined),
+                        label: const Text('مراجعة طلبات الدفع في الأكاديمية'),
                       ),
-                      icon: const Icon(Icons.receipt_long_outlined),
-                      label: const Text('مراجعة طلبات الدفع في الأكاديمية'),
-                    ),
+                    ],
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
                       onPressed: () => _addLevel(course),
