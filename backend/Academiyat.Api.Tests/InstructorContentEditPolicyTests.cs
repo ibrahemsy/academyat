@@ -162,6 +162,49 @@ public sealed class InstructorContentEditPolicyTests
         Assert.False(InstructorContentEditPolicy.CanAttachMedia(level, "level-one", null, "unit-one"));
     }
 
+    [Fact]
+    public void Allows_instructor_to_add_lesson_to_draft_level()
+    {
+        var level = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["status"] = "draft",
+            ["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" }
+        };
+
+        Assert.True(InstructorContentEditPolicy.CanAddLesson(level, "level-one"));
+    }
+
+    [Theory]
+    [InlineData("published", "approved")]
+    [InlineData("review", "approved")]
+    [InlineData("draft", "approved")]
+    public void Rejects_instructor_lesson_creation_in_published_or_approved_levels(
+        string status, string reviewStatus)
+    {
+        var level = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["status"] = status,
+            ["provenance"] = new JsonObject { ["reviewStatus"] = reviewStatus }
+        };
+
+        Assert.False(InstructorContentEditPolicy.CanAddLesson(level, "level-one"));
+    }
+
+    [Fact]
+    public void Rejects_instructor_lesson_creation_for_a_different_level()
+    {
+        var level = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["status"] = "draft",
+            ["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" }
+        };
+
+        Assert.False(InstructorContentEditPolicy.CanAddLesson(level, "level-two"));
+    }
+
     private static JsonObject SeedLevel(string lessonId, string status, string reviewStatus) => new()
     {
         ["id"] = "level-one",
