@@ -5,56 +5,183 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schemaVersion", "documentType", "id", "slug", "title", "academic",
-    "delivery", "status", "visibility", "language", "levelRefs",
-    "contentVersion", "provenance"
+    "schemaVersion",
+    "documentType",
+    "id",
+    "slug",
+    "title",
+    "academic",
+    "delivery",
+    "status",
+    "visibility",
+    "language",
+    "levelRefs",
+    "contentVersion",
+    "provenance"
   ],
   "properties": {
-    "schemaVersion": {"const": "1.0.0"},
-    "documentType": {"const": "course"},
-    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"},
-    "slug": {"type": "string", "minLength": 1},
-    "title": {"$ref": "#/$defs/localized"},
-    "description": {"$ref": "#/$defs/localized"},
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "documentType": {
+      "const": "course"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "$ref": "#/$defs/localized"
+    },
+    "description": {
+      "$ref": "#/$defs/localized"
+    },
     "academic": {
       "type": "object",
-      "required": ["stage", "subjectId"],
+      "required": [
+        "stage",
+        "subjectId"
+      ],
       "properties": {
-        "stage": {"enum": ["basic", "secondary", "university", "professional"]},
-        "gradeOrYear": {"type": ["string", "integer", "null"]},
-        "subjectId": {"type": "string"},
-        "specialtyId": {"type": ["string", "null"]},
-        "qualificationLevel": {"type": ["string", "null"]},
-        "jurisdiction": {"type": ["string", "null"]}
+        "stage": {
+          "enum": [
+            "basic",
+            "secondary",
+            "university",
+            "professional"
+          ]
+        },
+        "gradeOrYear": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        },
+        "subjectId": {
+          "type": "string"
+        },
+        "specialtyId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qualificationLevel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jurisdiction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       },
       "additionalProperties": false
     },
     "delivery": {
       "type": "object",
-      "required": ["mode"],
+      "required": [
+        "mode"
+      ],
       "properties": {
-        "mode": {"enum": ["self_paced", "instructor_led", "blended", "live_online"]},
-        "liveProvider": {"enum": ["google_meet", null]}
+        "mode": {
+          "enum": [
+            "self_paced",
+            "instructor_led",
+            "blended",
+            "live_online"
+          ]
+        },
+        "liveProvider": {
+          "enum": [
+            "google_meet",
+            null
+          ]
+        }
       },
       "additionalProperties": false
     },
-    "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
-    "visibility": {"enum": ["private", "unlisted", "public"]},
-    "language": {"type": "string", "minLength": 2},
-    "supportedLanguages": {"type": "array", "items": {"type": "string"}},
+    "status": {
+      "enum": [
+        "draft",
+        "review",
+        "approved",
+        "published",
+        "archived"
+      ]
+    },
+    "visibility": {
+      "enum": [
+        "private",
+        "unlisted",
+        "public"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2
+    },
+    "supportedLanguages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "levelRefs": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "path", "title", "order", "status", "version"],
+        "required": [
+          "id",
+          "path",
+          "title",
+          "order",
+          "status",
+          "version"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "path": {"type": "string", "pattern": "^levels/[a-zA-Z0-9_-]+[.]json$"},
-          "title": {"$ref": "#/$defs/localized"},
-          "order": {"type": "integer"},
-          "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
-          "reviewStatus": {"enum": ["needs_review", "in_review", "approved", "rejected"]},
-          "version": {"type": "integer", "minimum": 1}
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^levels/[a-zA-Z0-9_-]+[.]json$"
+          },
+          "title": {
+            "$ref": "#/$defs/localized"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "review",
+              "approved",
+              "published",
+              "archived"
+            ]
+          },
+          "reviewStatus": {
+            "enum": [
+              "needs_review",
+              "in_review",
+              "approved",
+              "rejected"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
         },
         "additionalProperties": false
       }
@@ -63,52 +190,230 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "title", "scope", "status", "version", "questions"],
+        "required": [
+          "id",
+          "title",
+          "scope",
+          "status",
+          "version",
+          "questions"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "title": {"$ref": "#/$defs/localized"},
-          "scope": {"const": "course"},
-          "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
-          "version": {"type": "integer", "minimum": 1},
-          "passThresholdPercent": {"type": "number", "minimum": 0, "maximum": 100},
-          "questions": {"type": "array", "items": {"type": "object"}}
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/$defs/localized"
+          },
+          "scope": {
+            "const": "course"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "review",
+              "approved",
+              "published",
+              "archived"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "passThresholdPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
         },
         "additionalProperties": true
       }
     },
-    "instructorIds": {"type": "array", "items": {"type": "string"}},
-    "media": {"$ref": "media-reference.schema.json"},
+    "instructorIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "media": {
+      "$ref": "media-reference.schema.json"
+    },
     "mediaPolicy": {
       "type": "object",
       "properties": {
-        "streamingOnly": {"type": "boolean"},
-        "allowDownload": {"type": "boolean"},
-        "watermark": {"type": "boolean"}
+        "streamingOnly": {
+          "type": "boolean"
+        },
+        "allowDownload": {
+          "type": "boolean"
+        },
+        "watermark": {
+          "type": "boolean"
+        }
       },
       "additionalProperties": false
     },
-    "contentVersion": {"type": "integer", "minimum": 1},
-    "createdAt": {"type": "string", "format": "date-time"},
-    "updatedAt": {"type": "string", "format": "date-time"},
+    "contentVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
     "provenance": {
       "type": "object",
-      "required": ["license", "reviewStatus"],
+      "required": [
+        "license",
+        "reviewStatus"
+      ],
       "properties": {
-        "sourceRepository": {"type": ["string", "null"]},
-        "sourceBranch": {"type": ["string", "null"]},
-        "sourceCommit": {"type": ["string", "null"]},
-        "sourceFile": {"type": ["string", "null"]},
-        "license": {"type": "string"},
-        "reviewStatus": {"enum": ["needs_review", "in_review", "approved", "rejected"]}
+        "sourceRepository": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceBranch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceCommit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceFile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license": {
+          "type": "string"
+        },
+        "reviewStatus": {
+          "enum": [
+            "needs_review",
+            "in_review",
+            "approved",
+            "rejected"
+          ]
+        }
       },
       "additionalProperties": true
+    },
+    "pricing": {
+      "type": "object",
+      "required": [
+        "currencyCode",
+        "amountMinor",
+        "isFree"
+      ],
+      "properties": {
+        "currencyCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "amountMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "isFree": {
+          "type": "boolean"
+        },
+        "discountMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "isFree": {
+                "const": true
+              }
+            },
+            "required": [
+              "isFree"
+            ]
+          },
+          "then": {
+            "properties": {
+              "amountMinor": {
+                "const": 0
+              },
+              "discountMinor": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isFree": {
+                "const": false
+              }
+            },
+            "required": [
+              "isFree"
+            ]
+          },
+          "then": {
+            "properties": {
+              "amountMinor": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "$defs": {
     "localized": {
       "type": "object",
       "minProperties": 1,
-      "additionalProperties": {"type": "string"}
+      "additionalProperties": {
+        "type": "string"
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "published"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "pricing"
+        ]
+      }
+    }
+  ]
 }
