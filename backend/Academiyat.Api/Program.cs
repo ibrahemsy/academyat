@@ -905,6 +905,38 @@ app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyI
         : Results.Content(sessions, "application/json; charset=utf-8");
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-review", async (
+    string academyId, Guid orderId, ReviewManualCheckoutRequest request,
+    ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    if (request.Decision is not ("approve" or "reject")
+        || (request.Note?.Length ?? 0) > 1000)
+        return Results.BadRequest(new { code = "invalid_manual_review" });
+    if (!await identity.HasAcademyRoleAsync(
+            reviewerId.Value, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+
+    var error = await identity.ReviewManualCourseOrderAsync(
+        orderId, academyId, reviewerId.Value, request.Decision, request.Note?.Trim(), ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "order_not_reviewable_or_reviewer_forbidden" or "learner_membership_not_active" => Results.Conflict(new { code = error }),
+            "manual_review_conflict" or "enrollment_payment_link_conflict" => Results.Conflict(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+
+    return Results.Ok(new
+    {
+        orderId,
+        status = request.Decision == "approve" ? "paid" : "failed",
+        enrollmentCreated = request.Decision == "approve"
+    });
+}).RequireAuthorization().RequireRateLimiting("auth");
+
 app.MapPost("/api/v1/learning/checkout/manual", async (
     CreateManualCheckoutRequest request, HttpRequest httpRequest, ClaimsPrincipal principal,
     IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
@@ -2146,6 +2178,7 @@ public sealed record ChangePasswordRequest(string CurrentPassword, string NewPas
 
 public sealed record CreateEnrollmentRequest(string AcademyId, string CourseId);
 public sealed record CreateManualCheckoutRequest(string AcademyId, string CourseId, string PaymentMethod, string? EvidenceReference);
+public sealed record ReviewManualCheckoutRequest(string Decision, string? Note);
 public sealed record LearningRecommendationInput(string Goal, string[]? Interests, string? LearnerLevel, string? Locale);
 public sealed record SaveProgressRequest(
     string AcademyId, string CourseId, string LevelId, string LessonId,
