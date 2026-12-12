@@ -2814,12 +2814,12 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
 
   void _previousPage() {
     if (_loading || _offset == 0) return;
-    _loadOrders(requestedOffset: (_offset - _pageSize).clamp(0, 1000000));
+    _loadOrders(requestedOffset: (_offset - _pageSize).clamp(0, 1000000).toInt());
   }
 
   void _nextPage() {
     if (_loading || !_hasMore) return;
-    _loadOrders(requestedOffset: (_offset + _pageSize).clamp(0, 1000000));
+    _loadOrders(requestedOffset: (_offset + _pageSize).clamp(0, 1000000).toInt());
   }
 
   Future<void> _reviewOrder(Map<String, dynamic> order, String decision) async {
@@ -3011,7 +3011,6 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                           },
                         ),
                       ),
-      ),
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -3033,6 +3032,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
             ),
           ),
         ),
+      ),
     );
   }
 }
