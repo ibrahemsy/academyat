@@ -1525,11 +1525,12 @@ app.MapGet("/api/v1/admin/course-review-queue", async (
             maximumOffset = 1000000
         });
 
-    var json = await content.ReadCatalogAsync(ct, includeDrafts: true);
-    if (json is null)
-        return Results.NotFound(new { code = "catalog_not_seeded" });
     try
     {
+        var json = await content.ReadCatalogAsync(ct, includeDrafts: true);
+        if (json is null)
+            return Results.NotFound(new { code = "catalog_not_seeded" });
+
         var catalog = JsonNode.Parse(json) as JsonObject;
         if (catalog is null || catalog["courses"] is not JsonArray)
             return Results.Problem(title: "Course catalog is invalid", statusCode: 500);
