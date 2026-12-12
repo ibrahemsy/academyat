@@ -1028,6 +1028,7 @@ public sealed class IdentityStore : IAsyncDisposable
             INSERT INTO course_enrollments (id, academy_id, course_id, user_id, status)
             SELECT @id, @academy, @course, m.user_id, 'active'
             FROM academy_memberships m
+            JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
             WHERE m.academy_id = @academy AND m.user_id = @user
               AND m.status = 'active' AND m.role = 'student'
             ON CONFLICT (academy_id, course_id, user_id)
@@ -1068,6 +1069,7 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_memberships m
               ON m.academy_id = e.academy_id AND m.user_id = e.user_id
              AND m.status = 'active' AND m.role = 'student'
+            JOIN academies a ON a.id = e.academy_id AND a.status = 'active'
             WHERE e.id = @enrollment AND e.user_id = @user
               AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active'
             ON CONFLICT (enrollment_id, level_id, lesson_id)
@@ -1110,6 +1112,7 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_memberships m
               ON m.academy_id = e.academy_id AND m.user_id = e.user_id
              AND m.status = 'active' AND m.role = 'student'
+            JOIN academies a ON a.id = e.academy_id AND a.status = 'active'
             WHERE e.id = @enrollment AND e.user_id = @user
               AND e.academy_id = @academy AND e.course_id = @course
               AND e.status = 'active' AND p.level_id = @level AND p.lesson_id = @lesson;
@@ -1285,6 +1288,7 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_memberships m
               ON m.academy_id = e.academy_id AND m.user_id = e.user_id
              AND m.status = 'active' AND m.role = 'student'
+            JOIN academies a ON a.id = e.academy_id AND a.status = 'active'
             LEFT JOIN lesson_progress p ON p.enrollment_id = e.id
             WHERE e.user_id = @user
             GROUP BY e.id
@@ -1337,6 +1341,7 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_memberships m
               ON m.academy_id = e.academy_id AND m.user_id = e.user_id
              AND m.status = 'active' AND m.role = 'student'
+            JOIN academies a ON a.id = e.academy_id AND a.status = 'active'
             WHERE e.id = @enrollment AND e.user_id = @user
               AND e.academy_id = @academy AND e.course_id = @course
               AND e.status IN ('active','completed')
@@ -1485,6 +1490,7 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_memberships m
               ON m.academy_id = e.academy_id AND m.user_id = e.user_id
              AND m.status = 'active' AND m.role = 'student'
+            JOIN academies a ON a.id = e.academy_id AND a.status = 'active'
             WHERE e.id = @enrollment AND e.user_id = @user
               AND e.academy_id = @academy AND e.course_id = @course AND e.status = 'active';
             """, connection);
