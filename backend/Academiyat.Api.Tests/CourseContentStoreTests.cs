@@ -215,6 +215,61 @@ public sealed class CourseContentStoreTests : IDisposable
         Assert.Null(json);
     }
 
+    [Fact]
+    public async Task Public_course_does_not_serve_draft_or_unapproved_content()
+    {
+        var courseDirectory = Path.Combine(_root, "academies", "academy-one", "courses", "course-one");
+        Directory.CreateDirectory(courseDirectory);
+        await File.WriteAllTextAsync(Path.Combine(courseDirectory, "course.json"), """
+        {
+          "documentType": "course",
+          "id": "course-one",
+          "status": "draft",
+          "visibility": "private",
+          "provenance": { "reviewStatus": "needs_review" },
+          "levelRefs": []
+        }
+        """);
+
+        var json = await _store.ReadCourseAsync(
+            "academy-one", "course-one", CancellationToken.None);
+
+        Assert.Null(json);
+    }
+
+    [Fact]
+    public async Task Public_level_is_not_served_when_parent_course_is_unpublished()
+    {
+        var courseDirectory = Path.Combine(_root, "academies", "academy-one", "courses", "course-one");
+        var levelsDirectory = Path.Combine(courseDirectory, "levels");
+        Directory.CreateDirectory(levelsDirectory);
+        await File.WriteAllTextAsync(Path.Combine(courseDirectory, "course.json"), """
+        {
+          "documentType": "course",
+          "id": "course-one",
+          "status": "draft",
+          "visibility": "private",
+          "provenance": { "reviewStatus": "needs_review" },
+          "levelRefs": [{ "id": "level-one", "status": "published", "reviewStatus": "approved" }]
+        }
+        """);
+        await File.WriteAllTextAsync(Path.Combine(levelsDirectory, "level-one.json"), """
+        {
+          "documentType": "level",
+          "id": "level-one",
+          "courseId": "course-one",
+          "status": "published",
+          "provenance": { "reviewStatus": "approved" },
+          "units": []
+        }
+        """);
+
+        var json = await _store.ReadLevelAsync(
+            "academy-one", "course-one", "level-one", CancellationToken.None);
+
+        Assert.Null(json);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
