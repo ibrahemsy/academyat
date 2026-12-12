@@ -1300,8 +1300,8 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors",
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
-    if (string.IsNullOrWhiteSpace(request.Email))
-        return Results.BadRequest(new { code = "instructor_email_required" });
+    if (!MembershipEmailPolicy.IsValid(request.Email))
+        return Results.BadRequest(new { code = "instructor_email_invalid" });
     if (await content.ReadCourseForEditingAsync(academyId, courseId, ct) is null)
         return Results.NotFound(new { code = "course_not_found" });
     var actorId = ActorId(principal);
