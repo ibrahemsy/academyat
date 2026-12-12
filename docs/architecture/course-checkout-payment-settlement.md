@@ -25,7 +25,7 @@ The API now implements `POST /api/v1/learning/checkout/manual` for authenticated
 | In person | `pending_manual_review` | Authorized academy finance/admin reviewer |
 | Sham Cash | `pending_manual_review` | Authorized finance reviewer after independently checking the transfer |
 
-Manual review is not proof of payment. The implemented route requires an active `academy_admin` membership in the order's academy. Global finance permissions are not implemented; the learner who submitted the request cannot approve it. Record reviewer, timestamp, evidence reference, and reason in the audit/event history.
+Manual review is not proof of payment. The implemented route requires an active `academy_admin` membership in the order's academy and explicitly rejects the learner who owns the order; the admin review queue also omits an administrator's own orders. Global finance permissions are not implemented. Record reviewer, timestamp, evidence reference, and reason in the audit/event history.
 
 Provider webhooks must verify the provider signature against the raw request body, enforce timestamp/replay policy, deduplicate provider event IDs, compare provider payment ID, amount, currency, merchant account and order reference, and process retries idempotently. Do not trust redirect/query parameters from the client as settlement evidence.
 
@@ -61,7 +61,7 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 | `POST /api/v1/learning/checkout/manual` | Authenticated learner | **Implemented.** Accept academy/course IDs and `in_person`/`sham_cash`; require `Idempotency-Key`; resolve learner from token and authoritative price from published course JSON; create order, item snapshot, pending review and event transactionally. Identical retries return the existing order; key reuse with different owner/course/method/amount/discount/currency/evidence reference returns `409`. |
 | `POST /api/v1/admin/academies/{academyId}/orders/{orderId}/manual-review` | Academy administrator | **Implemented.** Require active `academy_admin` membership for the same academy; lock pending order/review; approve or reject. Approval atomically marks paid, creates enrollment and links the order item; rejection marks failed. |
 | `GET /api/v1/learning/orders/{orderId}` | Owning learner | **Implemented.** Returns only the authenticated learner's order, item/title/price snapshot, order state and manual-review state; other users' orders return not found. |
-| `GET /api/v1/admin/academies/{academyId}/orders?status=pending_manual_review&limit=50` | Academy administrator | **Implemented.** Returns a bounded (1–100) academy-scoped order list with learner, course, price, status and manual-review evidence reference. Only an active academy administrator can read it. |
+| `GET /api/v1/admin/academies/{academyId}/orders?status=pending_manual_review&limit=50` | Academy administrator | **Implemented.** Returns a bounded (1–100) academy-scoped order list with learner, course, price, status and manual-review evidence reference. Only an active academy administrator can read it; an administrator's own orders are excluded from the review queue. |
 | Provider webhook endpoint (provider-specific) | Verified provider | Verify raw-body signature, timestamp/replay policy, merchant, order, provider payment ID, amount and currency before recording capture. Deduplicate provider event IDs and make retries safe. Never accept browser redirects as proof. |
 
 ### Shared transaction and response rules
