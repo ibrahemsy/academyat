@@ -3025,10 +3025,15 @@ class _AuthPageState extends State<AuthPage> {
         final body = jsonDecode(utf8.decode(response.bodyBytes));
         throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر تغيير كلمة المرور');
       }
+      // Require a fresh sign-in on this device after a credential change.
+      // The API does not issue refresh tokens, so retaining this access token
+      // would leave the current UI authenticated with the previous session.
+      await _tokenStorage.delete(key: 'access_token');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم تحديث كلمة المرور بنجاح')),
-        );
+        setState(() {
+          _profile = null;
+          _notice = 'تم تحديث كلمة المرور. سجّل الدخول مجدداً باستخدام كلمة المرور الجديدة.';
+        });
       }
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
