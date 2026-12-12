@@ -994,7 +994,21 @@ app.MapPost("/api/v1/learning/checkout/manual", async (
     var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
     if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
 
-    if (!CourseCheckoutPricingPolicy.TryResolve(course, request.CourseId, out var resolvedPrice, out var pricingError))
+    // Paid checkout fails closed until the deployment explicitly configures the
+    // ISO 4217 currencies it supports for manual collection and reconciliation.
+    var allowedCurrencies = builder.Configuration.GetSection("Payments:AllowedCurrencies")
+        .GetChildren()
+        .Select(entry => entry.Value?.Trim().ToUpperInvariant())
+        .Where(code => !string.IsNullOrWhiteSpace(code))
+        .ToHashSet(StringComparer.Ordinal);
+    if (allowedCurrencies.Count == 0)
+        return Results.Problem(
+            title: "Payment currency allowlist is not configured",
+            detail: "Configure Payments:AllowedCurrencies before accepting paid checkout requests.",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    if (!CourseCheckoutPricingPolicy.TryResolve(
+            course, request.CourseId, out var resolvedPrice, out var pricingError, allowedCurrencies))
         return Results.Json(new { code = pricingError }, statusCode: 422);
 
     var currencyCode = resolvedPrice!.CurrencyCode;
