@@ -1527,7 +1527,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     string academyId, string courseId, string levelId, ContentAuthoringStore content,
     IdentityStore identity, EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, content, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, educators, content, academyId, courseId, ct))
         return Results.Forbid();
     var json = await content.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
     return json is null ? Results.NotFound(new { code = "level_not_found" })
