@@ -254,6 +254,14 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
         Assert.Equal("review", catalog["courses"]![0]!["status"]!.GetValue<string>());
         Assert.Equal("in_review", catalog["courses"]![0]!["reviewStatus"]!.GetValue<string>());
+
+        // Verify the exact catalog snapshot consumed by the super-admin queue
+        // contains the newly submitted course, not only the course document.
+        var queue = CourseReviewQueueProjection.Build(catalog, "academy-one", 50, 0);
+        Assert.Equal(1, queue["total"]!.GetValue<int>());
+        Assert.Equal("course-one", queue["items"]![0]!["id"]!.GetValue<string>());
+        Assert.Equal("in_review", queue["items"]![0]!["reviewStatus"]!.GetValue<string>());
+        Assert.Null(queue["items"]![0]!["path"]);
     }
 
     [Fact]
