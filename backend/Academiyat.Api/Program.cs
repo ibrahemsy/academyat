@@ -936,7 +936,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-re
         {
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             "order_not_reviewable_or_reviewer_forbidden" or "learner_membership_not_active" => Results.Conflict(new { code = error }),
-            "manual_review_conflict" or "enrollment_payment_link_conflict" => Results.Conflict(new { code = error }),
+            "manual_review_conflict" or "enrollment_payment_link_conflict" or "enrollment_state_conflict" => Results.Conflict(new { code = error }),
             _ => Results.BadRequest(new { code = error })
         };
 
