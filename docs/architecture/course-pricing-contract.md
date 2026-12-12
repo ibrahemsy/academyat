@@ -15,11 +15,11 @@ A course may remain a draft without a price while its academic content is being 
 }
 ```
 
-- `currencyCode` is an uppercase ISO 4217 currency code.
+- `currencyCode` is an uppercase three-letter currency code; the checkout API must also verify it against the supported ISO 4217 currency allowlist for the academy and payment route.
 - `amountMinor` is a non-negative integer in the currency's minor units. Do not use floating-point amounts.
 - `isFree: true` requires `amountMinor: 0` and `discountMinor: 0`.
 - `isFree: false` requires `amountMinor > 0`.
-- `discountMinor` is optional and defaults to zero. The API must reject discounts greater than the list amount and must compute the payable amount on the server.
+- `discountMinor` is optional and defaults to zero. For a paid course it must be less than the list amount; the API must compute the payable amount on the server.
 - A published course with missing or invalid pricing must not be sold or enrolled through the free-course path.
 
 ## Authority and snapshots
