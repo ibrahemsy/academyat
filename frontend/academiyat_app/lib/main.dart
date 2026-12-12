@@ -428,6 +428,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                         leading: const CircleAvatar(child: Icon(Icons.school_outlined)),
                                         title: Text(academy.arabicTitle),
                                         subtitle: Text(academy.id),
+                                        selected: effectiveAcademyId == academy.id,
+                                        onTap: () => setState(
+                                          () => _selectedAcademyId = academy.id,
+                                        ),
                                       ),
                                     );
                                   },
