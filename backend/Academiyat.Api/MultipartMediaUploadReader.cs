@@ -111,6 +111,14 @@ public static class MultipartMediaUploadReader
                     ? lesson.Trim() : null;
                 var unitId = fields.TryGetValue("unitId", out var unit) && !string.IsNullOrWhiteSpace(unit)
                     ? unit.Trim() : null;
+                if ((lessonId is not null && !IsValidContentIdentifier(lessonId))
+                    || (unitId is not null && !IsValidContentIdentifier(unitId))
+                    || (lessonId is not null && unitId is not null))
+                {
+                    await media.DeleteAsync(stored.StorageKey);
+                    throw new InvalidDataException("Invalid or conflicting media target.");
+                }
+
                 return new MultipartMediaUpload(
                     kind, expectedVersion, lessonId, unitId, originalFileName, extension, stored);
             }
@@ -123,6 +131,16 @@ public static class MultipartMediaUploadReader
 
         throw new InvalidDataException("Media file is required.");
     }
+
+    public static bool IsValidContentIdentifier(string? value) =>
+        !string.IsNullOrWhiteSpace(value)
+        && value.Length <= 80
+        && value[0] is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9'
+        && value.All(character =>
+            character is >= 'A' and <= 'Z'
+                or >= 'a' and <= 'z'
+                or >= '0' and <= '9'
+                or '_' or '-');
 
     public static bool IsValidOriginalFileName(string? fileName) =>
         !string.IsNullOrWhiteSpace(fileName)
