@@ -60,6 +60,48 @@ public static class EducatorCreatorEndpoints
             return Results.Ok(categories);
         });
 
+        app.MapGet("/api/v1/admin/educators/review-queue", async (
+            EducatorStore educator, CancellationToken ct) =>
+        {
+            if (!educator.IsAvailable)
+                return Results.Problem(title: "Educator database is not configured", statusCode: 503);
+            return Results.Ok(await educator.ListPendingProfilesAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapPost("/api/v1/admin/educators/{educatorUserId:guid}/review", async (
+            Guid educatorUserId, ReviewEducatorProfileRequest request,
+            ClaimsPrincipal principal, EducatorStore educator, IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var reviewerId = ActorId(principal);
+            if (reviewerId is null) return Results.Unauthorized();
+            if (!await identity.IsActiveUserAsync(reviewerId.Value, ct)) return Results.Forbid();
+            if (!educator.IsAvailable)
+                return Results.Problem(title: "Educator database is not configured", statusCode: 503);
+            var error = await educator.ReviewProfileAsync(
+                educatorUserId, reviewerId.Value, request.Decision, request.Notes, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "profile_not_found" => Results.NotFound(new { code = error }),
+                    "profile_not_awaiting_review" or "educator_cannot_review_own_profile" =>
+                        Results.Conflict(new { code = error }),
+                    "review_rejection_reason_required" or "review_notes_too_long" or "invalid_review_decision" =>
+                        Results.BadRequest(new { code = error }),
+                    "database_unavailable" => Results.Problem(title: "Educator database is not configured", statusCode: 503),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            await identity.RecordAuditEventAsync(
+                reviewerId, null,
+                request.Decision == "approve" ? "educator.profile_approved" : "educator.profile_rejected",
+                "educator_profile", educatorUserId.ToString("D"),
+                new JsonObject { ["decision"] = request.Decision, ["notes"] = request.Notes?.Trim() }, ct);
+            return Results.Ok(new {
+                userId = educatorUserId,
+                status = request.Decision == "approve" ? "published" : "rejected"
+            });
+        }).RequireAuthorization("SuperAdmin");
+
         app.MapPost("/api/v1/educator/profile/submit", async (
             ClaimsPrincipal principal,
             EducatorStore educator,
@@ -174,7 +216,9 @@ public static class EducatorCreatorEndpoints
         p.Status,
         p.Categories,
         p.CreatedAt,
-        p.UpdatedAt
+        p.UpdatedAt,
+        p.ReviewNotes,
+        p.ReviewedAt
     };
 
     private static object ToWorkspaceDto(CreatorWorkspaceRecord w) => new
@@ -199,6 +243,8 @@ public sealed record UpsertEducatorProfileRequest(
     short? ExperienceYears,
     bool PublicProfile,
     string[]? CategoryCodes);
+
+public sealed record ReviewEducatorProfileRequest(string Decision, string? Notes);
 
 public sealed record AddEducatorCredentialRequest(
     string? CredentialType,
