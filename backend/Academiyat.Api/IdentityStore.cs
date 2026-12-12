@@ -1057,6 +1057,10 @@ public sealed class IdentityStore : IAsyncDisposable
         string levelId, string lessonId, string state, decimal progressPercent, int lastPositionSeconds,
         CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty || enrollmentId == Guid.Empty
+            || string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(courseId)
+            || string.IsNullOrWhiteSpace(levelId) || string.IsNullOrWhiteSpace(lessonId))
+            return "invalid_progress_identity";
         if (state is not ("not_started" or "in_progress" or "completed"))
             return "invalid_progress_state";
         if (progressPercent is < 0 or > 100 || lastPositionSeconds < 0
@@ -1108,6 +1112,10 @@ public sealed class IdentityStore : IAsyncDisposable
         Guid userId, Guid enrollmentId, string academyId, string courseId,
         string levelId, string lessonId, CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty || enrollmentId == Guid.Empty
+            || string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(courseId)
+            || string.IsNullOrWhiteSpace(levelId) || string.IsNullOrWhiteSpace(lessonId))
+            return null;
         if (_dataSource is null) return null;
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
