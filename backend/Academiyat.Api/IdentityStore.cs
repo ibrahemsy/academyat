@@ -1633,7 +1633,10 @@ public sealed class IdentityStore : IAsyncDisposable
             {
                 await using var existing = new NpgsqlCommand("""
                     SELECT id, status, learner_user_id, academy_id,
-                           course_snapshot->>'courseId', payment_method
+                           course_snapshot->>'courseId', payment_method,
+                           course_snapshot->'pricing'->>'amountMinor',
+                           course_snapshot->'pricing'->>'discountMinor',
+                           course_snapshot->'pricing'->>'currencyCode'
                     FROM marketplace_course_orders
                     WHERE idempotency_key = @key
                     FOR UPDATE;
@@ -1677,7 +1680,10 @@ public sealed class IdentityStore : IAsyncDisposable
                 var sameRequest = reader.GetGuid(2) == learnerId
                     && reader.GetString(3) == academyId
                     && reader.GetString(4) == courseId
-                    && reader.GetString(5) == paymentMethod;
+                    && reader.GetString(5) == paymentMethod
+                    && reader.GetString(6) == subtotalMinor.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    && reader.GetString(7) == discountMinor.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    && reader.GetString(8) == currencyCode;
                 await reader.CloseAsync();
                 await transaction.CommitAsync(cancellationToken);
                 return sameRequest
@@ -1730,6 +1736,22 @@ public sealed class IdentityStore : IAsyncDisposable
             paymentEvent.Parameters.AddWithValue("details",
                 System.Text.Json.JsonSerializer.Serialize(new { paymentMethod, courseId }));
             await paymentEvent.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var audit = new NpgsqlCommand("""
+            INSERT INTO academy_audit_events
+                (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @actor, @academy, 'course.checkout.manual_requested',
+                    'course_order', @resource, @metadata::jsonb);
+            """, connection, transaction))
+        {
+            audit.Parameters.AddWithValue("id", Guid.NewGuid());
+            audit.Parameters.AddWithValue("actor", learnerId);
+            audit.Parameters.AddWithValue("academy", academyId);
+            audit.Parameters.AddWithValue("resource", orderId.ToString());
+            audit.Parameters.AddWithValue("metadata",
+                System.Text.Json.JsonSerializer.Serialize(new { courseId, paymentMethod }));
+            await audit.ExecuteNonQueryAsync(cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
