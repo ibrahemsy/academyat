@@ -57,6 +57,38 @@ public sealed class MultipartMediaUploadReaderTests
         Assert.False(MultipartMediaUploadReader.IsValidOriginalFileName(fileName));
     }
 
+    [Theory]
+    [InlineData("../academy", false)]
+    [InlineData("academy-one", true)]
+    public async Task Reader_rejects_invalid_storage_identity_before_parsing_request(
+        string academyId, bool emptyAsset)
+    {
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = "application/json";
+        context.Request.Body = new MemoryStream();
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            MultipartMediaUploadReader.ReadAndStoreAsync(
+                context.Request, null!, academyId,
+                emptyAsset ? Guid.Empty : Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(-1L)]
+    [InlineData(2_157_969_409L)]
+    public async Task Reader_rejects_invalid_declared_request_size_before_parsing(long contentLength)
+    {
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = "application/json";
+        context.Request.ContentLength = contentLength;
+        context.Request.Body = new MemoryStream();
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            MultipartMediaUploadReader.ReadAndStoreAsync(
+                context.Request, null!, "academy-one", Guid.NewGuid(), CancellationToken.None));
+    }
+
     [Fact]
     public async Task Reader_rejects_non_multipart_content_before_storage()
     {
