@@ -69,6 +69,15 @@ void main() {
     expect(result.map((course) => course['id']), ['english-a1']);
   });
 
+
+  test('normalizes repeated whitespace in multilingual catalogue queries', () {
+    final result = filterCourseCatalogue(
+      courses,
+      query: '  PYTHON   BASICS  ',
+    );
+    expect(result.map((course) => course['id']), ['python-basics']);
+  });
+
   test('returns all courses when filters are empty', () {
     expect(filterCourseCatalogue(courses), hasLength(3));
     expect(filterCourseCatalogue(courses, query: '   '), hasLength(3));
