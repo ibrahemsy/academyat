@@ -61,8 +61,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 try
                 {
                     var store = context.HttpContext.RequestServices.GetRequiredService<IdentityStore>();
-                    if (!await store.IsActiveUserAsync(userId, context.HttpContext.RequestAborted))
-                        context.Fail("The account is inactive or could not be verified.");
+                    var currentRole = await store.GetActiveUserRoleAsync(
+                        userId, context.HttpContext.RequestAborted);
+                    var tokenRole = context.Principal?.FindFirstValue(ClaimTypes.Role);
+                    if (currentRole is null
+                        || !string.Equals(currentRole, tokenRole, StringComparison.Ordinal))
+                        context.Fail("The account is inactive or its permissions have changed.");
                 }
                 catch (OperationCanceledException) when (context.HttpContext.RequestAborted.IsCancellationRequested)
                 {
