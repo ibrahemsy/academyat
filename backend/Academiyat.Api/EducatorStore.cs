@@ -704,6 +704,30 @@ public sealed class EducatorStore : IAsyncDisposable
             ? "educator_cannot_review_own_credential" : "credential_not_awaiting_review";
     }
 
+
+    public async Task<bool> HasActiveTeachingAffiliationAsync(Guid userId, string academyId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || string.IsNullOrWhiteSpace(academyId)) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM educator_profiles p
+                JOIN educator_affiliations a ON a.user_id = p.user_id
+                WHERE p.user_id = @user_id
+                  AND p.status = 'published'
+                  AND a.academy_id = @academy_id
+                  AND a.status = 'active'
+                  AND a.role IN ('teacher','trainer','lecturer','department_head')
+                  AND (a.starts_at IS NULL OR a.starts_at <= now())
+                  AND (a.ends_at IS NULL OR a.ends_at > now())
+            );
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        command.Parameters.AddWithValue("academy_id", academyId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
     public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListPendingAffiliationsAsync(CancellationToken cancellationToken)
     {
         if (_dataSource is null) return Array.Empty<EducatorAffiliationRecord>();
