@@ -995,8 +995,7 @@ app.MapPost("/api/v1/learning/checkout/manual", async (
     if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
 
     if (!CourseCheckoutPricingPolicy.TryResolve(course, request.CourseId, out var resolvedPrice, out var pricingError))
-        return Results.Json(new { code = pricingError },
-            statusCode: pricingError == "course_content_invalid" ? 422 : 422);
+        return Results.Json(new { code = pricingError }, statusCode: 422);
 
     var currencyCode = resolvedPrice!.CurrencyCode;
     var amountMinor = resolvedPrice.AmountMinor;
