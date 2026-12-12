@@ -4379,6 +4379,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   bool _busy = false;
   String? _message;
   late Future<Catalogue> _adminCatalogue;
+  int _courseReviewQueueOffset = 0;
+  late Future<Map<String, dynamic>> _courseReviewQueue;
   late Future<List<Map<String, dynamic>>> _creatorReviewQueue;
   late Future<List<Map<String, dynamic>>> _educatorReviewQueue;
   late Future<List<Map<String, dynamic>>> _credentialReviewQueue;
@@ -4388,6 +4390,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   void initState() {
     super.initState();
     _adminCatalogue = _loadAdminCatalogue();
+    _courseReviewQueue = _loadCourseReviewQueue();
     _creatorReviewQueue = _loadCreatorReviewQueue();
     _educatorReviewQueue = _loadEducatorReviewQueue();
     _credentialReviewQueue = _loadCredentialReviewQueue();
@@ -4589,6 +4592,43 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     }
   }
 
+  Future<Map<String, dynamic>> _loadCourseReviewQueue({int offset = 0}) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      throw Exception('سجّل الدخول بحساب المدير العام.');
+    }
+    const pageSize = 50;
+    if (offset < 0 || offset > 1000000) {
+      throw ArgumentError.value(offset, 'offset', 'خارج حدود قائمة المراجعة.');
+    }
+    final uri = Uri.parse('$apiBaseUrl/api/v1/admin/course-review-queue')
+        .replace(queryParameters: {'limit': '$pageSize', 'offset': '$offset'});
+    final response = await http.get(uri, headers: {
+      'Authorization': 'Bearer $token',
+    }).timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل قائمة مراجعة الدورات (HTTP ${response.statusCode}).');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map
+        || decoded['items'] is! List
+        || decoded['total'] is! int
+        || decoded['limit'] is! int
+        || decoded['offset'] is! int) {
+      throw const FormatException('صيغة قائمة مراجعة الدورات غير صحيحة.');
+    }
+    final page = (decoded['items'] as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
+    return <String, dynamic>{
+      'items': page,
+      'total': decoded['total'] as int,
+      'limit': decoded['limit'] as int,
+      'offset': decoded['offset'] as int,
+    };
+  }
+
   Future<Catalogue> _loadAdminCatalogue() async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) throw Exception('سجّل الدخول بحساب المدير العام.');
@@ -4756,6 +4796,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ? 'تم اعتماد الدورة ونشرها بنجاح.'
               : 'تم رفض الدورة وحفظ ملاحظات المراجعة.';
           _adminCatalogue = _loadAdminCatalogue();
+          _courseReviewQueueOffset = 0;
+          _courseReviewQueue = _loadCourseReviewQueue(offset: _courseReviewQueueOffset);
         });
       });
     } finally {
@@ -5149,83 +5191,140 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       children: [
                         Text('${catalogue.academies.length} أكاديمية • ${catalogue.courses.length} دورة'),
                         const SizedBox(height: 8),
-                        Builder(builder: (context) {
-                          final pending = catalogue.courses.where((course) =>
-                              course['status'] == 'review'
-                              && course['reviewStatus'] == 'in_review').toList();
-                          return Card(
-                            color: Theme.of(context).colorScheme.secondaryContainer,
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    children: [
-                                      const Icon(Icons.fact_check_outlined),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text('قائمة انتظار المراجعة',
-                                            style: Theme.of(context).textTheme.titleMedium),
-                                      ),
-                                      Chip(label: Text('${pending.length}')),
-                                    ],
-                                  ),
-                                  if (pending.isEmpty)
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 12),
-                                      child: Text('لا توجد دورات تنتظر قرار المراجعة حالياً.'),
-                                    )
-                                  else
-                                    for (final course in pending)
-                                      Card(
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(10),
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                                            children: [
-                                              Text(
-                                                _localizedText(course['title']) ?? course['id'].toString(),
-                                                style: Theme.of(context).textTheme.titleSmall,
-                                              ),
-                                              Text('الأكاديمية: ${course['academyId']} • الدورة: ${course['id']}'),
-                                              if (course['reviewNotes'] is String
-                                                  && (course['reviewNotes'] as String).trim().isNotEmpty)
-                                                Text('ملاحظات سابقة: ${(course['reviewNotes'] as String).trim()}'),
-                                              Wrap(
-                                                alignment: WrapAlignment.end,
-                                                spacing: 8,
-                                                children: [
-                                                  OutlinedButton.icon(
-                                                    onPressed: _busy ? null : () => _reviewCourse(course, 'reject'),
-                                                    icon: const Icon(Icons.close),
-                                                    label: const Text('رفض مع توضيح'),
-                                                  ),
-                                                  FilledButton.icon(
-                                                    onPressed: _busy ? null : () => _reviewCourse(course, 'approve'),
-                                                    icon: const Icon(Icons.check),
-                                                    label: const Text('اعتماد ونشر'),
-                                                  ),
-                                                  TextButton(
-                                                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                                                      builder: (_) => CourseDetailPage(
-                                                        academyId: course['academyId'].toString(),
-                                                        courseId: course['id'].toString(),
-                                                      ),
-                                                    )),
-                                                    child: const Text('تفاصيل الدورة'),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
+                        FutureBuilder<Map<String, dynamic>>(
+                          future: _courseReviewQueue,
+                          builder: (context, reviewSnapshot) {
+                            final queue = reviewSnapshot.data;
+                            final pending = (queue?['items'] as List<dynamic>? ?? const <dynamic>[])
+                                .whereType<Map<String, dynamic>>()
+                                .toList(growable: false);
+                            final total = queue?['total'] is int ? queue!['total'] as int : 0;
+                            final offset = queue?['offset'] is int
+                                ? queue!['offset'] as int
+                                : _courseReviewQueueOffset;
+                            final shownEnd = offset + pending.length < total
+                                ? offset + pending.length
+                                : total;
+                            return Card(
+                              color: Theme.of(context).colorScheme.secondaryContainer,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.fact_check_outlined),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text('قائمة انتظار المراجعة',
+                                              style: Theme.of(context).textTheme.titleMedium),
+                                        ),
+                                        if (reviewSnapshot.connectionState == ConnectionState.waiting)
+                                          const SizedBox(width: 18, height: 18,
+                                              child: CircularProgressIndicator(strokeWidth: 2))
+                                        else
+                                          Chip(label: Text('${pending.length}')),
+                                        IconButton(
+                                          tooltip: 'تحديث قائمة المراجعة',
+                                          onPressed: () => setState(() {
+                                            _courseReviewQueue = _loadCourseReviewQueue(offset: _courseReviewQueueOffset);
+                                          }),
+                                          icon: const Icon(Icons.refresh),
+                                        ),
+                                      ],
+                                    ),
+                                    if (reviewSnapshot.hasError)
+                                      Text('تعذر تحميل قائمة المراجعة: ${reviewSnapshot.error}')
+                                    else if (reviewSnapshot.connectionState == ConnectionState.waiting)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 12),
+                                        child: Center(child: CircularProgressIndicator()),
+                                      )
+                                    else if (pending.isEmpty)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 12),
+                                        child: Text('لا توجد دورات تنتظر قرار المراجعة حالياً.'),
+                                      )
+                                    else if (pending.isNotEmpty)
+                                      for (final course in pending)
+                                        Card(
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(10),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                                              children: [
+                                                Text(
+                                                  _localizedText(course['title']) ?? course['id'].toString(),
+                                                  style: Theme.of(context).textTheme.titleSmall,
+                                                ),
+                                                Text('الأكاديمية: ${course['academyId']} • الدورة: ${course['id']}'),
+                                                Wrap(
+                                                  alignment: WrapAlignment.end,
+                                                  spacing: 8,
+                                                  children: [
+                                                    OutlinedButton.icon(
+                                                      onPressed: _busy ? null : () => _reviewCourse(course, 'reject'),
+                                                      icon: const Icon(Icons.close),
+                                                      label: const Text('رفض مع توضيح'),
+                                                    ),
+                                                    FilledButton.icon(
+                                                      onPressed: _busy ? null : () => _reviewCourse(course, 'approve'),
+                                                      icon: const Icon(Icons.check),
+                                                      label: const Text('اعتماد ونشر'),
+                                                    ),
+                                                    TextButton(
+                                                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                                        builder: (_) => CourseDetailPage(
+                                                          academyId: course['academyId'].toString(),
+                                                          courseId: course['id'].toString(),
+                                                        ),
+                                                      )),
+                                                      child: const Text('تفاصيل الدورة'),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
+                                    if (!reviewSnapshot.hasError && reviewSnapshot.connectionState != ConnectionState.waiting)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 8),
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              total == 0 ? '0 من 0' : '${offset + 1}–$shownEnd من $total',
+                                              style: Theme.of(context).textTheme.bodySmall,
+                                            ),
+                                            const Spacer(),
+                                            IconButton(
+                                              tooltip: 'الصفحة السابقة',
+                                              onPressed: _busy || offset <= 0 ? null : () => setState(() {
+                                                _courseReviewQueueOffset = offset >= 50 ? offset - 50 : 0;
+                                                _courseReviewQueue = _loadCourseReviewQueue(offset: _courseReviewQueueOffset);
+                                              }),
+                                              icon: const Icon(Icons.chevron_right),
+                                            ),
+                                            IconButton(
+                                              tooltip: 'الصفحة التالية',
+                                              onPressed: _busy || offset + pending.length >= total || pending.isEmpty
+                                                  ? null
+                                                  : () => setState(() {
+                                                        _courseReviewQueueOffset = offset + 50;
+                                                        _courseReviewQueue = _loadCourseReviewQueue(offset: _courseReviewQueueOffset);
+                                                      }),
+                                              icon: const Icon(Icons.chevron_left),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        }),
+                            );
+                          },
+                        ),
                         const Divider(height: 24),
                         Text('جميع الدورات', style: Theme.of(context).textTheme.titleMedium),
                         for (final course in catalogue.courses)

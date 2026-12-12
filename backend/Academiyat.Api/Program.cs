@@ -124,6 +124,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("course-review-queue", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
     options.AddPolicy("assessment-submit", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -1512,6 +1523,37 @@ app.MapGet("/api/v1/admin/catalog/courses", async (
         : Results.Content(json, "application/json; charset=utf-8");
 }).RequireAuthorization("SuperAdmin");
 
+app.MapGet("/api/v1/admin/course-review-queue", async (
+    string? academyId, int? limit, int? offset, CourseContentStore content, CancellationToken ct) =>
+{
+    if (!CourseReviewQueueProjection.TryResolvePage(limit, offset, out var resolvedLimit, out var resolvedOffset))
+        return Results.BadRequest(new
+        {
+            code = "invalid_review_queue_pagination",
+            minimumLimit = 1,
+            maximumLimit = 100,
+            minimumOffset = 0,
+            maximumOffset = 1000000
+        });
+
+    try
+    {
+        var json = await content.ReadCatalogAsync(ct, includeDrafts: true);
+        if (json is null)
+            return Results.NotFound(new { code = "catalog_not_seeded" });
+
+        var catalog = JsonNode.Parse(json) as JsonObject;
+        if (catalog is null || catalog["courses"] is not JsonArray)
+            return Results.Problem(title: "Course catalog is invalid", statusCode: 500);
+        var queue = CourseReviewQueueProjection.Build(catalog, academyId, resolvedLimit, resolvedOffset);
+        return Results.Ok(queue);
+    }
+    catch (JsonException)
+    {
+        return Results.Problem(title: "Course catalog is invalid", statusCode: 500);
+    }
+}).RequireAuthorization("SuperAdmin").RequireRateLimiting("course-review-queue");
+
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content, IdentityStore identity,
     EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
@@ -1693,7 +1735,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
                 ["notes"] = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim()
             }, ct);
     return ToWriteResult(result);
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization("SuperAdmin").RequireRateLimiting("course-review-queue");
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
