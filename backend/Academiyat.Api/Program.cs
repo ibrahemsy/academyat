@@ -515,10 +515,11 @@ app.MapGet("/api/v1/media/{assetId:guid}", async (
     if (stream is null) return Results.NotFound();
     context.Response.Headers["Content-Disposition"] = "inline";
     context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["Pragma"] = "no-cache";
     context.Response.Headers["Referrer-Policy"] = "no-referrer";
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
-}).RequireAuthorization();
+}).RequireAuthorization().RequireRateLimiting("media-access");
 
 app.MapGet("/api/v1/health/ready", (IdentityStore store) => Results.Ok(new
 {
