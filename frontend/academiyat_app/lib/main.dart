@@ -934,10 +934,59 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
   Future<void> _loadEnrollment() async {
-    final saved = await _tokenStorage.read(
-      key: 'enrollment:${widget.academyId}:${widget.courseId}',
-    );
-    if (mounted && saved != null) setState(() => _enrollmentId = saved);
+    final storageKey = 'enrollment:${widget.academyId}:${widget.courseId}';
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
+    if (token == null || token.isEmpty) {
+      await _tokenStorage.delete(key: storageKey);
+      if (mounted) setState(() => _enrollmentId = null);
+      return;
+    }
+
+    try {
+      // The API is authoritative: local secure storage is only a cache and may
+      // be empty after reinstall, sign-in on another device, or account switch.
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر التحقق من تسجيل الدورة (HTTP ${response.statusCode}).');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! List) {
+        throw const FormatException('صيغة تسجيلات الطالب غير صحيحة.');
+      }
+      Map<String, dynamic>? matchingEnrollment;
+      for (final item in decoded.whereType<Map>()) {
+        final enrollment = Map<String, dynamic>.from(item);
+        if (enrollment['academyId'] == widget.academyId
+            && enrollment['courseId'] == widget.courseId
+            && enrollment['status'] == 'active') {
+          matchingEnrollment = enrollment;
+          break;
+        }
+      }
+      final serverEnrollmentId =
+          matchingEnrollment?['enrollmentId']?.toString();
+      if (serverEnrollmentId == null || serverEnrollmentId.isEmpty) {
+        await _tokenStorage.delete(key: storageKey);
+        if (mounted) setState(() {
+          _enrollmentId = null;
+          _enrollmentMessage = null;
+        });
+        return;
+      }
+      await _tokenStorage.write(key: storageKey, value: serverEnrollmentId);
+      if (mounted) setState(() {
+        _enrollmentId = serverEnrollmentId;
+        _enrollmentMessage = null;
+      });
+    } catch (error) {
+      if (mounted) setState(() {
+        _enrollmentMessage = error.toString().replaceFirst('Exception: ', '');
+      });
+    }
   }
 
   Future<void> _enroll() async {
