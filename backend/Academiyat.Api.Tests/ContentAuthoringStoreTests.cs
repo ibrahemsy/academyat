@@ -234,6 +234,75 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Review_course_approval_publishes_and_updates_catalog()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["status"] = "review";
+        course["visibility"] = "private";
+        course["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" };
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.ReviewCourseAsync(
+            "academy-one", "course-one", "approve",
+            Guid.NewGuid().ToString("D"), "تم التحقق من المحتوى", 1, CancellationToken.None);
+
+        Assert.True(result.Success);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("published", saved["status"]!.GetValue<string>());
+        Assert.Equal("public", saved["visibility"]!.GetValue<string>());
+        Assert.Equal("approved", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(2, saved["contentVersion"]!.GetValue<int>());
+        var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        Assert.Equal("published", catalog["courses"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("approved", catalog["courses"]![0]!["reviewStatus"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task Review_course_rejects_stale_version_and_does_not_publish()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["status"] = "review";
+        course["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" };
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.ReviewCourseAsync(
+            "academy-one", "course-one", "approve",
+            Guid.NewGuid().ToString("D"), null, 9, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("version_conflict", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("review", saved["status"]!.GetValue<string>());
+        Assert.Equal("needs_review", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task Review_course_prevents_creator_self_approval()
+    {
+        await SeedAcademyAndCourseAsync();
+        var creatorId = Guid.NewGuid();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["status"] = "review";
+        course["provenance"] = new JsonObject
+        {
+            ["reviewStatus"] = "needs_review",
+            ["createdByUserId"] = creatorId.ToString("D")
+        };
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.ReviewCourseAsync(
+            "academy-one", "course-one", "approve",
+            creatorId.ToString("D"), null, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("creator_cannot_review_own_course", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("review", saved["status"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Update_course_preserves_persisted_publication_and_review_state()
     {
         await SeedAcademyAndCourseAsync();
