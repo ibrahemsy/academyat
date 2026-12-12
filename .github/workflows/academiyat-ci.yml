@@ -183,3 +183,68 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Run learning-intelligence service tests
         run: python -m pytest -q
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Windows desktop scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=windows --project-name academiyat_app --org com.academiyat .
+      - name: Resolve build-time packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Verify built-in runtime dependency policy
+        run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build Windows release
+        working-directory: frontend/academiyat_app
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: |
+          if (-not $env:ACADEMIYAT_API_URL.StartsWith("https://")) {
+            throw "Set the ACADEMIYAT_API_URL repository variable to the production HTTPS API origin."
+          }
+          flutter build windows --release --dart-define=ACADEMIYAT_API_URL="$env:ACADEMIYAT_API_URL"
+      - name: Upload Windows release
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-windows-release
+          path: frontend/academiyat_app/build/windows/x64/runner/Release/
+          if-no-files-found: error
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate iOS scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=ios --project-name academiyat_app --org com.academiyat .
+      - name: Resolve build-time packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Verify built-in runtime dependency policy
+        run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build iOS release (unsigned)
+        working-directory: frontend/academiyat_app
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: |
+          if [[ ! "$ACADEMIYAT_API_URL" =~ ^https:// ]]; then
+            echo "Set the ACADEMIYAT_API_URL repository variable to the production HTTPS API origin."
+            exit 1
+          fi
+          flutter build ios --release --no-codesign --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
+      - name: Upload iOS app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-ios-release-unsigned
+          path: frontend/academiyat_app/build/ios/iphoneos/Runner.app/
+          if-no-files-found: error
