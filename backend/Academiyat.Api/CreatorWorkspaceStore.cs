@@ -12,6 +12,16 @@ public sealed record CreatorWorkspaceRecord(
     DateTimeOffset UpdatedAt,
     IReadOnlyList<string> CreatorTypes);
 
+public sealed record AdminCreatorWorkspaceRecord(
+    Guid Id,
+    Guid UserId,
+    string Email,
+    string PublicSlug,
+    string Status,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt,
+    IReadOnlyList<string> CreatorTypes);
+
 public sealed record CreatorExternalChannelRecord(
     Guid Id,
     Guid CreatorProfileId,
@@ -183,6 +193,40 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             await transaction.RollbackAsync(cancellationToken);
             throw;
         }
+    }
+
+    public async Task<IReadOnlyList<AdminCreatorWorkspaceRecord>> ListPendingReviewAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<AdminCreatorWorkspaceRecord>();
+        var workspaces = new List<AdminCreatorWorkspaceRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT w.id, w.user_id, u.email, w.public_slug, w.status,
+                   w.created_at, w.updated_at,
+                   COALESCE(array_agg(DISTINCT t.creator_type)
+                       FILTER (WHERE t.creator_type IS NOT NULL), ARRAY[]::text[])
+            FROM creator_workspaces w
+            JOIN educator_profiles ep ON ep.user_id = w.user_id
+            JOIN academy_users u ON u.id = ep.user_id
+            LEFT JOIN creator_profile_types t ON t.creator_profile_id = w.id
+            WHERE w.status = 'pending_review'
+            GROUP BY w.id, w.user_id, u.email, w.public_slug, w.status,
+                     w.created_at, w.updated_at
+            ORDER BY w.created_at ASC
+            LIMIT 500;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            workspaces.Add(new AdminCreatorWorkspaceRecord(
+                reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2),
+                reader.GetString(3), reader.GetString(4),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                reader.GetFieldValue<string[]>(7)));
+        }
+        return workspaces;
     }
 
     public async Task<CreatorWorkspaceRecord?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken)
