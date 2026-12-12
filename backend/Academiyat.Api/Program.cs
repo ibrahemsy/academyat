@@ -1436,7 +1436,8 @@ static async Task<bool> CanManageAcademyAsync(
     string[] allowedRoles, CancellationToken cancellationToken)
 {
     var userId = ActorId(principal);
-    if (userId is null || !await store.IsActiveUserAsync(userId.Value, cancellationToken))
+    if (userId is null || !await store.IsActiveUserAsync(userId.Value, cancellationToken)
+        || !await store.IsAcademyActiveAsync(academyId, cancellationToken))
         return false;
     if (principal.IsInRole("super_admin")) return true;
     return await store.HasAcademyRoleAsync(userId.Value, academyId, allowedRoles, cancellationToken);
@@ -1447,7 +1448,8 @@ static async Task<bool> CanAccessCourseAsync(
     CancellationToken cancellationToken)
 {
     var userId = ActorId(principal);
-    if (userId is null || !await store.IsActiveUserAsync(userId.Value, cancellationToken))
+    if (userId is null || !await store.IsActiveUserAsync(userId.Value, cancellationToken)
+        || !await store.IsAcademyActiveAsync(academyId, cancellationToken))
         return false;
     if (principal.IsInRole("super_admin")) return true;
     if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
