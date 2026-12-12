@@ -85,10 +85,10 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
 
         var root = Root;
         Directory.CreateDirectory(root);
-        EnsureNotReparsePoint(root);
+        EnsureSafeStoragePath(root);
         var directory = Path.Combine(root, academyId);
         Directory.CreateDirectory(directory);
-        EnsureNotReparsePoint(directory);
+        EnsureSafeStoragePath(directory);
         var fileName = $"{assetId:N}{extension}";
         var fullPath = Path.Combine(directory, fileName);
         try
@@ -162,33 +162,64 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
 
         var root = Path.GetFullPath(Root);
         var directory = Path.Combine(root, parts[0]);
-        if (IsReparsePoint(root) || IsReparsePoint(directory))
-            return null;
-
         var path = Path.GetFullPath(Path.Combine(directory, parts[1]));
         var comparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
-        if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison))
-            return null;
-        // Reject a media file replaced with a symlink/reparse point. Checking only
-        // the academy directory would still allow a single-file link to escape storage.
-        if (!File.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+        if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison)
+            || !IsSafeStoragePath(path)
+            || !File.Exists(path))
             return null;
         return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
             1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
     }
 
-    private static bool IsReparsePoint(string path)
+    private static bool IsSafeStoragePath(string path)
     {
-        if (!Directory.Exists(path)) return false;
-        return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+        var fullPath = Path.GetFullPath(path);
+        var filesystemRoot = Path.GetPathRoot(fullPath);
+        if (string.IsNullOrEmpty(filesystemRoot)) return false;
+
+        var current = filesystemRoot;
+        var relative = Path.GetRelativePath(filesystemRoot, fullPath);
+        foreach (var segment in relative.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, segment);
+            if (HasReparsePointOrCannotInspect(current)) return false;
+        }
+        return true;
     }
 
-    private static void EnsureNotReparsePoint(string path)
+    private static bool HasReparsePointOrCannotInspect(string path)
     {
-        if (IsReparsePoint(path))
-            throw new InvalidOperationException("Private media storage cannot use symbolic links or junctions.");
+        try
+        {
+            return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+        }
+        catch (FileNotFoundException)
+        {
+            return false;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return false;
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+
+    private static void EnsureSafeStoragePath(string path)
+    {
+        if (!IsSafeStoragePath(path))
+            throw new InvalidOperationException("Private media storage cannot traverse symbolic links or reparse points.");
     }
 
     public Task DeleteAsync(string storageKey)
@@ -206,14 +237,12 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
 
         var root = Path.GetFullPath(Root);
         var directory = Path.Combine(root, parts[0]);
-        if (IsReparsePoint(root) || IsReparsePoint(directory))
-            return Task.CompletedTask;
-
         var path = Path.GetFullPath(Path.Combine(directory, parts[1]));
         var comparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
-        if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison))
+        if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison)
+            || !IsSafeStoragePath(path))
             return Task.CompletedTask;
 
         // File.Delete removes a symbolic-link entry itself; it does not delete
