@@ -1382,6 +1382,45 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
     return Results.Ok(new { academyId, courseId, instructor = email, status = "unassigned" });
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/academies/{academyId}/courses/{courseId}/submit-review", async (
+    string academyId, string courseId, SubmitCourseForReviewRequest request,
+    ContentAuthoringStore content, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (principal.IsInRole("super_admin"))
+        return Results.Forbid();
+    if (!await identity.IsInstructorAssignedAsync(actorId.Value, academyId, courseId, ct)
+        && !await identity.HasAcademyRoleAsync(actorId.Value, academyId, ["academy_admin"], ct))
+    {
+        var courseJson = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
+        if (courseJson is null) return Results.NotFound(new { code = "course_not_found" });
+        try
+        {
+            var document = JsonNode.Parse(courseJson)?.AsObject();
+            var creatorId = document?["provenance"]?["createdByUserId"]?.ToString();
+            if (!Guid.TryParse(creatorId, out var creatorGuid) || creatorGuid != actorId.Value)
+                return Results.Forbid();
+        }
+        catch (JsonException)
+        {
+            return Results.Problem(title: "Course document is invalid", statusCode: 500);
+        }
+    }
+
+    var result = await content.SubmitCourseForReviewAsync(
+        academyId, courseId, actorId.Value.ToString("D"), request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(actorId, academyId, "course.submitted_for_review",
+            "course", courseId, new JsonObject
+            {
+                ["contentVersion"] = result.Document?["contentVersion"]?.DeepClone()
+            }, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", async (
     string academyId, string courseId, ReviewCourseRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
@@ -1624,6 +1663,7 @@ static IResult ToWriteResult(ContentWriteResult result)
         "creator_cannot_review_own_course" => Results.Json(
             new { code = result.Error, message = "لا يمكن لمنشئ الدورة اعتماد محتواه بنفسه." },
             statusCode: StatusCodes.Status403Forbidden),
+        "course_not_resubmittable" or "course_submitter_not_owner" => Results.Conflict(new { code = result.Error, message = "لا يمكن إرسال هذه الدورة للمراجعة بهذه الحالة أو بهذه الصلاحية." }),
         "course_not_awaiting_review" => Results.Conflict(new { code = result.Error, message = "هذه الدورة ليست ضمن قائمة انتظار المراجعة." }),
         "version_conflict" => Results.Conflict(new { code = result.Error, message = "أُجري تعديل أحدث على المحتوى. أعد تحميله ثم حاول مجدداً." }),
         "version_exhausted" => Results.Conflict(new { code = result.Error, message = "تعذر حفظ التعديل لأن عدّاد إصدار هذا المستند بلغ الحد الأقصى. يلزم إجراء صيانة للمستند قبل متابعة التحرير." }),
@@ -1638,6 +1678,7 @@ app.Run();
 
 public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
 public sealed record ReviewCourseRequest(string Decision, string? Notes, int ExpectedVersion);
+public sealed record SubmitCourseForReviewRequest(int ExpectedVersion);
 
 
 public sealed record RegisterRequest(string Email, string Password, string AcademyId);
