@@ -80,6 +80,24 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public async Task Attach_course_media_rejects_empty_asset_or_invalid_version(bool emptyAsset, int expectedVersion)
+    {
+        await SeedAcademyAndCourseAsync();
+
+        var result = await _store.AttachCourseMediaAssetAsync(
+            "academy-one", "course-one", emptyAsset ? Guid.Empty : Guid.NewGuid(),
+            "video", expectedVersion, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_media_target", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, saved["contentVersion"]!.GetValue<int>());
+        Assert.Null(saved["media"]);
+    }
+
+    [Theory]
     [InlineData("../outside", null, "video", false, 1)]
     [InlineData(null, "lesson/escape", "pdf", false, 1)]
     [InlineData("unit-one", "lesson-one", "video", false, 1)]
