@@ -1609,6 +1609,11 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
             WHERE m.academy_id = @academy AND m.user_id = @learner
               AND m.status = 'active' AND m.role = 'student'
+              AND NOT EXISTS (
+                  SELECT 1 FROM course_enrollments e
+                  WHERE e.academy_id = m.academy_id AND e.course_id = @course
+                    AND e.user_id = m.user_id AND e.status IN ('active','completed')
+              )
             ON CONFLICT (idempotency_key) DO NOTHING
             RETURNING id;
             """, connection, transaction))
@@ -1637,8 +1642,35 @@ public sealed class IdentityStore : IAsyncDisposable
                 await using var reader = await existing.ExecuteReaderAsync(cancellationToken);
                 if (!await reader.ReadAsync(cancellationToken))
                 {
+                    await reader.CloseAsync();
+                    await using var eligibility = new NpgsqlCommand("""
+                        SELECT
+                            EXISTS (
+                                SELECT 1 FROM academy_memberships m
+                                JOIN academy_users u ON u.id = m.user_id AND u.is_active = true
+                                JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
+                                WHERE m.academy_id = @academy AND m.user_id = @learner
+                                  AND m.status = 'active' AND m.role = 'student'
+                            ),
+                            EXISTS (
+                                SELECT 1 FROM course_enrollments e
+                                WHERE e.academy_id = @academy AND e.course_id = @course
+                                  AND e.user_id = @learner AND e.status IN ('active','completed')
+                            );
+                        """, connection, transaction);
+                    eligibility.Parameters.AddWithValue("academy", academyId);
+                    eligibility.Parameters.AddWithValue("learner", learnerId);
+                    eligibility.Parameters.AddWithValue("course", courseId);
+                    await using var eligibilityReader = await eligibility.ExecuteReaderAsync(cancellationToken);
+                    await eligibilityReader.ReadAsync(cancellationToken);
+                    var hasMembership = eligibilityReader.GetBoolean(0);
+                    var alreadyEnrolled = eligibilityReader.GetBoolean(1);
+                    await eligibilityReader.CloseAsync();
                     await transaction.RollbackAsync(cancellationToken);
-                    return (null, null, false, "active_student_membership_required");
+                    return (null, null, false,
+                        !hasMembership ? "active_student_membership_required"
+                        : alreadyEnrolled ? "course_already_enrolled"
+                        : "checkout_order_not_created");
                 }
                 var existingId = reader.GetGuid(0);
                 var status = reader.GetString(1);
