@@ -5243,7 +5243,8 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                         && (course['reviewStatus'] == 'needs_review'
                                             || course['reviewStatus'] == 'rejected'))
                                     || (widget.role == 'instructor'
-                                        && course['reviewStatus'] == 'needs_review')))
+                                        && (course['reviewStatus'] == 'needs_review'
+                                            || course['reviewStatus'] == 'rejected')))
                               IconButton(
                                 tooltip: 'إرسال للمراجعة',
                                 onPressed: _savingMember ? null : () => _submitCourseForReview(course),
