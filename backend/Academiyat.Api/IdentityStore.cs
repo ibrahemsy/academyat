@@ -1345,6 +1345,10 @@ public sealed class IdentityStore : IAsyncDisposable
         IReadOnlyCollection<(string LevelId, string LessonId)> requiredLessons,
         CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty || enrollmentId == Guid.Empty
+            || string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(courseId))
+            return (null, "invalid_certificate_identity");
+        if (requiredLessons is null) return (null, "course_has_invalid_published_lessons");
         if (requiredLessons.Count == 0) return (null, "course_has_no_published_lessons");
         if (requiredLessons.Any(lesson =>
             string.IsNullOrWhiteSpace(lesson.LevelId) || string.IsNullOrWhiteSpace(lesson.LessonId)))
@@ -1520,6 +1524,10 @@ public sealed class IdentityStore : IAsyncDisposable
         string assessmentId, AssessmentGrade grade,
         CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty || enrollmentId == Guid.Empty
+            || string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(courseId)
+            || string.IsNullOrWhiteSpace(assessmentId) || grade is null)
+            throw new ArgumentException("Assessment submission identity and grade are required.");
         if (_dataSource is null) throw new InvalidOperationException("Identity database is not configured.");
         var attemptId = Guid.NewGuid();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
