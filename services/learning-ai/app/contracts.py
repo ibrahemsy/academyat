@@ -27,6 +27,20 @@ class CourseCandidate(ContractModel):
     topics: list[ShortText] = Field(default_factory=list, max_length=30)
     level: CourseLevel = "all_levels"
 
+    @field_validator("title")
+    @classmethod
+    def validate_title_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("title_required")
+        return value
+
+    @field_validator("topics")
+    @classmethod
+    def validate_topics_not_blank(cls, values: list[str]) -> list[str]:
+        if any(not value.strip() for value in values):
+            raise ValueError("topic_required")
+        return values
+
     @field_validator("academy_id", "course_id")
     @classmethod
     def validate_identifier(cls, value: str) -> str:
@@ -41,6 +55,20 @@ class CourseRecommendationRequest(ContractModel):
     learner_level: LearnerLevel = "unknown"
     # The caller must supply only published courses visible to this user.
     candidates: list[CourseCandidate] = Field(min_length=1, max_length=100)
+
+    @field_validator("goal")
+    @classmethod
+    def validate_goal_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("goal_required")
+        return value
+
+    @field_validator("interests")
+    @classmethod
+    def validate_interests_not_blank(cls, values: list[str]) -> list[str]:
+        if any(not value.strip() for value in values):
+            raise ValueError("interest_required")
+        return values
 
     @model_validator(mode="after")
     def reject_duplicate_candidates(self):
