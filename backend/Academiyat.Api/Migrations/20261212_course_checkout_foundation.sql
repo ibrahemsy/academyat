@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS marketplace_course_orders (
     id uuid PRIMARY KEY,
     learner_user_id uuid NOT NULL REFERENCES academy_users(id) ON DELETE RESTRICT,
     academy_id text NOT NULL REFERENCES academies(id) ON DELETE RESTRICT,
+    FOREIGN KEY (academy_id, learner_user_id)
+        REFERENCES academy_memberships(academy_id, user_id) ON DELETE RESTRICT,
     idempotency_key text NOT NULL UNIQUE,
     currency_code char(3) NOT NULL CHECK (currency_code ~ '^[A-Z]{3}$'),
     subtotal_minor bigint NOT NULL CHECK (subtotal_minor >= 0),
