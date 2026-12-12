@@ -113,6 +113,94 @@ public sealed class CourseContentStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Course_document_with_mismatched_identity_is_not_served()
+    {
+        var courseDirectory = Path.Combine(_root, "academies", "academy-one", "courses", "course-one");
+        Directory.CreateDirectory(courseDirectory);
+        await File.WriteAllTextAsync(Path.Combine(courseDirectory, "course.json"), """
+        {
+          "documentType": "course",
+          "id": "different-course",
+          "status": "published",
+          "visibility": "public",
+          "provenance": { "reviewStatus": "approved" },
+          "levelRefs": []
+        }
+        """);
+
+        var json = await _store.ReadCourseAsync(
+            "academy-one", "course-one", CancellationToken.None);
+
+        Assert.Null(json);
+    }
+
+    [Fact]
+    public async Task Level_document_with_mismatched_identity_is_not_served()
+    {
+        var courseDirectory = Path.Combine(_root, "academies", "academy-one", "courses", "course-one");
+        var levelsDirectory = Path.Combine(courseDirectory, "levels");
+        Directory.CreateDirectory(levelsDirectory);
+        await File.WriteAllTextAsync(Path.Combine(courseDirectory, "course.json"), """
+        {
+          "documentType": "course",
+          "id": "course-one",
+          "status": "published",
+          "visibility": "public",
+          "provenance": { "reviewStatus": "approved" },
+          "levelRefs": [{ "id": "level-one", "status": "published", "reviewStatus": "approved" }]
+        }
+        """);
+        await File.WriteAllTextAsync(Path.Combine(levelsDirectory, "level-one.json"), """
+        {
+          "documentType": "level",
+          "id": "different-level",
+          "courseId": "course-one",
+          "status": "published",
+          "provenance": { "reviewStatus": "approved" },
+          "units": []
+        }
+        """);
+
+        var json = await _store.ReadLevelAsync(
+            "academy-one", "course-one", "level-one", CancellationToken.None);
+
+        Assert.Null(json);
+    }
+
+    [Fact]
+    public async Task Level_document_bound_to_another_course_is_not_served()
+    {
+        var courseDirectory = Path.Combine(_root, "academies", "academy-one", "courses", "course-one");
+        var levelsDirectory = Path.Combine(courseDirectory, "levels");
+        Directory.CreateDirectory(levelsDirectory);
+        await File.WriteAllTextAsync(Path.Combine(courseDirectory, "course.json"), """
+        {
+          "documentType": "course",
+          "id": "course-one",
+          "status": "published",
+          "visibility": "public",
+          "provenance": { "reviewStatus": "approved" },
+          "levelRefs": [{ "id": "level-one", "status": "published", "reviewStatus": "approved" }]
+        }
+        """);
+        await File.WriteAllTextAsync(Path.Combine(levelsDirectory, "level-one.json"), """
+        {
+          "documentType": "level",
+          "id": "level-one",
+          "courseId": "different-course",
+          "status": "published",
+          "provenance": { "reviewStatus": "approved" },
+          "units": []
+        }
+        """);
+
+        var json = await _store.ReadLevelAsync(
+            "academy-one", "course-one", "level-one", CancellationToken.None);
+
+        Assert.Null(json);
+    }
+
+    [Fact]
     public async Task Oversized_course_document_is_rejected_before_json_parsing()
     {
         var courseDirectory = Path.Combine(_root, "academies", "academy-one", "courses", "course-one");
