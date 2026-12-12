@@ -28,8 +28,10 @@ public static class MultipartMediaUploadReader
         Guid assetId,
         CancellationToken cancellationToken)
     {
-        if (request.ContentLength is > 2_157_969_408L)
-            throw new InvalidDataException("Media request is too large.");
+        if (!IsValidContentIdentifier(academyId) || assetId == Guid.Empty)
+            throw new InvalidDataException("Invalid media storage identity.");
+        if (request.ContentLength is <= 0 or > 2_157_969_408L)
+            throw new InvalidDataException("Media request size is outside the permitted range.");
 
         if (!MediaTypeHeaderValue.TryParse(request.ContentType, out var mediaType)
             || !string.Equals(mediaType.MediaType.Value, "multipart/form-data", StringComparison.OrdinalIgnoreCase))
