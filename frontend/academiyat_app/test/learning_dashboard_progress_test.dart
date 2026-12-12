@@ -70,4 +70,70 @@ void main() {
       {'trackedLessons': 1, 'averageProgressPercent': -20},
     ]), 50);
   });
+  test('resolves the active enrollment for the exact academy and course', () {
+    final enrollments = [
+      {
+        'enrollmentId': 'other-academy',
+        'academyId': 'academy-b',
+        'courseId': 'course-a',
+        'status': 'active',
+      },
+      {
+        'enrollmentId': 'completed-course',
+        'academyId': 'academy-a',
+        'courseId': 'course-a',
+        'status': 'completed',
+      },
+      {
+        'enrollmentId': 'matching-enrollment',
+        'academyId': 'academy-a',
+        'courseId': 'course-a',
+        'status': 'active',
+      },
+    ];
+
+    expect(
+      findActiveEnrollmentId(
+        enrollments,
+        academyId: 'academy-a',
+        courseId: 'course-a',
+      ),
+      'matching-enrollment',
+    );
+  });
+
+  test('does not resolve an enrollment from another course or invalid identity', () {
+    final enrollments = [
+      {
+        'enrollmentId': 'other-course',
+        'academyId': 'academy-a',
+        'courseId': 'course-b',
+        'status': 'active',
+      },
+      {
+        'enrollmentId': 'missing-id',
+        'academyId': 'academy-a',
+        'courseId': 'course-a',
+        'status': 'active',
+      },
+    ];
+
+    expect(
+      findActiveEnrollmentId(
+        enrollments,
+        academyId: 'academy-a',
+        courseId: 'course-a',
+      ),
+      isNull,
+    );
+    expect(
+      findActiveEnrollmentId(
+        enrollments,
+        academyId: ' ',
+        courseId: 'course-a',
+      ),
+      isNull,
+    );
+  });
+
 }
