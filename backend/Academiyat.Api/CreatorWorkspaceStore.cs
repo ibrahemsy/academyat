@@ -10,7 +10,9 @@ public sealed record CreatorWorkspaceRecord(
     string Status,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
-    IReadOnlyList<string> CreatorTypes);
+    IReadOnlyList<string> CreatorTypes,
+    string? ReviewNotes = null,
+    DateTimeOffset? ReviewedAt = null);
 
 public sealed record AdminCreatorWorkspaceRecord(
     Guid Id,
@@ -235,7 +237,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            SELECT id, public_slug, status, created_at, updated_at
+            SELECT id, public_slug, status, created_at, updated_at, review_notes, reviewed_at
             FROM creator_workspaces
             WHERE user_id = @user_id;
             """, connection);
@@ -249,6 +251,10 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         var status = reader.GetString(2);
         var createdAt = reader.GetDateTime(3);
         var updatedAt = reader.GetDateTime(4);
+        var reviewNotes = reader.IsDBNull(5) ? null : reader.GetString(5);
+        var reviewedAt = reader.IsDBNull(6)
+            ? (DateTimeOffset?)null
+            : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc));
         await reader.CloseAsync();
 
         var types = new List<string>();
@@ -267,7 +273,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             id, userId, slug, status,
             new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
             new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
-            types);
+            types, reviewNotes, reviewedAt);
     }
 
     public async Task<CreatorWorkspaceRecord?> GetBySlugAsync(string publicSlug, CancellationToken cancellationToken)
