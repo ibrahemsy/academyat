@@ -30,6 +30,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
+builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
@@ -221,6 +222,7 @@ var identityStore = app.Services.GetRequiredService<IdentityStore>();
 await identityStore.InitializeAsync(app.Configuration);
 
 app.MapHealthChecks("/health/live");
+app.MapEducatorProfileEndpoints();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", async (
     string academyId, string courseId, HttpRequest request,
