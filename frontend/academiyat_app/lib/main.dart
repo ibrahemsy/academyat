@@ -115,6 +115,7 @@ Uri buildCertificatePageUri({
   required String apiUrl,
   required String certificateNumber,
   String? pageUrl,
+  bool requireHttps = kReleaseMode,
 }) {
   final normalizedApi = apiUrl.trim().replaceFirst(RegExp(r'/+$'), '');
   final apiUri = Uri.tryParse(normalizedApi);
@@ -154,7 +155,7 @@ Uri buildCertificatePageUri({
       !targetUri.hasScheme ||
       targetUri.host.isEmpty ||
       !{'http', 'https'}.contains(targetUri.scheme.toLowerCase()) ||
-      (kReleaseMode && targetUri.scheme.toLowerCase() != 'https') ||
+      (requireHttps && targetUri.scheme.toLowerCase() != 'https') ||
       targetUri.userInfo.isNotEmpty ||
       targetUri.hasFragment) {
     throw ArgumentError.value(
