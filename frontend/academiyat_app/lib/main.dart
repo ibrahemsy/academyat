@@ -3511,10 +3511,14 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                     FilledButton(
                       onPressed: _savingMember ? null : () {
                         final academy = snapshot.data!.academies.firstWhere(
-                          (item) => item['id'] == widget.academyId,
-                          orElse: () => {'stage': 'professional'},
+                          (item) => item.id == widget.academyId,
+                          orElse: () => Academy(
+                            id: widget.academyId,
+                            title: const {},
+                            stage: 'professional',
+                          ),
                         );
-                        _createAcademyCourse(academy['stage']?.toString() ?? 'professional');
+                        _createAcademyCourse(academy.stage);
                       },
                       child: const Text('إنشاء الدورة كمسودة'),
                     ),
