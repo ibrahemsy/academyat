@@ -1421,15 +1421,22 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
 
 
 app.MapGet("/api/v1/academies/{academyId}/admin/catalog/courses", async (
-    string academyId, CourseContentStore content, IdentityStore identity,
-    ClaimsPrincipal principal, CancellationToken ct) =>
+    string academyId, CourseContentStore content, ContentAuthoringStore authoring,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct))
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin", "instructor"], ct)
+        && !await IsCourseOwnerInAcademyAsync(principal, identity, authoring, academyId, ct))
         return Results.Forbid();
     IReadOnlyCollection<string>? assignedCourseIds = null;
+    var actorId = ActorId(principal);
     if (!principal.IsInRole("super_admin")
-        && !await identity.HasAcademyRoleAsync(ActorId(principal)!.Value, academyId, ["academy_admin"], ct))
-        assignedCourseIds = await identity.GetAssignedCourseIdsAsync(ActorId(principal)!.Value, academyId, ct);
+        && actorId is not null
+        && !await identity.HasAcademyRoleAsync(actorId.Value, academyId, ["academy_admin"], ct))
+    {
+        var assigned = await identity.GetAssignedCourseIdsAsync(actorId.Value, academyId, ct);
+        var owned = await authoring.ListOwnedCourseIdsAsync(academyId, actorId.Value, ct);
+        assignedCourseIds = assigned.Concat(owned).Distinct(StringComparer.Ordinal).ToArray();
+    }
     var json = await content.ReadAcademyCatalogAsync(academyId, ct, assignedCourseIds);
     return json is null
         ? Results.NotFound(new { code = "academy_catalog_not_found" })
@@ -1736,6 +1743,17 @@ static string LocalizedCatalogText(JsonElement course, string propertyName, stri
 
 static Guid? ActorId(ClaimsPrincipal principal) =>
     Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+static async Task<bool> IsCourseOwnerInAcademyAsync(
+    ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore content,
+    string academyId, CancellationToken cancellationToken)
+{
+    var userId = ActorId(principal);
+    if (userId is null || !await identity.IsActiveUserAsync(userId.Value, cancellationToken)
+        || !await identity.IsAcademyActiveAsync(academyId, cancellationToken))
+        return false;
+    return (await content.ListOwnedCourseIdsAsync(academyId, userId.Value, cancellationToken)).Count > 0;
+}
 
 static async Task<bool> CanManageAcademyAsync(
     ClaimsPrincipal principal, IdentityStore store, string academyId,
