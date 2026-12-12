@@ -1719,9 +1719,8 @@ public sealed class IdentityStore : IAsyncDisposable
         Guid learnerId;
         string courseId;
         Guid reviewId;
-        string status;
         await using (var read = new NpgsqlCommand("""
-            SELECT o.learner_user_id, o.course_snapshot->>'courseId', r.id, o.status
+            SELECT o.learner_user_id, o.course_snapshot->>'courseId', r.id
             FROM marketplace_course_orders o
             JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
             JOIN academy_memberships reviewer_membership
@@ -1749,7 +1748,6 @@ public sealed class IdentityStore : IAsyncDisposable
             learnerId = reader.GetGuid(0);
             courseId = reader.GetString(1);
             reviewId = reader.GetGuid(2);
-            status = reader.GetString(3);
         }
 
         var approved = decision == "approve";
