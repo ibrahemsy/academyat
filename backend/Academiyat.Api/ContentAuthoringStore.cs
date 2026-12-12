@@ -383,6 +383,21 @@ public sealed class ContentAuthoringStore(
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
             var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
             var updatedCourse = (JsonObject)replacement.DeepClone();
+            // Editorial lifecycle is server-managed. General course editing must
+            // never publish, unpublish, or silently approve a course by changing
+            // fields in the submitted JSON document.
+            updatedCourse["status"] = originalCourse["status"]?.DeepClone();
+            updatedCourse["visibility"] = originalCourse["visibility"]?.DeepClone();
+            if (originalCourse["provenance"] is JsonObject originalProvenance
+                && originalProvenance.ContainsKey("reviewStatus"))
+            {
+                if (updatedCourse["provenance"] is not JsonObject updatedProvenance)
+                {
+                    updatedProvenance = new JsonObject();
+                    updatedCourse["provenance"] = updatedProvenance;
+                }
+                updatedProvenance["reviewStatus"] = originalProvenance["reviewStatus"]?.DeepClone();
+            }
             // Level references are server-managed: a course edit must not be able to
             // detach existing level documents by submitting a shortened or empty array.
             updatedCourse["levelRefs"] = originalCourse["levelRefs"]?.DeepClone() ?? new JsonArray();
