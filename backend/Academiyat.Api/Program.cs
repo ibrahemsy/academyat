@@ -1586,6 +1586,9 @@ static IResult ToWriteResult(ContentWriteResult result)
     if (result.Success) return Results.Ok(result.Document);
     return result.Error switch
     {
+        "document_too_large" => Results.Json(
+            new { code = result.Error, message = "حجم مستند المحتوى يتجاوز الحد المسموح." },
+            statusCode: StatusCodes.Status413PayloadTooLarge),
         "version_conflict" => Results.Conflict(new { code = result.Error, message = "أُجري تعديل أحدث على المحتوى. أعد تحميله ثم حاول مجدداً." }),
         "document_not_found" or "level_not_found" or "unit_not_found" or "lesson_not_found" or "assessment_not_found" or "anchor_not_found" => Results.NotFound(new { code = result.Error }),
         "lesson_id_exists" or "live_session_id_exists" => Results.Conflict(new { code = result.Error }),
