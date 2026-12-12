@@ -153,7 +153,7 @@ public sealed class MultipartMediaUploadReaderTests
     {
         const string boundary = "academiyat-order-boundary";
         var body = "--academiyat-order-boundary\r\n"
-            + "Content-Disposition: form-data; name=\\\"file\\\"; filename=\\\"lecture.pdf\\\"\r\n"
+            + "Content-Disposition: form-data; name=\"file\"; filename=\"lecture.pdf\"\r\n"
             + "Content-Type: application/pdf\r\n\r\n%PDF-1.7\r\n"
             + "--academiyat-order-boundary--\r\n";
         var context = new DefaultHttpContext();
