@@ -503,7 +503,12 @@ public sealed class ContentAuthoringStore(
         Guid assetId, string kind, int expectedVersion, CancellationToken cancellationToken) =>
         MutateLevelAsync(LevelPath(academyId, courseId, levelId), academyId, courseId, levelId, expectedVersion, root =>
         {
-            if (kind is not ("video" or "pdf") || (unitId is not null && lessonId is not null))
+            if (kind is not ("video" or "pdf")
+                || (unitId is not null && !Safe(unitId))
+                || (lessonId is not null && !Safe(lessonId))
+                || (unitId is not null && lessonId is not null)
+                || assetId == Guid.Empty
+                || expectedVersion < 1)
                 return "invalid_media_target";
             JsonObject target = root;
             var placement = "level_resource";
