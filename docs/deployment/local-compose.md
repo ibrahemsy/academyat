@@ -15,6 +15,14 @@ cp .env.example .env
 
 Edit `.env` and replace all `CHANGE_ME` values with unique random secrets. In particular, use a stable signing key with at least 32 bytes; do not use the example values in production.
 
+The API receives the key as `Auth__SigningKey` from `ACADEMIYAT_SIGNING_KEY`. Generate it once with a cryptographically secure random generator and keep it in the deployment secret store (not in Git, an image, or a client build). For example:
+
+```sh
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+The API rejects production startup when the signing key is missing or shorter than 32 UTF-8 bytes. Keep the same key across API restarts and replicas: changing it immediately invalidates existing JWT and private-media access tokens. Treat key rotation as a coordinated operation that intentionally signs users out, and restrict access to the secret to deployment operators.
+
 Then run:
 
 ```sh
