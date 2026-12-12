@@ -1715,23 +1715,36 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     try {
       // The API is authoritative: local secure storage is only a cache and may
       // be empty after reinstall, sign-in on another device, or account switch.
-      final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/learning/enrollments'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('تعذر التحقق من تسجيل الدورة (HTTP ${response.statusCode}).');
+      const pageSize = 100;
+      var offset = 0;
+      String? serverEnrollmentId;
+      while (true) {
+        final uri = Uri.parse('$apiBaseUrl/api/v1/learning/enrollments')
+            .replace(queryParameters: {'limit': '$pageSize', 'offset': '$offset'});
+        final response = await http.get(
+          uri,
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 15));
+        if (response.statusCode != 200) {
+          throw Exception('تعذر التحقق من تسجيل الدورة (HTTP ${response.statusCode}).');
+        }
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is! List) {
+          throw const FormatException('صيغة تسجيلات الطالب غير صحيحة.');
+        }
+        final page = decoded.whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList();
+        serverEnrollmentId = findActiveEnrollmentId(
+          page,
+          academyId: widget.academyId,
+          courseId: widget.courseId,
+        );
+        if (serverEnrollmentId != null || page.length < pageSize) break;
+        offset += pageSize;
+        if (offset > 1000000) {
+          throw const FormatException('تجاوزت قائمة التسجيلات الحد المسموح للترقيم.');
+        }
       }
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is! List) {
-        throw const FormatException('صيغة تسجيلات الطالب غير صحيحة.');
-      }
-      final serverEnrollmentId = findActiveEnrollmentId(
-        decoded.whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item)),
-        academyId: widget.academyId,
-        courseId: widget.courseId,
-      );
       if (serverEnrollmentId == null || serverEnrollmentId.isEmpty) {
         await _tokenStorage.delete(key: storageKey);
         if (mounted) setState(() {
@@ -5417,17 +5430,30 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     if (token == null || token.isEmpty) {
       throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
     }
-    final response = await http.get(
-      Uri.parse('$apiBaseUrl/api/v1/learning/enrollments'),
-      headers: {'Authorization': 'Bearer $token'},
-    ).timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) {
-      throw Exception('تعذر تحميل دوراتك (HTTP ${response.statusCode})');
+    const pageSize = 100;
+    var offset = 0;
+    final enrollments = <Map<String, dynamic>>[];
+    while (true) {
+      final uri = Uri.parse('$apiBaseUrl/api/v1/learning/enrollments')
+          .replace(queryParameters: {'limit': '$pageSize', 'offset': '$offset'});
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل دوراتك (HTTP ${response.statusCode})');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! List) throw const FormatException('صيغة قائمة الدورات غير صحيحة');
+      final page = decoded.whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item)).toList();
+      enrollments.addAll(page);
+      if (page.length < pageSize) break;
+      offset += pageSize;
+      if (offset > 1000000) {
+        throw const FormatException('تجاوزت قائمة التسجيلات الحد المسموح للترقيم.');
+      }
     }
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! List) throw const FormatException('صيغة قائمة الدورات غير صحيحة');
-    final enrollments = decoded.whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item)).toList();
     try {
       final catalogue = await CatalogueService().load();
       final titles = <String, String>{};

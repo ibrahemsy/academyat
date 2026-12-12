@@ -124,6 +124,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("learning-enrollments", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
     options.AddPolicy("assessment-submit", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -877,14 +888,18 @@ app.MapPost("/api/v1/learning/recommendations/courses", async (
 }).RequireAuthorization().RequireRateLimiting("learning-recommendations");
 
 app.MapGet("/api/v1/learning/enrollments", async (
-    ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+    int? limit, int? offset, ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     if (!identity.IsAvailable)
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
-    return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, ct));
-}).RequireAuthorization();
+    if (!EnrollmentListLimitPolicy.TryResolve(limit, out var resolvedLimit))
+        return Results.BadRequest(new { code = "invalid_enrollment_list_limit", minimum = 1, maximum = 100 });
+    if (!EnrollmentListLimitPolicy.TryResolveOffset(offset, out var resolvedOffset))
+        return Results.BadRequest(new { code = "invalid_enrollment_list_offset", minimum = 0, maximum = 1000000 });
+    return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, resolvedLimit, resolvedOffset, ct));
+}).RequireAuthorization().RequireRateLimiting("learning-enrollments");
 
 app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
     Guid enrollmentId, string academyId, string courseId, string levelId,
