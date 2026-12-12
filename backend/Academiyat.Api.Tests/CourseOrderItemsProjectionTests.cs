@@ -33,4 +33,17 @@ public sealed class CourseOrderItemsProjectionTests
     {
         Assert.Throws<JsonException>(() => CourseOrderItemsProjection.Parse(json));
     }
+    [Fact]
+    public void Rejects_invalid_later_item_even_when_first_item_is_valid()
+    {
+        const string json = """
+            [
+              { "courseId": "valid", "courseTitle": { "en": "Valid" } },
+              { "courseId": "invalid", "courseTitle": "not-an-object" }
+            ]
+            """;
+
+        Assert.Throws<JsonException>(() => CourseOrderItemsProjection.Parse(json));
+    }
+
 }
