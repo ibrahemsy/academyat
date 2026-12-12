@@ -6270,6 +6270,33 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     }
   }
 
+  Future<void> _resubmitWorkspace() async {
+    if (_saving) return;
+    setState(() { _saving = true; _message = null; });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/creator/workspace/resubmit'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) {
+        throw Exception(_responseMessage(response, 'تعذر إعادة إرسال مساحة المنشئ'));
+      }
+      if (mounted) setState(() {
+        _message = 'تمت إعادة إرسال المساحة إلى قائمة المراجعة.';
+        _messageIsError = false;
+      });
+      await _refresh();
+    } catch (error) {
+      if (mounted) setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   Future<void> _linkChannel() async {
     final id = _channelId.text.trim();
     final title = _channelTitle.text.trim();
@@ -6390,11 +6417,43 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                     child: ListTile(
                       leading: const Icon(Icons.storefront_outlined),
                       title: Text(_workspace!['publicSlug']?.toString() ?? 'مساحة المنشئ'),
-                      subtitle: Text('الحالة: ${_workspace!['status'] ?? 'غير محددة'}'),
+                      subtitle: Text('الحالة: ${switch (_workspace!['status']) {
+                        'pending_review' => 'بانتظار مراجعة الإدارة',
+                        'active' => 'مفعّلة',
+                        'rejected' => 'مرفوضة وتحتاج إلى تعديل',
+                        'suspended' => 'موقوفة',
+                        'closed' => 'مغلقة',
+                        _ => 'مسودة',
+                      }}'),
                       trailing: const Icon(Icons.verified_user_outlined),
                     ),
                   ),
                   Text('مجالات النشاط: ${(_workspace!['creatorTypes'] as List? ?? const []).map((type) => _creatorTypes[type] ?? type).join('، ')}'),
+                  if (_workspace!['reviewNotes'] is String
+                      && (_workspace!['reviewNotes'] as String).trim().isNotEmpty)
+                    Card(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text('ملاحظات الإدارة', style: Theme.of(context).textTheme.titleSmall),
+                            const SizedBox(height: 6),
+                            Text((_workspace!['reviewNotes'] as String).trim()),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (_workspace!['status'] == 'rejected' || _workspace!['status'] == 'draft')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: FilledButton.icon(
+                        onPressed: _saving ? null : _resubmitWorkspace,
+                        icon: const Icon(Icons.send_outlined),
+                        label: Text(_saving ? 'جارٍ الإرسال...' : 'إعادة إرسال للمراجعة'),
+                      ),
+                    ),
                   const SizedBox(height: 18),
                   Text('ربط قناة YouTube تعليمية',
                       style: Theme.of(context).textTheme.titleLarge),
