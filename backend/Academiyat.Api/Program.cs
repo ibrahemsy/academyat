@@ -29,6 +29,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
+builder.Services.AddSingleton<CreatorWorkspaceStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
@@ -623,6 +624,87 @@ app.MapPost("/api/v1/auth/login", async (
     });
 }).RequireRateLimiting("auth");
 
+
+app.MapGet("/api/v1/creator/workspace", async (
+    CreatorWorkspaceStore creators, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var workspace = await creators.GetByUserIdAsync(userId.Value, ct);
+    return workspace is null ? Results.NotFound(new { code = "creator_workspace_not_found" })
+        : Results.Ok(workspace);
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/creator/workspace", async (
+    CreateCreatorWorkspaceRequest request,
+    CreatorWorkspaceStore creators, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    if (!await creators.EnsureEducatorProfileAsync(userId.Value, ct))
+        return Results.NotFound(new { code = "educator_profile_unavailable" });
+
+    var (workspace, error) = await creators.CreateWorkspaceAsync(
+        userId.Value, request.PublicSlug, request.CreatorTypes ?? Array.Empty<string>(), ct);
+    if (error is not null)
+        return error switch
+        {
+            "workspace_already_exists" or "slug_or_workspace_conflict" =>
+                Results.Conflict(new { code = error }),
+            "database_unavailable" => Results.Problem(title: "Creator database is not configured", statusCode: 503),
+            _ => Results.BadRequest(new { code = error })
+        };
+    await identity.RecordAuditEventAsync(userId, null, "creator.workspace_created",
+        "creator_workspace", workspace!.Id.ToString("D"),
+        new JsonObject { ["status"] = workspace.Status, ["publicSlug"] = workspace.PublicSlug }, ct);
+    return Results.Created("/api/v1/creator/workspace", workspace);
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/creator/channels", async (
+    CreatorWorkspaceStore creators, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    return Results.Ok(await creators.ListChannelsAsync(userId.Value, ct));
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/creator/channels/youtube", async (
+    LinkCreatorYouTubeChannelRequest request,
+    CreatorWorkspaceStore creators, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var (channel, error) = await creators.LinkYouTubeChannelAsync(
+        userId.Value, request.ExternalChannelId, request.ChannelTitle, request.ChannelUrl, ct);
+    if (error is not null)
+        return error switch
+        {
+            "workspace_required" => Results.Conflict(new { code = error }),
+            "channel_already_linked" => Results.Conflict(new { code = error }),
+            "database_unavailable" => Results.Problem(title: "Creator database is not configured", statusCode: 503),
+            _ => Results.BadRequest(new { code = error })
+        };
+    await identity.RecordAuditEventAsync(userId, null, "creator.youtube_channel_linked",
+        "creator_channel", channel!.Id.ToString("D"),
+        new JsonObject { ["provider"] = "youtube", ["verificationStatus"] = channel.VerificationStatus }, ct);
+    return Results.Created("/api/v1/creator/channels", channel);
+}).RequireAuthorization();
 
 app.MapPost("/api/v1/auth/change-password", async (
     ChangePasswordRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
@@ -1690,6 +1772,8 @@ public sealed record SubmitCourseForReviewRequest(int ExpectedVersion);
 
 
 public sealed record RegisterRequest(string Email, string Password, string AcademyId);
+public sealed record CreateCreatorWorkspaceRequest(string PublicSlug, string[]? CreatorTypes);
+public sealed record LinkCreatorYouTubeChannelRequest(string ExternalChannelId, string ChannelTitle, string ChannelUrl);
 public sealed record LoginRequest(string Email, string Password);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
