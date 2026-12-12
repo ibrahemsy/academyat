@@ -25,6 +25,7 @@ DYNAMIC_CODE_PATTERNS = {
     "JavaScript dynamic script element": re.compile(r"""document\s*\.\s*createElement\s*\(\s*[\'"]script[\'"]\s*\)""", re.IGNORECASE),
     "JavaScript module loader": re.compile(r"\bSystem\s*\.\s*import\s*\("),
     "worker script loader": re.compile(r"\bimportScripts\s*\("),
+    "runtime WebAssembly compilation or instantiation": re.compile(r"\bWebAssembly\s*\.\s*(?:compile|compileStreaming|instantiate|instantiateStreaming)\s*\("),
 }
 REMOTE_SCRIPT_ASSIGNMENT = re.compile(
     r"""(?:\.\s*src\s*=|\[\s*['"]src['"]\s*\]\s*=|\.setAttribute\s*\(\s*['"]src['"]\s*,)\s*(?:new\s+URL\s*\(\s*)?['"]\s*(?:https?:)?//""",
@@ -160,6 +161,7 @@ DETECTOR_SELF_TESTS = [
     ("eval", DYNAMIC_CODE_PATTERNS["JavaScript eval"], "eval(userInput)", True),
     ("Function constructor", DYNAMIC_CODE_PATTERNS["JavaScript Function constructor"], "new Function(userInput)", True),
     ("Dart deferred import", DYNAMIC_CODE_PATTERNS["Dart deferred library loading"], "import 'x.dart' deferred as x;", True),
+    ("WebAssembly runtime execution", DYNAMIC_CODE_PATTERNS["runtime WebAssembly compilation or instantiation"], "WebAssembly.instantiate(bytes)", True),
     ("local stylesheet", REMOTE_STYLESHEET, '<link rel="stylesheet" href="/assets/app.css">', False),
 ]
 for label, pattern, sample, expected in DETECTOR_SELF_TESTS:
