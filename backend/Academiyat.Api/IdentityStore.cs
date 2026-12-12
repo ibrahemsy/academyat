@@ -1968,13 +1968,8 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken)) return null;
         using var snapshotDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(8));
-        using var itemsDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(11));
         var courseSnapshot = snapshotDocument.RootElement.Clone();
-        var items = itemsDocument.RootElement.Clone();
-        var firstItem = items.ValueKind == System.Text.Json.JsonValueKind.Array
-            && items.GetArrayLength() > 0
-            ? items[0]
-            : default;
+        var orderItems = CourseOrderItemsProjection.Parse(reader.GetString(11));
         return new
         {
             orderId = reader.GetGuid(0),
@@ -1988,13 +1983,9 @@ public sealed class IdentityStore : IAsyncDisposable
             courseSnapshot,
             createdAt = reader.GetDateTime(9),
             paidAt = reader.IsDBNull(10) ? (DateTime?)null : reader.GetDateTime(10),
-            items,
-            courseId = firstItem.ValueKind == System.Text.Json.JsonValueKind.Object
-                ? firstItem.GetProperty("courseId").GetString()
-                : null,
-            courseTitle = firstItem.ValueKind == System.Text.Json.JsonValueKind.Object
-                ? firstItem.GetProperty("courseTitle").Clone()
-                : (System.Text.Json.JsonElement?)null,
+            items = orderItems.Items,
+            courseId = orderItems.FirstCourseId,
+            courseTitle = orderItems.FirstCourseTitle,
             manualReviewStatus = reader.IsDBNull(12) ? null : reader.GetString(12)
         };
     }
@@ -2057,12 +2048,7 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            using var itemsDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(9));
-            var items = itemsDocument.RootElement.Clone();
-            var firstItem = items.ValueKind == System.Text.Json.JsonValueKind.Array
-                && items.GetArrayLength() > 0
-                ? items[0]
-                : default;
+            var orderItems = CourseOrderItemsProjection.Parse(reader.GetString(9));
             orders.Add(new
             {
                 orderId = reader.GetGuid(0),
@@ -2074,13 +2060,9 @@ public sealed class IdentityStore : IAsyncDisposable
                 subtotalMinor = reader.GetInt64(6),
                 discountMinor = reader.GetInt64(7),
                 totalMinor = reader.GetInt64(8),
-                items,
-                courseId = firstItem.ValueKind == System.Text.Json.JsonValueKind.Object
-                    ? firstItem.GetProperty("courseId").GetString()
-                    : null,
-                courseTitle = firstItem.ValueKind == System.Text.Json.JsonValueKind.Object
-                    ? firstItem.GetProperty("courseTitle").Clone()
-                    : (System.Text.Json.JsonElement?)null,
+                items = orderItems.Items,
+                courseId = orderItems.FirstCourseId,
+                courseTitle = orderItems.FirstCourseTitle,
                 manualReviewStatus = reader.IsDBNull(10) ? null : reader.GetString(10),
                 evidenceReference = reader.IsDBNull(11) ? null : reader.GetString(11),
                 createdAt = reader.GetDateTime(12),
