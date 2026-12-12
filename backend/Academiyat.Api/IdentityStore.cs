@@ -1632,11 +1632,11 @@ public sealed class IdentityStore : IAsyncDisposable
             if (inserted is not Guid)
             {
                 await using var existing = new NpgsqlCommand("""
-                    SELECT id, status, learner_user_id, academy_id,
-                           course_snapshot->>'courseId', payment_method,
-                           course_snapshot->'pricing'->>'amountMinor',
-                           course_snapshot->'pricing'->>'discountMinor',
-                           course_snapshot->'pricing'->>'currencyCode', r.evidence_reference
+                    SELECT o.id, o.status, o.learner_user_id, o.academy_id,
+                           o.course_snapshot->>'courseId', o.payment_method,
+                           o.course_snapshot->'pricing'->>'amountMinor',
+                           o.course_snapshot->'pricing'->>'discountMinor',
+                           o.course_snapshot->'pricing'->>'currencyCode', r.evidence_reference
                     FROM marketplace_course_orders o
                     JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
                     WHERE o.idempotency_key = @key
