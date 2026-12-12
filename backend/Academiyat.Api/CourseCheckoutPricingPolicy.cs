@@ -14,7 +14,8 @@ public static class CourseCheckoutPricingPolicy
 {
     public static bool TryResolve(
         string courseJson, string courseId,
-        out CourseCheckoutPrice? price, out string error)
+        out CourseCheckoutPrice? price, out string error,
+        IReadOnlySet<string>? allowedCurrencies = null)
     {
         price = null;
         error = "course_pricing_invalid";
@@ -36,6 +37,14 @@ public static class CourseCheckoutPricingPolicy
                 || currency.GetString() is not { Length: 3 } currencyCode
                 || currencyCode.Any(character => character is < 'A' or > 'Z'))
                 return false;
+
+            // A syntactically valid three-letter code is not proof that the currency
+            // is supported by the academy's finance operations or payment methods.
+            if (allowedCurrencies is not null && !allowedCurrencies.Contains(currencyCode))
+            {
+                error = "course_currency_not_allowed";
+                return false;
+            }
 
             var discountMinor = 0L;
             if (pricing.TryGetProperty("discountMinor", out var discount)
