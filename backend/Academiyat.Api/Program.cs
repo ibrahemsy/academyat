@@ -124,6 +124,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("course-review-queue", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
     options.AddPolicy("assessment-submit", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -1541,7 +1552,7 @@ app.MapGet("/api/v1/admin/course-review-queue", async (
     {
         return Results.Problem(title: "Course catalog is invalid", statusCode: 500);
     }
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization("SuperAdmin").RequireRateLimiting("course-review-queue");
 
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content, IdentityStore identity,
