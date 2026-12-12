@@ -165,6 +165,29 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("دورة اختبار", savedCourse["title"]!["ar"]!.GetValue<string>());
     }
 
+
+    [Fact]
+    public async Task Update_level_rejects_replacement_with_wrong_document_type()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var replacement = (JsonObject)created.Document!.DeepClone();
+        replacement["documentType"] = "course";
+        replacement["title"] = new JsonObject { ["ar"] = "عنوان غير مسموح" };
+
+        var result = await _store.UpdateLevelAsync(
+            "academy-one", "course-one", "level-one", replacement, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("document_identity_mismatch", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        Assert.Equal("level", saved["documentType"]!.GetValue<string>());
+        Assert.Equal("المستوى الأول", saved["title"]!["ar"]!.GetValue<string>());
+    }
+
     private async Task SeedAcademyAndCourseAsync()
     {
         var catalog = new JsonObject
