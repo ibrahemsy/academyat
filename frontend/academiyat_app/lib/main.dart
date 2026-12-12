@@ -232,6 +232,25 @@ String? findActiveEnrollmentId(
   return null;
 }
 
+bool isExplicitlyFreeCoursePricing(Map<String, dynamic> course) {
+  final pricing = course['pricing'];
+  return pricing is Map
+      && pricing['isFree'] == true
+      && pricing['amountMinor'] == 0
+      && (pricing['discountMinor'] == null || pricing['discountMinor'] == 0);
+}
+
+bool hasValidPaidCoursePricing(Map<String, dynamic> course) {
+  final pricing = course['pricing'];
+  if (pricing is! Map || pricing['isFree'] != false) return false;
+  final amount = pricing['amountMinor'];
+  final discount = pricing['discountMinor'] ?? 0;
+  final currency = pricing['currencyCode']?.toString() ?? '';
+  return amount is int && amount > 0
+      && discount is int && discount >= 0 && discount < amount
+      && RegExp(r'^[A-Z]{3}$').hasMatch(currency);
+}
+
 void main() {
   runApp(const AcademiyatApp());
 }
@@ -1768,24 +1787,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
   }
 
-  bool _isExplicitlyFreeCourse(Map<String, dynamic> course) {
-    final pricing = course['pricing'];
-    return pricing is Map
-        && pricing['isFree'] == true
-        && pricing['amountMinor'] == 0
-        && (pricing['discountMinor'] == null || pricing['discountMinor'] == 0);
-  }
+  bool _isExplicitlyFreeCourse(Map<String, dynamic> course) =>
+      isExplicitlyFreeCoursePricing(course);
 
-  bool _hasValidPaidPricing(Map<String, dynamic> course) {
-    final pricing = course['pricing'];
-    if (pricing is! Map || pricing['isFree'] != false) return false;
-    final amount = pricing['amountMinor'];
-    final discount = pricing['discountMinor'] ?? 0;
-    final currency = pricing['currencyCode']?.toString() ?? '';
-    return amount is int && amount > 0
-        && discount is int && discount >= 0 && discount < amount
-        && RegExp(r'^[A-Z]{3}$').hasMatch(currency);
-  }
+  bool _hasValidPaidPricing(Map<String, dynamic> course) =>
+      hasValidPaidCoursePricing(course);
 
   String _formatCoursePrice(Map<String, dynamic> course) {
     final pricing = course['pricing'];
