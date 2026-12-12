@@ -908,8 +908,7 @@ public sealed class ContentAuthoringStore(
             return false;
 
         var current = root;
-        if (Directory.Exists(current)
-            && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+        if (HasReparsePointOrCannotInspect(current))
             return false;
 
         var relative = Path.GetRelativePath(root, fullPath);
@@ -918,12 +917,36 @@ public sealed class ContentAuthoringStore(
             StringSplitOptions.RemoveEmptyEntries))
         {
             current = Path.Combine(current, segment);
-            if ((File.Exists(current) || Directory.Exists(current))
-                && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+            if (HasReparsePointOrCannotInspect(current))
                 return false;
         }
 
         return true;
+    }
+
+    private static bool HasReparsePointOrCannotInspect(string path)
+    {
+        try
+        {
+            return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+        }
+        catch (FileNotFoundException)
+        {
+            return false;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return false;
+        }
+        catch (IOException)
+        {
+            // Fail closed if filesystem metadata cannot be inspected.
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return true;
+        }
     }
 
     private string CoursePath(string academyId, string courseId) =>
