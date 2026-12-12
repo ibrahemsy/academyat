@@ -138,6 +138,42 @@ public sealed class IdentityInputValidationTests
     }
 
     [Theory]
+    [InlineData("", "course", "instructor@example.org")]
+    [InlineData("academy", " ", "instructor@example.org")]
+    [InlineData("academy", "course", "invalid-email")]
+    public async Task Instructor_assignment_rejects_invalid_identity_before_database_access(
+        string academyId, string courseId, string email)
+    {
+        await using var store = CreateStore();
+        var result = await store.AssignCourseInstructorAsync(
+            academyId, courseId, email, Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal(
+            MembershipEmailPolicy.IsValid(email) ? "invalid_assignment_identity" : "invalid_instructor_email",
+            result);
+    }
+
+    [Fact]
+    public async Task Instructor_assignment_rejects_empty_actor_identity_before_database_access()
+    {
+        await using var store = CreateStore();
+        var result = await store.AssignCourseInstructorAsync(
+            "academy", "course", "instructor@example.org", Guid.Empty, CancellationToken.None);
+
+        Assert.Equal("invalid_assignment_identity", result);
+    }
+
+    [Fact]
+    public async Task Instructor_unassignment_rejects_invalid_identity_before_database_access()
+    {
+        await using var store = CreateStore();
+        var result = await store.UnassignCourseInstructorAsync(
+            "academy", "course", "bad email", CancellationToken.None);
+
+        Assert.Equal("invalid_instructor_email", result);
+    }
+
+    [Theory]
     [InlineData(" ", "lesson-1")]
     [InlineData("level-1", "")]
     public async Task Certificate_issuance_rejects_blank_required_lesson_identity_before_database_access(
