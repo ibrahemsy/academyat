@@ -183,7 +183,10 @@ double lessonPlaybackPercent(Duration position, Duration duration, {bool complet
 double calculateWeightedLearningProgress(
   Iterable<Map<String, dynamic>> enrollments,
 ) {
-  var totalLessons = 0;
+  // Keep the running weighted mean instead of accumulating raw
+  // lesson-progress products; this avoids integer overflow and reduces
+  // precision loss on JavaScript-backed Flutter Web builds.
+  var totalLessons = 0.0;
   var weightedProgress = 0.0;
   for (final enrollment in enrollments) {
     // Lesson counts are discrete identifiers/counts, not percentages:
@@ -202,10 +205,12 @@ double calculateWeightedLearningProgress(
         : 0.0;
     final progress = rawProgress.clamp(0.0, 100.0).toDouble();
 
-    totalLessons += tracked;
-    weightedProgress += tracked * progress;
+    final nextTotal = totalLessons + tracked.toDouble();
+    weightedProgress += (progress - weightedProgress) *
+        (tracked / nextTotal);
+    totalLessons = nextTotal;
   }
-  return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
+  return weightedProgress;
 }
 
 void main() {
