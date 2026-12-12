@@ -994,52 +994,15 @@ app.MapPost("/api/v1/learning/checkout/manual", async (
     var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
     if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
 
-    string currencyCode;
-    long amountMinor;
-    long discountMinor;
-    string titleJson;
-    string snapshotJson;
-    try
-    {
-        using var document = JsonDocument.Parse(course);
-        var root = document.RootElement;
-        if (!root.TryGetProperty("pricing", out var pricing)
-            || pricing.ValueKind != JsonValueKind.Object
-            || !pricing.TryGetProperty("isFree", out var isFree)
-            || isFree.ValueKind != JsonValueKind.False
-            || !pricing.TryGetProperty("amountMinor", out var amount)
-            || amount.ValueKind != JsonValueKind.Number
-            || !amount.TryGetInt64(out amountMinor)
-            || amountMinor <= 0
-            || !pricing.TryGetProperty("currencyCode", out var currency)
-            || currency.ValueKind != JsonValueKind.String
-            || currency.GetString() is not { Length: 3 } parsedCurrency
-            || parsedCurrency.Any(character => character is < 'A' or > 'Z'))
-            return Results.Json(new { code = "course_pricing_invalid" }, statusCode: 422);
+    if (!CourseCheckoutPricingPolicy.TryResolve(course, request.CourseId, out var resolvedPrice, out var pricingError))
+        return Results.Json(new { code = pricingError },
+            statusCode: pricingError == "course_content_invalid" ? 422 : 422);
 
-        currencyCode = parsedCurrency;
-        discountMinor = 0;
-        if (pricing.TryGetProperty("discountMinor", out var discount)
-            && (discount.ValueKind != JsonValueKind.Number
-                || !discount.TryGetInt64(out discountMinor)))
-            return Results.Json(new { code = "course_pricing_invalid" }, statusCode: 422);
-        if (discountMinor < 0 || discountMinor >= amountMinor)
-            return Results.Json(new { code = "course_pricing_invalid" }, statusCode: 422);
-
-        titleJson = root.TryGetProperty("title", out var title) && title.ValueKind == JsonValueKind.Object
-            ? title.GetRawText()
-            : "{}";
-        snapshotJson = JsonSerializer.Serialize(new
-        {
-            courseId = request.CourseId,
-            title = root.TryGetProperty("title", out var courseTitle) ? courseTitle.Clone() : JsonSerializer.SerializeToElement(new { }),
-            pricing = new { currencyCode, amountMinor, discountMinor, totalMinor = amountMinor - discountMinor }
-        });
-    }
-    catch (JsonException)
-    {
-        return Results.Json(new { code = "course_content_invalid" }, statusCode: 422);
-    }
+    var currencyCode = resolvedPrice!.CurrencyCode;
+    var amountMinor = resolvedPrice.AmountMinor;
+    var discountMinor = resolvedPrice.DiscountMinor;
+    var titleJson = resolvedPrice.TitleJson;
+    var snapshotJson = resolvedPrice.SnapshotJson;
 
     var result = await identity.CreateManualCourseOrderAsync(
         userId.Value, request.AcademyId, request.CourseId, request.PaymentMethod,
