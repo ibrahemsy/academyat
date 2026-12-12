@@ -2631,7 +2631,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     ),
                   if (!_isExplicitlyFreeCourse(course) && !_hasValidPaidPricing(course)) ...[
                     const SizedBox(height: 8),
-                    const Text('لا يمكن طلب الدفع قبل أن تضبط الأكاديمية سعراً صالحاً وعملاً للدورة.'),
+                    const Text('لا يمكن طلب الدفع قبل أن تضبط الأكاديمية سعراً صالحاً وعملة للدورة.'),
                   ],
                   if (_manualOrderId != null && _enrollmentId == null) ...[
                     const SizedBox(height: 8),
