@@ -312,6 +312,45 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             types);
     }
 
+    public async Task<string?> ReviewWorkspaceAsync(
+        Guid workspaceId, Guid reviewerUserId, string decision, string? notes,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (decision is not ("approve" or "reject")) return "invalid_review_decision";
+        var normalizedNotes = notes?.Trim();
+        if (decision == "reject" && string.IsNullOrWhiteSpace(normalizedNotes))
+            return "review_rejection_reason_required";
+        if (normalizedNotes?.Length > 2000) return "review_notes_too_long";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE creator_workspaces
+            SET status = @status,
+                review_notes = @notes,
+                reviewed_by = @reviewer,
+                reviewed_at = now(),
+                updated_at = now()
+            WHERE id = @id AND status = 'pending_review'
+              AND user_id <> @reviewer
+            RETURNING user_id;
+            """, connection);
+        command.Parameters.AddWithValue("id", workspaceId);
+        command.Parameters.AddWithValue("reviewer", reviewerUserId);
+        command.Parameters.AddWithValue("status", decision == "approve" ? "active" : "rejected");
+        command.Parameters.AddWithValue("notes", (object?)normalizedNotes ?? DBNull.Value);
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        if (result is not null) return null;
+
+        await using var exists = new NpgsqlCommand(
+            "SELECT status, user_id FROM creator_workspaces WHERE id = @id;", connection);
+        exists.Parameters.AddWithValue("id", workspaceId);
+        await using var reader = await exists.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return "workspace_not_found";
+        if (reader.GetGuid(1) == reviewerUserId) return "creator_cannot_review_own_workspace";
+        return "workspace_not_awaiting_review";
+    }
+
     public async Task<(string? Error)> UpdateStatusAsync(
         Guid workspaceId,
         Guid actorUserId,
