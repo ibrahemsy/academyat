@@ -4566,7 +4566,94 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                         )),
                       ),
                     ),
-
+                  if (widget.role == 'academy_admin') ...[
+                    const Divider(height: 32),
+                    Text('تكليف المدربين بالدورات', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    for (final course in courses)
+                      Card(
+                        child: ExpansionTile(
+                          leading: const Icon(Icons.co_present_outlined),
+                          title: Text(_localizedText(course['title']) ?? course['id'].toString()),
+                          subtitle: const Text('عرض المدربين المكلفين وإدارة التكليف'),
+                          childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
+                          children: [
+                            FutureBuilder<List<Map<String, dynamic>>>(
+                              future: _courseInstructors(course['id'].toString()),
+                              builder: (context, instructorSnapshot) {
+                                if (instructorSnapshot.connectionState == ConnectionState.waiting) {
+                                  return const Padding(
+                                    padding: EdgeInsets.all(12),
+                                    child: Center(child: CircularProgressIndicator()),
+                                  );
+                                }
+                                if (instructorSnapshot.hasError) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text('تعذر تحميل قائمة المدربين: ${instructorSnapshot.error}'),
+                                      TextButton(
+                                        onPressed: () => setState(() {
+                                          _instructorsByCourse[course['id'].toString()] =
+                                              _loadCourseInstructors(course['id'].toString());
+                                        }),
+                                        child: const Text('إعادة المحاولة'),
+                                      ),
+                                    ],
+                                  );
+                                }
+                                final instructors = instructorSnapshot.data ?? const [];
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (instructors.isEmpty)
+                                      const Text('لا يوجد مدربون مكلفون بهذه الدورة بعد.'),
+                                    for (final instructor in instructors)
+                                      ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        leading: const Icon(Icons.person_outline),
+                                        title: Text(instructor['email']?.toString() ?? ''),
+                                        subtitle: Text('تاريخ التكليف: ${instructor['assignedAt'] ?? '—'}'),
+                                        trailing: IconButton(
+                                          tooltip: 'إلغاء التكليف',
+                                          onPressed: _savingMember
+                                              ? null
+                                              : () => _removeCourseInstructor(
+                                                  course['id'].toString(),
+                                                  instructor['email'].toString(),
+                                                ),
+                                          icon: const Icon(Icons.person_remove_outlined),
+                                        ),
+                                      ),
+                                    const SizedBox(height: 8),
+                                    TextField(
+                                      controller: _instructorEmail,
+                                      keyboardType: TextInputType.emailAddress,
+                                      textDirection: TextDirection.ltr,
+                                      decoration: const InputDecoration(
+                                        labelText: 'بريد المدرب المسجل في الأكاديمية',
+                                        border: OutlineInputBorder(),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Align(
+                                      alignment: AlignmentDirectional.centerStart,
+                                      child: FilledButton.icon(
+                                        onPressed: _savingMember
+                                            ? null
+                                            : () => _assignCourseInstructor(course['id'].toString()),
+                                        icon: const Icon(Icons.person_add_alt_1),
+                                        label: const Text('إسناد المدرب لهذه الدورة'),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
 
                   if (widget.role == 'academy_admin') ...[
                     const Divider(height: 32),
