@@ -35,7 +35,8 @@ REMOTE_SCRIPT = re.compile(
     re.IGNORECASE,
 )
 REMOTE_MODULE = re.compile(
-    r"""(?:from\s*|import\s*\()\s*["']\s*(?:https?:)?//""",
+    # Catch static bare imports, dynamic imports, and remote re-exports.
+    r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["']\s*(?:https?:)?//""",
     re.IGNORECASE,
 )
 
@@ -73,6 +74,18 @@ for path in APP.rglob("*"):
         FAILURES.append(f"{relative}: dynamically assigned remote executable script URL")
     if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_MODULE.search(source):
         FAILURES.append(f"{relative}: remote executable module URL")
+
+# Regression checks for static and dynamic remote module syntax.
+REMOTE_MODULE_SELF_TESTS = {
+    "static import": 'import "https://cdn.example.invalid/module.js";',
+    "dynamic import": 'import("https://cdn.example.invalid/module.js");',
+    "remote re-export": 'export { value } from "https://cdn.example.invalid/module.js";',
+    "local package import": 'import "package:collection/collection.dart";',
+}
+for label, sample in REMOTE_MODULE_SELF_TESTS.items():
+    expected = label != "local package import"
+    if bool(REMOTE_MODULE.search(sample)) != expected:
+        FAILURES.append(f"remote module detector self-test failed: {label}")
 
 if FAILURES:
     print("Built-in runtime dependency audit failed:")
