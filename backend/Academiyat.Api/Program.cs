@@ -905,6 +905,108 @@ app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyI
         : Results.Content(sessions, "application/json; charset=utf-8");
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/learning/checkout/manual", async (
+    CreateManualCheckoutRequest request, HttpRequest httpRequest, ClaimsPrincipal principal,
+    IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (string.IsNullOrWhiteSpace(request.AcademyId) || request.AcademyId.Length > 128
+        || string.IsNullOrWhiteSpace(request.CourseId) || request.CourseId.Length > 128
+        || request.PaymentMethod is not ("in_person" or "sham_cash")
+        || (request.EvidenceReference?.Length ?? 0) > 500)
+        return Results.BadRequest(new { code = "invalid_checkout_request" });
+
+    var idempotencyKey = httpRequest.Headers["Idempotency-Key"].ToString().Trim();
+    if (idempotencyKey.Length is < 8 or > 128)
+        return Results.BadRequest(new { code = "idempotency_key_required" });
+
+    var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
+    if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
+
+    string currencyCode;
+    long amountMinor;
+    long discountMinor;
+    string titleJson;
+    string snapshotJson;
+    try
+    {
+        using var document = JsonDocument.Parse(course);
+        var root = document.RootElement;
+        if (!root.TryGetProperty("pricing", out var pricing)
+            || pricing.ValueKind != JsonValueKind.Object
+            || !pricing.TryGetProperty("isFree", out var isFree)
+            || isFree.ValueKind != JsonValueKind.False
+            || !pricing.TryGetProperty("amountMinor", out var amount)
+            || amount.ValueKind != JsonValueKind.Number
+            || !amount.TryGetInt64(out amountMinor)
+            || amountMinor <= 0
+            || !pricing.TryGetProperty("currencyCode", out var currency)
+            || currency.ValueKind != JsonValueKind.String
+            || currency.GetString() is not { Length: 3 } parsedCurrency
+            || parsedCurrency.Any(character => character is < 'A' or > 'Z'))
+            return Results.Json(new { code = "course_pricing_invalid" }, statusCode: 422);
+
+        currencyCode = parsedCurrency;
+        discountMinor = 0;
+        if (pricing.TryGetProperty("discountMinor", out var discount)
+            && (discount.ValueKind != JsonValueKind.Number
+                || !discount.TryGetInt64(out discountMinor)))
+            return Results.Json(new { code = "course_pricing_invalid" }, statusCode: 422);
+        if (discountMinor < 0 || discountMinor >= amountMinor)
+            return Results.Json(new { code = "course_pricing_invalid" }, statusCode: 422);
+
+        titleJson = root.TryGetProperty("title", out var title)
+            ? title.GetRawText()
+            : "{}";
+        snapshotJson = JsonSerializer.Serialize(new
+        {
+            courseId = request.CourseId,
+            title = root.TryGetProperty("title", out var courseTitle) ? courseTitle.Clone() : default,
+            pricing = new { currencyCode, amountMinor, discountMinor, totalMinor = amountMinor - discountMinor }
+        });
+    }
+    catch (JsonException)
+    {
+        return Results.Json(new { code = "course_content_invalid" }, statusCode: 422);
+    }
+
+    var result = await identity.CreateManualCourseOrderAsync(
+        userId.Value, request.AcademyId, request.CourseId, request.PaymentMethod,
+        idempotencyKey, currencyCode, amountMinor, discountMinor,
+        titleJson, snapshotJson, request.EvidenceReference?.Trim(), ct);
+
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "active_student_membership_required" => Results.Forbid(),
+            "idempotency_key_conflict" => Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+
+    if (!result.Replayed)
+        await identity.RecordAuditEventAsync(userId, request.AcademyId, "course.checkout.manual_requested",
+            "course_order", result.OrderId!.Value.ToString(),
+            new JsonObject { ["courseId"] = request.CourseId, ["paymentMethod"] = request.PaymentMethod }, ct);
+
+    var response = new
+    {
+        orderId = result.OrderId,
+        status = result.Status,
+        paymentMethod = request.PaymentMethod,
+        currencyCode,
+        subtotalMinor = amountMinor,
+        discountMinor,
+        totalMinor = amountMinor - discountMinor,
+        replayed = result.Replayed,
+        enrollmentCreated = false
+    };
+    return result.Replayed
+        ? Results.Ok(response)
+        : Results.Created($"/api/v1/learning/orders/{result.OrderId}", response);
+}).RequireAuthorization().RequireRateLimiting("auth");
+
 app.MapPost("/api/v1/learning/enrollments", async (
     CreateEnrollmentRequest request, ClaimsPrincipal principal, IdentityStore identity,
     CourseContentStore content, CancellationToken ct) =>
@@ -2043,6 +2145,7 @@ public sealed record CreateAcademyUserRequest(string Email, string Password, str
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public sealed record CreateEnrollmentRequest(string AcademyId, string CourseId);
+public sealed record CreateManualCheckoutRequest(string AcademyId, string CourseId, string PaymentMethod, string? EvidenceReference);
 public sealed record LearningRecommendationInput(string Goal, string[]? Interests, string? LearnerLevel, string? Locale);
 public sealed record SaveProgressRequest(
     string AcademyId, string CourseId, string LevelId, string LessonId,
