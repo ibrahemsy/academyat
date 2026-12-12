@@ -732,6 +732,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   bool _isAssignedInstructor = false;
   final _learnerSearchController = TextEditingController();
   final _instructorEmail = TextEditingController();
+  bool _instructorSaving = false;
   String? _enrollmentId;
   bool _enrolling = false;
   String? _enrollmentMessage;
@@ -1111,8 +1112,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   Future<void> _unassignInstructor([String? selectedEmail]) async {
     final email = (selectedEmail ?? _instructorEmail.text).trim();
-    if (email.isEmpty) {
-      setState(() => _courseEditorMessage = 'أدخل بريد المدرب لإلغاء إسناده');
+    if (!isValidAcademyMemberEmail(email)) {
+      if (mounted) setState(() => _courseEditorMessage = 'أدخل بريداً إلكترونياً صحيحاً للمدرب.');
       return;
     }
     final accepted = await showDialog<bool>(
@@ -1131,10 +1132,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     );
     if (accepted != true || !mounted) return;
     final token = await _tokenStorage.read(key: 'access_token');
-    if (!mounted || token == null) return;
+    if (!mounted || token == null || token.isEmpty) return;
     try {
       final response = await http.delete(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors/${Uri.encodeComponent(email)}'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/instructors/${Uri.encodeComponent(email)}'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
       final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(utf8.decode(response.bodyBytes));
@@ -1152,35 +1153,62 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   Future<List<Map<String, dynamic>>> _loadAssignedInstructors() async {
     final token = await _tokenStorage.read(key: 'access_token');
-    if (token == null) throw Exception('سجّل الدخول مجدداً.');
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول مجدداً.');
     final response = await http.get(
-      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors'),
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/instructors'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) throw Exception('تعذر تحميل قائمة المدربين');
-    return (jsonDecode(utf8.decode(response.bodyBytes)) as List)
+    final decoded = response.bodyBytes.isEmpty
+        ? null
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] : 'تعذر تحميل قائمة المدربين');
+    }
+    if (decoded is! List) throw const FormatException('صيغة قائمة المدربين غير صحيحة.');
+    return decoded
         .whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
-        .toList();
+        .toList(growable: false);
   }
 
   Future<void> _assignInstructor() async {
+    if (_instructorSaving) return;
+    final email = _instructorEmail.text.trim();
+    if (!isValidAcademyMemberEmail(email)) {
+      if (mounted) setState(() => _courseEditorMessage = 'أدخل بريداً إلكترونياً صحيحاً لحساب المدرّس.');
+      return;
+    }
     final token = await _tokenStorage.read(key: 'access_token');
-    if (!mounted || token == null) return;
+    if (!mounted) return;
+    if (token == null || token.isEmpty) {
+      setState(() => _courseEditorMessage = 'انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      return;
+    }
+    setState(() {
+      _instructorSaving = true;
+      _courseEditorMessage = null;
+    });
     try {
       final response = await http.put(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/instructors'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/instructors'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
-        body: jsonEncode({'email': _instructorEmail.text.trim()}),
+        body: jsonEncode({'email': email}),
       ).timeout(const Duration(seconds: 15));
-      final body = jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode != 200) throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إسناد المدرب');
+      final body = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر إسناد المدرب');
+      }
       if (mounted) setState(() {
+        _instructorEmail.clear();
         _courseEditorMessage = 'تم إسناد المدرب إلى الدورة';
         _assignedInstructors = _loadAssignedInstructors();
       });
     } catch (error) {
       if (mounted) setState(() => _courseEditorMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _instructorSaving = false);
     }
   }
 
