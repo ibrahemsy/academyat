@@ -62,6 +62,68 @@ public sealed class InstructorContentEditPolicyTests
         Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "lesson", new JsonObject()));
     }
 
+
+    [Fact]
+    public void Rejects_published_level_even_when_request_downgrades_it()
+    {
+        var level = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["status"] = "published",
+            ["provenance"] = new JsonObject { ["reviewStatus"] = "approved" }
+        };
+        var request = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["status"] = "draft",
+            ["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" }
+        };
+
+        Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "level", request));
+    }
+
+    [Fact]
+    public void Reads_review_state_from_nested_provenance_for_lessons()
+    {
+        var level = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["units"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "unit-one",
+                    ["lessons"] = new JsonArray
+                    {
+                        new JsonObject
+                        {
+                            ["id"] = "lesson-one",
+                            ["status"] = "draft",
+                            ["provenance"] = new JsonObject { ["reviewStatus"] = "approved" }
+                        }
+                    }
+                }
+            }
+        };
+        var request = new JsonObject
+        {
+            ["id"] = "lesson-one",
+            ["status"] = "draft",
+            ["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" }
+        };
+
+        Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "lesson", request));
+    }
+
+    [Fact]
+    public void Rejects_request_for_a_different_resource_identifier()
+    {
+        var level = SeedLevel("lesson-one", "draft", "needs_review");
+        var request = Lesson("lesson-two", "draft", "needs_review");
+
+        Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(level, "lesson", request));
+    }
+
     private static JsonObject SeedLevel(string lessonId, string status, string reviewStatus) => new()
     {
         ["id"] = "level-one",
