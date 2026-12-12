@@ -2830,6 +2830,7 @@ class _AuthPageState extends State<AuthPage> {
   final _academyId = TextEditingController();
   bool _registerMode = false;
   bool _busy = false;
+  bool _checkingSession = true;
   String? _error;
   String? _notice;
   Map<String, dynamic>? _profile;
@@ -2859,15 +2860,18 @@ class _AuthPageState extends State<AuthPage> {
       if (response.statusCode == 200 && mounted) {
         setState(() => _profile = Map<String, dynamic>.from(jsonDecode(response.body) as Map));
       } else if (response.statusCode == 401) {
+        // Do not expose a stale session after the server rejects its token.
         await _tokenStorage.delete(key: 'access_token');
       }
     } catch (_) {
       // Keep the screen usable when secure storage or the API is temporarily unavailable.
+    } finally {
+      if (mounted) setState(() => _checkingSession = false);
     }
   }
 
   Future<void> _login() async {
-    if (_busy) return;
+    if (_busy || _checkingSession) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -3182,8 +3186,14 @@ class _AuthPageState extends State<AuthPage> {
                             Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                           ],
                           const SizedBox(height: 20),
+                          if (_checkingSession) ...[
+                            const LinearProgressIndicator(),
+                            const SizedBox(height: 12),
+                            const Text('جارٍ التحقق من الجلسة السابقة…'),
+                            const SizedBox(height: 12),
+                          ],
                           FilledButton(
-                            onPressed: _busy ? null : (_registerMode ? _register : _login),
+                            onPressed: (_busy || _checkingSession) ? null : (_registerMode ? _register : _login),
                             child: _busy
                                 ? const SizedBox(
                                     width: 20,
@@ -3193,7 +3203,7 @@ class _AuthPageState extends State<AuthPage> {
                                 : Text(_registerMode ? 'إنشاء الحساب' : 'دخول'),
                           ),
                           TextButton(
-                            onPressed: _busy ? null : () => setState(() {
+                            onPressed: (_busy || _checkingSession) ? null : () => setState(() {
                               _registerMode = !_registerMode;
                               _error = null;
                               _notice = null;
