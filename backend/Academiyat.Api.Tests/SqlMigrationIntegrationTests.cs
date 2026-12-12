@@ -33,12 +33,13 @@ public sealed class SqlMigrationIntegrationTests
             WHERE version IN (
                 '20261206_educator_lifecycle',
                 '20261206_z_creator_marketplace_billing',
-                '20261212_course_checkout_foundation'
+                '20261212_course_checkout_foundation',
+                '20261212_checkout_cross_record_integrity'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(3L, appliedCount);
+            Assert.Equal(4L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -68,6 +69,18 @@ public sealed class SqlMigrationIntegrationTests
                     WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
                       AND contype = 'f'
                       AND pg_get_constraintdef(oid) LIKE '%(order_id, submitted_by)%'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'fk_marketplace_course_manual_reviews_order_method'
+                      AND contype = 'f'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_payment_events'::regclass
+                      AND conname = 'fk_marketplace_course_payment_events_attempt_order'
+                      AND contype = 'f'
                 );
             """, connection))
         {
