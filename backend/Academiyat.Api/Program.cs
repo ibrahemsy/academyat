@@ -1205,8 +1205,12 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
         return Results.Forbid();
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
-    var provenance = course["provenance"] as JsonObject ?? new JsonObject();
-    course["provenance"] = provenance;
+    var provenance = course["provenance"] as JsonObject;
+    if (provenance is null)
+    {
+        provenance = new JsonObject();
+        course["provenance"] = provenance;
+    }
     provenance["createdByUserId"] = actorId.Value.ToString("D");
     var result = await content.CreateCourseAsync(academyId, course, ct);
     if (!result.Success) return ToWriteResult(result);
