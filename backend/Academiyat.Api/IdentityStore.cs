@@ -1577,6 +1577,133 @@ public sealed class IdentityStore : IAsyncDisposable
         return attemptId;
     }
 
+    public async Task<(Guid? OrderId, string? Status, bool Replayed, string? Error)> CreateManualCourseOrderAsync(
+        Guid learnerId, string academyId, string courseId, string paymentMethod,
+        string idempotencyKey, string currencyCode, long subtotalMinor, long discountMinor,
+        string courseTitleJson, string courseSnapshotJson, string? evidenceReference,
+        CancellationToken cancellationToken)
+    {
+        if (learnerId == Guid.Empty || string.IsNullOrWhiteSpace(academyId)
+            || string.IsNullOrWhiteSpace(courseId)
+            || paymentMethod is not ("in_person" or "sham_cash")
+            || string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128
+            || currencyCode.Length != 3 || currencyCode.Any(c => c is < 'A' or > 'Z')
+            || subtotalMinor <= 0 || discountMinor < 0 || discountMinor >= subtotalMinor)
+            return (null, null, false, "invalid_checkout_request");
+        if (_dataSource is null) return (null, null, false, "database_unavailable");
+
+        var orderId = Guid.NewGuid();
+        var itemId = Guid.NewGuid();
+        var reviewId = Guid.NewGuid();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        await using (var create = new NpgsqlCommand("""
+            INSERT INTO marketplace_course_orders
+                (id, learner_user_id, academy_id, idempotency_key, currency_code,
+                 subtotal_minor, discount_minor, total_minor, status, payment_method, course_snapshot)
+            SELECT @id, @learner, @academy, @key, @currency,
+                   @subtotal, @discount, @total, 'pending_manual_review', @method, @snapshot::jsonb
+            FROM academy_memberships m
+            JOIN academy_users u ON u.id = m.user_id AND u.is_active = true
+            JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
+            WHERE m.academy_id = @academy AND m.user_id = @learner
+              AND m.status = 'active' AND m.role = 'student'
+            ON CONFLICT (idempotency_key) DO NOTHING
+            RETURNING id;
+            """, connection, transaction))
+        {
+            create.Parameters.AddWithValue("id", orderId);
+            create.Parameters.AddWithValue("learner", learnerId);
+            create.Parameters.AddWithValue("academy", academyId);
+            create.Parameters.AddWithValue("key", idempotencyKey);
+            create.Parameters.AddWithValue("currency", currencyCode);
+            create.Parameters.AddWithValue("subtotal", subtotalMinor);
+            create.Parameters.AddWithValue("discount", discountMinor);
+            create.Parameters.AddWithValue("total", subtotalMinor - discountMinor);
+            create.Parameters.AddWithValue("method", paymentMethod);
+            create.Parameters.Add("snapshot", NpgsqlDbType.Jsonb).Value = courseSnapshotJson;
+            var inserted = await create.ExecuteScalarAsync(cancellationToken);
+            if (inserted is not Guid)
+            {
+                await using var existing = new NpgsqlCommand("""
+                    SELECT id, status, learner_user_id, academy_id,
+                           course_snapshot->>'courseId', payment_method
+                    FROM marketplace_course_orders
+                    WHERE idempotency_key = @key
+                    FOR UPDATE;
+                    """, connection, transaction);
+                existing.Parameters.AddWithValue("key", idempotencyKey);
+                await using var reader = await existing.ExecuteReaderAsync(cancellationToken);
+                if (!await reader.ReadAsync(cancellationToken))
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return (null, null, false, "active_student_membership_required");
+                }
+                var existingId = reader.GetGuid(0);
+                var status = reader.GetString(1);
+                var sameRequest = reader.GetGuid(2) == learnerId
+                    && reader.GetString(3) == academyId
+                    && reader.GetString(4) == courseId
+                    && reader.GetString(5) == paymentMethod;
+                await reader.CloseAsync();
+                await transaction.CommitAsync(cancellationToken);
+                return sameRequest
+                    ? (existingId, status, true, null)
+                    : (null, null, false, "idempotency_key_conflict");
+            }
+        }
+
+        await using (var item = new NpgsqlCommand("""
+            INSERT INTO marketplace_course_order_items
+                (id, order_id, course_id, course_title, unit_amount_minor,
+                 discount_amount_minor, line_total_minor)
+            VALUES (@id, @order, @course, @title::jsonb, @subtotal, @discount, @total);
+            """, connection, transaction))
+        {
+            item.Parameters.AddWithValue("id", itemId);
+            item.Parameters.AddWithValue("order", orderId);
+            item.Parameters.AddWithValue("course", courseId);
+            item.Parameters.Add("title", NpgsqlDbType.Jsonb).Value = courseTitleJson;
+            item.Parameters.AddWithValue("subtotal", subtotalMinor);
+            item.Parameters.AddWithValue("discount", discountMinor);
+            item.Parameters.AddWithValue("total", subtotalMinor - discountMinor);
+            await item.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var review = new NpgsqlCommand("""
+            INSERT INTO marketplace_course_manual_reviews
+                (id, order_id, submitted_by, method, status, evidence_reference)
+            VALUES (@id, @order, @learner, @method, 'pending', @evidence);
+            """, connection, transaction))
+        {
+            review.Parameters.AddWithValue("id", reviewId);
+            review.Parameters.AddWithValue("order", orderId);
+            review.Parameters.AddWithValue("learner", learnerId);
+            review.Parameters.AddWithValue("method", paymentMethod);
+            review.Parameters.AddWithValue("evidence",
+                (object?)evidenceReference ?? DBNull.Value);
+            await review.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var paymentEvent = new NpgsqlCommand("""
+            INSERT INTO marketplace_course_payment_events
+                (id, order_id, actor_user_id, event_type, source, details)
+            VALUES (@id, @order, @actor, 'manual_review_requested', 'system', @details::jsonb);
+            """, connection, transaction))
+        {
+            paymentEvent.Parameters.AddWithValue("id", Guid.NewGuid());
+            paymentEvent.Parameters.AddWithValue("order", orderId);
+            paymentEvent.Parameters.AddWithValue("actor", learnerId);
+            paymentEvent.Parameters.AddWithValue("details",
+                System.Text.Json.JsonSerializer.Serialize(new { paymentMethod, courseId }));
+            await paymentEvent.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return (orderId, "pending_manual_review", false, null);
+    }
+
     public async Task RecordAuditEventAsync(
         Guid? actorUserId, string? academyId, string action,
         string resourceType, string resourceId, JsonObject? metadata,
