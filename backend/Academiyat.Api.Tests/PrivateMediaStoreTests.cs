@@ -247,6 +247,77 @@ public sealed class PrivateMediaStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_rejects_a_symlinked_parent_of_the_private_storage_root()
+    {
+        var outside = Path.Combine(_root, "outside-parent");
+        var linkedParent = Path.Combine(_root, "linked-parent");
+        Directory.CreateDirectory(outside);
+        try
+        {
+            Directory.CreateSymbolicLink(linkedParent, outside);
+        }
+        catch (Exception exception) when (
+            exception is UnauthorizedAccessException
+            or PlatformNotSupportedException
+            or IOException)
+        {
+            return;
+        }
+
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Media:Root"] = Path.Combine(linkedParent, "private")
+            })
+            .Build();
+        var store = new PrivateMediaStore(_environment, configuration);
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7\\nancestor symlink test");
+        await using var source = new MemoryStream(bytes);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveAsync(
+            source, "application/pdf", bytes.Length,
+            "programming", Guid.NewGuid(), ".pdf", CancellationToken.None));
+
+        Assert.Empty(Directory.EnumerateFiles(outside, "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task Open_and_delete_reject_a_symlinked_parent_of_the_private_storage_root()
+    {
+        var outside = Path.Combine(_root, "outside-parent");
+        var linkedParent = Path.Combine(_root, "linked-parent");
+        var assetId = Guid.NewGuid();
+        Directory.CreateDirectory(Path.Combine(outside, "private", "programming"));
+        var outsideFile = Path.Combine(outside, "private", "programming", $"{assetId:N}.pdf");
+        var bytes = Encoding.ASCII.GetBytes("%PDF-1.7\\nancestor symlink read test");
+        await File.WriteAllBytesAsync(outsideFile, bytes);
+        try
+        {
+            Directory.CreateSymbolicLink(linkedParent, outside);
+        }
+        catch (Exception exception) when (
+            exception is UnauthorizedAccessException
+            or PlatformNotSupportedException
+            or IOException)
+        {
+            return;
+        }
+
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Media:Root"] = Path.Combine(linkedParent, "private")
+            })
+            .Build();
+        var store = new PrivateMediaStore(_environment, configuration);
+        var key = $"programming/{assetId:N}.pdf";
+
+        Assert.Null(store.OpenRead(key));
+        await store.DeleteAsync(key);
+        Assert.True(File.Exists(outsideFile));
+    }
+
+    [Fact]
     public async Task Open_read_rejects_a_media_file_replaced_with_a_symbolic_link()
     {
         var store = new PrivateMediaStore(_environment, _configuration);
