@@ -590,6 +590,8 @@ app.MapPost("/api/v1/auth/login", async (
 {
     if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
         return Results.BadRequest(new { code = "email_and_password_required" });
+    if (!MembershipEmailPolicy.IsValid(request.Email))
+        return Results.Unauthorized();
 
     var (user, error) = await store.ValidateCredentialsAsync(request.Email, request.Password, ct);
     if (error is not null)
