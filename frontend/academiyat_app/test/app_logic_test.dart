@@ -70,6 +70,22 @@ void main() {
     });
   });
 
+  group('Academy member email validation', () {
+    test('accepts a normal account email and trims surrounding spaces', () {
+      expect(isValidAcademyMemberEmail('student@example.com'), isTrue);
+      expect(isValidAcademyMemberEmail('  teacher.name+academy@example.org  '), isTrue);
+    });
+
+    test('rejects empty, malformed, whitespace and oversized addresses', () {
+      expect(isValidAcademyMemberEmail(''), isFalse);
+      expect(isValidAcademyMemberEmail('student'), isFalse);
+      expect(isValidAcademyMemberEmail('student@@example.com'), isFalse);
+      expect(isValidAcademyMemberEmail('student @example.com'), isFalse);
+      expect(isValidAcademyMemberEmail('student@example'), isFalse);
+      expect(isValidAcademyMemberEmail('a' * 255 + '@example.com'), isFalse);
+    });
+  });
+
   group('Academy selection after catalogue refresh', () {
     test('clears a selection when its academy is no longer available', () {
       final academies = [
