@@ -735,7 +735,7 @@ app.MapPost("/api/v1/admin/creator-workspaces/{workspaceId:guid}/review", async 
             "review_rejection_reason_required" => Results.BadRequest(new { code = error }),
             "review_notes_too_long" => Results.BadRequest(new { code = error }),
             "invalid_review_decision" => Results.BadRequest(new { code = error }),
-            "database_unavailable" => Results.Problem(title: "Creator database is not configured", statusCode = 503),
+            "database_unavailable" => Results.Problem(title: "Creator database is not configured", statusCode: 503),
             _ => Results.BadRequest(new { code = error })
         };
     await identity.RecordAuditEventAsync(reviewerId, null,
