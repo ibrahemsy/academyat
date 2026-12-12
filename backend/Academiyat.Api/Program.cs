@@ -168,6 +168,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("course-orders", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
 });
 builder.Services.AddSingleton<CourseContentStore>();
 builder.Services.AddCors(options =>
@@ -948,7 +959,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/orders", async (
     var hasMore = page.Count > pageSize;
     var orders = hasMore ? page.Take(pageSize).ToArray() : page;
     return Results.Ok(new { academyId, count = orders.Count, limit = pageSize, offset = pageOffset, hasMore, orders });
-}).RequireAuthorization();
+}).RequireAuthorization().RequireRateLimiting("course-orders");
 
 app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-review", async (
     string academyId, Guid orderId, ReviewManualCheckoutRequest request,
@@ -980,7 +991,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-re
         status = request.Decision == "approve" ? "paid" : "failed",
         enrollmentCreated = request.Decision == "approve"
     });
-}).RequireAuthorization().RequireRateLimiting("auth");
+}).RequireAuthorization().RequireRateLimiting("course-orders");
 
 app.MapPost("/api/v1/learning/checkout/manual", async (
     CreateManualCheckoutRequest request, HttpRequest httpRequest, ClaimsPrincipal principal,
