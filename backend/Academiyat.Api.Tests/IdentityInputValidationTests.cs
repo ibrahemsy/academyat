@@ -124,4 +124,17 @@ public sealed class IdentityInputValidationTests
         Assert.False(MembershipEmailPolicy.IsValid(email));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("not-an-email")]
+    [InlineData("instructor @example.org")]
+    public async Task Instructor_assignment_rejects_invalid_email_before_database_access(string email)
+    {
+        await using var store = CreateStore();
+        var result = await store.AssignCourseInstructorAsync(
+            "academy", "course", email, Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal("invalid_instructor_email", result);
+    }
+
 }
