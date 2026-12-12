@@ -608,7 +608,7 @@ bool isValidAcademyMemberEmail(String value) {
   final email = value.trim();
   if (email.isEmpty || email.length > 254) return false;
   return RegExp(
-    r'^[^@\\s]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}
+    r'^[^@\s]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}
   Iterable<Academy> academies,
   String? selectedAcademyId,
 ) {
