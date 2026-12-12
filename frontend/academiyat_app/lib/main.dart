@@ -747,6 +747,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     _checkAdminRole();
   }
 
+  double _learnerMetric(Object? value) {
+    final parsed = value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '');
+    if (parsed == null || !parsed.isFinite) return 0;
+    return parsed.clamp(0, 1000000000).toDouble();
+  }
+
   Future<List<Map<String, dynamic>>> _loadInstructorLearners() async {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) throw Exception('سجّل الدخول مجدداً.');
@@ -1493,14 +1499,14 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                       ),
                                       const SizedBox(height: 8),
                                       LinearProgressIndicator(
-                                        value: ((learner['averageProgressPercent'] as num?)?.toDouble() ?? 0)
+                                        value: _learnerMetric(learner['averageProgressPercent'])
                                             .clamp(0, 100) / 100,
                                       ),
                                       const SizedBox(height: 6),
-                                      Text('التقدم: ${learner['averageProgressPercent'] ?? 0}%'
-                                          ' • الدروس المكتملة: ${learner['completedLessons'] ?? 0}'
-                                          ' من ${learner['trackedLessons'] ?? 0}'),
-                                      Text('محاولات الاختبارات: ${learner['assessmentAttempts'] ?? 0}'
+                                      Text('التقدم: ${_learnerMetric(learner['averageProgressPercent']).toStringAsFixed(1)}%'
+                                          ' • الدروس المكتملة: ${_learnerMetric(learner['completedLessons']).toStringAsFixed(0)}'
+                                          ' من ${_learnerMetric(learner['trackedLessons']).toStringAsFixed(0)}'),
+                                      Text('محاولات الاختبارات: ${_learnerMetric(learner['assessmentAttempts']).toStringAsFixed(0)}'
                                           ' • متوسط الدرجات: ${learner['averageAssessmentScore'] ?? '—'}'),
                                       Text('آخر نشاط: ${learner['lastActivityAt'] ?? 'لم يبدأ بعد'}'),
                                     ],
