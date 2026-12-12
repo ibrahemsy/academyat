@@ -1027,6 +1027,9 @@ public sealed class IdentityStore : IAsyncDisposable
     public async Task<(Guid? EnrollmentId, string? Error)> CreateEnrollmentAsync(
         Guid userId, string academyId, string courseId, CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty || string.IsNullOrWhiteSpace(academyId)
+            || string.IsNullOrWhiteSpace(courseId))
+            return (null, "invalid_enrollment_identity");
         if (_dataSource is null) return (null, "database_unavailable");
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
