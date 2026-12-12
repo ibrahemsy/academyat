@@ -22,6 +22,7 @@ Configure the following values through the hosting platform's secret/environment
 | `Auth__Issuer` | Recommended | JWT issuer; defaults to `academiyat`. |
 | `Auth__Audience` | Recommended | JWT audience; defaults to `academiyat-clients`. |
 | `Cors__AllowedOrigins__0`, `Cors__AllowedOrigins__1`, ... | Yes for browser clients | Exact trusted HTTPS origins for deployed web clients. Production does not allow arbitrary origins. |
+| `Payments__AllowedCurrencies__0`, `Payments__AllowedCurrencies__1`, ... | Yes before paid checkout | Explicit allowlist of uppercase ISO 4217 currency codes supported by the academy's finance operations and the enabled manual collection methods (for example `USD`, `EUR`). Paid checkout returns HTTP 503 until at least one currency is configured; a course currency outside the allowlist is rejected. This configuration is not a substitute for provider-specific currency and minor-unit validation when an online provider is added. |
 | `Media__Root` | Recommended | Persistent private-media directory, outside the web root and shared by API instances that serve the same assets. Defaults to `private-media` under the API content root. |
 | `BootstrapAdmin__Email` | First provisioning only | Email for the initial global super administrator. |
 | `BootstrapAdmin__Password` | First provisioning only | Initial password (12–256 characters). It creates the account only if that normalized email does not already exist. |
@@ -85,7 +86,7 @@ Do not treat a GitHub Actions run as successful when jobs fail before their firs
 
 - No hosted payment provider or verified webhook.
 - No wallet ledger/debit, refunds, chargebacks, reconciliation, commission settlement, or creator payouts.
-- Currency validation currently checks the three-uppercase-letter shape; a deployment-specific ISO 4217 and provider-supported-currency allowlist is still required before production payment capture.
+- Paid checkout now fails closed unless `Payments__AllowedCurrencies__*` is configured, and rejects course currencies outside that explicit deployment allowlist. Operators must populate it only with verified ISO 4217 codes supported by their finance operations. Provider-specific currency/minor-unit validation remains required before online payment capture.
 - Manual payment approval is an academy-admin workflow, not a finance-grade reconciliation process.
 - The repository CI release jobs require `ACADEMIYAT_API_URL` to be configured.
 - The current CI failures observed on this branch ended before any job step and returned no logs; no successful build or test result is claimed by this document.
