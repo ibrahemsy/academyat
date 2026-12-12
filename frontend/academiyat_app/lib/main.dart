@@ -87,6 +87,7 @@ Uri validateMediaStreamUri({
       stream.userInfo.isNotEmpty ||
       stream.hasFragment ||
       !{'http', 'https'}.contains(api.scheme.toLowerCase()) ||
+      (kReleaseMode && api.scheme.toLowerCase() != 'https') ||
       stream.scheme.toLowerCase() != api.scheme.toLowerCase() ||
       stream.host.toLowerCase() != api.host.toLowerCase() ||
       stream.port != api.port ||
