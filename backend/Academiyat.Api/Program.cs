@@ -913,6 +913,35 @@ app.MapPost("/api/v1/learning/enrollments", async (
     if (userId is null) return Results.Unauthorized();
     var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
     if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
+
+    // Never create an enrollment for a paid or ambiguously priced course.
+    // Checkout/settlement must release paid enrollment through a trusted server path.
+    using (var courseDocument = JsonDocument.Parse(course))
+    {
+        var root = courseDocument.RootElement;
+        if (!root.TryGetProperty("pricing", out var pricing)
+            || pricing.ValueKind != JsonValueKind.Object
+            || !pricing.TryGetProperty("isFree", out var isFree)
+            || isFree.ValueKind != JsonValueKind.True
+            || !pricing.TryGetProperty("amountMinor", out var amount)
+            || amount.ValueKind != JsonValueKind.Number
+            || !amount.TryGetInt64(out var amountMinor)
+            || amountMinor != 0
+            || !pricing.TryGetProperty("discountMinor", out var discount)
+            || discount.ValueKind != JsonValueKind.Number
+            || !discount.TryGetInt64(out var discountMinor)
+            || discountMinor != 0
+            || !pricing.TryGetProperty("currencyCode", out var currency)
+            || currency.ValueKind != JsonValueKind.String
+            || currency.GetString() is not { Length: 3 } currencyCode
+            || currencyCode.Any(character => character is < 'A' or > 'Z'))
+        {
+            return Results.Json(
+                new { code = "course_checkout_required" },
+                statusCode: StatusCodes.Status402PaymentRequired);
+        }
+    }
+
     var (enrollmentId, error) = await identity.CreateEnrollmentAsync(
         userId.Value, request.AcademyId, request.CourseId, ct);
     if (error is not null)
