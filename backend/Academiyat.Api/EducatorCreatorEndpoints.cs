@@ -5,7 +5,7 @@ namespace Academiyat.Api;
 
 public static class EducatorCreatorEndpoints
 {
-    public static void MapEducatorCreatorEndpoints(this WebApplication app)
+    public static void MapEducatorProfileEndpoints(this WebApplication app)
     {
         // ---------- Educator profile ----------
         app.MapPost("/api/v1/educator/profile", async (
@@ -151,99 +151,7 @@ public static class EducatorCreatorEndpoints
             return Results.Ok(list);
         }).RequireAuthorization();
 
-        // ---------- Creator workspace ----------
-        app.MapPost("/api/v1/creator/workspace", async (
-            CreateCreatorWorkspaceRequest request,
-            ClaimsPrincipal principal,
-            CreatorWorkspaceStore creator,
-            IdentityStore identity,
-            CancellationToken ct) =>
-        {
-            var userId = ActorId(principal);
-            if (userId is null) return Results.Unauthorized();
 
-            var (workspace, error) = await creator.CreateWorkspaceAsync(
-                userId.Value,
-                request.PublicSlug ?? "",
-                request.CreatorTypes ?? Array.Empty<string>(),
-                ct);
-
-            if (error is not null) return Results.BadRequest(new { code = error });
-
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.workspace_created", "creator_workspace",
-                workspace!.Id.ToString(),
-                new JsonObject { ["slug"] = workspace.PublicSlug }, ct);
-
-            return Results.Created($"/api/v1/creator/workspace", ToWorkspaceDto(workspace));
-        }).RequireAuthorization();
-
-        app.MapGet("/api/v1/creator/workspace", async (
-            ClaimsPrincipal principal,
-            CreatorWorkspaceStore creator,
-            CancellationToken ct) =>
-        {
-            var userId = ActorId(principal);
-            if (userId is null) return Results.Unauthorized();
-            var workspace = await creator.GetByUserIdAsync(userId.Value, ct);
-            if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
-            return Results.Ok(ToWorkspaceDto(workspace));
-        }).RequireAuthorization();
-
-        app.MapGet("/api/v1/creator/{slug}", async (
-            string slug,
-            CreatorWorkspaceStore creator,
-            CancellationToken ct) =>
-        {
-            var workspace = await creator.GetBySlugAsync(slug, ct);
-            if (workspace is null) return Results.NotFound(new { code = "workspace_not_found" });
-            // Public view: only active workspaces are returned by the store
-            return Results.Ok(new
-            {
-                workspace.PublicSlug,
-                workspace.Status,
-                workspace.CreatorTypes,
-                workspace.CreatedAt
-            });
-        });
-
-        app.MapPost("/api/v1/creator/channels/youtube", async (
-            LinkYouTubeChannelRequest request,
-            ClaimsPrincipal principal,
-            CreatorWorkspaceStore creator,
-            IdentityStore identity,
-            CancellationToken ct) =>
-        {
-            var userId = ActorId(principal);
-            if (userId is null) return Results.Unauthorized();
-
-            var (channel, error) = await creator.LinkYouTubeChannelAsync(
-                userId.Value,
-                request.ExternalChannelId ?? "",
-                request.ChannelTitle ?? "",
-                request.ChannelUrl ?? "",
-                ct);
-
-            if (error is not null) return Results.BadRequest(new { code = error });
-
-            await identity.RecordAuditEventAsync(
-                userId, null, "creator.youtube_channel_linked", "creator_external_channel",
-                channel!.Id.ToString(),
-                new JsonObject { ["externalChannelId"] = channel.ExternalChannelId }, ct);
-
-            return Results.Created($"/api/v1/creator/channels/{channel.Id}", channel);
-        }).RequireAuthorization();
-
-        app.MapGet("/api/v1/creator/channels", async (
-            ClaimsPrincipal principal,
-            CreatorWorkspaceStore creator,
-            CancellationToken ct) =>
-        {
-            var userId = ActorId(principal);
-            if (userId is null) return Results.Unauthorized();
-            var list = await creator.ListChannelsAsync(userId.Value, ct);
-            return Results.Ok(list);
-        }).RequireAuthorization();
     }
 
     private static Guid? ActorId(ClaimsPrincipal principal)
