@@ -916,6 +916,32 @@ app.MapGet("/api/v1/learning/orders/{orderId:guid}", async (
     return order is null ? Results.NotFound(new { code = "course_order_not_found" }) : Results.Ok(order);
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/admin/academies/{academyId}/orders", async (
+    string academyId, string? status, int? limit,
+    ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    var pageSize = limit ?? 50;
+    if (pageSize is < 1 or > 100)
+        return Results.BadRequest(new { code = "invalid_page_size", maximum = 100 });
+    var allowedStatuses = new[]
+    {
+        "pending_payment", "pending_manual_review", "paid", "failed",
+        "cancelled", "partially_refunded", "refunded"
+    };
+    if (status is not null && !allowedStatuses.Contains(status, StringComparer.Ordinal))
+        return Results.BadRequest(new { code = "invalid_order_status" });
+    if (!await identity.HasAcademyRoleAsync(
+            reviewerId.Value, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var orders = await identity.ListAcademyCourseOrdersAsync(
+        reviewerId.Value, academyId, status, pageSize, ct);
+    return Results.Ok(new { academyId, count = orders.Count, orders });
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-review", async (
     string academyId, Guid orderId, ReviewManualCheckoutRequest request,
     ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
