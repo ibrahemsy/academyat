@@ -170,6 +170,32 @@ public sealed class IdentityInputValidationTests
         Assert.Equal("course_has_duplicate_published_lessons", result.Error);
     }
 
+    [Theory]
+    [InlineData("academy", "course")]
+    [InlineData(" ", "course")]
+    [InlineData("academy", "")]
+    public async Task Enrollment_rejects_invalid_identity_before_database_access(
+        string academyId, string courseId)
+    {
+        await using var store = CreateStore();
+        var result = await store.CreateEnrollmentAsync(
+            Guid.NewGuid(), academyId, courseId, CancellationToken.None);
+
+        Assert.Null(result.EnrollmentId);
+        Assert.Equal("invalid_enrollment_identity", result.Error);
+    }
+
+    [Fact]
+    public async Task Enrollment_rejects_empty_user_identity_before_database_access()
+    {
+        await using var store = CreateStore();
+        var result = await store.CreateEnrollmentAsync(
+            Guid.Empty, "academy", "course", CancellationToken.None);
+
+        Assert.Null(result.EnrollmentId);
+        Assert.Equal("invalid_enrollment_identity", result.Error);
+    }
+
     [Fact]
     public async Task Lesson_progress_rejects_missing_identity_before_database_access()
     {
