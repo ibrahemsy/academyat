@@ -338,7 +338,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
     PrivateMediaStore media, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, authoring, academyId, courseId, ct))
         return Results.Forbid();
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -1449,7 +1449,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, content, academyId, courseId, ct))
         return Results.Forbid();
     var json = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
     return json is null ? Results.NotFound(new { code = "course_not_found" })
@@ -1460,7 +1460,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     string academyId, string courseId, string levelId, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, store, academyId, courseId, ct))
         return Results.Forbid();
     var json = await content.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
     return json is null ? Results.NotFound(new { code = "level_not_found" })
@@ -1750,17 +1750,32 @@ static async Task<bool> CanManageAcademyAsync(
 }
 
 static async Task<bool> CanAccessCourseAsync(
-    ClaimsPrincipal principal, IdentityStore store, string academyId, string courseId,
-    CancellationToken cancellationToken)
+    ClaimsPrincipal principal, IdentityStore store, ContentAuthoringStore content,
+    string academyId, string courseId, CancellationToken cancellationToken)
 {
     var userId = ActorId(principal);
     if (userId is null || !await store.IsActiveUserAsync(userId.Value, cancellationToken)
         || !await store.IsAcademyActiveAsync(academyId, cancellationToken))
         return false;
     if (principal.IsInRole("super_admin")) return true;
-    if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken))
+    if (await store.HasAcademyRoleAsync(userId.Value, academyId, ["academy_admin"], cancellationToken)
+        || await store.IsInstructorAssignedAsync(userId.Value, academyId, courseId, cancellationToken))
         return true;
-    return await store.IsInstructorAssignedAsync(userId.Value, academyId, courseId, cancellationToken);
+
+    // Course ownership is read from the persisted server-side document. The
+    // client cannot grant itself ownership by changing a request payload.
+    var courseJson = await content.ReadCourseForEditingAsync(academyId, courseId, cancellationToken);
+    if (courseJson is null) return false;
+    try
+    {
+        var document = JsonNode.Parse(courseJson) as JsonObject;
+        return Guid.TryParse(document?["provenance"]?["createdByUserId"]?.ToString(), out var creatorId)
+            && creatorId == userId.Value;
+    }
+    catch (JsonException)
+    {
+        return false;
+    }
 }
 
 static async Task<bool> CanAttachMediaAsync(
@@ -1768,7 +1783,7 @@ static async Task<bool> CanAttachMediaAsync(
     string academyId, string courseId, string levelId, string? lessonId, string? unitId,
     CancellationToken cancellationToken)
 {
-    if (!await CanAccessCourseAsync(principal, store, academyId, courseId, cancellationToken))
+    if (!await CanAccessCourseAsync(principal, store, content, academyId, courseId, cancellationToken))
         return false;
 
     var userId = ActorId(principal);
