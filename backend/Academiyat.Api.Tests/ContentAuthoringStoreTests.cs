@@ -237,16 +237,6 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     public async Task Oversized_course_and_level_documents_are_rejected_before_reading()
     {
         await SeedAcademyAndCourseAsync();
-        await using (var course = new FileStream(CoursePath(), FileMode.Open, FileAccess.Write, FileShare.None))
-            course.SetLength(32L * 1024 * 1024 + 1);
-
-        Assert.Null(await _store.ReadCourseForEditingAsync(
-            "academy-one", "course-one", CancellationToken.None));
-        var courseWrite = await _store.AttachCourseMediaAssetAsync(
-            "academy-one", "course-one", Guid.NewGuid(), "video", 1, CancellationToken.None);
-        Assert.False(courseWrite.Success);
-        Assert.Equal("course_not_found", courseWrite.Error);
-
         var created = await _store.CreateLevelAsync(
             "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
         Assert.True(created.Success);
@@ -260,6 +250,15 @@ public sealed class ContentAuthoringStoreTests : IDisposable
             Guid.NewGuid(), "video", 1, CancellationToken.None);
         Assert.False(levelWrite.Success);
         Assert.Equal("level_not_found", levelWrite.Error);
+
+        await using (var course = new FileStream(CoursePath(), FileMode.Open, FileAccess.Write, FileShare.None))
+            course.SetLength(32L * 1024 * 1024 + 1);
+        Assert.Null(await _store.ReadCourseForEditingAsync(
+            "academy-one", "course-one", CancellationToken.None));
+        var courseWrite = await _store.AttachCourseMediaAssetAsync(
+            "academy-one", "course-one", Guid.NewGuid(), "video", 2, CancellationToken.None);
+        Assert.False(courseWrite.Success);
+        Assert.Equal("course_not_found", courseWrite.Error);
     }
 
     [Fact]
