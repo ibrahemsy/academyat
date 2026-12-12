@@ -4812,6 +4812,8 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   final _courseId = TextEditingController();
   final _courseTitleAr = TextEditingController();
   final _courseTitleEn = TextEditingController();
+  final _courseInstructorEmail = TextEditingController();
+  final Map<String, Future<List<Map<String, dynamic>>>> _instructorsByCourse = {};
   String _memberRole = 'student';
   bool _savingMember = false;
   String? _message;
@@ -4843,6 +4845,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     _courseId.dispose();
     _courseTitleAr.dispose();
     _courseTitleEn.dispose();
+    _courseInstructorEmail.dispose();
     super.dispose();
   }
 
@@ -4858,6 +4861,87 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   }
 
 
+
+  Future<List<Map<String, dynamic>>> _loadCourseInstructors(String courseId) async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(courseId)}/instructors'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل تكليفات المدربين (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة تكليفات المدربين غير صحيحة.');
+    return decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
+  }
+
+  Future<List<Map<String, dynamic>>> _courseInstructors(String courseId) =>
+      _instructorsByCourse.putIfAbsent(courseId, () => _loadCourseInstructors(courseId));
+
+  Future<void> _assignCourseInstructor(String courseId) async {
+    final email = _courseInstructorEmail.text.trim();
+    if (!isValidAcademyMemberEmail(email)) {
+      if (mounted) setState(() => _message = 'أدخل بريداً إلكترونياً صحيحاً لمدرب مسجل في الأكاديمية.');
+      return;
+    }
+    if (_savingMember) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted || token == null || token.isEmpty) return;
+    setState(() { _savingMember = true; _message = null; });
+    try {
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(courseId)}/instructors'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        body: jsonEncode({'email': email}),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = response.bodyBytes.isEmpty ? <String, dynamic>{} : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final code = decoded is Map ? decoded['code']?.toString() : null;
+        throw Exception(code == 'active_instructor_membership_required'
+            ? 'يجب أن يكون الحساب عضواً نشطاً بدور مدرب في هذه الأكاديمية.'
+            : 'تعذر إسناد المدرب (HTTP ${response.statusCode}).');
+      }
+      _courseInstructorEmail.clear();
+      _instructorsByCourse.remove(courseId);
+      if (mounted) setState(() {
+        _message = 'تم إسناد المدرب $email إلى الدورة.';
+        _instructorsByCourse[courseId] = _loadCourseInstructors(courseId);
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _savingMember = false);
+    }
+  }
+
+  Future<void> _removeCourseInstructor(String courseId, String email) async {
+    if (_savingMember) return;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted || token == null || token.isEmpty) return;
+    setState(() { _savingMember = true; _message = null; });
+    try {
+      final response = await http.delete(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(courseId)}/instructors/${Uri.encodeComponent(email)}'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw Exception('تعذر إلغاء تكليف المدرب (HTTP ${response.statusCode}).');
+      }
+      _instructorsByCourse.remove(courseId);
+      if (mounted) setState(() {
+        _message = 'تم إلغاء تكليف $email من الدورة.';
+        _instructorsByCourse[courseId] = _loadCourseInstructors(courseId);
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _savingMember = false);
+    }
+  }
 
   Future<void> _createAcademyCourse(String stage) async {
     final id = _courseId.text.trim();
@@ -5063,6 +5147,94 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
 
 
                   if (widget.role == 'academy_admin') ...[
+                    const Divider(height: 32),
+                    Text('تكليف المدربين بالدورات', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    for (final course in courses)
+                      Card(
+                        child: ExpansionTile(
+                          leading: const Icon(Icons.co_present_outlined),
+                          title: Text(_localizedText(course['title']) ?? course['id'].toString()),
+                          subtitle: const Text('عرض المدربين المكلفين وإدارة التكليف'),
+                          childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
+                          children: [
+                            FutureBuilder<List<Map<String, dynamic>>>(
+                              future: _courseInstructors(course['id'].toString()),
+                              builder: (context, instructorSnapshot) {
+                                if (instructorSnapshot.connectionState == ConnectionState.waiting) {
+                                  return const Padding(
+                                    padding: EdgeInsets.all(12),
+                                    child: Center(child: CircularProgressIndicator()),
+                                  );
+                                }
+                                if (instructorSnapshot.hasError) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text('تعذر تحميل قائمة المدربين: ${instructorSnapshot.error}'),
+                                      TextButton(
+                                        onPressed: () => setState(() {
+                                          _instructorsByCourse[course['id'].toString()] =
+                                              _loadCourseInstructors(course['id'].toString());
+                                        }),
+                                        child: const Text('إعادة المحاولة'),
+                                      ),
+                                    ],
+                                  );
+                                }
+                                final instructors = instructorSnapshot.data ?? const [];
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (instructors.isEmpty)
+                                      const Text('لا يوجد مدربون مكلفون بهذه الدورة بعد.'),
+                                    for (final instructor in instructors)
+                                      ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        leading: const Icon(Icons.person_outline),
+                                        title: Text(instructor['email']?.toString() ?? ''),
+                                        subtitle: Text('تاريخ التكليف: ${instructor['assignedAt'] ?? '—'}'),
+                                        trailing: IconButton(
+                                          tooltip: 'إلغاء التكليف',
+                                          onPressed: _savingMember
+                                              ? null
+                                              : () => _removeCourseInstructor(
+                                                  course['id'].toString(),
+                                                  instructor['email'].toString(),
+                                                ),
+                                          icon: const Icon(Icons.person_remove_outlined),
+                                        ),
+                                      ),
+                                    const SizedBox(height: 8),
+                                    TextField(
+                                      controller: _courseInstructorEmail,
+                                      keyboardType: TextInputType.emailAddress,
+                                      textDirection: TextDirection.ltr,
+                                      decoration: const InputDecoration(
+                                        labelText: 'بريد المدرب المسجل في الأكاديمية',
+                                        border: OutlineInputBorder(),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Align(
+                                      alignment: AlignmentDirectional.centerStart,
+                                      child: FilledButton.icon(
+                                        onPressed: _savingMember
+                                            ? null
+                                            : () => _assignCourseInstructor(course['id'].toString()),
+                                        icon: const Icon(Icons.person_add_alt_1),
+                                        label: const Text('إسناد المدرب لهذه الدورة'),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+
                     const Divider(height: 32),
                     Text('إضافة دورة جديدة', style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 12),
