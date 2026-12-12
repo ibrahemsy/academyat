@@ -26,6 +26,54 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Create_academy_rejects_content_root_with_symlinked_parent()
+    {
+        var outside = Path.Combine(Path.GetTempPath(), "academiyat-content-root-outside", Guid.NewGuid().ToString("N"));
+        var link = Path.Combine(Path.GetTempPath(), "academiyat-content-root-link", Guid.NewGuid().ToString("N"));
+        var physicalRoot = Path.Combine(outside, "content");
+        Directory.CreateDirectory(Path.Combine(physicalRoot, "catalog"));
+        await File.WriteAllTextAsync(
+            Path.Combine(physicalRoot, "catalog", "courses-index.json"),
+            new JsonObject
+            {
+                ["academies"] = new JsonArray(),
+                ["courses"] = new JsonArray()
+            }.ToJsonString());
+
+        try
+        {
+            Directory.CreateSymbolicLink(link, outside);
+            var configuredRoot = Path.Combine(link, "content");
+            var configuration = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Content:Root"] = configuredRoot
+                })
+                .Build();
+            var store = new ContentAuthoringStore(new TestEnvironment(configuredRoot), configuration);
+
+            var result = await store.CreateAcademyAsync(
+                "academy-one",
+                new JsonObject { ["ar"] = "أكاديمية الاختبار" },
+                "university",
+                "open",
+                CancellationToken.None);
+
+            Assert.False(result.Success);
+            Assert.Equal("catalog_not_found", result.Error);
+            var saved = JsonNode.Parse(await File.ReadAllTextAsync(
+                Path.Combine(physicalRoot, "catalog", "courses-index.json")))!.AsObject();
+            Assert.Empty(saved["academies"]!.AsArray());
+        }
+        finally
+        {
+            try { Directory.Delete(link); }
+            catch (IOException) { }
+            if (Directory.Exists(outside)) Directory.Delete(outside, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Create_course_rejects_stage_mismatch_without_creating_orphan_file()
     {
         var catalog = new JsonObject
