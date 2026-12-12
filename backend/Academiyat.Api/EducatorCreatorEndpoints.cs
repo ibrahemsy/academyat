@@ -159,6 +159,95 @@ public static class EducatorCreatorEndpoints
             return Results.Ok(list);
         }).RequireAuthorization();
 
+
+        app.MapPost("/api/v1/educator/credentials/{credentialId:guid}/submit", async (
+            Guid credentialId, ClaimsPrincipal principal, EducatorStore educator,
+            IdentityStore identity, CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            var error = await educator.SubmitCredentialForReviewAsync(userId.Value, credentialId, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "credential_not_found" => Results.NotFound(new { code = error }),
+                    "credential_not_submittable" => Results.Conflict(new { code = error }),
+                    "database_unavailable" => Results.Problem(title = "Educator database is not configured", statusCode: 503),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            await identity.RecordAuditEventAsync(userId, null, "educator.credential_submitted",
+                "educator_credential", credentialId.ToString("D"), new JsonObject(), ct);
+            return Results.Ok(new { id = credentialId, status = "pending_review" });
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/admin/educators/credentials/review-queue", async (
+            EducatorStore educator, CancellationToken ct) =>
+        {
+            if (!educator.IsAvailable)
+                return Results.Problem(title: "Educator database is not configured", statusCode: 503);
+            return Results.Ok(await educator.ListPendingCredentialsAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapPost("/api/v1/admin/educators/credentials/{credentialId:guid}/review", async (
+            Guid credentialId, ReviewEducatorCredentialRequest request,
+            ClaimsPrincipal principal, EducatorStore educator, IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var reviewerId = ActorId(principal);
+            if (reviewerId is null) return Results.Unauthorized();
+            if (!await identity.IsActiveUserAsync(reviewerId.Value, ct)) return Results.Forbid();
+            var error = await educator.ReviewCredentialAsync(
+                credentialId, reviewerId.Value, request.Decision, request.Notes, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "credential_not_found" => Results.NotFound(new { code = error }),
+                    "credential_not_awaiting_review" or "educator_cannot_review_own_credential" => Results.Conflict(new { code = error }),
+                    "review_rejection_reason_required" or "review_notes_too_long" or "invalid_review_decision" => Results.BadRequest(new { code = error }),
+                    "database_unavailable" => Results.Problem(title: "Educator database is not configured", statusCode: 503),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            await identity.RecordAuditEventAsync(reviewerId, null,
+                request.Decision == "verify" ? "educator.credential_verified" : "educator.credential_rejected",
+                "educator_credential", credentialId.ToString("D"),
+                new JsonObject { ["decision"] = request.Decision, ["notes"] = request.Notes?.Trim() }, ct);
+            return Results.Ok(new { id = credentialId, status = request.Decision == "verify" ? "verified" : "rejected" });
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapGet("/api/v1/admin/educators/affiliations/review-queue", async (
+            EducatorStore educator, CancellationToken ct) =>
+        {
+            if (!educator.IsAvailable)
+                return Results.Problem(title: "Educator database is not configured", statusCode: 503);
+            return Results.Ok(await educator.ListPendingAffiliationsAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
+
+        app.MapPost("/api/v1/admin/educators/affiliations/{affiliationId:guid}/review", async (
+            Guid affiliationId, ReviewEducatorAffiliationRequest request,
+            ClaimsPrincipal principal, EducatorStore educator, IdentityStore identity,
+            CancellationToken ct) =>
+        {
+            var reviewerId = ActorId(principal);
+            if (reviewerId is null) return Results.Unauthorized();
+            if (!await identity.IsActiveUserAsync(reviewerId.Value, ct)) return Results.Forbid();
+            var error = await educator.ReviewAffiliationAsync(
+                affiliationId, reviewerId.Value, request.Decision, ct);
+            if (error is not null)
+                return error switch
+                {
+                    "affiliation_not_found" => Results.NotFound(new { code = error }),
+                    "affiliation_not_pending" or "educator_cannot_review_own_affiliation" => Results.Conflict(new { code = error }),
+                    "invalid_review_decision" => Results.BadRequest(new { code = error }),
+                    "database_unavailable" => Results.Problem(title = "Educator database is not configured", statusCode: 503),
+                    _ => Results.BadRequest(new { code = error })
+                };
+            await identity.RecordAuditEventAsync(reviewerId, null,
+                request.Decision == "approve" ? "educator.affiliation_approved" : "educator.affiliation_rejected",
+                "educator_affiliation", affiliationId.ToString("D"),
+                new JsonObject { ["decision"] = request.Decision }, ct);
+            return Results.Ok(new { id = affiliationId, status = request.Decision == "approve" ? "active" : "rejected" });
+        }).RequireAuthorization("SuperAdmin");
+
         app.MapPost("/api/v1/educator/affiliations", async (
             RequestAffiliationRequest request,
             ClaimsPrincipal principal,
@@ -263,3 +352,6 @@ public sealed record LinkYouTubeChannelRequest(
     string? ExternalChannelId,
     string? ChannelTitle,
     string? ChannelUrl);
+
+public sealed record ReviewEducatorCredentialRequest(string Decision, string? Notes);
+public sealed record ReviewEducatorAffiliationRequest(string Decision);
