@@ -1320,7 +1320,7 @@ public sealed class IdentityStore : IAsyncDisposable
             LEFT JOIN lesson_progress p ON p.enrollment_id = e.id
             WHERE e.user_id = @user
             GROUP BY e.id
-            ORDER BY e.enrolled_at DESC
+            ORDER BY e.enrolled_at DESC, e.id DESC
             LIMIT @limit OFFSET @offset;
             """, connection);
         command.Parameters.AddWithValue("user", userId);
