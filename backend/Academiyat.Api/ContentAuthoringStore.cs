@@ -521,8 +521,12 @@ public sealed class ContentAuthoringStore(
                 return Fail("creator_cannot_review_own_course");
 
             var updated = (JsonObject)original.DeepClone();
-            var updatedProvenance = updated["provenance"] as JsonObject ?? new JsonObject();
-            updated["provenance"] = updatedProvenance;
+            var updatedProvenance = updated["provenance"] as JsonObject;
+            if (updatedProvenance is null)
+            {
+                updatedProvenance = new JsonObject();
+                updated["provenance"] = updatedProvenance;
+            }
             var approved = decision == "approve";
             updatedProvenance["reviewStatus"] = approved ? "approved" : "rejected";
             updatedProvenance["reviewedByUserId"] = reviewerId;
