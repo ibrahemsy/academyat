@@ -49,6 +49,41 @@ def validate_academy_ids(academies: Any) -> set[str]:
     return academy_ids
 
 
+def validate_course_pricing(course: dict[str, Any], scope: str) -> None:
+    """Require explicit, internally consistent pricing before a course is published."""
+    status = course.get("status")
+    pricing = course.get("pricing")
+    if pricing is None:
+        if status == "published":
+            raise ValueError(f"{scope} is published but has no explicit pricing")
+        return
+    if not isinstance(pricing, dict):
+        raise ValueError(f"{scope} pricing must be an object")
+
+    currency = pricing.get("currencyCode")
+    if not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency):
+        raise ValueError(f"{scope} pricing currencyCode must be an uppercase ISO currency code")
+
+    amount = pricing.get("amountMinor")
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount < 0:
+        raise ValueError(f"{scope} pricing amountMinor must be a non-negative integer")
+
+    is_free = pricing.get("isFree")
+    if not isinstance(is_free, bool):
+        raise ValueError(f"{scope} pricing isFree must be a boolean")
+
+    discount = pricing.get("discountMinor", 0)
+    if isinstance(discount, bool) or not isinstance(discount, int) or discount < 0:
+        raise ValueError(f"{scope} pricing discountMinor must be a non-negative integer")
+    if discount > amount:
+        raise ValueError(f"{scope} pricing discountMinor cannot exceed amountMinor")
+
+    if is_free and (amount != 0 or discount != 0):
+        raise ValueError(f"{scope} free pricing requires amountMinor and discountMinor to be zero")
+    if not is_free and amount <= 0:
+        raise ValueError(f"{scope} paid pricing requires amountMinor greater than zero")
+
+
 def validate_assessments(assessments: Any, scope: str) -> None:
     if not isinstance(assessments, list):
         raise ValueError(f"{scope} assessments must be an array")
@@ -165,6 +200,7 @@ def validate(root: Path, expected_courses: int | None = None,
         course = read_json(course_path)
         if course.get("documentType") != "course" or course.get("id") != course_id:
             raise ValueError(f"Course identity mismatch: {course_path}")
+        validate_course_pricing(course, f"Course {course_id}")
         if entry.get("stage") != course.get("academic", {}).get("stage"):
             raise ValueError(f"Catalogue academic stage mismatch for course {course_id}")
         if not isinstance(course.get("levelRefs"), list):
