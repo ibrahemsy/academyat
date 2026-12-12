@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, feature/platform-multitenant-foundation]
   push:
-    branches: [feature/platform-multitenant-foundation, 'fix/**']
+    branches: [feature/platform-multitenant-foundation, 'feature/**', 'fix/**']
   workflow_dispatch:
 
 permissions:
