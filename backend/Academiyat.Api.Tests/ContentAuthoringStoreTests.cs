@@ -257,20 +257,16 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task Submit_course_for_review_rejects_unrelated_submitter()
+    public async Task Submit_course_for_review_rejects_stale_version_without_changing_course()
     {
         await SeedAcademyAndCourseAsync();
-        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
-        course["provenance"]!["createdByUserId"] = Guid.NewGuid().ToString("D");
-        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
-
         var result = await _store.SubmitCourseForReviewAsync(
-            "academy-one", "course-one", Guid.NewGuid().ToString("D"), 1, CancellationToken.None);
-
+            "academy-one", "course-one", Guid.NewGuid().ToString("D"), 8, CancellationToken.None);
         Assert.False(result.Success);
-        Assert.Equal("course_submitter_not_owner", result.Error);
+        Assert.Equal("version_conflict", result.Error);
         var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
         Assert.Equal("draft", saved["status"]!.GetValue<string>());
+        Assert.Equal(1, saved["contentVersion"]!.GetValue<int>());
     }
 
     [Fact]
