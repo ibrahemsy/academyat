@@ -1735,7 +1735,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
                 ["notes"] = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim()
             }, ct);
     return ToWriteResult(result);
-}).RequireAuthorization("SuperAdmin");
+}).RequireAuthorization("SuperAdmin").RequireRateLimiting("course-review-queue");
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
