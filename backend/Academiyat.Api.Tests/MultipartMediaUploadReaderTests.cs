@@ -152,10 +152,10 @@ public sealed class MultipartMediaUploadReaderTests
     public async Task Reader_rejects_file_before_required_metadata_without_opening_storage()
     {
         const string boundary = "academiyat-order-boundary";
-        var body = "--academiyat-order-boundary\\r\\n"
-            + "Content-Disposition: form-data; name=\\\"file\\\"; filename=\\\"lecture.pdf\\\"\\r\\n"
-            + "Content-Type: application/pdf\\r\\n\\r\\n%PDF-1.7\\r\\n"
-            + "--academiyat-order-boundary--\\r\\n";
+        var body = "--academiyat-order-boundary\r\n"
+            + "Content-Disposition: form-data; name=\\\"file\\\"; filename=\\\"lecture.pdf\\\"\r\n"
+            + "Content-Type: application/pdf\r\n\r\n%PDF-1.7\r\n"
+            + "--academiyat-order-boundary--\r\n";
         var context = new DefaultHttpContext();
         context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
         context.Request.Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(body));
