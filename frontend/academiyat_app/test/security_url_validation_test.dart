@@ -225,6 +225,18 @@ void main() {
       );
     });
 
+    test('can enforce HTTPS for certificate pages independently of build mode', () {
+      expect(
+        () => buildCertificatePageUri(
+          apiUrl: 'https://api.example.org',
+          certificateNumber: 'CERT-001',
+          pageUrl: 'http://certs.example.org/view.html',
+          requireHttps: true,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('rejects an empty certificate number', () {
       expect(
         () => buildCertificatePageUri(
