@@ -25,7 +25,9 @@ CREATE TABLE IF NOT EXISTS marketplace_course_orders (
     paid_at timestamptz NULL,
     CHECK (discount_minor <= subtotal_minor),
     CHECK (total_minor = subtotal_minor - discount_minor),
-    CHECK ((status IN ('paid','partially_refunded','refunded')) = (paid_at IS NOT NULL))
+    CHECK ((status IN ('paid','partially_refunded','refunded')) = (paid_at IS NOT NULL)),
+    UNIQUE (id, learner_user_id),
+    UNIQUE (id, total_minor, currency_code)
 );
 
 CREATE INDEX IF NOT EXISTS ix_marketplace_course_orders_learner
@@ -62,6 +64,8 @@ CREATE TABLE IF NOT EXISTS marketplace_course_payment_attempts (
     updated_at timestamptz NOT NULL DEFAULT now(),
     captured_at timestamptz NULL,
     UNIQUE (provider_key, provider_payment_id),
+    FOREIGN KEY (order_id, amount_minor, currency_code)
+        REFERENCES marketplace_course_orders(id, total_minor, currency_code) ON DELETE RESTRICT,
     CHECK ((status IN ('captured','partially_refunded','refunded')) = (captured_at IS NOT NULL))
 );
 
@@ -81,6 +85,8 @@ CREATE TABLE IF NOT EXISTS marketplace_course_manual_reviews (
     created_at timestamptz NOT NULL DEFAULT now(),
     reviewed_at timestamptz NULL,
     UNIQUE (order_id),
+    FOREIGN KEY (order_id, submitted_by)
+        REFERENCES marketplace_course_orders(id, learner_user_id) ON DELETE RESTRICT,
     CHECK ((status = 'pending') = (reviewed_by IS NULL AND reviewed_at IS NULL)),
     CHECK (status <> 'approved' OR reviewed_by IS NOT NULL)
 );
