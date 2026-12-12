@@ -1460,7 +1460,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     string academyId, string courseId, string levelId, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, store, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, content, academyId, courseId, ct))
         return Results.Forbid();
     var json = await content.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
     return json is null ? Results.NotFound(new { code = "level_not_found" })
@@ -1659,7 +1659,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     string academyId, string courseId, string levelId, AddLessonRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, store, academyId, courseId, ct))
         return Results.Forbid();
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
@@ -1819,7 +1819,7 @@ static async Task<bool> CanEditContentWithoutPublishingAsync(
     string academyId, string courseId, string levelId, string expectedDocumentType,
     JsonObject document, CancellationToken cancellationToken)
 {
-    if (!await CanAccessCourseAsync(principal, store, academyId, courseId, cancellationToken))
+    if (!await CanAccessCourseAsync(principal, store, content, academyId, courseId, cancellationToken))
         return false;
     if (principal.IsInRole("super_admin")) return true;
 
