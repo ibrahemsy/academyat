@@ -1034,7 +1034,7 @@ public sealed class ContentAuthoringStore(
         {
             return value.GetValue<int>();
         }
-        catch (Exception exception) when (exception is InvalidOperationException or JsonException or FormatException)
+        catch (Exception exception) when (exception is InvalidOperationException or JsonException or FormatException or OverflowException)
         {
             return int.MinValue;
         }
