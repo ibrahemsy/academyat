@@ -31,6 +31,17 @@ void main() {
     );
   });
 
+  test('does not truncate fractional or string lesson counts', () {
+    expect(
+      calculateWeightedLearningProgress([
+        {'trackedLessons': 1.5, 'averageProgressPercent': 100},
+        {'trackedLessons': '2', 'averageProgressPercent': 100},
+        {'trackedLessons': 2, 'averageProgressPercent': 50},
+      ]),
+      50,
+    );
+  });
+
   test('clamps malformed progress percentages to the valid range', () {
     expect(calculateWeightedLearningProgress([
       {'trackedLessons': 1, 'averageProgressPercent': 140},
