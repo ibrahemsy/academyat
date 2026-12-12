@@ -113,3 +113,41 @@ public sealed class AssessmentGradingServiceTests : IDisposable
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 }
+
+
+    [Fact]
+    public async Task Rejects_course_document_whose_identity_does_not_match_requested_course()
+    {
+        var coursePath = Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "course.json");
+        var content = await File.ReadAllTextAsync(coursePath);
+        await File.WriteAllTextAsync(coursePath, content.Replace("\"id\": \"course-one\"", "\"id\": \"different-course\"", StringComparison.Ordinal));
+
+        var result = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one",
+            new Dictionary<string, string[]>(), CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("course_not_published", result.Error);
+    }
+
+    [Fact]
+    public async Task Rejects_level_document_whose_identity_does_not_match_requested_level()
+    {
+        var levels = Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "levels");
+        Directory.CreateDirectory(levels);
+        await File.WriteAllTextAsync(Path.Combine(levels, "level-one.json"), """
+        {
+          "id": "different-level",
+          "status": "published",
+          "provenance": { "reviewStatus": "approved" },
+          "assessments": []
+        }
+        """);
+
+        var result = await _service.GradeLevelAssessmentAsync(
+            "academy-one", "course-one", "level-one", "assessment-one",
+            new Dictionary<string, string[]>(), CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("level_not_published", result.Error);
+    }
