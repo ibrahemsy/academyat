@@ -86,4 +86,49 @@ public sealed class CourseCheckoutPricingPolicyTests
         Assert.Equal(0, price.DiscountMinor);
         Assert.Equal(4999L, price.TotalMinor);
     }
+    [Fact]
+    public void Rejects_currency_not_in_the_configured_allowlist()
+    {
+        const string course = """
+            {
+              "pricing": {
+                "isFree": false,
+                "currencyCode": "USD",
+                "amountMinor": 1000
+              }
+            }
+            """;
+
+        var allowedCurrencies = new HashSet<string>(["EUR", "GBP"], StringComparer.Ordinal);
+        var valid = CourseCheckoutPricingPolicy.TryResolve(
+            course, "course-1", out var price, out var error, allowedCurrencies);
+
+        Assert.False(valid);
+        Assert.Null(price);
+        Assert.Equal("course_currency_not_allowed", error);
+    }
+
+    [Fact]
+    public void Accepts_currency_present_in_the_configured_allowlist()
+    {
+        const string course = """
+            {
+              "pricing": {
+                "isFree": false,
+                "currencyCode": "USD",
+                "amountMinor": 1000
+              }
+            }
+            """;
+
+        var allowedCurrencies = new HashSet<string>(["USD", "EUR"], StringComparer.Ordinal);
+        var valid = CourseCheckoutPricingPolicy.TryResolve(
+            course, "course-1", out var price, out var error, allowedCurrencies);
+
+        Assert.True(valid);
+        Assert.Equal(string.Empty, error);
+        Assert.NotNull(price);
+        Assert.Equal("USD", price.CurrencyCode);
+    }
+
 }
