@@ -51,6 +51,7 @@ public sealed class IdentityStore : IAsyncDisposable
 
     public async Task<bool> CanConnectAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (_dataSource is null) return false;
 
         try
