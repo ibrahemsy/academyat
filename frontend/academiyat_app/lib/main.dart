@@ -65,6 +65,7 @@ String resolveApiBaseUrl({
 Uri validateMediaStreamUri({
   required String apiUrl,
   required String streamUrl,
+  bool requireHttps = kReleaseMode,
 }) {
   final api = Uri.tryParse(apiUrl.trim());
   final stream = Uri.tryParse(streamUrl.trim());
@@ -87,7 +88,7 @@ Uri validateMediaStreamUri({
       stream.userInfo.isNotEmpty ||
       stream.hasFragment ||
       !{'http', 'https'}.contains(api.scheme.toLowerCase()) ||
-      (kReleaseMode && api.scheme.toLowerCase() != 'https') ||
+      (requireHttps && api.scheme.toLowerCase() != 'https') ||
       stream.scheme.toLowerCase() != api.scheme.toLowerCase() ||
       stream.host.toLowerCase() != api.host.toLowerCase() ||
       stream.port != api.port ||
