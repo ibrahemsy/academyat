@@ -51,3 +51,24 @@ Provider webhooks must verify the provider signature against the raw request bod
 ## Release gates
 
 This schema is a foundation, not a finished payment feature. Before enabling paid enrollment, implement API services/endpoints and authorization policies, database integration tests for idempotency/concurrency/tenant boundaries, verified provider webhook tests, wallet atomicity tests (if wallet is enabled), manual reviewer authorization tests, refund/chargeback handling, and end-to-end tests proving unpaid/pending/failed orders cannot access course content.
+
+## Required API contract (implementation sequence)
+
+The following routes are the target server contract; they are **not implemented by this schema-only change**. Keep the checkout API in a dedicated service so the enrollment endpoint cannot become an alternate payment path.
+
+| Route | Caller | Required behavior |
+|---|---|---|
+| `POST /api/v1/learning/checkout` | Authenticated learner | Accept academy/course IDs, payment method and an idempotency key. Resolve the learner from the token; load the published course and authoritative pricing; require active student membership; create the order and immutable item snapshot transactionally. Return the existing order for an identical idempotent retry, and `409` if the same key is reused with different inputs. |
+| `GET /api/v1/learning/orders/{orderId}` | Owning learner or authorized academy finance role | Return only the caller's order, item snapshot, payment status and safe references. Never expose provider secrets or internal risk/reconciliation notes. |
+| `POST /api/v1/learning/orders/{orderId}/manual-payment` | Owning learner | Only for `in_person` or `sham_cash` orders. Create one pending review with a bounded evidence reference; do not grant enrollment or mark the order paid. |
+| `POST /api/v1/admin/academies/{academyId}/orders/{orderId}/manual-review` | Authorized finance reviewer | Require active finance/admin membership for this academy (or explicit global finance permission); prohibit the submitting learner from reviewing; lock order/review rows; record reviewer, decision, reason and audit event. Approval performs settlement and enrollment grant atomically. |
+| Provider webhook endpoint (provider-specific) | Verified provider | Verify raw-body signature, timestamp/replay policy, merchant, order, provider payment ID, amount and currency before recording capture. Deduplicate provider event IDs and make retries safe. Never accept browser redirects as proof. |
+
+### Shared transaction and response rules
+
+- Checkout must reject unknown, unpublished, unapproved, inactive-academy, or unpriced courses. The server calculates discounts and totals; clients send no authoritative monetary values.
+- The only free path is a published course whose server-side pricing explicitly declares `isFree=true`, `amountMinor=0`, and `discountMinor=0`. A missing price is not free.
+- A successful settlement and its enrollment grant must commit in one PostgreSQL transaction. Lock the order, verify the exact positive amount/currency and eligible status, create or reuse the enrollment, insert the unique `course_enrollment_payment_links` row, and append the payment event. A repeated callback or approval must return the already-created result without a second grant.
+- A pending, failed, cancelled, disputed, or merely authorized payment never grants course access. A manual review rejection leaves the order unpaid and records the reason.
+- Every order read, manual review, settlement, enrollment grant, refund and reversal must be scoped to the academy and emit an audit/event record. Cross-academy IDs supplied by a client must not widen authorization.
+- Until these routes and their integration tests exist, the product must not advertise paid checkout as available. The legacy enrollment route must independently reject any course not explicitly free; that enforcement is tracked separately from this schema foundation.
