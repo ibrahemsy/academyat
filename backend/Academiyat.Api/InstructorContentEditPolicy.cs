@@ -23,6 +23,19 @@ public static class InstructorContentEditPolicy
         return CanEditWithoutPublishing(persistedLevel, documentType, requestedDocument);
     }
 
+    public static bool CanAddLesson(JsonObject persistedLevel, string levelId)
+    {
+        if (string.IsNullOrWhiteSpace(levelId)) return false;
+        var requestedLevel = new JsonObject
+        {
+            ["id"] = levelId,
+            ["status"] = persistedLevel["status"]?.DeepClone(),
+            ["reviewStatus"] = persistedLevel["reviewStatus"]?.DeepClone(),
+            ["provenance"] = persistedLevel["provenance"]?.DeepClone()
+        };
+        return CanEditWithoutPublishing(persistedLevel, "level", requestedLevel);
+    }
+
     public static bool CanEditWithoutPublishing(
         JsonObject persistedLevel, string documentType, JsonObject requestedDocument)
     {
