@@ -1768,6 +1768,39 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
     return ToWriteResult(result);
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments", async (
+    string academyId, string courseId, string levelId, CreateAssessmentRequest request,
+    ContentAuthoringStore store, IdentityStore identity, EducatorStore educators,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanAccessCourseAsync(principal, identity, educators, store, academyId, courseId, ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!principal.IsInRole("super_admin")
+        && !await identity.HasAcademyRoleAsync(actorId.Value, academyId, ["academy_admin"], ct))
+    {
+        var levelJson = await store.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
+        if (levelJson is null) return Results.NotFound(new { code = "level_not_found" });
+        try
+        {
+            var level = JsonNode.Parse(levelJson) as JsonObject;
+            if (level is null || !InstructorContentEditPolicy.CanAddLesson(level, levelId))
+                return Results.Forbid();
+        }
+        catch (JsonException)
+        {
+            return Results.Problem(title: "Level content is invalid", statusCode: 500);
+        }
+    }
+    var result = await store.AddAssessmentAsync(
+        academyId, courseId, levelId, request.Assessment, request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId, "assessment.created", "assessment",
+            request.Assessment["id"]?.ToString() ?? "unknown", null, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization();
+
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}", async (
     string academyId, string courseId, string levelId, string assessmentId,
     UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity, EducatorStore educators,
@@ -1974,6 +2007,7 @@ public sealed record CreateAcademyRequest(string Id, JsonObject Title, string St
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
 
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
+public sealed record CreateAssessmentRequest(JsonObject Assessment, int ExpectedVersion);
 
 public sealed record CreateAcademyUserRequest(string Email, string Password, string AcademyId, string Role, string? Status);
 
