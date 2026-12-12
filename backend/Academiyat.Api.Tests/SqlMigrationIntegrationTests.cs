@@ -34,12 +34,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261206_educator_lifecycle',
                 '20261206_z_creator_marketplace_billing',
                 '20261212_course_checkout_foundation',
-                '20261212_checkout_cross_record_integrity'
+                '20261212_checkout_cross_record_integrity',
+                '20261212_checkout_order_item_integrity'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(4L, appliedCount);
+            Assert.Equal(5L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -81,6 +82,24 @@ public sealed class SqlMigrationIntegrationTests
                     WHERE conrelid = 'public.marketplace_course_payment_events'::regclass
                       AND conname = 'fk_marketplace_course_payment_events_attempt_order'
                       AND contype = 'f'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_orders'::regclass
+                      AND tgname = 'trg_marketplace_course_order_totals'
+                      AND tgconstraint <> 0
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_order_items'::regclass
+                      AND tgname = 'trg_marketplace_course_order_item_totals'
+                      AND tgconstraint <> 0
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_order_items'::regclass
+                      AND tgname = 'trg_marketplace_course_order_items_immutable'
+                      AND NOT tgisinternal
                 );
             """, connection))
         {
