@@ -877,13 +877,15 @@ app.MapPost("/api/v1/learning/recommendations/courses", async (
 }).RequireAuthorization().RequireRateLimiting("learning-recommendations");
 
 app.MapGet("/api/v1/learning/enrollments", async (
-    ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+    int? limit, ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     if (!identity.IsAvailable)
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
-    return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, ct));
+    if (!EnrollmentListLimitPolicy.TryResolve(limit, out var resolvedLimit))
+        return Results.BadRequest(new { code = "invalid_enrollment_list_limit", minimum = 1, maximum = 100 });
+    return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, resolvedLimit, ct));
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
