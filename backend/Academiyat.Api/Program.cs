@@ -133,6 +133,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("learning-progress", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 60,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
     options.AddPolicy("sensitive-account", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -912,7 +923,7 @@ app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
             lastPositionSeconds = progress.LastPositionSeconds,
             updatedAt = progress.UpdatedAt
         });
-}).RequireAuthorization();
+}).RequireAuthorization().RequireRateLimiting("learning-progress");
 
 app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
     Guid enrollmentId, SaveProgressRequest request, ClaimsPrincipal principal,
@@ -941,7 +952,7 @@ app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/progress", async (
             _ => Results.Forbid()
         };
     return Results.NoContent();
-}).RequireAuthorization();
+}).RequireAuthorization().RequireRateLimiting("learning-progress");
 
 
 app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/assessments/{assessmentId}/attempts", async (
