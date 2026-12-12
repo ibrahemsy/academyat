@@ -607,7 +607,7 @@ public sealed class IdentityStore : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
-        if (string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(email))
+        if (string.IsNullOrWhiteSpace(academyId) || !MembershipEmailPolicy.IsValid(email))
             return "invalid_membership_identity";
         if (role is not ("student" or "instructor" or "academy_admin")) return "invalid_membership_role";
         if (status is not ("pending" or "active" or "suspended")) return "invalid_membership_status";
