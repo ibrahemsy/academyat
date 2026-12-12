@@ -263,7 +263,8 @@ public sealed class IdentityStore : IAsyncDisposable
         string password,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password) || password.Length > 256)
+        if (!MembershipEmailPolicy.IsValid(email)
+            || string.IsNullOrEmpty(password) || password.Length > 256)
             return (null, "invalid_credentials");
         if (_dataSource is null) return (null, "database_unavailable");
         const string sql = """
@@ -271,14 +272,20 @@ public sealed class IdentityStore : IAsyncDisposable
                    failed_login_count, lockout_until, created_at
             FROM academy_users
             WHERE normalized_email = @email
-            LIMIT 1;
+            LIMIT 1
+            FOR UPDATE;
             """;
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
+        // Serialize authentication attempts for one account. Without a row lock,
+        // simultaneous valid/invalid attempts could bypass a newly-triggered lockout.
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection, transaction);
         command.Parameters.AddWithValue("email", NormalizeEmail(email));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken))
         {
+            await reader.CloseAsync();
+            await transaction.RollbackAsync(cancellationToken);
             _passwordHasher.VerifyHashedPassword(_timingCheckUser, _timingCheckPasswordHash, password);
             return (null, "invalid_credentials");
         }
@@ -299,7 +306,10 @@ public sealed class IdentityStore : IAsyncDisposable
         var verification = _passwordHasher.VerifyHashedPassword(user, hash, password);
         // Do not disclose whether an account is disabled or currently locked.
         if (!active || (lockout.HasValue && lockout.Value > DateTime.UtcNow))
+        {
+            await transaction.RollbackAsync(cancellationToken);
             return (null, "invalid_credentials");
+        }
         if (verification == PasswordVerificationResult.Failed)
         {
             await using var failed = new NpgsqlCommand("""
@@ -310,9 +320,10 @@ public sealed class IdentityStore : IAsyncDisposable
                         ELSE NULL
                     END
                 WHERE id = @id;
-                """, connection);
+                """, connection, transaction);
             failed.Parameters.AddWithValue("id", id);
             await failed.ExecuteNonQueryAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return (null, "invalid_credentials");
         }
 
@@ -320,11 +331,12 @@ public sealed class IdentityStore : IAsyncDisposable
             UPDATE academy_users
             SET failed_login_count = 0, lockout_until = NULL, last_login_at = now()
             WHERE id = @id;
-            """, connection))
+            """, connection, transaction))
         {
             success.Parameters.AddWithValue("id", id);
             await success.ExecuteNonQueryAsync(cancellationToken);
         }
+        await transaction.CommitAsync(cancellationToken);
 
         return (user, null);
     }
