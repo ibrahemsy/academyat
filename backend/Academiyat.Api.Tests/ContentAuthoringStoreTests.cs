@@ -339,6 +339,28 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Review_course_rejects_blank_rejection_reason_without_mutating_course()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["status"] = "review";
+        course["visibility"] = "private";
+        course["provenance"] = new JsonObject { ["reviewStatus"] = "in_review" };
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.ReviewCourseAsync(
+            "academy-one", "course-one", "reject",
+            Guid.NewGuid().ToString("D"), "   ", 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("review_rejection_reason_required", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("review", saved["status"]!.GetValue<string>());
+        Assert.Equal("in_review", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(1, saved["contentVersion"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task Review_course_rejects_stale_version_and_does_not_publish()
     {
         await SeedAcademyAndCourseAsync();
