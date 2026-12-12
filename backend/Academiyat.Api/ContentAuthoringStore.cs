@@ -483,6 +483,110 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+    public async Task<ContentWriteResult> SubmitCourseForReviewAsync(
+        string academyId, string courseId, string submitterId, int expectedVersion,
+        CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId) || !Safe(courseId) || !Guid.TryParse(submitterId, out _))
+            return Fail("invalid_identifier");
+        if (expectedVersion < 1) return Fail("invalid_expected_version");
+
+        var coursePath = CoursePath(academyId, courseId);
+        var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+        await courseGate.WaitAsync(cancellationToken);
+        try
+        {
+            var original = await ReadObjectAsync(coursePath, cancellationToken);
+            if (original is null) return Fail("document_not_found");
+            if (ReadString(original["documentType"]) != "course"
+                || ReadString(original["id"]) != courseId)
+                return Fail("document_identity_mismatch");
+            var version = ReadInt(original["contentVersion"], 1);
+            if (version != expectedVersion) return Fail("version_conflict");
+            if (version < 1 || version == int.MaxValue) return Fail("version_exhausted");
+
+            var provenance = original["provenance"] as JsonObject;
+            var reviewStatus = ReadString(provenance?["reviewStatus"])
+                ?? ReadString(original["reviewStatus"]);
+            if (ReadString(original["status"]) != "draft"
+                || reviewStatus is not ("needs_review" or "rejected"))
+                return Fail("course_not_resubmittable");
+
+            var creatorId = ReadString(provenance?["createdByUserId"]);
+            var assignedIds = original["instructorIds"] as JsonArray;
+            var isCreator = Guid.TryParse(creatorId, out var creatorGuid)
+                && Guid.TryParse(submitterId, out var submitterGuid)
+                && creatorGuid == submitterGuid;
+            var isAssignedInstructor = assignedIds?.Any(value =>
+                Guid.TryParse(value?.ToString(), out var assignedGuid)
+                && Guid.TryParse(submitterId, out var currentGuid)
+                && assignedGuid == currentGuid) == true;
+            if (!isCreator && !isAssignedInstructor)
+                return Fail("course_submitter_not_owner");
+
+            var updated = (JsonObject)original.DeepClone();
+            var updatedProvenance = updated["provenance"] as JsonObject;
+            if (updatedProvenance is null)
+            {
+                updatedProvenance = new JsonObject();
+                updated["provenance"] = updatedProvenance;
+            }
+            updatedProvenance["reviewStatus"] = "in_review";
+            updatedProvenance["submittedByUserId"] = submitterId;
+            updatedProvenance["submittedAt"] = DateTimeOffset.UtcNow.ToString("O");
+            updatedProvenance["reviewedByUserId"] = null;
+            updatedProvenance["reviewedAt"] = null;
+            updatedProvenance["reviewNotes"] = null;
+            updated["status"] = "review";
+            updated["visibility"] = "private";
+            updated["contentVersion"] = version + 1;
+            updated["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+            if (!IsWithinDocumentLimit(updated)) return Fail("document_too_large", 413);
+
+            var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+            var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
+            await catalogGate.WaitAsync(cancellationToken);
+            try
+            {
+                var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
+                if (catalog?["courses"] is not JsonArray courses)
+                    return Fail("catalog_invalid");
+                var entry = courses.OfType<JsonObject>().FirstOrDefault(item =>
+                    ReadString(item["academyId"]) == academyId
+                    && ReadString(item["id"]) == courseId);
+                if (entry is null) return Fail("catalog_course_missing");
+
+                await WriteAtomicallyAsync(coursePath, updated, cancellationToken);
+                try
+                {
+                    entry["status"] = "review";
+                    entry["visibility"] = "private";
+                    entry["reviewStatus"] = "in_review";
+                    catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                    await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+                }
+                catch
+                {
+                    await WriteAtomicallyAsync(coursePath, original, CancellationToken.None);
+                    throw;
+                }
+                return new ContentWriteResult(true, null, updated);
+            }
+            finally
+            {
+                catalogGate.Release();
+            }
+        }
+        catch (JsonException)
+        {
+            return Fail("catalog_invalid_json");
+        }
+        finally
+        {
+            courseGate.Release();
+        }
+    }
+
     public async Task<ContentWriteResult> ReviewCourseAsync(
         string academyId, string courseId, string decision, string reviewerId,
         string? notes, int expectedVersion, CancellationToken cancellationToken)
