@@ -87,6 +87,58 @@ void main() {
     }
   });
 
+  test('media stream URL must stay on the configured API origin', () {
+    final uri = validateMediaStreamUri(
+      apiUrl: 'https://academy.example',
+      streamUrl: 'https://academy.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream',
+    );
+    expect(uri.host, 'academy.example');
+    expect(uri.path, contains('/api/v1/media/'));
+  });
+
+  test('PDF media capability query is accepted only on the API stream route', () {
+    expect(
+      validateMediaStreamUri(
+        apiUrl: 'https://academy.example',
+        streamUrl: 'https://academy.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream?token=short-lived',
+      ).queryParameters['token'],
+      'short-lived',
+    );
+  });
+
+  test('media stream URL rejects foreign origins and insecure downgrade', () {
+    for (final endpoint in [
+      'https://attacker.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream',
+      'http://academy.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream',
+      '//academy.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream',
+    ]) {
+      expect(
+        () => validateMediaStreamUri(
+          apiUrl: 'https://academy.example',
+          streamUrl: endpoint,
+        ),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test('media stream URL rejects credentials, fragments and unexpected query parameters', () {
+    for (final endpoint in [
+      'https://user@academy.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream',
+      'https://academy.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream#fragment',
+      'https://academy.example/api/v1/media/123e4567-e89b-12d3-a456-426614174000/stream?redirect=https://attacker.example',
+      'https://academy.example/api/v1/media/not-a-guid/stream',
+    ]) {
+      expect(
+        () => validateMediaStreamUri(
+          apiUrl: 'https://academy.example',
+          streamUrl: endpoint,
+        ),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('weighted progress ignores enrollments without tracked lessons', () {
     expect(
       calculateWeightedLearningProgress([
