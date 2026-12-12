@@ -1301,7 +1301,7 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<IReadOnlyList<object>> ListEnrollmentsAsync(
-        Guid userId, CancellationToken cancellationToken)
+        Guid userId, int limit, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return Array.Empty<object>();
         var results = new List<object>();
@@ -1320,9 +1320,11 @@ public sealed class IdentityStore : IAsyncDisposable
             LEFT JOIN lesson_progress p ON p.enrollment_id = e.id
             WHERE e.user_id = @user
             GROUP BY e.id
-            ORDER BY e.enrolled_at DESC;
+            ORDER BY e.enrolled_at DESC
+            LIMIT @limit;
             """, connection);
         command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("limit", limit);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
