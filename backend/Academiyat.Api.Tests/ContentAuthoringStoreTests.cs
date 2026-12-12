@@ -138,8 +138,20 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         }
         finally
         {
-            if (Directory.Exists(levelsPath) || File.Exists(levelsPath))
+            try
+            {
                 Directory.Delete(levelsPath);
+            }
+            catch (DirectoryNotFoundException)
+            {
+                // The link was not created or was already removed.
+            }
+            catch (IOException)
+            {
+                // A dangling link may not be reported by Exists on every platform.
+                try { File.Delete(levelsPath); }
+                catch (IOException) { }
+            }
         }
     }
 
