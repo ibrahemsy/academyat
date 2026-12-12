@@ -64,8 +64,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     var currentRole = await store.GetActiveUserRoleAsync(
                         userId, context.HttpContext.RequestAborted);
                     var tokenRole = context.Principal?.FindFirstValue(ClaimTypes.Role);
-                    if (currentRole is null
-                        || !string.Equals(currentRole, tokenRole, StringComparison.Ordinal))
+                    if (!JwtRoleValidationPolicy.MatchesCurrentRole(tokenRole, currentRole))
                         context.Fail("The account is inactive or its permissions have changed.");
                 }
                 catch (OperationCanceledException) when (context.HttpContext.RequestAborted.IsCancellationRequested)
