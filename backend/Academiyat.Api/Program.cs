@@ -905,6 +905,17 @@ app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyI
         : Results.Content(sessions, "application/json; charset=utf-8");
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/learning/orders/{orderId:guid}", async (
+    Guid orderId, ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var learnerId = ActorId(principal);
+    if (learnerId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    var order = await identity.GetCourseOrderAsync(learnerId.Value, orderId, ct);
+    return order is null ? Results.NotFound(new { code = "course_order_not_found" }) : Results.Ok(order);
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-review", async (
     string academyId, Guid orderId, ReviewManualCheckoutRequest request,
     ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
