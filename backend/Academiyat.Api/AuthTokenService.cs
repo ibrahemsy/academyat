@@ -12,8 +12,16 @@ public sealed class AuthTokenService(IConfiguration configuration)
     private readonly string _issuer = configuration["Auth:Issuer"] ?? "academiyat";
     private readonly string _audience = configuration["Auth:Audience"] ?? "academiyat-clients";
     private readonly SymmetricSecurityKey _key = new(
-        Encoding.UTF8.GetBytes(configuration["Auth:SigningKey"]
-            ?? throw new InvalidOperationException("Auth:SigningKey is required.")));
+        Encoding.UTF8.GetBytes(GetSigningKey(configuration)));
+
+    private static string GetSigningKey(IConfiguration configuration)
+    {
+        var signingKey = configuration["Auth:SigningKey"];
+        if (string.IsNullOrWhiteSpace(signingKey)
+            || Encoding.UTF8.GetByteCount(signingKey) < 32)
+            throw new InvalidOperationException("Auth:SigningKey must contain at least 32 bytes.");
+        return signingKey;
+    }
 
 
     public static bool AllowsQueryStringMediaToken(string contentType) =>
