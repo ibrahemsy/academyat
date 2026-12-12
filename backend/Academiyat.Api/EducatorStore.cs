@@ -17,7 +17,9 @@ public sealed record EducatorProfileRecord(
     string Status,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
-    IReadOnlyList<string> Categories);
+    IReadOnlyList<string> Categories,
+    string? ReviewNotes = null,
+    DateTimeOffset? ReviewedAt = null);
 
 public sealed record EducatorCredentialRecord(
     Guid Id,
@@ -47,6 +49,19 @@ public sealed record EducatorAffiliationRecord(
     DateTimeOffset? StartsAt,
     DateTimeOffset? EndsAt,
     DateTimeOffset CreatedAt);
+
+public sealed record AdminEducatorReviewRecord(
+    Guid UserId,
+    string Email,
+    string DisplayName,
+    string Biography,
+    string? CountryCode,
+    short? ExperienceYears,
+    string[] Languages,
+    string[] TeachingModes,
+    IReadOnlyList<string> Categories,
+    DateTimeOffset SubmittedAt,
+    string? ReviewNotes = null);
 
 public sealed class EducatorStore : IAsyncDisposable
 {
@@ -141,6 +156,9 @@ public sealed class EducatorStore : IAsyncDisposable
                     public_profile = EXCLUDED.public_profile,
                     -- Any edit invalidates the previous review submission.
                     status = 'draft',
+                    review_notes = NULL,
+                    reviewed_by = NULL,
+                    reviewed_at = NULL,
                     updated_at = now()
                 RETURNING status, created_at, updated_at;
                 """, connection, transaction))
@@ -216,7 +234,8 @@ public sealed class EducatorStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             SELECT display_name, biography, country_code, time_zone, languages, teaching_modes,
-                   experience_years, public_profile, status, created_at, updated_at
+                   experience_years, public_profile, status, created_at, updated_at,
+                   review_notes, reviewed_at
             FROM educator_profiles
             WHERE user_id = @user_id;
             """, connection);
@@ -236,6 +255,10 @@ public sealed class EducatorStore : IAsyncDisposable
         var status = reader.GetString(8);
         var createdAt = reader.GetDateTime(9);
         var updatedAt = reader.GetDateTime(10);
+        var reviewNotes = reader.IsDBNull(11) ? null : reader.GetString(11);
+        var reviewedAt = reader.IsDBNull(12)
+            ? (DateTimeOffset?)null
+            : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(12), DateTimeKind.Utc));
         await reader.CloseAsync();
 
         var categories = new List<string>();
@@ -255,7 +278,77 @@ public sealed class EducatorStore : IAsyncDisposable
             languages, modes, experience, publicProfile, status,
             new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)),
             new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
-            categories);
+            categories, reviewNotes, reviewedAt);
+    }
+
+    public async Task<IReadOnlyList<AdminEducatorReviewRecord>> ListPendingProfilesAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<AdminEducatorReviewRecord>();
+        var profiles = new List<AdminEducatorReviewRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT p.user_id, u.email, p.display_name, p.biography, p.country_code,
+                   p.experience_years, p.languages, p.teaching_modes,
+                   COALESCE(array_agg(DISTINCT pc.category_code)
+                       FILTER (WHERE pc.category_code IS NOT NULL), ARRAY[]::text[]),
+                   p.updated_at, p.review_notes
+            FROM educator_profiles p
+            JOIN academy_users u ON u.id = p.user_id
+            LEFT JOIN educator_profile_categories pc ON pc.user_id = p.user_id
+            WHERE p.status = 'submitted'
+            GROUP BY p.user_id, u.email, p.display_name, p.biography, p.country_code,
+                     p.experience_years, p.languages, p.teaching_modes, p.updated_at, p.review_notes
+            ORDER BY p.updated_at ASC
+            LIMIT 500;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            profiles.Add(new AdminEducatorReviewRecord(
+                reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
+                reader.IsDBNull(4) ? null : reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetInt16(5),
+                reader.GetFieldValue<string[]>(6), reader.GetFieldValue<string[]>(7),
+                reader.GetFieldValue<string[]>(8),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+                reader.IsDBNull(10) ? null : reader.GetString(10)));
+        }
+        return profiles;
+    }
+
+    public async Task<string?> ReviewProfileAsync(
+        Guid educatorUserId, Guid reviewerUserId, string decision, string? notes,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (decision is not ("approve" or "reject")) return "invalid_review_decision";
+        var normalizedNotes = notes?.Trim();
+        if (decision == "reject" && string.IsNullOrWhiteSpace(normalizedNotes))
+            return "review_rejection_reason_required";
+        if (normalizedNotes?.Length > 2000) return "review_notes_too_long";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE educator_profiles
+            SET status = @status, review_notes = @notes, reviewed_by = @reviewer,
+                reviewed_at = now(), updated_at = now()
+            WHERE user_id = @user_id AND status = 'submitted' AND user_id <> @reviewer
+            RETURNING user_id;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", educatorUserId);
+        command.Parameters.AddWithValue("reviewer", reviewerUserId);
+        command.Parameters.AddWithValue("status", decision == "approve" ? "published" : "rejected");
+        command.Parameters.AddWithValue("notes", (object?)normalizedNotes ?? DBNull.Value);
+        if (await command.ExecuteScalarAsync(cancellationToken) is not null) return null;
+
+        await using var exists = new NpgsqlCommand(
+            "SELECT status FROM educator_profiles WHERE user_id = @user_id;", connection);
+        exists.Parameters.AddWithValue("user_id", educatorUserId);
+        var status = await exists.ExecuteScalarAsync(cancellationToken) as string;
+        if (status is null) return "profile_not_found";
+        if (educatorUserId == reviewerUserId) return "educator_cannot_review_own_profile";
+        return "profile_not_awaiting_review";
     }
 
     public async Task<(string? Error)> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
