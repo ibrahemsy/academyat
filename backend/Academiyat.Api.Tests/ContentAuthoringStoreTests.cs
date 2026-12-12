@@ -297,13 +297,55 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Review_course_rejects_unsubmitted_draft()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["status"] = "draft";
+        course["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" };
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.ReviewCourseAsync(
+            "academy-one", "course-one", "approve",
+            Guid.NewGuid().ToString("D"), null, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("course_not_awaiting_review", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("draft", saved["status"]!.GetValue<string>());
+        Assert.Equal("needs_review", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(1, saved["contentVersion"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public async Task Review_course_rejects_review_status_without_submission_marker()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["status"] = "review";
+        course["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" };
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.ReviewCourseAsync(
+            "academy-one", "course-one", "approve",
+            Guid.NewGuid().ToString("D"), null, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("course_not_awaiting_review", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal("review", saved["status"]!.GetValue<string>());
+        Assert.Equal("needs_review", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(1, saved["contentVersion"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task Review_course_approval_publishes_and_updates_catalog()
     {
         await SeedAcademyAndCourseAsync();
         var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
         course["status"] = "review";
         course["visibility"] = "private";
-        course["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" };
+        course["provenance"] = new JsonObject { ["reviewStatus"] = "in_review" };
         await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
 
         var result = await _store.ReviewCourseAsync(
@@ -375,7 +417,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         await SeedAcademyAndCourseAsync();
         var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
         course["status"] = "review";
-        course["provenance"] = new JsonObject { ["reviewStatus"] = "needs_review" };
+        course["provenance"] = new JsonObject { ["reviewStatus"] = "in_review" };
         await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
 
         var result = await _store.ReviewCourseAsync(
@@ -398,7 +440,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         course["status"] = "review";
         course["provenance"] = new JsonObject
         {
-            ["reviewStatus"] = "needs_review",
+            ["reviewStatus"] = "in_review",
             ["createdByUserId"] = creatorId.ToString("D")
         };
         await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
