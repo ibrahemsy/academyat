@@ -84,6 +84,10 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             throw new InvalidOperationException("Media file size is outside the permitted limit.");
 
         var root = Root;
+        // Inspect every existing ancestor before Directory.CreateDirectory:
+        // creating first and checking afterwards could create directories outside
+        // the intended storage tree when an ancestor is already a symlink.
+        EnsureSafeStoragePath(root);
         Directory.CreateDirectory(root);
         EnsureSafeStoragePath(root);
         var directory = Path.Combine(root, academyId);
