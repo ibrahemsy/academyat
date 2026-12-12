@@ -927,10 +927,10 @@ app.MapPost("/api/v1/learning/enrollments", async (
             || amount.ValueKind != JsonValueKind.Number
             || !amount.TryGetInt64(out var amountMinor)
             || amountMinor != 0
-            || !pricing.TryGetProperty("discountMinor", out var discount)
-            || discount.ValueKind != JsonValueKind.Number
-            || !discount.TryGetInt64(out var discountMinor)
-            || discountMinor != 0
+            || (pricing.TryGetProperty("discountMinor", out var discount)
+                && (discount.ValueKind != JsonValueKind.Number
+                    || !discount.TryGetInt64(out var discountMinor)
+                    || discountMinor != 0))
             || !pricing.TryGetProperty("currencyCode", out var currency)
             || currency.ValueKind != JsonValueKind.String
             || currency.GetString() is not { Length: 3 } currencyCode
