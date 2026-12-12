@@ -509,8 +509,12 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();
     context.Response.Headers["Content-Disposition"] = "inline";
+    context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["Pragma"] = "no-cache";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
-});
+}).RequireRateLimiting("media-access");
 
 app.MapGet("/api/v1/media/{assetId:guid}", async (
     Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
