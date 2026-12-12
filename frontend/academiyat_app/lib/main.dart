@@ -750,7 +750,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     final token = await _tokenStorage.read(key: 'access_token');
     if (token == null) throw Exception('سجّل الدخول مجدداً.');
     final response = await http.get(
-      Uri.parse('$apiBaseUrl/api/v1/instructor/academies/${widget.academyId}/courses/${widget.courseId}/learners'),
+      Uri.parse('$apiBaseUrl/api/v1/instructor/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/learners'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
@@ -758,10 +758,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       final code = decoded is Map ? decoded['code']?.toString() : null;
       throw Exception(code ?? 'تعذر تحميل طلاب الدورة (HTTP ${response.statusCode})');
     }
-    return (decoded as List)
+    if (decoded is! List) {
+      throw const FormatException('صيغة قائمة طلاب الدورة غير صحيحة.');
+    }
+    return decoded
         .whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
-        .toList();
+        .toList(growable: false);
   }
 
   Future<void> _checkAdminRole() async {
