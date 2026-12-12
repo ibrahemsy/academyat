@@ -65,6 +65,39 @@ public sealed class AssessmentGradingServiceTests : IDisposable
         Assert.Equal("invalid_answers", result.Error);
     }
 
+    [Fact]
+    public async Task Rejects_submission_with_excessive_total_answer_text()
+    {
+        var answers = Enumerable.Range(0, 33)
+            .ToDictionary(index => $"question-{index}", _ => new[] { new string('A', 2048) });
+        var result = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one", answers, CancellationToken.None);
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_answers", result.Error);
+    }
+
+    [Fact]
+    public async Task Rejects_submission_with_too_many_values_for_one_question()
+    {
+        var answers = new Dictionary<string, string[]>
+        {
+            ["question-one"] = Enumerable.Repeat("READY", 21).ToArray()
+        };
+        var result = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one", answers, CancellationToken.None);
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_answers", result.Error);
+    }
+
+    [Fact]
+    public async Task Rejects_null_answer_collection_without_throwing()
+    {
+        var result = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one", null!, CancellationToken.None);
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_answers", result.Error);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
