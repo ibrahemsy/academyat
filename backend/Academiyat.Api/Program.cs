@@ -124,6 +124,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("learning-enrollments", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
     options.AddPolicy("assessment-submit", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -886,7 +897,7 @@ app.MapGet("/api/v1/learning/enrollments", async (
     if (!EnrollmentListLimitPolicy.TryResolve(limit, out var resolvedLimit))
         return Results.BadRequest(new { code = "invalid_enrollment_list_limit", minimum = 1, maximum = 100 });
     return Results.Ok(await identity.ListEnrollmentsAsync(userId.Value, resolvedLimit, ct));
-}).RequireAuthorization();
+}).RequireAuthorization().RequireRateLimiting("learning-enrollments");
 
 app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
     Guid enrollmentId, string academyId, string courseId, string levelId,
