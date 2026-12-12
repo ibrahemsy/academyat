@@ -31,27 +31,40 @@ public sealed class ManualCourseCheckoutIntegrationTests
         await using var connection = await dataSource.OpenConnectionAsync();
         try
         {
-            await using (var seed = new NpgsqlCommand("""
+            await using (var seedUsers = new NpgsqlCommand("""
                 INSERT INTO academy_users (id, email, normalized_email, password_hash)
                 VALUES
                     (@learner, @learner_email, @learner_normalized, 'test-only-hash'),
                     (@admin, @admin_email, @admin_normalized, 'test-only-hash');
+                """, connection))
+            {
+                seedUsers.Parameters.AddWithValue("learner", learnerId);
+                seedUsers.Parameters.AddWithValue("learner_email", $"{learnerId:N}@checkout.test");
+                seedUsers.Parameters.AddWithValue("learner_normalized", $"{learnerId:N}@CHECKOUT.TEST");
+                seedUsers.Parameters.AddWithValue("admin", adminId);
+                seedUsers.Parameters.AddWithValue("admin_email", $"{adminId:N}@checkout.test");
+                seedUsers.Parameters.AddWithValue("admin_normalized", $"{adminId:N}@CHECKOUT.TEST");
+                await seedUsers.ExecuteNonQueryAsync();
+            }
+            await using (var seedAcademy = new NpgsqlCommand("""
                 INSERT INTO academies (id, display_name, status)
                 VALUES (@academy, '{"en":"Checkout Integration Test"}'::jsonb, 'active');
+                """, connection))
+            {
+                seedAcademy.Parameters.AddWithValue("academy", academyId);
+                await seedAcademy.ExecuteNonQueryAsync();
+            }
+            await using (var seedMemberships = new NpgsqlCommand("""
                 INSERT INTO academy_memberships (academy_id, user_id, role, status)
                 VALUES
                     (@academy, @learner, 'student', 'active'),
                     (@academy, @admin, 'academy_admin', 'active');
                 """, connection))
             {
-                seed.Parameters.AddWithValue("learner", learnerId);
-                seed.Parameters.AddWithValue("learner_email", $"{learnerId:N}@checkout.test");
-                seed.Parameters.AddWithValue("learner_normalized", $"{learnerId:N}@CHECKOUT.TEST");
-                seed.Parameters.AddWithValue("admin", adminId);
-                seed.Parameters.AddWithValue("admin_email", $"{adminId:N}@checkout.test");
-                seed.Parameters.AddWithValue("admin_normalized", $"{adminId:N}@CHECKOUT.TEST");
-                seed.Parameters.AddWithValue("academy", academyId);
-                await seed.ExecuteNonQueryAsync();
+                seedMemberships.Parameters.AddWithValue("academy", academyId);
+                seedMemberships.Parameters.AddWithValue("learner", learnerId);
+                seedMemberships.Parameters.AddWithValue("admin", adminId);
+                await seedMemberships.ExecuteNonQueryAsync();
             }
 
             const string title = "{}";
@@ -129,28 +142,39 @@ public sealed class ManualCourseCheckoutIntegrationTests
         }
         finally
         {
-            await using var cleanup = new NpgsqlCommand("""
-                DELETE FROM course_enrollment_payment_links
-                WHERE enrollment_id IN (SELECT id FROM course_enrollments WHERE academy_id = @academy);
-                DELETE FROM course_enrollments WHERE academy_id = @academy;
-                DELETE FROM marketplace_course_payment_events
-                WHERE order_id IN (SELECT id FROM marketplace_course_orders WHERE academy_id = @academy);
-                DELETE FROM marketplace_course_manual_reviews
-                WHERE order_id IN (SELECT id FROM marketplace_course_orders WHERE academy_id = @academy);
-                DELETE FROM marketplace_course_order_items
-                WHERE order_id IN (SELECT id FROM marketplace_course_orders WHERE academy_id = @academy);
-                DELETE FROM marketplace_course_payment_attempts
-                WHERE order_id IN (SELECT id FROM marketplace_course_orders WHERE academy_id = @academy);
-                DELETE FROM marketplace_course_orders WHERE academy_id = @academy;
-                DELETE FROM academy_audit_events WHERE academy_id = @academy;
-                DELETE FROM academy_memberships WHERE academy_id = @academy;
-                DELETE FROM academies WHERE id = @academy;
-                DELETE FROM academy_users WHERE id IN (@learner, @admin);
-                """, connection);
-            cleanup.Parameters.AddWithValue("academy", academyId);
-            cleanup.Parameters.AddWithValue("learner", learnerId);
-            cleanup.Parameters.AddWithValue("admin", adminId);
-            await cleanup.ExecuteNonQueryAsync();
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM course_enrollment_payment_links WHERE enrollment_id IN (SELECT id FROM course_enrollments WHERE academy_id = @academy);",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM course_enrollments WHERE academy_id = @academy;",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM marketplace_course_payment_events WHERE order_id IN (SELECT id FROM marketplace_course_orders WHERE academy_id = @academy);",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM marketplace_course_manual_reviews WHERE order_id IN (SELECT id FROM marketplace_course_orders WHERE academy_id = @academy);",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM marketplace_course_order_items WHERE order_id IN (SELECT id FROM marketplace_course_orders WHERE academy_id = @academy);",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM marketplace_course_payment_attempts WHERE order_id IN (SELECT id FROM marketplace_course_orders WHERE academy_id = @academy);",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM marketplace_course_orders WHERE academy_id = @academy;",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM academy_audit_events WHERE academy_id = @academy;",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM academy_memberships WHERE academy_id = @academy;",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM academies WHERE id = @academy;",
+                academyId, learnerId, adminId);
+            await ExecuteCleanupAsync(connection,
+                "DELETE FROM academy_users WHERE id IN (@learner, @admin);",
+                academyId, learnerId, adminId);
         }
     }
 }
