@@ -38,12 +38,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261212_checkout_order_item_integrity',
                 '20261212_checkout_enrollment_link_integrity',
                 '20261212_checkout_event_immutability',
-                '20261213_checkout_order_list_index'
+                '20261213_checkout_order_list_index',
+                '20261213_checkout_idempotency_scope'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(8L, appliedCount);
+            Assert.Equal(9L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -52,6 +53,18 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var learnerIdempotencyIndex = new NpgsqlCommand("""
+            SELECT to_regclass('public.ux_marketplace_course_orders_learner_idempotency') IS NOT NULL
+               AND NOT EXISTS (
+                   SELECT 1 FROM pg_constraint
+                   WHERE conrelid = 'public.marketplace_course_orders'::regclass
+                     AND conname = 'marketplace_course_orders_idempotency_key_key'
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await learnerIdempotencyIndex.ExecuteScalarAsync() ?? false));
         }
 
         await using (var orderListIndex = new NpgsqlCommand("""
