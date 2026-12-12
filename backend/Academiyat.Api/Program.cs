@@ -1005,7 +1005,7 @@ app.MapPost("/api/v1/learning/checkout/manual", async (
         snapshotJson = JsonSerializer.Serialize(new
         {
             courseId = request.CourseId,
-            title = root.TryGetProperty("title", out var courseTitle) ? courseTitle.Clone() : JsonDocument.Parse("{}").RootElement.Clone(),
+            title = root.TryGetProperty("title", out var courseTitle) ? courseTitle.Clone() : JsonSerializer.SerializeToElement(new { }),
             pricing = new { currencyCode, amountMinor, discountMinor, totalMinor = amountMinor - discountMinor }
         });
     }
