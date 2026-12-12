@@ -169,10 +169,10 @@ public sealed class MultipartMediaUploadReaderTests
     public async Task Reader_rejects_metadata_fields_over_the_character_limit()
     {
         const string boundary = "academiyat-size-boundary";
-        var body = "--academiyat-size-boundary\\r\\n"
-            + "Content-Disposition: form-data; name=\\\"kind\\\"\\r\\n\\r\\n"
-            + new string('x', 4097) + "\\r\\n"
-            + "--academiyat-size-boundary--\\r\\n";
+        var body = "--academiyat-size-boundary\r\n"
+            + "Content-Disposition: form-data; name=\\"kind\\"\r\n\r\n"
+            + new string('x', 4097) + "\r\n"
+            + "--academiyat-size-boundary--\r\n";
         var context = new DefaultHttpContext();
         context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
         context.Request.Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(body));
