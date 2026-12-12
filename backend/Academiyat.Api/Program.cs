@@ -1404,7 +1404,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
     string academyId, string courseId, CreateLevelRequest request, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+    if (!await CanAccessCourseAsync(principal, identity, content, academyId, courseId, ct))
         return Results.Forbid();
     var result = await content.CreateLevelAsync(
         academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
