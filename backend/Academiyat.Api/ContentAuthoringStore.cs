@@ -709,9 +709,11 @@ public sealed class ContentAuthoringStore(
                     item is JsonObject lesson && ReadString(lesson["id"]) == lessonId);
                 if (index < 0) continue;
                 var old = (JsonObject)lessons[index]!;
+                var lessonVersion = ReadInt(old["contentVersion"], 1);
+                if (lessonVersion < 1) return "invalid_lesson_version";
                 var updated = (JsonObject)replacement.DeepClone();
                 updated["order"] = old["order"]?.DeepClone();
-                updated["contentVersion"] = ReadInt(old["contentVersion"], 1) + 1;
+                updated["contentVersion"] = lessonVersion + 1;
                 lessons[index] = updated;
                 return null;
             }
@@ -747,8 +749,10 @@ public sealed class ContentAuthoringStore(
                 item is JsonObject assessment && ReadString(assessment["id"]) == assessmentId);
             if (index < 0) return "assessment_not_found";
             var old = (JsonObject)assessments[index]!;
+            var assessmentVersion = ReadInt(old["version"], 1);
+            if (assessmentVersion < 1) return "invalid_assessment_version";
             var updated = (JsonObject)replacement.DeepClone();
-            updated["version"] = ReadInt(old["version"], 1) + 1;
+            updated["version"] = assessmentVersion + 1;
             assessments[index] = updated;
             return null;
         }, cancellationToken);
@@ -826,6 +830,8 @@ public sealed class ContentAuthoringStore(
                 if (course is null) return Fail("course_not_found");
                 if (course["levelRefs"] is not JsonArray references)
                     return Fail("course_levels_missing");
+                var courseVersion = ReadInt(course["contentVersion"], 1);
+                if (courseVersion < 1) return Fail("invalid_document_version");
 
                 var reference = references.OfType<JsonObject>()
                     .FirstOrDefault(item => ReadString(item["id"]) == levelId);
@@ -845,7 +851,7 @@ public sealed class ContentAuthoringStore(
                 reference["status"] = root["status"]?.DeepClone();
                 reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
                 reference["title"] = root["title"]?.DeepClone();
-                course["contentVersion"] = (ReadInt(course["contentVersion"], 1)) + 1;
+                course["contentVersion"] = courseVersion + 1;
                 course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
 
                 await WriteAtomicallyAsync(path, root, cancellationToken);
