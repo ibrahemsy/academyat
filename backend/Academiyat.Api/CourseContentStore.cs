@@ -6,6 +6,8 @@ public sealed class CourseContentStore(
     IWebHostEnvironment environment,
     IConfiguration configuration)
 {
+    private const long MaxContentDocumentBytes = 32L * 1024 * 1024;
+
     private static readonly System.Text.RegularExpressions.Regex SafeId = new(
         "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$",
         System.Text.RegularExpressions.RegexOptions.Compiled);
@@ -339,7 +341,14 @@ public sealed class CourseContentStore(
     private static async Task<string?> ReadJsonAsync(string path, CancellationToken cancellationToken)
     {
         if (!File.Exists(path)) return null;
-        var json = await File.ReadAllTextAsync(path, cancellationToken);
+
+        await using var stream = new FileStream(
+            path, FileMode.Open, FileAccess.Read, FileShare.Read,
+            bufferSize: 81_920, options: FileOptions.Asynchronous | FileOptions.SequentialScan);
+        if (stream.Length > MaxContentDocumentBytes) return null;
+
+        using var reader = new StreamReader(stream);
+        var json = await reader.ReadToEndAsync(cancellationToken);
         using var parsed = JsonDocument.Parse(json);
         return json;
     }
