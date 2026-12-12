@@ -192,3 +192,36 @@ def test_arabic_recommendations_ignore_diacritics_and_normalize_alef_variants(mo
     assert recommendation["courseId"] == "ai-basics"
     assert "الذكاء" in recommendation["matchedTerms"]
     assert "الاصطناعي" in recommendation["matchedTerms"]
+
+
+def test_recommendations_reject_blank_goal_title_and_topic(monkeypatch) -> None:
+    monkeypatch.setenv("ACADEMIYAT_AI_SERVICE_TOKEN", SERVICE_TOKEN)
+    base_candidate = {
+        "academyId": "programming",
+        "courseId": "python",
+        "title": "Python",
+    }
+    invalid_payloads = [
+        {"goal": "   ", "candidates": [base_candidate]},
+        {
+            "goal": "learn Python",
+            "candidates": [{**base_candidate, "title": "   "}],
+        },
+        {
+            "goal": "learn Python",
+            "candidates": [{**base_candidate, "topics": ["   "]}],
+        },
+        {
+            "goal": "learn Python",
+            "interests": ["   "],
+            "candidates": [base_candidate],
+        },
+    ]
+
+    for payload in invalid_payloads:
+        response = client.post(
+            "/internal/v1/recommendations/courses",
+            headers=_headers(),
+            json=payload,
+        )
+        assert response.status_code == 422
