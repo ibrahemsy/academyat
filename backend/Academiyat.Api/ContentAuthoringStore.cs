@@ -337,7 +337,9 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, JsonObject replacement, int expectedVersion,
         CancellationToken cancellationToken)
     {
+        if (replacement is null) return Fail("invalid_document");
         if (!Safe(academyId) || !Safe(courseId)) return Fail("invalid_identifier");
+        if (expectedVersion < 1) return Fail("invalid_expected_version");
         if (replacement["documentType"]?.GetValue<string>() != "course"
             || replacement["id"]?.GetValue<string>() != courseId)
             return Fail("document_identity_mismatch");
@@ -440,6 +442,8 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, string levelId, JsonObject replacement,
         int expectedVersion, CancellationToken cancellationToken)
     {
+        if (replacement is null) return Task.FromResult(Fail("invalid_document"));
+        if (expectedVersion < 1) return Task.FromResult(Fail("invalid_expected_version"));
         if (replacement["documentType"]?.GetValue<string>() != "level"
             || replacement["id"]?.GetValue<string>() != levelId
             || replacement["courseId"]?.GetValue<string>() != courseId)
@@ -690,6 +694,8 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, string levelId, string lessonId,
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken)
     {
+        if (replacement is null) return Fail("invalid_document");
+        if (expectedVersion < 1) return Fail("invalid_expected_version");
         if (!Safe(lessonId)) return Fail("invalid_identifier");
         var path = LevelPath(academyId, courseId, levelId);
         return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
@@ -717,6 +723,8 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, string levelId, string assessmentId,
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken)
     {
+        if (replacement is null) return Fail("invalid_document");
+        if (expectedVersion < 1) return Fail("invalid_expected_version");
         if (!Safe(assessmentId)) return Fail("invalid_identifier");
         var path = LevelPath(academyId, courseId, levelId);
         return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
@@ -751,6 +759,8 @@ public sealed class ContentAuthoringStore(
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken,
         string? courseId = null)
     {
+        if (replacement is null) return Fail("invalid_document");
+        if (expectedVersion < 1) return Fail("invalid_expected_version");
         if (!Safe(id) || (courseId is not null && !Safe(courseId))) return Fail("invalid_identifier");
         var gate = Locks.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(cancellationToken);
