@@ -4374,28 +4374,9 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   });
 }
 
-double lessonPlaybackPercent(Duration position, Duration duration, {bool completed = false}) {
-  if (completed) return 100;
-  if (duration <= Duration.zero) return 0;
-  return (position.inMilliseconds * 100 / duration.inMilliseconds)
-      .clamp(0.0, 99.9).toDouble();
-}
 
-double calculateWeightedLearningProgress(
-  Iterable<Map<String, dynamic>> enrollments,
-) {
-  var totalLessons = 0;
-  var weightedProgress = 0.0;
-  for (final enrollment in enrollments) {
-    final tracked = (enrollment['trackedLessons'] as num?)?.toInt() ?? 0;
-    if (tracked <= 0) continue;
-    final progress = ((enrollment['averageProgressPercent'] as num?)?.toDouble() ?? 0)
-        .clamp(0.0, 100.0).toDouble();
-    totalLessons += tracked;
-    weightedProgress += tracked * progress;
-  }
-  return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
-}
+
+
 
 ).hasMatch(id);
     if (!validId || titleAr.isEmpty || titleEn.isEmpty) {
@@ -4745,28 +4726,9 @@ double calculateWeightedLearningProgress(
   });
 }
 
-double lessonPlaybackPercent(Duration position, Duration duration, {bool completed = false}) {
-  if (completed) return 100;
-  if (duration <= Duration.zero) return 0;
-  return (position.inMilliseconds * 100 / duration.inMilliseconds)
-      .clamp(0.0, 99.9).toDouble();
-}
 
-double calculateWeightedLearningProgress(
-  Iterable<Map<String, dynamic>> enrollments,
-) {
-  var totalLessons = 0;
-  var weightedProgress = 0.0;
-  for (final enrollment in enrollments) {
-    final tracked = (enrollment['trackedLessons'] as num?)?.toInt() ?? 0;
-    if (tracked <= 0) continue;
-    final progress = ((enrollment['averageProgressPercent'] as num?)?.toDouble() ?? 0)
-        .clamp(0.0, 100.0).toDouble();
-    totalLessons += tracked;
-    weightedProgress += tracked * progress;
-  }
-  return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
-}
+
+
 
 ,
   ).hasMatch(email);
@@ -5258,28 +5220,9 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   });
 }
 
-double lessonPlaybackPercent(Duration position, Duration duration, {bool completed = false}) {
-  if (completed) return 100;
-  if (duration <= Duration.zero) return 0;
-  return (position.inMilliseconds * 100 / duration.inMilliseconds)
-      .clamp(0.0, 99.9).toDouble();
-}
 
-double calculateWeightedLearningProgress(
-  Iterable<Map<String, dynamic>> enrollments,
-) {
-  var totalLessons = 0;
-  var weightedProgress = 0.0;
-  for (final enrollment in enrollments) {
-    final tracked = (enrollment['trackedLessons'] as num?)?.toInt() ?? 0;
-    if (tracked <= 0) continue;
-    final progress = ((enrollment['averageProgressPercent'] as num?)?.toDouble() ?? 0)
-        .clamp(0.0, 100.0).toDouble();
-    totalLessons += tracked;
-    weightedProgress += tracked * progress;
-  }
-  return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
-}
+
+
 
 ).hasMatch(id);
     if (!validId || titleAr.isEmpty || titleEn.isEmpty) {
@@ -5629,26 +5572,7 @@ double calculateWeightedLearningProgress(
   });
 }
 
-double lessonPlaybackPercent(Duration position, Duration duration, {bool completed = false}) {
-  if (completed) return 100;
-  if (duration <= Duration.zero) return 0;
-  return (position.inMilliseconds * 100 / duration.inMilliseconds)
-      .clamp(0.0, 99.9).toDouble();
-}
 
-double calculateWeightedLearningProgress(
-  Iterable<Map<String, dynamic>> enrollments,
-) {
-  var totalLessons = 0;
-  var weightedProgress = 0.0;
-  for (final enrollment in enrollments) {
-    final tracked = (enrollment['trackedLessons'] as num?)?.toInt() ?? 0;
-    if (tracked <= 0) continue;
-    final progress = ((enrollment['averageProgressPercent'] as num?)?.toDouble() ?? 0)
-        .clamp(0.0, 100.0).toDouble();
-    totalLessons += tracked;
-    weightedProgress += tracked * progress;
-  }
-  return totalLessons == 0 ? 0 : weightedProgress / totalLessons;
-}
+
+
 
