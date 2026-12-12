@@ -215,6 +215,69 @@ public sealed class CourseContentStoreTests : IDisposable
         Assert.Null(json);
     }
 
+    [Fact]
+    public async Task Course_without_explicit_free_price_requires_checkout()
+    {
+        await WritePublishedCourseAsync(new JsonObject());
+
+        var isFree = await _store.IsExplicitlyFreeCourseAsync(
+            "academy-one", "course-one", CancellationToken.None);
+
+        Assert.False(isFree);
+    }
+
+    [Fact]
+    public async Task Explicit_zero_price_course_uses_free_enrollment_path()
+    {
+        await WritePublishedCourseAsync(new JsonObject
+        {
+            ["isFree"] = true,
+            ["amountMinor"] = 0
+        });
+
+        var isFree = await _store.IsExplicitlyFreeCourseAsync(
+            "academy-one", "course-one", CancellationToken.None);
+
+        Assert.True(isFree);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    [InlineData(true, 100)]
+    public async Task Paid_or_inconsistent_price_never_uses_free_enrollment_path(
+        bool isFree, long amountMinor)
+    {
+        await WritePublishedCourseAsync(new JsonObject
+        {
+            ["isFree"] = isFree,
+            ["amountMinor"] = amountMinor
+        });
+
+        var canEnrollForFree = await _store.IsExplicitlyFreeCourseAsync(
+            "academy-one", "course-one", CancellationToken.None);
+
+        Assert.False(canEnrollForFree);
+    }
+
+    private async Task WritePublishedCourseAsync(JsonObject pricing)
+    {
+        var courseDirectory = Path.Combine(_root, "academies", "academy-one", "courses", "course-one");
+        Directory.CreateDirectory(courseDirectory);
+        var course = new JsonObject
+        {
+            ["documentType"] = "course",
+            ["id"] = "course-one",
+            ["status"] = "published",
+            ["visibility"] = "public",
+            ["provenance"] = new JsonObject { ["reviewStatus"] = "approved" },
+            ["pricing"] = pricing,
+            ["levelRefs"] = new JsonArray()
+        };
+        await File.WriteAllTextAsync(
+            Path.Combine(courseDirectory, "course.json"), course.ToJsonString());
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
