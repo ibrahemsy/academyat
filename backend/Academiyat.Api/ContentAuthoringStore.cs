@@ -220,7 +220,7 @@ public sealed class ContentAuthoringStore(
         {
             var course = await ReadObjectAsync(coursePath, cancellationToken);
             if (course is null) return Fail("course_not_found");
-            var version = course["contentVersion"]?.GetValue<int>() ?? 1;
+            var version = ReadInt(course["contentVersion"], 1);
             if (version != expectedCourseVersion) return Fail("version_conflict");
             var originalCourse = (JsonObject)course.DeepClone();
             if (course["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
@@ -244,7 +244,7 @@ public sealed class ContentAuthoringStore(
             };
             if (!IsWithinDocumentLimit(document)) return Fail("document_too_large", 413);
             var order = references.OfType<JsonObject>()
-                .Select(item => item["order"]?.GetValue<int>() ?? 0)
+                .Select(item => Math.Max(0, ReadInt(item["order"], 0)))
                 .DefaultIfEmpty(0).Max() + 1000;
             await WriteAtomicallyAsync(levelPath, document, cancellationToken);
             references.Add(new JsonObject
@@ -294,7 +294,7 @@ public sealed class ContentAuthoringStore(
                 if (entry is null)
                     throw new InvalidDataException("catalog_course_missing");
 
-                entry["levelCount"] = (entry["levelCount"]?.GetValue<int>() ?? 0) + 1;
+                entry["levelCount"] = (Math.Max(0, ReadInt(entry["levelCount"], 0))) + 1;
                 entry["status"] = course["status"]?.DeepClone();
                 entry["visibility"] = course["visibility"]?.DeepClone();
                 catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
@@ -354,7 +354,7 @@ public sealed class ContentAuthoringStore(
             if (ReadString(originalCourse["documentType"]) != "course"
                 || ReadString(originalCourse["id"]) != courseId)
                 return Fail("document_identity_mismatch");
-            var currentVersion = originalCourse["contentVersion"]?.GetValue<int>() ?? 1;
+            var currentVersion = ReadInt(originalCourse["contentVersion"], 1);
             if (currentVersion != expectedVersion) return Fail("version_conflict", 409);
 
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
@@ -471,7 +471,7 @@ public sealed class ContentAuthoringStore(
         var path = CoursePath(academyId, courseId);
         var current = await ReadObjectAsync(path, cancellationToken);
         if (current is null) return Fail("course_not_found");
-        if (current["contentVersion"]?.GetValue<int>() != expectedVersion)
+        if (ReadInt(current["contentVersion"], 1) != expectedVersion)
             return Fail("version_conflict", 409);
 
         if (current["media"] is not JsonObject media)
@@ -711,7 +711,7 @@ public sealed class ContentAuthoringStore(
                 var old = (JsonObject)lessons[index]!;
                 var updated = (JsonObject)replacement.DeepClone();
                 updated["order"] = old["order"]?.DeepClone();
-                updated["contentVersion"] = (old["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                updated["contentVersion"] = ReadInt(old["contentVersion"], 1) + 1;
                 lessons[index] = updated;
                 return null;
             }
@@ -748,7 +748,7 @@ public sealed class ContentAuthoringStore(
             if (index < 0) return "assessment_not_found";
             var old = (JsonObject)assessments[index]!;
             var updated = (JsonObject)replacement.DeepClone();
-            updated["version"] = (old["version"]?.GetValue<int>() ?? 1) + 1;
+            updated["version"] = ReadInt(old["version"], 1) + 1;
             assessments[index] = updated;
             return null;
         }, cancellationToken);
@@ -773,7 +773,7 @@ public sealed class ContentAuthoringStore(
                 return Fail("document_identity_mismatch");
             if (courseId is not null && ReadString(current["courseId"]) != courseId)
                 return Fail("course_identity_mismatch");
-            var version = current[versionField]?.GetValue<int>() ?? 1;
+            var version = ReadInt(current[versionField], 1);
             if (version != expectedVersion) return Fail("version_conflict");
             if (ReadString(replacement["documentType"]) != documentType
                 || ReadString(replacement["id"]) != id)
@@ -831,7 +831,7 @@ public sealed class ContentAuthoringStore(
                     .FirstOrDefault(item => ReadString(item["id"]) == levelId);
                 if (reference is null) return Fail("course_level_reference_missing");
 
-                var version = root["version"]?.GetValue<int>() ?? 1;
+                var version = ReadInt(root["version"], 1);
                 if (version != expectedVersion) return Fail("version_conflict");
 
                 var originalLevel = (JsonObject)root.DeepClone();
@@ -845,7 +845,7 @@ public sealed class ContentAuthoringStore(
                 reference["status"] = root["status"]?.DeepClone();
                 reference["reviewStatus"] = root["provenance"]?["reviewStatus"]?.DeepClone();
                 reference["title"] = root["title"]?.DeepClone();
-                course["contentVersion"] = (course["contentVersion"]?.GetValue<int>() ?? 1) + 1;
+                course["contentVersion"] = (ReadInt(course["contentVersion"], 1)) + 1;
                 course["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
 
                 await WriteAtomicallyAsync(path, root, cancellationToken);
@@ -1020,6 +1020,19 @@ public sealed class ContentAuthoringStore(
         Safe(academyId) && Safe(courseId) && Safe(levelId)
             ? Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json")
             : Path.Combine(ContentRoot, "__invalid__");
+
+    private static int ReadInt(JsonNode? value, int missingValue)
+    {
+        if (value is null) return missingValue;
+        try
+        {
+            return value.GetValue<int>();
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or JsonException or FormatException)
+        {
+            return int.MinValue;
+        }
+    }
 
     private static string? ReadString(JsonNode? value)
     {
