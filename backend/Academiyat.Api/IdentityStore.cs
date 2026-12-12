@@ -853,6 +853,9 @@ public sealed class IdentityStore : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         if (!MembershipEmailPolicy.IsValid(email)) return "invalid_instructor_email";
+        if (string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(courseId)
+            || assignedBy == Guid.Empty)
+            return "invalid_assignment_identity";
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
@@ -878,6 +881,9 @@ public sealed class IdentityStore : IAsyncDisposable
     public async Task<string?> UnassignCourseInstructorAsync(
         string academyId, string courseId, string email, CancellationToken cancellationToken)
     {
+        if (!MembershipEmailPolicy.IsValid(email)) return "invalid_instructor_email";
+        if (string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(courseId))
+            return "invalid_assignment_identity";
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
