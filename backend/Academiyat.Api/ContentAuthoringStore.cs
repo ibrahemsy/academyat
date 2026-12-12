@@ -512,18 +512,6 @@ public sealed class ContentAuthoringStore(
                 || reviewStatus is not ("needs_review" or "rejected"))
                 return Fail("course_not_resubmittable");
 
-            var creatorId = ReadString(provenance?["createdByUserId"]);
-            var assignedIds = original["instructorIds"] as JsonArray;
-            var isCreator = Guid.TryParse(creatorId, out var creatorGuid)
-                && Guid.TryParse(submitterId, out var submitterGuid)
-                && creatorGuid == submitterGuid;
-            var isAssignedInstructor = assignedIds?.Any(value =>
-                Guid.TryParse(value?.ToString(), out var assignedGuid)
-                && Guid.TryParse(submitterId, out var currentGuid)
-                && assignedGuid == currentGuid) == true;
-            if (!isCreator && !isAssignedInstructor)
-                return Fail("course_submitter_not_owner");
-
             var updated = (JsonObject)original.DeepClone();
             var updatedProvenance = updated["provenance"] as JsonObject;
             if (updatedProvenance is null)
