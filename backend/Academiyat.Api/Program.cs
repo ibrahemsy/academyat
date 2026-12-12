@@ -988,7 +988,7 @@ app.MapPost("/api/v1/learning/checkout/manual", async (
         if (discountMinor < 0 || discountMinor >= amountMinor)
             return Results.Json(new { code = "course_pricing_invalid" }, statusCode: 422);
 
-        titleJson = root.TryGetProperty("title", out var title)
+        titleJson = root.TryGetProperty("title", out var title) && title.ValueKind == JsonValueKind.Object
             ? title.GetRawText()
             : "{}";
         snapshotJson = JsonSerializer.Serialize(new
