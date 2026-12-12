@@ -172,7 +172,7 @@ public static class EducatorCreatorEndpoints
                 {
                     "credential_not_found" => Results.NotFound(new { code = error }),
                     "credential_not_submittable" => Results.Conflict(new { code = error }),
-                    "database_unavailable" => Results.Problem(title = "Educator database is not configured", statusCode: 503),
+                    "database_unavailable" => Results.Problem(title: "Educator database is not configured", statusCode: 503),
                     _ => Results.BadRequest(new { code = error })
                 };
             await identity.RecordAuditEventAsync(userId, null, "educator.credential_submitted",
@@ -238,7 +238,7 @@ public static class EducatorCreatorEndpoints
                     "affiliation_not_found" => Results.NotFound(new { code = error }),
                     "affiliation_not_pending" or "educator_cannot_review_own_affiliation" => Results.Conflict(new { code = error }),
                     "invalid_review_decision" => Results.BadRequest(new { code = error }),
-                    "database_unavailable" => Results.Problem(title = "Educator database is not configured", statusCode: 503),
+                    "database_unavailable" => Results.Problem(title: "Educator database is not configured", statusCode: 503),
                     _ => Results.BadRequest(new { code = error })
                 };
             await identity.RecordAuditEventAsync(reviewerId, null,
