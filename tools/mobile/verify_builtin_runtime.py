@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "frontend" / "academiyat_app"
-SOURCE_SUFFIXES = {".dart", ".html", ".js", ".mjs"}
+SOURCE_SUFFIXES = {".dart", ".html", ".js", ".mjs", ".css"}
 FAILURES: list[str] = []
 
 # Dynamic executable loading is not part of the supported client architecture.
@@ -32,6 +32,14 @@ REMOTE_SCRIPT_ASSIGNMENT = re.compile(
 )
 REMOTE_SCRIPT = re.compile(
     r"""<script\b[^>]*\bsrc\s*=\s*["']\s*(?:https?:)?//""",
+    re.IGNORECASE,
+)
+REMOTE_STYLESHEET = re.compile(
+    r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*\bstylesheet\b)(?=[^>]*\bhref\s*=\s*["']\s*(?:https?:)?//)[^>]*>""",
+    re.IGNORECASE,
+)
+REMOTE_CSS_IMPORT = re.compile(
+    r"""@import\s+(?:url\(\s*)?["']?\s*(?:https?:)?//""",
     re.IGNORECASE,
 )
 REMOTE_WORKER = re.compile(
@@ -74,6 +82,10 @@ for path in APP.rglob("*"):
             FAILURES.append(f"{relative}: forbidden {label}")
     if path.suffix.lower() == ".html" and REMOTE_SCRIPT.search(source):
         FAILURES.append(f"{relative}: remote executable script URL")
+    if path.suffix.lower() == ".html" and REMOTE_STYLESHEET.search(source):
+        FAILURES.append(f"{relative}: remote runtime stylesheet URL")
+    if path.suffix.lower() == ".css" and REMOTE_CSS_IMPORT.search(source):
+        FAILURES.append(f"{relative}: remote CSS import URL")
     if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_SCRIPT_ASSIGNMENT.search(source):
         FAILURES.append(f"{relative}: dynamically assigned remote executable script URL")
     if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_MODULE.search(source):
@@ -89,12 +101,20 @@ REMOTE_MODULE_SELF_TESTS = {
     "local package import": 'import "package:collection/collection.dart";',
     "remote worker": 'new Worker("https://cdn.example.invalid/worker.js");',
     "remote service worker": 'navigator.serviceWorker.register("https://cdn.example.invalid/sw.js");',
+    "remote stylesheet": '<link rel="stylesheet" href="https://cdn.example.invalid/theme.css">',
+    "remote CSS import": '@import url("https://cdn.example.invalid/theme.css");',
 }
 for label, sample in REMOTE_MODULE_SELF_TESTS.items():
     if label in {"static import", "dynamic import", "remote re-export", "local package import"}:
         expected = label != "local package import"
         if bool(REMOTE_MODULE.search(sample)) != expected:
             FAILURES.append(f"remote module detector self-test failed: {label}")
+    elif label == "remote stylesheet":
+        if not REMOTE_STYLESHEET.search(sample):
+            FAILURES.append("remote stylesheet detector self-test failed")
+    elif label == "remote CSS import":
+        if not REMOTE_CSS_IMPORT.search(sample):
+            FAILURES.append("remote CSS import detector self-test failed")
     elif not REMOTE_WORKER.search(sample):
         FAILURES.append(f"remote worker detector self-test failed: {label}")
 
