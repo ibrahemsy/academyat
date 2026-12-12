@@ -526,6 +526,40 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Content_update_methods_reject_non_string_identity_fields_without_throwing()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var courseResult = await _store.UpdateCourseAsync(
+            "academy-one", "course-one",
+            new JsonObject { ["documentType"] = 7, ["id"] = "course-one" },
+            1, CancellationToken.None);
+        var levelResult = await _store.UpdateLevelAsync(
+            "academy-one", "course-one", "level-one",
+            new JsonObject { ["documentType"] = 7, ["id"] = "level-one", ["courseId"] = "course-one" },
+            1, CancellationToken.None);
+        var lessonResult = await _store.UpdateLessonAsync(
+            "academy-one", "course-one", "level-one", "lesson-one",
+            new JsonObject { ["id"] = 7 }, 1, CancellationToken.None);
+        var assessmentResult = await _store.UpdateAssessmentAsync(
+            "academy-one", "course-one", "level-one", "assessment-one",
+            new JsonObject { ["id"] = 7, ["questions"] = new JsonArray() },
+            1, CancellationToken.None);
+
+        Assert.Equal("document_identity_mismatch", courseResult.Error);
+        Assert.Equal("document_identity_mismatch", levelResult.Error);
+        Assert.Equal("lesson_id_mismatch", lessonResult.Error);
+        Assert.Equal("assessment_id_mismatch", assessmentResult.Error);
+        var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
+        var savedLevel = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        Assert.Equal(1, savedLevel["version"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task Content_update_methods_reject_null_documents_without_throwing()
     {
         await SeedAcademyAndCourseAsync();
