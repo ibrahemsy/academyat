@@ -193,7 +193,7 @@ public sealed class PrivateMediaStoreTests : IDisposable
         var saved = await store.SaveAsync(source, "Application/PDF; charset=binary", bytes.Length,
             "programming", Guid.NewGuid(), ".PDF", CancellationToken.None);
 
-        Assert.Equal("Application/PDF; charset=binary", saved.ContentType);
+        Assert.Equal("application/pdf", saved.ContentType);
         await store.DeleteAsync(saved.StorageKey);
     }
 
