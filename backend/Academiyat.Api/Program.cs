@@ -1415,7 +1415,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         if (levelJson is null) return Results.NotFound(new { code = "level_not_found" });
         try
         {
-            var level = JsonNode.Parse(levelJson)?.AsObject();
+            var level = JsonNode.Parse(levelJson) as JsonObject;
             if (level is null || !InstructorContentEditPolicy.CanAddLesson(level, levelId))
                 return Results.Forbid();
         }
