@@ -133,6 +133,8 @@ public sealed class ContentAuthoringStore(
                     ["reviewStatus"] = "needs_review"
                 };
 
+                if (!IsWithinDocumentLimit(document)) return Fail("document_too_large", 413);
+
                 var academyStage = academy["stage"]?.GetValue<string>();
                 var courseStage = document["academic"]?["stage"]?.GetValue<string>();
                 if (academyStage is null || courseStage != academyStage)
@@ -240,6 +242,7 @@ public sealed class ContentAuthoringStore(
                 ["license"] = "unknown",
                 ["reviewStatus"] = "needs_review"
             };
+            if (!IsWithinDocumentLimit(document)) return Fail("document_too_large", 413);
             var order = references.OfType<JsonObject>()
                 .Select(item => item["order"]?.GetValue<int>() ?? 0)
                 .DefaultIfEmpty(0).Max() + 1000;
@@ -360,6 +363,7 @@ public sealed class ContentAuthoringStore(
             updatedCourse["levelRefs"] = originalCourse["levelRefs"]?.DeepClone() ?? new JsonArray();
             updatedCourse["contentVersion"] = currentVersion + 1;
             updatedCourse["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+            if (!IsWithinDocumentLimit(updatedCourse)) return Fail("document_too_large", 413);
             var courseWritten = false;
             try
             {
@@ -755,6 +759,7 @@ public sealed class ContentAuthoringStore(
 
             var updated = (JsonObject)replacement.DeepClone();
             updated[versionField] = version + 1;
+            if (!IsWithinDocumentLimit(updated)) return Fail("document_too_large", 413);
             updated["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
             await WriteAtomicallyAsync(path, updated, cancellationToken);
             return new ContentWriteResult(true, null, updated);
@@ -807,6 +812,7 @@ public sealed class ContentAuthoringStore(
                 var originalLevel = (JsonObject)root.DeepClone();
                 var error = mutation(root);
                 if (error is not null) return Fail(error);
+                if (!IsWithinDocumentLimit(root)) return Fail("document_too_large", 413);
 
                 root["version"] = version + 1;
                 root["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
@@ -854,6 +860,9 @@ public sealed class ContentAuthoringStore(
     }
 
     private const long MaxAuthoringDocumentBytes = 32L * 1024 * 1024;
+
+    private static bool IsWithinDocumentLimit(JsonObject document) =>
+        System.Text.Encoding.UTF8.GetByteCount(document.ToJsonString()) <= MaxAuthoringDocumentBytes;
 
     private async Task<string?> ReadTextBoundedAsync(string path, CancellationToken cancellationToken)
     {
