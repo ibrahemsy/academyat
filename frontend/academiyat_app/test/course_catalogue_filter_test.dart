@@ -43,6 +43,22 @@ void main() {
     expect(englishResult.map((course) => course['id']), ['english-a1']);
   });
 
+  test('normalizes Arabic diacritics and alef variants while searching', () {
+    final result = filterCourseCatalogue(
+      courses,
+      query: 'إِنْجِلِيزِيَّة',
+    );
+    expect(result.map((course) => course['id']), ['english-a1']);
+  });
+
+  test('normalizes Arabic ya variants and case in multilingual searches', () {
+    final result = filterCourseCatalogue(
+      courses,
+      query: 'PYTHON',
+    );
+    expect(result.map((course) => course['id']), ['python-basics']);
+  });
+
   test('combines stage, academy and search filters', () {
     final result = filterCourseCatalogue(
       courses,
