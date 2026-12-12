@@ -244,9 +244,15 @@ public sealed class ContentAuthoringStore(
                 ["reviewStatus"] = "needs_review"
             };
             if (!IsWithinDocumentLimit(document)) return Fail("document_too_large", 413);
-            var order = references.OfType<JsonObject>()
-                .Select(item => Math.Max(0, ReadInt(item["order"], 0)))
-                .DefaultIfEmpty(0).Max() + 1000;
+            var existingOrders = references.OfType<JsonObject>()
+                .Select(item => ReadInt(item["order"], 0))
+                .ToArray();
+            if (existingOrders.Any(value => value < 0))
+                return Fail("invalid_level_order");
+            var maximumOrder = existingOrders.DefaultIfEmpty(0).Max();
+            if (maximumOrder > int.MaxValue - 1000)
+                return Fail("level_order_exhausted");
+            var order = maximumOrder + 1000;
             await WriteAtomicallyAsync(levelPath, document, cancellationToken);
             references.Add(new JsonObject
             {
@@ -295,7 +301,12 @@ public sealed class ContentAuthoringStore(
                 if (entry is null)
                     throw new InvalidDataException("catalog_course_missing");
 
-                entry["levelCount"] = (Math.Max(0, ReadInt(entry["levelCount"], 0))) + 1;
+                var existingLevelCount = ReadInt(entry["levelCount"], 0);
+                if (existingLevelCount < 0)
+                    throw new InvalidDataException("invalid_catalog_level_count");
+                if (existingLevelCount == int.MaxValue)
+                    throw new InvalidDataException("catalog_level_count_exhausted");
+                entry["levelCount"] = existingLevelCount + 1;
                 entry["status"] = course["status"]?.DeepClone();
                 entry["visibility"] = course["visibility"]?.DeepClone();
                 catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
