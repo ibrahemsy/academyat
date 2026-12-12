@@ -4795,6 +4795,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ? 'تم اعتماد الدورة ونشرها بنجاح.'
               : 'تم رفض الدورة وحفظ ملاحظات المراجعة.';
           _adminCatalogue = _loadAdminCatalogue();
+          _courseReviewQueue = _loadCourseReviewQueue();
         });
       });
     } finally {
