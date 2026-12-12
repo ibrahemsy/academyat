@@ -44,6 +44,28 @@ public sealed class CourseContentStore(
         return FilterPublicCourse(json!);
     }
 
+    // Enrollment defaults to paid/checkout-required. Only an explicit zero-price
+    // declaration in the published course document may use the free enrollment path.
+    public async Task<bool> IsExplicitlyFreeCourseAsync(
+        string academyId, string courseId, CancellationToken cancellationToken)
+    {
+        var json = await ReadCourseAsync(academyId, courseId, cancellationToken);
+        if (json is null) return false;
+
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        if (!root.TryGetProperty("pricing", out var pricing)
+            || pricing.ValueKind != JsonValueKind.Object
+            || !pricing.TryGetProperty("isFree", out var isFree)
+            || isFree.ValueKind != JsonValueKind.True
+            || !pricing.TryGetProperty("amountMinor", out var amount)
+            || amount.ValueKind != JsonValueKind.Number
+            || !amount.TryGetInt64(out var amountMinor))
+            return false;
+
+        return amountMinor == 0;
+    }
+
     public async Task<string?> ReadLevelAsync(
         string academyId, string courseId, string levelId, CancellationToken cancellationToken, bool includeDrafts = false)
     {
