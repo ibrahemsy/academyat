@@ -60,6 +60,40 @@ public sealed class MultipartMediaUploadReaderTests
     }
 
     [Fact]
+    public async Task Reader_rejects_file_before_required_metadata_without_opening_storage()
+    {
+        const string boundary = "academiyat-order-boundary";
+        var body = "--academiyat-order-boundary\\r\\n"
+            + "Content-Disposition: form-data; name=\\\"file\\\"; filename=\\\"lecture.pdf\\\"\\r\\n"
+            + "Content-Type: application/pdf\\r\\n\\r\\n%PDF-1.7\\r\\n"
+            + "--academiyat-order-boundary--\\r\\n";
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
+        context.Request.Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(body));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            MultipartMediaUploadReader.ReadAndStoreAsync(
+                context.Request, null!, "academy", Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Reader_rejects_metadata_fields_over_the_character_limit()
+    {
+        const string boundary = "academiyat-size-boundary";
+        var body = "--academiyat-size-boundary\\r\\n"
+            + "Content-Disposition: form-data; name=\\\"kind\\\"\\r\\n\\r\\n"
+            + new string('x', 4097) + "\\r\\n"
+            + "--academiyat-size-boundary--\\r\\n";
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
+        context.Request.Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(body));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            MultipartMediaUploadReader.ReadAndStoreAsync(
+                context.Request, null!, "academy", Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Reader_rejects_unknown_and_duplicate_metadata_fields_before_storage()
     {
         const string boundary = "academiyat-test-boundary";
