@@ -525,6 +525,73 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Single(saved["assessments"]![0]!["questions"]!.AsArray());
     }
 
+    [Fact]
+    public async Task Add_lesson_rejects_null_lesson_document_without_mutating_level()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var levelPath = LevelPath("level-one");
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        level["units"] = new JsonArray
+        {
+            new JsonObject
+            {
+                ["id"] = "unit-one",
+                ["lessons"] = new JsonArray()
+            }
+        };
+        await File.WriteAllTextAsync(levelPath, level.ToJsonString());
+
+        var result = await _store.AddLessonAsync(
+            "academy-one", "course-one", "level-one",
+            new AddLessonRequest("unit-one", "end", null, null!, 1),
+            CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_lesson_request", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        Assert.Equal(1, saved["version"]!.GetValue<int>());
+        Assert.Empty(saved["units"]![0]!["lessons"]!.AsArray());
+    }
+
+    [Fact]
+    public async Task Add_lesson_rejects_non_string_lesson_identity_without_throwing()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var levelPath = LevelPath("level-one");
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        level["units"] = new JsonArray
+        {
+            new JsonObject
+            {
+                ["id"] = "unit-one",
+                ["lessons"] = new JsonArray()
+            }
+        };
+        await File.WriteAllTextAsync(levelPath, level.ToJsonString());
+
+        var result = await _store.AddLessonAsync(
+            "academy-one", "course-one", "level-one",
+            new AddLessonRequest(
+                "unit-one", "end", null,
+                new JsonObject { ["id"] = 123, ["title"] = new JsonObject { ["ar"] = "درس" } },
+                1),
+            CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_identifier", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        Assert.Equal(1, saved["version"]!.GetValue<int>());
+        Assert.Empty(saved["units"]![0]!["lessons"]!.AsArray());
+    }
+
     private async Task SeedAcademyAndCourseAsync()
     {
         var catalog = new JsonObject
