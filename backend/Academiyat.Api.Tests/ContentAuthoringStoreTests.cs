@@ -63,6 +63,37 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Read_course_rejects_content_directory_symbolic_link()
+    {
+        var outside = Path.Combine(Path.GetTempPath(), "academiyat-content-outside", Guid.NewGuid().ToString("N"));
+        var outsideCourse = Path.Combine(outside, "academy-one", "courses", "course-one");
+        Directory.CreateDirectory(outsideCourse);
+        await File.WriteAllTextAsync(
+            Path.Combine(outsideCourse, "course.json"),
+            new JsonObject
+            {
+                ["documentType"] = "course",
+                ["id"] = "course-one"
+            }.ToJsonString());
+
+        try
+        {
+            var academiesPath = Path.Combine(_root, "academies");
+            Directory.CreateSymbolicLink(academiesPath, outside);
+            var result = await _store.ReadCourseForEditingAsync(
+                "academy-one", "course-one", CancellationToken.None);
+            Assert.Null(result);
+        }
+        finally
+        {
+            if (Directory.Exists(Path.Combine(_root, "academies")))
+                Directory.Delete(Path.Combine(_root, "academies"));
+            if (Directory.Exists(outside))
+                Directory.Delete(outside, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Create_level_updates_course_and_catalog_together()
     {
         await SeedAcademyAndCourseAsync();
