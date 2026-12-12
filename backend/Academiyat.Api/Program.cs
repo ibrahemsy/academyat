@@ -999,7 +999,8 @@ app.MapPost("/api/v1/learning/checkout/manual", async (
     var allowedCurrencies = builder.Configuration.GetSection("Payments:AllowedCurrencies")
         .GetChildren()
         .Select(entry => entry.Value?.Trim().ToUpperInvariant())
-        .Where(code => !string.IsNullOrWhiteSpace(code))
+        .OfType<string>()
+        .Where(code => code.Length > 0)
         .ToHashSet(StringComparer.Ordinal);
     if (allowedCurrencies.Count == 0)
         return Results.Problem(
