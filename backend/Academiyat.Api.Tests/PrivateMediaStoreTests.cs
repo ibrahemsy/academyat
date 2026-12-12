@@ -278,6 +278,7 @@ public sealed class PrivateMediaStoreTests : IDisposable
             source, "application/pdf", bytes.Length,
             "programming", Guid.NewGuid(), ".pdf", CancellationToken.None));
 
+        Assert.False(Directory.Exists(Path.Combine(outside, "private")));
         Assert.Empty(Directory.EnumerateFiles(outside, "*", SearchOption.AllDirectories));
     }
 
