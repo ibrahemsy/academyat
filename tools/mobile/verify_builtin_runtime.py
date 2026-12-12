@@ -56,6 +56,16 @@ REMOTE_MODULE = re.compile(
     re.IGNORECASE,
 )
 
+# Import maps and script preloads can redirect executable code to a remote host.
+REMOTE_IMPORT_MAP = re.compile(
+    r"""<script\b(?=[^>]*\btype\s*=\s*["']importmap["'])[^>]*>.*?["'](?:imports|scopes)["']\s*:\s*\{[^}]*["'][^"']+["']\s*:\s*["']\s*(?:https?:)?//""",
+    re.IGNORECASE | re.DOTALL,
+)
+REMOTE_SCRIPT_PRELOAD = re.compile(
+    r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*\bpreload\b)(?=[^>]*\bas\s*=\s*["']script["'])(?=[^>]*\bhref\s*=\s*["']\s*(?:https?:)?//)[^>]*>""",
+    re.IGNORECASE,
+)
+
 PUBSPEC = APP / "pubspec.yaml"
 if not PUBSPEC.is_file():
     FAILURES.append("Flutter app pubspec.yaml is missing")
@@ -90,6 +100,10 @@ for path in APP.rglob("*"):
         FAILURES.append(f"{relative}: remote runtime stylesheet URL")
     if path.suffix.lower() == ".html" and REMOTE_MODULE_PRELOAD.search(source):
         FAILURES.append(f"{relative}: remote executable modulepreload URL")
+    if path.suffix.lower() == ".html" and REMOTE_IMPORT_MAP.search(source):
+        FAILURES.append(f"{relative}: remote executable import-map target")
+    if path.suffix.lower() == ".html" and REMOTE_SCRIPT_PRELOAD.search(source):
+        FAILURES.append(f"{relative}: remote executable script preload URL")
     if path.suffix.lower() == ".css" and REMOTE_CSS_IMPORT.search(source):
         FAILURES.append(f"{relative}: remote CSS import URL")
     if path.suffix.lower() in {".dart", ".js", ".mjs"} and REMOTE_SCRIPT_ASSIGNMENT.search(source):
@@ -109,6 +123,8 @@ REMOTE_MODULE_SELF_TESTS = {
     "remote service worker": 'navigator.serviceWorker.register("https://cdn.example.invalid/sw.js");',
     "remote stylesheet": '<link rel="stylesheet" href="https://cdn.example.invalid/theme.css">',
     "remote modulepreload": '<link rel="modulepreload" href="https://cdn.example.invalid/module.js">',
+    "remote import map": '<script type="importmap">{"imports":{"app":"https://cdn.example.invalid/app.js"}}</script>',
+    "remote script preload": '<link rel="preload" as="script" href="https://cdn.example.invalid/app.js">',
     "remote CSS import": '@import url("https://cdn.example.invalid/theme.css");',
 }
 for label, sample in REMOTE_MODULE_SELF_TESTS.items():
@@ -125,6 +141,12 @@ for label, sample in REMOTE_MODULE_SELF_TESTS.items():
     elif label == "remote CSS import":
         if not REMOTE_CSS_IMPORT.search(sample):
             FAILURES.append("remote CSS import detector self-test failed")
+    elif label == "remote import map":
+        if not REMOTE_IMPORT_MAP.search(sample):
+            FAILURES.append("remote import-map detector self-test failed")
+    elif label == "remote script preload":
+        if not REMOTE_SCRIPT_PRELOAD.search(sample):
+            FAILURES.append("remote script preload detector self-test failed")
     elif not REMOTE_WORKER.search(sample):
         FAILURES.append(f"remote worker detector self-test failed: {label}")
 
