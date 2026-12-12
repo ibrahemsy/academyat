@@ -1807,8 +1807,12 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         }),
       ).timeout(const Duration(seconds: 20));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 409) {
+        await _reloadLevelAfterConflict(token);
+        return;
+      }
       if (response.statusCode != 200) {
-        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر جدولة الجلسة');
+        throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر جدولة الجلسة');
       }
       final refreshed = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
@@ -2316,9 +2320,12 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       final token = await _tokenStorage.read(key: 'access_token');
       if (!mounted) return;
       if (token == null) throw Exception('انتهت جلسة المدير.');
-      final assessmentId = assessment['id'].toString();
+      final assessmentId = assessment['id']?.toString();
+      if (assessmentId == null || assessmentId.trim().isEmpty || assessmentId == 'null') {
+        throw Exception('معرّف الاختبار مطلوب ولا يمكن حفظ اختبار بدونه.');
+      }
       final response = await http.put(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/$assessmentId'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/assessments/${Uri.encodeComponent(assessmentId)}'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode({'expectedVersion': level['version'], 'document': replacement}),
       ).timeout(const Duration(seconds: 20));
