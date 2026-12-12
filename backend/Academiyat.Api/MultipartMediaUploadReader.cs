@@ -129,7 +129,7 @@ public static class MultipartMediaUploadReader
         && fileName.Length <= 255
         && fileName is not "." and not ".."
         && !fileName.Contains('/')
-        && !fileName.Contains('\\\\')
+        && !fileName.Contains('\\')
         && !fileName.Any(char.IsControl);
 
     private static async Task<string> ReadBoundedFieldAsync(
