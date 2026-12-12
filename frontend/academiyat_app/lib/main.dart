@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
@@ -1334,6 +1335,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   String? _enrollmentId;
   bool _enrolling = false;
   String? _enrollmentMessage;
+  String? _manualOrderId;
+  String? _manualOrderStatus;
+  bool _checkingManualOrder = false;
 
   @override
   void initState() {
@@ -1749,6 +1753,223 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       if (mounted) setState(() {
         _enrollmentMessage = error.toString().replaceFirst('Exception: ', '');
       });
+    }
+  }
+
+  bool _isExplicitlyFreeCourse(Map<String, dynamic> course) {
+    final pricing = course['pricing'];
+    return pricing is Map
+        && pricing['isFree'] == true
+        && pricing['amountMinor'] == 0;
+  }
+
+  String _formatCoursePrice(Map<String, dynamic> course) {
+    final pricing = course['pricing'];
+    if (pricing is! Map) return 'السعر غير محدد';
+    final amount = pricing['amountMinor'];
+    final discount = pricing['discountMinor'] is int ? pricing['discountMinor'] as int : 0;
+    final currency = pricing['currencyCode']?.toString() ?? '';
+    if (amount is! int || amount < 0 || currency.length != 3) return 'بيانات السعر غير صالحة';
+    final total = amount - discount;
+    return '${(total / 100).toStringAsFixed(2)} $currency';
+  }
+
+  Future<Map<String, String>?> _showManualPaymentDialog(Map<String, dynamic> course) async {
+    final evidence = TextEditingController();
+    var method = 'in_person';
+    final title = _localizedText(course['title']) ?? widget.courseId;
+    final price = _formatCoursePrice(course);
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refreshDialog) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('طلب الالتحاق بالدورة'),
+            content: SizedBox(
+              width: 480,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(title, style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 6),
+                    Text('المبلغ المستحق: $price'),
+                    const SizedBox(height: 12),
+                    RadioListTile<String>(
+                      contentPadding: EdgeInsets.zero,
+                      value: 'in_person',
+                      groupValue: method,
+                      onChanged: (value) => refreshDialog(() => method = value!),
+                      title: const Text('الدفع الحضوري لدى المؤسسة'),
+                      subtitle: const Text('سيبقى الطلب معلّقاً حتى تأكيد المؤسسة استلام المبلغ.'),
+                    ),
+                    RadioListTile<String>(
+                      contentPadding: EdgeInsets.zero,
+                      value: 'sham_cash',
+                      groupValue: method,
+                      onChanged: (value) => refreshDialog(() => method = value!),
+                      title: const Text('تحويل عبر شام كاش'),
+                      subtitle: const Text('أدخل رقم مرجع التحويل، ولن يُفتح المحتوى قبل مراجعة المؤسسة.'),
+                    ),
+                    if (method == 'sham_cash') ...[
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: evidence,
+                        maxLength: 500,
+                        textDirection: TextDirection.ltr,
+                        decoration: const InputDecoration(
+                          labelText: 'مرجع التحويل',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: method == 'sham_cash' && evidence.text.trim().isEmpty
+                    ? null
+                    : () => Navigator.pop(dialogContext, {
+                        'method': method,
+                        'evidence': evidence.text.trim(),
+                      }),
+                child: const Text('إرسال طلب الدفع'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    evidence.dispose();
+    return result;
+  }
+
+  Future<void> _startEnrollmentOrCheckout(Map<String, dynamic> course) async {
+    if (_isExplicitlyFreeCourse(course)) {
+      await _enroll();
+      return;
+    }
+    await _requestManualPayment(course);
+  }
+
+  Future<void> _requestManualPayment(Map<String, dynamic> course) async {
+    if (_enrolling || _enrollmentId != null) return;
+    var token = await _tokenStorage.read(key: 'access_token');
+    if (!mounted) return;
+    if (token == null || token.isEmpty) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const AuthPage(),
+      ));
+      if (!mounted) return;
+      token = await _tokenStorage.read(key: 'access_token');
+      if (token == null || token.isEmpty) return;
+    }
+    final payment = await _showManualPaymentDialog(course);
+    if (payment == null || !mounted) return;
+    setState(() {
+      _enrolling = true;
+      _enrollmentMessage = null;
+    });
+    try {
+      final random = math.Random.secure();
+      final idempotencyKey = List.generate(
+        32, (_) => random.nextInt(16).toRadixString(16),
+      ).join();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/learning/checkout/manual'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+          'Idempotency-Key': idempotencyKey,
+        },
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+          'paymentMethod': payment['method'],
+          'evidenceReference': payment['evidence'],
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final body = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 201 && response.statusCode != 200) {
+        final code = body is Map ? body['code']?.toString() : null;
+        const messages = <String, String>{
+          'active_student_membership_required': 'يجب أن تكون عضواً نشطاً كطالب في هذه الأكاديمية قبل طلب الالتحاق.',
+          'course_enrollment_exists': 'يوجد تسجيل سابق لهذه الدورة؛ تواصل مع إدارة الأكاديمية لمعالجة حالته.',
+          'published_course_not_found': 'هذه الدورة غير منشورة حالياً.',
+          'course_pricing_invalid': 'لم تُضبط تسعيرة صحيحة لهذه الدورة بعد.',
+          'idempotency_key_conflict': 'تعارض في طلب الدفع. أعد المحاولة.',
+        };
+        throw Exception(messages[code] ?? code ?? 'تعذر إنشاء طلب الدفع (HTTP ${response.statusCode}).');
+      }
+      if (body is! Map || body['orderId'] == null) {
+        throw const FormatException('لم يرجع الخادم رقم طلب الدفع.');
+      }
+      final orderId = body['orderId'].toString();
+      await _tokenStorage.write(
+        key: 'course-order:${widget.academyId}:${widget.courseId}',
+        value: orderId,
+      );
+      if (mounted) setState(() {
+        _manualOrderId = orderId;
+        _manualOrderStatus = body['status']?.toString() ?? 'pending_manual_review';
+        _enrollmentMessage = 'تم إرسال طلب الدفع بنجاح. سيبقى المحتوى مقفلاً حتى تعتمد الأكاديمية الدفع.';
+      });
+    } catch (error) {
+      if (mounted) setState(() =>
+          _enrollmentMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _enrolling = false);
+    }
+  }
+
+  Future<void> _refreshManualOrderStatus() async {
+    if (_checkingManualOrder) return;
+    final orderId = _manualOrderId;
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (orderId == null || token == null || token.isEmpty) return;
+    setState(() => _checkingManualOrder = true);
+    try {
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/learning/orders/${Uri.encodeComponent(orderId)}'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      final body = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || body is! Map) {
+        throw Exception(body is Map
+            ? body['code'] ?? 'تعذر تحديث حالة الطلب'
+            : 'تعذر تحديث حالة الطلب (HTTP ${response.statusCode})');
+      }
+      final status = body['status']?.toString() ?? 'unknown';
+      if (!mounted) return;
+      setState(() {
+        _manualOrderStatus = status;
+        _enrollmentMessage = switch (status) {
+          'pending_manual_review' => 'طلب الدفع قيد مراجعة الأكاديمية.',
+          'paid' => 'تم اعتماد الدفع. جارٍ تحديث تسجيلك...',
+          'failed' => 'تم رفض طلب الدفع. راجع إدارة الأكاديمية.',
+          'cancelled' => 'تم إلغاء طلب الدفع.',
+          _ => 'حالة الطلب: $status',
+        };
+      });
+      if (status == 'paid') await _loadEnrollment();
+    } catch (error) {
+      if (mounted) setState(() =>
+          _enrollmentMessage = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _checkingManualOrder = false);
     }
   }
 
@@ -2339,12 +2560,28 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   const SizedBox(height: 16),
                   if (!_canViewPrivate)
                     FilledButton.icon(
-                      onPressed: _enrolling || _enrollmentId != null ? null : _enroll,
+                      onPressed: _enrolling || _enrollmentId != null
+                          ? null
+                          : () => _startEnrollmentOrCheckout(course),
                       icon: _enrolling
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.school_outlined),
-                      label: Text(_enrollmentId == null ? 'التحاق بالدورة' : 'أنت مسجل في الدورة'),
+                      label: Text(_enrollmentId == null
+                          ? (_isExplicitlyFreeCourse(course) ? 'الالتحاق المجاني بالدورة' : 'طلب الالتحاق والدفع')
+                          : 'أنت مسجل في الدورة'),
                     ),
+                  if (_manualOrderId != null && _enrollmentId == null) ...[
+                    const SizedBox(height: 8),
+                    Text('رقم طلب الدفع: $_manualOrderId'),
+                    Text('حالة الطلب: ${_manualOrderStatus ?? 'غير معروفة'}'),
+                    OutlinedButton.icon(
+                      onPressed: _checkingManualOrder ? null : _refreshManualOrderStatus,
+                      icon: _checkingManualOrder
+                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.refresh),
+                      label: const Text('تحديث حالة طلب الدفع'),
+                    ),
+                  ],
                   if (_enrollmentMessage != null && !_canViewPrivate) ...[
                     const SizedBox(height: 8),
                     Text(_enrollmentMessage!),
