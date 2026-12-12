@@ -179,10 +179,31 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
 
     public Task DeleteAsync(string storageKey)
     {
-        var stream = OpenRead(storageKey);
-        if (stream is null) return Task.CompletedTask;
-        var path = stream.Name;
-        stream.Dispose();
+        // Validate the opaque key and storage boundaries without opening the file
+        // for reading. DeleteFile itself operates on the directory entry, so a
+        // symlink swapped into place is unlinked rather than followed.
+        var parts = storageKey.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2
+            || !System.Text.RegularExpressions.Regex.IsMatch(
+                parts[0], "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
+            || !System.Text.RegularExpressions.Regex.IsMatch(
+                parts[1], "^[a-fA-F0-9]{32}[.](mp4|webm|pdf)$"))
+            return Task.CompletedTask;
+
+        var root = Path.GetFullPath(Root);
+        var directory = Path.Combine(root, parts[0]);
+        if (IsReparsePoint(root) || IsReparsePoint(directory))
+            return Task.CompletedTask;
+
+        var path = Path.GetFullPath(Path.Combine(directory, parts[1]));
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison))
+            return Task.CompletedTask;
+
+        // File.Delete removes a symbolic-link entry itself; it does not delete
+        // the link target. Missing files are treated as already deleted.
         File.Delete(path);
         return Task.CompletedTask;
     }
