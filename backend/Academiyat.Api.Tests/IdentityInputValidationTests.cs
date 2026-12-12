@@ -149,6 +149,24 @@ public sealed class IdentityInputValidationTests
         Assert.Equal("invalid_certificate_identity", result.Error);
     }
 
+    [Theory]
+    [InlineData(0, 0, 1, 50, "{}")]
+    [InlineData(1, -1, 1, 50, "{}")]
+    [InlineData(1, 2, 1, 50, "{}")]
+    [InlineData(1, 1, 1, 101, "{}")]
+    [InlineData(1, 1, 1, 50, "[]")]
+    [InlineData(1, 1, 1, 50, "not-json")]
+    public async Task Assessment_submission_rejects_invalid_grade_before_database_access(
+        int version, decimal score, decimal maxScore, decimal threshold, string answers)
+    {
+        await using var store = CreateStore();
+        var grade = new AssessmentGrade(version, score, maxScore, false, threshold, answers);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => store.RecordAssessmentAttemptAsync(
+            Guid.NewGuid(), Guid.NewGuid(), "academy", "course", "assessment", grade,
+            CancellationToken.None));
+    }
+
     [Fact]
     public async Task Assessment_submission_rejects_missing_identity_before_database_access()
     {
