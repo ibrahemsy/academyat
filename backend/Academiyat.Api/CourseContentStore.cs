@@ -37,7 +37,9 @@ public sealed class CourseContentStore(
         var json = await ReadJsonAsync(
             Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "course.json"),
             cancellationToken);
-        if (!HasPublicationState(json, requirePublicVisibility: true, includeDrafts)) return null;
+        if (!MatchesDocumentIdentity(json, "course", courseId, expectedCourseId: null)
+            || !HasPublicationState(json, requirePublicVisibility: true, includeDrafts))
+            return null;
         if (includeDrafts) return json;
         return FilterPublicCourse(json!);
     }
@@ -65,7 +67,9 @@ public sealed class CourseContentStore(
         var json = await ReadJsonAsync(
             Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json"),
             cancellationToken);
-        if (!HasPublicationState(json, requirePublicVisibility: false, includeDrafts)) return null;
+        if (!MatchesDocumentIdentity(json, "level", levelId, courseId)
+            || !HasPublicationState(json, requirePublicVisibility: false, includeDrafts))
+            return null;
         if (includeDrafts) return json;
         return FilterPublicLevel(json!);
     }
@@ -90,7 +94,9 @@ public sealed class CourseContentStore(
 
         var path = Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json");
         var json = await ReadJsonAsync(path, cancellationToken);
-        if (!HasPublicationState(json, requirePublicVisibility: false, includeDrafts: false)) return null;
+        if (!MatchesDocumentIdentity(json, "level", levelId, courseId)
+            || !HasPublicationState(json, requirePublicVisibility: false, includeDrafts: false))
+            return null;
 
         using var document = JsonDocument.Parse(json!);
         if (!document.RootElement.TryGetProperty("liveSessions", out var sessions)
@@ -311,6 +317,27 @@ public sealed class CourseContentStore(
             }
         }
         return new System.Text.Json.Nodes.JsonArray(visible);
+    }
+
+    private static bool MatchesDocumentIdentity(
+        string? json, string expectedType, string expectedId, string? expectedCourseId)
+    {
+        if (json is null) return false;
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("documentType", out var type)
+            || type.ValueKind != JsonValueKind.String
+            || !string.Equals(type.GetString(), expectedType, StringComparison.Ordinal)
+            || !root.TryGetProperty("id", out var id)
+            || id.ValueKind != JsonValueKind.String
+            || !string.Equals(id.GetString(), expectedId, StringComparison.Ordinal))
+            return false;
+
+        if (expectedCourseId is null) return true;
+        return root.TryGetProperty("courseId", out var courseId)
+            && courseId.ValueKind == JsonValueKind.String
+            && string.Equals(courseId.GetString(), expectedCourseId, StringComparison.Ordinal);
     }
 
     private static bool HasPublicationState(string? json, bool requirePublicVisibility, bool includeDrafts)
