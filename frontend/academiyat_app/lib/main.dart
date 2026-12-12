@@ -186,10 +186,18 @@ double calculateWeightedLearningProgress(
   var totalLessons = 0;
   var weightedProgress = 0.0;
   for (final enrollment in enrollments) {
-    final tracked = (enrollment['trackedLessons'] as num?)?.toInt() ?? 0;
+    final trackedValue = enrollment['trackedLessons'];
+    final tracked = trackedValue is num && trackedValue.isFinite
+        ? trackedValue.toInt()
+        : 0;
     if (tracked <= 0) continue;
-    final progress = ((enrollment['averageProgressPercent'] as num?)?.toDouble() ?? 0)
-        .clamp(0.0, 100.0).toDouble();
+
+    final progressValue = enrollment['averageProgressPercent'];
+    final rawProgress = progressValue is num && progressValue.isFinite
+        ? progressValue.toDouble()
+        : 0.0;
+    final progress = rawProgress.clamp(0.0, 100.0).toDouble();
+
     totalLessons += tracked;
     weightedProgress += tracked * progress;
   }
