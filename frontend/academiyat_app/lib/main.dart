@@ -2064,11 +2064,18 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
 
   Future<void> _saveLessonDocument(Map<String, dynamic> level, Map<String, dynamic> lesson) async {
     final token = await _tokenStorage.read(key: 'access_token');
-    if (!mounted || token == null) return;
+    if (!mounted) return;
+    if (token == null) {
+      setState(() => _authoringMessage = 'انتهت جلسة الدخول. سجّل الدخول مجدداً قبل حفظ الدرس.');
+      return;
+    }
     try {
       final lessonId = lesson['id'].toString();
+      if (lessonId.isEmpty || lessonId == 'null') {
+        throw Exception('معرّف الدرس مطلوب ولا يمكن حفظ درس بدونه.');
+      }
       final response = await http.put(
-        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/lessons/$lessonId'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}/lessons/${Uri.encodeComponent(lessonId)}'),
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
         body: jsonEncode({'expectedVersion': level['version'], 'document': lesson}),
       ).timeout(const Duration(seconds: 20));
@@ -2168,8 +2175,13 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       return;
     }
     final token = await _tokenStorage.read(key: 'access_token');
-    if (!mounted || token == null) {
+    if (!mounted) {
       id.dispose(); titleAr.dispose(); titleEn.dispose(); contentAr.dispose();
+      return;
+    }
+    if (token == null) {
+      id.dispose(); titleAr.dispose(); titleEn.dispose(); contentAr.dispose();
+      setState(() => _authoringMessage = 'انتهت جلسة الدخول. سجّل الدخول مجدداً قبل إضافة الدرس.');
       return;
     }
     if ((request['id'] as String).isEmpty || (request['titleAr'] as String).isEmpty) {
