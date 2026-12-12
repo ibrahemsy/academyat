@@ -115,7 +115,6 @@ public static class MultipartMediaUploadReader
                     || (unitId is not null && !IsValidContentIdentifier(unitId))
                     || (lessonId is not null && unitId is not null))
                 {
-                    await media.DeleteAsync(stored.StorageKey);
                     throw new InvalidDataException("Invalid or conflicting media target.");
                 }
 
