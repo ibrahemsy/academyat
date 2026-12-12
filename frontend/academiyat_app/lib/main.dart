@@ -3592,7 +3592,21 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       throw Exception('تعذر تحميل فهرس الإدارة (HTTP ${response.statusCode})');
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    return Catalogue.fromJson(Map<String, dynamic>.from(decoded as Map));
+    if (decoded is! Map) {
+      throw const FormatException('صيغة فهرس الإدارة غير صحيحة.');
+    }
+    final catalogue = Catalogue.fromJson(Map<String, dynamic>.from(decoded));
+    if (catalogue.academies.any((academy) =>
+            academy.id.trim().isEmpty || academy.title.values.any((value) =>
+                value is! String))
+        || catalogue.courses.any((course) =>
+            course['id'] is! String
+            || (course['id'] as String).trim().isEmpty
+            || course['academyId'] is! String
+            || (course['academyId'] as String).trim().isEmpty)) {
+      throw const FormatException('يحتوي فهرس الإدارة على سجلات غير صالحة.');
+    }
+    return catalogue;
   }
 
   @override
@@ -3618,13 +3632,24 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       },
       body: jsonEncode(payload),
     ).timeout(const Duration(seconds: 20));
-    final decoded = response.bodyBytes.isEmpty
-        ? <String, dynamic>{}
-        : jsonDecode(utf8.decode(response.bodyBytes));
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception(decoded is Map ? decoded['code'] ?? decoded['title'] ?? 'HTTP ${response.statusCode}' : 'HTTP ${response.statusCode}');
+    dynamic decoded;
+    try {
+      decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      throw Exception('أعاد الخادم استجابة غير مفهومة (HTTP ${response.statusCode}).');
     }
-    return Map<String, dynamic>.from(decoded as Map);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final serverMessage = decoded is Map
+          ? decoded['code'] ?? decoded['title'] ?? decoded['detail']
+          : null;
+      throw Exception(serverMessage?.toString() ?? 'HTTP ${response.statusCode}');
+    }
+    if (decoded is! Map) {
+      throw const FormatException('صيغة استجابة العملية غير صحيحة.');
+    }
+    return Map<String, dynamic>.from(decoded);
   }
 
   Future<void> _run(Future<void> Function() action) async {
