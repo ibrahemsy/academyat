@@ -1323,6 +1323,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   late Future<Map<String, dynamic>> _course;
   bool _canViewPrivate = false;
   bool _canEditCourse = false;
+  bool _canAuthorOwnedCourse = false;
   String? _courseEditorMessage;
   late Future<List<Map<String, dynamic>>> _assignedInstructors;
   late Future<List<Map<String, dynamic>>> _instructorLearners;
@@ -1409,6 +1410,19 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               if (_canEditCourse) _assignedInstructors = _loadAssignedInstructors();
               if (_isAssignedInstructor) _instructorLearners = _loadInstructorLearners();
               _course = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
+            });
+          }
+        }
+        if (!mounted || !_canViewPrivate) {
+          final ownerResponse = await http.get(
+            Uri.parse('$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}'),
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 12));
+          if (ownerResponse.statusCode == 200 && mounted) {
+            setState(() {
+              _canViewPrivate = true;
+              _canAuthorOwnedCourse = true;
+              _course = Future.value(Map<String, dynamic>.from(jsonDecode(utf8.decode(ownerResponse.bodyBytes)) as Map));
             });
           }
         }
@@ -2355,6 +2369,19 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       ),
                   ],
                   const SizedBox(height: 20),
+                  if (_canAuthorOwnedCourse) ...[
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: FilledButton.icon(
+                          onPressed: () => _addLevel(course),
+                          icon: const Icon(Icons.add),
+                          label: const Text('إضافة مستوى إلى مسودتي'),
+                        ),
+                      ),
+                    ),
+                  ],
                   Text('المستويات', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),
                   for (final level in levels)
@@ -2370,6 +2397,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                             courseId: widget.courseId,
                             levelId: level['id'].toString(),
                             enrollmentId: _enrollmentId,
+                            isCourseOwner: _canAuthorOwnedCourse,
                           ),
                         )),
                       ),
@@ -2388,6 +2416,7 @@ class LevelDetailPage extends StatefulWidget {
     required this.courseId,
     required this.levelId,
     this.enrollmentId,
+    this.isCourseOwner = false,
     super.key,
   });
 
@@ -2395,6 +2424,7 @@ class LevelDetailPage extends StatefulWidget {
   final String courseId;
   final String levelId;
   final String? enrollmentId;
+  final bool isCourseOwner;
 
   @override
   State<LevelDetailPage> createState() => _LevelDetailPageState();
@@ -2434,6 +2464,18 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
             setState(() {
               _canEditContent = true;
               _level = Future.value(Map<String, dynamic>.from(jsonDecode(adminResponse.body) as Map));
+            });
+          }
+        }
+        if (widget.isCourseOwner && mounted && !_canEditContent) {
+          final ownerResponse = await http.get(
+            Uri.parse('$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}'),
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 12));
+          if (ownerResponse.statusCode == 200 && mounted) {
+            setState(() {
+              _canEditContent = true;
+              _level = Future.value(Map<String, dynamic>.from(jsonDecode(utf8.decode(ownerResponse.bodyBytes)) as Map));
             });
           }
         }
