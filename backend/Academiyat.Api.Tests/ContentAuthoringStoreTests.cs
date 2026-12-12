@@ -119,6 +119,31 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Create_level_rejects_dangling_symbolic_linked_levels_directory()
+    {
+        await SeedAcademyAndCourseAsync();
+        var missingTarget = Path.Combine(Path.GetTempPath(), "academiyat-missing-level-target",
+            Guid.NewGuid().ToString("N"));
+        var levelsPath = Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "levels");
+
+        try
+        {
+            Directory.CreateSymbolicLink(levelsPath, missingTarget);
+            var result = await _store.CreateLevelAsync(
+                "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+
+            Assert.False(result.Success);
+            Assert.Equal("unsafe_content_path", result.Error);
+            Assert.False(Directory.Exists(missingTarget));
+        }
+        finally
+        {
+            if (Directory.Exists(levelsPath) || File.Exists(levelsPath))
+                Directory.Delete(levelsPath);
+        }
+    }
+
+    [Fact]
     public async Task Read_level_rejects_level_file_symbolic_link()
     {
         await SeedAcademyAndCourseAsync();
