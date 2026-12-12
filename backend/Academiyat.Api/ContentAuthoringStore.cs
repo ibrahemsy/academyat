@@ -990,6 +990,48 @@ public sealed class ContentAuthoringStore(
         }, cancellationToken);
     }
 
+    public async Task<ContentWriteResult> AddAssessmentAsync(
+        string academyId, string courseId, string levelId, JsonObject assessment,
+        int expectedVersion, CancellationToken cancellationToken)
+    {
+        if (assessment is null) return Fail("invalid_assessment");
+        var assessmentId = ReadString(assessment["id"]);
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId) || !Safe(assessmentId ?? ""))
+            return Fail("invalid_identifier");
+        if (expectedVersion < 1) return Fail("invalid_expected_version");
+        if (ReadString(assessment["documentType"]) is { } type && type != "assessment")
+            return Fail("invalid_assessment_document");
+        if (assessment["questions"] is not JsonArray questions) return Fail("questions_required");
+        if (questions.Count > 5000) return Fail("too_many_assessment_questions");
+        var questionIds = new List<string>(questions.Count);
+        foreach (var question in questions)
+        {
+            if (question is not JsonObject questionObject) return Fail("invalid_assessment_question");
+            var questionId = ReadString(questionObject["id"]);
+            if (!Safe(questionId ?? "")) return Fail("invalid_assessment_question_id");
+            questionIds.Add(questionId);
+        }
+        if (questionIds.Distinct(StringComparer.Ordinal).Count() != questionIds.Count)
+            return Fail("question_ids_must_be_unique");
+
+        var path = LevelPath(academyId, courseId, levelId);
+        return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
+        {
+            if (root["assessments"] is not JsonArray assessments) return "assessments_missing";
+            if (assessments.OfType<JsonObject>().Any(item => ReadString(item["id"]) == assessmentId))
+                return "assessment_already_exists";
+            var document = (JsonObject)assessment.DeepClone();
+            document["documentType"] = "assessment";
+            document["status"] = "draft";
+            document["reviewStatus"] = "needs_review";
+            document["version"] = 1;
+            document["createdAt"] ??= DateTimeOffset.UtcNow.ToString("O");
+            document["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+            assessments.Add(document);
+            return null;
+        }, cancellationToken);
+    }
+
     public async Task<ContentWriteResult> UpdateAssessmentAsync(
         string academyId, string courseId, string levelId, string assessmentId,
         JsonObject replacement, int expectedVersion, CancellationToken cancellationToken)
