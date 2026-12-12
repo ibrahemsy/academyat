@@ -745,6 +745,29 @@ app.MapPost("/api/v1/admin/creator-workspaces/{workspaceId:guid}/review", async 
     return Results.Ok(new { id = workspaceId, status = request.Decision == "approve" ? "active" : "rejected" });
 }).RequireAuthorization("SuperAdmin");
 
+app.MapPost("/api/v1/creator/workspace/resubmit", async (
+    CreatorWorkspaceStore creators, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var error = await creators.ResubmitWorkspaceAsync(userId.Value, ct);
+    if (error is not null)
+        return error switch
+        {
+            "workspace_not_found" => Results.NotFound(new { code = error }),
+            "workspace_not_resubmittable" => Results.Conflict(new { code = error }),
+            "database_unavailable" => Results.Problem(title: "Creator database is not configured", statusCode: 503),
+            _ => Results.BadRequest(new { code = error })
+        };
+    await identity.RecordAuditEventAsync(userId, null, "creator.workspace_resubmitted",
+        "creator_workspace", userId.Value.ToString("D"), null, ct);
+    return Results.Ok(new { status = "pending_review" });
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/auth/change-password", async (
     ChangePasswordRequest request, ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
 {
