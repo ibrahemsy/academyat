@@ -157,10 +157,12 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             : StringComparison.Ordinal;
         if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison))
             return null;
-        return File.Exists(path)
-            ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
-                1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan)
-            : null;
+        // Reject a media file replaced with a symlink/reparse point. Checking only
+        // the academy directory would still allow a single-file link to escape storage.
+        if (!File.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            return null;
+        return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+            1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
     }
 
     private static bool IsReparsePoint(string path)
