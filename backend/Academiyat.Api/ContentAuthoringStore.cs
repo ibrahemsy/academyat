@@ -89,6 +89,32 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+
+    public async Task<IReadOnlyCollection<string>> ListOwnedCourseIdsAsync(
+        string academyId, Guid ownerUserId, CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId)) return Array.Empty<string>();
+        var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+        if (!IsSafeContentPath(catalogPath)) return Array.Empty<string>();
+        var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
+        if (catalog?["courses"] is not JsonArray courses) return Array.Empty<string>();
+
+        var owned = new List<string>();
+        foreach (var entry in courses.OfType<JsonObject>())
+        {
+            if (ReadString(entry["academyId"]) != academyId) continue;
+            var courseId = ReadString(entry["id"]);
+            if (courseId is null || !Safe(courseId)) continue;
+            var coursePath = CoursePath(academyId, courseId);
+            if (!IsSafeContentPath(coursePath)) continue;
+            var course = await ReadObjectAsync(coursePath, cancellationToken);
+            var creator = ReadString(course?["provenance"]?["createdByUserId"]);
+            if (Guid.TryParse(creator, out var creatorId) && creatorId == ownerUserId)
+                owned.Add(courseId);
+        }
+        return owned;
+    }
+
     public async Task<ContentWriteResult> CreateCourseAsync(
         string academyId, JsonObject course, CancellationToken cancellationToken)
     {
