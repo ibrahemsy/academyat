@@ -303,7 +303,7 @@ public sealed class ContentAuthoringStore(
                 try
                 {
                     await WriteAtomicallyAsync(coursePath, originalCourse, CancellationToken.None);
-                    if (File.Exists(levelPath)) File.Delete(levelPath);
+                    if (IsSafeContentPath(levelPath) && File.Exists(levelPath)) File.Delete(levelPath);
                 }
                 catch
                 {
