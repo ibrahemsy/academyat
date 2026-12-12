@@ -646,8 +646,8 @@ bool isValidAcademyMemberEmail(String value) {
 String _normalizeCatalogueSearch(String value) {
   return value
       .toLowerCase()
-      .replaceAll(RegExp(r'[\\u064B-\\u065F\\u0670\\u0640]'), '')
-      .replaceAll(RegExp(r'[\\u0622\\u0623\\u0625\\u0671]'), 'ا')
+      .replaceAll(RegExp(r'[ً-ٰٟـ]'), '')
+      .replaceAll(RegExp(r'[آأإٱ]'), 'ا')
       .replaceAll('ى', 'ي')
       .replaceAll('ک', 'ك')
       .replaceAll('ی', 'ي')
