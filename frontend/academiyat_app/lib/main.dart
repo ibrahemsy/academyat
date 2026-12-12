@@ -5051,6 +5051,21 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     }
   }
 
+  String _courseStatusLabel(Object? status) => switch (status) {
+        'draft' => 'مسودة',
+        'review' => 'قيد المراجعة',
+        'published' => 'منشورة',
+        _ => status?.toString() ?? 'غير محدد',
+      };
+
+  String _reviewStatusLabel(Object? status) => switch (status) {
+        'needs_review' => 'تحتاج إلى مراجعة',
+        'in_review' => 'بانتظار قرار المراجع',
+        'rejected' => 'مرفوضة وتحتاج إلى تعديل',
+        'approved' => 'معتمدة',
+        _ => status?.toString() ?? 'لم تُراجع',
+      };
+
   Future<void> _submitCourseForReview(Map<String, dynamic> course) async {
     if (_savingMember) return;
     final courseId = course['id']?.toString() ?? '';
@@ -5233,7 +5248,35 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                       child: ListTile(
                         leading: const Icon(Icons.menu_book_outlined),
                         title: Text(_localizedText(course['title']) ?? course['id'].toString()),
-                        subtitle: Text('${course['status']} • ${course['reviewStatus']}'),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('${_courseStatusLabel(course['status'])} • ${_reviewStatusLabel(course['reviewStatus'])}'),
+                            if (course['reviewStatus'] == 'rejected'
+                                && course['reviewNotes'] is String
+                                && (course['reviewNotes'] as String).trim().isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 5),
+                                child: Text(
+                                  'ملاحظات المراجع: ${(course['reviewNotes'] as String).trim()}',
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                                ),
+                              ),
+                            if (course['reviewStatus'] == 'in_review')
+                              const Padding(
+                                padding: EdgeInsets.only(top: 5),
+                                child: Text('تم الإرسال، والدورة بانتظار قرار المراجع.'),
+                              ),
+                            if (course['reviewStatus'] == 'approved')
+                              const Padding(
+                                padding: EdgeInsets.only(top: 5),
+                                child: Text('تم اعتماد الدورة ونشرها.'),
+                              ),
+                          ],
+                        ),
                         trailing: Wrap(
                           spacing: 2,
                           crossAxisAlignment: WrapCrossAlignment.center,
