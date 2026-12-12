@@ -1512,6 +1512,36 @@ app.MapGet("/api/v1/admin/catalog/courses", async (
         : Results.Content(json, "application/json; charset=utf-8");
 }).RequireAuthorization("SuperAdmin");
 
+app.MapGet("/api/v1/admin/course-review-queue", async (
+    string? academyId, int? limit, int? offset, CourseContentStore content, CancellationToken ct) =>
+{
+    if (!CourseReviewQueueProjection.TryResolvePage(limit, offset, out var resolvedLimit, out var resolvedOffset))
+        return Results.BadRequest(new
+        {
+            code = "invalid_review_queue_pagination",
+            minimumLimit = 1,
+            maximumLimit = 100,
+            minimumOffset = 0,
+            maximumOffset = 1000000
+        });
+
+    var json = await content.ReadCatalogAsync(ct, includeDrafts: true);
+    if (json is null)
+        return Results.NotFound(new { code = "catalog_not_seeded" });
+    try
+    {
+        var catalog = JsonNode.Parse(json) as JsonObject;
+        if (catalog is null || catalog["courses"] is not JsonArray)
+            return Results.Problem(title: "Course catalog is invalid", statusCode: 500);
+        var queue = CourseReviewQueueProjection.Build(catalog, academyId, resolvedLimit, resolvedOffset);
+        return Results.Ok(queue);
+    }
+    catch (JsonException)
+    {
+        return Results.Problem(title: "Course catalog is invalid", statusCode: 500);
+    }
+}).RequireAuthorization("SuperAdmin");
+
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content, IdentityStore identity,
     EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
