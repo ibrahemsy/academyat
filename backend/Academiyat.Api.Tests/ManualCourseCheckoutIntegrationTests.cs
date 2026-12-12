@@ -177,4 +177,14 @@ public sealed class ManualCourseCheckoutIntegrationTests
                 academyId, learnerId, adminId);
         }
     }
+
+    private static async Task ExecuteCleanupAsync(
+        NpgsqlConnection connection, string sql, string academyId, Guid learnerId, Guid adminId)
+    {
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("learner", learnerId);
+        command.Parameters.AddWithValue("admin", adminId);
+        await command.ExecuteNonQueryAsync();
+    }
 }
