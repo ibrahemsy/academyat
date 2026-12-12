@@ -189,8 +189,12 @@ double calculateWeightedLearningProgress(
     // Lesson counts are discrete identifiers/counts, not percentages:
     // accept only JSON integer values and never truncate fractional input.
     final trackedValue = enrollment['trackedLessons'];
-    final tracked = trackedValue is int ? trackedValue : 0;
-    if (tracked <= 0) continue;
+    // A course cannot reasonably track more than one million lessons.
+    // Bound untrusted API values before they enter weighted arithmetic.
+    final tracked = trackedValue is int && trackedValue > 0 && trackedValue <= 1000000
+        ? trackedValue
+        : 0;
+    if (tracked == 0) continue;
 
     final progressValue = enrollment['averageProgressPercent'];
     final rawProgress = progressValue is num && progressValue.isFinite
