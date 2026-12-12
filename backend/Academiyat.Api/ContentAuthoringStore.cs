@@ -36,7 +36,7 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(academyId) || !Safe(courseId)) return null;
         var path = CoursePath(academyId, courseId);
-        if (!File.Exists(path)) return null;
+        if (!IsSafeContentPath(path) || !File.Exists(path)) return null;
         return await File.ReadAllTextAsync(path, cancellationToken);
     }
 
@@ -851,18 +851,24 @@ public sealed class ContentAuthoringStore(
         }
     }
 
-    private static async Task<JsonObject?> ReadObjectAsync(string path, CancellationToken cancellationToken)
+    private async Task<JsonObject?> ReadObjectAsync(string path, CancellationToken cancellationToken)
     {
-        if (!File.Exists(path)) return null;
+        if (!IsSafeContentPath(path) || !File.Exists(path)) return null;
         var json = await File.ReadAllTextAsync(path, cancellationToken);
         return JsonNode.Parse(json) as JsonObject;
     }
 
-    private static async Task WriteAtomicallyAsync(
+    private async Task WriteAtomicallyAsync(
         string path, JsonObject document, CancellationToken cancellationToken)
     {
+        if (!IsSafeContentPath(path))
+            throw new InvalidOperationException("Content storage cannot traverse symbolic links or reparse points.");
+
         var directory = Path.GetDirectoryName(path)!;
         Directory.CreateDirectory(directory);
+        if (!IsSafeContentPath(path))
+            throw new InvalidOperationException("Content storage cannot traverse symbolic links or reparse points.");
+
         var temporary = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
         try
         {
@@ -870,12 +876,45 @@ public sealed class ContentAuthoringStore(
                 temporary,
                 document.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
                 cancellationToken);
+            if (!IsSafeContentPath(path))
+                throw new InvalidOperationException("Content storage cannot traverse symbolic links or reparse points.");
             File.Move(temporary, path, overwrite: true);
         }
         finally
         {
-            if (File.Exists(temporary)) File.Delete(temporary);
+            if (File.Exists(temporary) && IsSafeContentPath(temporary)) File.Delete(temporary);
         }
+    }
+
+    private bool IsSafeContentPath(string path)
+    {
+        var root = Path.GetFullPath(ContentRoot)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var fullPath = Path.GetFullPath(path);
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        if (!fullPath.StartsWith(root + Path.DirectorySeparatorChar, comparison)
+            && !fullPath.Equals(root, comparison))
+            return false;
+
+        var current = root;
+        if (Directory.Exists(current)
+            && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+            return false;
+
+        var relative = Path.GetRelativePath(root, fullPath);
+        foreach (var segment in relative.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, segment);
+            if ((File.Exists(current) || Directory.Exists(current))
+                && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                return false;
+        }
+
+        return true;
     }
 
     private string CoursePath(string academyId, string courseId) =>
