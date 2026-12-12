@@ -727,6 +727,62 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Create_level_rejects_duplicate_existing_orders_without_writing_files()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["levelRefs"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "existing-one",
+            ["order"] = 1000
+        });
+        course["levelRefs"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "existing-two",
+            ["order"] = 1000
+        });
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("new-level"), 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_level_order", result.Error);
+        Assert.False(File.Exists(LevelPath("new-level")));
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, saved["contentVersion"]!.GetValue<int>());
+        Assert.Equal(2, saved["levelRefs"]!.AsArray().Count);
+    }
+
+    [Fact]
+    public async Task Create_level_rejects_duplicate_persisted_level_ids_without_writing_files()
+    {
+        await SeedAcademyAndCourseAsync();
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["levelRefs"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "existing-level",
+            ["order"] = 1000
+        });
+        course["levelRefs"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "existing-level",
+            ["order"] = 2000
+        });
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var result = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("new-level"), 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_level_reference", result.Error);
+        Assert.False(File.Exists(LevelPath("new-level")));
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, saved["contentVersion"]!.GetValue<int>());
+        Assert.Equal(2, saved["levelRefs"]!.AsArray().Count);
+    }
+
+    [Fact]
     public async Task Create_level_rejects_malformed_existing_order_without_writing_files()
     {
         await SeedAcademyAndCourseAsync();
