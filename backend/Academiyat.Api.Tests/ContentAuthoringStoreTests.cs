@@ -689,6 +689,43 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("not-a-number", saved["version"]!.GetValue<string>());
     }
 
+    [Fact]
+    public async Task Content_writes_reject_exhausted_version_counters_without_mutating_documents()
+    {
+        await SeedAcademyAndCourseAsync();
+
+        var course = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        course["contentVersion"] = int.MaxValue;
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+
+        var courseUpdate = await _store.UpdateCourseAsync(
+            "academy-one", "course-one", course, int.MaxValue, CancellationToken.None);
+        var levelCreate = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("blocked-level"), int.MaxValue, CancellationToken.None);
+
+        Assert.Equal("version_exhausted", courseUpdate.Error);
+        Assert.Equal("version_exhausted", levelCreate.Error);
+        Assert.False(File.Exists(LevelPath("blocked-level")));
+
+        course["contentVersion"] = 1;
+        await File.WriteAllTextAsync(CoursePath(), course.ToJsonString());
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var levelPath = LevelPath("level-one");
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        level["version"] = int.MaxValue;
+        await File.WriteAllTextAsync(levelPath, level.ToJsonString());
+
+        var levelUpdate = await _store.UpdateLevelAsync(
+            "academy-one", "course-one", "level-one", level, int.MaxValue, CancellationToken.None);
+
+        Assert.Equal("version_exhausted", levelUpdate.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        Assert.Equal(int.MaxValue, saved["version"]!.GetValue<int>());
+    }
+
     private async Task SeedAcademyAndCourseAsync()
     {
         var catalog = new JsonObject
