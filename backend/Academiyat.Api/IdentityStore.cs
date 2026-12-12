@@ -1301,7 +1301,7 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<IReadOnlyList<object>> ListEnrollmentsAsync(
-        Guid userId, int limit, CancellationToken cancellationToken)
+        Guid userId, int limit, int offset, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return Array.Empty<object>();
         var results = new List<object>();
@@ -1321,10 +1321,11 @@ public sealed class IdentityStore : IAsyncDisposable
             WHERE e.user_id = @user
             GROUP BY e.id
             ORDER BY e.enrolled_at DESC
-            LIMIT @limit;
+            LIMIT @limit OFFSET @offset;
             """, connection);
         command.Parameters.AddWithValue("user", userId);
         command.Parameters.AddWithValue("limit", limit);
+        command.Parameters.AddWithValue("offset", offset);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
