@@ -62,7 +62,7 @@ def validate_course_pricing(course: dict[str, Any], scope: str) -> None:
 
     currency = pricing.get("currencyCode")
     if not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency):
-        raise ValueError(f"{scope} pricing currencyCode must be an uppercase ISO currency code")
+        raise ValueError(f"{scope} pricing currencyCode must be an uppercase three-letter currency code")
 
     amount = pricing.get("amountMinor")
     if isinstance(amount, bool) or not isinstance(amount, int) or amount < 0:
@@ -82,6 +82,8 @@ def validate_course_pricing(course: dict[str, Any], scope: str) -> None:
         raise ValueError(f"{scope} free pricing requires amountMinor and discountMinor to be zero")
     if not is_free and amount <= 0:
         raise ValueError(f"{scope} paid pricing requires amountMinor greater than zero")
+    if not is_free and discount >= amount:
+        raise ValueError(f"{scope} paid pricing discountMinor must be less than amountMinor")
 
 
 def validate_assessments(assessments: Any, scope: str) -> None:
