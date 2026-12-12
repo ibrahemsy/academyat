@@ -175,9 +175,10 @@ public sealed class AssessmentGradingServiceTests : IDisposable
         var questions = string.Join(",", Enumerable.Range(0, 501).Select(index =>
             $$"""{"id":"question-{{index}}","type":"short_answer","correctTextAnswers":["READY"]}"""));
         var start = content.IndexOf("\"questions\": [", StringComparison.Ordinal);
-        var end = content.IndexOf("]", start, StringComparison.Ordinal);
+        var end = content.IndexOf("\n            }]", start, StringComparison.Ordinal);
         Assert.True(start >= 0 && end > start);
-        content = content[..(start + "\"questions\": [".Length)] + questions + content[end..];
+        const string marker = "\"questions\": [";
+        content = content[..(start + marker.Length)] + questions + content[end..];
         await File.WriteAllTextAsync(coursePath, content);
 
         var result = await _service.GradeCourseAssessmentAsync(
