@@ -2500,6 +2500,16 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => AcademyPaymentOrdersPage(academyId: widget.academyId),
+                        ),
+                      ),
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      label: const Text('مراجعة طلبات الدفع في الأكاديمية'),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
                       onPressed: () => _addLevel(course),
                       icon: const Icon(Icons.add),
                       label: const Text('إضافة مستوى'),
@@ -2717,6 +2727,253 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           ),
         ),
       );
+}
+
+class AcademyPaymentOrdersPage extends StatefulWidget {
+  const AcademyPaymentOrdersPage({required this.academyId, super.key});
+
+  final String academyId;
+
+  @override
+  State<AcademyPaymentOrdersPage> createState() => _AcademyPaymentOrdersPageState();
+}
+
+class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
+  List<Map<String, dynamic>> _orders = [];
+  bool _loading = true;
+  String? _error;
+  String? _savingOrderId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOrders();
+  }
+
+  Future<String> _accessToken() async {
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
+    return token;
+  }
+
+  Future<void> _loadOrders() async {
+    if (mounted) setState(() { _loading = true; _error = null; });
+    try {
+      final token = await _accessToken();
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/orders',
+      ).replace(queryParameters: {'status': 'pending_manual_review', 'limit': '100'});
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map || decoded['orders'] is! List) {
+        final code = decoded is Map ? decoded['code']?.toString() : null;
+        throw Exception(code ?? 'تعذر تحميل طلبات الدفع (HTTP ${response.statusCode}).');
+      }
+      final orders = (decoded['orders'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList(growable: false);
+      if (mounted) setState(() => _orders = orders);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _reviewOrder(Map<String, dynamic> order, String decision) async {
+    final orderId = order['orderId']?.toString() ?? '';
+    if (orderId.isEmpty || _savingOrderId != null) return;
+    final noteController = TextEditingController();
+    final result = await showDialog<String?>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text(decision == 'approve' ? 'اعتماد الدفع' : 'رفض طلب الدفع'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('رقم الطلب: $orderId'),
+              const SizedBox(height: 8),
+              TextField(
+                controller: noteController,
+                minLines: 2,
+                maxLines: 4,
+                maxLength: 1000,
+                decoration: const InputDecoration(
+                  labelText: 'ملاحظة المراجعة (اختيارية)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const Text('لا تعتمد الطلب إلا بعد التحقق الفعلي من استلام المبلغ.'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, noteController.text.trim()),
+              child: Text(decision == 'approve' ? 'تأكيد الاعتماد' : 'تأكيد الرفض'),
+            ),
+          ],
+        ),
+      ),
+    );
+    noteController.dispose();
+    if (result == null || !mounted) return;
+    setState(() => _savingOrderId = orderId);
+    try {
+      final token = await _accessToken();
+      final response = await http.post(
+        Uri.parse(
+          '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/orders/${Uri.encodeComponent(orderId)}/manual-review',
+        ),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'decision': decision, 'note': result}),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200) {
+        final code = decoded is Map ? decoded['code']?.toString() : null;
+        throw Exception(code ?? 'تعذرت معالجة طلب الدفع (HTTP ${response.statusCode}).');
+      }
+      await _loadOrders();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(decision == 'approve' ? 'تم اعتماد الدفع وتفعيل التسجيل.' : 'تم رفض طلب الدفع.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingOrderId = null);
+    }
+  }
+
+  String _orderTitle(Object? value) {
+    if (value is Map) {
+      return value['ar']?.toString()
+          ?? value['en']?.toString()
+          ?? 'دورة تعليمية';
+    }
+    return value?.toString() ?? 'دورة تعليمية';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('مراجعة طلبات الدفع'),
+          actions: [
+            IconButton(
+              tooltip: 'تحديث القائمة',
+              onPressed: _loading ? null : _loadOrders,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_error!, textAlign: TextAlign.center),
+                          const SizedBox(height: 12),
+                          FilledButton(onPressed: _loadOrders, child: const Text('إعادة المحاولة')),
+                        ],
+                      ),
+                    ),
+                  )
+                : _orders.isEmpty
+                    ? const Center(child: Text('لا توجد طلبات دفع معلّقة للمراجعة.'))
+                    : RefreshIndicator(
+                        onRefresh: _loadOrders,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: _orders.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            final order = _orders[index];
+                            final orderId = order['orderId']?.toString() ?? '';
+                            final title = _orderTitle(order['courseTitle']);
+                            final amount = order['totalMinor']?.toString() ?? '—';
+                            final currency = order['currencyCode']?.toString() ?? '';
+                            final method = order['paymentMethod'] == 'sham_cash'
+                                ? 'شام كاش'
+                                : 'دفع حضوري';
+                            final evidence = order['evidenceReference']?.toString();
+                            return Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(title, style: Theme.of(context).textTheme.titleMedium),
+                                    const SizedBox(height: 4),
+                                    Text('الطالب: ${order['learnerEmail'] ?? '—'}'),
+                                    Text('المبلغ: $amount وحدة صغرى من $currency'),
+                                    Text('طريقة الدفع: $method'),
+                                    if (evidence != null && evidence.trim().isNotEmpty)
+                                      SelectableText('مرجع التحويل: $evidence'),
+                                    Text('رقم الطلب: $orderId', textDirection: TextDirection.ltr),
+                                    const SizedBox(height: 10),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        FilledButton.icon(
+                                          onPressed: _savingOrderId == null
+                                              ? () => _reviewOrder(order, 'approve')
+                                              : null,
+                                          icon: _savingOrderId == orderId
+                                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                              : const Icon(Icons.check_circle_outline),
+                                          label: const Text('اعتماد بعد التحقق'),
+                                        ),
+                                        OutlinedButton.icon(
+                                          onPressed: _savingOrderId == null
+                                              ? () => _reviewOrder(order, 'reject')
+                                              : null,
+                                          icon: const Icon(Icons.cancel_outlined),
+                                          label: const Text('رفض الطلب'),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+      ),
+    );
+  }
 }
 
 class LevelDetailPage extends StatefulWidget {
