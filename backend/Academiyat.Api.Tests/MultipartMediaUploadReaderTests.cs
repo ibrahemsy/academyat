@@ -148,6 +148,36 @@ public sealed class MultipartMediaUploadReaderTests
                 context.Request, null!, "academy", Guid.NewGuid(), CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData("kind", "video", "")]
+    [InlineData("kind", "archive", "1")]
+    [InlineData("kind", "pdf", "0")]
+    [InlineData("kind", "video", "-1")]
+    public async Task Reader_rejects_file_when_required_metadata_is_missing_or_invalid(
+        string kindField, string kind, string version)
+    {
+        const string boundary = "academiyat-required-metadata-boundary";
+        var body = "--academiyat-required-metadata-boundary\\r\\n"
+            + $"Content-Disposition: form-data; name=\\"{kindField}\\"\\r\\n\\r\\n{kind}\\r\\n";
+        if (version.Length > 0)
+        {
+            body += "--academiyat-required-metadata-boundary\\r\\n"
+                + "Content-Disposition: form-data; name=\\"expectedVersion\\"\\r\\n\\r\\n"
+                + version + "\\r\\n";
+        }
+        body += "--academiyat-required-metadata-boundary\\r\\n"
+            + "Content-Disposition: form-data; name=\\"file\\"; filename=\\"lecture.mp4\\"\\r\\n"
+            + "Content-Type: video/mp4\\r\\n\\r\\nvideo-data\\r\\n"
+            + "--academiyat-required-metadata-boundary--\\r\\n";
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
+        context.Request.Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(body));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            MultipartMediaUploadReader.ReadAndStoreAsync(
+                context.Request, null!, "academy", Guid.NewGuid(), CancellationToken.None));
+    }
+
     [Fact]
     public async Task Reader_rejects_file_before_required_metadata_without_opening_storage()
     {
