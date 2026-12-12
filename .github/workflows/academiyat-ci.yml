@@ -2,9 +2,9 @@ name: Academiyat CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/platform-multitenant-foundation]
   push:
-    branches: [feature/platform-multitenant-foundation]
+    branches: [feature/platform-multitenant-foundation, 'feature/**', 'fix/**']
   workflow_dispatch:
 
 permissions:
@@ -199,7 +199,7 @@ jobs:
         working-directory: frontend/academiyat_app
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
-        run: python tools/mobile/verify_builtin_runtime.py
+        run: python ../../tools/mobile/verify_builtin_runtime.py
       - name: Build Windows release
         working-directory: frontend/academiyat_app
         env:
@@ -231,7 +231,7 @@ jobs:
         working-directory: frontend/academiyat_app
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
-        run: python tools/mobile/verify_builtin_runtime.py
+        run: python ../../tools/mobile/verify_builtin_runtime.py
       - name: Build iOS release (unsigned)
         working-directory: frontend/academiyat_app
         env:
