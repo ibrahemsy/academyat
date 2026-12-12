@@ -1,0 +1,81 @@
+using Academiyat.Api;
+using Microsoft.AspNetCore.Http;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class MultipartMediaUploadReaderTests
+{
+    [Theory]
+    [InlineData("lecture.mp4")]
+    [InlineData("notes.pdf")]
+    [InlineData("video.webm")]
+    public void Original_file_name_accepts_plain_supported_names(string fileName)
+    {
+        Assert.True(MultipartMediaUploadReader.IsValidOriginalFileName(fileName));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(".")]
+    [InlineData("..")]
+    [InlineData("../secret.pdf")]
+    [InlineData("folder\\\\secret.pdf")]
+    [InlineData("bad\u0000name.pdf")]
+    public void Original_file_name_rejects_empty_traversal_and_control_names(string fileName)
+    {
+        Assert.False(MultipartMediaUploadReader.IsValidOriginalFileName(fileName));
+    }
+
+    [Fact]
+    public async Task Reader_rejects_non_multipart_content_before_storage()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.ContentType = "application/json";
+        context.Request.Body = new MemoryStream();
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            MultipartMediaUploadReader.ReadAndStoreAsync(
+                context.Request, null!, "academy", Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Reader_rejects_missing_or_oversized_boundary_before_storage()
+    {
+        foreach (var contentType in new[]
+        {
+            "multipart/form-data",
+            "multipart/form-data; boundary=" + new string('x', 129)
+        })
+        {
+            var context = new DefaultHttpContext();
+            context.Request.ContentType = contentType;
+            context.Request.Body = new MemoryStream();
+
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                MultipartMediaUploadReader.ReadAndStoreAsync(
+                    context.Request, null!, "academy", Guid.NewGuid(), CancellationToken.None));
+        }
+    }
+
+    [Fact]
+    public async Task Reader_rejects_unknown_and_duplicate_metadata_fields_before_storage()
+    {
+        const string boundary = "academiyat-test-boundary";
+        foreach (var body in new[]
+        {
+            "--academiyat-test-boundary\r\nContent-Disposition: form-data; name=\"unexpected\"\r\n\r\nvalue\r\n--academiyat-test-boundary--\r\n",
+            "--academiyat-test-boundary\r\nContent-Disposition: form-data; name=\"kind\"\r\n\r\nvideo\r\n--academiyat-test-boundary\r\nContent-Disposition: form-data; name=\"kind\"\r\n\r\nvideo\r\n--academiyat-test-boundary--\r\n"
+        })
+        {
+            var context = new DefaultHttpContext();
+            context.Request.ContentType = $"multipart/form-data; boundary={boundary}";
+            context.Request.Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(body));
+
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                MultipartMediaUploadReader.ReadAndStoreAsync(
+                    context.Request, null!, "academy", Guid.NewGuid(), CancellationToken.None));
+        }
+    }
+}
