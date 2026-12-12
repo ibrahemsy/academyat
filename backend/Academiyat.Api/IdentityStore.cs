@@ -1716,11 +1716,10 @@ public sealed class IdentityStore : IAsyncDisposable
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        Guid learnerId;
         string courseId;
         Guid reviewId;
         await using (var read = new NpgsqlCommand("""
-            SELECT o.learner_user_id, o.course_snapshot->>'courseId', r.id
+            SELECT o.course_snapshot->>'courseId', r.id
             FROM marketplace_course_orders o
             JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
             JOIN academy_memberships reviewer_membership
@@ -1745,9 +1744,8 @@ public sealed class IdentityStore : IAsyncDisposable
                 await transaction.RollbackAsync(cancellationToken);
                 return "order_not_reviewable_or_reviewer_forbidden";
             }
-            learnerId = reader.GetGuid(0);
-            courseId = reader.GetString(1);
-            reviewId = reader.GetGuid(2);
+            courseId = reader.GetString(0);
+            reviewId = reader.GetGuid(1);
         }
 
         var approved = decision == "approve";
@@ -1884,6 +1882,44 @@ public sealed class IdentityStore : IAsyncDisposable
 
         await transaction.CommitAsync(cancellationToken);
         return null;
+    }
+
+    public async Task<object?> GetCourseOrderAsync(
+        Guid learnerId, Guid orderId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || learnerId == Guid.Empty || orderId == Guid.Empty) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT o.id, o.academy_id, o.status, o.payment_method, o.currency_code,
+                   o.subtotal_minor, o.discount_minor, o.total_minor, o.course_snapshot::text,
+                   o.created_at, o.paid_at, i.course_id, i.course_title::text,
+                   r.status
+            FROM marketplace_course_orders o
+            JOIN marketplace_course_order_items i ON i.order_id = o.id
+            LEFT JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
+            WHERE o.id = @order AND o.learner_user_id = @learner;
+            """, connection);
+        command.Parameters.AddWithValue("order", orderId);
+        command.Parameters.AddWithValue("learner", learnerId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        return new
+        {
+            orderId = reader.GetGuid(0),
+            academyId = reader.GetString(1),
+            status = reader.GetString(2),
+            paymentMethod = reader.GetString(3),
+            currencyCode = reader.GetString(4).Trim(),
+            subtotalMinor = reader.GetInt64(5),
+            discountMinor = reader.GetInt64(6),
+            totalMinor = reader.GetInt64(7),
+            courseSnapshot = reader.GetString(8),
+            createdAt = reader.GetDateTime(9),
+            paidAt = reader.IsDBNull(10) ? (DateTime?)null : reader.GetDateTime(10),
+            courseId = reader.GetString(11),
+            courseTitle = reader.GetString(12),
+            manualReviewStatus = reader.IsDBNull(13) ? null : reader.GetString(13)
+        };
     }
 
     public async Task RecordAuditEventAsync(
