@@ -28,9 +28,9 @@ public sealed class CourseCheckoutPricingPolicyTests
         Assert.Equal(string.Empty, error);
         Assert.NotNull(price);
         Assert.Equal("USD", price.CurrencyCode);
-        Assert.Equal(12500, price.AmountMinor);
-        Assert.Equal(2500, price.DiscountMinor);
-        Assert.Equal(10000, price.TotalMinor);
+        Assert.Equal(12500L, price.AmountMinor);
+        Assert.Equal(2500L, price.DiscountMinor);
+        Assert.Equal(10000L, price.TotalMinor);
         Assert.Contains("أساسيات بايثون", price.TitleJson);
         Assert.Contains("\"totalMinor\":10000", price.SnapshotJson);
     }
@@ -84,6 +84,6 @@ public sealed class CourseCheckoutPricingPolicyTests
         Assert.Equal(string.Empty, error);
         Assert.NotNull(price);
         Assert.Equal(0, price.DiscountMinor);
-        Assert.Equal(4999, price.TotalMinor);
+        Assert.Equal(4999L, price.TotalMinor);
     }
 }
