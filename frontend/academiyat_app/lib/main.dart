@@ -3798,6 +3798,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         ),
       );
       if (confirmed != true || !mounted) return;
+      if (decision == 'reject' && notesController.text.trim().isEmpty) {
+        setState(() => _message = 'اكتب سبب الرفض بوضوح قبل تأكيد القرار.');
+        return;
+      }
       await _run(() async {
         final token = await _tokenStorage.read(key: 'access_token');
         if (token == null || token.isEmpty) {
