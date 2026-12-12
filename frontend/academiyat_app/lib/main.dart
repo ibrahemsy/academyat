@@ -601,6 +601,26 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
     }
   }
 
+
+  Future<void> _submitCredential(Map<String, dynamic> credential) async {
+    if (_saving) return;
+    final id = credential['id']?.toString() ?? '';
+    if (id.length != 36) { setState(() { _message = 'معرّف المؤهل غير صالح.'; _error = true; }); return; }
+    setState(() { _saving = true; _message = null; });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/educator/credentials/' + id + '/submit'),
+        headers: _headers(token),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) throw Exception(_failure(response, 'تعذر إرسال المؤهل للمراجعة'));
+      await _load();
+      if (mounted) setState(() { _message = 'تم إرسال المؤهل إلى الإدارة للتحقق.'; _error = false; });
+    } catch (e) {
+      if (mounted) setState(() { _message = e.toString().replaceFirst('Exception: ', ''); _error = true; });
+    } finally { if (mounted) setState(() => _saving = false); }
+  }
+
   Future<void> _requestAffiliation() async {
     if(_saving) return;
     if(_academyId.text.trim().isEmpty) {
@@ -699,13 +719,24 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
             ]),
           ]),
           _section('المؤهلات والشهادات',[
-            const Text('تُسجّل المؤهلات الجديدة بانتظار التحقق من الإدارة.'),
+            const Text('أضف المؤهل ثم أرسله صراحةً للتحقق؛ لا يُعدّ المؤهل موثّقاً قبل اعتماد الإدارة.'),
             Align(alignment:AlignmentDirectional.centerStart,
               child:FilledButton.tonalIcon(onPressed:_saving?null:_addCredential,icon:const Icon(Icons.add),label:const Text('إضافة مؤهل'))),
             if(_credentials.isEmpty) const Text('لم تتم إضافة مؤهلات بعد.'),
-            for(final item in _credentials) ListTile(contentPadding:EdgeInsets.zero,
-              leading:const Icon(Icons.workspace_premium_outlined),title:Text(item['title']?.toString()??'مؤهل'),
-              subtitle:Text('${item['issuingOrganization']??''} • ${_credentialLabels[item['credentialType']]??item['credentialType']??''} • ${item['verificationStatus']??'unsubmitted'}')),
+            for(final item in _credentials) Card(child:Padding(padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),
+              child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.workspace_premium_outlined),
+                  title:Text(item['title']?.toString()??'مؤهل'),
+                  subtitle:Text('${item['issuingOrganization']??''} • ${_credentialLabels[item['credentialType']]??item['credentialType']??''} • ${switch(item['verificationStatus']){
+                    'unsubmitted'=>'مسودة غير مرسلة','pending_review'=>'قيد التحقق','verified'=>'موثّق','rejected'=>'مرفوض',_=>item['verificationStatus']?.toString()??'غير محدد',
+                  }}')),
+                if(item['verificationStatus']=='unsubmitted'||item['verificationStatus']=='rejected')
+                  Align(alignment:AlignmentDirectional.centerEnd,child:TextButton.icon(
+                    onPressed:_saving?null:()=>_submitCredential(item),
+                    icon:const Icon(Icons.send_outlined),label:const Text('إرسال للتحقق'))),
+                if((item['reviewerNote']?.toString()??'').trim().isNotEmpty)
+                  Align(alignment:AlignmentDirectional.centerRight,child:Text('ملاحظة المراجع: ${item['reviewerNote']}')),
+              ]))),
           ]),
           _section('الانتساب إلى أكاديمية',[
             const Text('أرسل طلب انتساب إلى أكاديمية بصفتك مدرساً. يبقى الطلب بانتظار موافقة إدارتها.'),
