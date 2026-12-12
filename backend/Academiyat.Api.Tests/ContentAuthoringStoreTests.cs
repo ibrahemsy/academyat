@@ -448,6 +448,83 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("المستوى الأول", saved["title"]!["ar"]!.GetValue<string>());
     }
 
+    [Theory]
+    [InlineData("../outside")]
+    [InlineData("question/id")]
+    [InlineData("")]
+    public async Task Update_assessment_rejects_invalid_question_identity_without_mutating_level(string questionId)
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var levelPath = LevelPath("level-one");
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        level["assessments"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "assessment-one",
+            ["questions"] = new JsonArray
+            {
+                new JsonObject { ["id"] = "question-one", ["type"] = "multiple_choice" }
+            }
+        });
+        await File.WriteAllTextAsync(levelPath, level.ToJsonString());
+
+        var replacement = (JsonObject)level["assessments"]![0]!.DeepClone();
+        replacement["questions"] = new JsonArray
+        {
+            new JsonObject { ["id"] = questionId, ["type"] = "multiple_choice" }
+        };
+        var result = await _store.UpdateAssessmentAsync(
+            "academy-one", "course-one", "level-one", "assessment-one",
+            replacement, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("invalid_assessment_question_id", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        Assert.Equal(1, saved["version"]!.GetValue<int>());
+        Assert.Equal("question-one",
+            saved["assessments"]![0]!["questions"]![0]!["id"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task Update_assessment_rejects_excessive_question_count()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var levelPath = LevelPath("level-one");
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        level["assessments"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "assessment-one",
+            ["questions"] = new JsonArray
+            {
+                new JsonObject { ["id"] = "question-one", ["type"] = "multiple_choice" }
+            }
+        });
+        await File.WriteAllTextAsync(levelPath, level.ToJsonString());
+
+        var questions = new JsonArray();
+        for (var index = 0; index < 5001; index++)
+            questions.Add(new JsonObject { ["id"] = $"question-{index}", ["type"] = "multiple_choice" });
+        var replacement = (JsonObject)level["assessments"]![0]!.DeepClone();
+        replacement["questions"] = questions;
+
+        var result = await _store.UpdateAssessmentAsync(
+            "academy-one", "course-one", "level-one", "assessment-one",
+            replacement, 1, CancellationToken.None);
+
+        Assert.False(result.Success);
+        Assert.Equal("too_many_assessment_questions", result.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(levelPath))!.AsObject();
+        Assert.Equal(1, saved["version"]!.GetValue<int>());
+        Assert.Single(saved["assessments"]![0]!["questions"]!.AsArray());
+    }
+
     private async Task SeedAcademyAndCourseAsync()
     {
         var catalog = new JsonObject
