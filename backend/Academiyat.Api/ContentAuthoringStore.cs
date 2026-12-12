@@ -434,7 +434,8 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, string levelId, JsonObject replacement,
         int expectedVersion, CancellationToken cancellationToken)
     {
-        if (replacement["id"]?.GetValue<string>() != levelId
+        if (replacement["documentType"]?.GetValue<string>() != "level"
+            || replacement["id"]?.GetValue<string>() != levelId
             || replacement["courseId"]?.GetValue<string>() != courseId)
             return Task.FromResult(Fail("document_identity_mismatch"));
 
