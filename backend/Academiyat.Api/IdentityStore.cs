@@ -1805,7 +1805,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 await transaction.RollbackAsync(cancellationToken);
                 return "order_not_reviewable_or_reviewer_forbidden";
             }
-            courseId = reader.GetString(0);
+            courseId = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
             reviewId = reader.GetGuid(1);
             orderItemCount = reader.GetInt32(2);
             orderItemCourseId = reader.IsDBNull(3) ? null : reader.GetString(3);
