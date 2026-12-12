@@ -991,13 +991,15 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   Future<void> _enroll() async {
     if (_enrolling || _enrollmentId != null) return;
-    final token = await _tokenStorage.read(key: 'access_token');
+    var token = await _tokenStorage.read(key: 'access_token');
     if (!mounted) return;
-    if (token == null) {
+    if (token == null || token.isEmpty) {
       await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => const AuthPage(),
       ));
-      return;
+      if (!mounted) return;
+      token = await _tokenStorage.read(key: 'access_token');
+      if (token == null || token.isEmpty) return;
     }
     setState(() {
       _enrolling = true;
