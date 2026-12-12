@@ -1383,6 +1383,12 @@ public sealed class IdentityStore : IAsyncDisposable
                   SELECT 1 FROM academies a
                   WHERE a.id = e.academy_id AND a.status = 'active'
               )
+              AND EXISTS (
+                  SELECT 1 FROM academy_memberships m
+                  WHERE m.academy_id = e.academy_id
+                    AND m.user_id = e.user_id
+                    AND m.status = 'active' AND m.role = 'student'
+              )
               AND (
                   SELECT COUNT(*)
                   FROM jsonb_to_recordset(@required_lessons::jsonb)
