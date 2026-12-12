@@ -659,6 +659,74 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("المستوى الأول", saved["title"]!["ar"]!.GetValue<string>());
     }
 
+    [Fact]
+    public async Task Add_assessment_creates_private_draft_and_increments_level_version()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var result = await _store.AddAssessmentAsync(
+            "academy-one", "course-one", "level-one",
+            new JsonObject
+            {
+                ["id"] = "assessment-one",
+                ["title"] = new JsonObject { ["ar"] = "اختبار الوحدة", ["en"] = "Unit assessment" },
+                ["questions"] = new JsonArray()
+            },
+            1,
+            CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal("assessment-one", result.Document!["assessments"]![0]!["id"]!.GetValue<string>());
+        Assert.Equal("draft", result.Document["assessments"]![0]!["status"]!.GetValue<string>());
+        Assert.Equal("needs_review", result.Document["assessments"]![0]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(2, result.Document["version"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public async Task Add_assessment_rejects_duplicate_ids_and_invalid_question_ids()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var first = new JsonObject
+        {
+            ["id"] = "assessment-one",
+            ["questions"] = new JsonArray()
+        };
+        var createdAssessment = await _store.AddAssessmentAsync(
+            "academy-one", "course-one", "level-one", first, 1, CancellationToken.None);
+        Assert.True(createdAssessment.Success);
+
+        var duplicate = await _store.AddAssessmentAsync(
+            "academy-one", "course-one", "level-one",
+            (JsonObject)first.DeepClone(), 2, CancellationToken.None);
+        Assert.False(duplicate.Success);
+        Assert.Equal("assessment_already_exists", duplicate.Error);
+
+        var invalidQuestion = await _store.AddAssessmentAsync(
+            "academy-one", "course-one", "level-one",
+            new JsonObject
+            {
+                ["id"] = "assessment-two",
+                ["questions"] = new JsonArray
+                {
+                    new JsonObject { ["id"] = "../bad-question" }
+                }
+            },
+            2,
+            CancellationToken.None);
+        Assert.False(invalidQuestion.Success);
+        Assert.Equal("invalid_assessment_question_id", invalidQuestion.Error);
+        var saved = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        Assert.Single(saved["assessments"]!.AsArray());
+        Assert.Equal(2, saved["version"]!.GetValue<int>());
+    }
+
     [Theory]
     [InlineData("../outside")]
     [InlineData("question/id")]
