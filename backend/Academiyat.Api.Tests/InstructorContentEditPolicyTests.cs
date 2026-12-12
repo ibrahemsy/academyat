@@ -245,6 +245,42 @@ public sealed class InstructorContentEditPolicyTests
         Assert.False(InstructorContentEditPolicy.CanAddLesson(level, "level-two"));
     }
 
+    [Fact]
+    public void Rejects_malformed_persisted_identity_and_status_values_without_throwing()
+    {
+        var malformedIdentity = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["status"] = "draft",
+            ["units"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["lessons"] = new JsonArray
+                    {
+                        new JsonObject { ["id"] = 42, ["status"] = "draft" }
+                    }
+                }
+            }
+        };
+        var malformedStatus = new JsonObject
+        {
+            ["id"] = "level-one",
+            ["status"] = 42,
+            ["reviewStatus"] = "needs_review"
+        };
+
+        Assert.False(InstructorContentEditPolicy.CanAttachMedia(
+            malformedIdentity, "level-one", "lesson-one", null));
+        Assert.False(InstructorContentEditPolicy.CanEditWithoutPublishing(
+            malformedStatus, "level", new JsonObject
+            {
+                ["id"] = "level-one",
+                ["status"] = "draft",
+                ["reviewStatus"] = "needs_review"
+            }));
+    }
+
     private static JsonObject SeedLevel(string lessonId, string status, string reviewStatus) => new()
     {
         ["id"] = "level-one",
