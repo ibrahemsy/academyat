@@ -1337,6 +1337,9 @@ public sealed class IdentityStore : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         if (requiredLessons.Count == 0) return (null, "course_has_no_published_lessons");
+        if (requiredLessons.Any(lesson =>
+            string.IsNullOrWhiteSpace(lesson.LevelId) || string.IsNullOrWhiteSpace(lesson.LessonId)))
+            return (null, "course_has_invalid_published_lessons");
         if (requiredLessons.Select(lesson => (lesson.LevelId, lesson.LessonId)).Distinct().Count() != requiredLessons.Count)
             return (null, "course_has_duplicate_published_lessons");
         if (_dataSource is null) return (null, "database_unavailable");
