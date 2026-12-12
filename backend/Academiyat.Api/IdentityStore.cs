@@ -2001,11 +2001,19 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var command = new NpgsqlCommand("""
             SELECT o.id, o.learner_user_id, u.email, o.status, o.payment_method,
                    o.currency_code, o.subtotal_minor, o.discount_minor, o.total_minor,
-                   o.course_snapshot->>'courseId', i.course_title::text,
+                   (
+                       SELECT jsonb_agg(
+                           jsonb_build_object(
+                               'courseId', item.course_id,
+                               'courseTitle', item.course_title
+                           ) ORDER BY item.course_id
+                       )::text
+                       FROM marketplace_course_order_items item
+                       WHERE item.order_id = o.id
+                   ),
                    r.status, r.evidence_reference, o.created_at, r.created_at
             FROM marketplace_course_orders o
             JOIN academy_users u ON u.id = o.learner_user_id
-            JOIN marketplace_course_order_items i ON i.order_id = o.id
             LEFT JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
             WHERE o.academy_id = @academy
               AND o.learner_user_id <> @reviewer
@@ -2031,7 +2039,12 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            using var titleDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(10));
+            using var itemsDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(9));
+            var items = itemsDocument.RootElement.Clone();
+            var firstItem = items.ValueKind == System.Text.Json.JsonValueKind.Array
+                && items.GetArrayLength() > 0
+                ? items[0]
+                : default;
             orders.Add(new
             {
                 orderId = reader.GetGuid(0),
@@ -2043,12 +2056,17 @@ public sealed class IdentityStore : IAsyncDisposable
                 subtotalMinor = reader.GetInt64(6),
                 discountMinor = reader.GetInt64(7),
                 totalMinor = reader.GetInt64(8),
-                courseId = reader.GetString(9),
-                courseTitle = titleDocument.RootElement.Clone(),
-                manualReviewStatus = reader.IsDBNull(11) ? null : reader.GetString(11),
-                evidenceReference = reader.IsDBNull(12) ? null : reader.GetString(12),
-                createdAt = reader.GetDateTime(13),
-                reviewSubmittedAt = reader.IsDBNull(14) ? (DateTime?)null : reader.GetDateTime(14)
+                items,
+                courseId = firstItem.ValueKind == System.Text.Json.JsonValueKind.Object
+                    ? firstItem.GetProperty("courseId").GetString()
+                    : null,
+                courseTitle = firstItem.ValueKind == System.Text.Json.JsonValueKind.Object
+                    ? firstItem.GetProperty("courseTitle").Clone()
+                    : (System.Text.Json.JsonElement?)null,
+                manualReviewStatus = reader.IsDBNull(10) ? null : reader.GetString(10),
+                evidenceReference = reader.IsDBNull(11) ? null : reader.GetString(11),
+                createdAt = reader.GetDateTime(12),
+                reviewSubmittedAt = reader.IsDBNull(13) ? (DateTime?)null : reader.GetDateTime(13)
             });
         }
         return orders;
