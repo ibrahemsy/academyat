@@ -550,6 +550,7 @@ public sealed class ContentAuthoringStore(
                     entry["status"] = "review";
                     entry["visibility"] = "private";
                     entry["reviewStatus"] = "in_review";
+                    entry["reviewNotes"] = null;
                     catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                     await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
                 }
@@ -652,6 +653,8 @@ public sealed class ContentAuthoringStore(
                     entry["status"] = updated["status"]?.DeepClone();
                     entry["visibility"] = updated["visibility"]?.DeepClone();
                     entry["reviewStatus"] = updatedProvenance["reviewStatus"]?.DeepClone();
+                    entry["reviewNotes"] = updatedProvenance["reviewNotes"]?.DeepClone();
+                    entry["reviewedAt"] = updatedProvenance["reviewedAt"]?.DeepClone();
                     catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                     await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
                 }
