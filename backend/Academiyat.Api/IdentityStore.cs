@@ -1614,7 +1614,7 @@ public sealed class IdentityStore : IAsyncDisposable
                   WHERE e.academy_id = m.academy_id AND e.course_id = @course
                     AND e.user_id = m.user_id
               )
-            ON CONFLICT (idempotency_key) DO NOTHING
+            ON CONFLICT (learner_user_id, idempotency_key) DO NOTHING
             RETURNING id;
             """, connection, transaction))
         {
@@ -1639,9 +1639,10 @@ public sealed class IdentityStore : IAsyncDisposable
                            o.course_snapshot->'pricing'->>'currencyCode', r.evidence_reference
                     FROM marketplace_course_orders o
                     JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
-                    WHERE o.idempotency_key = @key
+                    WHERE o.learner_user_id = @learner AND o.idempotency_key = @key
                     FOR UPDATE;
                     """, connection, transaction);
+                existing.Parameters.AddWithValue("learner", learnerId);
                 existing.Parameters.AddWithValue("key", idempotencyKey);
                 await using var reader = await existing.ExecuteReaderAsync(cancellationToken);
                 if (!await reader.ReadAsync(cancellationToken))
