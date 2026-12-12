@@ -1738,15 +1738,27 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       );
       if (serverEnrollmentId == null || serverEnrollmentId.isEmpty) {
         await _tokenStorage.delete(key: storageKey);
+        final orderId = await _tokenStorage.read(
+          key: 'course-order:${widget.academyId}:${widget.courseId}',
+        );
         if (mounted) setState(() {
           _enrollmentId = null;
+          _manualOrderId = orderId;
           _enrollmentMessage = null;
         });
+        if (orderId != null && orderId.isNotEmpty) {
+          await _refreshManualOrderStatus(reloadEnrollment: false);
+        }
         return;
       }
       await _tokenStorage.write(key: storageKey, value: serverEnrollmentId);
+      await _tokenStorage.delete(
+        key: 'course-order:${widget.academyId}:${widget.courseId}',
+      );
       if (mounted) setState(() {
         _enrollmentId = serverEnrollmentId;
+        _manualOrderId = null;
+        _manualOrderStatus = null;
         _enrollmentMessage = null;
       });
     } catch (error) {
@@ -1957,7 +1969,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
   }
 
-  Future<void> _refreshManualOrderStatus() async {
+  Future<void> _refreshManualOrderStatus({bool reloadEnrollment = true}) async {
     if (_checkingManualOrder) return;
     final orderId = _manualOrderId;
     final token = await _tokenStorage.read(key: 'access_token');
@@ -1988,7 +2000,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           _ => 'حالة الطلب: $status',
         };
       });
-      if (status == 'paid') await _loadEnrollment();
+      if (status == 'paid' && reloadEnrollment) await _loadEnrollment();
       if (status == 'failed' || status == 'cancelled') {
         await _tokenStorage.delete(
           key: 'course-checkout-request:${widget.academyId}:${widget.courseId}',
