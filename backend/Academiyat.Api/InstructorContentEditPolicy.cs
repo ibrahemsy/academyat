@@ -61,6 +61,7 @@ public static class InstructorContentEditPolicy
     public static bool CanEditWithoutPublishing(
         JsonObject persistedLevel, string documentType, JsonObject requestedDocument)
     {
+        if (persistedLevel is null || requestedDocument is null) return false;
         try
         {
             var documentId = requestedDocument["id"]?.GetValue<string>();
