@@ -1528,6 +1528,22 @@ public sealed class IdentityStore : IAsyncDisposable
             || string.IsNullOrWhiteSpace(academyId) || string.IsNullOrWhiteSpace(courseId)
             || string.IsNullOrWhiteSpace(assessmentId) || grade is null)
             throw new ArgumentException("Assessment submission identity and grade are required.");
+        if (grade.AssessmentVersion <= 0 || grade.MaxScore <= 0
+            || grade.Score < 0 || grade.Score > grade.MaxScore
+            || grade.PassThresholdPercent is < 0 or > 100
+            || string.IsNullOrWhiteSpace(grade.AnswersJson)
+            || grade.AnswersJson.Length > 100_000)
+            throw new ArgumentException("Assessment submission grade is invalid.");
+        try
+        {
+            using var answers = System.Text.Json.JsonDocument.Parse(grade.AnswersJson);
+            if (answers.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+                throw new ArgumentException("Assessment answers must be a JSON object.");
+        }
+        catch (System.Text.Json.JsonException exception)
+        {
+            throw new ArgumentException("Assessment answers must be valid JSON.", exception);
+        }
         if (_dataSource is null) throw new InvalidOperationException("Identity database is not configured.");
         var attemptId = Guid.NewGuid();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
