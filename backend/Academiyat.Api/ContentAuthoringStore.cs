@@ -874,11 +874,18 @@ public sealed class ContentAuthoringStore(
         var temporary = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
         try
         {
+            // Validate the staging path independently: validating only the destination
+            // does not detect a pre-existing link at the temporary filename.
+            if (!IsSafeContentPath(temporary))
+                throw new InvalidOperationException("Content storage cannot traverse symbolic links or reparse points.");
+
             await File.WriteAllTextAsync(
                 temporary,
                 document.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
                 cancellationToken);
-            if (!IsSafeContentPath(path))
+
+            // Re-check both paths immediately before the atomic replacement.
+            if (!IsSafeContentPath(temporary) || !IsSafeContentPath(path))
                 throw new InvalidOperationException("Content storage cannot traverse symbolic links or reparse points.");
             File.Move(temporary, path, overwrite: true);
         }
