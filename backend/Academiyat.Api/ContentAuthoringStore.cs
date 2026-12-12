@@ -499,7 +499,7 @@ public sealed class ContentAuthoringStore(
             });
         }
         return await UpdateDocumentAsync(
-            path, current, "course", courseId, expectedVersion, "contentVersion", cancellationToken);
+            path, "course", courseId, "contentVersion", current, expectedVersion, cancellationToken);
     }
 
     public Task<ContentWriteResult> AttachMediaAssetAsync(
