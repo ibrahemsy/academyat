@@ -632,8 +632,8 @@ public sealed class ContentAuthoringStore(
             var provenance = original["provenance"] as JsonObject;
             var reviewStatus = ReadString(provenance?["reviewStatus"])
                 ?? ReadString(original["reviewStatus"]);
-            if (reviewStatus is not ("needs_review" or "in_review")
-                || ReadString(original["status"]) is not ("draft" or "review"))
+            if (reviewStatus != "in_review"
+                || ReadString(original["status"]) != "review")
                 return Fail("course_not_awaiting_review");
 
             var createdBy = ReadString(provenance?["createdByUserId"]);
