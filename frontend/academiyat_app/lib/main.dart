@@ -893,6 +893,22 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
   }
 
+  Future<void> _reloadCourseAfterConflict(String token) async {
+    final refreshed = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (!mounted) return;
+    if (refreshed.statusCode != 200) {
+      setState(() => _courseEditorMessage = 'حدث تعارض في إصدار الدورة وتعذر تحميل النسخة الأحدث. أعد المحاولة لاحقاً.');
+      return;
+    }
+    setState(() {
+      _course = Future.value(Map<String, dynamic>.from(jsonDecode(utf8.decode(refreshed.bodyBytes)) as Map));
+      _courseEditorMessage = 'لم تُحفظ تغييراتك بسبب تعديل أحدث. تم تحميل النسخة الحالية؛ راجعها ثم أعد تطبيق تعديلاتك.';
+    });
+  }
+
   Future<void> _editCourse(Map<String, dynamic> course) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(course),
@@ -937,6 +953,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         body: jsonEncode({'expectedVersion': course['contentVersion'], 'document': document}),
       ).timeout(const Duration(seconds: 20));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 409) {
+        await _reloadCourseAfterConflict(token);
+        return;
+      }
       if (response.statusCode != 200) {
         throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ الدورة');
       }
@@ -1961,6 +1981,22 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
   }
 
+  Future<void> _reloadLevelAfterConflict(String token) async {
+    final refreshed = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/${widget.academyId}/courses/${widget.courseId}/levels/${widget.levelId}'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (!mounted) return;
+    if (refreshed.statusCode != 200) {
+      setState(() => _authoringMessage = 'حدث تعارض في إصدار المستوى وتعذر تحميل النسخة الأحدث. أعد المحاولة لاحقاً.');
+      return;
+    }
+    setState(() {
+      _level = Future.value(Map<String, dynamic>.from(jsonDecode(utf8.decode(refreshed.bodyBytes)) as Map));
+      _authoringMessage = 'لم تُحفظ تغييراتك بسبب تعديل أحدث. تم تحميل النسخة الحالية؛ راجعها ثم أعد تطبيق تعديلاتك.';
+    });
+  }
+
   Future<void> _editLevel(Map<String, dynamic> level) async {
     final controller = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(level),
@@ -2005,6 +2041,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         body: jsonEncode({'expectedVersion': level['version'], 'document': replacement}),
       ).timeout(const Duration(seconds: 20));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 409) {
+        await _reloadLevelAfterConflict(token);
+        return;
+      }
       if (response.statusCode != 200) {
         throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ المستوى');
       }
@@ -2080,6 +2120,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         body: jsonEncode({'expectedVersion': level['version'], 'document': lesson}),
       ).timeout(const Duration(seconds: 20));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 409) {
+        await _reloadLevelAfterConflict(token);
+        return;
+      }
       if (response.statusCode != 200) {
         throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ الدرس');
       }
@@ -2215,6 +2259,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         }),
       ).timeout(const Duration(seconds: 20));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 409) {
+        await _reloadLevelAfterConflict(token);
+        return;
+      }
       if (response.statusCode != 200) {
         throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر إضافة الدرس');
       }
@@ -2275,6 +2323,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         body: jsonEncode({'expectedVersion': level['version'], 'document': replacement}),
       ).timeout(const Duration(seconds: 20));
       final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 409) {
+        await _reloadLevelAfterConflict(token);
+        return;
+      }
       if (response.statusCode != 200) {
         throw Exception(body is Map ? body['message'] ?? body['code'] ?? body['title'] : 'تعذر حفظ الاختبار');
       }
