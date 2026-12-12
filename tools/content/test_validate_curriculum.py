@@ -53,6 +53,16 @@ class CurriculumValidatorTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_course_pricing({"status": "draft", "pricing": pricing}, "course-1")
 
+    def test_paid_course_rejects_full_discount_without_free_flag(self):
+        with self.assertRaisesRegex(ValueError, "discountMinor must be less"):
+            validate_course_pricing({
+                "status": "published",
+                "pricing": {
+                    "currencyCode": "USD", "amountMinor": 100,
+                    "discountMinor": 100, "isFree": False,
+                },
+            }, "course-1")
+
     def test_pricing_rejects_discount_above_list_amount(self):
         with self.assertRaisesRegex(ValueError, "cannot exceed"):
             validate_course_pricing({
