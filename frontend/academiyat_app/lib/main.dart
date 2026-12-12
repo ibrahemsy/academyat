@@ -651,6 +651,7 @@ String _normalizeCatalogueSearch(String value) {
       .replaceAll('ى', 'ي')
       .replaceAll('ک', 'ك')
       .replaceAll('ی', 'ي')
+      .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 }
 
