@@ -225,7 +225,16 @@ public sealed class ContentAuthoringStore(
             if (version < 1 || version == int.MaxValue) return Fail("version_exhausted");
             var originalCourse = (JsonObject)course.DeepClone();
             if (course["levelRefs"] is not JsonArray references) return Fail("course_levels_missing");
-            if (references.OfType<JsonObject>().Any(item => ReadString(item["id"]) == levelId))
+            var existingReferences = references.Select(item => item as JsonObject).ToArray();
+            if (existingReferences.Any(item => item is null))
+                return Fail("invalid_level_reference");
+            var existingIds = existingReferences
+                .Select(item => ReadString(item!["id"]))
+                .ToArray();
+            if (existingIds.Any(id => id is null || !Safe(id))
+                || existingIds.Distinct(StringComparer.Ordinal).Count() != existingIds.Length)
+                return Fail("invalid_level_reference");
+            if (existingIds.Contains(levelId, StringComparer.Ordinal))
                 return Fail("level_already_exists");
 
             var levelPath = LevelPath(academyId, courseId, levelId);
@@ -244,10 +253,11 @@ public sealed class ContentAuthoringStore(
                 ["reviewStatus"] = "needs_review"
             };
             if (!IsWithinDocumentLimit(document)) return Fail("document_too_large", 413);
-            var existingOrders = references.OfType<JsonObject>()
-                .Select(item => ReadInt(item["order"], 0))
+            var existingOrders = existingReferences
+                .Select(item => ReadInt(item!["order"], 0))
                 .ToArray();
-            if (existingOrders.Any(value => value < 0))
+            if (existingOrders.Any(value => value < 0)
+                || existingOrders.Distinct().Count() != existingOrders.Length)
                 return Fail("invalid_level_order");
             var maximumOrder = existingOrders.DefaultIfEmpty(0).Max();
             if (maximumOrder > int.MaxValue - 1000)
