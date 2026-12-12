@@ -897,19 +897,33 @@ public sealed class ContentAuthoringStore(
 
     private bool IsSafeContentPath(string path)
     {
-        var root = Path.GetFullPath(ContentRoot)
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var root = Path.GetFullPath(ContentRoot);
         var fullPath = Path.GetFullPath(path);
         var comparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
-        if (!fullPath.StartsWith(root + Path.DirectorySeparatorChar, comparison)
+        var rootPrefix = Path.EndsInDirectorySeparator(root)
+            ? root
+            : root + Path.DirectorySeparatorChar;
+        if (!fullPath.StartsWith(rootPrefix, comparison)
             && !fullPath.Equals(root, comparison))
             return false;
 
-        var current = root;
-        if (HasReparsePointOrCannotInspect(current))
+        // Inspect every existing ancestor, not only ContentRoot itself. A trusted-looking
+        // content root can still be reached through a symlinked parent directory.
+        var filesystemRoot = Path.GetPathRoot(root);
+        if (string.IsNullOrEmpty(filesystemRoot))
             return false;
+        var current = filesystemRoot;
+        var rootRelative = Path.GetRelativePath(filesystemRoot, root);
+        foreach (var segment in rootRelative.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, segment);
+            if (HasReparsePointOrCannotInspect(current))
+                return false;
+        }
 
         var relative = Path.GetRelativePath(root, fullPath);
         foreach (var segment in relative.Split(
