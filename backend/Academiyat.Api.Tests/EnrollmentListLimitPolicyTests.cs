@@ -31,4 +31,30 @@ public sealed class EnrollmentListLimitPolicyTests
     {
         Assert.False(EnrollmentListLimitPolicy.TryResolve(requested, out _));
     }
+    [Fact]
+    public void Missing_offset_starts_at_first_page()
+    {
+        Assert.True(EnrollmentListLimitPolicy.TryResolveOffset(null, out var offset));
+        Assert.Equal(0, offset);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(500)]
+    [InlineData(1000000)]
+    public void Accepts_supported_offsets(int requested)
+    {
+        Assert.True(EnrollmentListLimitPolicy.TryResolveOffset(requested, out var offset));
+        Assert.Equal(requested, offset);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1000001)]
+    public void Rejects_unsupported_offsets(int requested)
+    {
+        Assert.False(EnrollmentListLimitPolicy.TryResolveOffset(requested, out _));
+    }
+
 }
