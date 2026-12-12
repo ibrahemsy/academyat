@@ -70,6 +70,11 @@ remote_script_element = re.compile(
     re.IGNORECASE,
 )
 
+remote_wasm_runtime = re.compile(
+    r"""\bWebAssembly\s*\.\s*(?:compile|compileStreaming|instantiate|instantiateStreaming)\s*\(""",
+    re.IGNORECASE,
+)
+
 remote_worker_constructor = re.compile(
     r"""(?:new\s+(?:Shared)?Worker\s*\(\s*|serviceWorker\s*\.\s*register\s*\(\s*)["']\s*(?:https?:)?//""",
     re.IGNORECASE,
@@ -115,6 +120,8 @@ def inspect_executable_source(label: str, source: str) -> None:
         failures.append(f"{label}: remote script element")
     if remote_worker_constructor.search(source):
         failures.append(f"{label}: remote executable worker/service-worker URL")
+    if remote_wasm_runtime.search(source):
+        failures.append(f"{label}: runtime WebAssembly compilation or instantiation")
 
 # Guard the scanner itself against regressions in common module syntaxes.
 _scanner_fixtures = (
@@ -124,6 +131,8 @@ _scanner_fixtures = (
     ('import localModule from "./local-module.js";', False),
     ('new Worker("https://cdn.example/module-worker.js");', True),
     ('navigator.serviceWorker.register("https://cdn.example/sw.js");', True),
+    ('WebAssembly.instantiate(bytes);', True),
+    ('const localValue = calculateProgress(10, 5);', False),
 )
 _importmap_fixtures = (
     ('{"imports":{"app":"https://cdn.example/app.js"}}', True),
@@ -143,6 +152,7 @@ for _fixture, _must_reject in _scanner_fixtures:
         remote_module.search(_fixture)
         or remote_side_effect_import.search(_fixture)
         or remote_worker_constructor.search(_fixture)
+        or remote_wasm_runtime.search(_fixture)
     )
     if _detected != _must_reject:
         raise SystemExit(f"Remote module scanner self-test failed for: {_fixture}")
