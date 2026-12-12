@@ -1636,9 +1636,10 @@ public sealed class IdentityStore : IAsyncDisposable
                            course_snapshot->>'courseId', payment_method,
                            course_snapshot->'pricing'->>'amountMinor',
                            course_snapshot->'pricing'->>'discountMinor',
-                           course_snapshot->'pricing'->>'currencyCode'
-                    FROM marketplace_course_orders
-                    WHERE idempotency_key = @key
+                           course_snapshot->'pricing'->>'currencyCode', r.evidence_reference
+                    FROM marketplace_course_orders o
+                    JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
+                    WHERE o.idempotency_key = @key
                     FOR UPDATE;
                     """, connection, transaction);
                 existing.Parameters.AddWithValue("key", idempotencyKey);
@@ -1683,7 +1684,8 @@ public sealed class IdentityStore : IAsyncDisposable
                     && reader.GetString(5) == paymentMethod
                     && reader.GetString(6) == subtotalMinor.ToString(System.Globalization.CultureInfo.InvariantCulture)
                     && reader.GetString(7) == discountMinor.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                    && reader.GetString(8) == currencyCode;
+                    && reader.GetString(8) == currencyCode
+                    && (reader.IsDBNull(9) ? null : reader.GetString(9)) == evidenceReference;
                 await reader.CloseAsync();
                 await transaction.CommitAsync(cancellationToken);
                 return sameRequest
@@ -1860,7 +1862,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 if (result is not Guid id)
                 {
                     await transaction.RollbackAsync(cancellationToken);
-                    return "learner_membership_not_active";
+                    return "enrollment_state_conflict";
                 }
                 enrollmentId = id;
             }
