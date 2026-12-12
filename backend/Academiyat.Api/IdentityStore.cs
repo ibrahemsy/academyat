@@ -631,7 +631,8 @@ public sealed class IdentityStore : IAsyncDisposable
         await using (var current = new NpgsqlCommand("""
             SELECT m.role, m.status
             FROM academy_memberships m
-            JOIN academy_users u ON u.id = m.user_id
+            JOIN academy_users u ON u.id = m.user_id AND u.is_active = true
+            JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
             WHERE m.academy_id = @academy_id
               AND u.normalized_email = @email
               AND u.is_active = true
@@ -903,6 +904,7 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academy_users u ON u.id = i.user_id
             JOIN academy_memberships m
               ON m.academy_id = i.academy_id AND m.user_id = i.user_id
+            JOIN academies a ON a.id = i.academy_id AND a.status = 'active'
             WHERE i.academy_id = @academy AND i.course_id = @course
               AND m.status = 'active' AND m.role = 'instructor'
               AND u.is_active = true
