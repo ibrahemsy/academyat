@@ -150,6 +150,22 @@ for label, sample in REMOTE_MODULE_SELF_TESTS.items():
     elif not REMOTE_WORKER.search(sample):
         FAILURES.append(f"remote worker detector self-test failed: {label}")
 
+# Keep the remaining security detectors covered by focused regression tests.
+DETECTOR_SELF_TESTS = [
+    ("remote script tag", REMOTE_SCRIPT, '<script src="https://cdn.example.invalid/app.js"></script>', True),
+    ("local script tag", REMOTE_SCRIPT, '<script src="/assets/app.js"></script>', False),
+    ("remote script assignment", REMOTE_SCRIPT_ASSIGNMENT, 'script.src = "https://cdn.example.invalid/app.js";', True),
+    ("local script assignment", REMOTE_SCRIPT_ASSIGNMENT, 'script.src = "/assets/app.js";', False),
+    ("dynamic script element", DYNAMIC_CODE_PATTERNS["JavaScript dynamic script element"], "document.createElement('script')", True),
+    ("eval", DYNAMIC_CODE_PATTERNS["JavaScript eval"], "eval(userInput)", True),
+    ("Function constructor", DYNAMIC_CODE_PATTERNS["JavaScript Function constructor"], "new Function(userInput)", True),
+    ("Dart deferred import", DYNAMIC_CODE_PATTERNS["Dart deferred library loading"], "import 'x.dart' deferred as x;", True),
+    ("local stylesheet", REMOTE_STYLESHEET, '<link rel="stylesheet" href="/assets/app.css">', False),
+]
+for label, pattern, sample, expected in DETECTOR_SELF_TESTS:
+    if bool(pattern.search(sample)) != expected:
+        FAILURES.append(f"security detector self-test failed: {label}")
+
 if FAILURES:
     print("Built-in runtime dependency audit failed:")
     for failure in FAILURES:
