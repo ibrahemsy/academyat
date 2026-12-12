@@ -396,7 +396,14 @@ public sealed class ContentAuthoringStore(
                     updatedProvenance = new JsonObject();
                     updatedCourse["provenance"] = updatedProvenance;
                 }
-                updatedProvenance["reviewStatus"] = originalProvenance["reviewStatus"]?.DeepClone();
+                foreach (var serverField in new[]
+                {
+                    "createdByUserId", "reviewStatus", "reviewedByUserId", "reviewedAt", "reviewNotes"
+                })
+                {
+                    if (originalProvenance.ContainsKey(serverField))
+                        updatedProvenance[serverField] = originalProvenance[serverField]?.DeepClone();
+                }
             }
             // Level references are server-managed: a course edit must not be able to
             // detach existing level documents by submitting a shortened or empty array.
