@@ -151,3 +151,39 @@ public sealed class AssessmentGradingServiceTests : IDisposable
         Assert.Null(result.Grade);
         Assert.Equal("level_not_published", result.Error);
     }
+
+
+    [Fact]
+    public async Task Rejects_oversized_assessment_content_document_before_parsing()
+    {
+        var coursePath = Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "course.json");
+        await File.AppendAllTextAsync(coursePath, new string(' ', 5 * 1024 * 1024));
+
+        var result = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one",
+            new Dictionary<string, string[]>(), CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("content_document_too_large", result.Error);
+    }
+
+    [Fact]
+    public async Task Rejects_assessment_with_more_than_500_questions()
+    {
+        var coursePath = Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "course.json");
+        var content = await File.ReadAllTextAsync(coursePath);
+        var questions = string.Join(",", Enumerable.Range(0, 501).Select(index =>
+            $$"""{"id":"question-{{index}}","type":"short_answer","correctTextAnswers":["READY"]}"""));
+        var start = content.IndexOf("\"questions\": [", StringComparison.Ordinal);
+        var end = content.IndexOf("]", start, StringComparison.Ordinal);
+        Assert.True(start >= 0 && end > start);
+        content = content[..(start + "\"questions\": [".Length)] + questions + content[end..];
+        await File.WriteAllTextAsync(coursePath, content);
+
+        var result = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one",
+            new Dictionary<string, string[]>(), CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("assessment_has_too_many_questions", result.Error);
+    }
