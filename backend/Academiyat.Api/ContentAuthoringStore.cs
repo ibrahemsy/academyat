@@ -36,8 +36,8 @@ public sealed class ContentAuthoringStore(
     {
         if (!Safe(academyId) || !Safe(courseId)) return null;
         var path = CoursePath(academyId, courseId);
-        if (!IsSafeContentPath(path) || !File.Exists(path)) return null;
-        return await File.ReadAllTextAsync(path, cancellationToken);
+        if (!IsSafeContentPath(path)) return null;
+        return await ReadTextBoundedAsync(path, cancellationToken);
     }
 
     public async Task<string?> ReadLevelForEditingAsync(
@@ -853,11 +853,25 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+    private const long MaxAuthoringDocumentBytes = 32L * 1024 * 1024;
+
+    private async Task<string?> ReadTextBoundedAsync(string path, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(path)) return null;
+        await using var stream = new FileStream(
+            path, FileMode.Open, FileAccess.Read, FileShare.Read,
+            bufferSize: 64 * 1024,
+            options: FileOptions.Asynchronous | FileOptions.SequentialScan);
+        if (stream.Length > MaxAuthoringDocumentBytes) return null;
+        using var reader = new StreamReader(stream);
+        return await reader.ReadToEndAsync(cancellationToken);
+    }
+
     private async Task<JsonObject?> ReadObjectAsync(string path, CancellationToken cancellationToken)
     {
-        if (!IsSafeContentPath(path) || !File.Exists(path)) return null;
-        var json = await File.ReadAllTextAsync(path, cancellationToken);
-        return JsonNode.Parse(json) as JsonObject;
+        if (!IsSafeContentPath(path)) return null;
+        var json = await ReadTextBoundedAsync(path, cancellationToken);
+        return json is null ? null : JsonNode.Parse(json) as JsonObject;
     }
 
     private async Task WriteAtomicallyAsync(
