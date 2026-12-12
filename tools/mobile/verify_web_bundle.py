@@ -91,7 +91,7 @@ def _remote_importmap_values(value: object) -> list[str]:
 def inspect_importmaps(document: str) -> None:
     for index, match in enumerate(
         re.finditer(
-            r"""<script\\b(?=[^>]*\\btype\\s*=\\s*["']importmap["'])[^>]*>([\\s\\S]*?)</script\\s*>""",
+            r"""<script\b(?=[^>]*\btype\s*=\s*["']importmap["'])[^>]*>([\s\S]*?)</script\s*>""",
             document,
             re.IGNORECASE,
         ),
