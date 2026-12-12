@@ -455,6 +455,8 @@ public sealed class ContentAuthoringStore(
         string academyId, string courseId, Guid assetId, string kind,
         int expectedVersion, CancellationToken cancellationToken)
     {
+        if (!Safe(academyId) || !Safe(courseId) || assetId == Guid.Empty || expectedVersion < 1)
+            return Fail("invalid_media_target");
         if (kind is not ("video" or "pdf")) return Fail("invalid_media_kind");
         var path = CoursePath(academyId, courseId);
         var current = await ReadObjectAsync(path, cancellationToken);
