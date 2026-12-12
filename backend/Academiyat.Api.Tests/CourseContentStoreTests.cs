@@ -112,6 +112,21 @@ public sealed class CourseContentStoreTests : IDisposable
         Assert.Equal("Question", question["prompt"]!.GetValue<string>());
     }
 
+    [Fact]
+    public async Task Oversized_course_document_is_rejected_before_json_parsing()
+    {
+        var courseDirectory = Path.Combine(_root, "academies", "academy-one", "courses", "course-one");
+        Directory.CreateDirectory(courseDirectory);
+        var path = Path.Combine(courseDirectory, "course.json");
+        await using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            stream.SetLength(32L * 1024 * 1024 + 1);
+
+        var json = await _store.ReadCourseAsync(
+            "academy-one", "course-one", CancellationToken.None);
+
+        Assert.Null(json);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
