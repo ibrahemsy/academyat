@@ -526,6 +526,33 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Content_update_methods_reject_null_documents_without_throwing()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var courseResult = await _store.UpdateCourseAsync(
+            "academy-one", "course-one", null!, 1, CancellationToken.None);
+        var levelResult = await _store.UpdateLevelAsync(
+            "academy-one", "course-one", "level-one", null!, 1, CancellationToken.None);
+        var lessonResult = await _store.UpdateLessonAsync(
+            "academy-one", "course-one", "level-one", "lesson-one", null!, 1, CancellationToken.None);
+        var assessmentResult = await _store.UpdateAssessmentAsync(
+            "academy-one", "course-one", "level-one", "assessment-one", null!, 1, CancellationToken.None);
+
+        Assert.Equal("invalid_document", courseResult.Error);
+        Assert.Equal("invalid_document", levelResult.Error);
+        Assert.Equal("invalid_document", lessonResult.Error);
+        Assert.Equal("invalid_document", assessmentResult.Error);
+        var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
+        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
+        var savedLevel = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        Assert.Equal(1, savedLevel["version"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task Add_lesson_rejects_null_lesson_document_without_mutating_level()
     {
         await SeedAcademyAndCourseAsync();
