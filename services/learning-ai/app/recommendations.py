@@ -93,5 +93,9 @@ def rank_courses(
 
     return sorted(
         results,
-        key=lambda item: (-item.score, item.course_id.casefold()),
+        key=lambda item: (
+            -item.score,
+            item.academy_id.casefold(),
+            item.course_id.casefold(),
+        ),
     )
