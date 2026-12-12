@@ -1028,11 +1028,6 @@ app.MapPost("/api/v1/learning/checkout/manual", async (
             _ => Results.BadRequest(new { code = result.Error })
         };
 
-    if (!result.Replayed)
-        await identity.RecordAuditEventAsync(userId, request.AcademyId, "course.checkout.manual_requested",
-            "course_order", result.OrderId!.Value.ToString(),
-            new JsonObject { ["courseId"] = request.CourseId, ["paymentMethod"] = request.PaymentMethod }, ct);
-
     var response = new
     {
         orderId = result.OrderId,
