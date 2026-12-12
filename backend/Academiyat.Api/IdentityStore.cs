@@ -1142,6 +1142,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 FROM course_enrollments e
                 JOIN academy_memberships m
                   ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+                JOIN academies a ON a.id = e.academy_id AND a.status = 'active'
                 WHERE e.id = @enrollment AND e.user_id = @user
                   AND e.academy_id = @academy AND e.course_id = @course
                   AND e.status IN ('active','completed') AND m.status = 'active' AND m.role = 'student'
@@ -1166,6 +1167,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 FROM course_enrollments e
                 JOIN academy_memberships m
                   ON m.academy_id = e.academy_id AND m.user_id = e.user_id
+                JOIN academies a ON a.id = e.academy_id AND a.status = 'active'
                 WHERE e.id = @enrollment AND e.user_id = @user
                   AND e.academy_id = @academy AND e.course_id = @course
                   AND e.status IN ('active','completed')
