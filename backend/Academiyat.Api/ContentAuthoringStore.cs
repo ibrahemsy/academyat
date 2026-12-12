@@ -340,8 +340,8 @@ public sealed class ContentAuthoringStore(
         if (replacement is null) return Fail("invalid_document");
         if (!Safe(academyId) || !Safe(courseId)) return Fail("invalid_identifier");
         if (expectedVersion < 1) return Fail("invalid_expected_version");
-        if (replacement["documentType"]?.GetValue<string>() != "course"
-            || replacement["id"]?.GetValue<string>() != courseId)
+        if (ReadString(replacement["documentType"]) != "course"
+            || ReadString(replacement["id"]) != courseId)
             return Fail("document_identity_mismatch");
 
         var coursePath = CoursePath(academyId, courseId);
@@ -444,9 +444,9 @@ public sealed class ContentAuthoringStore(
     {
         if (replacement is null) return Task.FromResult(Fail("invalid_document"));
         if (expectedVersion < 1) return Task.FromResult(Fail("invalid_expected_version"));
-        if (replacement["documentType"]?.GetValue<string>() != "level"
-            || replacement["id"]?.GetValue<string>() != levelId
-            || replacement["courseId"]?.GetValue<string>() != courseId)
+        if (ReadString(replacement["documentType"]) != "level"
+            || ReadString(replacement["id"]) != levelId
+            || ReadString(replacement["courseId"]) != courseId)
             return Task.FromResult(Fail("document_identity_mismatch"));
 
         return MutateLevelAsync(
@@ -700,7 +700,7 @@ public sealed class ContentAuthoringStore(
         var path = LevelPath(academyId, courseId, levelId);
         return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
-            if (replacement["id"]?.GetValue<string>() != lessonId) return "lesson_id_mismatch";
+            if (ReadString(replacement["id"]) != lessonId) return "lesson_id_mismatch";
             if (root["units"] is not JsonArray units) return "units_missing";
             foreach (var unit in units.OfType<JsonObject>())
             {
@@ -729,7 +729,7 @@ public sealed class ContentAuthoringStore(
         var path = LevelPath(academyId, courseId, levelId);
         return await MutateLevelAsync(path, academyId, courseId, levelId, expectedVersion, root =>
         {
-            if (replacement["id"]?.GetValue<string>() != assessmentId) return "assessment_id_mismatch";
+            if (ReadString(replacement["id"]) != assessmentId) return "assessment_id_mismatch";
             if (replacement["questions"] is not JsonArray questions) return "questions_required";
             if (questions.Count > 5000) return "too_many_assessment_questions";
             var questionIds = new List<string>(questions.Count);
@@ -768,17 +768,17 @@ public sealed class ContentAuthoringStore(
         {
             var current = await ReadObjectAsync(path, cancellationToken);
             if (current is null) return Fail("document_not_found");
-            if (current["documentType"]?.GetValue<string>() != documentType
-                || current["id"]?.GetValue<string>() != id)
+            if (ReadString(current["documentType"]) != documentType
+                || ReadString(current["id"]) != id)
                 return Fail("document_identity_mismatch");
-            if (courseId is not null && current["courseId"]?.GetValue<string>() != courseId)
+            if (courseId is not null && ReadString(current["courseId"]) != courseId)
                 return Fail("course_identity_mismatch");
             var version = current[versionField]?.GetValue<int>() ?? 1;
             if (version != expectedVersion) return Fail("version_conflict");
-            if (replacement["documentType"]?.GetValue<string>() != documentType
-                || replacement["id"]?.GetValue<string>() != id)
+            if (ReadString(replacement["documentType"]) != documentType
+                || ReadString(replacement["id"]) != id)
                 return Fail("document_identity_mismatch");
-            if (courseId is not null && replacement["courseId"]?.GetValue<string>() != courseId)
+            if (courseId is not null && ReadString(replacement["courseId"]) != courseId)
                 return Fail("course_identity_mismatch");
 
             var updated = (JsonObject)replacement.DeepClone();
@@ -812,9 +812,9 @@ public sealed class ContentAuthoringStore(
         {
             var root = await ReadObjectAsync(path, cancellationToken);
             if (root is null) return Fail("level_not_found");
-            if (root["documentType"]?.GetValue<string>() != "level"
-                || root["id"]?.GetValue<string>() != levelId
-                || root["courseId"]?.GetValue<string>() != courseId)
+            if (ReadString(root["documentType"]) != "level"
+                || ReadString(root["id"]) != levelId
+                || ReadString(root["courseId"]) != courseId)
                 return Fail("document_identity_mismatch");
 
             var coursePath = CoursePath(academyId, courseId);
