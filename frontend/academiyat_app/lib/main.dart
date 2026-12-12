@@ -3571,9 +3571,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   }
 
   Future<void> _createAcademy() => _run(() async {
+    final id = _academyId.text.trim();
+    final titleAr = _academyAr.text.trim();
+    final titleEn = _academyEn.text.trim();
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$').hasMatch(id)
+        || titleAr.isEmpty || titleEn.isEmpty) {
+      throw Exception('أدخل معرّف أكاديمية صالحاً واسمها بالعربية والإنجليزية.');
+    }
     final result = await _post('/api/v1/admin/academies', {
-      'id': _academyId.text.trim(),
-      'title': {'ar': _academyAr.text.trim(), 'en': _academyEn.text.trim()},
+      'id': id,
+      'title': {'ar': titleAr, 'en': titleEn},
       'stage': _stage,
       'registrationMode': _registrationMode,
     });
@@ -3583,25 +3590,41 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     });
   });
 
-  Future<void> _createUser() => _run(() async {
+    Future<void> _createUser() => _run(() async {
+    final email = _userEmail.text.trim();
+    final academyId = _userAcademy.text.trim();
+    if (!isValidAcademyMemberEmail(email)
+        || !RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$').hasMatch(academyId)
+        || _userPassword.text.length < 12) {
+      throw Exception('تحقق من البريد ومعرّف الأكاديمية، واجعل كلمة المرور 12 محرفاً على الأقل.');
+    }
     final result = await _post('/api/v1/admin/users', {
-      'email': _userEmail.text.trim(),
+      'email': email,
       'password': _userPassword.text,
-      'academyId': _userAcademy.text.trim(),
+      'academyId': academyId,
       'role': _membershipRole,
       'status': 'active',
     });
+    _userPassword.clear();
     if (mounted) setState(() => _message = 'تم إنشاء الحساب ${result['email']} بدور ${result['academyRole']}');
   });
 
-  Future<void> _createCourse() => _run(() async {
+    Future<void> _createCourse() => _run(() async {
     final id = _courseId.text.trim();
-    final result = await _post('/api/v1/admin/academies/${_academyId.text.trim()}/courses', {
+    final academyId = _academyId.text.trim();
+    final titleAr = _courseTitleAr.text.trim();
+    final titleEn = _courseTitleEn.text.trim();
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$').hasMatch(academyId)
+        || !RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$').hasMatch(id)
+        || titleAr.isEmpty || titleEn.isEmpty) {
+      throw Exception('أدخل معرّف الأكاديمية والدورة بصورة صحيحة والاسمين بالعربية والإنجليزية.');
+    }
+    final result = await _post('/api/v1/admin/academies/$academyId/courses', {
       'schemaVersion': '1.0.0',
       'documentType': 'course',
       'id': id,
       'slug': id.toLowerCase().replaceAll('_', '-'),
-      'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
+      'title': {'ar': titleAr, 'en': titleEn},
       'description': {'ar': '', 'en': ''},
       'academic': {
         'stage': _stage,
@@ -3627,18 +3650,42 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     });
   });
 
-  Future<void> _createLevel() => _run(() async {
+    Future<void> _createLevel() => _run(() async {
+    final academyId = _academyId.text.trim();
+    final courseId = _courseId.text.trim();
     final levelId = _levelId.text.trim();
-    final result = await _post(
-      '/api/v1/admin/academies/${_academyId.text.trim()}/courses/${_courseId.text.trim()}/levels',
-      {
+    final titleAr = _levelTitleAr.text.trim();
+    final titleEn = _levelTitleEn.text.trim();
+    final safeId = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$');
+    if (!safeId.hasMatch(academyId) || !safeId.hasMatch(courseId)
+        || !safeId.hasMatch(levelId) || titleAr.isEmpty || titleEn.isEmpty) {
+      throw Exception('أدخل معرّفات صحيحة للدورة والمستوى واسمي المستوى بالعربية والإنجليزية.');
+    }
+    final token = await _tokenStorage.read(key: 'access_token');
+    if (token == null || token.isEmpty) throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    final courseResponse = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/academies/$academyId/courses/$courseId'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (courseResponse.statusCode != 200) {
+      throw Exception('تعذر تحميل الدورة للتحقق من إصدارها (HTTP ${courseResponse.statusCode}).');
+    }
+    final courseDocument = jsonDecode(utf8.decode(courseResponse.bodyBytes));
+    if (courseDocument is! Map || courseDocument['contentVersion'] is! int) {
+      throw const FormatException('بيانات إصدار الدورة غير صحيحة.');
+    }
+    _courseVersion = courseDocument['contentVersion'] as int;
+    final response = await http.post(
+      Uri.parse('$apiBaseUrl/api/v1/admin/academies/$academyId/courses/$courseId/levels'),
+      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+      body: jsonEncode({
         'expectedCourseVersion': _courseVersion,
         'level': {
           'schemaVersion': '1.0.0',
           'documentType': 'level',
           'id': levelId,
-          'courseId': _courseId.text.trim(),
-          'title': {'ar': _levelTitleAr.text.trim(), 'en': _levelTitleEn.text.trim()},
+          'courseId': courseId,
+          'title': {'ar': titleAr, 'en': titleEn},
           'description': {'ar': '', 'en': ''},
           'units': [
             {
@@ -3652,16 +3699,35 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           'liveSessions': [],
           'provenance': {'license': 'unknown', 'reviewStatus': 'needs_review'},
         },
-      },
-    );
+      }),
+    ).timeout(const Duration(seconds: 20));
+    final body = response.bodyBytes.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode == 409) {
+      final latest = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/academies/$academyId/courses/$courseId'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (latest.statusCode == 200) {
+        final document = jsonDecode(utf8.decode(latest.bodyBytes));
+        if (document is Map && document['contentVersion'] is int) {
+          _courseVersion = document['contentVersion'] as int;
+        }
+      }
+      throw Exception('تغيرت الدورة أثناء الإنشاء. تم تحديث رقم إصدارها إلى $_courseVersion؛ أعد محاولة إنشاء المستوى.');
+    }
+    if (response.statusCode != 201) {
+      throw Exception(body is Map ? body['code'] ?? body['title'] ?? 'تعذر إنشاء المستوى' : 'تعذر إنشاء المستوى');
+    }
     _courseVersion += 1;
     if (mounted) setState(() {
-      _message = 'تم إنشاء المستوى ${result['id']}';
+      _message = 'تم إنشاء المستوى ${body is Map ? body['id'] ?? levelId : levelId}';
       _adminCatalogue = _loadAdminCatalogue();
     });
   });
 
-  Widget _field(TextEditingController controller, String label, {bool secret = false}) =>
+    Widget _field(TextEditingController controller, String label, {bool secret = false}) =>
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: TextField(
