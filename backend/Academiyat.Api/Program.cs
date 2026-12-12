@@ -1386,29 +1386,33 @@ app.MapPost("/api/v1/academies/{academyId}/courses/{courseId}/submit-review", as
     string academyId, string courseId, SubmitCourseForReviewRequest request,
     ContentAuthoringStore content, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, academyId, courseId, ct))
-        return Results.Forbid();
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
-    if (principal.IsInRole("super_admin"))
+    if (principal.IsInRole("super_admin")
+        || !await identity.IsActiveUserAsync(actorId.Value, ct)
+        || !await identity.IsAcademyActiveAsync(academyId, ct))
         return Results.Forbid();
-    if (!await identity.IsInstructorAssignedAsync(actorId.Value, academyId, courseId, ct)
-        && !await identity.HasAcademyRoleAsync(actorId.Value, academyId, ["academy_admin"], ct))
+
+    var courseJson = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
+    if (courseJson is null) return Results.NotFound(new { code = "course_not_found" });
+    var isAcademyAdmin = await identity.HasAcademyRoleAsync(
+        actorId.Value, academyId, ["academy_admin"], ct);
+    var isAssignedInstructor = await identity.IsInstructorAssignedAsync(
+        actorId.Value, academyId, courseId, ct);
+    var isCreator = false;
+    try
     {
-        var courseJson = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
-        if (courseJson is null) return Results.NotFound(new { code = "course_not_found" });
-        try
-        {
-            var document = JsonNode.Parse(courseJson)?.AsObject();
-            var creatorId = document?["provenance"]?["createdByUserId"]?.ToString();
-            if (!Guid.TryParse(creatorId, out var creatorGuid) || creatorGuid != actorId.Value)
-                return Results.Forbid();
-        }
-        catch (JsonException)
-        {
-            return Results.Problem(title: "Course document is invalid", statusCode: 500);
-        }
+        var document = JsonNode.Parse(courseJson)?.AsObject();
+        var creatorId = document?["provenance"]?["createdByUserId"]?.ToString();
+        isCreator = Guid.TryParse(creatorId, out var creatorGuid)
+            && creatorGuid == actorId.Value;
     }
+    catch (JsonException)
+    {
+        return Results.Problem(title: "Course document is invalid", statusCode: 500);
+    }
+    if (!isAcademyAdmin && !isAssignedInstructor && !isCreator)
+        return Results.Forbid();
 
     var result = await content.SubmitCourseForReviewAsync(
         academyId, courseId, actorId.Value.ToString("D"), request.ExpectedVersion, ct);
