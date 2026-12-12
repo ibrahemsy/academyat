@@ -335,6 +335,9 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         persisted["status"] = "published";
         persisted["visibility"] = "public";
         persisted["provenance"]!["reviewStatus"] = "approved";
+        persisted["provenance"]!["createdByUserId"] = Guid.NewGuid().ToString("D");
+        persisted["provenance"]!["reviewedByUserId"] = Guid.NewGuid().ToString("D");
+        persisted["provenance"]!["reviewedAt"] = "2026-12-12T10:00:00Z";
         await File.WriteAllTextAsync(CoursePath(), persisted.ToJsonString());
 
         var replacement = (JsonObject)persisted.DeepClone();
@@ -351,6 +354,10 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("published", saved["status"]!.GetValue<string>());
         Assert.Equal("public", saved["visibility"]!.GetValue<string>());
         Assert.Equal("approved", saved["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(persisted["provenance"]!["createdByUserId"]!.GetValue<string>(),
+            saved["provenance"]!["createdByUserId"]!.GetValue<string>());
+        Assert.Equal(persisted["provenance"]!["reviewedByUserId"]!.GetValue<string>(),
+            saved["provenance"]!["reviewedByUserId"]!.GetValue<string>());
         Assert.Equal("عنوان محدث", saved["title"]!["ar"]!.GetValue<string>());
 
         var catalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
