@@ -226,7 +226,7 @@ app.MapEducatorProfileEndpoints();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", async (
     string academyId, string courseId, HttpRequest request,
-    ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
+    ClaimsPrincipal principal, IdentityStore identity, EducatorStore educators, ContentAuthoringStore authoring,
     PrivateMediaStore media, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
@@ -338,7 +338,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
     PrivateMediaStore media, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, authoring, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, educators, authoring, academyId, courseId, ct))
         return Results.Forbid();
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
@@ -371,7 +371,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
     var lessonId = upload.LessonId;
     var unitId = upload.UnitId;
     if (!await CanAttachMediaAsync(
-            principal, identity, authoring, academyId, courseId, levelId, lessonId, unitId, ct))
+            principal, identity, educators, authoring, academyId, courseId, levelId, lessonId, unitId, ct))
     {
         await media.DeleteAsync(upload.Stored.StorageKey);
         return Results.Forbid();
@@ -1462,9 +1462,9 @@ app.MapPost("/api/v1/educator/academies/{academyId}/courses", async (
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", async (
     string academyId, string courseId, CreateLevelRequest request, ContentAuthoringStore content,
-    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    IdentityStore identity, EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, content, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, educators, content, academyId, courseId, ct))
         return Results.Forbid();
     var result = await content.CreateLevelAsync(
         academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
@@ -1514,7 +1514,7 @@ app.MapGet("/api/v1/admin/catalog/courses", async (
 
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content, IdentityStore identity,
-    ClaimsPrincipal principal, CancellationToken ct) =>
+    EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanAccessCourseAsync(principal, identity, content, academyId, courseId, ct))
         return Results.Forbid();
@@ -1525,7 +1525,7 @@ app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
 
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
     string academyId, string courseId, string levelId, ContentAuthoringStore content,
-    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    IdentityStore identity, EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanAccessCourseAsync(principal, identity, content, academyId, courseId, ct))
         return Results.Forbid();
@@ -1710,10 +1710,10 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
     string academyId, string courseId, string levelId, UpdateDocumentRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, store, academyId, courseId, levelId, "level", request.Document, ct))
+            principal, identity, educators, store, academyId, courseId, levelId, "level", request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLevelAsync(
         academyId, courseId, levelId, request.Document, request.ExpectedVersion, ct);
@@ -1724,9 +1724,9 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons", async (
     string academyId, string courseId, string levelId, AddLessonRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, store, academyId, courseId, ct))
+    if (!await CanAccessCourseAsync(principal, identity, educators, store, academyId, courseId, ct))
         return Results.Forbid();
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
@@ -1755,11 +1755,11 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/lessons/{lessonId}", async (
     string academyId, string courseId, string levelId, string lessonId,
-    UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
+    UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity, EducatorStore educators,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, store, academyId, courseId, levelId, "lesson", request.Document, ct))
+            principal, identity, educators, store, academyId, courseId, levelId, "lesson", request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateLessonAsync(
         academyId, courseId, levelId, lessonId, request.Document, request.ExpectedVersion, ct);
@@ -1770,11 +1770,11 @@ app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{level
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/assessments/{assessmentId}", async (
     string academyId, string courseId, string levelId, string assessmentId,
-    UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity,
+    UpdateDocumentRequest request, ContentAuthoringStore store, IdentityStore identity, EducatorStore educators,
     ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanEditContentWithoutPublishingAsync(
-            principal, identity, store, academyId, courseId, levelId, "assessment", request.Document, ct))
+            principal, identity, educators, store, academyId, courseId, levelId, "assessment", request.Document, ct))
         return Results.Forbid();
     var result = await store.UpdateAssessmentAsync(
         academyId, courseId, levelId, assessmentId, request.Document, request.ExpectedVersion, ct);
@@ -1828,7 +1828,7 @@ static async Task<bool> CanManageAcademyAsync(
 }
 
 static async Task<bool> CanAccessCourseAsync(
-    ClaimsPrincipal principal, IdentityStore store, ContentAuthoringStore content,
+    ClaimsPrincipal principal, IdentityStore store, EducatorStore educators, ContentAuthoringStore content,
     string academyId, string courseId, CancellationToken cancellationToken)
 {
     var userId = ActorId(principal);
@@ -1848,7 +1848,9 @@ static async Task<bool> CanAccessCourseAsync(
     {
         var document = JsonNode.Parse(courseJson) as JsonObject;
         return Guid.TryParse(document?["provenance"]?["createdByUserId"]?.ToString(), out var creatorId)
-            && creatorId == userId.Value;
+            && creatorId == userId.Value
+            && educators.IsAvailable
+            && await educators.HasActiveTeachingAffiliationAsync(userId.Value, academyId, cancellationToken);
     }
     catch (JsonException)
     {
@@ -1857,11 +1859,11 @@ static async Task<bool> CanAccessCourseAsync(
 }
 
 static async Task<bool> CanAttachMediaAsync(
-    ClaimsPrincipal principal, IdentityStore store, ContentAuthoringStore content,
+    ClaimsPrincipal principal, IdentityStore store, EducatorStore educators, ContentAuthoringStore content,
     string academyId, string courseId, string levelId, string? lessonId, string? unitId,
     CancellationToken cancellationToken)
 {
-    if (!await CanAccessCourseAsync(principal, store, content, academyId, courseId, cancellationToken))
+    if (!await CanAccessCourseAsync(principal, store, educators, content, academyId, courseId, cancellationToken))
         return false;
 
     var userId = ActorId(principal);
@@ -1893,7 +1895,7 @@ static async Task<bool> CanAttachMediaAsync(
 }
 
 static async Task<bool> CanEditContentWithoutPublishingAsync(
-    ClaimsPrincipal principal, IdentityStore store, ContentAuthoringStore content,
+    ClaimsPrincipal principal, IdentityStore store, EducatorStore educators, ContentAuthoringStore content,
     string academyId, string courseId, string levelId, string expectedDocumentType,
     JsonObject document, CancellationToken cancellationToken)
 {
