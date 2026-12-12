@@ -1367,6 +1367,66 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
 }).RequireAuthorization();
 
 
+
+app.MapGet("/api/v1/educator/academies/{academyId}/courses/{courseId}", async (
+    string academyId, string courseId, ContentAuthoringStore content,
+    EducatorStore educators, IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)
+        || !await identity.IsAcademyActiveAsync(academyId, ct)
+        || !educators.IsAvailable
+        || !await educators.HasActiveTeachingAffiliationAsync(userId.Value, academyId, ct))
+        return Results.Forbid();
+    var json = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
+    if (json is null) return Results.NotFound(new { code = "course_not_found" });
+    try
+    {
+        var document = JsonNode.Parse(json) as JsonObject;
+        var creator = document?["provenance"]?["createdByUserId"]?.ToString();
+        if (!Guid.TryParse(creator, out var creatorId) || creatorId != userId.Value)
+            return Results.Forbid();
+    }
+    catch (JsonException)
+    {
+        return Results.Problem(title: "Course document is invalid", statusCode: 500);
+    }
+    return Results.Content(json, "application/json; charset=utf-8");
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/educator/academies/{academyId}/courses/{courseId}/levels/{levelId}", async (
+    string academyId, string courseId, string levelId, ContentAuthoringStore content,
+    EducatorStore educators, IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)
+        || !await identity.IsAcademyActiveAsync(academyId, ct)
+        || !educators.IsAvailable
+        || !await educators.HasActiveTeachingAffiliationAsync(userId.Value, academyId, ct))
+        return Results.Forbid();
+    var courseJson = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
+    if (courseJson is null) return Results.NotFound(new { code = "course_not_found" });
+    try
+    {
+        var course = JsonNode.Parse(courseJson) as JsonObject;
+        var creator = course?["provenance"]?["createdByUserId"]?.ToString();
+        if (!Guid.TryParse(creator, out var creatorId) || creatorId != userId.Value)
+            return Results.Forbid();
+    }
+    catch (JsonException)
+    {
+        return Results.Problem(title: "Course document is invalid", statusCode: 500);
+    }
+    var levelJson = await content.ReadLevelForEditingAsync(academyId, courseId, levelId, ct);
+    return levelJson is null
+        ? Results.NotFound(new { code = "level_not_found" })
+        : Results.Content(levelJson, "application/json; charset=utf-8");
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/educator/academies/{academyId}/courses", async (
     string academyId, JsonObject course, ContentAuthoringStore content,
     EducatorStore educators, IdentityStore identity, ClaimsPrincipal principal,
