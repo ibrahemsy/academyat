@@ -14,15 +14,25 @@ public sealed record CourseOrderItemsProjection(
         if (root.ValueKind != JsonValueKind.Array || root.GetArrayLength() == 0)
             throw new JsonException("A course order must contain at least one item.");
 
-        var items = root.Clone();
-        var first = root[0];
-        if (first.ValueKind != JsonValueKind.Object
-            || !first.TryGetProperty("courseId", out var courseId)
-            || courseId.ValueKind != JsonValueKind.String
-            || string.IsNullOrWhiteSpace(courseId.GetString())
-            || !first.TryGetProperty("courseTitle", out var courseTitle))
-            throw new JsonException("The course order item projection is invalid.");
+        string? firstCourseId = null;
+        JsonElement firstCourseTitle = default;
+        foreach (var item in root.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object
+                || !item.TryGetProperty("courseId", out var courseId)
+                || courseId.ValueKind != JsonValueKind.String
+                || string.IsNullOrWhiteSpace(courseId.GetString())
+                || !item.TryGetProperty("courseTitle", out var courseTitle)
+                || courseTitle.ValueKind != JsonValueKind.Object)
+                throw new JsonException("The course order item projection is invalid.");
 
-        return new CourseOrderItemsProjection(items, courseId.GetString()!, courseTitle.Clone());
+            if (firstCourseId is null)
+            {
+                firstCourseId = courseId.GetString();
+                firstCourseTitle = courseTitle.Clone();
+            }
+        }
+
+        return new CourseOrderItemsProjection(root.Clone(), firstCourseId!, firstCourseTitle);
     }
 }
