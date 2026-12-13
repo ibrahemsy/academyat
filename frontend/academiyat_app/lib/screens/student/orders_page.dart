@@ -17,6 +17,10 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   final List<_LocalOrder> _localOrders = [];
   final Map<String, String> _statuses = {};
   bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = false;
+  int _offset = 0;
+  static const int _pageSize = 50;
   String? _error;
 
   @override
@@ -28,6 +32,9 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   Future<void> _load() async {
     setState(() {
       _loading = true;
+      _loadingMore = false;
+      _hasMore = false;
+      _offset = 0;
       _error = null;
     });
     try {
@@ -35,9 +42,12 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
       if (token == null || token.isEmpty) {
         throw Exception('سجّل الدخول أولاً.');
       }
+      if (!mounted) return;
 
       final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/learning/orders'),
+        Uri.parse('$apiBaseUrl/api/v1/learning/orders').replace(
+          queryParameters: {'limit': '$_pageSize', 'offset': '0'},
+        ),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
 
@@ -55,6 +65,8 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
         final list = decoded is List
             ? decoded
             : (decoded is Map ? decoded['orders'] as List? ?? const [] : const []);
+        _hasMore = decoded is Map && decoded['hasMore'] == true;
+        _offset = list.length;
         for (final item in list.whereType<Map>()) {
           orders.add(_LocalOrder(
             orderId: item['orderId']?.toString() ?? item['id']?.toString() ?? '',
@@ -65,6 +77,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
         }
       }
 
+      if (!mounted) return;
       setState(() {
         _localOrders
           ..clear()
@@ -79,6 +92,69 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
         _error = e.toString().replaceFirst('Exception: ', '');
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loadingMore || !_hasMore || _loading) return;
+    setState(() => _loadingMore = true);
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) {
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (!mounted) return;
+
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/learning/orders').replace(
+          queryParameters: {
+            'limit': '$_pageSize',
+            'offset': '$_offset',
+          },
+        ),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل بقية الطلبات (HTTP ${response.statusCode}).');
+      }
+
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      final list = decoded is List
+          ? decoded
+          : (decoded is Map ? decoded['orders'] as List? ?? const [] : const []);
+      final nextOrders = <_LocalOrder>[];
+      for (final item in list.whereType<Map>()) {
+        nextOrders.add(_LocalOrder(
+          orderId: item['orderId']?.toString() ?? item['id']?.toString() ?? '',
+          academyId: item['academyId']?.toString() ?? '',
+          courseId: item['courseId']?.toString() ?? '',
+          status: item['status']?.toString() ?? 'unknown',
+        ));
+      }
+      if (!mounted) return;
+      setState(() {
+        final knownIds = _localOrders.map((order) => order.orderId).toSet();
+        for (final order in nextOrders) {
+          if (order.orderId.isEmpty || !knownIds.add(order.orderId)) continue;
+          _localOrders.add(order);
+          _statuses[order.orderId] = order.status;
+        }
+        _offset += list.length;
+        _hasMore = decoded is Map && decoded['hasMore'] == true;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
     }
   }
 
@@ -146,6 +222,24 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
                         padding: const EdgeInsets.all(12),
                         itemCount: _localOrders.length,
                         itemBuilder: (context, i) {
+                          if (i == _localOrders.length) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Center(
+                                child: OutlinedButton.icon(
+                                  onPressed: _loadingMore ? null : _loadMore,
+                                  icon: _loadingMore
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                        )
+                                      : const Icon(Icons.expand_more),
+                                  label: Text(_loadingMore ? 'جارٍ التحميل...' : 'تحميل المزيد'),
+                                ),
+                              ),
+                            );
+                          }
                           final o = _localOrders[i];
                           final status = _statuses[o.orderId] ?? o.status;
                           return Card(
