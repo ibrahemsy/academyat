@@ -6,11 +6,22 @@ import 'auth_service.dart';
 class OrdersService {
   OrdersService({this.baseUrl, AuthService? auth, http.Client? client})
       : _auth = auth ?? AuthService(),
-        _client = client ?? http.Client();
+        _client = client;
 
   final String? baseUrl;
   final AuthService _auth;
-  final http.Client _client;
+  final http.Client? _client;
+
+  Future<http.Response> _get(Uri uri, {Map<String, String>? headers}) =>
+      _client == null ? http.get(uri, headers: headers) : _client!.get(uri, headers: headers);
+
+  Future<http.Response> _post(
+    Uri uri, {
+    Map<String, String>? headers,
+    Object? body,
+  }) => _client == null
+      ? http.post(uri, headers: headers, body: body)
+      : _client!.post(uri, headers: headers, body: body);
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -44,7 +55,7 @@ class OrdersService {
           'offset': '$offset',
         },
       );
-      final response = await _client.get(
+      final response = await _get(
         uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
@@ -149,7 +160,7 @@ class OrdersService {
     String note = '',
   }) async {
     final token = await _token();
-    final response = await http.post(
+    final response = await _post(
       Uri.parse(
         '$_base/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/orders/${Uri.encodeComponent(orderId)}/manual-review',
       ),
