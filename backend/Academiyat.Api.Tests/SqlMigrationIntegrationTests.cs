@@ -9,6 +9,67 @@ namespace Academiyat.Api.Tests;
 public sealed class SqlMigrationIntegrationTests
 {
     [PostgresFact]
+    public async Task Refresh_sessions_rotate_once_revoke_family_on_replay_and_logout()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        await using var store = new IdentityStore(configuration, NullLogger<IdentityStore>.Instance);
+        await store.InitializeAsync(configuration);
+
+        var userId = Guid.NewGuid();
+        var email = $"refresh-test-{userId:N}@example.invalid";
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+        await using (var connection = await dataSource.OpenConnectionAsync())
+        await using (var createUser = new NpgsqlCommand("""
+            INSERT INTO academy_users
+                (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+            VALUES (@id, @email, @normalized, 'integration-test-only', 'student', true, true);
+            """, connection))
+        {
+            createUser.Parameters.AddWithValue("id", userId);
+            createUser.Parameters.AddWithValue("email", email);
+            createUser.Parameters.AddWithValue("normalized", email.ToUpperInvariant());
+            await createUser.ExecuteNonQueryAsync();
+        }
+
+        try
+        {
+            var originalToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
+            Assert.False(string.IsNullOrWhiteSpace(originalToken));
+
+            var rotated = await store.RotateRefreshSessionAsync(originalToken!, CancellationToken.None);
+            Assert.Equal(userId, rotated.User?.Id);
+            Assert.False(string.IsNullOrWhiteSpace(rotated.RefreshToken));
+
+            var replay = await store.RotateRefreshSessionAsync(originalToken!, CancellationToken.None);
+            Assert.Equal("refresh_token_reuse_detected", replay.Error);
+
+            var afterReplay = await store.RotateRefreshSessionAsync(
+                rotated.RefreshToken!, CancellationToken.None);
+            Assert.Equal("invalid_refresh_token", afterReplay.Error);
+
+            var logoutToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
+            Assert.False(string.IsNullOrWhiteSpace(logoutToken));
+            await store.RevokeRefreshSessionAsync(logoutToken, CancellationToken.None);
+            var afterLogout = await store.RotateRefreshSessionAsync(
+                logoutToken!, CancellationToken.None);
+            Assert.Equal("invalid_refresh_token", afterLogout.Error);
+        }
+        finally
+        {
+            await using var connection = await dataSource.OpenConnectionAsync();
+            await using var deleteUser = new NpgsqlCommand(
+                "DELETE FROM academy_users WHERE id = @id;", connection);
+            deleteUser.Parameters.AddWithValue("id", userId);
+            await deleteUser.ExecuteNonQueryAsync();
+        }
+    }
+
+    [PostgresFact]
     public async Task InitializeAsync_AppliesVersionedMigrationsExactlyOnce()
     {
         var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
@@ -46,12 +107,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_checkout_review_note_integrity',
                 '20261213_checkout_snapshot_line_integrity',
                 '20261213_checkout_snapshot_order_totals',
+                '20261213_academy_invitations',
                 '20261213_auth_refresh_sessions'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(16L, appliedCount);
+            Assert.Equal(17L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
