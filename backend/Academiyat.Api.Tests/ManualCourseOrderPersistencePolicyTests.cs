@@ -15,6 +15,34 @@ public sealed class ManualCourseOrderPersistencePolicyTests
             Guid.NewGuid(), academyId, courseId, "sham_cash", "request-key",
             currencyCode, 1000, 100, title, snapshot, "transfer-123");
 
+    private static bool IsValidWithAmounts(long subtotalMinor, long discountMinor)
+    {
+        var title = """{"en":"Course"}""";
+        var snapshot = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            courseId = "course-1",
+            title = new { en = "Course" },
+            pricing = new
+            {
+                currencyCode = "USD",
+                amountMinor = subtotalMinor,
+                discountMinor,
+                totalMinor = subtotalMinor - discountMinor
+            }
+        });
+        return ManualCourseOrderPersistencePolicy.IsValid(
+            Guid.NewGuid(), "academy-1", "course-1", "sham_cash", "request-key",
+            "USD", subtotalMinor, discountMinor, title, snapshot, "transfer-123");
+    }
+
+    [Fact]
+    public void Accepts_exact_javascript_safe_integer_limit_at_persistence_boundary()
+        => Assert.True(IsValidWithAmounts(CourseCheckoutPricingPolicy.MaximumSafeMinorUnitAmount, 0));
+
+    [Fact]
+    public void Rejects_amount_above_javascript_safe_integer_limit_at_persistence_boundary()
+        => Assert.False(IsValidWithAmounts(CourseCheckoutPricingPolicy.MaximumSafeMinorUnitAmount + 1, 0));
+
     [Fact]
     public void Accepts_matching_persistence_snapshot()
         => Assert.True(IsValid());
