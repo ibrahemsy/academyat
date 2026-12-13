@@ -33,6 +33,8 @@ public sealed class SqlMigrationIntegrationTests
             WHERE version IN (
                 '20261206_educator_lifecycle',
                 '20261206_z_creator_marketplace_billing',
+                '20261212_creator_workspace_review',
+                '20261212_educator_profile_review',
                 '20261212_course_checkout_foundation',
                 '20261212_checkout_cross_record_integrity',
                 '20261212_checkout_order_item_integrity',
@@ -48,7 +50,7 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(13L, appliedCount);
+            Assert.Equal(15L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
