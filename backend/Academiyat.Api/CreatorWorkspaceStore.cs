@@ -567,6 +567,99 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         command.Parameters.AddWithValue("user_id", userId);
         return await command.ExecuteScalarAsync(cancellationToken) is not null;
     }
+    public async Task<(Guid? RequestId, string? Error)> CreatePayoutRequestAsync(
+        Guid userId, string currencyCode, long amountMinor, string payoutProvider,
+        string destinationReference, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (string.IsNullOrWhiteSpace(currencyCode)
+            || !System.Text.RegularExpressions.Regex.IsMatch(currencyCode.Trim().ToUpperInvariant(), "^[A-Z]{3}$"))
+            return (null, "invalid_currency");
+        if (amountMinor <= 0) return (null, "invalid_payout_amount");
+        var provider = payoutProvider?.Trim().ToLowerInvariant() ?? string.Empty;
+        if (provider is not ("bank_transfer" or "paypal" or "wise" or "local_wallet" or "other"))
+            return (null, "invalid_payout_provider");
+        var destination = destinationReference?.Trim() ?? string.Empty;
+        if (destination.Length is < 3 or > 250)
+            return (null, "invalid_payout_destination");
+
+        var currency = currencyCode.Trim().ToUpperInvariant();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            Guid workspaceId;
+            await using (var workspace = new NpgsqlCommand("""
+                SELECT id FROM creator_workspaces
+                WHERE user_id = @user AND status = 'active'
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                workspace.Parameters.AddWithValue("user", userId);
+                var value = await workspace.ExecuteScalarAsync(cancellationToken);
+                if (value is not Guid id) return (null, "active_creator_workspace_required");
+                workspaceId = id;
+            }
+
+            long available;
+            await using (var balance = new NpgsqlCommand("""
+                SELECT COALESCE(SUM(creator_amount_minor), 0)::bigint
+                FROM marketplace_commission_entries
+                WHERE creator_profile_id = @workspace
+                  AND currency_code = @currency
+                  AND status = 'available'
+                  AND (available_at IS NULL OR available_at <= now());
+                """, connection, transaction))
+            {
+                balance.Parameters.AddWithValue("workspace", workspaceId);
+                balance.Parameters.AddWithValue("currency", currency);
+                available = Convert.ToInt64(await balance.ExecuteScalarAsync(cancellationToken) ?? 0L);
+            }
+
+            long reserved;
+            await using (var pending = new NpgsqlCommand("""
+                SELECT COALESCE(SUM(amount_minor), 0)::bigint
+                FROM creator_payout_requests
+                WHERE creator_profile_id = @workspace
+                  AND currency_code = @currency
+                  AND status IN ('requested','under_review','approved','processing');
+                """, connection, transaction))
+            {
+                pending.Parameters.AddWithValue("workspace", workspaceId);
+                pending.Parameters.AddWithValue("currency", currency);
+                reserved = Convert.ToInt64(await pending.ExecuteScalarAsync(cancellationToken) ?? 0L);
+            }
+
+            if (amountMinor > Math.Max(0L, available - reserved))
+                return (null, "insufficient_available_balance");
+
+            var requestId = Guid.NewGuid();
+            await using (var insert = new NpgsqlCommand("""
+                INSERT INTO creator_payout_requests
+                    (id, creator_profile_id, currency_code, amount_minor,
+                     payout_provider, destination_reference, status)
+                VALUES (@id, @workspace, @currency, @amount, @provider, @destination, 'requested');
+                """, connection, transaction))
+            {
+                insert.Parameters.AddWithValue("id", requestId);
+                insert.Parameters.AddWithValue("workspace", workspaceId);
+                insert.Parameters.AddWithValue("currency", currency);
+                insert.Parameters.AddWithValue("amount", amountMinor);
+                insert.Parameters.AddWithValue("provider", provider);
+                insert.Parameters.AddWithValue("destination", destination);
+                await insert.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+            return (requestId, null);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
+    }
+
     public async Task<object?> GetFinanceSnapshotAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return null;
