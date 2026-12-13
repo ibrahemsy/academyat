@@ -27,7 +27,7 @@ Without that variable, **CI cannot go fully green** even if compile succeeds for
 
 ### Historical failure pattern
 
-The workflow is confirmed **active** in GitHub, but the latest inspected run #4401 (`49129781730`) failed all six jobs before any step: every job returned `steps=null`, with no job logs. The jobs were `build-ios`, `build-windows`, `test-learning-ai`, `analyze-flutter`, `validate-json`, and `build-api`. This is consistent with runner provisioning/account quota/permissions failure, not evidence of an application compile or test failure. Repository code cannot provision GitHub-hosted runners or change the owner's billing/Actions policy. After runner allocation is restored, the **HTTPS variable** and **validate-json counts** remain additional release gates.
+The workflow is confirmed **active** in GitHub, but the latest inspected run #4407 (`49136715219`) failed all six jobs before any step: every job returned `steps=null`, with no job logs. The jobs were `test-learning-ai`, `build-windows`, `build-ios`, `build-api`, `validate-json`, and `analyze-flutter`. This is consistent with runner provisioning/account quota/permissions failure, not evidence of an application compile or test failure. Repository code cannot provision GitHub-hosted runners or change the owner's billing/Actions policy. After runner allocation is restored, the **HTTPS variable** and **validate-json counts** remain additional release gates.
 
 ### Operator actions required (outside code)
 
