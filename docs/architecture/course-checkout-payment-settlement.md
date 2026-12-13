@@ -98,3 +98,6 @@ Manual checkout locks the learner's active academy-membership row (along with th
 
 
 The idempotency replay lookup is read-only and does not acquire an order-row lock. This avoids reversing the settlement lock order (settlement locks the order before learner eligibility rows) while checkout holds the learner membership lock, reducing deadlock risk during a retry racing with manual approval. The replay returns the committed status visible to its database statement snapshot; callers can refresh the order-status endpoint for the latest state.
+
+
+Database integrity now mirrors the manual evidence policy: Sham Cash review rows require a nonblank transfer reference, and all stored references are limited to 500 characters with control characters rejected. These checks protect the persistence boundary even if a future writer bypasses the HTTP validation policy.
