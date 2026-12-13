@@ -19,6 +19,7 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
   String? _selectedCourseId;
   List<Map<String, dynamic>> _courses = [];
   List<Map<String, dynamic>> _learners = [];
+  int _learnersRequestGeneration = 0;
 
   @override
   void initState() { super.initState(); _loadCourses(); }
@@ -67,6 +68,7 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
   Future<void> _loadLearners() async {
     final courseId = _selectedCourseId;
     if (courseId == null || courseId.isEmpty) return;
+    final requestGeneration = ++_learnersRequestGeneration;
     setState(() { _loadingLearners = true; _error = null; });
     try {
       final token = await _token();
@@ -80,13 +82,15 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
       if (response.statusCode != 200) throw Exception('تعذر تحميل الطلاب (HTTP ' + response.statusCode.toString() + ').');
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! List) throw const FormatException('صيغة قائمة الطلاب غير صحيحة.');
-      if (!mounted) return;
+      if (!mounted || requestGeneration != _learnersRequestGeneration) return;
       setState(() {
         _learners = decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
         _loadingLearners = false;
       });
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _loadingLearners = false; });
+      if (mounted && requestGeneration == _learnersRequestGeneration) {
+        setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _loadingLearners = false; });
+      }
     }
   }
 
