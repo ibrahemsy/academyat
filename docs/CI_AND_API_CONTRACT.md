@@ -48,7 +48,8 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 | Register | `POST /api/v1/auth/register` | Bound |
 | Me / profile | `GET /api/v1/auth/me` | Bound |
 | Change password | `POST /api/v1/auth/change-password` | Bound |
-| Refresh token | `POST /api/v1/auth/refresh` | Implemented server + Flutter; PostgreSQL rotation pending CI verification |\n| Logout | `POST /api/v1/auth/logout` | Server family revocation + Flutter local sign-out |
+| Refresh token | `POST /api/v1/auth/refresh` | Implemented server + Flutter; PostgreSQL rotation pending CI verification |
+| Logout | `POST /api/v1/auth/logout` | Server family revocation + Flutter local sign-out |
 | Catalogue | `GET /api/v1/catalog/courses` | Bound + offline cache |
 | Course detail | catalog / course documents | Bound |
 | Levels list/detail | catalog + learning enrollment paths | Bound |
@@ -89,5 +90,6 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 ## 4. Non-claims
 
 - This file does not prove CI is green.  
-- Refresh/logout implementation is committed but has not yet passed CI or staging verification.\n- Bound ≠ production-tested.  
+- Refresh/logout implementation is committed but has not yet passed CI or staging verification.
+- Bound ≠ production-tested.  
 - No secrets or real API hosts are stored here.
