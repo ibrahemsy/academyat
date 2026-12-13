@@ -30,7 +30,7 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     if (token == null) throw Exception('سجّل الدخول.');
     final paths = [
       '$apiBaseUrl/api/v1/instructor/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/enrollments',
