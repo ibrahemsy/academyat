@@ -59,6 +59,18 @@ public sealed class SqlMigrationIntegrationTests
                 logoutToken!, CancellationToken.None);
             Assert.Equal("invalid_refresh_token", afterLogout.Error);
 
+            var concurrentToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
+            Assert.False(string.IsNullOrWhiteSpace(concurrentToken));
+            var concurrentResults = await Task.WhenAll(
+                store.RotateRefreshSessionAsync(concurrentToken!, CancellationToken.None),
+                store.RotateRefreshSessionAsync(concurrentToken!, CancellationToken.None));
+            Assert.Single(concurrentResults.Where(result => result.RefreshToken is not null));
+            Assert.Single(concurrentResults.Where(result => result.Error == "refresh_token_reuse_detected"));
+            var concurrentReplacement = concurrentResults.Single(result => result.RefreshToken is not null);
+            var afterConcurrentReplay = await store.RotateRefreshSessionAsync(
+                concurrentReplacement.RefreshToken!, CancellationToken.None);
+            Assert.Equal("invalid_refresh_token", afterConcurrentReplay.Error);
+
             var accountDisableToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
             Assert.False(string.IsNullOrWhiteSpace(accountDisableToken));
             await using (var disableConnection = await dataSource.OpenConnectionAsync())
