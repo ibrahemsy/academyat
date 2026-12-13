@@ -31,30 +31,79 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
     if (token == null || token.isEmpty) {
       throw Exception('سجّل الدخول أولاً.');
     }
-    final response = await http.get(
-      Uri.parse('$apiBaseUrl/api/v1/instructor/courses'),
+
+    // The API exposes the current user's memberships and a permission-filtered
+    // academy catalogue. There is no global /instructor/courses endpoint.
+    final profileResponse = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/auth/me'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
 
-    if (response.statusCode == 401) {
+    if (profileResponse.statusCode == 401) {
       await _auth.clearToken();
       throw Exception('انتهت الجلسة.');
     }
-    if (response.statusCode == 404) return const [];
-    if (response.statusCode != 200) {
-      throw Exception('تعذر تحميل دورات المدرّس (HTTP ${response.statusCode})');
+    if (profileResponse.statusCode != 200) {
+      throw Exception('تعذر تحميل عضويات المدرّس (HTTP ${profileResponse.statusCode})');
     }
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is List) {
-      return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+
+    final profile = jsonDecode(utf8.decode(profileResponse.bodyBytes));
+    if (profile is! Map || profile['memberships'] is! List) {
+      throw const FormatException('بيانات عضويات الحساب غير صحيحة.');
     }
-    if (decoded is Map && decoded['courses'] is List) {
-      return (decoded['courses'] as List)
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
+
+    final memberships = (profile['memberships'] as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .where((item) {
+          final role = item['role']?.toString();
+          return item['status'] == 'active' &&
+              (role == 'instructor' || role == 'academy_admin');
+        })
+        .toList();
+
+    final courses = <Map<String, dynamic>>[];
+    final seen = <String>{};
+    for (final membership in memberships) {
+      final academyId = membership['academyId']?.toString() ?? '';
+      if (academyId.isEmpty) continue;
+
+      final response = await http.get(
+        Uri.parse(
+          '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(academyId)}/admin/catalog/courses',
+        ),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة.');
+      }
+      // An academy may not have a seeded catalogue yet; do not hide other
+      // academies' courses because of that one missing catalogue.
+      if (response.statusCode == 404) continue;
+      if (response.statusCode != 200) {
+        throw Exception(
+          'تعذر تحميل دورات أكاديمية $academyId (HTTP ${response.statusCode})',
+        );
+      }
+
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map || decoded['courses'] is! List) {
+        throw FormatException('صيغة فهرس دورات الأكاديمية $academyId غير صحيحة.');
+      }
+      for (final item in decoded['courses'] as List) {
+        if (item is! Map) continue;
+        final course = Map<String, dynamic>.from(item);
+        course['academyId'] ??= academyId;
+        final courseId = course['id']?.toString() ?? '';
+        if (courseId.isEmpty) continue;
+        final key = '$academyId/$courseId';
+        if (seen.add(key)) courses.add(course);
+      }
     }
-    return const [];
+
+    return courses;
   }
 
   void _openCourseTools(String academyId, String courseId, String title, Map<String, dynamic> course) {
