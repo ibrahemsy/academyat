@@ -38,25 +38,40 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
 
   Future<List<Map<String, dynamic>>> _loadLevels() async {
     final token = await _auth.ensureAccessToken();
-    final headers = <String, String>{};
-    if (token != null && token.isNotEmpty) {
-      headers['Authorization'] = 'Bearer $token';
+    if (widget.canEdit && (token == null || token.isEmpty)) {
+      throw Exception('سجّل الدخول بصلاحية تحرير المحتوى.');
     }
-
-    final uri = Uri.parse(
-      '$apiBaseUrl/api/v1/catalog/academies/${Uri.encodeComponent(widget.academyId)}'
-      '/courses/${Uri.encodeComponent(widget.courseId)}',
-    );
-    final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
+    final base = widget.canEdit
+        ? '$apiBaseUrl/api/v1/admin/academies/'
+        : '$apiBaseUrl/api/v1/academies/';
+    final uri = Uri.parse(base + Uri.encodeComponent(widget.academyId) +
+        '/courses/' + Uri.encodeComponent(widget.courseId));
+    final headers = <String, String>{};
+    if (token != null && token.isNotEmpty) headers['Authorization'] = 'Bearer $token';
+    final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 20));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode == 403) throw Exception('لا تملك صلاحية الوصول إلى هذه الدورة.');
     if (response.statusCode != 200) {
-      throw Exception('تعذر تحميل محتوى الدورة (HTTP ${response.statusCode})');
+      throw Exception('تعذر تحميل محتوى الدورة (HTTP ' + response.statusCode.toString() + ').');
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! Map) throw const FormatException('صيغة الدورة غير صحيحة');
-    final levels = (decoded['levels'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    if (decoded is! Map) throw const FormatException('صيغة الدورة غير صحيحة.');
+    final references = decoded['levelRefs'] is List
+        ? decoded['levelRefs'] as List
+        : decoded['levels'] is List
+            ? decoded['levels'] as List
+            : const <dynamic>[];
+    final levels = references.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList()
+      ..sort((a, b) {
+        final left = a['order'] is num ? (a['order'] as num).toInt() : 0;
+        final right = b['order'] is num ? (b['order'] as num).toInt() : 0;
+        return left.compareTo(right);
+      });
     return levels;
   }
 
