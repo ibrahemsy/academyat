@@ -42,6 +42,7 @@ public sealed class CourseCheckoutPricingPolicyTests
     [InlineData("{\"pricing\":{\"isFree\":false,\"currencyCode\":\"USD\",\"amountMinor\":100,\"discountMinor\":100}}")]
     [InlineData("{\"pricing\":{\"isFree\":false,\"currencyCode\":\"USD\",\"amountMinor\":100,\"discountMinor\":-1}}")]
     [InlineData("{\"pricing\":{\"isFree\":false,\"currencyCode\":\"USD\",\"amountMinor\":100.5}}")]
+    [InlineData("{\\"pricing\\":{\\"isFree\\":false,\\"currencyCode\\":\\"USD\\",\\"amountMinor\\":9007199254740992}}")]
     public void Rejects_invalid_or_free_pricing_for_paid_checkout(string course)
     {
         var valid = CourseCheckoutPricingPolicy.TryResolve(
