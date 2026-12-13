@@ -1599,6 +1599,52 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
+        // Serialize checkout attempts for the same learner in this academy. This
+        // makes the pending-order check and insert one atomic decision relative
+        // to another checkout request or a concurrent manual settlement.
+        await using (var eligibilityLock = new NpgsqlCommand("""
+            SELECT m.id
+            FROM academy_memberships m
+            JOIN academy_users u ON u.id = m.user_id AND u.is_active = true
+            JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
+            WHERE m.academy_id = @academy AND m.user_id = @learner
+              AND m.status = 'active' AND m.role = 'student'
+            FOR UPDATE OF m, u, a;
+            """, connection, transaction))
+        {
+            eligibilityLock.Parameters.AddWithValue("academy", academyId);
+            eligibilityLock.Parameters.AddWithValue("learner", learnerId);
+            if (await eligibilityLock.ExecuteScalarAsync(cancellationToken) is null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, null, false, "active_student_membership_required");
+            }
+        }
+
+        // A learner may have only one unresolved manual order for a course.
+        // Exclude the same idempotency key so a retry can still reach the replay
+        // branch below and return its original order.
+        await using (var pending = new NpgsqlCommand("""
+            SELECT 1
+            FROM marketplace_course_orders o
+            WHERE o.learner_user_id = @learner AND o.academy_id = @academy
+              AND o.status = 'pending_manual_review'
+              AND o.idempotency_key <> @key
+              AND o.course_snapshot->>'courseId' = @course
+            LIMIT 1;
+            """, connection, transaction))
+        {
+            pending.Parameters.AddWithValue("learner", learnerId);
+            pending.Parameters.AddWithValue("academy", academyId);
+            pending.Parameters.AddWithValue("key", idempotencyKey);
+            pending.Parameters.AddWithValue("course", courseId);
+            if (await pending.ExecuteScalarAsync(cancellationToken) is not null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, null, false, "checkout_order_pending");
+            }
+        }
+
         await using (var create = new NpgsqlCommand("""
             INSERT INTO marketplace_course_orders
                 (id, learner_user_id, academy_id, idempotency_key, currency_code,
