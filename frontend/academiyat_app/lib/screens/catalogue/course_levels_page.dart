@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import 'level_detail_page.dart';
+import '../instructor/visual_level_editor_page.dart';
 
 class CourseLevelsPage extends StatefulWidget {
   const CourseLevelsPage({
@@ -11,6 +12,7 @@ class CourseLevelsPage extends StatefulWidget {
     required this.courseId,
     this.enrollmentId,
     this.courseTitle,
+    this.canEdit = false,
     super.key,
   });
 
@@ -18,6 +20,7 @@ class CourseLevelsPage extends StatefulWidget {
   final String courseId;
   final String? enrollmentId;
   final String? courseTitle;
+  final bool canEdit;
 
   @override
   State<CourseLevelsPage> createState() => _CourseLevelsPageState();
@@ -34,7 +37,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
   }
 
   Future<List<Map<String, dynamic>>> _loadLevels() async {
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     final headers = <String, String>{};
     if (token != null && token.isNotEmpty) {
       headers['Authorization'] = 'Bearer $token';
@@ -113,19 +116,53 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                     leading: CircleAvatar(child: Text('${i + 1}')),
                     title: Text(title),
                     subtitle: Text(levelId),
-                    trailing: const Icon(Icons.chevron_left),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => LevelDetailPage(
-                            academyId: widget.academyId,
-                            courseId: widget.courseId,
-                            levelId: levelId,
-                            enrollmentId: widget.enrollmentId,
-                          ),
-                        ),
-                      );
-                    },
+                    trailing: widget.canEdit
+                        ? PopupMenuButton<String>(
+                            tooltip: 'إجراءات المستوى',
+                            onSelected: (action) {
+                              if (action == 'edit') {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => VisualLevelEditorPage(
+                                      academyId: widget.academyId,
+                                      courseId: widget.courseId,
+                                      levelId: levelId,
+                                    ),
+                                  ),
+                                );
+                              } else if (action == 'view') {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => LevelDetailPage(
+                                      academyId: widget.academyId,
+                                      courseId: widget.courseId,
+                                      levelId: levelId,
+                                      enrollmentId: widget.enrollmentId,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(value: 'edit', child: Text('تحرير المحتوى')),
+                              PopupMenuItem(value: 'view', child: Text('معاينة المستوى')),
+                            ],
+                          )
+                        : const Icon(Icons.chevron_left),
+                    onTap: widget.canEdit
+                        ? null
+                        : () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => LevelDetailPage(
+                                  academyId: widget.academyId,
+                                  courseId: widget.courseId,
+                                  levelId: levelId,
+                                  enrollmentId: widget.enrollmentId,
+                                ),
+                              ),
+                            );
+                          },
                   ),
                 );
               },
