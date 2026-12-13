@@ -11,6 +11,7 @@ class AuthService {
 
   final String? baseUrl;
   final FlutterSecureStorage _storage;
+  Future<bool>? _refreshInFlight;
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -58,9 +59,25 @@ class AuthService {
     await saveRefreshToken(refresh);
   }
 
+  /// Coalesce concurrent refresh attempts so a rotating refresh token is
+  /// never submitted multiple times by simultaneous feature requests.
+  Future<bool> refreshAccessToken() {
+    final active = _refreshInFlight;
+    if (active != null) return active;
+
+    late final Future<bool> shared;
+    shared = _performRefreshAccessToken().whenComplete(() {
+      if (identical(_refreshInFlight, shared)) {
+        _refreshInFlight = null;
+      }
+    });
+    _refreshInFlight = shared;
+    return shared;
+  }
+
   /// Attempts to exchange refresh token for a new access token.
   /// Returns true if a new access token was stored.
-  Future<bool> refreshAccessToken() async {
+  Future<bool> _performRefreshAccessToken() async {
     final refresh = await readRefreshToken();
     if (refresh == null || refresh.isEmpty) return false;
     try {
