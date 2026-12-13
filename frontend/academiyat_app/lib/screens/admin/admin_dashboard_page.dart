@@ -22,6 +22,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _priceMinor = TextEditingController(text: '0');
   final _currency = TextEditingController(text: 'USD');
   String _stage = 'professional';
+  String _registrationMode = 'approval';
   bool _isFree = true;
   bool _busy = false;
   String? _message;
@@ -60,6 +61,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           'id': _academyId.text.trim(),
           'title': {'ar': _academyAr.text.trim(), 'en': _academyAr.text.trim()},
           'stage': _stage,
+          'registrationMode': _registrationMode,
         }),
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode != 200 && response.statusCode != 201) {
@@ -160,6 +162,20 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 DropdownMenuItem(value: 'professional', child: Text('مهني')),
               ],
               onChanged: (v) => setState(() => _stage = v ?? 'professional'),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              value: _registrationMode,
+              decoration: const InputDecoration(
+                labelText: 'سياسة التسجيل',
+                border: OutlineInputBorder(),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'open', child: Text('تسجيل مباشر')),
+                DropdownMenuItem(value: 'approval', child: Text('يتطلب موافقة الإدارة')),
+                DropdownMenuItem(value: 'invite_only', child: Text('بدعوة فقط')),
+              ],
+              onChanged: (v) => setState(() => _registrationMode = v ?? 'approval'),
             ),
             const SizedBox(height: 12),
             FilledButton(
