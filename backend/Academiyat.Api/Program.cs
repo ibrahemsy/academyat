@@ -844,6 +844,7 @@ app.MapPost("/api/v1/admin/creator-payout-requests/{requestId:guid}/review", asy
 {
     var reviewerId = ActorId(principal);
     if (reviewerId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(reviewerId.Value, ct)) return Results.Forbid();
     if (!creators.IsAvailable)
         return Results.Problem(title: "Creator database is not configured", statusCode: 503);
     var error = await creators.ReviewPayoutRequestAsync(
