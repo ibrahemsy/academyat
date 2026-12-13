@@ -5,6 +5,7 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import 'creator_review_queue_page.dart';
+import 'course_review_queue_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -160,6 +161,19 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.rule_folder_outlined),
+                title: const Text('مراجعة الدورات واعتماد النشر'),
+                subtitle: const Text('فحص الدورات غير المنشورة واعتمادها أو رفضها'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CourseReviewQueuePage(),
+                  ),
+                ),
+              ),
+            ),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.fact_check_outlined),
