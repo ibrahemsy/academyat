@@ -4,11 +4,14 @@ import '../../services/catalogue_service.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import '../student/learning_dashboard_page.dart';
+import '../student/orders_page.dart';
 import '../admin/payment_orders_page.dart';
 import '../admin/academy_workspace_page.dart';
 import '../admin/admin_dashboard_page.dart';
 import '../instructor/instructor_workspace_page.dart';
 import '../creator/creator_workspace_page.dart';
+import '../creator/earnings_page.dart';
+import '../institution/institution_workspace_page.dart';
 import 'course_detail_page.dart';
 
 class AcademiyatHomePage extends StatefulWidget {
@@ -76,9 +79,12 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     }
     return [
       _navTile(Icons.school_outlined, 'لوحة التعلم', () => go(const StudentLearningPage())),
+      _navTile(Icons.receipt_long_outlined, 'طلباتي / المدفوعات', () => go(const StudentOrdersPage())),
       _navTile(Icons.apartment_outlined, 'مساحة الأكاديميات', () => go(const AcademyWorkspacePage())),
+      _navTile(Icons.business_outlined, 'مساحة المؤسسة', () => go(const InstitutionWorkspacePage())),
       _navTile(Icons.edit_note, 'مساحة المدرّس', () => go(const InstructorWorkspacePage())),
       _navTile(Icons.video_camera_front_outlined, 'مساحة المنشئ', () => go(const CreatorWorkspacePage())),
+      _navTile(Icons.account_balance_wallet_outlined, 'أرباح المنشئ', () => go(const CreatorEarningsPage())),
       _navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())),
       _navTile(Icons.account_circle_outlined, 'الحساب / تسجيل الدخول', () => go(const AuthPage())),
     ];
@@ -143,7 +149,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
           children: [
             if (!compact)
               SizedBox(
-                width: 260,
+                width: 280,
                 child: ListView(
                   children: [
                     for (var i = 0; i < _sections.length; i++)
