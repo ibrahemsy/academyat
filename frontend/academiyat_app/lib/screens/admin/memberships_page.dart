@@ -109,6 +109,52 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
     }
   }
 
+  Future<void> _setMemberStatus(Map<String, dynamic> member, String status) async {
+    if (_busy) return;
+    final email = member['email']?.toString() ?? '';
+    final role = member['role']?.toString() ?? 'student';
+    if (email.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      final response = await http.put(
+        Uri.parse(
+          '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/members',
+        ),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'email': email, 'role': role, 'status': status}),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        final message = switch (code) {
+          'last_active_academy_admin' =>
+            'لا يمكن إيقاف آخر مدير نشط في الأكاديمية. عيّن مديراً آخر أولاً.',
+          'academy_or_user_not_found' => 'لم يعد حساب العضو أو الأكاديمية متاحاً.',
+          _ => (body is Map ? body['message'] ?? body['title'] : null)?.toString() ??
+              'تعذر تحديث العضوية (HTTP ${response.statusCode}).',
+        };
+        throw Exception(message);
+      }
+      if (!mounted) return;
+      setState(() {
+        _message = status == 'active' ? 'تم تفعيل العضوية.' : 'تم تعليق العضوية.';
+        _members = _load();
+      });
+    } catch (e) {
+      if (mounted) setState(() => _message = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -187,6 +233,23 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
                             child: ListTile(
                               title: Text(m['email']?.toString() ?? m['userId']?.toString() ?? '—'),
                               subtitle: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
+                              trailing: PopupMenuButton<String>(
+                                tooltip: 'إدارة العضوية',
+                                enabled: !_busy,
+                                onSelected: (status) => _setMemberStatus(m, status),
+                                itemBuilder: (context) => [
+                                  if (m['status']?.toString() != 'active')
+                                    const PopupMenuItem(
+                                      value: 'active',
+                                      child: Text('تفعيل العضوية'),
+                                    ),
+                                  if (m['status']?.toString() == 'active')
+                                    const PopupMenuItem(
+                                      value: 'suspended',
+                                      child: Text('تعليق العضوية'),
+                                    ),
+                                ],
+                              ),
                             ),
                           ))
                       .toList(),
