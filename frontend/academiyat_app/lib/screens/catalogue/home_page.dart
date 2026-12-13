@@ -5,6 +5,9 @@ import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import '../student/learning_dashboard_page.dart';
 import '../admin/payment_orders_page.dart';
+import '../admin/academy_workspace_page.dart';
+import '../admin/admin_dashboard_page.dart';
+import '../instructor/instructor_workspace_page.dart';
 import 'course_detail_page.dart';
 
 class AcademiyatHomePage extends StatefulWidget {
@@ -61,18 +64,22 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     }).toList();
   }
 
-  void _openStudentDashboard() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const StudentLearningPage()),
-    );
+  Widget _navTile(IconData icon, String title, VoidCallback onTap) {
+    return ListTile(leading: Icon(icon), title: Text(title), onTap: onTap);
   }
 
-  void _openPaymentOrders(String academyId) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AcademyPaymentOrdersPage(academyId: academyId),
-      ),
-    );
+  List<Widget> _workspaceLinks({required bool popDrawer}) {
+    void go(Widget page) {
+      if (popDrawer) Navigator.pop(context);
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    }
+    return [
+      _navTile(Icons.school_outlined, 'لوحة التعلم', () => go(const StudentLearningPage())),
+      _navTile(Icons.apartment_outlined, 'مساحة الأكاديميات', () => go(const AcademyWorkspacePage())),
+      _navTile(Icons.edit_note, 'مساحة المدرّس', () => go(const InstructorWorkspacePage())),
+      _navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())),
+      _navTile(Icons.account_circle_outlined, 'الحساب / تسجيل الدخول', () => go(const AuthPage())),
+    ];
   }
 
   @override
@@ -89,11 +96,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
           actions: [
             IconButton(
               tooltip: 'لوحة التعلم',
-              onPressed: _openStudentDashboard,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const StudentLearningPage()),
+              ),
               icon: const Icon(Icons.school_outlined),
             ),
             IconButton(
-              tooltip: 'تسجيل الدخول والحساب',
+              tooltip: 'الحساب',
               onPressed: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const AuthPage()),
@@ -102,11 +111,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
               },
               icon: const Icon(Icons.account_circle_outlined),
             ),
-            IconButton(
-              tooltip: 'تحديث',
-              onPressed: _reload,
-              icon: const Icon(Icons.refresh),
-            ),
+            IconButton(tooltip: 'تحديث', onPressed: _reload, icon: const Icon(Icons.refresh)),
             const SizedBox(width: 8),
           ],
         ),
@@ -126,14 +131,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                           },
                         ),
                       const Divider(),
-                      ListTile(
-                        leading: const Icon(Icons.school_outlined),
-                        title: const Text('لوحة التعلم'),
-                        onTap: () {
-                          Navigator.pop(context);
-                          _openStudentDashboard();
-                        },
-                      ),
+                      ..._workspaceLinks(popDrawer: true),
                     ],
                   ),
                 ),
@@ -143,7 +141,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
           children: [
             if (!compact)
               SizedBox(
-                width: 240,
+                width: 260,
                 child: ListView(
                   children: [
                     for (var i = 0; i < _sections.length; i++)
@@ -154,11 +152,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         onTap: () => setState(() => _selectedIndex = i),
                       ),
                     const Divider(),
-                    ListTile(
-                      leading: const Icon(Icons.school_outlined),
-                      title: const Text('لوحة التعلم'),
-                      onTap: _openStudentDashboard,
-                    ),
+                    ..._workspaceLinks(popDrawer: false),
                   ],
                 ),
               ),
@@ -174,12 +168,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                     future: _catalogueFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(48),
-                            child: CircularProgressIndicator(),
-                          ),
-                        );
+                        return const Center(child: Padding(padding: EdgeInsets.all(48), child: CircularProgressIndicator()));
                       }
                       if (snapshot.hasError) {
                         return Card(
@@ -191,25 +180,18 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                 const SizedBox(height: 12),
                                 Text('تعذر الاتصال بالخادم\n${snapshot.error}'),
                                 const SizedBox(height: 12),
-                                FilledButton.icon(
-                                  onPressed: _reload,
-                                  icon: const Icon(Icons.refresh),
-                                  label: const Text('إعادة المحاولة'),
-                                ),
+                                FilledButton.icon(onPressed: _reload, icon: const Icon(Icons.refresh), label: const Text('إعادة المحاولة')),
                               ],
                             ),
                           ),
                         );
                       }
-
                       final catalogue = snapshot.data!;
                       final courses = _filterCourses(catalogue.courses);
-
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('الأكاديميات (${catalogue.academies.length})',
-                              style: Theme.of(context).textTheme.titleLarge),
+                          Text('الأكاديميات (${catalogue.academies.length})', style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 12),
                           if (catalogue.academies.isEmpty)
                             const Text('لا توجد أكاديميات منشورة حالياً.')
@@ -227,14 +209,15 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                       label: Text(a.arabicTitle),
                                       selected: _selectedAcademyId == a.id,
                                       onSelected: (_) => setState(() => _selectedAcademyId = a.id),
-                                      onDeleted: () => _openPaymentOrders(a.id),
+                                      onDeleted: () {
+                                        Navigator.of(context).push(MaterialPageRoute<void>(
+                                          builder: (_) => AcademyPaymentOrdersPage(academyId: a.id),
+                                        ));
+                                      },
                                       deleteIcon: const Icon(Icons.payments_outlined, size: 18),
                                     )),
                               ],
                             ),
-                          const SizedBox(height: 8),
-                          const Text('اضغط أيقونة الدفع على شريحة الأكاديمية لفتح طلبات الدفع (للإدارة).',
-                              style: TextStyle(fontSize: 12, color: Colors.grey)),
                           const SizedBox(height: 16),
                           TextField(
                             onChanged: (v) => setState(() => _searchQuery = v),
@@ -244,15 +227,11 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                               border: const OutlineInputBorder(),
                               suffixIcon: _searchQuery.isEmpty
                                   ? null
-                                  : IconButton(
-                                      icon: const Icon(Icons.clear),
-                                      onPressed: () => setState(() => _searchQuery = ''),
-                                    ),
+                                  : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => _searchQuery = '')),
                             ),
                           ),
                           const SizedBox(height: 16),
-                          Text('الدورات المتاحة: ${courses.length}',
-                              style: Theme.of(context).textTheme.titleMedium),
+                          Text('الدورات المتاحة: ${courses.length}', style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 12),
                           if (courses.isEmpty)
                             const Text('لا توجد دورات مطابقة.')
@@ -271,15 +250,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                   subtitle: Text('$academyId / $courseId'),
                                   trailing: const Icon(Icons.chevron_left),
                                   onTap: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => CourseDetailPage(
-                                          academyId: academyId,
-                                          courseId: courseId,
-                                          courseSummary: course,
-                                        ),
+                                    Navigator.of(context).push(MaterialPageRoute<void>(
+                                      builder: (_) => CourseDetailPage(
+                                        academyId: academyId,
+                                        courseId: courseId,
+                                        courseSummary: course,
                                       ),
-                                    );
+                                    ));
                                   },
                                 ),
                               );
