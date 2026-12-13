@@ -157,7 +157,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       var url = directUrl;
       if ((url == null || url.isEmpty) && mediaId != null && mediaId.isNotEmpty) {
         try {
-          url = await _media.resolveStreamUrl(mediaId);
+          url = (await _media.resolveStreamAccess(mediaId)).streamUrl;
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -190,9 +190,14 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
     if (mediaId != null && mediaId.isNotEmpty) {
       try {
-        final url = await _media.resolveStreamUrl(mediaId);
+        final access = await _media.resolveStreamAccess(mediaId);
         if (!mounted) return;
-        await openLessonVideo(context, title: title, streamUrl: url);
+        await openLessonVideo(
+          context,
+          title: title,
+          streamUrl: access.streamUrl,
+          accessToken: access.mediaAccessToken,
+        );
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
