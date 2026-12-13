@@ -8,6 +8,7 @@ import '../admin/create_level_page.dart';
 import '../catalogue/course_detail_page.dart';
 import '../catalogue/course_levels_page.dart';
 import 'student_progress_page.dart';
+import 'educator_credentials_page.dart';
 
 class InstructorWorkspacePage extends StatefulWidget {
   const InstructorWorkspacePage({super.key});
@@ -188,6 +189,13 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
         appBar: AppBar(
           title: const Text('مساحة المدرّس'),
           actions: [
+            IconButton(
+              tooltip: 'اعتمادات المدرّس',
+              icon: const Icon(Icons.workspace_premium_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const EducatorCredentialsPage()),
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.refresh),
               onPressed: () => setState(() => _courses = _load()),
