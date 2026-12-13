@@ -1,0 +1,116 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import '../../lib/services/auth_service.dart';
+import '../../lib/services/orders_service.dart';
+
+class _TestAuthService extends AuthService {
+  @override
+  Future<String?> ensureAccessToken() async => 'test-access-token';
+}
+
+http.Response _json(Object body, {int statusCode = 200}) => http.Response(
+      jsonEncode(body),
+      statusCode,
+      headers: {'content-type': 'application/json'},
+    );
+
+void main() {
+  group('OrdersService pagination', () {
+    test('loads every learner order page using the returned page length', () async {
+      final requestedOffsets = <String?>[];
+      final client = MockClient((request) async {
+        requestedOffsets.add(request.url.queryParameters['offset']);
+        if (request.url.queryParameters['offset'] == '0') {
+          return _json({
+            'orders': [
+              {'id': 'order-1'},
+              {'id': 'order-2'},
+            ],
+            'hasMore': true,
+          });
+        }
+        return _json({
+          'orders': [
+            {'id': 'order-3'},
+          ],
+          'hasMore': false,
+        });
+      });
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: client,
+      );
+
+      final orders = await service.listMyOrders();
+
+      expect(orders.map((order) => order['id']).toList(),
+          ['order-1', 'order-2', 'order-3']);
+      expect(requestedOffsets, ['0', '2']);
+    });
+
+    test('rejects malformed learner rows instead of silently dropping them', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+              'orders': [
+                {'id': 'order-1'},
+                'not-an-order',
+              ],
+              'hasMore': false,
+            })),
+      );
+
+      expect(service.listMyOrders(), throwsA(isA<FormatException>()));
+    });
+
+    test('rejects a learner page that claims more data but is empty', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+              'orders': <Object>[],
+              'hasMore': true,
+            })),
+      );
+
+      expect(service.listMyOrders(), throwsA(isA<FormatException>()));
+    });
+
+    test('rejects missing or non-boolean learner hasMore', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+              'orders': <Object>[],
+            })),
+      );
+
+      expect(service.listMyOrders(), throwsA(isA<FormatException>()));
+    });
+
+    test('rejects malformed academy order rows', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+              'orders': [
+                {'id': 'order-1'},
+                42,
+              ],
+              'hasMore': false,
+            })),
+      );
+
+      expect(
+        service.listAcademyPendingOrders('academy-1'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+  });
+}
