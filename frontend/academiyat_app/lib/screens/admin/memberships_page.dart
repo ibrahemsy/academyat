@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
@@ -17,6 +18,7 @@ class AcademyMembershipsPage extends StatefulWidget {
 class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
   final _auth = AuthService();
   late Future<List<Map<String, dynamic>>> _members;
+  late Future<List<Map<String, dynamic>>> _invitations;
   final _email = TextEditingController();
   String _role = 'student';
   bool _busy = false;
@@ -26,6 +28,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
   void initState() {
     super.initState();
     _members = _load();
+    _invitations = _loadInvitations();
   }
 
   @override
@@ -58,6 +61,71 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
     return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
   }
 
+  Future<List<Map<String, dynamic>>> _loadInvitations() async {
+    final token = await _auth.ensureAccessToken();
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+    final url = '$apiBaseUrl/api/v1/admin/academies/' + Uri.encodeComponent(widget.academyId) + '/invitations';
+    final response = await http.get(Uri.parse(url), headers: {'Authorization': 'Bearer ' + token}).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) { await _auth.clearToken(); throw Exception('انتهت الجلسة.'); }
+    if (response.statusCode == 403) throw Exception('لا تملك صلاحية إدارة الدعوات.');
+    if (response.statusCode != 200) throw Exception('تعذر تحميل الدعوات (HTTP ' + response.statusCode.toString() + ').');
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الدعوات غير صحيحة.');
+    return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  Future<void> _createInvitation() async {
+    if (_busy) return;
+    final email = _email.text.trim();
+    if (email.isEmpty) { setState(() => _message = 'أدخل البريد الإلكتروني لإنشاء الدعوة.'); return; }
+    setState(() { _busy = true; _message = null; });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      final url = '$apiBaseUrl/api/v1/admin/academies/' + Uri.encodeComponent(widget.academyId) + '/invitations';
+      final response = await http.post(Uri.parse(url),
+        headers: {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email, 'role': _role, 'lifetimeDays': 7})).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 201) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code == 'pending_invitation_exists' ? 'توجد دعوة معلقة لهذا البريد بالفعل.' : 'تعذر إنشاء الدعوة (HTTP ' + response.statusCode.toString() + ').');
+      }
+      final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final inviteToken = body['token']?.toString() ?? '';
+      if (!mounted) return;
+      await showDialog<void>(context: context, builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl, child: AlertDialog(
+          title: const Text('تم إنشاء الدعوة'),
+          content: SizedBox(width: 520, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('أرسل الرمز إلى ' + email + '. يظهر مرة واحدة فقط وتنتهي صلاحيته بعد 7 أيام.'),
+            const SizedBox(height: 12), SelectableText(inviteToken, style: const TextStyle(fontFamily: 'monospace')),
+            const SizedBox(height: 8), const Text('يجب أن يستخدم المدعو حساباً مؤكداً يحمل البريد نفسه لقبول الدعوة.'),
+          ])),
+          actions: [TextButton(onPressed: () { Clipboard.setData(ClipboardData(text: inviteToken)); Navigator.pop(dialogContext); }, child: const Text('نسخ الرمز وإغلاق'))],
+        )));
+      if (!mounted) return;
+      setState(() { _message = 'أُنشئت الدعوة. احفظ الرمز وشاركه مع المدعو.'; _invitations = _loadInvitations(); });
+    } catch (e) { if (mounted) setState(() => _message = e.toString().replaceFirst('Exception: ', '')); }
+    finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  Future<void> _revokeInvitation(Map<String, dynamic> invitation) async {
+    if (_busy) return;
+    final id = invitation['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    setState(() { _busy = true; _message = null; });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      final url = '$apiBaseUrl/api/v1/admin/academies/' + Uri.encodeComponent(widget.academyId) + '/invitations/' + Uri.encodeComponent(id) + '/revoke';
+      final response = await http.post(Uri.parse(url), headers: {'Authorization': 'Bearer ' + token}).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 204) throw Exception('تعذر إلغاء الدعوة (HTTP ' + response.statusCode.toString() + ').');
+      if (!mounted) return;
+      setState(() { _message = 'تم إلغاء الدعوة.'; _invitations = _loadInvitations(); });
+    } catch (e) { if (mounted) setState(() => _message = e.toString().replaceFirst('Exception: ', '')); }
+    finally { if (mounted) setState(() => _busy = false); }
+  }
   Future<void> _addMember() async {
     if (_busy) return;
     final email = _email.text.trim();
@@ -169,7 +237,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _members = _load()),
+              onPressed: () => setState(() { _members = _load(); _invitations = _loadInvitations(); }),
             ),
           ],
         ),
@@ -202,10 +270,26 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
               onPressed: _busy ? null : _addMember,
               child: const Text('إضافة'),
             ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(onPressed: _busy ? null : _createInvitation, icon: const Icon(Icons.mail_outline), label: const Text('إنشاء دعوة وإظهار الرمز')),
             if (_message != null) ...[
               const SizedBox(height: 8),
               Text(_message!),
             ],
+            const Divider(height: 32),
+            Row(children: [Expanded(child: Text('دعوات الأكاديمية', style: Theme.of(context).textTheme.titleMedium)),
+              IconButton(onPressed: _busy ? null : () => setState(() => _invitations = _load()), icon: const Icon(Icons.refresh))]),
+            FutureBuilder<List<Map<String, dynamic>>>(future: _invitations, builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) return const LinearProgressIndicator();
+              if (snapshot.hasError) return Text(snapshot.error.toString().replaceFirst('Exception: ', ''));
+              final invitations = snapshot.data ?? [];
+              if (invitations.isEmpty) return const Text('لا توجد دعوات مسجلة.');
+              return Column(children: invitations.map((invite) => Card(child: ListTile(
+                leading: const Icon(Icons.mail_outline), title: Text(invite['email']?.toString() ?? '—'),
+                subtitle: Text((invite['role'] ?? '') .toString() + ' • ' + (invite['status'] ?? '').toString() + ' • ينتهي: ' + (invite['expiresAt'] ?? '').toString()),
+                trailing: invite['status'] == 'pending' ? IconButton(tooltip: 'إلغاء الدعوة', onPressed: _busy ? null : () => _revokeInvitation(invite), icon: const Icon(Icons.cancel_outlined)) : null,
+              ))).toList());
+            }),
             const Divider(height: 32),
             FutureBuilder<List<Map<String, dynamic>>>(
               future: _members,
