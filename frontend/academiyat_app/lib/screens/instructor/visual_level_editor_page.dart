@@ -1,0 +1,318 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import '../../core/api_config.dart';
+import '../../services/auth_service.dart';
+
+/// Form-based level editor: units and lessons without hand-writing full JSON.
+class VisualLevelEditorPage extends StatefulWidget {
+  const VisualLevelEditorPage({
+    required this.academyId,
+    required this.courseId,
+    required this.levelId,
+    super.key,
+  });
+
+  final String academyId;
+  final String courseId;
+  final String levelId;
+
+  @override
+  State<VisualLevelEditorPage> createState() => _VisualLevelEditorPageState();
+}
+
+class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
+  final _auth = AuthService();
+  final _levelTitle = TextEditingController();
+  final List<_UnitDraft> _units = [];
+  bool _loading = true;
+  bool _saving = false;
+  String? _message;
+  bool _error = false;
+  Map<String, dynamic>? _raw;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _levelTitle.dispose();
+    for (final u in _units) {
+      u.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _message = null;
+    });
+    try {
+      final token = await _auth.readToken();
+      if (token == null) throw Exception('سجّل الدخول.');
+      final paths = [
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
+        '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
+      ];
+      http.Response? res;
+      for (final p in paths) {
+        final r = await http.get(Uri.parse(p), headers: {'Authorization': 'Bearer $token'})
+            .timeout(const Duration(seconds: 15));
+        if (r.statusCode == 200) {
+          res = r;
+          break;
+        }
+      }
+      if (res == null) throw Exception('تعذر تحميل المستوى.');
+      final map = Map<String, dynamic>.from(jsonDecode(utf8.decode(res.bodyBytes)) as Map);
+      _raw = map;
+      final t = map['title'];
+      _levelTitle.text = t is Map ? (t['ar'] ?? '').toString() : (t ?? '').toString();
+      _units.clear();
+      for (final u in (map['units'] as List? ?? const []).whereType<Map>()) {
+        final unit = _UnitDraft(
+          id: u['id']?.toString() ?? 'unit-${_units.length + 1}',
+          title: (u['title'] is Map ? u['title']['ar'] : u['title'])?.toString() ?? '',
+        );
+        for (final l in (u['lessons'] as List? ?? const []).whereType<Map>()) {
+          unit.lessons.add(_LessonDraft(
+            id: l['id']?.toString() ?? 'lesson-${unit.lessons.length + 1}',
+            title: (l['title'] is Map ? l['title']['ar'] : l['title'])?.toString() ?? '',
+            mediaId: l['mediaId']?.toString() ?? '',
+          ));
+        }
+        _units.add(unit);
+      }
+      setState(() => _loading = false);
+    } catch (e) {
+      setState(() {
+        _message = e.toString().replaceFirst('Exception: ', '');
+        _error = true;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _message = null;
+    });
+    try {
+      final token = await _auth.readToken();
+      if (token == null) throw Exception('سجّل الدخول.');
+      final payload = Map<String, dynamic>.from(_raw ?? {});
+      payload['id'] = widget.levelId;
+      payload['title'] = {'ar': _levelTitle.text.trim(), 'en': _levelTitle.text.trim()};
+      payload['units'] = _units.map((u) => {
+            'id': u.idCtrl.text.trim().isEmpty ? u.id : u.idCtrl.text.trim(),
+            'title': {'ar': u.titleCtrl.text.trim(), 'en': u.titleCtrl.text.trim()},
+            'lessons': u.lessons
+                .map((l) => {
+                      'id': l.idCtrl.text.trim().isEmpty ? l.id : l.idCtrl.text.trim(),
+                      'title': {'ar': l.titleCtrl.text.trim(), 'en': l.titleCtrl.text.trim()},
+                      if (l.mediaCtrl.text.trim().isNotEmpty) 'mediaId': l.mediaCtrl.text.trim(),
+                    })
+                .toList(),
+          }).toList();
+
+      final paths = [
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
+        '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
+      ];
+      http.Response? res;
+      for (final p in paths) {
+        final r = await http.put(
+          Uri.parse(p),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode(payload),
+        ).timeout(const Duration(seconds: 20));
+        if (r.statusCode == 200 || r.statusCode == 204) {
+          res = r;
+          break;
+        }
+      }
+      if (res == null) throw Exception('تعذر الحفظ.');
+      setState(() {
+        _message = 'تم حفظ المستوى.';
+        _error = false;
+        _raw = payload;
+      });
+    } catch (e) {
+      setState(() {
+        _message = e.toString().replaceFirst('Exception: ', '');
+        _error = true;
+      });
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _addUnit() {
+    setState(() {
+      _units.add(_UnitDraft(id: 'unit-${_units.length + 1}', title: 'وحدة جديدة'));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('محرر مرئي — ${widget.levelId}'),
+          actions: [
+            IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load),
+            IconButton(
+              icon: _saving
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.save),
+              onPressed: _loading || _saving ? null : _save,
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _loading ? null : _addUnit,
+          icon: const Icon(Icons.add),
+          label: const Text('وحدة'),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  TextField(
+                    controller: _levelTitle,
+                    decoration: const InputDecoration(
+                      labelText: 'عنوان المستوى',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  if (_message != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _message!,
+                      style: TextStyle(
+                        color: _error
+                            ? Theme.of(context).colorScheme.error
+                            : Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  for (var i = 0; i < _units.length; i++) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: _units[i].titleCtrl,
+                                    decoration: const InputDecoration(labelText: 'عنوان الوحدة'),
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () => setState(() {
+                                    _units[i].dispose();
+                                    _units.removeAt(i);
+                                  }),
+                                ),
+                              ],
+                            ),
+                            TextField(
+                              controller: _units[i].idCtrl,
+                              decoration: const InputDecoration(labelText: 'رمز الوحدة'),
+                            ),
+                            const SizedBox(height: 8),
+                            for (var j = 0; j < _units[i].lessons.length; j++)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: TextField(
+                                  controller: _units[i].lessons[j].titleCtrl,
+                                  decoration: const InputDecoration(labelText: 'عنوان الدرس'),
+                                ),
+                                subtitle: TextField(
+                                  controller: _units[i].lessons[j].mediaCtrl,
+                                  decoration: const InputDecoration(labelText: 'mediaId (اختياري)'),
+                                ),
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () => setState(() {
+                                    _units[i].lessons[j].dispose();
+                                    _units[i].lessons.removeAt(j);
+                                  }),
+                                ),
+                              ),
+                            TextButton.icon(
+                              onPressed: () => setState(() {
+                                _units[i].lessons.add(_LessonDraft(
+                                  id: 'lesson-${_units[i].lessons.length + 1}',
+                                  title: 'درس جديد',
+                                ));
+                              }),
+                              icon: const Icon(Icons.add),
+                              label: const Text('درس'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  const SizedBox(height: 80),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _UnitDraft {
+  _UnitDraft({required this.id, required String title})
+      : idCtrl = TextEditingController(text: id),
+        titleCtrl = TextEditingController(text: title);
+
+  final String id;
+  final TextEditingController idCtrl;
+  final TextEditingController titleCtrl;
+  final List<_LessonDraft> lessons = [];
+
+  void dispose() {
+    idCtrl.dispose();
+    titleCtrl.dispose();
+    for (final l in lessons) {
+      l.dispose();
+    }
+  }
+}
+
+class _LessonDraft {
+  _LessonDraft({required this.id, required String title, String mediaId = ''})
+      : idCtrl = TextEditingController(text: id),
+        titleCtrl = TextEditingController(text: title),
+        mediaCtrl = TextEditingController(text: mediaId);
+
+  final String id;
+  final TextEditingController idCtrl;
+  final TextEditingController titleCtrl;
+  final TextEditingController mediaCtrl;
+
+  void dispose() {
+    idCtrl.dispose();
+    titleCtrl.dispose();
+    mediaCtrl.dispose();
+  }
+}
