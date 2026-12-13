@@ -567,4 +567,109 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         command.Parameters.AddWithValue("user_id", userId);
         return await command.ExecuteScalarAsync(cancellationToken) is not null;
     }
+    public async Task<object?> GetFinanceSnapshotAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        Guid workspaceId;
+        await using (var workspace = new NpgsqlCommand(
+            "SELECT id FROM creator_workspaces WHERE user_id = @user_id;", connection))
+        {
+            workspace.Parameters.AddWithValue("user_id", userId);
+            var value = await workspace.ExecuteScalarAsync(cancellationToken);
+            if (value is not Guid id) return null;
+            workspaceId = id;
+        }
+
+        var balances = new List<object>();
+        await using (var command = new NpgsqlCommand("""
+            SELECT currency_code, status, COUNT(*)::bigint,
+                   COALESCE(SUM(gross_amount_minor), 0)::bigint,
+                   COALESCE(SUM(platform_amount_minor), 0)::bigint,
+                   COALESCE(SUM(creator_amount_minor), 0)::bigint
+            FROM marketplace_commission_entries
+            WHERE creator_profile_id = @workspace_id
+            GROUP BY currency_code, status
+            ORDER BY currency_code, status;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("workspace_id", workspaceId);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                balances.Add(new
+                {
+                    currencyCode = reader.GetString(0).Trim(),
+                    status = reader.GetString(1),
+                    entryCount = reader.GetInt64(2),
+                    grossAmountMinor = reader.GetInt64(3),
+                    platformAmountMinor = reader.GetInt64(4),
+                    creatorAmountMinor = reader.GetInt64(5)
+                });
+            }
+        }
+
+        var commissions = new List<object>();
+        await using (var command = new NpgsqlCommand("""
+            SELECT id, transaction_id, currency_code, gross_amount_minor,
+                   platform_amount_minor, creator_amount_minor, status,
+                   available_at, created_at
+            FROM marketplace_commission_entries
+            WHERE creator_profile_id = @workspace_id
+            ORDER BY created_at DESC, id DESC
+            LIMIT 100;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("workspace_id", workspaceId);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                commissions.Add(new
+                {
+                    id = reader.GetGuid(0),
+                    transactionId = reader.GetGuid(1),
+                    currencyCode = reader.GetString(2).Trim(),
+                    grossAmountMinor = reader.GetInt64(3),
+                    platformAmountMinor = reader.GetInt64(4),
+                    creatorAmountMinor = reader.GetInt64(5),
+                    status = reader.GetString(6),
+                    availableAt = reader.IsDBNull(7) ? (DateTimeOffset?)null :
+                        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                    createdAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc))
+                });
+            }
+        }
+
+        var payouts = new List<object>();
+        await using (var command = new NpgsqlCommand("""
+            SELECT id, currency_code, amount_minor, payout_provider, status,
+                   destination_reference, created_at, updated_at
+            FROM creator_payout_requests
+            WHERE creator_profile_id = @workspace_id
+            ORDER BY created_at DESC, id DESC
+            LIMIT 100;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("workspace_id", workspaceId);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                payouts.Add(new
+                {
+                    id = reader.GetGuid(0),
+                    currencyCode = reader.GetString(1).Trim(),
+                    amountMinor = reader.GetInt64(2),
+                    payoutProvider = reader.GetString(3),
+                    status = reader.GetString(4),
+                    destinationReference = reader.GetString(5),
+                    createdAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                    updatedAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc))
+                });
+            }
+        }
+
+        return new { workspaceId, balances, recentCommissions = commissions, payoutRequests = payouts };
+    }
+
+
 }
