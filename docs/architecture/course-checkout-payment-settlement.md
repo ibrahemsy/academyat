@@ -22,6 +22,7 @@ A real cart release requires a dedicated request containing a bounded, duplicate
 - The manual checkout route currently reads the published course price, discount and currency from the server-side JSON document. Client-submitted totals are never accepted. Academy-specific pricing overrides, creator/platform commission calculation and multi-currency conversion are not implemented in this route.
 - Each order stores an immutable course/title/price snapshot so later catalogue edits cannot rewrite an existing purchase.
 - Sham Cash evidence references are limited to 500 Unicode scalar values, reject control characters and reject malformed UTF-16 surrogate sequences before persistence. The Unicode validation matches PostgreSQL `length(text)` for valid text while avoiding replacement-character normalization of malformed input.
+- The storage boundary independently validates the order identity, currency, amount/discount range, JSON object shapes and consistency between the course ID, title snapshot and persisted pricing snapshot. It rejects malformed or mismatched snapshots before opening a database transaction.
 - The idempotency key is scoped to one logical checkout request and must be persisted before any provider call. Reusing it with different learner, course, payment method, amount, discount, currency, or evidence reference must return a conflict.
 - A browser/mobile client cannot set an order, payment attempt, or enrollment to `paid`/ `captured`.
 
