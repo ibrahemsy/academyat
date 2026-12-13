@@ -635,7 +635,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                   final question = <String, dynamic>{
                     ...?existing,
                     'id': questionId,
-                    'prompt': {'ar': questionPrompt, 'en': questionPrompt},
+                    'prompt': _localizedTitle(existing?['prompt'], questionPrompt),
                     'type': type,
                     'points': score,
                   };
@@ -865,7 +865,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       ...?existing,
                       'id': id,
                       'documentType': 'assessment',
-                      'title': {'ar': title, 'en': title},
+                      'title': _localizedTitle(existing?['title'], title),
                       'questions': questions,
                       'passThresholdPercent': threshold,
                     });
@@ -951,9 +951,22 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     }
   }
 
+  String _newDocumentId(String prefix, Iterable<String> existingIds) {
+    final used = existingIds.toSet();
+    var candidate = '';
+    do {
+      candidate = '$prefix-${DateTime.now().microsecondsSinceEpoch}';
+    } while (used.contains(candidate));
+    return candidate;
+  }
+
   void _addUnit() {
+    final existingIds = _units.map((unit) => unit.idCtrl.text.trim());
     setState(() {
-      _units.add(_UnitDraft(id: 'unit-${_units.length + 1}', title: 'وحدة جديدة'));
+      _units.add(_UnitDraft(
+        id: _newDocumentId('unit', existingIds),
+        title: 'وحدة جديدة',
+      ));
     });
   }
 
@@ -1071,8 +1084,11 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                               ),
                             TextButton.icon(
                               onPressed: () => setState(() {
+                                final existingIds = _units
+                                    .expand((unit) => unit.lessons)
+                                    .map((lesson) => lesson.idCtrl.text.trim());
                                 _units[i].lessons.add(_LessonDraft(
-                                  id: 'lesson-${_units[i].lessons.length + 1}',
+                                  id: _newDocumentId('lesson', existingIds),
                                   title: 'درس جديد',
                                 ));
                               }),
