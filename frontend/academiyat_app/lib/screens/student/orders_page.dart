@@ -31,7 +31,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
       _error = null;
     });
     try {
-      final token = await _auth.readToken();
+      final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) {
         throw Exception('سجّل الدخول أولاً.');
       }
@@ -44,6 +44,9 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
       if (response.statusCode == 401) {
         await _auth.clearToken();
         throw Exception('انتهت الجلسة.');
+      }
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل طلباتك (HTTP ${response.statusCode}).');
       }
 
       final orders = <_LocalOrder>[];
@@ -72,7 +75,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
         _loading = false;
       });
     } catch (e) {
-      setState(() {
+      if (mounted) setState(() {
         _error = e.toString().replaceFirst('Exception: ', '');
         _loading = false;
       });
@@ -81,8 +84,8 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
 
   Future<void> _refreshOrder(String orderId) async {
     try {
-      final token = await _auth.readToken();
-      if (token == null) return;
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) return;
       final response = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/learning/orders/${Uri.encodeComponent(orderId)}'),
         headers: {'Authorization': 'Bearer $token'},
