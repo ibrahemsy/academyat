@@ -1045,7 +1045,7 @@ app.MapPost("/api/v1/learning/checkout/manual", async (
         {
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             "active_student_membership_required" => Results.Forbid(),
-            "course_enrollment_exists" or "enrollment_state_conflict" or "idempotency_key_conflict" => Results.Conflict(new { code = result.Error }),
+            "course_enrollment_exists" or "enrollment_state_conflict" or "idempotency_key_conflict" or "checkout_order_pending" => Results.Conflict(new { code = result.Error }),
             _ => Results.BadRequest(new { code = result.Error })
         };
 
