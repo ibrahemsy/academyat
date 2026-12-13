@@ -756,6 +756,34 @@ app.MapPost("/api/v1/admin/subscription-plans/{planId:guid}/prices", async (
     return Results.NoContent();
 }).RequireAuthorization("SuperAdmin");
 
+app.MapPost("/api/v1/creator/payout-requests", async (
+    CreateCreatorPayoutRequest request, CreatorWorkspaceStore creators,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var created = await creators.CreatePayoutRequestAsync(
+        userId.Value, request.CurrencyCode, request.AmountMinor,
+        request.PayoutProvider, request.DestinationReference, ct);
+    if (created.Error is not null)
+        return created.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Creator database is not configured", statusCode: 503),
+            "active_creator_workspace_required" => Results.Conflict(new { code = created.Error }),
+            "insufficient_available_balance" => Results.Conflict(new { code = created.Error }),
+            _ => Results.BadRequest(new { code = created.Error })
+        };
+    await identity.RecordAuditEventAsync(userId, null, "creator.payout_requested",
+        "creator_payout_request", created.RequestId!.Value.ToString("D"),
+        new JsonObject { ["currencyCode"] = request.CurrencyCode,
+            ["amountMinor"] = request.AmountMinor, ["payoutProvider"] = request.PayoutProvider }, ct);
+    return Results.Created("/api/v1/creator/payout-requests/" + created.RequestId,
+        new { id = created.RequestId, status = "requested" });
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/creator/finance", async (
     CreatorWorkspaceStore creators, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
@@ -2432,6 +2460,7 @@ public sealed record CreateAcademyInvitationRequest(string Email, string Role, i
 public sealed record ResendAcademyInvitationRequest(int? LifetimeDays);
 public sealed record CreatePlatformSubscriptionPlanRequest(string PlanKey, JsonObject DisplayName, string BillingInterval, string CurrencyCode, string Provider, string? CountryCode, string? ProviderProductId, long AmountMinor);
 public sealed record AddPlatformPriceRequest(string CurrencyCode, string Provider, string? CountryCode, string? ProviderProductId, long AmountMinor, string Reason);
+public sealed record CreateCreatorPayoutRequest(string CurrencyCode, long AmountMinor, string PayoutProvider, string DestinationReference);
 public sealed record AcceptAcademyInvitationRequest(string Token);
 
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
