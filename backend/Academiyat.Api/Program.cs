@@ -832,8 +832,8 @@ app.MapGet("/api/v1/admin/creator-payout-requests", async (
     var allowed = new[] { "requested", "under_review", "approved", "processing", "paid", "rejected", "failed", "cancelled" };
     if (!string.IsNullOrWhiteSpace(status) && !allowed.Contains(status, StringComparer.Ordinal))
         return Results.BadRequest(new { code = "invalid_payout_status_filter" });
-    var pageLimit = Math.Clamp(limit ?? 50, 1, 100);
-    var pageOffset = Math.Max(0, offset ?? 0);
+    if (!CourseOrderListPaginationPolicy.TryResolvePage(limit, offset, out var pageLimit, out var pageOffset))
+        return Results.BadRequest(new { code = "invalid_payout_pagination" });
     var requests = await creators.ListAdminPayoutRequestsAsync(status, pageLimit, pageOffset, ct);
     return Results.Ok(new { requests, limit = pageLimit, offset = pageOffset });
 }).RequireAuthorization("SuperAdmin");
