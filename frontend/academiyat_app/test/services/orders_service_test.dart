@@ -129,6 +129,53 @@ void main() {
       expect(requestedOffsets, ['0', '2']);
     });
 
+    test('loads an individual learner-owned order', () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/learning/orders/order-42');
+        expect(request.headers['Authorization'], 'Bearer test-access-token');
+        return _json({'id': 'order-42', 'status': 'pending_manual_review'});
+      });
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: client,
+      );
+
+      final order = await service.getOrder('order-42');
+
+      expect(order['id'], 'order-42');
+      expect(order['status'], 'pending_manual_review');
+    });
+
+    test('submits an academy manual-review decision through the injected client', () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/admin/academies/academy-1/orders/order-42/manual-review',
+        );
+        expect(request.headers['Authorization'], 'Bearer test-access-token');
+        expect(jsonDecode(request.body), {
+          'decision': 'approve',
+          'note': 'Evidence verified',
+        });
+        return _json({'success': true});
+      });
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: client,
+      );
+
+      await service.reviewOrder(
+        academyId: 'academy-1',
+        orderId: 'order-42',
+        decision: 'approve',
+        note: 'Evidence verified',
+      );
+    });
+
     test('rejects malformed academy order rows', () async {
       final service = OrdersService(
         baseUrl: 'https://api.example.test',
