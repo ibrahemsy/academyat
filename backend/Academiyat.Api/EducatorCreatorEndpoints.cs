@@ -118,6 +118,59 @@ public static class EducatorCreatorEndpoints
             return Results.Ok(new { status = "submitted" });
         }).RequireAuthorization();
 
+        app.MapPost("/api/v1/educator/credentials/evidence", async (
+            IFormFile file, ClaimsPrincipal principal, EducatorStore educator,
+            PrivateMediaStore media, CancellationToken ct) =>
+        {
+            var userId = ActorId(principal);
+            if (userId is null) return Results.Unauthorized();
+            if (!educator.IsAvailable)
+                return Results.Problem(title: "Educator database is not configured", statusCode: 503);
+            if (file is null || file.Length <= 0 || file.Length > 50L * 1024 * 1024
+                || !string.Equals(Path.GetExtension(file.FileName), ".pdf", StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(file.ContentType, "application/pdf", StringComparison.OrdinalIgnoreCase))
+                return Results.BadRequest(new { code = "invalid_evidence_pdf" });
+
+            var assetId = Guid.NewGuid();
+            var storageFolder = $"educator-{userId.Value:D}";
+            StoredMediaFile stored;
+            try
+            {
+                stored = await media.SaveAsync(file, storageFolder, assetId, ".pdf", ct);
+            }
+            catch (InvalidOperationException)
+            {
+                return Results.BadRequest(new { code = "invalid_evidence_pdf" });
+            }
+            catch (IOException)
+            {
+                return Results.Problem(title: "Private evidence storage is unavailable", statusCode: 503);
+            }
+
+            if (!await media.HasValidSignatureAsync(stored.StorageKey, ".pdf", ct))
+            {
+                await media.DeleteAsync(stored.StorageKey);
+                return Results.BadRequest(new { code = "evidence_pdf_signature_mismatch" });
+            }
+            var registered = await educator.RegisterCredentialEvidenceAsync(
+                assetId, userId.Value, stored.StorageKey, stored.SizeBytes, stored.Sha256, ct);
+            if (!registered)
+            {
+                await media.DeleteAsync(stored.StorageKey);
+                return Results.Problem(title: "Evidence could not be registered", statusCode: 503);
+            }
+            return Results.Created($"/api/v1/educator/credentials/evidence/{assetId}", new
+            {
+                evidenceStorageKey = stored.StorageKey,
+                contentType = stored.ContentType,
+                sizeBytes = stored.SizeBytes,
+                sha256 = stored.Sha256
+            });
+        }).RequireAuthorization()
+          .RequireRateLimiting("media-upload")
+          .WithRequestSizeLimit(51L * 1024 * 1024)
+          .DisableAntiforgery();
+
         app.MapPost("/api/v1/educator/credentials", async (
             AddEducatorCredentialRequest request,
             ClaimsPrincipal principal,
@@ -179,6 +232,21 @@ public static class EducatorCreatorEndpoints
                 "educator_credential", credentialId.ToString("D"), new JsonObject(), ct);
             return Results.Ok(new { id = credentialId, status = "pending_review" });
         }).RequireAuthorization();
+
+        app.MapGet("/api/v1/admin/educators/credentials/{credentialId:guid}/evidence", async (
+            Guid credentialId, EducatorStore educator, PrivateMediaStore media, HttpContext context,
+            CancellationToken ct) =>
+        {
+            var storageKey = await educator.GetCredentialEvidenceStorageKeyAsync(credentialId, ct);
+            if (storageKey is null) return Results.NotFound();
+            var stream = media.OpenRead(storageKey);
+            if (stream is null) return Results.NotFound();
+            context.Response.Headers["Cache-Control"] = "private, no-store";
+            context.Response.Headers["Pragma"] = "no-cache";
+            context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+            context.Response.Headers["Content-Disposition"] = "inline";
+            return Results.File(stream, "application/pdf", enableRangeProcessing: false);
+        }).RequireAuthorization("SuperAdmin").RequireRateLimiting("media-access");
 
         app.MapGet("/api/v1/admin/educators/credentials/review-queue", async (
             EducatorStore educator, CancellationToken ct) =>
