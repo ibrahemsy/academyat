@@ -1,0 +1,258 @@
+import 'package:flutter/material.dart';
+import '../../models/catalogue.dart';
+import '../../services/catalogue_service.dart';
+import '../../services/auth_service.dart';
+import '../auth/auth_page.dart';
+import 'course_detail_page.dart';
+
+class AcademiyatHomePage extends StatefulWidget {
+  const AcademiyatHomePage({super.key});
+
+  @override
+  State<AcademiyatHomePage> createState() => _AcademiyatHomePageState();
+}
+
+class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
+  final _catalogueService = CatalogueService();
+  final _auth = AuthService();
+
+  late Future<Catalogue> _catalogueFuture;
+  String _searchQuery = '';
+  String? _selectedAcademyId;
+  int _selectedIndex = 0;
+
+  static const _sections = <({String title, IconData icon, String subtitle})>[
+    (title: 'الرئيسية', icon: Icons.home_outlined, subtitle: 'منصة تعليمية موحدة لجميع المراحل والتخصصات'),
+    (title: 'التعليم الأساسي', icon: Icons.school_outlined, subtitle: 'المراحل والصفوف والمناهج الأساسية'),
+    (title: 'التعليم الثانوي', icon: Icons.menu_book_outlined, subtitle: 'المسارات العامة والعلمية والأدبية'),
+    (title: 'التعليم الجامعي', icon: Icons.account_balance_outlined, subtitle: 'الكليات والاختصاصات والبرامج الجامعية'),
+    (title: 'الدورات المهنية', icon: Icons.workspace_premium_outlined, subtitle: 'التدريب والمهارات والتطوير المهني'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _catalogueFuture = _catalogueService.load();
+  }
+
+  void _reload() {
+    setState(() => _catalogueFuture = _catalogueService.load());
+  }
+
+  List<Map<String, dynamic>> _filterCourses(List<Map<String, dynamic>> courses) {
+    final stage = switch (_selectedIndex) {
+      1 => 'basic',
+      2 => 'secondary',
+      3 => 'university',
+      4 => 'professional',
+      _ => null,
+    };
+    final q = _searchQuery.trim().toLowerCase();
+    return courses.where((c) {
+      if (stage != null && (c['stage'] as String?) != stage) return false;
+      if (_selectedAcademyId != null && c['academyId'] != _selectedAcademyId) return false;
+      if (q.isEmpty) return true;
+      final title = (c['title'] is Map ? (c['title']['ar'] ?? c['title']['en']) : c['title'])?.toString().toLowerCase() ?? '';
+      final id = (c['id'] ?? '').toString().toLowerCase();
+      final desc = (c['description'] is Map ? (c['description']['ar'] ?? '') : c['description'])?.toString().toLowerCase() ?? '';
+      return title.contains(q) || id.contains(q) || desc.contains(q);
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < 760;
+    final selected = _sections[_selectedIndex];
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('أكاديميات'),
+          actions: [
+            IconButton(
+              tooltip: 'تسجيل الدخول والحساب',
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                );
+                setState(() {});
+              },
+              icon: const Icon(Icons.account_circle_outlined),
+            ),
+            IconButton(
+              tooltip: 'تحديث',
+              onPressed: _reload,
+              icon: const Icon(Icons.refresh),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        drawer: compact
+            ? Drawer(
+                child: SafeArea(
+                  child: ListView(
+                    children: [
+                      for (var i = 0; i < _sections.length; i++)
+                        ListTile(
+                          leading: Icon(_sections[i].icon),
+                          title: Text(_sections[i].title),
+                          selected: _selectedIndex == i,
+                          onTap: () {
+                            setState(() => _selectedIndex = i);
+                            Navigator.pop(context);
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              )
+            : null,
+        body: Row(
+          children: [
+            if (!compact)
+              SizedBox(
+                width: 240,
+                child: ListView(
+                  children: [
+                    for (var i = 0; i < _sections.length; i++)
+                      ListTile(
+                        leading: Icon(_sections[i].icon),
+                        title: Text(_sections[i].title),
+                        selected: _selectedIndex == i,
+                        onTap: () => setState(() => _selectedIndex = i),
+                      ),
+                  ],
+                ),
+              ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(24),
+                children: [
+                  Text(selected.title, style: Theme.of(context).textTheme.headlineMedium),
+                  const SizedBox(height: 8),
+                  Text(selected.subtitle),
+                  const SizedBox(height: 24),
+                  FutureBuilder<Catalogue>(
+                    future: _catalogueFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(48),
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              children: [
+                                const Icon(Icons.cloud_off_outlined, size: 48),
+                                const SizedBox(height: 12),
+                                Text('تعذر الاتصال بالخادم\n${snapshot.error}'),
+                                const SizedBox(height: 12),
+                                FilledButton.icon(
+                                  onPressed: _reload,
+                                  icon: const Icon(Icons.refresh),
+                                  label: const Text('إعادة المحاولة'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+
+                      final catalogue = snapshot.data!;
+                      final courses = _filterCourses(catalogue.courses);
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('الأكاديميات (${catalogue.academies.length})',
+                              style: Theme.of(context).textTheme.titleLarge),
+                          const SizedBox(height: 12),
+                          if (catalogue.academies.isEmpty)
+                            const Text('لا توجد أكاديميات منشورة حالياً.')
+                          else
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                FilterChip(
+                                  label: const Text('الكل'),
+                                  selected: _selectedAcademyId == null,
+                                  onSelected: (_) => setState(() => _selectedAcademyId = null),
+                                ),
+                                ...catalogue.academies.map((a) => FilterChip(
+                                      label: Text(a.arabicTitle),
+                                      selected: _selectedAcademyId == a.id,
+                                      onSelected: (_) => setState(() => _selectedAcademyId = a.id),
+                                    )),
+                              ],
+                            ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            onChanged: (v) => setState(() => _searchQuery = v),
+                            decoration: InputDecoration(
+                              labelText: 'ابحث عن دورة',
+                              prefixIcon: const Icon(Icons.search),
+                              border: const OutlineInputBorder(),
+                              suffixIcon: _searchQuery.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      icon: const Icon(Icons.clear),
+                                      onPressed: () => setState(() => _searchQuery = ''),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text('الدورات المتاحة: ${courses.length}',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 12),
+                          if (courses.isEmpty)
+                            const Text('لا توجد دورات مطابقة.')
+                          else
+                            ...courses.map((course) {
+                              final title = course['title'] is Map
+                                  ? (course['title']['ar'] ?? course['title']['en'] ?? course['id'])
+                                  : (course['title'] ?? course['id']);
+                              final academyId = course['academyId']?.toString() ?? '';
+                              final courseId = course['id']?.toString() ?? '';
+                              return Card(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                child: ListTile(
+                                  leading: const CircleAvatar(child: Icon(Icons.menu_book_outlined)),
+                                  title: Text(title.toString()),
+                                  subtitle: Text('$academyId / $courseId'),
+                                  trailing: const Icon(Icons.chevron_left),
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => CourseDetailPage(
+                                          academyId: academyId,
+                                          courseId: courseId,
+                                          courseSummary: course,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              );
+                            }),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
