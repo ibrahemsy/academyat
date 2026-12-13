@@ -3,6 +3,12 @@
 Branch: `feature/course-checkout-payment-foundation`  
 Workflow: `.github/workflows/academiyat-ci.yml`
 
+## Latest verification update (2026-12-14)
+
+Latest inspected PR head: `b7c58c894376917e9aefedb3deff55549eb792aa`. Run #4483 (`49167726715`) completed with all six jobs marked failed, but each job returned `steps=null`; no build/test command output or artifact was available. This is not evidence of a source compilation failure and does not establish a successful build.
+
+The PR head includes creator payout amount validation: positive minor-unit values are limited to the maximum safe JSON/JavaScript integer (`9,007,199,254,740,991`), with boundary tests added. Those tests are committed but remain unexecuted pending a runner that actually starts jobs. A real HTTPS `ACADEMIYAT_API_URL` is still required for release builds. No installable release artifact is currently verified.
+
 ## 1. CI jobs and likely failure modes
 
 | Job | What it does | Likely blockers |
