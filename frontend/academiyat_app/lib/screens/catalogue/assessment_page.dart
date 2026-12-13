@@ -69,6 +69,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
     if (_submitting) return;
     final enrollmentId = widget.enrollmentId;
     final token = await _auth.ensureAccessToken();
+    if (!mounted) return;
     if (enrollmentId == null || token == null) {
       setState(() {
         _resultMessage = 'يجب أن تكون مسجلاً في الدورة لتسليم الاختبار.';
@@ -109,10 +110,12 @@ class _AssessmentPageState extends State<AssessmentPage> {
             'تعذر تسليم الاختبار (HTTP ${response.statusCode})');
       }
       final score = body is Map ? body['score'] ?? body['percent'] : null;
-      setState(() {
-        _resultMessage = score != null ? 'تم التسليم. النتيجة: $score' : 'تم تسليم الاختبار بنجاح.';
-        _resultIsError = false;
-      });
+      if (mounted) {
+        setState(() {
+          _resultMessage = score != null ? 'تم التسليم. النتيجة: $score' : 'تم تسليم الاختبار بنجاح.';
+          _resultIsError = false;
+        });
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
