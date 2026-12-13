@@ -48,7 +48,7 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 | Register | `POST /api/v1/auth/register` | Bound |
 | Me / profile | `GET /api/v1/auth/me` | Bound |
 | Change password | `POST /api/v1/auth/change-password` | Bound |
-| Refresh token | `POST /api/v1/auth/refresh` | Bound client; confirm server route |
+| Refresh token | `POST /api/v1/auth/refresh` | Implemented server + Flutter; PostgreSQL rotation pending CI verification |\n| Logout | `POST /api/v1/auth/logout` | Server family revocation + Flutter local sign-out |
 | Catalogue | `GET /api/v1/catalog/courses` | Bound + offline cache |
 | Course detail | catalog / course documents | Bound |
 | Levels list/detail | catalog + learning enrollment paths | Bound |
@@ -80,8 +80,8 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 
 1. Operator: enable Actions + set `ACADEMIYAT_API_URL`.  
 2. Fix first real step failure after runs produce logs.  
-3. Confirm `/auth/refresh` and `GET /learning/orders` exist on integration branch.  
-4. E2E Staging: register → free course → paid manual → admin approve → learn → certificate.  
+3. Run PostgreSQL integration tests for refresh-session migration, rotation, replay revocation, and logout.  
+4. Confirm `GET /learning/orders` contract and run E2E Staging: register → refresh → logout → free course → paid manual → admin approve → learn → certificate.  
 5. Only then electronic payments / Meet create / deep offline.
 
 ---
@@ -89,5 +89,5 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 ## 4. Non-claims
 
 - This file does not prove CI is green.  
-- Bound ≠ production-tested.  
+- Refresh/logout implementation is committed but has not yet passed CI or staging verification.\n- Bound ≠ production-tested.  
 - No secrets or real API hosts are stored here.
