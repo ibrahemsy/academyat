@@ -1584,12 +1584,9 @@ public sealed class IdentityStore : IAsyncDisposable
         string courseTitleJson, string courseSnapshotJson, string? evidenceReference,
         CancellationToken cancellationToken)
     {
-        if (learnerId == Guid.Empty || string.IsNullOrWhiteSpace(academyId)
-            || string.IsNullOrWhiteSpace(courseId)
-            || !ManualCheckoutEvidencePolicy.IsValid(paymentMethod, evidenceReference)
-            || string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128
-            || currencyCode.Length != 3 || currencyCode.Any(c => c is < 'A' or > 'Z')
-            || subtotalMinor <= 0 || discountMinor < 0 || discountMinor >= subtotalMinor)
+        if (!ManualCourseOrderPersistencePolicy.IsValid(
+            learnerId, academyId, courseId, paymentMethod, idempotencyKey, currencyCode,
+            subtotalMinor, discountMinor, courseTitleJson, courseSnapshotJson, evidenceReference))
             return (null, null, false, "invalid_checkout_request");
         if (_dataSource is null) return (null, null, false, "database_unavailable");
 
