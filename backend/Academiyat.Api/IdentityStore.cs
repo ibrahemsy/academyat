@@ -2080,6 +2080,68 @@ public sealed class IdentityStore : IAsyncDisposable
         };
     }
 
+    public async Task<IReadOnlyList<object>> ListLearnerCourseOrdersAsync(
+        Guid learnerId, int limit, int offset, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || learnerId == Guid.Empty) return [];
+        if (limit is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(limit));
+        if (offset is < 0 or > 1_000_000) throw new ArgumentOutOfRangeException(nameof(offset));
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT o.id, o.academy_id, o.status, o.payment_method, o.currency_code,
+                   o.subtotal_minor, o.discount_minor, o.total_minor, o.course_snapshot::text,
+                   o.created_at, o.paid_at,
+                   (
+                       SELECT jsonb_agg(
+                           jsonb_build_object(
+                               'courseId', item.course_id,
+                               'courseTitle', item.course_title
+                           ) ORDER BY item.course_id
+                       )::text
+                       FROM marketplace_course_order_items item
+                       WHERE item.order_id = o.id
+                   ),
+                   r.status
+            FROM marketplace_course_orders o
+            LEFT JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
+            WHERE o.learner_user_id = @learner
+            ORDER BY o.created_at DESC, o.id DESC
+            LIMIT @limit OFFSET @offset;
+            """, connection);
+        command.Parameters.AddWithValue("learner", learnerId);
+        command.Parameters.AddWithValue("limit", limit);
+        command.Parameters.AddWithValue("offset", offset);
+
+        var orders = new List<object>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            using var snapshotDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(8));
+            var courseSnapshot = snapshotDocument.RootElement.Clone();
+            var orderItems = CourseOrderItemsProjection.Parse(reader.GetString(11));
+            orders.Add(new
+            {
+                orderId = reader.GetGuid(0),
+                academyId = reader.GetString(1),
+                status = reader.GetString(2),
+                paymentMethod = reader.GetString(3),
+                currencyCode = reader.GetString(4).Trim(),
+                subtotalMinor = reader.GetInt64(5),
+                discountMinor = reader.GetInt64(6),
+                totalMinor = reader.GetInt64(7),
+                courseSnapshot,
+                createdAt = reader.GetDateTime(9),
+                paidAt = reader.IsDBNull(10) ? (DateTime?)null : reader.GetDateTime(10),
+                items = orderItems.Items,
+                courseId = orderItems.FirstCourseId,
+                courseTitle = orderItems.FirstCourseTitle,
+                manualReviewStatus = reader.IsDBNull(12) ? null : reader.GetString(12)
+            });
+        }
+        return orders;
+    }
+
     public async Task<IReadOnlyList<object>> ListAcademyCourseOrdersAsync(
         Guid reviewerId, string academyId, string? status, int limit, int offset,
         CancellationToken cancellationToken)
