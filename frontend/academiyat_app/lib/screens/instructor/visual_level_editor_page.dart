@@ -831,7 +831,25 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                 onPressed: () {
                   final id = idController.text.trim();
                   final title = titleController.text.trim();
-                  final safeAssessmentId = RegExp(r'^[A-Za-z0-9_-]{1,128}
+                  final safeAssessmentId =
+                      RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(id);
+                  final otherAssessmentIds =
+                      (_raw?['assessments'] as List? ?? const [])
+                          .whereType<Map>()
+                          .where((item) =>
+                              item['id']?.toString() != existing?['id']?.toString())
+                          .map((item) => item['id']?.toString())
+                          .whereType<String>()
+                          .toSet();
+                  if (!safeAssessmentId ||
+                      title.isEmpty ||
+                      otherAssessmentIds.contains(id)) {
+                    setDialogState(() => validationError =
+                        'رمز الاختبار يجب أن يكون صالحاً وفريداً، والعنوان مطلوب.');
+                    return;
+                  }
+                  final threshold =
+                      num.tryParse(thresholdController.text.trim());
                   if (threshold == null || threshold < 0 || threshold > 100) {
                     setDialogState(() => validationError = 'نسبة النجاح يجب أن تكون بين 0 و100.');
                     return;
