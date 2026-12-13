@@ -521,6 +521,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
           ? (existing?['title']['ar'] ?? '').toString()
           : existing?['title']?.toString() ?? '',
     );
+    final thresholdController = TextEditingController(
+      text: existing?['passThresholdPercent']?.toString() ?? '70',
+    );
     final questionsController = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(
         existing?['questions'] ?? <dynamic>[],
@@ -553,6 +556,16 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       controller: titleController,
                       decoration: const InputDecoration(
                         labelText: 'عنوان الاختبار',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: thresholdController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        labelText: 'نسبة النجاح المطلوبة (%)',
+                        helperText: 'قيمة من 0 إلى 100؛ القيمة الافتراضية 70%.',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -593,6 +606,11 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     setDialogState(() => validationError = 'رمز الاختبار وعنوانه مطلوبان.');
                     return;
                   }
+                  final threshold = num.tryParse(thresholdController.text.trim());
+                  if (threshold == null || threshold < 0 || threshold > 100) {
+                    setDialogState(() => validationError = 'نسبة النجاح يجب أن تكون بين 0 و100.');
+                    return;
+                  }
                   try {
                     final decoded = jsonDecode(questionsController.text);
                     if (decoded is! List) {
@@ -615,6 +633,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       'documentType': 'assessment',
                       'title': {'ar': title, 'en': title},
                       'questions': questions,
+                      'passThresholdPercent': threshold,
                     });
                   } on FormatException catch (error) {
                     setDialogState(() => validationError = error.message);
@@ -630,6 +649,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     idController.dispose();
     titleController.dispose();
     questionsController.dispose();
+    thresholdController.dispose();
     if (result == null || !mounted) return;
 
     try {
