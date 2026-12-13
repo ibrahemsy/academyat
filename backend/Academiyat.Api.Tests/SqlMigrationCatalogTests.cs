@@ -36,6 +36,19 @@ public sealed class SqlMigrationCatalogTests
     }
 
     [Fact]
+    public void Discover_AllowsLeadingLineAndBlockCommentsBeforeTransaction()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(
+            Path.Combine(directory.Path, "20261206_leading_comments.sql"),
+            "-- migration purpose\n/* tracked transaction */\nBEGIN;\nSELECT 1;\nCOMMIT;\n");
+
+        var migration = Assert.Single(SqlMigrationCatalog.Discover(directory.Path));
+
+        Assert.Equal("20261206_leading_comments", migration.Version);
+    }
+
+    [Fact]
     public void Discover_RejectsSqlFilesThatDoNotFollowMigrationNamingConvention()
     {
         using var directory = new TemporaryDirectory();
