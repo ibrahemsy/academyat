@@ -61,8 +61,11 @@ class OrdersService {
               : throw const FormatException('صيغة قائمة الطلبات غير صحيحة.');
       orders.addAll(page);
 
+      if (decoded is Map && decoded['hasMore'] is! bool) {
+        throw const FormatException('حقل متابعة صفحات الطلبات غير صحيح.');
+      }
       final hasMore = decoded is Map
-          ? decoded['hasMore'] == true
+          ? decoded['hasMore'] as bool
           : page.length == pageSize;
       if (!hasMore) return orders;
       if (page.isEmpty) {
