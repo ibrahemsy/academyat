@@ -42,4 +42,27 @@ public sealed class ManualCheckoutEvidencePolicyTests
         Assert.True(ManualCheckoutEvidencePolicy.IsValid(
             "sham_cash", new string('x', ManualCheckoutEvidencePolicy.MaximumReferenceLength)));
     }
+
+    [Fact]
+    public void Counts_supplementary_unicode_characters_like_database_text_length()
+    {
+        Assert.True(ManualCheckoutEvidencePolicy.IsValid(
+            "sham_cash", string.Concat(Enumerable.Repeat("😀", ManualCheckoutEvidencePolicy.MaximumReferenceLength))));
+        Assert.False(ManualCheckoutEvidencePolicy.IsValid(
+            "sham_cash", string.Concat(Enumerable.Repeat("😀", ManualCheckoutEvidencePolicy.MaximumReferenceLength + 1))));
+    }
+
+    [Fact]
+    public void Accepts_reference_with_mixed_arabic_and_latin_text_at_character_limit()
+    {
+        var reference = string.Concat(Enumerable.Repeat("تحويلA", 100));
+        Assert.True(ManualCheckoutEvidencePolicy.IsValid("sham_cash", reference));
+    }
+
+    [Fact]
+    public void Rejects_unknown_or_missing_payment_method()
+    {
+        Assert.False(ManualCheckoutEvidencePolicy.IsValid(null, "receipt"));
+        Assert.False(ManualCheckoutEvidencePolicy.IsValid("cash", "receipt"));
+    }
 }
