@@ -102,7 +102,16 @@ class CheckoutService {
       throw Exception(message);
     }
 
-    return Map<String, dynamic>.from(body as Map? ?? {});
+    if (body is! Map) {
+      throw const FormatException('صيغة استجابة طلب الدفع غير صحيحة.');
+    }
+
+    // The server has confirmed this request (including an idempotent replay).
+    // Release the local key so a later, genuinely new checkout can be created.
+    // On network errors or non-success responses this line is never reached,
+    // so the key remains available for a safe retry.
+    await _storage.delete(key: storageKey);
+    return Map<String, dynamic>.from(body);
   }
 
   Future<String> enroll({
