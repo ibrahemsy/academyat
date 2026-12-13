@@ -101,6 +101,12 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 - No secrets or real API hosts are stored here.
 
 
+## Strict Flutter order-page response validation
+
+- Learner and academy-admin order history now reject malformed page payloads instead of silently dropping non-object rows or treating a missing `orders` array as an empty history.
+- Both paged readers reject a response that claims more pages while returning no rows; the learner map response and academy-admin response must include a boolean `hasMore`.
+- This prevents malformed server responses from being presented as complete order history. Flutter tests/build remain pending CI execution.
+
 ## Order-list pagination validation alignment
 
 - Learner and academy-admin order-list endpoints now share `CourseOrderListPaginationPolicy`.
