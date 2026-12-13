@@ -34,40 +34,44 @@ class _LiveSessionsPageState extends State<LiveSessionsPage> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
-    final token = await _auth.readToken();
-    final headers = <String, String>{};
-    if (token != null) headers['Authorization'] = 'Bearer $token';
-
-    if (widget.enrollmentId != null && token != null) {
-      final uri = Uri.parse(
-        '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(widget.enrollmentId!)}'
-        '/academies/${Uri.encodeComponent(widget.academyId)}'
-        '/courses/${Uri.encodeComponent(widget.courseId)}'
-        '/levels/${Uri.encodeComponent(widget.levelId)}/live-sessions',
-      );
-      final r = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
-      if (r.statusCode == 200) {
-        final d = jsonDecode(utf8.decode(r.bodyBytes));
-        if (d is List) {
-          return d.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-        }
-      }
+    final enrollmentId = widget.enrollmentId;
+    if (enrollmentId == null || enrollmentId.isEmpty) {
+      throw Exception('يلزم تسجيل الطالب في الدورة لعرض الجلسات المنشورة.');
     }
-
-    final adminUri = Uri.parse(
-      '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}'
+    final token = await _auth.ensureAccessToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
+    final uri = Uri.parse(
+      '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+      '/academies/${Uri.encodeComponent(widget.academyId)}'
       '/courses/${Uri.encodeComponent(widget.courseId)}'
       '/levels/${Uri.encodeComponent(widget.levelId)}/live-sessions',
     );
-    if (token != null) {
-      final r = await http.get(adminUri, headers: headers).timeout(const Duration(seconds: 15));
-      if (r.statusCode == 200) {
-        final d = jsonDecode(utf8.decode(r.bodyBytes));
-        final list = d is List ? d : (d is Map ? d['sessions'] as List? ?? const [] : const []);
-        return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-      }
+    final response = await http.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+
+    if (response.statusCode != 200) {
+      final message = switch (response.statusCode) {
+        401 => 'انتهت جلسة الدخول. سجّل الدخول مجدداً.',
+        403 => 'لا تملك تسجيلاً نشطاً يتيح الوصول إلى هذه الجلسات.',
+        404 => 'المستوى أو الجلسات المنشورة غير موجودة.',
+        >= 500 => 'تعذر تحميل الجلسات بسبب عطل في الخادم.',
+        _ => 'تعذر تحميل الجلسات (HTTP ${response.statusCode}).',
+      };
+      throw Exception(message);
     }
-    return const [];
+
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) {
+      throw const FormatException('استجابة الجلسات المباشرة غير صحيحة.');
+    }
+    return decoded
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
   }
 
   Future<void> _join(String? url) async {
