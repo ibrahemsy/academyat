@@ -31,7 +31,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
   }
 
   Future<String> _accessToken() async {
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) {
       throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
     }
@@ -89,13 +89,17 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
           .whereType<Map>()
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-      final total = (decoded['total'] as num?)?.toInt() ?? list.length;
+      // The API returns an explicit hasMore flag, not a total count.
+      // Reading a nonexistent "total" field made pagination stop after page 1.
+      final hasMore = decoded['hasMore'] is bool
+          ? decoded['hasMore'] as bool
+          : list.length == _pageSize;
 
       if (mounted) {
         setState(() {
           _orders = list;
           _offset = pageOffset;
-          _hasMore = pageOffset + list.length < total;
+          _hasMore = hasMore;
           _loading = false;
         });
       }
