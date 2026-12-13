@@ -1,0 +1,41 @@
+using Academiyat.Api;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class ManualCourseOrderReviewPolicyTests
+{
+    [Theory]
+    [InlineData("approve", null, true)]
+    [InlineData("reject", "سبب الرفض", true)]
+    [InlineData("approve", "", true)]
+    [InlineData("refund", "note", false)]
+    [InlineData("", null, false)]
+    [InlineData(null, null, false)]
+    public void Accepts_only_supported_review_decisions(
+        string? decision, string? note, bool expected)
+    {
+        Assert.Equal(expected, ManualCourseOrderReviewPolicy.IsValid(decision, note));
+    }
+
+    [Fact]
+    public void Accepts_note_at_exact_limit()
+    {
+        Assert.True(ManualCourseOrderReviewPolicy.IsValid(
+            "reject", new string('x', ManualCourseOrderReviewPolicy.MaximumNoteLength)));
+    }
+
+    [Fact]
+    public void Rejects_note_over_limit()
+    {
+        Assert.False(ManualCourseOrderReviewPolicy.IsValid(
+            "reject", new string('x', ManualCourseOrderReviewPolicy.MaximumNoteLength + 1)));
+    }
+
+    [Fact]
+    public void Rejects_oversized_note_even_for_approval()
+    {
+        Assert.False(ManualCourseOrderReviewPolicy.IsValid(
+            "approve", new string('x', ManualCourseOrderReviewPolicy.MaximumNoteLength + 1)));
+    }
+}
