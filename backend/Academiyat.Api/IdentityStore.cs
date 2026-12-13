@@ -1586,7 +1586,7 @@ public sealed class IdentityStore : IAsyncDisposable
     {
         if (learnerId == Guid.Empty || string.IsNullOrWhiteSpace(academyId)
             || string.IsNullOrWhiteSpace(courseId)
-            || paymentMethod is not ("in_person" or "sham_cash")
+            || !ManualCheckoutEvidencePolicy.IsValid(paymentMethod, evidenceReference)
             || string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128
             || currencyCode.Length != 3 || currencyCode.Any(c => c is < 'A' or > 'Z')
             || subtotalMinor <= 0 || discountMinor < 0 || discountMinor >= subtotalMinor)
