@@ -109,15 +109,15 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
       Map<String, dynamic> payload;
       try {
         final decoded = jsonDecode(_rawJson.text);
-        if (decoded is! Map) throw FormatException('JSON must be an object');
+        if (decoded is! Map) {
+          throw const FormatException('يجب أن يكون محتوى المستوى كائن JSON.');
+        }
         payload = Map<String, dynamic>.from(decoded);
-      } catch (_) {
-        if (_level == null) throw Exception('لا يوجد محتوى محفوظ للتعديل.');
-        payload = Map<String, dynamic>.from(_level!);
-        payload['title'] = {
-          'ar': _titleAr.text.trim(),
-          'en': _titleAr.text.trim(),
-        };
+      } on FormatException catch (error) {
+        // Never fall back to the previously loaded document here: doing so
+        // would silently discard the user's invalid/in-progress JSON edits
+        // while reporting a successful save.
+        throw Exception('صيغة JSON غير صحيحة: ${error.message}');
       }
       if (_titleAr.text.trim().isNotEmpty) {
         payload['title'] = {
