@@ -682,7 +682,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             ORDER BY p.created_at ASC, p.id ASC
             LIMIT @limit OFFSET @offset;
             """, connection);
-        command.Parameters.AddWithValue("status", (object?)status ?? DBNull.Value);
+        command.Parameters.AddWithValue("status", NpgsqlTypes.NpgsqlDbType.Text, (object?)status ?? DBNull.Value);
         command.Parameters.AddWithValue("limit", Math.Clamp(limit, 1, 100));
         command.Parameters.AddWithValue("offset", Math.Max(0, offset));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
