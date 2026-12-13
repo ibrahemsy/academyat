@@ -236,5 +236,21 @@ class AuthService {
     return {};
   }
 
-  Future<void> logout() => clearToken();
+  Future<void> logout() async {
+    final refresh = await readRefreshToken();
+    if (refresh != null && refresh.isNotEmpty) {
+      try {
+        await http
+            .post(
+              Uri.parse('$_base/api/v1/auth/logout'),
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode({'refreshToken': refresh}),
+            )
+            .timeout(const Duration(seconds: 10));
+      } catch (_) {
+        // Local sign-out must still complete when the server is unreachable.
+      }
+    }
+    await clearToken();
+  }
 }
