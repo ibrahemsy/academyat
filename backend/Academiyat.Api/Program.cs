@@ -1109,8 +1109,15 @@ app.MapGet("/api/v1/learning/orders", async (
     if (learnerId is null) return Results.Unauthorized();
     if (!identity.IsAvailable)
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
-    var pageSize = Math.Clamp(limit ?? 50, 1, 100);
-    var pageOffset = Math.Clamp(offset ?? 0, 0, 1_000_000);
+    if (!CourseOrderListPaginationPolicy.TryResolvePage(limit, offset, out var pageSize, out var pageOffset))
+        return Results.BadRequest(new
+        {
+            code = "invalid_order_pagination",
+            minimumLimit = 1,
+            maximumLimit = CourseOrderListPaginationPolicy.MaximumLimit,
+            minimumOffset = 0,
+            maximumOffset = CourseOrderListPaginationPolicy.MaximumOffset
+        });
     // Fetch one extra row even at the maximum page size so hasMore remains
     // accurate for clients requesting 100 rows per page.
     var page = await identity.ListLearnerCourseOrdersAsync(
