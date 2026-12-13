@@ -1111,8 +1111,10 @@ app.MapGet("/api/v1/learning/orders", async (
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
     var pageSize = Math.Clamp(limit ?? 50, 1, 100);
     var pageOffset = Math.Clamp(offset ?? 0, 0, 1_000_000);
+    // Fetch one extra row even at the maximum page size so hasMore remains
+    // accurate for clients requesting 100 rows per page.
     var page = await identity.ListLearnerCourseOrdersAsync(
-        learnerId.Value, pageSize + 1 > 100 ? 100 : pageSize + 1, pageOffset, ct);
+        learnerId.Value, pageSize + 1, pageOffset, ct);
     var hasMore = page.Count > pageSize;
     var orders = hasMore ? page.Take(pageSize).ToArray() : page;
     return Results.Ok(new { count = orders.Length, limit = pageSize, offset = pageOffset, hasMore, orders });
