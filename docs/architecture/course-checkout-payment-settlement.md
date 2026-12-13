@@ -108,3 +108,8 @@ Database integrity now mirrors the manual evidence policy: Sham Cash review rows
 ### Snapshot-to-order monetary integrity (13 Dec 2026)
 
 A deferred PostgreSQL constraint trigger now verifies that the immutable course snapshot agrees with both the single persisted order line and the order header: currency, subtotal, discount, and total must match exactly. Snapshot monetary values must be integral JSON numbers. The migration is `20261213_checkout_snapshot_order_totals.sql`; the PostgreSQL migration integration test checks its registered function and migration history. The database integration test still requires `ACADEMIYAT_TEST_CONNECTION_STRING` and is not claimed as executed in this environment.
+
+
+### Idempotent replay payload matching (13 Dec 2026)
+
+A retry using an existing learner-scoped idempotency key is replayed only when the request's complete course snapshot and localized title JSON match the originally persisted order and line item. JSON object property ordering and insignificant whitespace do not affect equivalence; changed course metadata or pricing snapshot returns an idempotency conflict instead of silently replaying the earlier order. Unit tests cover equivalent formatting, changed title, changed snapshot, and malformed stored JSON.
