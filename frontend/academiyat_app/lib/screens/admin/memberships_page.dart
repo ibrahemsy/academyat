@@ -35,32 +35,27 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
-    final token = await _auth.readToken();
-    if (token == null) throw Exception('سجّل الدخول أولاً.');
-    final paths = [
-      '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/members',
-      '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/memberships',
-    ];
-    for (final path in paths) {
-      final response = await http.get(
-        Uri.parse(path),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة.');
-      }
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-        final list = decoded is List
-            ? decoded
-            : (decoded is Map ? decoded['members'] ?? decoded['memberships'] : null);
-        if (list is List) {
-          return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-        }
-      }
+    final token = await _auth.ensureAccessToken();
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+    final response = await http.get(
+      Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/members',
+      ),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة.');
     }
-    return const [];
+    if (response.statusCode == 403) {
+      throw Exception('لا تملك صلاحية إدارة أعضاء هذه الأكاديمية.');
+    }
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل الأعضاء (HTTP ${response.statusCode}).');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الأعضاء غير صحيحة.');
+    return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
   }
 
   Future<void> _addMember() async {
@@ -75,9 +70,9 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
       _message = null;
     });
     try {
-      final token = await _auth.readToken();
-      if (token == null) throw Exception('سجّل الدخول.');
-      final response = await http.post(
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول.');
+      final response = await http.put(
         Uri.parse(
           '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/members',
         ),
@@ -87,7 +82,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
         },
         body: jsonEncode({'email': email, 'role': _role}),
       ).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200 && response.statusCode != 201) {
+      if (response.statusCode != 200) {
         final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
         throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??
             'تعذر إضافة العضو (HTTP ${response.statusCode})');
@@ -97,7 +92,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
         _members = _load();
       });
     } catch (e) {
-      setState(() => _message = e.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() => _message = e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
