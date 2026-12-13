@@ -121,7 +121,7 @@ class OrdersService {
         'limit': '$pageSize',
         'offset': '$offset',
       });
-      final response = await _client.get(
+      final response = await _get(
         uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
