@@ -180,8 +180,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     }
     final uri = Uri.tryParse(url);
     if (uri == null || uri.scheme != 'https' ||
-        (uri.host != 'youtube.com' && !uri.host.endsWith('.youtube.com') &&
-         uri.host != 'www.youtube.com')) {
+        (!const {'youtube.com', 'www.youtube.com', 'm.youtube.com'}.contains(uri.host.toLowerCase()))) {
       setState(() {
         _message = 'أدخل رابط قناة YouTube صالحاً يبدأ بـ https://www.youtube.com/';
         _messageIsError = true;
