@@ -474,22 +474,70 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     questionsController.dispose();
     if (result == null || !mounted) return;
 
-    final assessments = (_raw?['assessments'] as List? ?? const [])
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-    final index = assessments.indexWhere((item) => item['id'] == result['id']);
-    if (index >= 0) {
-      assessments[index] = result;
-    } else {
-      assessments.add(result);
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول مجدداً.');
+      final isNew = existing == null;
+      final levelVersionValue = _raw?['version'];
+      final expectedVersion = isNew
+          ? (levelVersionValue is num
+              ? levelVersionValue.toInt()
+              : int.tryParse(levelVersionValue?.toString() ?? '') ?? 0)
+          : ((existing?['version'] is num)
+              ? (existing?['version'] as num).toInt()
+              : int.tryParse(existing?['version']?.toString() ?? '') ?? 1);
+      if (expectedVersion < 1) {
+        throw const FormatException('إصدار المستوى غير صالح. أعد تحميله ثم حاول مجدداً.');
+      }
+      final base = '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}'
+          '/courses/${Uri.encodeComponent(widget.courseId)}'
+          '/levels/${Uri.encodeComponent(widget.levelId)}';
+      final uri = Uri.parse(isNew ? '$base/assessments' : '$base/assessments/${Uri.encodeComponent(result['id'].toString())}');
+      final response = isNew
+          ? await http.post(
+              uri,
+              headers: {
+                'Authorization': 'Bearer $token',
+                'Content-Type': 'application/json',
+              },
+              body: jsonEncode({
+                'assessment': result,
+                'expectedVersion': expectedVersion,
+              }),
+            ).timeout(const Duration(seconds: 20))
+          : await http.put(
+              uri,
+              headers: {
+                'Authorization': 'Bearer $token',
+                'Content-Type': 'application/json',
+              },
+              body: jsonEncode({
+                'document': result,
+                'expectedVersion': expectedVersion,
+              }),
+            ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode != 200 && response.statusCode != 201 && response.statusCode != 204) {
+        final body = response.body.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? (body['code'] ?? body['title'] ?? body['detail']) : null;
+        throw Exception(code?.toString() ?? 'تعذر حفظ الاختبار (HTTP ${response.statusCode}).');
+      }
+      if (!mounted) return;
+      setState(() {
+        _message = isNew ? 'تم إنشاء الاختبار.' : 'تم تحديث الاختبار.';
+        _error = false;
+      });
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
+        _error = true;
+      });
     }
-    setState(() {
-      _raw ??= <String, dynamic>{};
-      _raw!['assessments'] = assessments;
-      _message = 'تم تحديث بيانات الاختبار محلياً. اضغط حفظ المستوى لإرسال التغييرات للخادم.';
-      _error = false;
-    });
   }
 
   void _addUnit() {
