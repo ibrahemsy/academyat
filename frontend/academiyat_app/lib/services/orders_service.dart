@@ -4,10 +4,13 @@ import '../core/api_config.dart';
 import 'auth_service.dart';
 
 class OrdersService {
-  OrdersService({this.baseUrl, AuthService? auth}) : _auth = auth ?? AuthService();
+  OrdersService({this.baseUrl, AuthService? auth, http.Client? client})
+      : _auth = auth ?? AuthService(),
+        _client = client ?? http.Client();
 
   final String? baseUrl;
   final AuthService _auth;
+  final http.Client _client;
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -41,7 +44,7 @@ class OrdersService {
           'offset': '$offset',
         },
       );
-      final response = await http.get(
+      final response = await _client.get(
         uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
@@ -80,7 +83,7 @@ class OrdersService {
 
   Future<Map<String, dynamic>> getOrder(String orderId) async {
     final token = await _token();
-    final response = await http.get(
+    final response = await _client.get(
       Uri.parse('$_base/api/v1/learning/orders/${Uri.encodeComponent(orderId)}'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
@@ -107,7 +110,7 @@ class OrdersService {
         'limit': '$pageSize',
         'offset': '$offset',
       });
-      final response = await http.get(
+      final response = await _client.get(
         uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
