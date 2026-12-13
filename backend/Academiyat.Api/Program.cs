@@ -1614,6 +1614,8 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
 // authoring, learner and institution operations must be protected by authorization.
 app.MapGet("/api/v1/catalog/academies", async (IdentityStore identity, CancellationToken ct) =>
 {
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Academy database is not configured", statusCode: 503);
     return Results.Ok(await identity.ListActiveAcademiesAsync(ct));
 });
 
