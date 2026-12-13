@@ -6,6 +6,7 @@ import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import 'creator_review_queue_page.dart';
 import 'course_review_queue_page.dart';
+import 'subscription_plans_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -185,6 +186,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     builder: (_) => const CreatorReviewQueuePage(),
                   ),
                 ),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.workspace_premium_outlined),
+                title: const Text('خطط الاشتراك والأسعار'),
+                subtitle: const Text('إدارة الخطط والأسعار حسب البلد والعملة وقناة الشراء'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const SubscriptionPlansPage(),
+                )),
               ),
             ),
             const SizedBox(height: 16),
