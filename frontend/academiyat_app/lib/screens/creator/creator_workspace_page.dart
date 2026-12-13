@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
+import 'creator_finance_page.dart';
 
 class CreatorWorkspacePage extends StatefulWidget {
   const CreatorWorkspacePage({super.key});
@@ -310,6 +311,17 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                           label: const Text('إعادة تقديم مساحة المنشئ للمراجعة'),
                         ),
                       ),
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.account_balance_wallet_outlined),
+                        title: const Text('الأرباح والعمولات والتسويات'),
+                        subtitle: const Text('عرض قيود العمولة والأرصدة وطلبات السحب المسجلة'),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => const CreatorFinancePage(),
+                        )),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Text('ربط قناة YouTube', style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
