@@ -40,12 +40,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261212_checkout_event_immutability',
                 '20261213_checkout_order_list_index',
                 '20261213_checkout_idempotency_scope',
-                '20261213_checkout_manual_evidence_integrity'
+                '20261213_checkout_manual_evidence_integrity',
+                '20261213_checkout_review_note_integrity'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(10L, appliedCount);
+            Assert.Equal(11L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -93,6 +94,12 @@ public sealed class SqlMigrationIntegrationTests
                     SELECT 1 FROM pg_constraint
                     WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
                       AND conname = 'ck_course_manual_reviews_sham_cash_reference'
+                      AND contype = 'c'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'ck_course_manual_reviews_reviewer_note_length'
                       AND contype = 'c'
                 );
             """, connection))
