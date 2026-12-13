@@ -62,4 +62,30 @@ public static class ManualCourseOrderPersistencePolicy
             return false;
         }
     }
+
+    public static bool AreReplayPayloadsEquivalent(
+        string? storedSnapshotJson,
+        string? storedTitleJson,
+        string? requestedSnapshotJson,
+        string? requestedTitleJson)
+    {
+        try
+        {
+            using var storedSnapshot = JsonDocument.Parse(storedSnapshotJson ?? string.Empty);
+            using var storedTitle = JsonDocument.Parse(storedTitleJson ?? string.Empty);
+            using var requestedSnapshot = JsonDocument.Parse(requestedSnapshotJson ?? string.Empty);
+            using var requestedTitle = JsonDocument.Parse(requestedTitleJson ?? string.Empty);
+
+            return storedSnapshot.RootElement.ValueKind == JsonValueKind.Object
+                && storedTitle.RootElement.ValueKind == JsonValueKind.Object
+                && requestedSnapshot.RootElement.ValueKind == JsonValueKind.Object
+                && requestedTitle.RootElement.ValueKind == JsonValueKind.Object
+                && JsonElement.DeepEquals(storedSnapshot.RootElement, requestedSnapshot.RootElement)
+                && JsonElement.DeepEquals(storedTitle.RootElement, requestedTitle.RootElement);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
 }
