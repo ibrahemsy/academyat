@@ -7,6 +7,7 @@ import '../auth/auth_page.dart';
 import 'creator_review_queue_page.dart';
 import 'course_review_queue_page.dart';
 import 'subscription_plans_page.dart';
+import 'creator_payout_requests_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -186,6 +187,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     builder: (_) => const CreatorReviewQueuePage(),
                   ),
                 ),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.account_balance_wallet_outlined),
+                title: const Text('مراجعة طلبات سحب أرباح المنشئين'),
+                subtitle: const Text('مراجعة الطلبات واعتمادها وتسجيل مرجع التحويل'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const CreatorPayoutRequestsPage(),
+                )),
               ),
             ),
             Card(
