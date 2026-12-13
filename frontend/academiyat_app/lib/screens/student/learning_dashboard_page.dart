@@ -31,7 +31,9 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
 
   Future<List<Map<String, dynamic>>> _loadCertificates() async {
     final token = await _auth.ensureAccessToken();
-    if (token == null || token.isEmpty) return const [];
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/learning/certificates'),
       headers: {'Authorization': 'Bearer $token'},
