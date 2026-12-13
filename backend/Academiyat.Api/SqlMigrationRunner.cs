@@ -44,8 +44,11 @@ public static partial class SqlMigrationCatalog
 
             var transactionBoundaries = Regex.Matches(
                 sql, @"(?im)^\s*(?:BEGIN|COMMIT)\s*;");
-            if (!Regex.IsMatch(sql, @"(?im)^\s*BEGIN\s*;")
-                || !Regex.IsMatch(sql, @"(?im)^\s*COMMIT\s*;\s*$")
+            // Require the transaction to wrap the entire file. In multiline
+            // mode, a line-anchored COMMIT check alone would also accept SQL
+            // statements appended after COMMIT on later lines.
+            if (!Regex.IsMatch(sql, @"\A\s*BEGIN\s*;", RegexOptions.CultureInvariant)
+                || !Regex.IsMatch(sql, @"COMMIT\s*;\s*\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
                 || transactionBoundaries.Count != 2)
             {
                 throw new InvalidOperationException(
