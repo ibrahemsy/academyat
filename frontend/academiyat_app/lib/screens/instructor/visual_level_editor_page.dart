@@ -354,6 +354,165 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     }
   }
 
+  Future<void> _addLiveSession() async {
+    if (_saving || _uploadingMedia || !mounted) return;
+    final id = TextEditingController(text: 'live-${DateTime.now().millisecondsSinceEpoch}');
+    final title = TextEditingController();
+    final meeting = TextEditingController();
+    final start = TextEditingController();
+    final end = TextEditingController();
+    final now = DateTime.now();
+    String? errorText;
+    final values = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('جدولة جلسة Google Meet'),
+            content: SizedBox(
+              width: 560,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(controller: id, decoration: const InputDecoration(labelText: 'رمز الجلسة')),
+                    const SizedBox(height: 8),
+                    TextField(controller: title, decoration: const InputDecoration(labelText: 'عنوان الجلسة')),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: meeting,
+                      textDirection: TextDirection.ltr,
+                      keyboardType: TextInputType.url,
+                      decoration: const InputDecoration(
+                        labelText: 'رابط Google Meet',
+                        hintText: 'https://meet.google.com/xxx-yyyy-zzz',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: start,
+                      textDirection: TextDirection.ltr,
+                      decoration: const InputDecoration(
+                        labelText: 'بداية الجلسة (ISO 8601 مع المنطقة الزمنية)',
+                        hintText: '2026-12-20T17:00:00+03:00',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: end,
+                      textDirection: TextDirection.ltr,
+                      decoration: const InputDecoration(
+                        labelText: 'نهاية الجلسة (ISO 8601 مع المنطقة الزمنية)',
+                        hintText: '2026-12-20T18:00:00+03:00',
+                      ),
+                    ),
+                    if (errorText != null) ...[
+                      const SizedBox(height: 8),
+                      Text(errorText!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    ],
+                    const SizedBox(height: 4),
+                    Text(
+                      'أدخل التوقيت مع إزاحة المنطقة الزمنية لضمان عرضه بشكل صحيح للطلاب.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+              FilledButton(
+                onPressed: () {
+                  final uri = Uri.tryParse(meeting.text.trim());
+                  final startAt = DateTime.tryParse(start.text.trim());
+                  final endAt = DateTime.tryParse(end.text.trim());
+                  if (id.text.trim().isEmpty || title.text.trim().isEmpty) {
+                    setDialogState(() => errorText = 'رمز الجلسة وعنوانها مطلوبان.');
+                    return;
+                  }
+                  if (uri == null || uri.scheme != 'https' || uri.host.toLowerCase() != 'meet.google.com') {
+                    setDialogState(() => errorText = 'استخدم رابطاً صالحاً من meet.google.com.');
+                    return;
+                  }
+                  if (startAt == null || endAt == null || !endAt.isAfter(startAt)) {
+                    setDialogState(() => errorText = 'أدخل تاريخين صالحين، ويجب أن تكون النهاية بعد البداية.');
+                    return;
+                  }
+                  Navigator.pop(dialogContext, true);
+                },
+                child: const Text('جدولة'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (values != true || !mounted) {
+      id.dispose(); title.dispose(); meeting.dispose(); start.dispose(); end.dispose();
+      return;
+    }
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول مجدداً.');
+      final versionValue = _raw?['version'];
+      final version = versionValue is num
+          ? versionValue.toInt()
+          : int.tryParse(versionValue?.toString() ?? '') ?? 0;
+      if (version < 1) throw const FormatException('إصدار المستوى غير صالح؛ أعد تحميل المستوى.');
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}'
+        '/courses/${Uri.encodeComponent(widget.courseId)}'
+        '/levels/${Uri.encodeComponent(widget.levelId)}/live-sessions',
+      );
+      final response = await http.post(
+        uri,
+        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'session': {
+            'id': id.text.trim(),
+            'provider': 'google_meet',
+            'title': {'ar': title.text.trim(), 'en': title.text.trim()},
+            'startsAt': DateTime.parse(start.text.trim()).toUtc().toIso8601String(),
+            'endsAt': DateTime.parse(end.text.trim()).toUtc().toIso8601String(),
+            'meetingUrl': meeting.text.trim(),
+          },
+          'expectedVersion': version,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode != 200 && response.statusCode != 201 && response.statusCode != 204) {
+        final body = response.body.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code'] ?? body['title'] ?? body['detail'] : null;
+        final message = switch (code?.toString()) {
+          'invalid_google_meet_url' => 'رابط Google Meet غير صالح.',
+          'invalid_live_session_time' => 'توقيت الجلسة غير صالح.',
+          'live_session_title_required' => 'عنوان الجلسة مطلوب.',
+          'live_session_id_exists' => 'رمز الجلسة مستخدم مسبقاً.',
+          'version_conflict' => 'تغير المستوى منذ تحميله؛ أعد تحميله ثم حاول مجدداً.',
+          _ => 'تعذرت جدولة الجلسة (HTTP ${response.statusCode}).',
+        };
+        throw Exception(message);
+      }
+      if (!mounted) return;
+      setState(() {
+        _message = 'تمت جدولة الجلسة ونشرها للطلاب المسجلين.';
+        _error = false;
+      });
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() {
+        _message = e.toString().replaceFirst('Exception: ', '');
+        _error = true;
+      });
+    } finally {
+      id.dispose(); title.dispose(); meeting.dispose(); start.dispose(); end.dispose();
+    }
+  }
+
   Future<void> _editAssessment({Map<String, dynamic>? existing}) async {
     final idController = TextEditingController(
       text: existing?['id']?.toString() ?? '',
@@ -712,6 +871,49 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                           onPressed: _saving || _uploadingMedia
                               ? null
                               : () => _editAssessment(existing: assessment),
+                        ),
+                      ),
+                    );
+                  })),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text('الجلسات المباشرة', style: Theme.of(context).textTheme.titleLarge),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: _saving || _uploadingMedia ? null : _addLiveSession,
+                        icon: const Icon(Icons.video_call_outlined),
+                        label: const Text('جدولة جلسة'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ...((_raw?['liveSessions'] as List? ?? const [])
+                      .whereType<Map>()
+                      .map((item) => Map<String, dynamic>.from(item))
+                      .map((session) {
+                    final sessionTitle = session['title'] is Map
+                        ? session['title']['ar'] ?? session['title']['en'] ?? session['id']
+                        : session['title'] ?? session['id'];
+                    return Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.video_call_outlined),
+                        title: Text(sessionTitle?.toString() ?? 'جلسة مباشرة'),
+                        subtitle: Text(
+                          '${session['startsAt'] ?? ''} • ${session['status'] ?? 'scheduled'}',
+                        ),
+                        trailing: IconButton(
+                          tooltip: 'نسخ رابط الاجتماع',
+                          icon: const Icon(Icons.copy),
+                          onPressed: () {
+                            final url = session['meetingUrl']?.toString() ?? '';
+                            if (url.isNotEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: SelectableText(url)),
+                              );
+                            }
+                          },
                         ),
                       ),
                     );
