@@ -109,10 +109,10 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
     }
   }
 
-  Future<void> _setMemberStatus(Map<String, dynamic> member, String status) async {
+  Future<void> _updateMember(
+    Map<String, dynamic> member, {required String role, required String status}) async {
     if (_busy) return;
     final email = member['email']?.toString() ?? '';
-    final role = member['role']?.toString() ?? 'student';
     if (email.isEmpty) return;
     setState(() {
       _busy = true;
@@ -145,7 +145,11 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
       }
       if (!mounted) return;
       setState(() {
-        _message = status == 'active' ? 'تم تفعيل العضوية.' : 'تم تعليق العضوية.';
+        _message = status == 'active'
+            ? 'تم تفعيل العضوية.'
+            : status == 'suspended'
+                ? 'تم تعليق العضوية.'
+                : 'تم تحديث دور العضو.';
         _members = _load();
       });
     } catch (e) {
@@ -213,15 +217,17 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
                   return Column(
                     children: [
                       Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
-                      TextButton(
-                        onPressed: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => const AuthPage()),
-                          );
-                          setState(() => _members = _load());
-                        },
-                        child: const Text('تسجيل الدخول'),
-                      ),
+                      if (snapshot.error.toString().contains('انتهت الجلسة') ||
+                          snapshot.error.toString().contains('سجّل الدخول'))
+                        TextButton(
+                          onPressed: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                            );
+                            setState(() => _members = _load());
+                          },
+                          child: const Text('تسجيل الدخول'),
+                        ),
                     ],
                   );
                 }
@@ -236,7 +242,14 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
                               trailing: PopupMenuButton<String>(
                                 tooltip: 'إدارة العضوية',
                                 enabled: !_busy,
-                                onSelected: (status) => _setMemberStatus(m, status),
+                                onSelected: (action) {
+                                  final parts = action.split('|');
+                                  final role = parts.length == 2 ? parts[1] : m['role']?.toString() ?? 'student';
+                                  final status = parts.first == 'role'
+                                      ? m['status']?.toString() ?? 'active'
+                                      : parts.first;
+                                  _updateMember(m, role: role, status: status);
+                                },
                                 itemBuilder: (context) => [
                                   if (m['status']?.toString() != 'active')
                                     const PopupMenuItem(
@@ -248,6 +261,13 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
                                       value: 'suspended',
                                       child: Text('تعليق العضوية'),
                                     ),
+                                  const PopupMenuDivider(),
+                                  if (m['role']?.toString() != 'student')
+                                    const PopupMenuItem(value: 'role|student', child: Text('تغيير الدور إلى طالب')),
+                                  if (m['role']?.toString() != 'instructor')
+                                    const PopupMenuItem(value: 'role|instructor', child: Text('تغيير الدور إلى مدرّس')),
+                                  if (m['role']?.toString() != 'academy_admin')
+                                    const PopupMenuItem(value: 'role|academy_admin', child: Text('تغيير الدور إلى مدير أكاديمية')),
                                 ],
                               ),
                             ),
