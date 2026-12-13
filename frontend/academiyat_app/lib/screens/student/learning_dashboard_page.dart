@@ -6,6 +6,7 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../../services/catalogue_service.dart';
 import '../auth/auth_page.dart';
+import '../auth/accept_academy_invitation_page.dart';
 import '../catalogue/course_detail_page.dart';
 
 class StudentLearningPage extends StatefulWidget {
@@ -134,6 +135,13 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
         appBar: AppBar(
           title: const Text('لوحة التعلم'),
           actions: [
+            IconButton(
+              tooltip: 'قبول دعوة أكاديمية',
+              icon: const Icon(Icons.mail_outline),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const AcceptAcademyInvitationPage(),
+              )),
+            ),
             IconButton(
               icon: _refreshing
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
