@@ -58,6 +58,21 @@ public sealed class SqlMigrationIntegrationTests
             var afterLogout = await store.RotateRefreshSessionAsync(
                 logoutToken!, CancellationToken.None);
             Assert.Equal("invalid_refresh_token", afterLogout.Error);
+
+            var accountDisableToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
+            Assert.False(string.IsNullOrWhiteSpace(accountDisableToken));
+            await using (var disableConnection = await dataSource.OpenConnectionAsync())
+            await using (var disableAccount = new NpgsqlCommand(
+                "UPDATE academy_users SET is_active = false WHERE id = @id;", disableConnection))
+            {
+                disableAccount.Parameters.AddWithValue("id", userId);
+                Assert.Equal(1, await disableAccount.ExecuteNonQueryAsync());
+            }
+
+            var afterAccountDisable = await store.RotateRefreshSessionAsync(
+                accountDisableToken!, CancellationToken.None);
+            Assert.Equal("invalid_refresh_token", afterAccountDisable.Error);
+            Assert.Null(await store.CreateRefreshSessionAsync(userId, CancellationToken.None));
         }
         finally
         {
