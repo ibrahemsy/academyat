@@ -566,7 +566,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       type = value ?? 'single_choice';
                       if (type == 'true_false') {
                         optionLines.text = 'true|صح\nfalse|خطأ';
-                        if (optionIds.text.trim().isEmpty) optionIds.text = 'true';
+                        optionIds.text = 'true';
                       } else if (type != 'short_answer' && optionLines.text.trim().isEmpty) {
                         optionLines.text = 'option_a|الخيار الأول\noption_b|الخيار الثاني';
                       }
@@ -680,7 +680,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     question['options'] = parsed;
                     question.remove('correctOptionId');
                     question.remove('correctOptionIds');
-                    if (type == 'single_choice') {
+                    if (type == 'single_choice' || type == 'true_false') {
                       question['correctOptionId'] = correct.first;
                     } else {
                       question['correctOptionIds'] = correct.toList();
