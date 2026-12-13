@@ -575,7 +575,8 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         if (string.IsNullOrWhiteSpace(currencyCode)
             || !System.Text.RegularExpressions.Regex.IsMatch(currencyCode.Trim().ToUpperInvariant(), "^[A-Z]{3}$"))
             return (null, "invalid_currency");
-        if (amountMinor <= 0) return (null, "invalid_payout_amount");
+        if (!CreatorPayoutAmountPolicy.IsValid(amountMinor))
+            return (null, "invalid_payout_amount");
         var provider = payoutProvider?.Trim().ToLowerInvariant() ?? string.Empty;
         if (provider is not ("bank_transfer" or "paypal" or "wise" or "local_wallet" or "other"))
             return (null, "invalid_payout_provider");
