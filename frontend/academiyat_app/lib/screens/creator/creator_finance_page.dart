@@ -37,6 +37,133 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
     return amount.toString() + ' ' + (currency?.toString() ?? '') + ' (وحدة صغرى)';
   }
 
+  Future<void> _requestPayout(Map<String, dynamic> data) async {
+    final balances = (data['balances'] as List? ?? const []).whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .where((item) => item['status'] == 'available')
+        .toList();
+    final currencies = balances.map((item) => item['currencyCode']?.toString() ?? '')
+        .where((value) => value.isNotEmpty).toSet().toList();
+    if (currencies.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('لا يوجد رصيد متاح للسحب حالياً.')),
+      );
+      return;
+    }
+    final amount = TextEditingController();
+    final destination = TextEditingController();
+    String currency = currencies.first;
+    String provider = 'bank_transfer';
+    String? error;
+    final draft = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+          title: const Text('طلب سحب الأرباح'),
+          content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: currency,
+                decoration: const InputDecoration(labelText: 'العملة', border: OutlineInputBorder()),
+                items: currencies.map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
+                onChanged: (value) => setDialogState(() => currency = value ?? currencies.first),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: amount,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'المبلغ بأصغر وحدة نقدية',
+                  helperText: 'أدخل المبلغ كما يظهر بوحدة العملة الصغرى؛ سيتم التحقق من الرصيد المتاح في الخادم.',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                value: provider,
+                decoration: const InputDecoration(labelText: 'طريقة الاستلام', border: OutlineInputBorder()),
+                items: const [
+                  DropdownMenuItem(value: 'bank_transfer', child: Text('تحويل بنكي')),
+                  DropdownMenuItem(value: 'paypal', child: Text('PayPal')),
+                  DropdownMenuItem(value: 'wise', child: Text('Wise')),
+                  DropdownMenuItem(value: 'local_wallet', child: Text('محفظة محلية')),
+                  DropdownMenuItem(value: 'other', child: Text('طريقة أخرى')),
+                ],
+                onChanged: (value) => setDialogState(() => provider = value ?? 'bank_transfer'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: destination,
+                minLines: 2,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'مرجع وجهة الاستلام',
+                  helperText: 'أدخل معرّفاً أو مرجعاً آمناً، ولا تضع كلمات مرور أو أرقام بطاقات كاملة.',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              if (error != null) Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+            ],
+          ))),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(onPressed: () {
+              final amountMinor = int.tryParse(amount.text.trim());
+              if (amountMinor == null || amountMinor <= 0 || destination.text.trim().length < 3) {
+                setDialogState(() => error = 'أدخل مبلغاً موجباً ومرجع استلام صحيحاً.');
+                return;
+              }
+              Navigator.pop(dialogContext, {
+                'currencyCode': currency,
+                'amountMinor': amountMinor,
+                'payoutProvider': provider,
+                'destinationReference': destination.text.trim(),
+              });
+            }, child: const Text('إرسال طلب السحب')),
+          ],
+        )),
+      ),
+    );
+    amount.dispose();
+    destination.dispose();
+    if (draft == null || !mounted || _busy) return;
+    setState(() { _busy = true; });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/creator/payout-requests'),
+        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+        body: jsonEncode(draft),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 201) {
+        final decoded = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = decoded is Map ? decoded['code']?.toString() : null;
+        throw Exception(code == 'insufficient_available_balance'
+            ? 'المبلغ المطلوب أكبر من الرصيد المتاح بعد احتساب طلبات السحب السابقة.'
+            : code == 'active_creator_workspace_required'
+                ? 'يجب أن تكون مساحة المنشئ معتمدة ونشطة لطلب السحب.'
+                : code ?? 'تعذر إنشاء طلب السحب (HTTP ' + response.statusCode.toString() + ').');
+      }
+      if (!mounted) return;
+      setState(() { _snapshot = _load(); });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تسجيل طلب السحب وإرساله للمراجعة.')),
+      );
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   String _status(String? value) => switch (value) {
     'pending' => 'قيد الانتظار',
     'available' => 'متاح',
@@ -91,6 +218,15 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
                   isThreeLine: true,
                   trailing: Text(_money(row['creatorAmountMinor'], row['currencyCode']), style: Theme.of(context).textTheme.titleSmall),
                 )),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.icon(
+                  onPressed: _busy ? null : () => _requestPayout(data),
+                  icon: const Icon(Icons.payments_outlined),
+                  label: const Text('طلب سحب الأرباح'),
+                ),
+              ),
               const Divider(height: 32),
               Text('آخر قيود العمولات', style: Theme.of(context).textTheme.titleLarge),
               if (commissions.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد قيود عمولات.')),
