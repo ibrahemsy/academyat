@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/catalogue.dart';
 import '../../services/catalogue_service.dart';
-import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import '../auth/change_password_page.dart';
 import '../auth/profile_page.dart';
@@ -26,8 +25,6 @@ class AcademiyatHomePage extends StatefulWidget {
 
 class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   final _catalogueService = CatalogueService();
-  final _auth = AuthService();
-
   late Future<Catalogue> _catalogueFuture;
   String _searchQuery = '';
   String? _selectedAcademyId;
@@ -121,7 +118,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 await Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
                 );
-                setState(() {});
+                if (mounted) setState(() {});
               },
               icon: const Icon(Icons.account_circle_outlined),
             ),
@@ -219,16 +216,25 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                   selected: _selectedAcademyId == null,
                                   onSelected: (_) => setState(() => _selectedAcademyId = null),
                                 ),
-                                ...catalogue.academies.map((a) => FilterChip(
-                                      label: Text(a.arabicTitle),
-                                      selected: _selectedAcademyId == a.id,
-                                      onSelected: (_) => setState(() => _selectedAcademyId = a.id),
-                                      onDeleted: () {
-                                        Navigator.of(context).push(MaterialPageRoute<void>(
-                                          builder: (_) => AcademyPaymentOrdersPage(academyId: a.id),
-                                        ));
-                                      },
-                                      deleteIcon: const Icon(Icons.payments_outlined, size: 18),
+                                ...catalogue.academies.map((a) => Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        FilterChip(
+                                          label: Text(a.arabicTitle),
+                                          selected: _selectedAcademyId == a.id,
+                                          onSelected: (_) => setState(() => _selectedAcademyId = a.id),
+                                        ),
+                                        IconButton(
+                                          tooltip: 'طلبات الدفع للأكاديمية ' + a.arabicTitle,
+                                          visualDensity: VisualDensity.compact,
+                                          icon: const Icon(Icons.payments_outlined, size: 20),
+                                          onPressed: () {
+                                            Navigator.of(context).push(MaterialPageRoute<void>(
+                                              builder: (_) => AcademyPaymentOrdersPage(academyId: a.id),
+                                            ));
+                                          },
+                                        ),
+                                      ],
                                     )),
                               ],
                             ),
