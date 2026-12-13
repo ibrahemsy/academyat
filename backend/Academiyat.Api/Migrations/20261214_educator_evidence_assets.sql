@@ -1,3 +1,5 @@
+BEGIN;
+
 CREATE TABLE IF NOT EXISTS educator_evidence_assets (
     id uuid PRIMARY KEY,
     uploaded_by uuid NOT NULL REFERENCES educator_profiles(user_id) ON DELETE CASCADE,
@@ -14,7 +16,6 @@ CREATE TABLE IF NOT EXISTS educator_evidence_assets (
 CREATE INDEX IF NOT EXISTS ix_educator_evidence_owner_status
     ON educator_evidence_assets(uploaded_by, status);
 
--- Credentials can only point to a ready evidence asset owned by the same educator.
 CREATE OR REPLACE FUNCTION enforce_educator_credential_evidence_owner()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -38,3 +39,5 @@ DROP TRIGGER IF EXISTS educator_credential_evidence_owner_guard ON educator_cred
 CREATE TRIGGER educator_credential_evidence_owner_guard
 BEFORE INSERT OR UPDATE OF evidence_storage_key, user_id ON educator_credentials
 FOR EACH ROW EXECUTE FUNCTION enforce_educator_credential_evidence_owner();
+
+COMMIT;
