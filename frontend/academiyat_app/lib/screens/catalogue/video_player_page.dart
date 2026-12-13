@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import '../../services/auth_service.dart';
 
 class VideoPlayerPage extends StatefulWidget {
   const VideoPlayerPage({
