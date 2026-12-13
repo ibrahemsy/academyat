@@ -27,11 +27,11 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
     try {
       final uri = Uri.parse(widget.pdfUrl);
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!opened) {
+      if (!opened && mounted) {
         setState(() => _error = 'تعذر فتح ملف PDF في عارض خارجي.');
       }
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = 'تعذر فتح الملف: ${e.toString()}');
     } finally {
       if (mounted) setState(() => _opening = false);
     }
@@ -59,7 +59,7 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
                 const SizedBox(height: 16),
                 Text(widget.title, textAlign: TextAlign.center),
                 const SizedBox(height: 8),
-                Text(widget.pdfUrl, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+                const Text('سيتم فتح الملف باستخدام عارض PDF المتاح على جهازك.'),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
