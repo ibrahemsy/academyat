@@ -693,6 +693,21 @@ app.MapGet("/api/v1/creator/channels", async (
     return Results.Ok(await creators.ListChannelsAsync(userId.Value, ct));
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/creator/finance", async (
+    CreatorWorkspaceStore creators, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var snapshot = await creators.GetFinanceSnapshotAsync(userId.Value, ct);
+    return snapshot is null
+        ? Results.NotFound(new { code = "creator_workspace_not_found" })
+        : Results.Ok(snapshot);
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/creator/channels/youtube", async (
     LinkCreatorYouTubeChannelRequest request,
     CreatorWorkspaceStore creators, IdentityStore identity,
