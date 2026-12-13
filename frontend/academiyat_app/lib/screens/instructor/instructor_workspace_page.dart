@@ -9,6 +9,7 @@ import '../catalogue/course_detail_page.dart';
 import '../catalogue/course_levels_page.dart';
 import 'student_progress_page.dart';
 import 'educator_credentials_page.dart';
+import 'educator_affiliations_page.dart';
 
 class InstructorWorkspacePage extends StatefulWidget {
   const InstructorWorkspacePage({super.key});
@@ -194,6 +195,13 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
               icon: const Icon(Icons.workspace_premium_outlined),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const EducatorCredentialsPage()),
+              ),
+            ),
+            IconButton(
+              tooltip: 'الانتساب إلى الأكاديميات',
+              icon: const Icon(Icons.account_balance_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const EducatorAffiliationsPage()),
               ),
             ),
             IconButton(
