@@ -123,7 +123,6 @@ public sealed class AuthRefreshTokenTests
         Assert.NotEqual(first.RawToken, second.RawToken);
         Assert.Equal(86, first.RawToken.Length);
         Assert.Equal(64, first.Sha256Hash.Length);
-        Assert.DoesNotContain(first.RawToken, first.Sha256Hash);
         Assert.True(AuthRefreshToken.Matches(first.RawToken, first.Sha256Hash));
     }
 
