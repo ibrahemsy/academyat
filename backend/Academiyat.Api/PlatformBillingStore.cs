@@ -26,8 +26,8 @@ public sealed class PlatformBillingStore : IAsyncDisposable
 
     private static string? ValidatePrice(string currency, string provider, string? country, long amount)
     {
-        if (!Regex.IsMatch(currency, "^[A-Z]{3}$")) return "invalid_currency";
-        if (provider is not ("google_play" or "apple_app_store" or "web" or "local_provider"))
+        if (string.IsNullOrWhiteSpace(currency) || !Regex.IsMatch(currency, "^[A-Z]{3}$")) return "invalid_currency";
+        if (string.IsNullOrWhiteSpace(provider) || provider is not ("google_play" or "apple_app_store" or "web" or "local_provider"))
             return "invalid_price_provider";
         if (!string.IsNullOrWhiteSpace(country) && !Regex.IsMatch(country, "^[A-Z]{2}$"))
             return "invalid_country_code";
@@ -54,7 +54,8 @@ public sealed class PlatformBillingStore : IAsyncDisposable
             var id = reader.GetGuid(0);
             if (!plans.TryGetValue(id, out var entry))
             {
-                var name = System.Text.Json.JsonDocument.Parse(reader.GetString(2)).RootElement.Clone();
+                using var nameDocument = System.Text.Json.JsonDocument.Parse(reader.GetString(2));
+                var name = nameDocument.RootElement.Clone();
                 var plan = new
                 {
                     id,
@@ -107,12 +108,13 @@ public sealed class PlatformBillingStore : IAsyncDisposable
             || displayName["ar"]!.ToString().Length > 160
             || displayName["en"]!.ToString().Length > 160)
             return (null, "invalid_display_name");
+        if (string.IsNullOrWhiteSpace(currencyCode) || string.IsNullOrWhiteSpace(provider)) return (null, "invalid_price_configuration");
         var currency = currencyCode.Trim().ToUpperInvariant();
         var providerKey = provider.Trim().ToLowerInvariant();
         var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
         var priceError = ValidatePrice(currency, providerKey, country, amountMinor);
         if (priceError is not null) return (null, priceError);
-        if (providerProductId?.Length > 256) return (null, "provider_product_id_too_long");
+        if (providerProductId is { Length: > 256 }) return (null, "provider_product_id_too_long");
 
         var id = Guid.NewGuid();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -183,12 +185,13 @@ public sealed class PlatformBillingStore : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
+        if (string.IsNullOrWhiteSpace(currencyCode) || string.IsNullOrWhiteSpace(provider)) return "invalid_price_configuration";
         var currency = currencyCode.Trim().ToUpperInvariant();
         var providerKey = provider.Trim().ToLowerInvariant();
         var country = string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
         var error = ValidatePrice(currency, providerKey, country, amountMinor);
         if (error is not null) return error;
-        if (providerProductId?.Length > 256) return "provider_product_id_too_long";
+        if (providerProductId is { Length: > 256 }) return "provider_product_id_too_long";
         if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > 500) return "price_change_reason_required";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
