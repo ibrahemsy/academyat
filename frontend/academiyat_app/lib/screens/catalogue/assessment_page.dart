@@ -43,11 +43,16 @@ class _AssessmentPageState extends State<AssessmentPage> {
     final headers = <String, String>{};
     if (token != null) headers['Authorization'] = 'Bearer $token';
 
-    final uri = Uri.parse(
-      '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(widget.academyId)}'
-      '/courses/${Uri.encodeComponent(widget.courseId)}'
-      '/levels/${Uri.encodeComponent(widget.levelId ?? '')}',
-    );
+    final uri = widget.levelId == null
+        ? Uri.parse(
+            '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(widget.academyId)}'
+            '/courses/${Uri.encodeComponent(widget.courseId)}',
+          )
+        : Uri.parse(
+            '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(widget.academyId)}'
+            '/courses/${Uri.encodeComponent(widget.courseId)}'
+            '/levels/${Uri.encodeComponent(widget.levelId!)}',
+          );
     final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل الاختبار (HTTP ${response.statusCode})');
@@ -85,14 +90,22 @@ class _AssessmentPageState extends State<AssessmentPage> {
         throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
       }
       if (!mounted) return;
+      final submitUri = widget.levelId == null
+          ? Uri.parse(
+              '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+              '/academies/${Uri.encodeComponent(widget.academyId)}'
+              '/courses/${Uri.encodeComponent(widget.courseId)}'
+              '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
+            )
+          : Uri.parse(
+              '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+              '/academies/${Uri.encodeComponent(widget.academyId)}'
+              '/courses/${Uri.encodeComponent(widget.courseId)}'
+              '/levels/${Uri.encodeComponent(widget.levelId!)}'
+              '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
+            );
       final response = await http.post(
-        Uri.parse(
-          '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
-          '/academies/${Uri.encodeComponent(widget.academyId)}'
-          '/courses/${Uri.encodeComponent(widget.courseId)}'
-          '/levels/${Uri.encodeComponent(widget.levelId ?? '')}'
-          '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
-        ),
+        submitUri,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -233,13 +246,13 @@ class _QuestionCard extends StatelessWidget {
           children: [
             Text('$index. ${prompt.toString()}', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            if (type == 'single_choice' || type == 'multiple_choice')
+            if (type == 'single_choice' || type == 'multiple_choice' || type == 'true_false')
               ...choices.whereType<Map>().map((c) {
                 final cid = c['id']?.toString() ?? c['value']?.toString() ?? '';
                 final label = c['label'] is Map
                     ? (c['label']['ar'] ?? c['label']['en'] ?? cid)
                     : (c['label'] ?? c['text'] ?? cid);
-                if (type == 'single_choice') {
+                if (type == 'single_choice' || type == 'true_false') {
                   return RadioListTile<String>(
                     title: Text(label.toString()),
                     value: cid,
