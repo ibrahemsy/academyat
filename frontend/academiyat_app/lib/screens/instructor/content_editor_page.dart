@@ -160,10 +160,19 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
           code?.toString() ?? 'تعذر حفظ المستوى (HTTP ${response.statusCode}).',
         );
       }
+      final savedValue = response.body.isEmpty
+          ? payload
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      final savedDocument = savedValue is Map
+          ? Map<String, dynamic>.from(savedValue)
+          : payload;
       setState(() {
         _message = 'تم حفظ المستوى بنجاح.';
         _messageIsError = false;
-        _level = payload;
+        _level = savedDocument;
+        // Keep the editor's version in sync with the server so a second save
+        // in the same session does not submit a stale expectedVersion.
+        _rawJson.text = const JsonEncoder.withIndent('  ').convert(savedDocument);
       });
     } catch (e) {
       setState(() {
