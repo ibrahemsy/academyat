@@ -42,12 +42,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_checkout_idempotency_scope',
                 '20261213_checkout_manual_evidence_integrity',
                 '20261213_checkout_review_note_integrity',
-                '20261213_checkout_snapshot_line_integrity'
+                '20261213_checkout_snapshot_line_integrity',
+                '20261213_checkout_snapshot_order_totals'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(12L, appliedCount);
+            Assert.Equal(13L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -157,6 +158,12 @@ public sealed class SqlMigrationIntegrationTests
                     WHERE tgrelid = 'public.marketplace_course_order_items'::regclass
                       AND tgname = 'trg_marketplace_course_order_item_snapshot_line'
                       AND tgconstraint <> 0
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_proc
+                    WHERE proname = 'enforce_marketplace_course_order_snapshot_line'
+                      AND pg_get_functiondef(oid) LIKE '%snapshot_currency IS DISTINCT FROM order_currency%'
+                      AND pg_get_functiondef(oid) LIKE '%snapshot_total IS DISTINCT FROM order_total%'
                 )
                 AND EXISTS (
                     SELECT 1 FROM pg_trigger
