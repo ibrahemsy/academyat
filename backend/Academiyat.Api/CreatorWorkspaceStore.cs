@@ -751,6 +751,18 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         };
         if (!permitted) return "invalid_payout_transition";
 
+        // Serialize payout settlement with new payout requests for this creator.
+        // Both flows lock the same workspace row before calculating reserved funds,
+        // preventing a request from being created while a payment is being finalized.
+        await using (var workspaceLock = new NpgsqlCommand(
+            "SELECT id FROM creator_workspaces WHERE id = @workspace FOR UPDATE;",
+            connection, transaction))
+        {
+            workspaceLock.Parameters.AddWithValue("workspace", workspaceId);
+            if (await workspaceLock.ExecuteScalarAsync(cancellationToken) is null)
+                return "creator_workspace_not_found";
+        }
+
         if (newStatus == "paid")
         {
             await using var balance = new NpgsqlCommand("""
