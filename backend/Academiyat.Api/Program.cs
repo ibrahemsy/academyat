@@ -2532,7 +2532,8 @@ public sealed record RegisterRequest(string Email, string Password, string Acade
 public sealed record CreateCreatorWorkspaceRequest(string PublicSlug, string[]? CreatorTypes);
 public sealed record LinkCreatorYouTubeChannelRequest(string ExternalChannelId, string ChannelTitle, string ChannelUrl);
 public sealed record ReviewCreatorWorkspaceRequest(string Decision, string? Notes);
-public sealed record LoginRequest(string Email, string Password);\npublic sealed record RefreshTokenRequest(string? RefreshToken);
+public sealed record LoginRequest(string Email, string Password);
+public sealed record RefreshTokenRequest(string? RefreshToken);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
