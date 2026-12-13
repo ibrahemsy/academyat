@@ -1,0 +1,65 @@
+using Academiyat.Api;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class ManualCourseOrderPersistencePolicyTests
+{
+    private static bool IsValid(
+        string? academyId = "academy-1",
+        string? courseId = "course-1",
+        string? currencyCode = "USD",
+        string? title = """{"en":"Course"}""",
+        string? snapshot = """{"courseId":"course-1","pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100}}""")
+        => ManualCourseOrderPersistencePolicy.IsValid(
+            Guid.NewGuid(), academyId, courseId, "sham_cash", "request-key",
+            currencyCode, 1000, 100, title, snapshot, "transfer-123");
+
+    [Fact]
+    public void Accepts_matching_persistence_snapshot()
+        => Assert.True(IsValid());
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Rejects_missing_currency(string? currencyCode)
+        => Assert.False(IsValid(currencyCode: currencyCode));
+
+    [Theory]
+    [InlineData("{")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    public void Rejects_invalid_or_non_object_title(string title)
+        => Assert.False(IsValid(title: title));
+
+    [Theory]
+    [InlineData("{")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    public void Rejects_invalid_or_non_object_snapshot(string snapshot)
+        => Assert.False(IsValid(snapshot: snapshot));
+
+    [Fact]
+    public void Rejects_snapshot_for_another_course()
+        => Assert.False(IsValid(snapshot:
+            """{"courseId":"different-course","pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100}}"""));
+
+    [Fact]
+    public void Rejects_snapshot_amount_currency_or_discount_mismatch()
+    {
+        Assert.False(IsValid(snapshot:
+            """{"courseId":"course-1","pricing":{"currencyCode":"EUR","amountMinor":1000,"discountMinor":100}}"""));
+        Assert.False(IsValid(snapshot:
+            """{"courseId":"course-1","pricing":{"currencyCode":"USD","amountMinor":999,"discountMinor":100}}"""));
+        Assert.False(IsValid(snapshot:
+            """{"courseId":"course-1","pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":99}}"""));
+    }
+
+    [Fact]
+    public void Rejects_null_or_oversized_course_identity()
+    {
+        Assert.False(IsValid(courseId: null));
+        Assert.False(IsValid(courseId: new string('x', 129)));
+    }
+}
