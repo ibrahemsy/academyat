@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
+import '../instructor/content_editor_page.dart';
+import 'assessment_page.dart';
 
 class LevelDetailPage extends StatefulWidget {
   const LevelDetailPage({
@@ -130,6 +131,21 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
           title: Text('مستوى ${widget.levelId}'),
           actions: [
             IconButton(
+              tooltip: 'محرر المحتوى',
+              icon: const Icon(Icons.edit_note),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ContentEditorPage(
+                      academyId: widget.academyId,
+                      courseId: widget.courseId,
+                      levelId: widget.levelId,
+                    ),
+                  ),
+                );
+              },
+            ),
+            IconButton(
               icon: const Icon(Icons.refresh),
               onPressed: () => setState(() => _levelFuture = _loadLevel()),
             ),
@@ -163,6 +179,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
             final level = snapshot.data!;
             final levelTitle = _titleOf(level['title'], widget.levelId);
             final units = (level['units'] as List? ?? const [])
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
+            final assessments = (level['assessments'] as List? ?? const [])
                 .whereType<Map>()
                 .map((e) => Map<String, dynamic>.from(e))
                 .toList();
@@ -202,6 +222,33 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       ),
                     ),
                   ],
+                if (assessments.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text('الاختبارات', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  for (final a in assessments)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.quiz_outlined),
+                        title: Text(_titleOf(a['title'], a['id']?.toString() ?? 'اختبار')),
+                        subtitle: Text(a['id']?.toString() ?? ''),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => AssessmentPage(
+                                academyId: widget.academyId,
+                                courseId: widget.courseId,
+                                assessmentId: a['id']?.toString() ?? '',
+                                enrollmentId: widget.enrollmentId,
+                                levelId: widget.levelId,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
               ],
             );
           },
