@@ -114,6 +114,56 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
     finally { if (mounted) setState(() => _busy = false); }
   }
 
+  Future<void> _resendInvitation(Map<String, dynamic> invitation) async {
+    if (_busy) return;
+    final id = invitation['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    setState(() { _busy = true; _message = null; });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      final url = '$apiBaseUrl/api/v1/admin/academies/' +
+          Uri.encodeComponent(widget.academyId) + '/invitations/' +
+          Uri.encodeComponent(id) + '/resend';
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},
+        body: jsonEncode({'lifetimeDays': 7}),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code == 'invitation_not_resendable'
+            ? 'هذه الدعوة غير قابلة لإعادة الإرسال.'
+            : 'تعذرت إعادة إصدار الدعوة (HTTP ' + response.statusCode.toString() + ').');
+      }
+      final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final inviteToken = body['token']?.toString() ?? '';
+      if (!mounted) return;
+      await showDialog<void>(context: context, builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تم إصدار رمز دعوة جديد'),
+          content: SizedBox(width: 520, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('أرسل الرمز الجديد إلى ' + (body['email']?.toString() ?? invitation['email']?.toString() ?? '') + '. أصبح الرمز السابق غير صالح.'),
+            const SizedBox(height: 12),
+            SelectableText(inviteToken, style: const TextStyle(fontFamily: 'monospace')),
+          ])),
+          actions: [TextButton(
+            onPressed: () { Clipboard.setData(ClipboardData(text: inviteToken)); Navigator.pop(dialogContext); },
+            child: const Text('نسخ الرمز وإغلاق'),
+          )],
+        ),
+      ));
+      if (!mounted) return;
+      setState(() { _message = 'تم إصدار رمز جديد، والرمز السابق لم يعد صالحاً.'; _invitations = _loadInvitations(); });
+    } catch (e) {
+      if (mounted) setState(() => _message = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _revokeInvitation(Map<String, dynamic> invitation) async {
     if (_busy) return;
     final id = invitation['id']?.toString() ?? '';
@@ -291,7 +341,20 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
               return Column(children: invitations.map((invite) => Card(child: ListTile(
                 leading: const Icon(Icons.mail_outline), title: Text(invite['email']?.toString() ?? '—'),
                 subtitle: Text((invite['role'] ?? '') .toString() + ' • ' + (invite['status'] ?? '').toString() + ' • ينتهي: ' + (invite['expiresAt'] ?? '').toString()),
-                trailing: invite['status'] == 'pending' ? IconButton(tooltip: 'إلغاء الدعوة', onPressed: _busy ? null : () => _revokeInvitation(invite), icon: const Icon(Icons.cancel_outlined)) : null,
+                trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                  if (invite['status'] == 'pending' || invite['status'] == 'expired')
+                    IconButton(
+                      tooltip: 'إصدار رمز جديد',
+                      onPressed: _busy ? null : () => _resendInvitation(invite),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  if (invite['status'] == 'pending')
+                    IconButton(
+                      tooltip: 'إلغاء الدعوة',
+                      onPressed: _busy ? null : () => _revokeInvitation(invite),
+                      icon: const Icon(Icons.cancel_outlined),
+                    ),
+                ]),
               ))).toList());
             }),
             const Divider(height: 32),
