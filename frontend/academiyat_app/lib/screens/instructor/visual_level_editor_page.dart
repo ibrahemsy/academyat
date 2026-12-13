@@ -668,6 +668,14 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       setDialogState(() => error = 'سؤال الاختيار الواحد يحتاج إجابة صحيحة واحدة فقط.');
                       return;
                     }
+                    if (type == 'true_false' &&
+                        (parsed.length != 2 ||
+                         !seen.contains('true') ||
+                         !seen.contains('false') ||
+                         correct.length != 1)) {
+                      setDialogState(() => error = 'سؤال صح أو خطأ يجب أن يحتوي الخيارين true وfalse وإجابة صحيحة واحدة فقط.');
+                      return;
+                    }
                     question.remove('correctTextAnswers');
                     question['options'] = parsed;
                     question.remove('correctOptionId');
