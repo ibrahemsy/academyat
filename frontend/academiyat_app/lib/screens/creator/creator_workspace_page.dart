@@ -407,7 +407,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                             leading: const Icon(Icons.video_library_outlined),
                             title: Text(channel['channelTitle']?.toString() ?? '—'),
                             subtitle: Text(
-                              '${channel['provider'] ?? 'youtube'} • ${channel['verificationStatus'] ?? 'pending'}\n${channel['channelUrl'] ?? ''}',
+                              '${channel['provider'] ?? 'YouTube'} • ${_channelStatusLabel(channel['verificationStatus'])}\n${channel['channelUrl'] ?? ''}',
                             ),
                             isThreeLine: true,
                           ),
