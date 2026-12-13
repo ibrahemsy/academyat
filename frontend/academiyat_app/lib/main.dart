@@ -2012,6 +2012,23 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       final body = response.bodyBytes.isEmpty
           ? <String, dynamic>{}
           : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 404) {
+        // A cached order may belong to a previous signed-in account or may
+        // have been removed. The API deliberately returns 404 for orders the
+        // current learner does not own; discard only this local stale pointer.
+        await _tokenStorage.delete(
+          key: 'course-order:${widget.academyId}:${widget.courseId}',
+        );
+        await _tokenStorage.delete(
+          key: 'course-checkout-request:${widget.academyId}:${widget.courseId}',
+        );
+        if (mounted) setState(() {
+          _manualOrderId = null;
+          _manualOrderStatus = null;
+          _enrollmentMessage = 'تعذر العثور على طلب الدفع لهذا الحساب. يمكنك إرسال طلب جديد عند الحاجة.';
+        });
+        return;
+      }
       if (response.statusCode != 200 || body is! Map) {
         throw Exception(body is Map
             ? body['code'] ?? 'تعذر تحديث حالة الطلب'
