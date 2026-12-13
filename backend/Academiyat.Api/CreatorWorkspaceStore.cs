@@ -622,7 +622,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
                 FROM creator_payout_requests
                 WHERE creator_profile_id = @workspace
                   AND currency_code = @currency
-                  AND status IN ('requested','under_review','approved','processing');
+                  AND status IN ('requested','under_review','approved','processing','paid');
                 """, connection, transaction))
             {
                 pending.Parameters.AddWithValue("workspace", workspaceId);
@@ -658,6 +658,140 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             await transaction.RollbackAsync(cancellationToken);
             throw;
         }
+    }
+
+    public async Task<IReadOnlyList<object>> ListAdminPayoutRequestsAsync(
+        string? status, int limit, int offset, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return [];
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+            { "requested", "under_review", "approved", "processing", "paid", "rejected", "failed", "cancelled" };
+        if (!string.IsNullOrWhiteSpace(status) && !allowed.Contains(status)) return [];
+        var rows = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT p.id, p.creator_profile_id, w.user_id, u.email,
+                   w.public_slug, p.currency_code, p.amount_minor,
+                   p.payout_provider, p.destination_reference, p.status,
+                   p.reviewed_by, p.provider_payout_reference,
+                   p.created_at, p.updated_at
+            FROM creator_payout_requests p
+            JOIN creator_workspaces w ON w.id = p.creator_profile_id
+            JOIN academy_users u ON u.id = w.user_id
+            WHERE (@status IS NULL OR p.status = @status)
+            ORDER BY p.created_at ASC, p.id ASC
+            LIMIT @limit OFFSET @offset;
+            """, connection);
+        command.Parameters.AddWithValue("status", (object?)status ?? DBNull.Value);
+        command.Parameters.AddWithValue("limit", Math.Clamp(limit, 1, 100));
+        command.Parameters.AddWithValue("offset", Math.Max(0, offset));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            rows.Add(new
+            {
+                id = reader.GetGuid(0),
+                creatorProfileId = reader.GetGuid(1),
+                userId = reader.GetGuid(2),
+                email = reader.GetString(3),
+                publicSlug = reader.GetString(4),
+                currencyCode = reader.GetString(5).Trim(),
+                amountMinor = reader.GetInt64(6),
+                payoutProvider = reader.GetString(7),
+                destinationReference = reader.GetString(8),
+                status = reader.GetString(9),
+                reviewedBy = reader.IsDBNull(10) ? (Guid?)null : reader.GetGuid(10),
+                providerPayoutReference = reader.IsDBNull(11) ? null : reader.GetString(11),
+                createdAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(12), DateTimeKind.Utc)),
+                updatedAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(13), DateTimeKind.Utc))
+            });
+        }
+        return rows;
+    }
+
+    public async Task<string?> ReviewPayoutRequestAsync(
+        Guid requestId, Guid reviewerId, string newStatus, string? providerReference,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (newStatus is not ("under_review" or "approved" or "processing" or "paid" or "rejected" or "failed"))
+            return "invalid_payout_status";
+        var reference = string.IsNullOrWhiteSpace(providerReference) ? null : providerReference.Trim();
+        if (reference?.Length > 180) return "invalid_provider_reference";
+        if (newStatus == "paid" && string.IsNullOrWhiteSpace(reference))
+            return "provider_reference_required_for_paid";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT status, creator_profile_id, currency_code, amount_minor
+            FROM creator_payout_requests WHERE id = @id FOR UPDATE;
+            """, connection, transaction);
+        command.Parameters.AddWithValue("id", requestId);
+        string current;
+        Guid workspaceId;
+        string currency;
+        long amount;
+        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
+        {
+            if (!await reader.ReadAsync(cancellationToken)) return "payout_request_not_found";
+            current = reader.GetString(0);
+            workspaceId = reader.GetGuid(1);
+            currency = reader.GetString(2).Trim();
+            amount = reader.GetInt64(3);
+        }
+
+        var permitted = current switch
+        {
+            "requested" => newStatus is "under_review" or "rejected",
+            "under_review" => newStatus is "approved" or "rejected",
+            "approved" => newStatus is "processing" or "rejected",
+            "processing" => newStatus is "paid" or "failed",
+            _ => false
+        };
+        if (!permitted) return "invalid_payout_transition";
+
+        if (newStatus == "paid")
+        {
+            await using var balance = new NpgsqlCommand("""
+                SELECT COALESCE(SUM(creator_amount_minor), 0)::bigint
+                FROM marketplace_commission_entries
+                WHERE creator_profile_id = @workspace AND currency_code = @currency
+                  AND status = 'available'
+                  AND (available_at IS NULL OR available_at <= now());
+                """, connection, transaction);
+            balance.Parameters.AddWithValue("workspace", workspaceId);
+            balance.Parameters.AddWithValue("currency", currency);
+            var available = Convert.ToInt64(await balance.ExecuteScalarAsync(cancellationToken) ?? 0L);
+            await using var otherReservations = new NpgsqlCommand("""
+                SELECT COALESCE(SUM(amount_minor), 0)::bigint
+                FROM creator_payout_requests
+                WHERE creator_profile_id = @workspace AND currency_code = @currency
+                  AND id <> @id
+                  AND status IN ('requested','under_review','approved','processing','paid');
+                """, connection, transaction);
+            otherReservations.Parameters.AddWithValue("workspace", workspaceId);
+            otherReservations.Parameters.AddWithValue("currency", currency);
+            otherReservations.Parameters.AddWithValue("id", requestId);
+            var reserved = Convert.ToInt64(await otherReservations.ExecuteScalarAsync(cancellationToken) ?? 0L);
+            if (amount > Math.Max(0L, available - reserved))
+                return "payout_balance_no_longer_available";
+        }
+
+        await using var update = new NpgsqlCommand("""
+            UPDATE creator_payout_requests
+            SET status = @status, reviewed_by = @reviewer,
+                provider_payout_reference = COALESCE(@reference, provider_payout_reference),
+                updated_at = now()
+            WHERE id = @id;
+            """, connection, transaction);
+        update.Parameters.AddWithValue("status", newStatus);
+        update.Parameters.AddWithValue("reviewer", reviewerId);
+        update.Parameters.AddWithValue("reference", (object?)reference ?? DBNull.Value);
+        update.Parameters.AddWithValue("id", requestId);
+        await update.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
     }
 
     public async Task<object?> GetFinanceSnapshotAsync(Guid userId, CancellationToken cancellationToken)
