@@ -166,6 +166,35 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     }
   }
 
+  Future<void> _resubmit() async {
+    if (_saving) return;
+    setState(() { _saving = true; _message = null; _messageIsError = false; });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/creator/workspace/resubmit'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode != 200) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code == 'workspace_not_resubmittable'
+            ? 'لا يمكن إعادة تقديم الطلب في حالته الحالية.'
+            : 'تعذرت إعادة تقديم الطلب (HTTP ' + response.statusCode.toString() + ').');
+      }
+      if (mounted) setState(() { _message = 'أُعيد تقديم طلبك للمراجعة.'; _messageIsError = false; });
+      await _load();
+    } catch (error) {
+      if (mounted) setState(() { _message = error.toString().replaceFirst('Exception: ', ''); _messageIsError = true; });
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   Future<void> _linkYouTube() async {
     if (_linking) return;
     final id = _channelId.text.trim();
@@ -270,6 +299,15 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         subtitle: Text('الحالة: ${_workspace!['status'] ?? '—'}'),
                       ),
                     ),
+                    if (_workspace!['status'] == 'rejected' || _workspace!['status'] == 'draft')
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: OutlinedButton.icon(
+                          onPressed: _saving ? null : _resubmit,
+                          icon: const Icon(Icons.replay),
+                          label: const Text('إعادة تقديم مساحة المنشئ للمراجعة'),
+                        ),
+                      ),
                     const SizedBox(height: 16),
                     Text('ربط قناة YouTube', style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
