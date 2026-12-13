@@ -734,7 +734,11 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         long amount;
         await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
         {
-            if (!await reader.ReadAsync(cancellationToken)) return "payout_request_not_found";
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                return "payout_request_not_found";
+            }
             current = reader.GetString(0);
             workspaceId = reader.GetGuid(1);
             currency = reader.GetString(2).Trim();
@@ -749,7 +753,11 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             "processing" => newStatus is "paid" or "failed",
             _ => false
         };
-        if (!permitted) return "invalid_payout_transition";
+        if (!permitted)
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+            return "invalid_payout_transition";
+        }
 
         // Serialize payout settlement with new payout requests for this creator.
         // Both flows lock the same workspace row before calculating reserved funds,
@@ -760,7 +768,10 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         {
             workspaceLock.Parameters.AddWithValue("workspace", workspaceId);
             if (await workspaceLock.ExecuteScalarAsync(cancellationToken) is null)
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
                 return "creator_workspace_not_found";
+            }
         }
 
         if (newStatus == "paid")
@@ -787,7 +798,10 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             otherReservations.Parameters.AddWithValue("id", requestId);
             var reserved = Convert.ToInt64(await otherReservations.ExecuteScalarAsync(cancellationToken) ?? 0L);
             if (amount > Math.Max(0L, available - reserved))
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
                 return "payout_balance_no_longer_available";
+            }
         }
 
         await using var update = new NpgsqlCommand("""
