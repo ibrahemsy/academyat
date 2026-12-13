@@ -12,6 +12,7 @@ class AuthService {
   final String? baseUrl;
   final FlutterSecureStorage _storage;
   Future<bool>? _refreshInFlight;
+  bool _isLoggingOut = false;
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -62,6 +63,9 @@ class AuthService {
   /// Coalesce concurrent refresh attempts so a rotating refresh token is
   /// never submitted multiple times by simultaneous feature requests.
   Future<bool> refreshAccessToken() {
+    // Once logout begins, do not start a new rotation that could recreate a
+    // credential after the local session has been cleared.
+    if (_isLoggingOut) return Future<bool>.value(false);
     final active = _refreshInFlight;
     if (active != null) return active;
 
@@ -237,20 +241,36 @@ class AuthService {
   }
 
   Future<void> logout() async {
-    final refresh = await readRefreshToken();
-    if (refresh != null && refresh.isNotEmpty) {
-      try {
-        await http
-            .post(
-              Uri.parse('$_base/api/v1/auth/logout'),
-              headers: {'Content-Type': 'application/json'},
-              body: jsonEncode({'refreshToken': refresh}),
-            )
-            .timeout(const Duration(seconds: 10));
-      } catch (_) {
-        // Local sign-out must still complete when the server is unreachable.
+    _isLoggingOut = true;
+    try {
+      // A refresh already in flight may rotate the credential. Wait for it,
+      // then revoke the newest token rather than leaving its replacement alive.
+      final activeRefresh = _refreshInFlight;
+      if (activeRefresh != null) {
+        try {
+          await activeRefresh;
+        } catch (_) {
+          // Continue with local sign-out even if refresh failed.
+        }
       }
+
+      final refresh = await readRefreshToken();
+      if (refresh != null && refresh.isNotEmpty) {
+        try {
+          await http
+              .post(
+                Uri.parse('$_base/api/v1/auth/logout'),
+                headers: {'Content-Type': 'application/json'},
+                body: jsonEncode({'refreshToken': refresh}),
+              )
+              .timeout(const Duration(seconds: 10));
+        } catch (_) {
+          // Local sign-out must still complete when the server is unreachable.
+        }
+      }
+      await clearToken();
+    } finally {
+      _isLoggingOut = false;
     }
-    await clearToken();
   }
 }
