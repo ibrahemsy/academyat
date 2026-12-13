@@ -576,6 +576,42 @@ public sealed class IdentityStore : IAsyncDisposable
         }
     }
 
+    public async Task<IReadOnlyList<JsonObject>> ListActiveAcademiesAsync(CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<JsonObject>();
+
+        var academies = new List<JsonObject>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, display_name::text, stage
+            FROM academies
+            WHERE status = 'active'
+            ORDER BY id;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            JsonNode? displayName;
+            try
+            {
+                displayName = JsonNode.Parse(reader.GetString(1));
+            }
+            catch (JsonException)
+            {
+                displayName = new JsonObject();
+            }
+
+            academies.Add(new JsonObject
+            {
+                ["id"] = reader.GetString(0),
+                ["displayName"] = displayName?.DeepClone(),
+                ["stage"] = reader.GetString(2)
+            });
+        }
+
+        return academies;
+    }
+
     public async Task<string?> CreateAcademyAsync(
         string academyId, JsonObject displayName, string stage, string registrationMode,
         CancellationToken cancellationToken)
