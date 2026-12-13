@@ -25,12 +25,12 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) {
       throw Exception('سجّل الدخول أولاً.');
     }
     final response = await http.get(
-      Uri.parse('$apiBaseUrl/api/v1/me/memberships'),
+      Uri.parse('$apiBaseUrl/api/v1/auth/me'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
     if (response.statusCode == 401) {
@@ -41,8 +41,14 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
       throw Exception('تعذر تحميل العضويات (HTTP ${response.statusCode})');
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! List) throw const FormatException('صيغة العضويات غير صحيحة');
-    return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    if (decoded is! Map || decoded['memberships'] is! List) {
+      throw const FormatException('صيغة عضويات الحساب غير صحيحة');
+    }
+    return (decoded['memberships'] as List)
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .where((m) => m['status'] == 'active')
+        .toList();
   }
 
   @override
