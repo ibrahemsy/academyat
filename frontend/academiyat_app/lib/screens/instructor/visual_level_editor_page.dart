@@ -100,7 +100,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       _message = null;
     });
     try {
-      final token = await _auth.readToken();
+      final token = await _auth.ensureAccessToken();
       if (token == null) throw Exception('سجّل الدخول.');
       final payload = Map<String, dynamic>.from(_raw ?? {});
       payload['id'] = widget.levelId;
