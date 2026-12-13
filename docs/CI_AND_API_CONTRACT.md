@@ -90,6 +90,6 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 ## 4. Non-claims
 
 - This file does not prove CI is green.  
-- Refresh/logout implementation is committed but has not yet passed CI or staging verification.
+- Refresh/logout implementation and PostgreSQL integration coverage (single-use rotation, replay-family revocation, logout revocation, and migration discovery) are committed; CI/staging verification is pending.
 - Bound ≠ production-tested.  
 - No secrets or real API hosts are stored here.
