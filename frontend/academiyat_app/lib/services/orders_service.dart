@@ -20,20 +20,47 @@ class OrdersService {
   }
 
   Future<List<Map<String, dynamic>>> listMyOrders() async {
-    final token = await _token();
-    final response = await http.get(
-      Uri.parse('$_base/api/v1/learning/orders'),
-      headers: {'Authorization': 'Bearer $token'},
-    ).timeout(const Duration(seconds: 15));
-    if (response.statusCode == 404) return const [];
-    if (response.statusCode != 200) {
-      throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode})');
+    const pageSize = 100;
+    const maximumPages = 100;
+    final orders = <Map<String, dynamic>>[];
+    var offset = 0;
+
+    for (var pageNumber = 0; pageNumber < maximumPages; pageNumber++) {
+      final token = await _token();
+      final uri = Uri.parse('$_base/api/v1/learning/orders').replace(
+        queryParameters: {
+          'limit': '$pageSize',
+          'offset': '$offset',
+        },
+      );
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode == 404 && pageNumber == 0) return const [];
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode})');
+      }
+
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      final list = decoded is List
+          ? decoded
+          : (decoded is Map ? decoded['orders'] as List? ?? const [] : const []);
+      final page = list
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      orders.addAll(page);
+
+      final hasMore = decoded is Map
+          ? decoded['hasMore'] == true
+          : page.length == pageSize;
+      if (!hasMore || page.isEmpty) return orders;
+      offset += page.length;
     }
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    final list = decoded is List
-        ? decoded
-        : (decoded is Map ? decoded['orders'] as List? ?? const [] : const []);
-    return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+
+    // Do not silently present a truncated history as a complete result.
+    throw Exception('قائمة الطلبات تتجاوز الحد الآمن للتحميل. استخدم العرض المرحلي.');
   }
 
   Future<Map<String, dynamic>> getOrder(String orderId) async {
