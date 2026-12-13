@@ -354,6 +354,144 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     }
   }
 
+  Future<void> _editAssessment({Map<String, dynamic>? existing}) async {
+    final idController = TextEditingController(
+      text: existing?['id']?.toString() ?? '',
+    );
+    final titleController = TextEditingController(
+      text: existing?['title'] is Map
+          ? (existing?['title']['ar'] ?? '').toString()
+          : existing?['title']?.toString() ?? '',
+    );
+    final questionsController = TextEditingController(
+      text: const JsonEncoder.withIndent('  ').convert(
+        existing?['questions'] ?? <dynamic>[],
+      ),
+    );
+    String? validationError;
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: Text(existing == null ? 'إنشاء اختبار' : 'تحرير الاختبار'),
+            content: SizedBox(
+              width: 640,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: idController,
+                      enabled: existing == null,
+                      decoration: const InputDecoration(
+                        labelText: 'رمز الاختبار',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: titleController,
+                      decoration: const InputDecoration(
+                        labelText: 'عنوان الاختبار',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: questionsController,
+                      minLines: 8,
+                      maxLines: 16,
+                      style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                      decoration: const InputDecoration(
+                        labelText: 'أسئلة الاختبار بصيغة JSON',
+                        helperText: 'كل سؤال يحتاج id وprompt وtype، ويمكن إضافة choices لأسئلة الاختيار.',
+                        alignLabelWithHint: true,
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    if (validationError != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        validationError!,
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  final id = idController.text.trim();
+                  final title = titleController.text.trim();
+                  if (id.isEmpty || title.isEmpty) {
+                    setDialogState(() => validationError = 'رمز الاختبار وعنوانه مطلوبان.');
+                    return;
+                  }
+                  try {
+                    final decoded = jsonDecode(questionsController.text);
+                    if (decoded is! List) {
+                      throw const FormatException('يجب أن تكون الأسئلة قائمة JSON.');
+                    }
+                    final questions = decoded.whereType<Map>()
+                        .map((item) => Map<String, dynamic>.from(item))
+                        .toList(growable: false);
+                    if (questions.length != decoded.length ||
+                        questions.any((q) => (q['id']?.toString().trim() ?? '').isEmpty)) {
+                      throw const FormatException('كل سؤال يجب أن يكون كائناً وله رمز id.');
+                    }
+                    final ids = questions.map((q) => q['id'].toString()).toSet();
+                    if (ids.length != questions.length) {
+                      throw const FormatException('رموز الأسئلة يجب ألا تتكرر.');
+                    }
+                    Navigator.pop(dialogContext, {
+                      ...?existing,
+                      'id': id,
+                      'documentType': 'assessment',
+                      'title': {'ar': title, 'en': title},
+                      'questions': questions,
+                    });
+                  } on FormatException catch (error) {
+                    setDialogState(() => validationError = error.message);
+                  }
+                },
+                child: const Text('حفظ'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    idController.dispose();
+    titleController.dispose();
+    questionsController.dispose();
+    if (result == null || !mounted) return;
+
+    final assessments = (_raw?['assessments'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+    final index = assessments.indexWhere((item) => item['id'] == result['id']);
+    if (index >= 0) {
+      assessments[index] = result;
+    } else {
+      assessments.add(result);
+    }
+    setState(() {
+      _raw ??= <String, dynamic>{};
+      _raw!['assessments'] = assessments;
+      _message = 'تم تحديث بيانات الاختبار محلياً. اضغط حفظ المستوى لإرسال التغييرات للخادم.';
+      _error = false;
+    });
+  }
+
   void _addUnit() {
     setState(() {
       _units.add(_UnitDraft(id: 'unit-${_units.length + 1}', title: 'وحدة جديدة'));
@@ -488,6 +626,48 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'الاختبارات والتقييمات',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: _saving || _uploadingMedia
+                            ? null
+                            : () => _editAssessment(),
+                        icon: const Icon(Icons.add),
+                        label: const Text('اختبار'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ...((_raw?['assessments'] as List? ?? const [])
+                      .whereType<Map>()
+                      .map((item) => Map<String, dynamic>.from(item))
+                      .map((assessment) {
+                    final title = assessment['title'] is Map
+                        ? (assessment['title']['ar'] ?? assessment['title']['en'] ?? assessment['id'])
+                        : (assessment['title'] ?? assessment['id']);
+                    final count = (assessment['questions'] as List? ?? const []).length;
+                    return Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.quiz_outlined),
+                        title: Text(title?.toString() ?? 'اختبار'),
+                        subtitle: Text('${assessment['id']} • $count سؤال'),
+                        trailing: IconButton(
+                          tooltip: 'تحرير الاختبار والأسئلة',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: _saving || _uploadingMedia
+                              ? null
+                              : () => _editAssessment(existing: assessment),
+                        ),
+                      ),
+                    );
+                  })),
                   const SizedBox(height: 80),
                 ],
               ),
