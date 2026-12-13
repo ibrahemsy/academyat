@@ -103,3 +103,8 @@ The idempotency replay lookup is read-only and does not acquire an order-row loc
 
 
 Database integrity now mirrors the manual evidence policy: Sham Cash review rows require a nonblank transfer reference, and all stored references are limited to 500 characters with control characters rejected. These checks protect the persistence boundary even if a future writer bypasses the HTTP validation policy.
+
+
+### Snapshot-to-order monetary integrity (13 Dec 2026)
+
+A deferred PostgreSQL constraint trigger now verifies that the immutable course snapshot agrees with both the single persisted order line and the order header: currency, subtotal, discount, and total must match exactly. Snapshot monetary values must be integral JSON numbers. The migration is `20261213_checkout_snapshot_order_totals.sql`; the PostgreSQL migration integration test checks its registered function and migration history. The database integration test still requires `ACADEMIYAT_TEST_CONNECTION_STRING` and is not claimed as executed in this environment.
