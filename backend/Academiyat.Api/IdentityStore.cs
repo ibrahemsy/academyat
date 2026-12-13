@@ -1044,6 +1044,7 @@ public sealed class IdentityStore : IAsyncDisposable
             INSERT INTO course_enrollments (id, academy_id, course_id, user_id, status)
             SELECT @id, @academy, @course, m.user_id, 'active'
             FROM academy_memberships m
+            JOIN academy_users u ON u.id = m.user_id AND u.is_active = true
             JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
             WHERE m.academy_id = @academy AND m.user_id = @user
               AND m.status = 'active' AND m.role = 'student'
