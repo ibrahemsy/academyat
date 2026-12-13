@@ -120,7 +120,7 @@ public static class EducatorCreatorEndpoints
 
         app.MapPost("/api/v1/educator/credentials/evidence", async (
             IFormFile file, ClaimsPrincipal principal, EducatorStore educator,
-            PrivateMediaStore media, CancellationToken ct) =>
+            PrivateMediaStore media, IdentityStore identity, CancellationToken ct) =>
         {
             var userId = ActorId(principal);
             if (userId is null) return Results.Unauthorized();
@@ -159,7 +159,10 @@ public static class EducatorCreatorEndpoints
                 await media.DeleteAsync(stored.StorageKey);
                 return Results.Problem(title: "Evidence could not be registered", statusCode: 503);
             }
-            return Results.Created($"/api/v1/educator/credentials/evidence/{assetId}", new
+            await identity.RecordAuditEventAsync(userId, null, "educator.credential_evidence_uploaded",
+                "educator_evidence_asset", assetId.ToString("D"),
+                new JsonObject { ["sizeBytes"] = stored.SizeBytes, ["sha256"] = stored.Sha256 }, ct);
+            return Results.Ok(new
             {
                 evidenceStorageKey = stored.StorageKey,
                 contentType = stored.ContentType,
