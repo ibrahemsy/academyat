@@ -1,0 +1,205 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import '../../core/api_config.dart';
+import '../../services/auth_service.dart';
+import '../auth/auth_page.dart';
+
+class AdminDashboardPage extends StatefulWidget {
+  const AdminDashboardPage({super.key});
+
+  @override
+  State<AdminDashboardPage> createState() => _AdminDashboardPageState();
+}
+
+class _AdminDashboardPageState extends State<AdminDashboardPage> {
+  final _auth = AuthService();
+  final _academyId = TextEditingController();
+  final _academyAr = TextEditingController();
+  final _courseAcademy = TextEditingController();
+  final _courseId = TextEditingController();
+  final _courseTitleAr = TextEditingController();
+  String _stage = 'professional';
+  bool _busy = false;
+  String? _message;
+  bool _messageIsError = false;
+
+  @override
+  void dispose() {
+    _academyId.dispose();
+    _academyAr.dispose();
+    _courseAcademy.dispose();
+    _courseId.dispose();
+    _courseTitleAr.dispose();
+    super.dispose();
+  }
+
+  Future<String> _token() async {
+    final t = await _auth.readToken();
+    if (t == null || t.isEmpty) throw Exception('سجّل الدخول أولاً بصلاحية إدارة.');
+    return t;
+  }
+
+  Future<void> _createAcademy() async {
+    if (_busy) return;
+    setState(() { _busy = true; _message = null; });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'id': _academyId.text.trim(),
+          'title': {'ar': _academyAr.text.trim(), 'en': _academyAr.text.trim()},
+          'stage': _stage,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??
+            'تعذر إنشاء الأكاديمية (HTTP ${response.statusCode})');
+      }
+      setState(() {
+        _message = 'تم إنشاء الأكاديمية ${_academyId.text.trim()}';
+        _messageIsError = false;
+      });
+    } catch (e) {
+      setState(() {
+        _message = e.toString().replaceFirst('Exception: ', '');
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _createCourse() async {
+    if (_busy) return;
+    setState(() { _busy = true; _message = null; });
+    try {
+      final token = await _token();
+      final academyId = _courseAcademy.text.trim();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'id': _courseId.text.trim(),
+          'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleAr.text.trim()},
+          'stage': _stage,
+          'pricing': {'isFree': true, 'amountMinor': 0, 'currencyCode': 'USD'},
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??
+            'تعذر إنشاء الدورة (HTTP ${response.statusCode})');
+      }
+      setState(() {
+        _message = 'تم إنشاء الدورة ${_courseId.text.trim()} في $academyId';
+        _messageIsError = false;
+      });
+    } catch (e) {
+      setState(() {
+        _message = e.toString().replaceFirst('Exception: ', '');
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('لوحة الإدارة العامة')),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text('إنشاء أكاديمية', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _academyId,
+              decoration: const InputDecoration(labelText: 'رمز الأكاديمية', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _academyAr,
+              decoration: const InputDecoration(labelText: 'الاسم بالعربية', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              value: _stage,
+              decoration: const InputDecoration(labelText: 'المرحلة', border: OutlineInputBorder()),
+              items: const [
+                DropdownMenuItem(value: 'basic', child: Text('أساسي')),
+                DropdownMenuItem(value: 'secondary', child: Text('ثانوي')),
+                DropdownMenuItem(value: 'university', child: Text('جامعي')),
+                DropdownMenuItem(value: 'professional', child: Text('مهني')),
+              ],
+              onChanged: (v) => setState(() => _stage = v ?? 'professional'),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _busy ? null : _createAcademy,
+              child: const Text('إنشاء الأكاديمية'),
+            ),
+            const Divider(height: 40),
+            Text('إنشاء دورة (مجانية)', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _courseAcademy,
+              decoration: const InputDecoration(labelText: 'رمز الأكاديمية', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _courseId,
+              decoration: const InputDecoration(labelText: 'رمز الدورة', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _courseTitleAr,
+              decoration: const InputDecoration(labelText: 'عنوان الدورة', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _busy ? null : _createCourse,
+              child: const Text('إنشاء الدورة'),
+            ),
+            if (_message != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                _message!,
+                style: TextStyle(
+                  color: _messageIsError
+                      ? Theme.of(context).colorScheme.error
+                      : Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
+            if (_busy) ...[
+              const SizedBox(height: 16),
+              const LinearProgressIndicator(),
+            ],
+            const SizedBox(height: 24),
+            OutlinedButton(
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                );
+              },
+              child: const Text('إدارة الحساب / تسجيل الدخول'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
