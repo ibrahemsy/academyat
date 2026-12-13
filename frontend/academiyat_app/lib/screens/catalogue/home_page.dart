@@ -3,11 +3,13 @@ import '../../models/catalogue.dart';
 import '../../services/catalogue_service.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
+import '../auth/change_password_page.dart';
 import '../student/learning_dashboard_page.dart';
 import '../student/orders_page.dart';
 import '../admin/payment_orders_page.dart';
 import '../admin/academy_workspace_page.dart';
 import '../admin/admin_dashboard_page.dart';
+import '../admin/reports_page.dart';
 import '../instructor/instructor_workspace_page.dart';
 import '../creator/creator_workspace_page.dart';
 import '../creator/earnings_page.dart';
@@ -86,6 +88,8 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       _navTile(Icons.video_camera_front_outlined, 'مساحة المنشئ', () => go(const CreatorWorkspacePage())),
       _navTile(Icons.account_balance_wallet_outlined, 'أرباح المنشئ', () => go(const CreatorEarningsPage())),
       _navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())),
+      _navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())),
+      _navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())),
       _navTile(Icons.account_circle_outlined, 'الحساب / تسجيل الدخول', () => go(const AuthPage())),
     ];
   }
