@@ -88,3 +88,5 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 - Checkout idempotency is unique per learner, not globally. This prevents one learner from reserving another learner's client-generated key while preserving same-learner replay protection across academies.
 
 - The legacy free-course enrollment path now also requires the learner account itself to be active, in addition to an active student membership and academy. This keeps free enrollment eligibility aligned with the paid-settlement path and blocks disabled accounts from creating new enrollments.
+
+- The learner app treats an order-detail `404` as a stale local order pointer (including an order cached before an account switch): it clears that course's cached order ID and unresolved checkout request key, while preserving the normal error/retry behavior for other HTTP failures.
