@@ -100,7 +100,7 @@ public sealed class SqlMigrationCatalogTests
         using var directory = new TemporaryDirectory();
         File.WriteAllText(
             Path.Combine(directory.Path, "20261206_multiple_transactions.sql"),
-            "BEGIN;\\nSELECT 1;\\nCOMMIT;\\nBEGIN;\\nSELECT 2;\\nCOMMIT;\\n");
+            "BEGIN;\nSELECT 1;\nCOMMIT;\nBEGIN;\nSELECT 2;\nCOMMIT;\n");
 
         Assert.Throws<InvalidOperationException>(
             () => SqlMigrationCatalog.Discover(directory.Path));
