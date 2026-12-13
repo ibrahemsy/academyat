@@ -52,7 +52,19 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
   }
 
   String _amount(Map<String, dynamic> row) =>
-      '${row['amountMinor'] ?? 0} ${row['currencyCode'] ?? ''}';
+      '${row['amountMinor'] ?? 0} ${row['currencyCode'] ?? ''} (وحدة صغرى)';
+
+  String _statusLabel(String? value) => switch (value) {
+    'requested' => 'طلب جديد',
+    'under_review' => 'قيد المراجعة',
+    'approved' => 'معتمد',
+    'processing' => 'قيد التحويل',
+    'paid' => 'مدفوع',
+    'rejected' => 'مرفوض',
+    'failed' => 'فشل التحويل',
+    'cancelled' => 'ملغى',
+    _ => value ?? '—',
+  };
 
   String _date(dynamic value) {
     final date = DateTime.tryParse(value?.toString() ?? '');
@@ -194,7 +206,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
                         return Card(child: ExpansionTile(
                           leading: const Icon(Icons.account_balance_wallet_outlined),
                           title: Text('${row['email'] ?? 'منشئ'} • ${_amount(row)}'),
-                          subtitle: Text('${row['publicSlug'] ?? ''} • ${row['status'] ?? ''} • ${_date(row['createdAt'])}'),
+                          subtitle: Text('${row['publicSlug'] ?? ''} • ${_statusLabel(row['status']?.toString())} • ${_date(row['createdAt'])}'),
                           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           children: [
                             ListTile(title: const Text('طريقة الاستلام'), subtitle: Text('${row['payoutProvider'] ?? '—'}')),
