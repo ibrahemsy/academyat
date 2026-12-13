@@ -52,6 +52,14 @@ public sealed class ManualCheckoutEvidencePolicyTests
             "sham_cash", string.Concat(Enumerable.Repeat("😀", ManualCheckoutEvidencePolicy.MaximumReferenceLength + 1))));
     }
 
+    [Theory]
+    [InlineData("\\uD800")]
+    [InlineData("\\uDC00")]
+    public void Rejects_unpaired_utf16_surrogates(string reference)
+    {
+        Assert.False(ManualCheckoutEvidencePolicy.IsValid("sham_cash", reference));
+    }
+
     [Fact]
     public void Accepts_reference_with_mixed_arabic_and_latin_text_at_character_limit()
     {
