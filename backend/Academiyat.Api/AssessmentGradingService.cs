@@ -230,7 +230,7 @@ public sealed class AssessmentGradingService(
                 continue;
             }
 
-            if (questionType is not ("single_choice" or "multiple_choice"))
+            if (questionType is not ("single_choice" or "multiple_choice" or "true_false"))
                 return (null, "unsupported_question_type");
             if (!question.TryGetProperty("options", out var options)
                 || options.ValueKind != JsonValueKind.Array)
@@ -249,6 +249,11 @@ public sealed class AssessmentGradingService(
             }
             if (validOptions.Count < 2)
                 return (null, "choice_question_requires_two_options");
+            if (questionType == "true_false"
+                && (validOptions.Count != 2
+                    || !validOptions.Contains("true")
+                    || !validOptions.Contains("false")))
+                return (null, "true_false_requires_true_and_false_options");
 
             var correct = new HashSet<string>(StringComparer.Ordinal);
             if (question.TryGetProperty("correctOptionIds", out var correctIds))
@@ -273,7 +278,7 @@ public sealed class AssessmentGradingService(
                 return (null, "question_has_no_answer_key");
             if (correct.Any(optionId => !validOptions.Contains(optionId)))
                 return (null, "answer_key_references_unknown_option");
-            if (questionType == "single_choice" && correct.Count != 1)
+            if (questionType is "single_choice" or "true_false" && correct.Count != 1)
                 return (null, "single_choice_requires_one_correct_option");
 
             if (answers.TryGetValue(questionId, out var supplied))
