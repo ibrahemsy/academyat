@@ -101,6 +101,12 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 - No secrets or real API hosts are stored here.
 
 
+## Order-list pagination validation alignment
+
+- Learner and academy-admin order-list endpoints now share `CourseOrderListPaginationPolicy`.
+- Both endpoints reject limits outside 1–100 and offsets outside 0–1,000,000 with HTTP 400 and `invalid_order_pagination`; they no longer silently clamp invalid learner requests.
+- The existing policy unit tests cover default values, maximum accepted values, and invalid boundaries. The learner API change is committed, but runtime/API tests remain pending CI.
+
 ## Latest migration-runner hardening
 
 - SQL migration catalog now rejects any SQL appended after the final `COMMIT;` while still allowing leading line/block comments; a regression test covers the comment-prefixed migration format used by this repository.
