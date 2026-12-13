@@ -130,4 +130,25 @@ public sealed class ManualCourseOrderPersistencePolicyTests
         Assert.False(ManualCourseOrderPersistencePolicy.AreReplayPayloadsEquivalent(
             "{", title, snapshot, title));
     }
+
+    [Theory]
+    [InlineData("[]", "{\"en\":\"Course\"}", "{\"courseId\":\"course-1\",\"title\":{\"en\":\"Course\"},\"pricing\":{\"currencyCode\":\"USD\",\"amountMinor\":1000,\"discountMinor\":100,\"totalMinor\":900}}", "{\"en\":\"Course\"}")]
+    [InlineData("{\"courseId\":\"course-1\",\"title\":{\"en\":\"Course\"},\"pricing\":{\"currencyCode\":\"USD\",\"amountMinor\":1000,\"discountMinor\":100,\"totalMinor\":900}}", "null", "{\"courseId\":\"course-1\",\"title\":{\"en\":\"Course\"},\"pricing\":{\"currencyCode\":\"USD\",\"amountMinor\":1000,\"discountMinor\":100,\"totalMinor\":900}}", "{\"en\":\"Course\"}")]
+    [InlineData("{\"courseId\":\"course-1\",\"title\":{\"en\":\"Course\"},\"pricing\":{\"currencyCode\":\"USD\",\"amountMinor\":1000,\"discountMinor\":100,\"totalMinor\":900}}", "{\"en\":\"Course\"}", "[]", "{\"en\":\"Course\"}")]
+    [InlineData("{\"courseId\":\"course-1\",\"title\":{\"en\":\"Course\"},\"pricing\":{\"currencyCode\":\"USD\",\"amountMinor\":1000,\"discountMinor\":100,\"totalMinor\":900}}", "{\"en\":\"Course\"}", "{\"courseId\":\"course-1\",\"title\":{\"en\":\"Course\"},\"pricing\":{\"currencyCode\":\"USD\",\"amountMinor\":1000,\"discountMinor\":100,\"totalMinor\":900}}", "[]")]
+    public void Rejects_replay_payloads_that_are_not_json_objects(
+        string storedSnapshot, string storedTitle, string requestedSnapshot, string requestedTitle)
+        => Assert.False(ManualCourseOrderPersistencePolicy.AreReplayPayloadsEquivalent(
+            storedSnapshot, storedTitle, requestedSnapshot, requestedTitle));
+
+    [Theory]
+    [InlineData(null, "{\"en\":\"Course\"}", "{\"courseId\":\"course-1\"}", "{\"en\":\"Course\"}")]
+    [InlineData("{\"courseId\":\"course-1\"}", null, "{\"courseId\":\"course-1\"}", "{\"en\":\"Course\"}")]
+    [InlineData("{", "{\"en\":\"Course\"}", "{\"courseId\":\"course-1\"}", "{\"en\":\"Course\"}")]
+    [InlineData("{\"courseId\":\"course-1\"}", "{", "{\"courseId\":\"course-1\"}", "{\"en\":\"Course\"}")]
+    public void Rejects_replay_payloads_with_missing_or_malformed_documents(
+        string? storedSnapshot, string? storedTitle, string? requestedSnapshot, string? requestedTitle)
+        => Assert.False(ManualCourseOrderPersistencePolicy.AreReplayPayloadsEquivalent(
+            storedSnapshot, storedTitle, requestedSnapshot, requestedTitle));
+
 }
