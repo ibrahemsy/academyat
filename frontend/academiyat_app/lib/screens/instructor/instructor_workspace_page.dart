@@ -128,6 +128,7 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
                       academyId: academyId,
                       courseId: courseId,
                       courseTitle: title,
+                      canEdit: true,
                     ),
                   ));
                 },
