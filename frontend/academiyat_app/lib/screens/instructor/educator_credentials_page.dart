@@ -16,12 +16,17 @@ class EducatorCredentialsPage extends StatefulWidget {
 class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   final _media = MediaService();
   final _auth = AuthService();
+  final _profileName = TextEditingController();
+  final _profileBio = TextEditingController();
   final _title = TextEditingController();
   final _organization = TextEditingController();
   final _country = TextEditingController();
   String _type = 'degree';
   String? _storageKey;
   String? _fileName;
+  bool _profileReady = false;
+  bool _checkingProfile = true;
+  bool _creatingProfile = false;
   bool _uploading = false;
   bool _saving = false;
   String? _message;
@@ -29,10 +34,88 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
 
   @override
   void dispose() {
+    _profileName.dispose();
+    _profileBio.dispose();
     _title.dispose();
     _organization.dispose();
     _country.dispose();
     super.dispose();
+  }
+
+  Future<void> _checkProfile() async {
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/educator/profile'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode == 200) {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        if (body is! Map) throw const FormatException('بيانات ملف المدرّس غير صحيحة.');
+        if (mounted) setState(() {
+          _profileReady = true;
+          _profileName.text = body['displayName']?.toString() ?? '';
+          _profileBio.text = body['biography']?.toString() ?? '';
+          _checkingProfile = false;
+        });
+        return;
+      }
+      if (response.statusCode != 404) {
+        throw Exception('تعذر التحقق من ملف المدرّس (HTTP ${response.statusCode}).');
+      }
+      if (mounted) setState(() => _checkingProfile = false);
+    } catch (error) {
+      if (mounted) setState(() {
+        _checkingProfile = false;
+        _message = error.toString().replaceFirst('Exception: ', '');
+        _isError = true;
+      });
+    }
+  }
+
+  Future<void> _createProfile() async {
+    if (_creatingProfile || _profileName.text.trim().isEmpty) {
+      setState(() { _message = 'أدخل اسم المدرّس أولاً.'; _isError = true; });
+      return;
+    }
+    setState(() { _creatingProfile = true; _message = null; });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/educator/profile'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'displayName': _profileName.text.trim(),
+          'biography': _profileBio.text.trim(),
+          'languages': <String>[],
+          'teachingModes': <String>[],
+          'publicProfile': false,
+          'categoryCodes': <String>[],
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code ?? 'تعذر إنشاء ملف المدرّس (HTTP ${response.statusCode}).');
+      }
+      if (mounted) setState(() {
+        _profileReady = true;
+        _message = 'تم إنشاء ملف المدرّس. يمكنك الآن إضافة الاعتمادات.';
+        _isError = false;
+      });
+    } catch (error) {
+      if (mounted) setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
+        _isError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _creatingProfile = false);
+    }
   }
 
   Future<void> _chooseAndUpload() async {
@@ -156,6 +239,29 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
               ),
             ),
             const SizedBox(height: 16),
+            if (_checkingProfile)
+              const Center(child: CircularProgressIndicator())
+            else if (!_profileReady) ...[
+              Text('إنشاء ملف المدرّس', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _profileName,
+                decoration: const InputDecoration(labelText: 'الاسم المهني', border: OutlineInputBorder()),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _profileBio,
+                maxLines: 3,
+                decoration: const InputDecoration(labelText: 'نبذة مهنية (اختياري)', border: OutlineInputBorder()),
+              ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: _creatingProfile ? null : _createProfile,
+                child: Text(_creatingProfile ? 'جارٍ إنشاء الملف...' : 'إنشاء ملف المدرّس'),
+              ),
+            ] else ...[
+              Text('إضافة اعتماد مهني', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: _type,
               decoration: const InputDecoration(
@@ -169,12 +275,13 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
                 DropdownMenuItem(value: 'experience', child: Text('إثبات خبرة')),
                 DropdownMenuItem(value: 'other', child: Text('أخرى')),
               ],
-              onChanged: _saving || _uploading ? null : (value) {
+              onChanged: !_profileReady || _saving || _uploading ? null : (value) {
                 if (value != null) setState(() => _type = value);
               },
             ),
             const SizedBox(height: 12),
             TextField(
+              enabled: _profileReady,
               controller: _title,
               decoration: const InputDecoration(
                 labelText: 'اسم الشهادة أو المؤهل',
@@ -183,6 +290,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
             ),
             const SizedBox(height: 12),
             TextField(
+              enabled: _profileReady,
               controller: _organization,
               decoration: const InputDecoration(
                 labelText: 'الجهة المانحة',
@@ -191,6 +299,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
             ),
             const SizedBox(height: 12),
             TextField(
+              enabled: _profileReady,
               controller: _country,
               maxLength: 2,
               textCapitalization: TextCapitalization.characters,
@@ -202,7 +311,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: _uploading || _saving ? null : _chooseAndUpload,
+              onPressed: !_profileReady || _uploading || _saving ? null : _chooseAndUpload,
               icon: _uploading
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.picture_as_pdf_outlined),
@@ -218,12 +327,13 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
             ],
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: _saving || _uploading ? null : _saveCredential,
+              onPressed: !_profileReady || _saving || _uploading ? null : _saveCredential,
               icon: _saving
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.save_outlined),
               label: Text(_saving ? 'جارٍ الحفظ...' : 'حفظ الاعتماد'),
             ),
+            ],
             if (_message != null) ...[
               const SizedBox(height: 12),
               Text(
