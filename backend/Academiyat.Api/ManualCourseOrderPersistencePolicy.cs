@@ -46,7 +46,13 @@ public static class ManualCourseOrderPersistencePolicy
                 || amountMinor != subtotalMinor
                 || !pricing.TryGetProperty("discountMinor", out var discount)
                 || !discount.TryGetInt64(out var discountMinorSnapshot)
-                || discountMinorSnapshot != discountMinor)
+                || discountMinorSnapshot != discountMinor
+                || !pricing.TryGetProperty("totalMinor", out var total)
+                || !total.TryGetInt64(out var totalMinor)
+                || totalMinor != subtotalMinor - discountMinor
+                || !snapshot.RootElement.TryGetProperty("title", out var snapshotTitle)
+                || snapshotTitle.ValueKind != JsonValueKind.Object
+                || !JsonElement.DeepEquals(title.RootElement, snapshotTitle))
                 return false;
 
             return true;
