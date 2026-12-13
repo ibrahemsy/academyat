@@ -94,7 +94,7 @@ class OrdersService {
 
   Future<Map<String, dynamic>> getOrder(String orderId) async {
     final token = await _token();
-    final response = await _client.get(
+    final response = await _get(
       Uri.parse('$_base/api/v1/learning/orders/${Uri.encodeComponent(orderId)}'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
