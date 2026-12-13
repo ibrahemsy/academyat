@@ -39,12 +39,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261212_checkout_enrollment_link_integrity',
                 '20261212_checkout_event_immutability',
                 '20261213_checkout_order_list_index',
-                '20261213_checkout_idempotency_scope'
+                '20261213_checkout_idempotency_scope',
+                '20261213_checkout_manual_evidence_integrity'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(9L, appliedCount);
+            Assert.Equal(10L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -72,6 +73,31 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await orderListIndex.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var manualEvidenceConstraints = new NpgsqlCommand("""
+            SELECT
+                EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'ck_course_manual_reviews_evidence_length'
+                      AND contype = 'c'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'ck_course_manual_reviews_evidence_no_controls'
+                      AND contype = 'c'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'ck_course_manual_reviews_sham_cash_reference'
+                      AND contype = 'c'
+                );
+            """, connection))
+        {
+            Assert.True((bool)(await manualEvidenceConstraints.ExecuteScalarAsync() ?? false));
         }
 
         await using (var checkoutConstraints = new NpgsqlCommand("""
