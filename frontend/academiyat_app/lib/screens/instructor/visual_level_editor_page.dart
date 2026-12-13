@@ -75,10 +75,18 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
           title: (u['title'] is Map ? u['title']['ar'] : u['title'])?.toString() ?? '',
         );
         for (final l in (u['lessons'] as List? ?? const []).whereType<Map>()) {
+          final lessonMedia = l['media'] is Map ? l['media'] as Map : const {};
+          final videos = (lessonMedia['videos'] as List? ?? const []).whereType<Map>();
+          final pdfs = (lessonMedia['pdfs'] as List? ?? const []).whereType<Map>();
+          final attachedAssetId = videos.isNotEmpty
+              ? videos.first['assetId']?.toString()
+              : pdfs.isNotEmpty
+                  ? pdfs.first['assetId']?.toString()
+                  : null;
           unit.lessons.add(_LessonDraft(
             id: l['id']?.toString() ?? 'lesson-${unit.lessons.length + 1}',
             title: (l['title'] is Map ? l['title']['ar'] : l['title'])?.toString() ?? '',
-            mediaId: l['mediaId']?.toString() ?? '',
+            mediaId: l['mediaId']?.toString() ?? attachedAssetId ?? '',
           ));
         }
         _units.add(unit);
@@ -160,8 +168,31 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     }
   }
 
+  bool _isPersistedLesson(String lessonId) {
+    final units = _raw?['units'];
+    if (units is! List) return false;
+    for (final unit in units.whereType<Map>()) {
+      final lessons = unit['lessons'];
+      if (lessons is List &&
+          lessons.whereType<Map>().any((item) => item['id']?.toString() == lessonId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   Future<void> _uploadLessonMedia(_LessonDraft lesson) async {
     if (_uploadingMedia || _saving || !mounted) return;
+    final lessonId = lesson.idCtrl.text.trim().isEmpty
+        ? lesson.id
+        : lesson.idCtrl.text.trim();
+    if (!_isPersistedLesson(lessonId)) {
+      setState(() {
+        _message = 'احفظ المستوى أولاً بعد إضافة الدرس أو تغيير رمزه، ثم ارفع ملفه.';
+        _error = true;
+      });
+      return;
+    }
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['mp4', 'webm', 'pdf'],
