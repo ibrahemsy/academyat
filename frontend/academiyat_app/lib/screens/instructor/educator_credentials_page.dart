@@ -29,6 +29,8 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   bool _creatingProfile = false;
   bool _uploading = false;
   bool _saving = false;
+  bool _loadingCredentials = false;
+  List<Map<String, dynamic>> _credentials = [];
   String? _message;
   bool _isError = false;
 
@@ -59,6 +61,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
           _profileBio.text = body['biography']?.toString() ?? '';
           _checkingProfile = false;
         });
+        await _loadCredentials();
         return;
       }
       if (response.statusCode != 404) {
@@ -108,6 +111,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         _message = 'تم إنشاء ملف المدرّس. يمكنك الآن إضافة الاعتمادات.';
         _isError = false;
       });
+      await _loadCredentials();
     } catch (error) {
       if (mounted) setState(() {
         _message = error.toString().replaceFirst('Exception: ', '');
@@ -115,6 +119,81 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
       });
     } finally {
       if (mounted) setState(() => _creatingProfile = false);
+    }
+  }
+
+  Future<void> _loadCredentials() async {
+    if (_loadingCredentials || !_profileReady) return;
+    setState(() => _loadingCredentials = true);
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) {
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/educator/credentials'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل الاعتمادات (HTTP ${response.statusCode}).');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! List) {
+        throw const FormatException('قائمة الاعتمادات المستلمة غير صحيحة.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _credentials = decoded
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList(growable: false);
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _message = error.toString().replaceFirst('Exception: ', '');
+          _isError = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _loadingCredentials = false);
+    }
+  }
+
+  Future<void> _submitCredential(String credentialId) async {
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) {
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/educator/credentials/${Uri.encodeComponent(credentialId)}/submit'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode != 200) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code ?? 'تعذر إرسال الاعتماد للمراجعة (HTTP ${response.statusCode}).');
+      }
+      if (!mounted) return;
+      setState(() {
+        _message = 'تم إرسال الاعتماد للمراجعة.';
+        _isError = false;
+      });
+      await _loadCredentials();
+    } catch (error) {
+      if (mounted) setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
+        _isError = true;
+      });
     }
   }
 
@@ -222,6 +301,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         _organization.clear();
         _country.clear();
       });
+      await _loadCredentials();
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -345,6 +425,68 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
                   : const Icon(Icons.save_outlined),
               label: Text(_saving ? 'جارٍ الحفظ...' : 'حفظ الاعتماد'),
             ),
+            ],
+            if (_profileReady) ...[
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'اعتماداتي المسجلة',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'تحديث القائمة',
+                    onPressed: _loadingCredentials ? null : _loadCredentials,
+                    icon: const Icon(Icons.refresh),
+                  ),
+                ],
+              ),
+              if (_loadingCredentials)
+                const Center(child: CircularProgressIndicator())
+              else if (_credentials.isEmpty)
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('لا توجد اعتمادات مسجلة حتى الآن.'),
+                  ),
+                )
+              else
+                ..._credentials.map((credential) {
+                  final status = credential['verificationStatus']?.toString() ?? 'unsubmitted';
+                  final statusLabel = switch (status) {
+                    'pending_review' => 'قيد المراجعة',
+                    'verified' => 'تم التحقق',
+                    'rejected' => 'مرفوض',
+                    _ => 'مسودة غير مرسلة',
+                  };
+                  final statusColor = switch (status) {
+                    'verified' => Colors.green,
+                    'rejected' => Theme.of(context).colorScheme.error,
+                    'pending_review' => Colors.orange,
+                    _ => Theme.of(context).colorScheme.secondary,
+                  };
+                  final id = credential['id']?.toString() ?? '';
+                  return Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.workspace_premium_outlined),
+                      title: Text(credential['title']?.toString() ?? 'اعتماد مهني'),
+                      subtitle: Text(
+                        '${credential['issuingOrganization'] ?? ''}\\n$statusLabel',
+                      ),
+                      isThreeLine: true,
+                      trailing: status == 'unsubmitted' && id.isNotEmpty
+                          ? TextButton(
+                              onPressed: _loadingCredentials || _saving
+                                  ? null
+                                  : () => _submitCredential(id),
+                              child: const Text('إرسال للمراجعة'),
+                            )
+                          : Icon(Icons.circle, color: statusColor, size: 12),
+                    ),
+                  );
+                }),
             ],
             if (_message != null) ...[
               const SizedBox(height: 12),
