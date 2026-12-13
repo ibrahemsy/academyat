@@ -1794,7 +1794,7 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academies a ON a.id = o.academy_id AND a.status = 'active'
             WHERE o.id = @order AND o.academy_id = @academy
               AND r.status = 'pending' AND o.status = 'pending_manual_review'
-            FOR UPDATE OF o, r;
+            FOR UPDATE OF o, r, reviewer_membership, reviewer, a;
             """, connection, transaction))
         {
             read.Parameters.AddWithValue("reviewer", reviewerId);
