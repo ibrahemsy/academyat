@@ -39,7 +39,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       _message = null;
     });
     try {
-      final token = await _auth.readToken();
+      final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) {
         throw Exception('سجّل الدخول أولاً.');
       }
