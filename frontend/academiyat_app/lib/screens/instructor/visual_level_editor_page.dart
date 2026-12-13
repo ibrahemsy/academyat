@@ -245,7 +245,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       if (!mounted) return;
       setState(() {
         lesson.mediaCtrl.text = decoded['assetId'].toString();
-        if (attachedVersion is num) _raw?['version'] = attachedVersion.toInt();
+        if (attachedVersion is num && _raw != null) {
+          _raw!['version'] = attachedVersion.toInt();
+        }
         _message = 'تم رفع الملف وربطه بالدرس بنجاح.';
         _error = false;
       });
