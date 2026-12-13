@@ -1686,8 +1686,7 @@ public sealed class IdentityStore : IAsyncDisposable
                            o.course_snapshot->'pricing'->>'currencyCode', r.evidence_reference
                     FROM marketplace_course_orders o
                     JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
-                    WHERE o.learner_user_id = @learner AND o.idempotency_key = @key
-                    FOR UPDATE;
+                    WHERE o.learner_user_id = @learner AND o.idempotency_key = @key;
                     """, connection, transaction);
                 existing.Parameters.AddWithValue("learner", learnerId);
                 existing.Parameters.AddWithValue("key", idempotencyKey);
