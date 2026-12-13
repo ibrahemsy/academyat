@@ -135,12 +135,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_checkout_snapshot_line_integrity',
                 '20261213_checkout_snapshot_order_totals',
                 '20261213_academy_invitations',
-                '20261213_auth_refresh_sessions'
+                '20261213_auth_refresh_sessions',
+                '20261214_educator_evidence_assets'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(17L, appliedCount);
+            Assert.Equal(18L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -149,6 +150,20 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var educatorEvidence = new NpgsqlCommand("""
+            SELECT to_regclass('public.educator_evidence_assets') IS NOT NULL
+               AND to_regclass('public.ix_educator_evidence_owner_status') IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM pg_trigger
+                   WHERE tgrelid = 'public.educator_credentials'::regclass
+                     AND tgname = 'educator_credential_evidence_owner_guard'
+                     AND NOT tgisinternal
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await educatorEvidence.ExecuteScalarAsync() ?? false));
         }
 
         await using (var refreshSessions = new NpgsqlCommand("""
