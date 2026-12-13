@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
+import 'creator_review_queue_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -159,6 +160,20 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.fact_check_outlined),
+                title: const Text('مراجعة طلبات منشئي المحتوى'),
+                subtitle: const Text('اعتماد أو رفض طلبات إنشاء مساحات المنشئين'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CreatorReviewQueuePage(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             Text('إنشاء أكاديمية', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             TextField(
