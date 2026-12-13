@@ -20,9 +20,29 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
   List<Map<String, dynamic>> _courses = [];
   List<Map<String, dynamic>> _learners = [];
   int _learnersRequestGeneration = 0;
+  final _learnerSearchController = TextEditingController();
+  String _enrollmentFilter = 'all';
 
   @override
   void initState() { super.initState(); _loadCourses(); }
+
+  @override
+  void dispose() {
+    _learnerSearchController.dispose();
+    super.dispose();
+  }
+
+  List<Map<String, dynamic>> get _visibleLearners {
+    final query = _learnerSearchController.text.trim().toLowerCase();
+    return _learners.where((learner) {
+      final email = (learner['email'] ?? '').toString().toLowerCase();
+      final id = (learner['studentId'] ?? '').toString().toLowerCase();
+      final matchesQuery = query.isEmpty || email.contains(query) || id.contains(query);
+      final status = learner['enrollmentStatus']?.toString() ?? '';
+      final matchesStatus = _enrollmentFilter == 'all' || status == _enrollmentFilter;
+      return matchesQuery && matchesStatus;
+    }).toList();
+  }
 
   Future<String> _token() async {
     final token = await _auth.ensureAccessToken();
@@ -145,9 +165,41 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
                         _metric(context, 'أكملوا الدورة', _learners.where((e) => e['enrollmentStatus'] == 'completed').length.toString(), Icons.task_alt),
                         _metric(context, 'حصلوا على شهادة', _learners.where((e) => e['hasIssuedCertificate'] == true).length.toString(), Icons.workspace_premium_outlined),
                       ]),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: _learnerSearchController,
+                        decoration: InputDecoration(
+                          labelText: 'البحث بالبريد الإلكتروني أو رقم الطالب',
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _learnerSearchController.text.isEmpty ? null : IconButton(
+                            tooltip: 'مسح البحث',
+                            onPressed: () {
+                              _learnerSearchController.clear();
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.clear),
+                          ),
+                          border: const OutlineInputBorder(),
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        value: _enrollmentFilter,
+                        decoration: const InputDecoration(labelText: 'حالة التسجيل', border: OutlineInputBorder()),
+                        items: const [
+                          DropdownMenuItem(value: 'all', child: Text('جميع الحالات')),
+                          DropdownMenuItem(value: 'active', child: Text('نشط')),
+                          DropdownMenuItem(value: 'completed', child: Text('مكتمل')),
+                        ],
+                        onChanged: (value) => setState(() => _enrollmentFilter = value ?? 'all'),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('النتائج المعروضة: ${_visibleLearners.length} من ${_learners.length}'),
                       if (_learners.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(20), child: Text('لا يوجد طلاب مسجلون في هذه الدورة حالياً.'))),
-                      for (final learner in _learners)
+                      if (_learners.isNotEmpty && _visibleLearners.isEmpty)
+                        const Card(child: Padding(padding: EdgeInsets.all(20), child: Text('لا توجد نتائج مطابقة للبحث أو حالة التسجيل.'))),
+                      for (final learner in _visibleLearners)
                         Card(child: ExpansionTile(
                           leading: CircleAvatar(child: Text(((learner['averageProgressPercent'] as num?) ?? 0).round().toString() + '%')),
                           title: Text((learner['email'] ?? learner['studentId'] ?? 'طالب').toString()),
