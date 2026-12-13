@@ -5,6 +5,7 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import 'level_detail_page.dart';
 import '../instructor/visual_level_editor_page.dart';
+import '../admin/create_level_page.dart';
 
 class CourseLevelsPage extends StatefulWidget {
   const CourseLevelsPage({
@@ -94,6 +95,25 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
             ),
           ],
         ),
+        floatingActionButton: widget.canEdit
+            ? FloatingActionButton.extended(
+                onPressed: () async {
+                  final created = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute<bool>(
+                      builder: (_) => CreateLevelPage(
+                        academyId: widget.academyId,
+                        courseId: widget.courseId,
+                      ),
+                    ),
+                  );
+                  if (created == true && mounted) {
+                    setState(() => _levelsFuture = _loadLevels());
+                  }
+                },
+                icon: const Icon(Icons.add),
+                label: const Text('إضافة مستوى'),
+              )
+            : null,
         body: FutureBuilder<List<Map<String, dynamic>>>(
           future: _levelsFuture,
           builder: (context, snapshot) {
