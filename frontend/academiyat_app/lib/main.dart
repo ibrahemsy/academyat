@@ -257,7 +257,8 @@ bool hasValidPaidCoursePricing(Map<String, dynamic> course) {
       && discount is int
       && discount >= 0
       && discount < amount
-      && RegExp(r'^[A-Z]{3}
+      && RegExp(r'^[A-Z]{3}$').hasMatch(currency);
+}
 
 void main() {
   runApp(const AcademiyatApp());
