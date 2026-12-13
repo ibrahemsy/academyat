@@ -198,6 +198,26 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     }
   }
 
+  String _workspaceStatusLabel(dynamic value) {
+    return switch (value?.toString()) {
+      'draft' => 'مسودة',
+      'pending_review' || 'submitted' => 'بانتظار مراجعة الإدارة',
+      'approved' || 'active' => 'مفعّلة',
+      'rejected' => 'تحتاج إلى تعديل وإعادة تقديم',
+      'suspended' => 'موقوفة',
+      _ => 'غير محددة',
+    };
+  }
+
+  String _channelStatusLabel(dynamic value) {
+    return switch (value?.toString()) {
+      'verified' => 'تم التحقق من القناة',
+      'pending' || 'pending_review' => 'بانتظار التحقق',
+      'rejected' => 'تعذّر التحقق من القناة',
+      _ => 'حالة التحقق غير محددة',
+    };
+  }
+
   Future<void> _linkYouTube() async {
     if (_linking) return;
     final id = _channelId.text.trim();
@@ -299,7 +319,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                       child: ListTile(
                         leading: const Icon(Icons.verified_outlined),
                         title: Text('الصفحة: ${_workspace!['publicSlug'] ?? '—'}'),
-                        subtitle: Text('الحالة: ${_workspace!['status'] ?? '—'}'),
+                        subtitle: Text('الحالة: ${_workspaceStatusLabel(_workspace!['status'])}'),
                       ),
                     ),
                     if (_workspace!['status'] == 'rejected' || _workspace!['status'] == 'draft')
@@ -324,6 +344,15 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     ),
                     const SizedBox(height: 16),
                     Text('ربط قناة YouTube', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Text(
+                          'يُسجّل هذا الإجراء بيانات القناة ويرسلها للتحقق فقط. استيراد قوائم التشغيل والفيديوهات ومزامنتها تلقائياً غير متاح في هذه النسخة بعد.',
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _channelId,
