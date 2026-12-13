@@ -93,3 +93,8 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 - Refresh/logout implementation and PostgreSQL integration coverage (single-use rotation, replay-family revocation, logout revocation, and migration discovery) are committed; CI/staging verification is pending. Flutter logout also waits for an in-flight refresh and blocks new rotations during sign-out to prevent a race that could leave a replacement token active.
 - Bound ≠ production-tested.  
 - No secrets or real API hosts are stored here.
+
+
+## Latest migration-runner hardening
+
+- SQL migration catalog now rejects any SQL appended after the final `COMMIT;` while still allowing leading line/block comments; a regression test covers the comment-prefixed migration format used by this repository.
