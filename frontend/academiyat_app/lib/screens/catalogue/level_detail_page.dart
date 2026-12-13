@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
+import '../../services/media_service.dart';
 import '../instructor/content_editor_page.dart';
 import 'assessment_page.dart';
+import 'video_player_page.dart';
 
 class LevelDetailPage extends StatefulWidget {
   const LevelDetailPage({
@@ -26,6 +28,7 @@ class LevelDetailPage extends StatefulWidget {
 
 class _LevelDetailPageState extends State<LevelDetailPage> {
   final _auth = AuthService();
+  final _media = MediaService();
   late Future<Map<String, dynamic>> _levelFuture;
 
   @override
@@ -122,6 +125,38 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
   }
 
+  Future<void> _openLesson(Map<String, dynamic> lesson) async {
+    final title = _titleOf(lesson['title'], lesson['id']?.toString() ?? 'درس');
+    final mediaId = lesson['mediaId']?.toString() ??
+        lesson['videoMediaId']?.toString() ??
+        (lesson['media'] is Map ? lesson['media']['id']?.toString() : null);
+    final directUrl = lesson['streamUrl']?.toString() ?? lesson['videoUrl']?.toString();
+
+    if (directUrl != null && directUrl.isNotEmpty) {
+      await openLessonVideo(context, title: title, streamUrl: directUrl);
+      return;
+    }
+    if (mediaId != null && mediaId.isNotEmpty) {
+      try {
+        final url = await _media.resolveStreamUrl(mediaId);
+        if (!mounted) return;
+        await openLessonVideo(context, title: title, streamUrl: url);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+          );
+        }
+      }
+      return;
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('لا يوجد فيديو مرتبط بهذا الدرس.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -210,6 +245,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                               leading: const Icon(Icons.play_circle_outline),
                               title: Text(_titleOf(lesson['title'], lesson['id']?.toString() ?? 'درس')),
                               subtitle: Text(lesson['id']?.toString() ?? ''),
+                              onTap: () => _openLesson(lesson),
                               trailing: widget.enrollmentId != null
                                   ? IconButton(
                                       tooltip: 'إكمال الدرس',
