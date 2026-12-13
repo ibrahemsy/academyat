@@ -1,8 +1,8 @@
-# Academiyat Flutter client — structured v2
+# Academiyat Flutter — structured v2
 
-Parallel cleaner structure extracted from the monolithic `lib/main.dart` for comparison and gradual migration.
+Parallel client extracted from monolithic `lib/main.dart` for comparison and migration.
 
-## Run v2
+## Run
 
 ```sh
 cd frontend/academiyat_app
@@ -10,49 +10,43 @@ flutter pub get
 flutter run -t lib/main_v2.dart --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
 ```
 
-Release builds require HTTPS:
+Release requires HTTPS API URL.
 
-```sh
-flutter run -t lib/main_v2.dart --release --dart-define=ACADEMIYAT_API_URL=https://your-api-host
-```
-
-## Layout
+## Structure
 
 ```
 lib/
-  main.dart                 # original monolithic app (keep for comparison)
-  main_v2.dart              # v2 entry point
+  main.dart / main_v2.dart
   core/api_config.dart
-  models/                   # academy, catalogue, pricing
-  services/                 # auth, catalogue, checkout
+  models/ services/
   screens/
     auth/
-    catalogue/              # home, course detail, levels, level detail, assessment
-    student/                # learning dashboard
-    instructor/             # workspace, content editor
-    creator/                # creator workspace
-    admin/                  # academy workspace, admin dashboard, payment orders
+    catalogue/     # home, course, levels, level detail, video, pdf, assessment, live sessions
+    student/       # learning dashboard, orders
+    instructor/    # workspace, visual editor, JSON editor, student progress
+    creator/       # workspace, earnings
+    institution/   # institution workspace
+    admin/         # academy tools, memberships, payment review, admin dashboard
 ```
 
-## Implemented flows (v2)
+## Working flows
 
-- Auth: login, student register, token storage, logout
-- Catalogue: list, search, filter by stage/academy
-- Course detail: free enroll or manual payment request (idempotent)
-- Levels & lessons browser; mark lesson complete when enrolled
-- Student dashboard: enrollments, progress, certificates
-- Assessment: load questions, answer, submit
-- Instructor workspace + level JSON editor
-- Creator workspace (slug)
-- Academy memberships + manual payment order review
-- Super-admin style: create academy, create free course
+- Auth + optional refresh token (`/api/v1/auth/refresh`)
+- Catalogue search/filter → course detail → free enroll or manual payment
+- Levels → lessons (video/PDF) → assessments → progress → certificates
+- Instructor: course tools, visual level editor, student progress
+- Academy admin: members, payment order review
+- Super-admin style: create academy, free/paid course
+- Creator workspace + commissions/payouts UI (when API live)
+- Live sessions list + open Meet link
 
-## Not yet fully ported from main.dart
+## Still incomplete (server or deep client work)
 
-- Full lesson media player / PDF viewer parity
-- Rich visual lesson block editor (beyond JSON)
-- Live Google Meet provisioning UI
-- Offline sync, refresh-token rotation UI
-- Full CI green builds for all platforms
+- In-app PDF renderer (currently external open)
+- Drag-and-drop multi-block lesson designer
+- Google Meet **creation** from app (Calendar integration on API)
+- Full offline sync
+- Electronic payment gateways (schema exists; endpoints partial)
+- CI green builds for Windows/Web/Android/iOS packages
 
-Use `main.dart` for any screen still only present in the monolith until it is extracted.
+Keep `main.dart` for any screen not yet ported.
