@@ -52,6 +52,21 @@ public sealed class CourseCheckoutPricingPolicyTests
         Assert.Equal("course_pricing_invalid", error);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")]
+    public void Rejects_invalid_course_identity(string courseId)
+    {
+        const string course = """{"pricing":{"isFree":false,"currencyCode":"USD","amountMinor":100}}""";
+        var valid = CourseCheckoutPricingPolicy.TryResolve(
+            course, courseId, out var price, out var error);
+
+        Assert.False(valid);
+        Assert.Null(price);
+        Assert.Equal("course_pricing_invalid", error);
+    }
+
     [Fact]
     public void Rejects_malformed_course_json()
     {
