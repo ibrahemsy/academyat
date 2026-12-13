@@ -513,7 +513,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
   }
 
   Future<Map<String, dynamic>?> _editQuestionDialog({Map<String, dynamic>? existing}) async {
-    final id = TextEditingController(text: existing?['id']?.toString() ?? 'question-new');
+    final id = TextEditingController(text: existing?['id']?.toString() ?? ('question-' + DateTime.now().microsecondsSinceEpoch.toString()));
     final promptValue = existing?['prompt'];
     final prompt = TextEditingController(
       text: promptValue is Map ? (promptValue['ar'] ?? promptValue['en'] ?? '').toString() : promptValue?.toString() ?? '',
@@ -600,8 +600,15 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                   final questionId = id.text.trim();
                   final questionPrompt = prompt.text.trim();
                   final score = num.tryParse(points.text.trim());
-                  if (questionId.isEmpty || questionPrompt.isEmpty || score == null || score <= 0) {
-                    setDialogState(() => error = 'أدخل رمز السؤال ونصه ودرجة صحيحة أكبر من صفر.');
+                  final safeQuestionId = questionId.isNotEmpty && questionId.length <= 80 &&
+                      ((questionId.codeUnitAt(0) >= 48 && questionId.codeUnitAt(0) <= 57) ||
+                       (questionId.codeUnitAt(0) >= 65 && questionId.codeUnitAt(0) <= 90) ||
+                       (questionId.codeUnitAt(0) >= 97 && questionId.codeUnitAt(0) <= 122)) &&
+                      questionId.codeUnits.every((unit) =>
+                        (unit >= 48 && unit <= 57) || (unit >= 65 && unit <= 90) ||
+                        (unit >= 97 && unit <= 122) || unit == 45 || unit == 95);
+                  if (!safeQuestionId || questionPrompt.isEmpty || score == null || score <= 0) {
+                    setDialogState(() => error = 'رمز السؤال يجب أن يكون صالحاً، وأدخل نصاً ودرجة أكبر من صفر.');
                     return;
                   }
                   final question = <String, dynamic>{
