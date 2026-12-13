@@ -3,6 +3,8 @@ import '../../models/catalogue.dart';
 import '../../services/catalogue_service.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
+import '../student/learning_dashboard_page.dart';
+import '../admin/payment_orders_page.dart';
 import 'course_detail_page.dart';
 
 class AcademiyatHomePage extends StatefulWidget {
@@ -59,6 +61,20 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     }).toList();
   }
 
+  void _openStudentDashboard() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const StudentLearningPage()),
+    );
+  }
+
+  void _openPaymentOrders(String academyId) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AcademyPaymentOrdersPage(academyId: academyId),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -71,6 +87,11 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         appBar: AppBar(
           title: const Text('أكاديميات'),
           actions: [
+            IconButton(
+              tooltip: 'لوحة التعلم',
+              onPressed: _openStudentDashboard,
+              icon: const Icon(Icons.school_outlined),
+            ),
             IconButton(
               tooltip: 'تسجيل الدخول والحساب',
               onPressed: () async {
@@ -104,6 +125,15 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                             Navigator.pop(context);
                           },
                         ),
+                      const Divider(),
+                      ListTile(
+                        leading: const Icon(Icons.school_outlined),
+                        title: const Text('لوحة التعلم'),
+                        onTap: () {
+                          Navigator.pop(context);
+                          _openStudentDashboard();
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -123,6 +153,12 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         selected: _selectedIndex == i,
                         onTap: () => setState(() => _selectedIndex = i),
                       ),
+                    const Divider(),
+                    ListTile(
+                      leading: const Icon(Icons.school_outlined),
+                      title: const Text('لوحة التعلم'),
+                      onTap: _openStudentDashboard,
+                    ),
                   ],
                 ),
               ),
@@ -191,9 +227,14 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                       label: Text(a.arabicTitle),
                                       selected: _selectedAcademyId == a.id,
                                       onSelected: (_) => setState(() => _selectedAcademyId = a.id),
+                                      onDeleted: () => _openPaymentOrders(a.id),
+                                      deleteIcon: const Icon(Icons.payments_outlined, size: 18),
                                     )),
                               ],
                             ),
+                          const SizedBox(height: 8),
+                          const Text('اضغط أيقونة الدفع على شريحة الأكاديمية لفتح طلبات الدفع (للإدارة).',
+                              style: TextStyle(fontSize: 12, color: Colors.grey)),
                           const SizedBox(height: 16),
                           TextField(
                             onChanged: (v) => setState(() => _searchQuery = v),
