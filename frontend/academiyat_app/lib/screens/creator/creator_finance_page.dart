@@ -34,7 +34,7 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
 
   String _money(dynamic minor, dynamic currency) {
     final amount = minor is num ? minor.toInt() : int.tryParse(minor?.toString() ?? '') ?? 0;
-    return (amount / 100).toStringAsFixed(2) + ' ' + (currency?.toString() ?? '');
+    return amount.toString() + ' ' + (currency?.toString() ?? '') + ' (وحدة صغرى)';
   }
 
   String _status(String? value) => switch (value) {
