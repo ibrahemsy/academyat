@@ -45,7 +45,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
   }
 
   Future<String> _token() async {
-    final t = await _auth.readToken();
+    final t = await _auth.ensureAccessToken();
     if (t == null || t.isEmpty) throw Exception('سجّل الدخول أولاً.');
     return t;
   }
@@ -127,31 +127,38 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         };
       }
 
-      final paths = [
-        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
-        '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
-      ];
-      http.Response? response;
-      for (final path in paths) {
-        final r = await http.put(
-          Uri.parse(path),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode(payload),
-        ).timeout(const Duration(seconds: 20));
-        if (r.statusCode == 200 || r.statusCode == 204) {
-          response = r;
-          break;
-        }
-        if (r.statusCode == 401) {
-          await _auth.clearToken();
-          throw Exception('انتهت الجلسة.');
-        }
+      final levelVersion = _level?['version'];
+      final expectedVersion = levelVersion is num
+          ? levelVersion.toInt()
+          : int.tryParse(levelVersion?.toString() ?? '') ?? 1;
+      final path =
+          '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
+      final response = await http.put(
+        Uri.parse(path),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        // UpdateDocumentRequest is a versioned API contract, not a raw document.
+        body: jsonEncode({
+          'document': payload,
+          'expectedVersion': expectedVersion,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة.');
       }
-      if (response == null) {
-        throw Exception('تعذر حفظ المستوى (تحقق من الصلاحيات أو صحة JSON).');
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        final decodedError = response.body.isEmpty
+            ? null
+            : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = decodedError is Map
+            ? (decodedError['code'] ?? decodedError['title'] ?? decodedError['detail'])
+            : null;
+        throw Exception(
+          code?.toString() ?? 'تعذر حفظ المستوى (HTTP ${response.statusCode}).',
+        );
       }
       setState(() {
         _message = 'تم حفظ المستوى بنجاح.';
