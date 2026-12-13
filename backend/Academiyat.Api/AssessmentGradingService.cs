@@ -278,7 +278,7 @@ public sealed class AssessmentGradingService(
                 return (null, "question_has_no_answer_key");
             if (correct.Any(optionId => !validOptions.Contains(optionId)))
                 return (null, "answer_key_references_unknown_option");
-            if (questionType is "single_choice" or "true_false" && correct.Count != 1)
+            if ((questionType is "single_choice" or "true_false") && correct.Count != 1)
                 return (null, "single_choice_requires_one_correct_option");
 
             if (answers.TryGetValue(questionId, out var supplied))
