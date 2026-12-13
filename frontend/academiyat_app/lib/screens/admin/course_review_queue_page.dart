@@ -54,9 +54,8 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
         .whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
         .where((course) {
-          final status = course['status']?.toString();
           final review = course['reviewStatus']?.toString();
-          return status != 'published' || (review != 'approved');
+          return review == 'needs_review' || review == 'in_review';
         })
         .toList()
       ..sort((a, b) => (a['academyId']?.toString() ?? '')
