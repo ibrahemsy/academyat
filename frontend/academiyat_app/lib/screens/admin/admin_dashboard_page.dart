@@ -47,7 +47,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   }
 
   Future<void> _createAcademy() async {
-    if (_busy) return;
+    if (_busy || !mounted) return;
+    if (_academyId.text.trim().isEmpty || _academyAr.text.trim().isEmpty) {
+      setState(() { _message = 'أدخل رمز الأكاديمية واسمها.'; _messageIsError = true; });
+      return;
+    }
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _token();
@@ -69,11 +73,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??
             'تعذر إنشاء الأكاديمية (HTTP ${response.statusCode})');
       }
+      if (!mounted) return;
       setState(() {
         _message = 'تم إنشاء الأكاديمية ${_academyId.text.trim()}';
         _messageIsError = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _messageIsError = true;
@@ -84,7 +90,15 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   }
 
   Future<void> _createCourse() async {
-    if (_busy) return;
+    if (_busy || !mounted) return;
+    if (_courseAcademy.text.trim().isEmpty || _courseId.text.trim().isEmpty || _courseTitleAr.text.trim().isEmpty) {
+      setState(() { _message = 'أدخل رمز الأكاديمية ورمز الدورة وعنوانها.'; _messageIsError = true; });
+      return;
+    }
+    if (!_isFree && (int.tryParse(_priceMinor.text.trim()) == null || int.parse(_priceMinor.text.trim()) <= 0)) {
+      setState(() { _message = 'أدخل سعراً صحيحاً أكبر من صفر.'; _messageIsError = true; });
+      return;
+    }
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _token();
@@ -104,10 +118,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           'Authorization': 'Bearer $token',
         },
         body: jsonEncode({
+          'documentType': 'course',
           'id': _courseId.text.trim(),
           'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleAr.text.trim()},
-          'stage': _stage,
+          'description': {'ar': '', 'en': ''},
+          'academic': {'stage': _stage},
           'pricing': pricing,
+          'levelRefs': <Map<String, dynamic>>[],
         }),
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode != 200 && response.statusCode != 201) {
@@ -115,6 +132,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??
             'تعذر إنشاء الدورة (HTTP ${response.statusCode})');
       }
+      if (!mounted) return;
       setState(() {
         _message = _isFree
             ? 'تم إنشاء الدورة المجانية ${_courseId.text.trim()} في $academyId'
@@ -122,6 +140,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         _messageIsError = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _messageIsError = true;
