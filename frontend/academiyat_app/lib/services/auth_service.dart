@@ -83,12 +83,48 @@ class AuthService {
     }
   }
 
-  /// Returns a valid access token, refreshing once on demand if needed.
+  /// Returns an access token only while it is safely inside its validity window.
+  /// Refreshes expired/near-expiry tokens once on demand.
+  bool _isAccessTokenUsable(String token) {
+    final parts = token.split('.');
+    if (parts.length != 3) return false;
+    try {
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      if (payload is! Map) return false;
+      final exp = payload['exp'];
+      if (exp is! num) return false;
+      final expiresAt = DateTime.fromMillisecondsSinceEpoch(
+        exp.toInt() * 1000,
+        isUtc: true,
+      );
+      // Refresh slightly early to avoid sending a token that expires in flight.
+      return expiresAt.isAfter(
+        DateTime.now().toUtc().add(const Duration(seconds: 60)),
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<String?> ensureAccessToken() async {
     final current = await readToken();
-    if (current != null && current.isNotEmpty) return current;
+    if (current != null && current.isNotEmpty && _isAccessTokenUsable(current)) {
+      return current;
+    }
+
     final ok = await refreshAccessToken();
-    if (ok) return readToken();
+    if (ok) {
+      final refreshed = await readToken();
+      if (refreshed != null && refreshed.isNotEmpty &&
+          _isAccessTokenUsable(refreshed)) {
+        return refreshed;
+      }
+    }
+
+    // Do not keep returning an expired or malformed bearer token to API calls.
+    await clearToken();
     return null;
   }
 
