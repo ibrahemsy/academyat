@@ -1108,6 +1108,7 @@ app.MapPost("/api/v1/learning/enrollments", async (
         return error switch
         {
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "enrollment_state_conflict" => Results.Conflict(new { code = error }),
             _ => Results.Forbid()
         };
     await identity.RecordAuditEventAsync(userId, request.AcademyId, "course.enrolled", "enrollment",
