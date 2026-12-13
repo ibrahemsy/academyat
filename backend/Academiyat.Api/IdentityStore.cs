@@ -964,6 +964,150 @@ public sealed class IdentityStore : IAsyncDisposable
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
+
+    public async Task<string?> CreateRefreshSessionAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        var credential = AuthRefreshToken.Create();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO auth_refresh_sessions
+                (id, user_id, family_id, token_hash, expires_at)
+            SELECT @id, id, @family, @hash, @expires
+            FROM academy_users
+            WHERE id = @user AND is_active = true;
+            """, connection);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("family", Guid.NewGuid());
+        command.Parameters.AddWithValue("hash", credential.Sha256Hash);
+        command.Parameters.AddWithValue("expires", DateTimeOffset.UtcNow.AddDays(30));
+        return await command.ExecuteNonQueryAsync(cancellationToken) == 1
+            ? credential.RawToken : null;
+    }
+
+    public async Task<(AcademyUser? User, string? RefreshToken, string? Error)> RotateRefreshSessionAsync(
+        string rawToken, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(rawToken) || rawToken.Length > 256)
+            return (null, null, "invalid_refresh_token");
+        if (_dataSource is null) return (null, null, "database_unavailable");
+
+        var hash = AuthRefreshToken.Hash(rawToken);
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var find = new NpgsqlCommand("""
+            SELECT s.id, s.user_id, s.family_id, s.expires_at, s.used_at,
+                   s.revoked_at, u.email, u.global_role, u.email_confirmed,
+                   u.created_at, u.is_active
+            FROM auth_refresh_sessions s
+            JOIN academy_users u ON u.id = s.user_id
+            WHERE s.token_hash = @hash
+            FOR UPDATE OF s;
+            """, connection, transaction);
+        find.Parameters.AddWithValue("hash", hash);
+        await using var reader = await find.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+        {
+            await reader.CloseAsync();
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, null, "invalid_refresh_token");
+        }
+
+        var sessionId = reader.GetGuid(0);
+        var userId = reader.GetGuid(1);
+        var familyId = reader.GetGuid(2);
+        var expiresAt = reader.GetDateTime(3);
+        var alreadyUsed = !reader.IsDBNull(4);
+        var revoked = !reader.IsDBNull(5);
+        var email = reader.GetString(6);
+        var role = reader.GetString(7);
+        var confirmed = reader.GetBoolean(8);
+        var createdAt = reader.GetDateTime(9);
+        var active = reader.GetBoolean(10);
+        await reader.CloseAsync();
+
+        if (alreadyUsed || revoked)
+        {
+            await using var replay = new NpgsqlCommand("""
+                UPDATE auth_refresh_sessions
+                SET revoked_at = COALESCE(revoked_at, now())
+                WHERE family_id = @family;
+                """, connection, transaction);
+            replay.Parameters.AddWithValue("family", familyId);
+            await replay.ExecuteNonQueryAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return (null, null, "refresh_token_reuse_detected");
+        }
+
+        if (!active || expiresAt <= DateTime.UtcNow)
+        {
+            await using var revoke = new NpgsqlCommand("""
+                UPDATE auth_refresh_sessions
+                SET revoked_at = COALESCE(revoked_at, now())
+                WHERE family_id = @family;
+                """, connection, transaction);
+            revoke.Parameters.AddWithValue("family", familyId);
+            await revoke.ExecuteNonQueryAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return (null, null, "invalid_refresh_token");
+        }
+
+        var replacement = AuthRefreshToken.Create();
+        await using (var rotate = new NpgsqlCommand("""
+            UPDATE auth_refresh_sessions
+            SET used_at = now(), replaced_by_hash = @replacement
+            WHERE id = @id AND used_at IS NULL AND revoked_at IS NULL;
+            """, connection, transaction))
+        {
+            rotate.Parameters.AddWithValue("id", sessionId);
+            rotate.Parameters.AddWithValue("replacement", replacement.Sha256Hash);
+            if (await rotate.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, null, "invalid_refresh_token");
+            }
+        }
+
+        await using (var insert = new NpgsqlCommand("""
+            INSERT INTO auth_refresh_sessions
+                (id, user_id, family_id, token_hash, expires_at)
+            VALUES (@id, @user, @family, @hash, @expires);
+            """, connection, transaction))
+        {
+            insert.Parameters.AddWithValue("id", Guid.NewGuid());
+            insert.Parameters.AddWithValue("user", userId);
+            insert.Parameters.AddWithValue("family", familyId);
+            insert.Parameters.AddWithValue("hash", replacement.Sha256Hash);
+            insert.Parameters.AddWithValue("expires", DateTimeOffset.UtcNow.AddDays(30));
+            await insert.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        var user = new AcademyUser(userId, email, role, confirmed,
+            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)));
+        return (user, replacement.RawToken, null);
+    }
+
+    public async Task RevokeRefreshSessionAsync(
+        string? rawToken, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || string.IsNullOrWhiteSpace(rawToken) || rawToken.Length > 256)
+            return;
+        var hash = AuthRefreshToken.Hash(rawToken);
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE auth_refresh_sessions
+            SET revoked_at = COALESCE(revoked_at, now())
+            WHERE family_id = (
+                SELECT family_id FROM auth_refresh_sessions WHERE token_hash = @hash
+            );
+            """, connection);
+        command.Parameters.AddWithValue("hash", hash);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     public async Task<bool> IsActiveUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return false;
