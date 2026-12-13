@@ -47,11 +47,15 @@ class AuthService {
     final token = body['accessToken']?.toString();
     if (token != null && token.isNotEmpty) {
       await saveToken(token);
+    } else {
+      await _storage.delete(key: tokenKey);
     }
+
+    // A successful login/register/refresh response owns the complete session
+    // credential pair. Never retain a refresh token from a previous account
+    // when the current response does not issue one.
     final refresh = body['refreshToken']?.toString();
-    if (refresh != null && refresh.isNotEmpty) {
-      await saveRefreshToken(refresh);
-    }
+    await saveRefreshToken(refresh);
   }
 
   /// Attempts to exchange refresh token for a new access token.
