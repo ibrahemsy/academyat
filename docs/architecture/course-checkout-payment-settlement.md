@@ -90,3 +90,8 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 - The legacy free-course enrollment path now also requires the learner account itself to be active, in addition to an active student membership and academy. This keeps free enrollment eligibility aligned with the paid-settlement path and blocks disabled accounts from creating new enrollments.
 
 - The learner app treats an order-detail `404` as a stale local order pointer (including an order cached before an account switch): it clears that course's cached order ID and unresolved checkout request key, while preserving the normal error/retry behavior for other HTTP failures.
+
+
+## Concurrent duplicate checkout protection
+
+Manual checkout locks the learner's active academy-membership row (along with the active account and academy rows) before checking for an unresolved order and inserting a new one. This serializes checkout attempts for the same learner and academy, including against settlement's eligibility lock. A learner cannot create a second pending manual-review order for the same course with a different idempotency key; the API returns HTTP 409 with `checkout_order_pending`. Retries using the original idempotency key bypass this duplicate-pending guard and continue through the existing idempotent replay path. This is a transaction-level guard; PostgreSQL concurrency tests and runtime verification remain required.
