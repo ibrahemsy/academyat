@@ -37,7 +37,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
           .timeout(const Duration(seconds: 20));
       if (response.statusCode == 401) { await _auth.clearToken(); throw Exception('انتهت الجلسة.'); }
       if (response.statusCode == 403) throw Exception('هذه الشاشة متاحة للمدير العام فقط.');
-      if (response.statusCode != 200) throw Exception('تعذر تحميل الطلبات (HTTP \${response.statusCode}).');
+      if (response.statusCode != 200) throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode}).');
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map || decoded['requests'] is! List) throw const FormatException('استجابة الطلبات غير صحيحة.');
       if (!mounted) return;
@@ -52,12 +52,12 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
   }
 
   String _amount(Map<String, dynamic> row) =>
-      '\${row['amountMinor'] ?? 0} \${row['currencyCode'] ?? ''}';
+      '${row['amountMinor'] ?? 0} ${row['currencyCode'] ?? ''}';
 
   String _date(dynamic value) {
     final date = DateTime.tryParse(value?.toString() ?? '');
     if (date == null) return '—';
-    return '\${date.year.toString().padLeft(4, '0')}-\${date.month.toString().padLeft(2, '0')}-\${date.day.toString().padLeft(2, '0')}';
+    return '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 
   Future<void> _review(Map<String, dynamic> row, String status) async {
@@ -77,7 +77,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
             TextField(
               controller: reference,
               decoration: InputDecoration(
-                labelText: 'مرجع التحويل \${requiresReference ? '(مطلوب)' : '(اختياري)'}',
+                labelText: 'مرجع التحويل ${requiresReference ? '(مطلوب)' : '(اختياري)'}',
                 helperText: 'أدخل مرجع عملية التحويل لدى مزود الدفع، ولا تدخل بيانات سرية.',
                 border: const OutlineInputBorder(),
               ),
@@ -100,7 +100,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
     try {
       final token = await _token();
       final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/admin/creator-payout-requests/\${Uri.encodeComponent(id)}/review'),
+        Uri.parse('$apiBaseUrl/api/v1/admin/creator-payout-requests/${Uri.encodeComponent(id)}/review'),
         headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
         body: jsonEncode({
           'status': status,
@@ -114,7 +114,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
             ? 'لا يسمح بالانتقال من الحالة الحالية إلى الحالة المطلوبة.'
             : code == 'payout_balance_no_longer_available'
                 ? 'لم يعد الرصيد كافياً لتأكيد الدفع.'
-                : code ?? 'تعذر تحديث الطلب (HTTP \${response.statusCode}).');
+                : code ?? 'تعذر تحديث الطلب (HTTP ${response.statusCode}).');
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث طلب السحب.')));
@@ -193,13 +193,13 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
                         final row = _requests[index];
                         return Card(child: ExpansionTile(
                           leading: const Icon(Icons.account_balance_wallet_outlined),
-                          title: Text('\${row['email'] ?? 'منشئ'} • \${_amount(row)}'),
-                          subtitle: Text('\${row['publicSlug'] ?? ''} • \${row['status'] ?? ''} • \${_date(row['createdAt'])}'),
+                          title: Text('${row['email'] ?? 'منشئ'} • ${_amount(row)}'),
+                          subtitle: Text('${row['publicSlug'] ?? ''} • ${row['status'] ?? ''} • ${_date(row['createdAt'])}'),
                           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           children: [
-                            ListTile(title: const Text('طريقة الاستلام'), subtitle: Text('\${row['payoutProvider'] ?? '—'}')),
-                            ListTile(title: const Text('مرجع الوجهة'), subtitle: SelectableText('\${row['destinationReference'] ?? '—'}')),
-                            ListTile(title: const Text('مرجع التحويل'), subtitle: SelectableText('\${row['providerPayoutReference'] ?? 'لم يسجل بعد'}')),
+                            ListTile(title: const Text('طريقة الاستلام'), subtitle: Text('${row['payoutProvider'] ?? '—'}')),
+                            ListTile(title: const Text('مرجع الوجهة'), subtitle: SelectableText('${row['destinationReference'] ?? '—'}')),
+                            ListTile(title: const Text('مرجع التحويل'), subtitle: SelectableText('${row['providerPayoutReference'] ?? 'لم يسجل بعد'}')),
                             if (_saving == row['id']) const LinearProgressIndicator(),
                             Wrap(alignment: WrapAlignment.start, children: _actions(row)),
                           ],
