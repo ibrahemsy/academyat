@@ -2084,7 +2084,7 @@ public sealed class IdentityStore : IAsyncDisposable
         Guid learnerId, int limit, int offset, CancellationToken cancellationToken)
     {
         if (_dataSource is null || learnerId == Guid.Empty) return [];
-        if (limit is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(limit));
+        if (limit is < 1 or > 101) throw new ArgumentOutOfRangeException(nameof(limit));
         if (offset is < 0 or > 1_000_000) throw new ArgumentOutOfRangeException(nameof(offset));
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
