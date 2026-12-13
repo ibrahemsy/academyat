@@ -42,11 +42,14 @@ public static partial class SqlMigrationCatalog
                 throw new InvalidOperationException(
                     $"SQL migration '{Path.GetFileName(filePath)}' is empty.");
 
+            var transactionBoundaries = Regex.Matches(
+                sql, @"(?im)^\s*(?:BEGIN|COMMIT)\s*;");
             if (!Regex.IsMatch(sql, @"(?im)^\s*BEGIN\s*;")
-                || !Regex.IsMatch(sql, @"(?im)^\s*COMMIT\s*;\s*$"))
+                || !Regex.IsMatch(sql, @"(?im)^\s*COMMIT\s*;\s*$")
+                || transactionBoundaries.Count != 2)
             {
                 throw new InvalidOperationException(
-                    $"SQL migration '{Path.GetFileName(filePath)}' must wrap all changes in BEGIN; and COMMIT;.");
+                    $"SQL migration '{Path.GetFileName(filePath)}' must contain exactly one BEGIN; and one final COMMIT;.");
             }
 
             var checksum = Convert.ToHexString(
