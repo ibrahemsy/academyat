@@ -211,7 +211,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
             if (_fileName != null) ...[
               const SizedBox(height: 8),
               ListTile(
-                leading: const Icon(Icons.verified_file_outlined),
+                leading: const Icon(Icons.picture_as_pdf_outlined),
                 title: Text(_fileName!),
                 subtitle: Text(_storageKey == null ? 'لم يكتمل الرفع' : 'تم الرفع بأمان'),
               ),
