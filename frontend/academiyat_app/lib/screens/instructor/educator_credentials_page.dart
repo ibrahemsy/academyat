@@ -200,10 +200,22 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         final code = body is Map ? body['code']?.toString() : null;
         throw Exception(code ?? 'تعذر حفظ بيانات الاعتماد (HTTP ${response.statusCode}).');
       }
+      final created = jsonDecode(utf8.decode(response.bodyBytes));
+      final credentialId = created is Map ? created['id']?.toString() : null;
+      var submitted = false;
+      if (credentialId != null && credentialId.isNotEmpty) {
+        final submitResponse = await http.post(
+          Uri.parse('$apiBaseUrl/api/v1/educator/credentials/${Uri.encodeComponent(credentialId)}/submit'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 20));
+        submitted = submitResponse.statusCode == 200;
+      }
       if (!mounted) return;
       setState(() {
-        _message = 'تم حفظ المؤهل وإرفاق مستنده. يمكنك تقديمه للمراجعة من قائمة الاعتمادات.';
-        _isError = false;
+        _message = submitted
+            ? 'تم حفظ الاعتماد وإرساله إلى إدارة المنصة للمراجعة.'
+            : 'تم حفظ الاعتماد، لكن تعذر إرساله للمراجعة الآن. حاول مجدداً لاحقاً.';
+        _isError = !submitted;
         _storageKey = null;
         _fileName = null;
         _title.clear();
