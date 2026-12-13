@@ -1028,7 +1028,7 @@ public sealed class IdentityStore : IAsyncDisposable
         var active = reader.GetBoolean(10);
         await reader.CloseAsync();
 
-        if (alreadyUsed || revoked)
+        if (alreadyUsed)
         {
             await using var replay = new NpgsqlCommand("""
                 UPDATE auth_refresh_sessions
@@ -1039,6 +1039,12 @@ public sealed class IdentityStore : IAsyncDisposable
             await replay.ExecuteNonQueryAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return (null, null, "refresh_token_reuse_detected");
+        }
+
+        if (revoked)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, null, "invalid_refresh_token");
         }
 
         if (!active || expiresAt <= DateTime.UtcNow)
