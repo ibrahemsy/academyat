@@ -4,6 +4,7 @@ import '../../services/catalogue_service.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import '../auth/change_password_page.dart';
+import '../auth/profile_page.dart';
 import '../student/learning_dashboard_page.dart';
 import '../student/orders_page.dart';
 import '../admin/payment_orders_page.dart';
@@ -89,8 +90,9 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       _navTile(Icons.account_balance_wallet_outlined, 'أرباح المنشئ', () => go(const CreatorEarningsPage())),
       _navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())),
       _navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())),
+      _navTile(Icons.person_outline, 'الملف الشخصي', () => go(const ProfilePage())),
       _navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())),
-      _navTile(Icons.account_circle_outlined, 'الحساب / تسجيل الدخول', () => go(const AuthPage())),
+      _navTile(Icons.account_circle_outlined, 'تسجيل الدخول', () => go(const AuthPage())),
     ];
   }
 
@@ -114,10 +116,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
               icon: const Icon(Icons.school_outlined),
             ),
             IconButton(
-              tooltip: 'الحساب',
+              tooltip: 'الملف الشخصي',
               onPressed: () async {
                 await Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                  MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
                 );
                 setState(() {});
               },
