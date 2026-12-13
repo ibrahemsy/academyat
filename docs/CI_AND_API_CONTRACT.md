@@ -27,7 +27,7 @@ Without that variable, **CI cannot go fully green** even if compile succeeds for
 
 ### Historical failure pattern
 
-The workflow is confirmed **active** in GitHub, but runs #4388 (`49129432269`), #4390, and #4394 (`49129674463`) still failed all six jobs before any step: each job reported `runner_id=0`, empty `runner_name`, `steps=null`, and no logs/artifacts. This is an Actions runner provisioning/account quota/permissions class of failure, not evidence of an application compile error. Repository code cannot provision GitHub-hosted runners or change the owner's billing/Actions policy. After that is fixed, expect the **HTTPS variable** and **validate-json counts** to be the next blockers.
+The workflow is confirmed **active** in GitHub, but the latest inspected run #4401 (`49129781730`) failed all six jobs before any step: every job returned `steps=null`, with no job logs. The jobs were `build-ios`, `build-windows`, `test-learning-ai`, `analyze-flutter`, `validate-json`, and `build-api`. This is consistent with runner provisioning/account quota/permissions failure, not evidence of an application compile or test failure. Repository code cannot provision GitHub-hosted runners or change the owner's billing/Actions policy. After runner allocation is restored, the **HTTPS variable** and **validate-json counts** remain additional release gates.
 
 ### Operator actions required (outside code)
 
@@ -90,7 +90,7 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 ## 4. Non-claims
 
 - This file does not prove CI is green.  
-- Refresh/logout implementation and PostgreSQL integration coverage (single-use rotation, replay-family revocation, logout revocation, and migration discovery) are committed; CI/staging verification is pending. Flutter logout also waits for an in-flight refresh and blocks new rotations during sign-out to prevent a race that could leave a replacement token active.
+- Refresh/logout implementation and PostgreSQL integration coverage (single-use rotation, replay-family revocation, logout revocation, inactive-account rejection, and migration discovery) are committed; CI/staging verification is pending. Refresh rotation locks both the refresh-session row and its account row while checking active status, preventing concurrent account deactivation from racing the credential rotation. Flutter logout waits for an in-flight refresh and blocks new rotations during sign-out.
 - Bound ≠ production-tested.  
 - No secrets or real API hosts are stored here.
 
