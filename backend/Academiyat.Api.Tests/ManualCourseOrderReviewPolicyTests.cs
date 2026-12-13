@@ -38,4 +38,13 @@ public sealed class ManualCourseOrderReviewPolicyTests
         Assert.False(ManualCourseOrderReviewPolicy.IsValid(
             "approve", new string('x', ManualCourseOrderReviewPolicy.MaximumNoteLength + 1)));
     }
+
+    [Fact]
+    public void Applies_note_limit_to_arabic_reviewer_notes()
+    {
+        Assert.True(ManualCourseOrderReviewPolicy.IsValid(
+            "reject", new string('م', ManualCourseOrderReviewPolicy.MaximumNoteLength)));
+        Assert.False(ManualCourseOrderReviewPolicy.IsValid(
+            "reject", new string('م', ManualCourseOrderReviewPolicy.MaximumNoteLength + 1)));
+    }
 }
