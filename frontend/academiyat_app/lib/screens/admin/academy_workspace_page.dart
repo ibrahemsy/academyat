@@ -8,6 +8,7 @@ import 'memberships_page.dart';
 import 'payment_orders_page.dart';
 import 'academy_courses_page.dart';
 import 'academy_course_instructors_page.dart';
+import 'academy_learners_page.dart';
 
 class AcademyWorkspacePage extends StatefulWidget {
   const AcademyWorkspacePage({super.key});
@@ -202,6 +203,19 @@ class AcademyToolsPage extends StatelessWidget {
                   onTap: () {
                     Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => AcademyCoursesPage(academyId: academyId),
+                    ));
+                  },
+                ),
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.groups_2_outlined),
+                  title: const Text('طلاب الأكاديمية وتقدمهم'),
+                  subtitle: const Text('المسجلون في الدورات ونسب الإنجاز ونتائج الاختبارات والشهادات'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => AcademyLearnersPage(academyId: academyId),
                     ));
                   },
                 ),
