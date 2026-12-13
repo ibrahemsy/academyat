@@ -39,28 +39,36 @@ class _AssessmentPageState extends State<AssessmentPage> {
   }
 
   Future<Map<String, dynamic>> _load() async {
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     final headers = <String, String>{};
     if (token != null) headers['Authorization'] = 'Bearer $token';
 
     final uri = Uri.parse(
-      '$apiBaseUrl/api/v1/catalog/academies/${Uri.encodeComponent(widget.academyId)}'
+      '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(widget.academyId)}'
       '/courses/${Uri.encodeComponent(widget.courseId)}'
-      '/assessments/${Uri.encodeComponent(widget.assessmentId)}',
+      '/levels/${Uri.encodeComponent(widget.levelId ?? '')}',
     );
     final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل الاختبار (HTTP ${response.statusCode})');
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! Map) throw const FormatException('صيغة الاختبار غير صحيحة');
-    return Map<String, dynamic>.from(decoded);
+    if (decoded is! Map) throw const FormatException('صيغة المستوى غير صحيحة');
+    final level = Map<String, dynamic>.from(decoded);
+    final assessments = (level['assessments'] as List? ?? const [])
+        .whereType<Map>();
+    for (final item in assessments) {
+      if (item['id']?.toString() == widget.assessmentId) {
+        return Map<String, dynamic>.from(item);
+      }
+    }
+    throw Exception('الاختبار غير موجود ضمن هذا المستوى.');
   }
 
   Future<void> _submit() async {
     if (_submitting) return;
     final enrollmentId = widget.enrollmentId;
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     if (enrollmentId == null || token == null) {
       setState(() {
         _resultMessage = 'يجب أن تكون مسجلاً في الدورة لتسليم الاختبار.';
@@ -75,7 +83,11 @@ class _AssessmentPageState extends State<AssessmentPage> {
     try {
       final response = await http.post(
         Uri.parse(
-          '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}/assessments/${Uri.encodeComponent(widget.assessmentId)}/submit',
+          '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+          '/academies/${Uri.encodeComponent(widget.academyId)}'
+          '/courses/${Uri.encodeComponent(widget.courseId)}'
+          '/levels/${Uri.encodeComponent(widget.levelId ?? '')}'
+          '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
         ),
         headers: {
           'Content-Type': 'application/json',
@@ -85,7 +97,10 @@ class _AssessmentPageState extends State<AssessmentPage> {
           'academyId': widget.academyId,
           'courseId': widget.courseId,
           'levelId': widget.levelId,
-          'answers': _answers,
+          'answers': _answers.map((key, value) => MapEntry(
+            key,
+            value is List ? value.map((item) => item.toString()).toList() : [value.toString()],
+          )),
         }),
       ).timeout(const Duration(seconds: 20));
       final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
@@ -99,10 +114,12 @@ class _AssessmentPageState extends State<AssessmentPage> {
         _resultIsError = false;
       });
     } catch (e) {
-      setState(() {
-        _resultMessage = e.toString().replaceFirst('Exception: ', '');
-        _resultIsError = true;
-      });
+      if (mounted) {
+        setState(() {
+          _resultMessage = e.toString().replaceFirst('Exception: ', '');
+          _resultIsError = true;
+        });
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
