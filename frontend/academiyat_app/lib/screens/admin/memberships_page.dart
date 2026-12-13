@@ -20,6 +20,9 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
   late Future<List<Map<String, dynamic>>> _members;
   late Future<List<Map<String, dynamic>>> _invitations;
   final _email = TextEditingController();
+  final _search = TextEditingController();
+  String _roleFilter = 'all';
+  String _statusFilter = 'all';
   String _role = 'student';
   bool _busy = false;
   String? _message;
@@ -34,6 +37,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
   @override
   void dispose() {
     _email.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -316,10 +320,61 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
                   );
                 }
                 final list = snapshot.data ?? [];
-                if (list.isEmpty) return const Text('لا يوجد أعضاء مسجلون في هذه الأكاديمية حتى الآن.');
+                final filtered = list.where((member) {
+                  final query = _search.text.trim().toLowerCase();
+                  final email = member['email']?.toString().toLowerCase() ?? '';
+                  final userId = member['userId']?.toString().toLowerCase() ?? '';
+                  final roleMatches = _roleFilter == 'all' || member['role']?.toString() == _roleFilter;
+                  final statusMatches = _statusFilter == 'all' || member['status']?.toString() == _statusFilter;
+                  return roleMatches && statusMatches &&
+                      (query.isEmpty || email.contains(query) || userId.contains(query));
+                }).toList();
                 return Column(
-                  children: list
-                      .map((m) => Card(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('إدارة الأعضاء (' + filtered.length.toString() + ' من ' + list.length.toString() + ')',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _search,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(
+                        labelText: 'بحث بالبريد أو معرّف الحساب',
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(children: [
+                      Expanded(child: DropdownButtonFormField<String>(
+                        value: _roleFilter,
+                        decoration: const InputDecoration(labelText: 'الدور', border: OutlineInputBorder()),
+                        items: const [
+                          DropdownMenuItem(value: 'all', child: Text('كل الأدوار')),
+                          DropdownMenuItem(value: 'student', child: Text('طلاب')),
+                          DropdownMenuItem(value: 'instructor', child: Text('مدرسون')),
+                          DropdownMenuItem(value: 'academy_admin', child: Text('مديرو الأكاديمية')),
+                        ],
+                        onChanged: (value) => setState(() => _roleFilter = value ?? 'all'),
+                      )),
+                      const SizedBox(width: 8),
+                      Expanded(child: DropdownButtonFormField<String>(
+                        value: _statusFilter,
+                        decoration: const InputDecoration(labelText: 'الحالة', border: OutlineInputBorder()),
+                        items: const [
+                          DropdownMenuItem(value: 'all', child: Text('كل الحالات')),
+                          DropdownMenuItem(value: 'active', child: Text('نشط')),
+                          DropdownMenuItem(value: 'pending', child: Text('بانتظار التفعيل')),
+                          DropdownMenuItem(value: 'suspended', child: Text('معلّق')),
+                          DropdownMenuItem(value: 'revoked', child: Text('ملغى')),
+                        ],
+                        onChanged: (value) => setState(() => _statusFilter = value ?? 'all'),
+                      )),
+                    ]),
+                    const SizedBox(height: 8),
+                    if (filtered.isEmpty)
+                      const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد عضويات تطابق البحث والتصفية.')),
+                    ...filtered.map((m) => Card(
                             child: ListTile(
                               title: Text(m['email']?.toString() ?? m['userId']?.toString() ?? '—'),
                               subtitle: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
@@ -356,7 +411,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
                               ),
                             ),
                           ))
-                      .toList(),
+                  ],
                 );
               },
             ),
