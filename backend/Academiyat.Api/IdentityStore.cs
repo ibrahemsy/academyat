@@ -1791,10 +1791,17 @@ public sealed class IdentityStore : IAsyncDisposable
              AND reviewer_membership.user_id <> o.learner_user_id
             JOIN academy_users reviewer ON reviewer.id = reviewer_membership.user_id
                                       AND reviewer.is_active = true
+            JOIN academy_memberships learner_membership
+              ON learner_membership.academy_id = o.academy_id
+             AND learner_membership.user_id = o.learner_user_id
+             AND learner_membership.role = 'student'
+             AND learner_membership.status = 'active'
+            JOIN academy_users learner ON learner.id = learner_membership.user_id
+                                      AND learner.is_active = true
             JOIN academies a ON a.id = o.academy_id AND a.status = 'active'
             WHERE o.id = @order AND o.academy_id = @academy
               AND r.status = 'pending' AND o.status = 'pending_manual_review'
-            FOR UPDATE OF o, r, reviewer_membership, reviewer, a;
+            FOR UPDATE OF o, r, reviewer_membership, reviewer, learner_membership, learner, a;
             """, connection, transaction))
         {
             read.Parameters.AddWithValue("reviewer", reviewerId);
