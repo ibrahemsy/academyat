@@ -967,8 +967,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-re
 {
     var reviewerId = ActorId(principal);
     if (reviewerId is null) return Results.Unauthorized();
-    if (request.Decision is not ("approve" or "reject")
-        || (request.Note?.Length ?? 0) > 1000)
+    if (!ManualCourseOrderReviewPolicy.IsValid(request.Decision, request.Note))
         return Results.BadRequest(new { code = "invalid_manual_review" });
     if (!await identity.HasAcademyRoleAsync(
             reviewerId.Value, academyId, ["academy_admin"], ct))
