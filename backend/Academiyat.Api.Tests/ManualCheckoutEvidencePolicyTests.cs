@@ -65,7 +65,7 @@ public sealed class ManualCheckoutEvidencePolicyTests
     public void Accepts_mixed_arabic_and_latin_reference_at_exact_character_limit()
     {
         var reference = string.Concat(Enumerable.Repeat("تحويلA", 83)) + "AB";
-        Assert.Equal(ManualCheckoutEvidencePolicy.MaximumReferenceLength, reference.EnumerateRunes().Count());
+        Assert.Equal(ManualCheckoutEvidencePolicy.MaximumReferenceLength, reference.Length);
         Assert.True(ManualCheckoutEvidencePolicy.IsValid("sham_cash", reference));
     }
 
