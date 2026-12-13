@@ -106,10 +106,7 @@ class _CreateLevelPageState extends State<CreateLevelPage> {
         throw Exception(code?.toString() ?? 'تعذر إنشاء المستوى (HTTP ${response.statusCode}).');
       }
       if (!mounted) return;
-      setState(() {
-        _message = 'تم إنشاء المستوى $levelId';
-        _error = false;
-      });
+      Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() {
