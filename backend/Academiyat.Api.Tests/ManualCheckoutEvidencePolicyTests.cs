@@ -1,0 +1,45 @@
+using Academiyat.Api;
+using Xunit;
+
+namespace Academiyat.Api.Tests;
+
+public sealed class ManualCheckoutEvidencePolicyTests
+{
+    [Theory]
+    [InlineData("in_person", null, true)]
+    [InlineData("in_person", "", true)]
+    [InlineData("in_person", "receipt 123", true)]
+    [InlineData("sham_cash", "transfer-123", true)]
+    [InlineData("sham_cash", null, false)]
+    [InlineData("sham_cash", "   ", false)]
+    [InlineData("provider", "transfer-123", false)]
+    [InlineData("wallet", null, false)]
+    public void Validates_supported_methods_and_required_transfer_reference(
+        string method, string? reference, bool expected)
+    {
+        Assert.Equal(expected, ManualCheckoutEvidencePolicy.IsValid(method, reference));
+    }
+
+    [Fact]
+    public void Rejects_reference_longer_than_limit()
+    {
+        Assert.False(ManualCheckoutEvidencePolicy.IsValid(
+            "sham_cash", new string('x', ManualCheckoutEvidencePolicy.MaximumReferenceLength + 1)));
+    }
+
+    [Theory]
+    [InlineData("transfer\n123")]
+    [InlineData("transfer\r123")]
+    [InlineData("transfer\t123")]
+    public void Rejects_control_characters_in_reference(string reference)
+    {
+        Assert.False(ManualCheckoutEvidencePolicy.IsValid("sham_cash", reference));
+    }
+
+    [Fact]
+    public void Accepts_reference_at_exact_length_limit()
+    {
+        Assert.True(ManualCheckoutEvidencePolicy.IsValid(
+            "sham_cash", new string('x', ManualCheckoutEvidencePolicy.MaximumReferenceLength)));
+    }
+}
