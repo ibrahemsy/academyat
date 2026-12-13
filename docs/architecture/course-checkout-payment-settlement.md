@@ -2,6 +2,8 @@
 
 ## Scope of this change
 
+Checkout minor-unit amounts are capped at 9,007,199,254,740,991 (2^53−1), the largest integer exactly representable by Flutter Web's JavaScript number runtime. The API enforces the same ceiling so browser and server totals cannot diverge through integer precision loss.
+
 The migration `20261212_course_checkout_foundation.sql` introduces durable records for course orders, order-line price snapshots, payment attempts, manual-payment review, append-only payment events, and the link between a paid order line and its resulting enrollment.
 
 The API now implements `POST /api/v1/learning/checkout/manual` for authenticated learners using `in_person` or `sham_cash`, with server-resolved course pricing, active-student membership checks, idempotency, immutable snapshots, and a pending manual-review state. The Flutter course page now starts this manual checkout, collects the Sham Cash transfer reference, persists the idempotency key across uncertain retries, stores the order ID securely and lets the learner refresh the order status. The academy-admin screen lists pending requests, shows learner/course/amount/method/reference and submits approve/reject decisions with optional reviewer notes. The API review endpoint approves/rejects a pending request and, on approval, marks the order paid and creates the enrollment/link in one PostgreSQL transaction. The legacy enrollment endpoint remains restricted to explicitly free courses. No hosted payment provider or wallet is enabled.
