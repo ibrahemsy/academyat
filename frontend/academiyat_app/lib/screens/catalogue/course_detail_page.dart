@@ -55,7 +55,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     try {
       await _ensureLoggedIn();
       if (!mounted) return;
-      if (!await _auth.isLoggedIn) {
+      final loggedIn = await _auth.isLoggedIn;
+      if (!mounted) return;
+      if (!loggedIn) {
         setState(() {
           _message = 'يجب تسجيل الدخول أولاً.';
           _messageIsError = true;
@@ -68,6 +70,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           academyId: widget.academyId,
           courseId: widget.courseId,
         );
+        if (!mounted) return;
         setState(() {
           _enrollmentId = id;
           _message = 'تم تسجيلك في الدورة بنجاح.';
@@ -94,13 +97,14 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         evidence: payment['evidence']!,
       );
 
+      if (!mounted) return;
       setState(() {
         _message =
             'تم إرسال طلب الدفع بنجاح. رقم الطلب: ${result['orderId'] ?? result['id'] ?? '—'}. انتظر مراجعة الأكاديمية.';
         _messageIsError = false;
       });
     } catch (e) {
-      setState(() {
+      if (mounted) setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _messageIsError = true;
       });
