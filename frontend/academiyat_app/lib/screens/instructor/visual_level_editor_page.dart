@@ -565,10 +565,10 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     onChanged: (value) => setDialogState(() {
                       type = value ?? 'single_choice';
                       if (type == 'true_false') {
-                        optionLines.text = 'true|صح\\nfalse|خطأ';
+                        optionLines.text = 'true|صح\nfalse|خطأ';
                         if (optionIds.text.trim().isEmpty) optionIds.text = 'true';
                       } else if (type != 'short_answer' && optionLines.text.trim().isEmpty) {
-                        optionLines.text = 'option_a|الخيار الأول\\noption_b|الخيار الثاني';
+                        optionLines.text = 'option_a|الخيار الأول\noption_b|الخيار الثاني';
                       }
                     }),
                   ),
