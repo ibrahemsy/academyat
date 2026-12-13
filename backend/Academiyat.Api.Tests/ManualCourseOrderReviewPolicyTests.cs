@@ -47,6 +47,15 @@ public sealed class ManualCourseOrderReviewPolicyTests
         Assert.False(ManualCourseOrderReviewPolicy.IsValid(
             "reject", new string('م', ManualCourseOrderReviewPolicy.MaximumNoteLength + 1)));
     }
+    [Theory]
+    [InlineData(0xD800)]
+    [InlineData(0xDC00)]
+    public void Rejects_unpaired_utf16_surrogates(int codeUnit)
+    {
+        var note = new string((char)codeUnit, 1);
+        Assert.False(ManualCourseOrderReviewPolicy.IsValid("reject", note));
+    }
+
     [Fact]
     public void Counts_supplementary_unicode_characters_like_database_text_length()
     {
