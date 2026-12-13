@@ -29,6 +29,12 @@ Without that variable, **CI cannot go fully green** even if compile succeeds for
 
 The workflow is confirmed **active** in GitHub, but the latest inspected run #4407 (`49136715219`) failed all six jobs before any step: every job returned `steps=null`, with no job logs. The jobs were `test-learning-ai`, `build-windows`, `build-ios`, `build-api`, `validate-json`, and `analyze-flutter`. This is consistent with runner provisioning/account quota/permissions failure, not evidence of an application compile or test failure. Repository code cannot provision GitHub-hosted runners or change the owner's billing/Actions policy. After runner allocation is restored, the **HTTPS variable** and **validate-json counts** remain additional release gates.
 
+### Latest verification (2026-12-13, run #4413 / #4414)
+
+The latest push run for commit `64ba5efb3fd5f7eb0fc28d472ea738375467afd4` is run #4413 (`49137322998`); the pull-request run is #4414 (`49137327610`). Both ended with all six jobs failed before any step was recorded (`steps=null`), and the push run produced no artifacts. Re-running the failed jobs (attempt 2) also ended in failure with no steps or job logs. The available evidence still does not identify an application compile/test failure; runner allocation or repository Actions policy remains the leading operational blocker, but the exact cause is not exposed by these run records.
+
+The workflow file itself is present and configured for pull requests, pushes to feature branches, and manual dispatch. It declares Ubuntu, Windows, and macOS hosted runners. No repository code change can repair an account-level hosted-runner entitlement or Actions policy. Once jobs actually start, collect their first failing step and logs before changing application code.
+
 ### Operator actions required (outside code)
 
 1. Confirm Actions is enabled for the private repo and workflows can start.  
