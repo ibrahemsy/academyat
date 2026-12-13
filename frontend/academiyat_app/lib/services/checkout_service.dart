@@ -4,29 +4,24 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import '../core/api_config.dart';
 import '../models/pricing.dart';
-
-const _tokenStorage = FlutterSecureStorage();
+import 'auth_service.dart';
 
 class CheckoutService {
-  CheckoutService({this.baseUrl, FlutterSecureStorage? storage})
-      : _storage = storage ?? _tokenStorage;
+  CheckoutService({this.baseUrl, FlutterSecureStorage? storage, AuthService? auth})
+      : _storage = storage ?? const FlutterSecureStorage(),
+        _auth = auth ?? AuthService();
 
   final String? baseUrl;
   final FlutterSecureStorage _storage;
+  final AuthService _auth;
 
   String get _base => baseUrl ?? apiBaseUrl;
 
   String _requestKey(String academyId, String courseId) =>
       'course-checkout-request:$academyId:$courseId';
 
-  Future<String?> _token() async {
-    final t = await _storage.read(key: 'access_token');
-    if (t == null || t.isEmpty) return null;
-    return t;
-  }
+  Future<String?> _token() => _auth.ensureAccessToken();
 
-  /// Creates a manual payment order for a paid course.
-  /// Uses idempotency keys stored locally to avoid duplicate orders.
   Future<Map<String, dynamic>> requestManualPayment({
     required String academyId,
     required String courseId,
@@ -49,8 +44,7 @@ class CheckoutService {
     }
 
     final hasPending = previous?['idempotencyKey'] is String;
-    final sameRequest = previous?['method'] == method &&
-        previous?['evidence'] == evidence;
+    final sameRequest = previous?['method'] == method && previous?['evidence'] == evidence;
 
     if (hasPending && !sameRequest) {
       throw Exception(
@@ -111,7 +105,6 @@ class CheckoutService {
     return Map<String, dynamic>.from(body as Map? ?? {});
   }
 
-  /// Enrolls the current user in a free (or already-settled) course.
   Future<String> enroll({
     required String academyId,
     required String courseId,
@@ -157,14 +150,10 @@ class CheckoutService {
       throw Exception('لم يُرجع الخادم رقم التسجيل.');
     }
 
-    await _storage.write(
-      key: 'enrollment:$academyId:$courseId',
-      value: id,
-    );
+    await _storage.write(key: 'enrollment:$academyId:$courseId', value: id);
     return id;
   }
 
-  /// Starts the correct flow based on pricing.
   Future<Map<String, dynamic>> startEnrollmentOrCheckout({
     required String academyId,
     required String courseId,
