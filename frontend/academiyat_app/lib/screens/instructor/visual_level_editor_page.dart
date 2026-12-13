@@ -47,27 +47,20 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _message = null;
     });
     try {
-      final token = await _auth.readToken();
+      final token = await _auth.ensureAccessToken();
       if (token == null) throw Exception('سجّل الدخول.');
-      final paths = [
-        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
-        '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
-      ];
-      http.Response? res;
-      for (final p in paths) {
-        final r = await http.get(Uri.parse(p), headers: {'Authorization': 'Bearer $token'})
-            .timeout(const Duration(seconds: 15));
-        if (r.statusCode == 200) {
-          res = r;
-          break;
-        }
+      final path = '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
+      final res = await http.get(Uri.parse(path), headers: {'Authorization': 'Bearer $token'})
+          .timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) {
+        throw Exception('تعذر تحميل المستوى (HTTP ${res.statusCode}).');
       }
-      if (res == null) throw Exception('تعذر تحميل المستوى.');
       final map = Map<String, dynamic>.from(jsonDecode(utf8.decode(res.bodyBytes)) as Map);
       _raw = map;
       final t = map['title'];
@@ -87,8 +80,10 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         }
         _units.add(unit);
       }
+      if (!mounted) return;
       setState(() => _loading = false);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _error = true;
@@ -99,6 +94,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
 
   Future<void> _save() async {
     if (_saving) return;
+    if (!mounted) return;
     setState(() {
       _saving = true;
       _message = null;
@@ -121,32 +117,37 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                 .toList(),
           }).toList();
 
-      final paths = [
-        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
-        '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
-      ];
-      http.Response? res;
-      for (final p in paths) {
-        final r = await http.put(
-          Uri.parse(p),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode(payload),
-        ).timeout(const Duration(seconds: 20));
-        if (r.statusCode == 200 || r.statusCode == 204) {
-          res = r;
-          break;
-        }
+      final path = '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
+      final currentVersion = _raw?['version'];
+      final expectedVersion = currentVersion is num
+          ? currentVersion.toInt()
+          : int.tryParse(currentVersion?.toString() ?? '') ?? 1;
+      final res = await http.put(
+        Uri.parse(path),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'document': payload,
+          'expectedVersion': expectedVersion,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (res.statusCode != 200 && res.statusCode != 204) {
+        final decoded = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+        final code = decoded is Map ? (decoded['code'] ?? decoded['title'] ?? decoded['detail']) : null;
+        throw Exception(code?.toString() ?? 'تعذر الحفظ (HTTP ${res.statusCode}).');
       }
-      if (res == null) throw Exception('تعذر الحفظ.');
+      final saved = res.body.isEmpty ? payload : jsonDecode(utf8.decode(res.bodyBytes));
+      final savedDocument = saved is Map ? Map<String, dynamic>.from(saved) : payload;
+      if (!mounted) return;
       setState(() {
         _message = 'تم حفظ المستوى.';
         _error = false;
-        _raw = payload;
+        _raw = savedDocument;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _error = true;
