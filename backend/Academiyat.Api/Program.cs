@@ -916,6 +916,22 @@ app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyI
         : Results.Content(sessions, "application/json; charset=utf-8");
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/learning/orders", async (
+    int? limit, int? offset, ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var learnerId = ActorId(principal);
+    if (learnerId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    var pageSize = Math.Clamp(limit ?? 50, 1, 100);
+    var pageOffset = Math.Clamp(offset ?? 0, 0, 1_000_000);
+    var page = await identity.ListLearnerCourseOrdersAsync(
+        learnerId.Value, pageSize + 1 > 100 ? 100 : pageSize + 1, pageOffset, ct);
+    var hasMore = page.Count > pageSize;
+    var orders = hasMore ? page.Take(pageSize).ToArray() : page;
+    return Results.Ok(new { count = orders.Length, limit = pageSize, offset = pageOffset, hasMore, orders });
+}).RequireAuthorization().RequireRateLimiting("course-orders");
+
 app.MapGet("/api/v1/learning/orders/{orderId:guid}", async (
     Guid orderId, ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
 {
