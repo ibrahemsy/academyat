@@ -20,9 +20,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _auth = AuthService();
   final _academyId = TextEditingController();
   final _academyAr = TextEditingController();
+  final _academyEn = TextEditingController();
   final _courseAcademy = TextEditingController();
   final _courseId = TextEditingController();
   final _courseTitleAr = TextEditingController();
+  final _courseTitleEn = TextEditingController();
   final _priceMinor = TextEditingController(text: '0');
   final _currency = TextEditingController(text: 'USD');
   String _stage = 'professional';
@@ -36,9 +38,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   void dispose() {
     _academyId.dispose();
     _academyAr.dispose();
+    _academyEn.dispose();
     _courseAcademy.dispose();
     _courseId.dispose();
     _courseTitleAr.dispose();
+    _courseTitleEn.dispose();
     _priceMinor.dispose();
     _currency.dispose();
     super.dispose();
@@ -52,8 +56,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   Future<void> _createAcademy() async {
     if (_busy || !mounted) return;
-    if (_academyId.text.trim().isEmpty || _academyAr.text.trim().isEmpty) {
-      setState(() { _message = 'أدخل رمز الأكاديمية واسمها.'; _messageIsError = true; });
+    if (_academyId.text.trim().isEmpty || _academyAr.text.trim().isEmpty || _academyEn.text.trim().isEmpty) {
+      setState(() { _message = 'أدخل رمز الأكاديمية والاسم بالعربية والإنجليزية.'; _messageIsError = true; });
       return;
     }
     setState(() { _busy = true; _message = null; });
@@ -67,7 +71,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         },
         body: jsonEncode({
           'id': _academyId.text.trim(),
-          'title': {'ar': _academyAr.text.trim(), 'en': _academyAr.text.trim()},
+          'title': {'ar': _academyAr.text.trim(), 'en': _academyEn.text.trim()},
           'stage': _stage,
           'registrationMode': _registrationMode,
         }),
@@ -95,8 +99,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   Future<void> _createCourse() async {
     if (_busy || !mounted) return;
-    if (_courseAcademy.text.trim().isEmpty || _courseId.text.trim().isEmpty || _courseTitleAr.text.trim().isEmpty) {
-      setState(() { _message = 'أدخل رمز الأكاديمية ورمز الدورة وعنوانها.'; _messageIsError = true; });
+    if (_courseAcademy.text.trim().isEmpty || _courseId.text.trim().isEmpty || _courseTitleAr.text.trim().isEmpty || _courseTitleEn.text.trim().isEmpty) {
+      setState(() { _message = 'أدخل رمز الأكاديمية ورمز الدورة والعنوان بالعربية والإنجليزية.'; _messageIsError = true; });
       return;
     }
     if (!_isFree && (int.tryParse(_priceMinor.text.trim()) == null || int.parse(_priceMinor.text.trim()) <= 0)) {
@@ -124,7 +128,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         body: jsonEncode({
           'documentType': 'course',
           'id': _courseId.text.trim(),
-          'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleAr.text.trim()},
+          'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
           'description': {'ar': '', 'en': ''},
           'academic': {'stage': _stage},
           'pricing': pricing,
@@ -224,6 +228,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               decoration: const InputDecoration(labelText: 'الاسم بالعربية', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 8),
+            TextField(
+              controller: _academyEn,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'Academy name (English)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: _stage,
               decoration: const InputDecoration(labelText: 'المرحلة', border: OutlineInputBorder()),
@@ -269,7 +279,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             const SizedBox(height: 8),
             TextField(
               controller: _courseTitleAr,
-              decoration: const InputDecoration(labelText: 'عنوان الدورة', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'عنوان الدورة بالعربية', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _courseTitleEn,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'Course title (English)', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 8),
             SwitchListTile(
