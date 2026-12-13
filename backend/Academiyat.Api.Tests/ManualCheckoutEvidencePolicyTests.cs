@@ -53,18 +53,27 @@ public sealed class ManualCheckoutEvidencePolicyTests
     }
 
     [Theory]
-    [InlineData("\\uD800")]
-    [InlineData("\\uDC00")]
-    public void Rejects_unpaired_utf16_surrogates(string reference)
+    [InlineData(0xD800)]
+    [InlineData(0xDC00)]
+    public void Rejects_unpaired_utf16_surrogates(int codeUnit)
     {
+        var reference = new string((char)codeUnit, 1);
         Assert.False(ManualCheckoutEvidencePolicy.IsValid("sham_cash", reference));
     }
 
     [Fact]
-    public void Accepts_reference_with_mixed_arabic_and_latin_text_at_character_limit()
+    public void Accepts_mixed_arabic_and_latin_reference_at_exact_character_limit()
     {
-        var reference = string.Concat(Enumerable.Repeat("تحويلA", 100));
+        var reference = string.Concat(Enumerable.Repeat("تحويلA", 83)) + "AB";
+        Assert.Equal(ManualCheckoutEvidencePolicy.MaximumReferenceLength, reference.EnumerateRunes().Count());
         Assert.True(ManualCheckoutEvidencePolicy.IsValid("sham_cash", reference));
+    }
+
+    [Fact]
+    public void Rejects_mixed_arabic_and_latin_reference_one_character_over_limit()
+    {
+        var reference = string.Concat(Enumerable.Repeat("تحويلA", 83)) + "ABC";
+        Assert.False(ManualCheckoutEvidencePolicy.IsValid("sham_cash", reference));
     }
 
     [Fact]
