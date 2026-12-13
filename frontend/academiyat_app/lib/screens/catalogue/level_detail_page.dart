@@ -184,10 +184,6 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       return;
     }
 
-    if (directUrl != null && directUrl.isNotEmpty) {
-      await openLessonVideo(context, title: title, streamUrl: directUrl);
-      return;
-    }
     if (mediaId != null && mediaId.isNotEmpty) {
       try {
         final access = await _media.resolveStreamAccess(mediaId);
@@ -205,6 +201,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
           );
         }
       }
+      return;
+    }
+    if (directUrl != null && directUrl.isNotEmpty) {
+      await openLessonVideo(context, title: title, streamUrl: directUrl);
       return;
     }
     if (mounted) {
