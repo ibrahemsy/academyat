@@ -1,0 +1,212 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+import '../../core/api_config.dart';
+import '../../services/auth_service.dart';
+
+class LevelDetailPage extends StatefulWidget {
+  const LevelDetailPage({
+    required this.academyId,
+    required this.courseId,
+    required this.levelId,
+    this.enrollmentId,
+    super.key,
+  });
+
+  final String academyId;
+  final String courseId;
+  final String levelId;
+  final String? enrollmentId;
+
+  @override
+  State<LevelDetailPage> createState() => _LevelDetailPageState();
+}
+
+class _LevelDetailPageState extends State<LevelDetailPage> {
+  final _auth = AuthService();
+  late Future<Map<String, dynamic>> _levelFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _levelFuture = _loadLevel();
+  }
+
+  Future<Map<String, dynamic>> _loadLevel() async {
+    final token = await _auth.readToken();
+    final headers = <String, String>{};
+    if (token != null && token.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+
+    final uri = Uri.parse(
+      '$apiBaseUrl/api/v1/catalog/academies/${Uri.encodeComponent(widget.academyId)}'
+      '/courses/${Uri.encodeComponent(widget.courseId)}'
+      '/levels/${Uri.encodeComponent(widget.levelId)}',
+    );
+    final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
+
+    if (response.statusCode != 200) {
+      if (widget.enrollmentId != null && token != null) {
+        final learnUri = Uri.parse(
+          '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(widget.enrollmentId!)}'
+          '/academies/${Uri.encodeComponent(widget.academyId)}'
+          '/courses/${Uri.encodeComponent(widget.courseId)}'
+          '/levels/${Uri.encodeComponent(widget.levelId)}',
+        );
+        final learnResp = await http
+            .get(learnUri, headers: {'Authorization': 'Bearer $token'})
+            .timeout(const Duration(seconds: 15));
+        if (learnResp.statusCode == 200) {
+          final decoded = jsonDecode(utf8.decode(learnResp.bodyBytes));
+          if (decoded is Map) return Map<String, dynamic>.from(decoded);
+        }
+      }
+      throw Exception('تعذر تحميل المستوى (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map) throw const FormatException('صيغة المستوى غير صحيحة');
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  String _titleOf(dynamic title, String fallback) {
+    if (title is Map) return (title['ar'] ?? title['en'] ?? fallback).toString();
+    return (title ?? fallback).toString();
+  }
+
+  Future<void> _markLessonComplete(String lessonId) async {
+    final enrollmentId = widget.enrollmentId;
+    final token = await _auth.readToken();
+    if (enrollmentId == null || token == null || lessonId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يجب أن تكون مسجلاً في الدورة لتسجيل التقدم.')),
+      );
+      return;
+    }
+    try {
+      final response = await http.post(
+        Uri.parse(
+          '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}/progress',
+        ),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+          'levelId': widget.levelId,
+          'lessonId': lessonId,
+          'completed': true,
+          'progressPercent': 100,
+        }),
+      ).timeout(const Duration(seconds: 15));
+      if (!mounted) return;
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم تسجيل إكمال الدرس.')),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذر تسجيل التقدم (HTTP ${response.statusCode})')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('مستوى ${widget.levelId}'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () => setState(() => _levelFuture = _loadLevel()),
+            ),
+          ],
+        ),
+        body: FutureBuilder<Map<String, dynamic>>(
+          future: _levelFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: () => setState(() => _levelFuture = _loadLevel()),
+                        child: const Text('إعادة المحاولة'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            final level = snapshot.data!;
+            final levelTitle = _titleOf(level['title'], widget.levelId);
+            final units = (level['units'] as List? ?? const [])
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
+
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(levelTitle, style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 8),
+                Text('${widget.academyId} / ${widget.courseId} / ${widget.levelId}'),
+                const SizedBox(height: 16),
+                if (units.isEmpty)
+                  const Text('لا توجد وحدات في هذا المستوى بعد.')
+                else
+                  for (final unit in units) ...[
+                    Card(
+                      child: ExpansionTile(
+                        title: Text(_titleOf(unit['title'], unit['id']?.toString() ?? 'وحدة')),
+                        subtitle: Text(unit['id']?.toString() ?? ''),
+                        children: [
+                          for (final lesson in (unit['lessons'] as List? ?? const [])
+                              .whereType<Map>()
+                              .map((e) => Map<String, dynamic>.from(e)))
+                            ListTile(
+                              leading: const Icon(Icons.play_circle_outline),
+                              title: Text(_titleOf(lesson['title'], lesson['id']?.toString() ?? 'درس')),
+                              subtitle: Text(lesson['id']?.toString() ?? ''),
+                              trailing: widget.enrollmentId != null
+                                  ? IconButton(
+                                      tooltip: 'إكمال الدرس',
+                                      icon: const Icon(Icons.check_circle_outline),
+                                      onPressed: () => _markLessonComplete(lesson['id']?.toString() ?? ''),
+                                    )
+                                  : null,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
