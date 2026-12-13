@@ -19,7 +19,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _courseAcademy = TextEditingController();
   final _courseId = TextEditingController();
   final _courseTitleAr = TextEditingController();
+  final _priceMinor = TextEditingController(text: '0');
+  final _currency = TextEditingController(text: 'USD');
   String _stage = 'professional';
+  bool _isFree = true;
   bool _busy = false;
   String? _message;
   bool _messageIsError = false;
@@ -31,11 +34,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     _courseAcademy.dispose();
     _courseId.dispose();
     _courseTitleAr.dispose();
+    _priceMinor.dispose();
+    _currency.dispose();
     super.dispose();
   }
 
   Future<String> _token() async {
-    final t = await _auth.readToken();
+    final t = await _auth.ensureAccessToken();
     if (t == null || t.isEmpty) throw Exception('سجّل الدخول أولاً بصلاحية إدارة.');
     return t;
   }
@@ -82,6 +87,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     try {
       final token = await _token();
       final academyId = _courseAcademy.text.trim();
+      final amount = int.tryParse(_priceMinor.text.trim()) ?? 0;
+      final pricing = _isFree
+          ? {'isFree': true, 'amountMinor': 0, 'currencyCode': _currency.text.trim().isEmpty ? 'USD' : _currency.text.trim().toUpperCase()}
+          : {
+              'isFree': false,
+              'amountMinor': amount,
+              'currencyCode': _currency.text.trim().isEmpty ? 'USD' : _currency.text.trim().toUpperCase(),
+            };
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/courses'),
         headers: {
@@ -92,7 +105,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           'id': _courseId.text.trim(),
           'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleAr.text.trim()},
           'stage': _stage,
-          'pricing': {'isFree': true, 'amountMinor': 0, 'currencyCode': 'USD'},
+          'pricing': pricing,
         }),
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode != 200 && response.statusCode != 201) {
@@ -101,7 +114,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             'تعذر إنشاء الدورة (HTTP ${response.statusCode})');
       }
       setState(() {
-        _message = 'تم إنشاء الدورة ${_courseId.text.trim()} في $academyId';
+        _message = _isFree
+            ? 'تم إنشاء الدورة المجانية ${_courseId.text.trim()} في $academyId'
+            : 'تم إنشاء الدورة المدفوعة ${_courseId.text.trim()} ($amount ${_currency.text}) في $academyId';
         _messageIsError = false;
       });
     } catch (e) {
@@ -152,7 +167,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               child: const Text('إنشاء الأكاديمية'),
             ),
             const Divider(height: 40),
-            Text('إنشاء دورة (مجانية)', style: Theme.of(context).textTheme.titleLarge),
+            Text('إنشاء دورة', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             TextField(
               controller: _courseAcademy,
@@ -168,10 +183,34 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               controller: _courseTitleAr,
               decoration: const InputDecoration(labelText: 'عنوان الدورة', border: OutlineInputBorder()),
             ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              title: const Text('دورة مجانية'),
+              value: _isFree,
+              onChanged: (v) => setState(() => _isFree = v),
+            ),
+            if (!_isFree) ...[
+              TextField(
+                controller: _priceMinor,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'السعر (أصغر وحدة، مثال: 1000 = 10.00)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _currency,
+                decoration: const InputDecoration(
+                  labelText: 'العملة (USD / SAR / ...)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _busy ? null : _createCourse,
-              child: const Text('إنشاء الدورة'),
+              child: Text(_isFree ? 'إنشاء دورة مجانية' : 'إنشاء دورة مدفوعة'),
             ),
             if (_message != null) ...[
               const SizedBox(height: 16),
