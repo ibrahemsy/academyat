@@ -1694,7 +1694,13 @@ public sealed class IdentityStore : IAsyncDisposable
                            o.course_snapshot->>'courseId', o.payment_method,
                            o.course_snapshot->'pricing'->>'amountMinor',
                            o.course_snapshot->'pricing'->>'discountMinor',
-                           o.course_snapshot->'pricing'->>'currencyCode', r.evidence_reference
+                           o.course_snapshot->'pricing'->>'currencyCode', r.evidence_reference,
+                           o.course_snapshot::text,
+                           (SELECT i.course_title::text
+                            FROM marketplace_course_order_items i
+                            WHERE i.order_id = o.id
+                            ORDER BY i.id
+                            LIMIT 1)
                     FROM marketplace_course_orders o
                     JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
                     WHERE o.learner_user_id = @learner AND o.idempotency_key = @key;
@@ -1743,7 +1749,12 @@ public sealed class IdentityStore : IAsyncDisposable
                     && reader.GetString(6) == subtotalMinor.ToString(System.Globalization.CultureInfo.InvariantCulture)
                     && reader.GetString(7) == discountMinor.ToString(System.Globalization.CultureInfo.InvariantCulture)
                     && reader.GetString(8) == currencyCode
-                    && (reader.IsDBNull(9) ? null : reader.GetString(9)) == evidenceReference;
+                    && (reader.IsDBNull(9) ? null : reader.GetString(9)) == evidenceReference
+                    && ManualCourseOrderPersistencePolicy.AreReplayPayloadsEquivalent(
+                        reader.IsDBNull(10) ? null : reader.GetString(10),
+                        reader.IsDBNull(11) ? null : reader.GetString(11),
+                        courseSnapshotJson,
+                        courseTitleJson);
                 await reader.CloseAsync();
                 await transaction.CommitAsync(cancellationToken);
                 return sameRequest
