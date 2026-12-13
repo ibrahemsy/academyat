@@ -87,6 +87,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
             id: l['id']?.toString() ?? 'lesson-${unit.lessons.length + 1}',
             title: (l['title'] is Map ? l['title']['ar'] : l['title'])?.toString() ?? '',
             mediaId: l['mediaId']?.toString() ?? attachedAssetId ?? '',
+            media: Map<String, dynamic>.from(lessonMedia),
           ));
         }
         _units.add(unit);
@@ -124,6 +125,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       'id': l.idCtrl.text.trim().isEmpty ? l.id : l.idCtrl.text.trim(),
                       'title': {'ar': l.titleCtrl.text.trim(), 'en': l.titleCtrl.text.trim()},
                       if (l.mediaCtrl.text.trim().isNotEmpty) 'mediaId': l.mediaCtrl.text.trim(),
+                      if (l.media.isNotEmpty) 'media': l.media,
                     })
                 .toList(),
           }).toList();
@@ -275,7 +277,30 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       final attachedVersion = decoded['attachedDocumentVersion'];
       if (!mounted) return;
       setState(() {
-        lesson.mediaCtrl.text = decoded['assetId'].toString();
+        final assetId = decoded['assetId'].toString();
+        lesson.mediaCtrl.text = assetId;
+        final collectionKey = kind == 'pdf' ? 'pdfs' : 'videos';
+        final media = lesson.media;
+        final collection = media[collectionKey] is List
+            ? List<dynamic>.from(media[collectionKey] as List)
+            : <dynamic>[];
+        collection.removeWhere((item) =>
+            item is Map && item['assetId']?.toString() == assetId);
+        collection.add({
+          'assetId': assetId,
+          if (kind == 'video') ...{
+            'provider': 'private_storage',
+            'streamingOnly': true,
+            'watermark': true,
+          } else ...{
+            'placement': 'lesson_resource',
+            'allowDownload': false,
+            'watermark': true,
+          },
+        });
+        media['videos'] ??= <dynamic>[];
+        media['pdfs'] ??= <dynamic>[];
+        media[collectionKey] = collection;
         if (attachedVersion is num && _raw != null) {
           _raw!['version'] = attachedVersion.toInt();
         }
@@ -455,15 +480,21 @@ class _UnitDraft {
 }
 
 class _LessonDraft {
-  _LessonDraft({required this.id, required String title, String mediaId = ''})
-      : idCtrl = TextEditingController(text: id),
+  _LessonDraft({
+    required this.id,
+    required String title,
+    String mediaId = '',
+    Map<String, dynamic> media = const {},
+  })  : idCtrl = TextEditingController(text: id),
         titleCtrl = TextEditingController(text: title),
-        mediaCtrl = TextEditingController(text: mediaId);
+        mediaCtrl = TextEditingController(text: mediaId),
+        media = Map<String, dynamic>.from(media);
 
   final String id;
   final TextEditingController idCtrl;
   final TextEditingController titleCtrl;
   final TextEditingController mediaCtrl;
+  final Map<String, dynamic> media;
 
   void dispose() {
     idCtrl.dispose();
