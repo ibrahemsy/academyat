@@ -778,6 +778,24 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                         title: Text(promptText?.toString() ?? question['id'].toString()),
                         subtitle: Text(typeLabel + ' • ' + (question['points'] ?? 1).toString() + ' درجة • ' + question['id'].toString()),
                         trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                          IconButton(
+                            tooltip: 'رفع السؤال',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.arrow_upward),
+                            onPressed: index == 0 ? null : () => setDialogState(() {
+                              final item = draftQuestions.removeAt(index);
+                              draftQuestions.insert(index - 1, item);
+                            }),
+                          ),
+                          IconButton(
+                            tooltip: 'خفض السؤال',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.arrow_downward),
+                            onPressed: index == draftQuestions.length - 1 ? null : () => setDialogState(() {
+                              final item = draftQuestions.removeAt(index);
+                              draftQuestions.insert(index + 1, item);
+                            }),
+                          ),
                           IconButton(tooltip: 'تحرير السؤال', icon: const Icon(Icons.edit_outlined), onPressed: () async {
                             final updated = await _editQuestionDialog(existing: question);
                             if (updated != null) setDialogState(() => draftQuestions[index] = updated);
