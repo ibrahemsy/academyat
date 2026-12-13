@@ -598,11 +598,15 @@ app.MapPost("/api/v1/auth/register", async (
             "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
         };
-    await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
+    var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
+    if (refreshToken is null)
+        return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
+    await store.RecordAuditEventAsync(user.Id, request.AcademyId, "student.registered", "membership",
         user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
     return Results.Ok(new
     {
         accessToken = tokens.Create(user),
+        refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
         membershipStatus,
@@ -629,13 +633,48 @@ app.MapPost("/api/v1/auth/login", async (
             // Invalid password, unknown account, disabled account and lockout intentionally share one response.
             _ => Results.Unauthorized()
         };
+    var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
+    if (refreshToken is null)
+        return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
     return Results.Ok(new
     {
-        accessToken = tokens.Create(user!),
+        accessToken = tokens.Create(user),
+        refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
-        user = new { id = user!.Id, email = user.Email, role = user.Role }
+        user = new { id = user.Id, email = user.Email, role = user.Role }
     });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/refresh", async (
+    RefreshTokenRequest request,
+    IdentityStore store,
+    AuthTokenService tokens,
+    CancellationToken ct) =>
+{
+    var (user, refreshToken, error) =
+        await store.RotateRefreshSessionAsync(request.RefreshToken ?? string.Empty, ct);
+    if (error == "database_unavailable")
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (error is not null || user is null || refreshToken is null)
+        return Results.Unauthorized();
+    return Results.Ok(new
+    {
+        accessToken = tokens.Create(user),
+        refreshToken,
+        tokenType = "Bearer",
+        expiresIn = 1800,
+        user = new { id = user.Id, email = user.Email, role = user.Role }
+    });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/logout", async (
+    RefreshTokenRequest request,
+    IdentityStore store,
+    CancellationToken ct) =>
+{
+    await store.RevokeRefreshSessionAsync(request.RefreshToken, ct);
+    return Results.NoContent();
 }).RequireRateLimiting("auth");
 
 
@@ -2493,7 +2532,7 @@ public sealed record RegisterRequest(string Email, string Password, string Acade
 public sealed record CreateCreatorWorkspaceRequest(string PublicSlug, string[]? CreatorTypes);
 public sealed record LinkCreatorYouTubeChannelRequest(string ExternalChannelId, string ChannelTitle, string ChannelUrl);
 public sealed record ReviewCreatorWorkspaceRequest(string Decision, string? Notes);
-public sealed record LoginRequest(string Email, string Password);
+public sealed record LoginRequest(string Email, string Password);\npublic sealed record RefreshTokenRequest(string? RefreshToken);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
