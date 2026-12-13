@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
@@ -15,11 +17,16 @@ class CreatorWorkspacePage extends StatefulWidget {
 class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   final _auth = AuthService();
   final _slug = TextEditingController();
+  final _channelId = TextEditingController();
+  final _channelTitle = TextEditingController();
+  final _channelUrl = TextEditingController();
   bool _loading = true;
   bool _saving = false;
+  bool _linking = false;
   String? _message;
   bool _messageIsError = false;
   Map<String, dynamic>? _workspace;
+  List<Map<String, dynamic>> _channels = [];
 
   @override
   void initState() {
@@ -30,47 +37,75 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   @override
   void dispose() {
     _slug.dispose();
+    _channelId.dispose();
+    _channelTitle.dispose();
+    _channelUrl.dispose();
     super.dispose();
   }
 
+  Future<String> _token() async {
+    final token = await _auth.ensureAccessToken();
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+    return token;
+  }
+
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _message = null;
     });
     try {
-      final token = await _auth.ensureAccessToken();
-      if (token == null || token.isEmpty) {
-        throw Exception('سجّل الدخول أولاً.');
-      }
+      final token = await _token();
       final response = await http.get(
         Uri.parse('$apiBaseUrl/api/v1/creator/workspace'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
       if (response.statusCode == 401) {
         await _auth.clearToken();
-        throw Exception('انتهت الجلسة.');
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
       }
       if (response.statusCode == 404) {
+        if (!mounted) return;
         setState(() {
           _workspace = null;
+          _channels = [];
           _loading = false;
         });
         return;
       }
       if (response.statusCode != 200) {
-        throw Exception('تعذر تحميل مساحة المنشئ (HTTP ${response.statusCode})');
+        throw Exception('تعذر تحميل مساحة المنشئ (HTTP ${response.statusCode}).');
       }
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      final map = decoded is Map ? Map<String, dynamic>.from(decoded) : <String, dynamic>{};
-      _slug.text = map['slug']?.toString() ?? '';
+      if (decoded is! Map) throw const FormatException('بيانات مساحة المنشئ غير صحيحة.');
+      final workspace = Map<String, dynamic>.from(decoded);
+      final channelsResponse = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/creator/channels'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (channelsResponse.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (channelsResponse.statusCode != 200) {
+        throw Exception('تعذر تحميل القنوات المرتبطة (HTTP ${channelsResponse.statusCode}).');
+      }
+      final channelsDecoded = jsonDecode(utf8.decode(channelsResponse.bodyBytes));
+      if (channelsDecoded is! List) throw const FormatException('صيغة القنوات المرتبطة غير صحيحة.');
+      final channels = channelsDecoded.whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item)).toList(growable: false);
+      if (!mounted) return;
       setState(() {
-        _workspace = map;
+        _workspace = workspace;
+        _slug.text = workspace['slug']?.toString() ?? '';
+        _channels = channels;
         _loading = false;
       });
-    } catch (e) {
+    } catch (error) {
+      if (!mounted) return;
       setState(() {
-        _message = e.toString().replaceFirst('Exception: ', '');
+        _message = error.toString().replaceFirst('Exception: ', '');
         _messageIsError = true;
         _loading = false;
       });
@@ -80,9 +115,9 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   Future<void> _create() async {
     if (_saving) return;
     final slug = _slug.text.trim();
-    if (slug.isEmpty) {
+    if (!RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$').hasMatch(slug)) {
       setState(() {
-        _message = 'أدخل اسم الصفحة (slug).';
+        _message = 'استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات بين الكلمات.';
         _messageIsError = true;
       });
       return;
@@ -92,40 +127,119 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       _message = null;
     });
     try {
-      final token = await _auth.ensureAccessToken();
-      if (token == null) throw Exception('سجّل الدخول أولاً.');
+      final token = await _token();
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/creator/workspace'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
-        body: jsonEncode({'slug': slug}),
+        // The API DTO is CreateCreatorWorkspaceRequest(PublicSlug, CreatorTypes).
+        body: jsonEncode({'publicSlug': slug}),
       ).timeout(const Duration(seconds: 15));
       final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200 && response.statusCode != 201) {
         final code = body is Map ? body['code']?.toString() : null;
         final msg = switch (code) {
           'workspace_already_exists' => 'لديك مساحة منشئ بالفعل.',
-          'invalid_slug_format' => 'اسم الصفحة يجب أن يكون أحرفاً إنجليزية صغيرة وأرقاماً وشرطات.',
+          'invalid_slug_format' => 'صيغة اسم الصفحة غير صحيحة.',
           'slug_or_workspace_conflict' => 'اسم الصفحة مستخدم مسبقاً.',
-          _ => (body is Map ? body['message'] ?? body['title'] : null)?.toString() ??
-              'تعذر إنشاء المساحة (HTTP ${response.statusCode})',
+          _ => (body is Map ? body['message'] ?? body['title'] : null)?.toString()
+              ?? 'تعذر إنشاء المساحة (HTTP ${response.statusCode}).',
         };
         throw Exception(msg);
       }
-      setState(() {
-        _message = 'تم إنشاء مساحة المنشئ.';
-        _messageIsError = false;
-      });
+      if (mounted) {
+        setState(() {
+          _message = 'تم إنشاء مساحة المنشئ.';
+          _messageIsError = false;
+        });
+      }
       await _load();
-    } catch (e) {
-      setState(() {
-        _message = e.toString().replaceFirst('Exception: ', '');
+    } catch (error) {
+      if (mounted) setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
         _messageIsError = true;
       });
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _linkYouTube() async {
+    if (_linking) return;
+    final id = _channelId.text.trim();
+    final title = _channelTitle.text.trim();
+    final url = _channelUrl.text.trim();
+    if (id.isEmpty || title.isEmpty || url.isEmpty) {
+      setState(() {
+        _message = 'أدخل معرّف القناة واسمها ورابطها.';
+        _messageIsError = true;
+      });
+      return;
+    }
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https' ||
+        (uri.host != 'youtube.com' && !uri.host.endsWith('.youtube.com') &&
+         uri.host != 'www.youtube.com')) {
+      setState(() {
+        _message = 'أدخل رابط قناة YouTube صالحاً يبدأ بـ https://www.youtube.com/';
+        _messageIsError = true;
+      });
+      return;
+    }
+    setState(() {
+      _linking = true;
+      _message = null;
+    });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/creator/channels/youtube'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'externalChannelId': id,
+          'channelTitle': title,
+          'channelUrl': url,
+        }),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        final message = switch (code) {
+          'workspace_required' => 'أنشئ مساحة المنشئ أولاً.',
+          'channel_already_linked' => 'هذه القناة مرتبطة مسبقاً.',
+          'invalid_channel_id' => 'معرّف القناة غير صالح.',
+          'invalid_channel_title' => 'اسم القناة غير صالح.',
+          'invalid_channel_url' => 'رابط القناة غير صالح.',
+          _ => 'تعذر ربط القناة (HTTP ${response.statusCode}).',
+        };
+        throw Exception(message);
+      }
+      _channelId.clear();
+      _channelTitle.clear();
+      _channelUrl.clear();
+      if (mounted) {
+        setState(() {
+          _message = 'تم ربط القناة. حالة التحقق تظهر في القائمة أدناه.';
+          _messageIsError = false;
+        });
+      }
+      await _load();
+    } catch (error) {
+      if (mounted) setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _linking = false);
     }
   }
 
@@ -138,6 +252,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           title: const Text('مساحة منشئ المحتوى'),
           actions: [
             IconButton(
+              tooltip: 'تحديث',
               icon: const Icon(Icons.refresh),
               onPressed: _loading ? null : _load,
             ),
@@ -157,20 +272,79 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    Text('ربط قناة YouTube', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _channelId,
+                      textDirection: TextDirection.ltr,
+                      decoration: const InputDecoration(
+                        labelText: 'معرّف القناة (Channel ID)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _channelTitle,
+                      decoration: const InputDecoration(
+                        labelText: 'اسم القناة',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _channelUrl,
+                      keyboardType: TextInputType.url,
+                      textDirection: TextDirection.ltr,
+                      decoration: const InputDecoration(
+                        labelText: 'رابط القناة',
+                        hintText: 'https://www.youtube.com/@channel',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _linking ? null : _linkYouTube,
+                        icon: const Icon(Icons.link),
+                        label: Text(_linking ? 'جارٍ الربط...' : 'ربط القناة'),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text('قنواتك المرتبطة', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    if (_channels.isEmpty)
+                      const Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text('لم تربط أي قناة بعد.'),
+                        ),
+                      )
+                    else
+                      for (final channel in _channels)
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.video_library_outlined),
+                            title: Text(channel['channelTitle']?.toString() ?? '—'),
+                            subtitle: Text(
+                              '${channel['provider'] ?? 'youtube'} • ${channel['verificationStatus'] ?? 'pending'}\n${channel['channelUrl'] ?? ''}',
+                            ),
+                            isThreeLine: true,
+                          ),
+                        ),
                   ] else ...[
                     const Text('ليس لديك مساحة منشئ بعد. أنشئ واحدة للبدء.'),
                     const SizedBox(height: 12),
-                  ],
-                  TextField(
-                    controller: _slug,
-                    decoration: const InputDecoration(
-                      labelText: 'اسم الصفحة (slug)',
-                      hintText: 'my-teaching-page',
-                      border: OutlineInputBorder(),
+                    TextField(
+                      controller: _slug,
+                      textDirection: TextDirection.ltr,
+                      decoration: const InputDecoration(
+                        labelText: 'اسم الصفحة (slug)',
+                        hintText: 'my-teaching-page',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_workspace == null)
+                    const SizedBox(height: 12),
                     FilledButton(
                       onPressed: _saving ? null : _create,
                       child: _saving
@@ -181,6 +355,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                             )
                           : const Text('إنشاء مساحة المنشئ'),
                     ),
+                  ],
                   if (_message != null) ...[
                     const SizedBox(height: 12),
                     Text(
