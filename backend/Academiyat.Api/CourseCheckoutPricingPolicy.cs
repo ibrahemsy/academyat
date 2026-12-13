@@ -40,6 +40,8 @@ public static class CourseCheckoutPricingPolicy
                 || amount.ValueKind != JsonValueKind.Number
                 || !amount.TryGetInt64(out var amountMinor)
                 || amountMinor <= 0
+                // Keep values exactly representable by Flutter Web's JavaScript numbers.
+                || amountMinor > 9_007_199_254_740_991L
                 || !pricing.TryGetProperty("currencyCode", out var currency)
                 || currency.ValueKind != JsonValueKind.String
                 || currency.GetString() is not { Length: 3 } currencyCode
