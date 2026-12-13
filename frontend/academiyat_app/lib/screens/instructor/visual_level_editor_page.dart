@@ -520,7 +520,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     );
     final points = TextEditingController(text: existing?['points']?.toString() ?? '1');
     final typeValue = existing?['type']?.toString() ?? 'single_choice';
-    String type = const {'single_choice', 'multiple_choice', 'short_answer'}.contains(typeValue) ? typeValue : 'single_choice';
+    String type = const {'single_choice', 'multiple_choice', 'short_answer', 'true_false'}.contains(typeValue) ? typeValue : 'single_choice';
     final options = (existing?['options'] as List? ?? const [])
         .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
     if (options.isEmpty && type != 'short_answer') {
@@ -559,9 +559,18 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     items: const [
                       DropdownMenuItem(value: 'single_choice', child: Text('اختيار من متعدد — إجابة واحدة')),
                       DropdownMenuItem(value: 'multiple_choice', child: Text('اختيارات متعددة — أكثر من إجابة')),
+                      DropdownMenuItem(value: 'true_false', child: Text('صح أو خطأ')),
                       DropdownMenuItem(value: 'short_answer', child: Text('إجابة نصية قصيرة')),
                     ],
-                    onChanged: (value) => setDialogState(() => type = value ?? 'single_choice'),
+                    onChanged: (value) => setDialogState(() {
+                      type = value ?? 'single_choice';
+                      if (type == 'true_false') {
+                        optionLines.text = 'true|صح\\nfalse|خطأ';
+                        if (optionIds.text.trim().isEmpty) optionIds.text = 'true';
+                      } else if (type != 'short_answer' && optionLines.text.trim().isEmpty) {
+                        optionLines.text = 'option_a|الخيار الأول\\noption_b|الخيار الثاني';
+                      }
+                    }),
                   ),
                   const SizedBox(height: 10),
                   TextField(controller: points, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'الدرجة', border: OutlineInputBorder())),
@@ -574,7 +583,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     )),
                     const SizedBox(height: 10),
                     TextField(controller: optionIds, decoration: InputDecoration(
-                      labelText: type == 'single_choice' ? 'رمز الإجابة الصحيحة' : 'رموز الإجابات الصحيحة مفصولة بفواصل',
+                      labelText: type == 'single_choice' || type == 'true_false' ? 'رمز الإجابة الصحيحة' : 'رموز الإجابات الصحيحة مفصولة بفواصل',
                       helperText: 'استخدم رموز الخيارات المكتوبة أعلاه.',
                       border: const OutlineInputBorder(),
                     )),
@@ -760,6 +769,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       final promptText = promptValue is Map ? (promptValue['ar'] ?? promptValue['en'] ?? '') : promptValue;
                       final typeLabel = switch (question['type']?.toString()) {
                         'multiple_choice' => 'اختيارات متعددة',
+                        'true_false' => 'صح أو خطأ',
                         'short_answer' => 'إجابة نصية',
                         _ => 'اختيار واحد',
                       };
