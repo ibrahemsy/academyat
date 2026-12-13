@@ -54,6 +54,19 @@ void main() {
       );
     });
 
+    test('accepts the largest integer exactly representable on Flutter Web', () {
+      expect(
+        hasValidPaidCoursePricing({
+          'pricing': {
+            'isFree': false,
+            'currencyCode': 'USD',
+            'amountMinor': 9007199254740991,
+          },
+        }),
+        isTrue,
+      );
+    });
+
     test('rejects missing, malformed, fractional and free paid prices', () {
       final invalidCourses = <Map<String, dynamic>>[
         {},
@@ -65,6 +78,8 @@ void main() {
         {'pricing': {'isFree': false, 'currencyCode': 'USD', 'amountMinor': 100.5}},
         {'pricing': {'isFree': false, 'currencyCode': 'USD', 'amountMinor': 100, 'discountMinor': 100}},
         {'pricing': {'isFree': false, 'currencyCode': 'USD', 'amountMinor': 100, 'discountMinor': -1}},
+        {'pricing': {'isFree': false, 'currencyCode': 'USD', 'amountMinor': 9007199254740992}},
+        {'pricing': {'isFree': false, 'currencyCode': 'USD', 'amountMinor': 100, 'discountMinor': 9007199254740992}},
       ];
 
       for (final course in invalidCourses) {
