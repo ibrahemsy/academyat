@@ -5,6 +5,8 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import '../catalogue/course_detail_page.dart';
+import '../catalogue/course_levels_page.dart';
+import 'student_progress_page.dart';
 
 class InstructorWorkspacePage extends StatefulWidget {
   const InstructorWorkspacePage({super.key});
@@ -54,6 +56,72 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
           .toList();
     }
     return const [];
+  }
+
+  void _openCourseTools(String academyId, String courseId, String title, Map<String, dynamic> course) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(title: Text(title), subtitle: Text('$academyId / $courseId')),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.list_alt),
+                title: const Text('المستويات والدروس'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CourseLevelsPage(
+                        academyId: academyId,
+                        courseId: courseId,
+                        courseTitle: title,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.insights_outlined),
+                title: const Text('تقدم الطلاب'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => StudentProgressPage(
+                        academyId: academyId,
+                        courseId: courseId,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.visibility_outlined),
+                title: const Text('عرض كطالب'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CourseDetailPage(
+                        academyId: academyId,
+                        courseId: courseId,
+                        courseSummary: course,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -125,17 +193,12 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
                     title: Text(title.toString()),
                     subtitle: Text('$academyId / $courseId'),
                     trailing: const Icon(Icons.chevron_left),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => CourseDetailPage(
-                            academyId: academyId,
-                            courseId: courseId,
-                            courseSummary: c,
-                          ),
-                        ),
-                      );
-                    },
+                    onTap: () => _openCourseTools(
+                      academyId,
+                      courseId,
+                      title.toString(),
+                      c,
+                    ),
                   ),
                 );
               },

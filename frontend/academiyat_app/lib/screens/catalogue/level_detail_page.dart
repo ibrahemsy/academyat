@@ -5,7 +5,10 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../../services/media_service.dart';
 import '../instructor/content_editor_page.dart';
+import '../instructor/visual_level_editor_page.dart';
 import 'assessment_page.dart';
+import 'live_sessions_page.dart';
+import 'pdf_viewer_page.dart';
 import 'video_player_page.dart';
 
 class LevelDetailPage extends StatefulWidget {
@@ -79,6 +82,15 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     return (title ?? fallback).toString();
   }
 
+  bool _looksLikePdf(String? url, String? type, String? mediaId) {
+    final t = (type ?? '').toLowerCase();
+    if (t.contains('pdf')) return true;
+    final u = (url ?? '').toLowerCase();
+    if (u.endsWith('.pdf') || u.contains('application/pdf')) return true;
+    final m = (mediaId ?? '').toLowerCase();
+    return m.endsWith('.pdf');
+  }
+
   Future<void> _markLessonComplete(String lessonId) async {
     final enrollmentId = widget.enrollmentId;
     final token = await _auth.readToken();
@@ -107,15 +119,15 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
         }),
       ).timeout(const Duration(seconds: 15));
       if (!mounted) return;
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم تسجيل إكمال الدرس.')),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر تسجيل التقدم (HTTP ${response.statusCode})')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            response.statusCode == 200 || response.statusCode == 201
+                ? 'تم تسجيل إكمال الدرس.'
+                : 'تعذر تسجيل التقدم (HTTP ${response.statusCode})',
+          ),
+        ),
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -129,8 +141,46 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     final title = _titleOf(lesson['title'], lesson['id']?.toString() ?? 'درس');
     final mediaId = lesson['mediaId']?.toString() ??
         lesson['videoMediaId']?.toString() ??
+        lesson['pdfMediaId']?.toString() ??
         (lesson['media'] is Map ? lesson['media']['id']?.toString() : null);
-    final directUrl = lesson['streamUrl']?.toString() ?? lesson['videoUrl']?.toString();
+    final contentType = lesson['contentType']?.toString() ??
+        lesson['mediaType']?.toString() ??
+        (lesson['media'] is Map ? lesson['media']['contentType']?.toString() : null);
+    final directUrl = lesson['streamUrl']?.toString() ??
+        lesson['videoUrl']?.toString() ??
+        lesson['pdfUrl']?.toString() ??
+        lesson['fileUrl']?.toString();
+
+    if (_looksLikePdf(directUrl, contentType, mediaId)) {
+      var url = directUrl;
+      if ((url == null || url.isEmpty) && mediaId != null && mediaId.isNotEmpty) {
+        try {
+          url = await _media.resolveStreamUrl(mediaId);
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+            );
+          }
+          return;
+        }
+      }
+      if (url == null || url.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('لا يوجد ملف PDF مرتبط بهذا الدرس.')),
+          );
+        }
+        return;
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PdfViewerPage(title: title, pdfUrl: url!),
+        ),
+      );
+      return;
+    }
 
     if (directUrl != null && directUrl.isNotEmpty) {
       await openLessonVideo(context, title: title, streamUrl: directUrl);
@@ -152,7 +202,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('لا يوجد فيديو مرتبط بهذا الدرس.')),
+        const SnackBar(content: Text('لا توجد وسائط مرتبطة بهذا الدرس.')),
       );
     }
   }
@@ -166,8 +216,23 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
           title: Text('مستوى ${widget.levelId}'),
           actions: [
             IconButton(
-              tooltip: 'محرر المحتوى',
-              icon: const Icon(Icons.edit_note),
+              tooltip: 'محرر مرئي',
+              icon: const Icon(Icons.dashboard_customize_outlined),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => VisualLevelEditorPage(
+                      academyId: widget.academyId,
+                      courseId: widget.courseId,
+                      levelId: widget.levelId,
+                    ),
+                  ),
+                );
+              },
+            ),
+            IconButton(
+              tooltip: 'محرر JSON',
+              icon: const Icon(Icons.data_object),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -175,6 +240,22 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       academyId: widget.academyId,
                       courseId: widget.courseId,
                       levelId: widget.levelId,
+                    ),
+                  ),
+                );
+              },
+            ),
+            IconButton(
+              tooltip: 'جلسات مباشرة',
+              icon: const Icon(Icons.video_call_outlined),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => LiveSessionsPage(
+                      academyId: widget.academyId,
+                      courseId: widget.courseId,
+                      levelId: widget.levelId,
+                      enrollmentId: widget.enrollmentId,
                     ),
                   ),
                 );
