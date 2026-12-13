@@ -136,9 +136,16 @@ class _LiveSessionsPageState extends State<LiveSessionsPage> {
               itemCount: list.length,
               itemBuilder: (context, i) {
                 final s = list[i];
-                final title = s['title']?.toString() ?? s['id']?.toString() ?? 'جلسة';
+                final rawTitle = s['title'];
+                final title = rawTitle is Map
+                    ? (rawTitle['ar'] ?? rawTitle['en'] ?? s['id'] ?? 'جلسة').toString()
+                    : (rawTitle?.toString() ?? s['id']?.toString() ?? 'جلسة');
                 final meet = s['meetingUrl']?.toString() ?? s['meetUrl']?.toString();
-                final start = s['startsAt']?.toString() ?? s['startTime']?.toString() ?? '';
+                final rawStart = s['startsAt']?.toString() ?? s['startTime']?.toString() ?? '';
+                final parsedStart = DateTime.tryParse(rawStart);
+                final start = parsedStart == null
+                    ? rawStart
+                    : parsedStart.toLocal().toString();
                 return Card(
                   child: ListTile(
                     leading: const Icon(Icons.video_call_outlined),
