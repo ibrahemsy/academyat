@@ -47,7 +47,10 @@ public static partial class SqlMigrationCatalog
             // Require the transaction to wrap the entire file. In multiline
             // mode, a line-anchored COMMIT check alone would also accept SQL
             // statements appended after COMMIT on later lines.
-            if (!Regex.IsMatch(sql, @"\A\s*BEGIN\s*;", RegexOptions.CultureInvariant)
+            if (!Regex.IsMatch(
+                    sql,
+                    @"\A(?:(?:\s+)|(?:--[^\r\n]*(?:\r?\n|\z))|(?:/\*[\s\S]*?\*/))*BEGIN\s*;",
+                    RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
                 || !Regex.IsMatch(sql, @"COMMIT\s*;\s*\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
                 || transactionBoundaries.Count != 2)
             {
