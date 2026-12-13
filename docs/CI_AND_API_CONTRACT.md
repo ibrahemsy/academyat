@@ -27,7 +27,7 @@ Without that variable, **CI cannot go fully green** even if compile succeeds for
 
 ### Historical failure pattern
 
-Prior runs were reported as failing **before any job steps** (`steps=null`). That is an Actions runner/queue/permissions class of failure, not an application compile error. After that is fixed, expect the **HTTPS variable** and **validate-json counts** to be the next blockers.
+The workflow is confirmed **active** in GitHub, but run #4388 (`49129432269`) and its rerun still failed all six jobs before any step: each job reported `runner_id=0`, empty `runner_name`, `steps=null`, and no logs/artifacts. This is an Actions runner provisioning/account quota/permissions class of failure, not evidence of an application compile error. Repository code cannot provision GitHub-hosted runners or change the owner's billing/Actions policy. After that is fixed, expect the **HTTPS variable** and **validate-json counts** to be the next blockers.
 
 ### Operator actions required (outside code)
 
