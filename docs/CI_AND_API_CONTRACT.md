@@ -1,0 +1,93 @@
+# CI analysis + Flutter v2 API contract
+
+Branch: `feature/course-checkout-payment-foundation`  
+Workflow: `.github/workflows/academiyat-ci.yml`
+
+## 1. CI jobs and likely failure modes
+
+| Job | What it does | Likely blockers |
+|-----|--------------|-----------------|
+| `validate-json` | import legacy curriculum, unittest, validate 68 courses / 340 levels, require generated files committed | Content counts mismatch; uncommitted generated JSON |
+| `build-api` | .NET 10 build + test with Postgres 16 service | SDK/test failures; connection string; migration order |
+| `test-learning-ai` | pytest in `services/learning-ai` | Missing deps or failing tests |
+| `analyze-flutter` | verify source, pub get, tests, analyze, **web release**, android debug + release | **`vars.ACADEMIYAT_API_URL` must be HTTPS**; analyze errors; pub issues |
+| `build-windows` | Windows release | Same **HTTPS URL** variable; Windows toolchain |
+| `build-ios` | iOS release unsigned | Same **HTTPS URL** variable; macOS runner |
+
+### Hard gate (documented in workflow)
+
+Release Web / Android release / Windows / iOS all **exit 1** unless:
+
+```text
+Repository Actions variable ACADEMIYAT_API_URL
+= real production HTTPS origin (scheme https, non-empty host)
+```
+
+Without that variable, **CI cannot go fully green** even if compile succeeds for debug APK.
+
+### Historical failure pattern
+
+Prior runs were reported as failing **before any job steps** (`steps=null`). That is an Actions runner/queue/permissions class of failure, not an application compile error. After that is fixed, expect the **HTTPS variable** and **validate-json counts** to be the next blockers.
+
+### Operator actions required (outside code)
+
+1. Confirm Actions is enabled for the private repo and workflows can start.  
+2. Set `ACADEMIYAT_API_URL` (HTTPS) under repo **Settings → Secrets and variables → Actions → Variables**.  
+3. Re-run workflow on latest tip; capture first failed step log per job.  
+4. Do not treat debug Android APK alone as “release ready”.
+
+---
+
+## 2. Flutter v2 → API contract matrix
+
+Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Missing server** · **External**
+
+| Client surface | Method / path | Status |
+|----------------|---------------|--------|
+| Login | `POST /api/v1/auth/login` | Bound |
+| Register | `POST /api/v1/auth/register` | Bound |
+| Me / profile | `GET /api/v1/auth/me` | Bound |
+| Change password | `POST /api/v1/auth/change-password` | Bound |
+| Refresh token | `POST /api/v1/auth/refresh` | Bound client; confirm server route |
+| Catalogue | `GET /api/v1/catalog/courses` | Bound + offline cache |
+| Course detail | catalog / course documents | Bound |
+| Levels list/detail | catalog + learning enrollment paths | Bound |
+| Media stream | `GET /api/v1/media/{id}/stream-url` | Bound client |
+| Free enroll | `POST /api/v1/learning/enrollments` | Bound (server must deny unpaid) |
+| Manual checkout | `POST /api/v1/learning/checkout/manual` | Bound (#272) |
+| Order status | `GET /api/v1/learning/orders/{id}` | Bound |
+| My orders list | `GET /api/v1/learning/orders` | Bound client; confirm list endpoint |
+| Progress | `POST .../enrollments/{id}/progress` | Bound |
+| Certificates | `GET /api/v1/learning/certificates` | Bound |
+| Assessments | assessment routes used by AssessmentPage | Bound |
+| Memberships (me) | `GET /api/v1/me/memberships` | Bound |
+| Academy orders queue | `GET /api/v1/admin/academies/{id}/orders` | Bound |
+| Manual review | `POST .../orders/{id}/manual-review` | Bound |
+| Members list/add | `.../members` or `.../memberships` | Bound with fallback paths |
+| Create academy | `POST /api/v1/admin/academies` | Bound |
+| Create course | `POST .../academies/{id}/courses` | Bound (free/paid pricing) |
+| Create/update level | admin/educator level routes | Bound |
+| Instructor courses | `GET /api/v1/instructor/courses` | Bound |
+| Instructor enrollments | instructor/admin enrollments | Bound |
+| Creator workspace | `GET /api/v1/creator/workspace` | Optional |
+| Creator commissions/payouts | `GET /api/v1/creator/commissions`, `/payouts` | Optional / Missing server |
+| Live sessions list | learning/admin live-sessions | Bound list; **create Meet = Missing** |
+| Course review queue | admin course-review-queue | On PR #276; not all clients |
+
+---
+
+## 3. Next engineering sequence
+
+1. Operator: enable Actions + set `ACADEMIYAT_API_URL`.  
+2. Fix first real step failure after runs produce logs.  
+3. Confirm `/auth/refresh` and `GET /learning/orders` exist on integration branch.  
+4. E2E Staging: register → free course → paid manual → admin approve → learn → certificate.  
+5. Only then electronic payments / Meet create / deep offline.
+
+---
+
+## 4. Non-claims
+
+- This file does not prove CI is green.  
+- Bound ≠ production-tested.  
+- No secrets or real API hosts are stored here.
