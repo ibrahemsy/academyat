@@ -176,6 +176,38 @@ void main() {
       );
     });
 
+    test('rejects academy pages that claim more data but are empty', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+              'orders': <Object>[],
+              'hasMore': true,
+            })),
+      );
+
+      expect(
+        service.listAcademyPendingOrders('academy-1'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('rejects missing or non-boolean academy hasMore', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+              'orders': <Object>[],
+              'hasMore': 'false',
+            })),
+      );
+
+      expect(
+        service.listAcademyPendingOrders('academy-1'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('rejects malformed academy order rows', () async {
       final service = OrdersService(
         baseUrl: 'https://api.example.test',
