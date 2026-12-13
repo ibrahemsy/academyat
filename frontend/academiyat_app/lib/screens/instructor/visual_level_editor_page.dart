@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
@@ -27,6 +29,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
   final List<_UnitDraft> _units = [];
   bool _loading = true;
   bool _saving = false;
+  bool _uploadingMedia = false;
   String? _message;
   bool _error = false;
   Map<String, dynamic>? _raw;
@@ -157,6 +160,106 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     }
   }
 
+  Future<void> _uploadLessonMedia(_LessonDraft lesson) async {
+    if (_uploadingMedia || _saving || !mounted) return;
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['mp4', 'webm', 'pdf'],
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty || !mounted) return;
+    final file = result.files.single;
+    final bytes = file.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      setState(() {
+        _message = 'تعذر قراءة الملف. أعد اختياره.';
+        _error = true;
+      });
+      return;
+    }
+    final extension = file.extension?.toLowerCase();
+    final kind = extension == 'pdf' ? 'pdf' : 'video';
+    final contentType = switch (extension) {
+      'pdf' => 'application/pdf',
+      'mp4' => 'video/mp4',
+      'webm' => 'video/webm',
+      _ => null,
+    };
+    if (contentType == null) {
+      setState(() {
+        _message = 'الصيغ المدعومة: PDF وMP4 وWebM فقط.';
+        _error = true;
+      });
+      return;
+    }
+
+    setState(() {
+      _uploadingMedia = true;
+      _message = 'جارٍ رفع الملف وربطه بالدرس...';
+      _error = false;
+    });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول مجدداً.');
+      final versionValue = _raw?['version'];
+      final expectedVersion = versionValue is num
+          ? versionValue.toInt()
+          : int.tryParse(versionValue?.toString() ?? '');
+      if (expectedVersion == null || expectedVersion < 1) {
+        throw const FormatException('إصدار المستوى غير صالح. أعد تحميل المستوى.');
+      }
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}'
+        '/courses/${Uri.encodeComponent(widget.courseId)}'
+        '/levels/${Uri.encodeComponent(widget.levelId)}/media',
+      );
+      final request = http.MultipartRequest('POST', uri)
+        ..headers['Authorization'] = 'Bearer $token'
+        ..fields['kind'] = kind
+        ..fields['expectedVersion'] = expectedVersion.toString()
+        ..fields['lessonId'] = lesson.idCtrl.text.trim().isEmpty
+            ? lesson.id
+            : lesson.idCtrl.text.trim()
+        ..files.add(http.MultipartFile.fromBytes(
+          'file',
+          bytes,
+          filename: file.name,
+          contentType: MediaType.parse(contentType),
+        ));
+      final streamed = await request.send().timeout(const Duration(minutes: 3));
+      final response = await http.Response.fromStream(streamed);
+      if (response.statusCode != 201) {
+        final decoded = response.body.isEmpty
+            ? null
+            : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = decoded is Map
+            ? (decoded['code'] ?? decoded['title'] ?? decoded['detail'])
+            : null;
+        throw Exception(code?.toString() ?? 'فشل رفع الملف (HTTP ${response.statusCode}).');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map || decoded['assetId'] == null) {
+        throw const FormatException('الخادم لم يُرجع معرّف الملف.');
+      }
+      final attachedVersion = decoded['attachedDocumentVersion'];
+      if (!mounted) return;
+      setState(() {
+        lesson.mediaCtrl.text = decoded['assetId'].toString();
+        if (attachedVersion is num) _raw?['version'] = attachedVersion.toInt();
+        _message = 'تم رفع الملف وربطه بالدرس بنجاح.';
+        _error = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _message = e.toString().replaceFirst('Exception: ', '');
+        _error = true;
+      });
+    } finally {
+      if (mounted) setState(() => _uploadingMedia = false);
+    }
+  }
+
   void _addUnit() {
     setState(() {
       _units.add(_UnitDraft(id: 'unit-${_units.length + 1}', title: 'وحدة جديدة'));
@@ -176,12 +279,12 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
               icon: _saving
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.save),
-              onPressed: _loading || _saving ? null : _save,
+              onPressed: _loading || _saving || _uploadingMedia ? null : _save,
             ),
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: _loading ? null : _addUnit,
+          onPressed: _loading || _uploadingMedia ? null : _addUnit,
           icon: const Icon(Icons.add),
           label: const Text('وحدة'),
         ),
@@ -249,12 +352,30 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                   controller: _units[i].lessons[j].mediaCtrl,
                                   decoration: const InputDecoration(labelText: 'mediaId (اختياري)'),
                                 ),
-                                trailing: IconButton(
-                                  icon: const Icon(Icons.close),
-                                  onPressed: () => setState(() {
-                                    _units[i].lessons[j].dispose();
-                                    _units[i].lessons.removeAt(j);
-                                  }),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      tooltip: 'رفع فيديو أو PDF وربطه بالدرس',
+                                      icon: _uploadingMedia
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            )
+                                          : const Icon(Icons.upload_file),
+                                      onPressed: _uploadingMedia || _saving
+                                          ? null
+                                          : () => _uploadLessonMedia(_units[i].lessons[j]),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.close),
+                                      onPressed: _uploadingMedia ? null : () => setState(() {
+                                        _units[i].lessons[j].dispose();
+                                        _units[i].lessons.removeAt(j);
+                                      }),
+                                    ),
+                                  ],
                                 ),
                               ),
                             TextButton.icon(
