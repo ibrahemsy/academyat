@@ -94,6 +94,41 @@ void main() {
       expect(service.listMyOrders(), throwsA(isA<FormatException>()));
     });
 
+    test('loads all academy pending-order pages and preserves filters', () async {
+      final requestedOffsets = <String?>[];
+      final client = MockClient((request) async {
+        expect(request.url.queryParameters['status'], 'pending_manual_review');
+        expect(request.url.queryParameters['limit'], '100');
+        requestedOffsets.add(request.url.queryParameters['offset']);
+        if (request.url.queryParameters['offset'] == '0') {
+          return _json({
+            'orders': [
+              {'id': 'pending-1'},
+              {'id': 'pending-2'},
+            ],
+            'hasMore': true,
+          });
+        }
+        return _json({
+          'orders': [
+            {'id': 'pending-3'},
+          ],
+          'hasMore': false,
+        });
+      });
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: client,
+      );
+
+      final orders = await service.listAcademyPendingOrders('academy-1');
+
+      expect(orders.map((order) => order['id']).toList(),
+          ['pending-1', 'pending-2', 'pending-3']);
+      expect(requestedOffsets, ['0', '2']);
+    });
+
     test('rejects malformed academy order rows', () async {
       final service = OrdersService(
         baseUrl: 'https://api.example.test',
