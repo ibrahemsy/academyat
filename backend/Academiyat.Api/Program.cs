@@ -784,6 +784,47 @@ app.MapPost("/api/v1/creator/payout-requests", async (
         new { id = created.RequestId, status = "requested" });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/admin/creator-payout-requests", async (
+    string? status, int? limit, int? offset, CreatorWorkspaceStore creators,
+    CancellationToken ct) =>
+{
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var allowed = new[] { "requested", "under_review", "approved", "processing", "paid", "rejected", "failed", "cancelled" };
+    if (!string.IsNullOrWhiteSpace(status) && !allowed.Contains(status, StringComparer.Ordinal))
+        return Results.BadRequest(new { code = "invalid_payout_status_filter" });
+    var pageLimit = Math.Clamp(limit ?? 50, 1, 100);
+    var pageOffset = Math.Max(0, offset ?? 0);
+    var requests = await creators.ListAdminPayoutRequestsAsync(status, pageLimit, pageOffset, ct);
+    return Results.Ok(new { requests, limit = pageLimit, offset = pageOffset });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/creator-payout-requests/{requestId:guid}/review", async (
+    Guid requestId, ReviewCreatorPayoutRequest request, CreatorWorkspaceStore creators,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var error = await creators.ReviewPayoutRequestAsync(
+        requestId, reviewerId.Value, request.Status, request.ProviderPayoutReference, ct);
+    if (error is not null)
+        return error switch
+        {
+            "payout_request_not_found" => Results.NotFound(new { code = error }),
+            "invalid_payout_transition" or "payout_balance_no_longer_available" =>
+                Results.Conflict(new { code = error }),
+            "database_unavailable" => Results.Problem(title: "Creator database is not configured", statusCode: 503),
+            _ => Results.BadRequest(new { code = error })
+        };
+    await identity.RecordAuditEventAsync(reviewerId, null, "creator.payout_reviewed",
+        "creator_payout_request", requestId.ToString("D"),
+        new JsonObject { ["status"] = request.Status,
+            ["providerPayoutReference"] = request.ProviderPayoutReference }, ct);
+    return Results.NoContent();
+}).RequireAuthorization("SuperAdmin");
+
 app.MapGet("/api/v1/creator/finance", async (
     CreatorWorkspaceStore creators, IdentityStore identity,
     ClaimsPrincipal principal, CancellationToken ct) =>
@@ -2461,6 +2502,7 @@ public sealed record ResendAcademyInvitationRequest(int? LifetimeDays);
 public sealed record CreatePlatformSubscriptionPlanRequest(string PlanKey, JsonObject DisplayName, string BillingInterval, string CurrencyCode, string Provider, string? CountryCode, string? ProviderProductId, long AmountMinor);
 public sealed record AddPlatformPriceRequest(string CurrencyCode, string Provider, string? CountryCode, string? ProviderProductId, long AmountMinor, string Reason);
 public sealed record CreateCreatorPayoutRequest(string CurrencyCode, long AmountMinor, string PayoutProvider, string DestinationReference);
+public sealed record ReviewCreatorPayoutRequest(string Status, string? ProviderPayoutReference);
 public sealed record AcceptAcademyInvitationRequest(string Token);
 
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
