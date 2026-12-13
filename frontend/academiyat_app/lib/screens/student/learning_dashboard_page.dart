@@ -1,0 +1,254 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+import '../../core/api_config.dart';
+import '../../services/auth_service.dart';
+import '../../services/catalogue_service.dart';
+import '../auth/auth_page.dart';
+import '../catalogue/course_detail_page.dart';
+
+class StudentLearningPage extends StatefulWidget {
+  const StudentLearningPage({super.key});
+
+  @override
+  State<StudentLearningPage> createState() => _StudentLearningPageState();
+}
+
+class _StudentLearningPageState extends State<StudentLearningPage> {
+  final _auth = AuthService();
+  late Future<List<Map<String, dynamic>>> _enrollments;
+  late Future<List<Map<String, dynamic>>> _certificates;
+  Map<String, String> _courseTitles = {};
+  bool _refreshing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _enrollments = _loadEnrollments();
+    _certificates = _loadCertificates();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadCertificates() async {
+    final token = await _auth.readToken();
+    if (token == null || token.isEmpty) return const [];
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/learning/certificates'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل الشهادات (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الشهادات غير صحيحة');
+    return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadEnrollments() async {
+    final token = await _auth.readToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/learning/enrollments'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل دوراتك (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة الدورات غير صحيحة');
+    final enrollments = decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    try {
+      final catalogue = await CatalogueService().load();
+      final titles = <String, String>{};
+      for (final course in catalogue.courses) {
+        final key = '${course['academyId']}:${course['id']}';
+        final t = course['title'];
+        titles[key] = t is Map ? (t['ar'] ?? t['en'] ?? course['id']).toString() : (t ?? course['id']).toString();
+      }
+      if (mounted) setState(() => _courseTitles = titles);
+    } catch (_) {}
+    return enrollments;
+  }
+
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    setState(() {
+      _refreshing = true;
+      _enrollments = _loadEnrollments();
+      _certificates = _loadCertificates();
+    });
+    try {
+      await Future.wait([_enrollments, _certificates]);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  Future<void> _openCertificate(Map<String, dynamic> certificate) async {
+    final number = certificate['certificateNumber']?.toString();
+    if (number == null || number.isEmpty || certificate['status'] != 'issued') return;
+    final uri = buildCertificatePageUri(
+      apiUrl: apiBaseUrl,
+      certificateNumber: number,
+      pageUrl: certificatePageBaseUrl,
+    );
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح صفحة الشهادة.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح صفحة الشهادة.')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('لوحة التعلم'),
+          actions: [
+            IconButton(
+              icon: _refreshing
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.refresh),
+              onPressed: _refreshing ? null : _refresh,
+            ),
+          ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: _refresh,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text('دوراتي', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              FutureBuilder<List<Map<String, dynamic>>>(
+                future: _enrollments,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  if (snapshot.hasError) {
+                    final msg = snapshot.error.toString();
+                    if (msg.contains('انتهت جلسة')) {
+                      return Column(
+                        children: [
+                          Text(msg.replaceFirst('Exception: ', '')),
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            onPressed: () async {
+                              await Navigator.of(context).push(
+                                MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                              );
+                              _refresh();
+                            },
+                            child: const Text('تسجيل الدخول'),
+                          ),
+                        ],
+                      );
+                    }
+                    return Text(msg.replaceFirst('Exception: ', ''));
+                  }
+                  final list = snapshot.data ?? [];
+                  if (list.isEmpty) {
+                    return const Text('لم تسجّل في أي دورة بعد.');
+                  }
+                  return Column(
+                    children: list.map((e) {
+                      final academyId = e['academyId']?.toString() ?? '';
+                      final courseId = e['courseId']?.toString() ?? '';
+                      final key = '$academyId:$courseId';
+                      final title = _courseTitles[key] ?? courseId;
+                      final progress = (e['averageProgressPercent'] as num?)?.toDouble() ?? 0;
+                      final status = e['status']?.toString() ?? '';
+                      return Card(
+                        child: ListTile(
+                          title: Text(title),
+                          subtitle: Text('التقدم: ${progress.toStringAsFixed(0)}% — الحالة: $status'),
+                          trailing: const Icon(Icons.chevron_left),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => CourseDetailPage(
+                                  academyId: academyId,
+                                  courseId: courseId,
+                                  courseSummary: {'id': courseId, 'academyId': academyId, 'title': title},
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    }).toList(),
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              Text('شهاداتي', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              FutureBuilder<List<Map<String, dynamic>>>(
+                future: _certificates,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  if (snapshot.hasError) {
+                    return Text(snapshot.error.toString().replaceFirst('Exception: ', ''));
+                  }
+                  final list = snapshot.data ?? [];
+                  if (list.isEmpty) return const Text('لا توجد شهادات صادرة بعد.');
+                  return Column(
+                    children: list.map((c) {
+                      final number = c['certificateNumber']?.toString() ?? '—';
+                      final status = c['status']?.toString() ?? '';
+                      final courseId = c['courseId']?.toString() ?? '';
+                      return Card(
+                        child: ListTile(
+                          leading: Icon(
+                            status == 'issued' ? Icons.verified : Icons.hourglass_empty,
+                            color: status == 'issued' ? Colors.green : null,
+                          ),
+                          title: Text(courseId),
+                          subtitle: Text('رقم: $number — $status'),
+                          trailing: status == 'issued'
+                              ? IconButton(
+                                  icon: const Icon(Icons.open_in_new),
+                                  onPressed: () => _openCertificate(c),
+                                )
+                              : null,
+                        ),
+                      );
+                    }).toList(),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
