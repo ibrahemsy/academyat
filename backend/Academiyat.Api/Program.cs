@@ -30,6 +30,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
+builder.Services.AddSingleton<PlatformBillingStore>();
 builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
@@ -692,6 +693,68 @@ app.MapGet("/api/v1/creator/channels", async (
         return Results.Problem(title: "Creator database is not configured", statusCode: 503);
     return Results.Ok(await creators.ListChannelsAsync(userId.Value, ct));
 }).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/subscription-plans", async (
+    PlatformBillingStore billing, CancellationToken ct) =>
+{
+    if (!billing.IsAvailable)
+        return Results.Problem(title: "Billing database is not configured", statusCode: 503);
+    return Results.Ok(await billing.ListPlansAsync(ct));
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/subscription-plans", async (
+    CreatePlatformSubscriptionPlanRequest request, PlatformBillingStore billing,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!billing.IsAvailable)
+        return Results.Problem(title: "Billing database is not configured", statusCode: 503);
+    var created = await billing.CreatePlanAsync(
+        request.PlanKey, request.DisplayName, request.BillingInterval,
+        request.CurrencyCode, request.Provider, request.CountryCode,
+        request.ProviderProductId, request.AmountMinor, actorId.Value, ct);
+    if (created.Error is not null)
+        return created.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Billing database is not configured", statusCode: 503),
+            "plan_key_already_exists" => Results.Conflict(new { code = created.Error }),
+            _ => Results.BadRequest(new { code = created.Error })
+        };
+    await identity.RecordAuditEventAsync(actorId, null, "billing.subscription_plan_created",
+        "subscription_plan", created.Id!.Value.ToString("D"),
+        new JsonObject { ["planKey"] = request.PlanKey, ["billingInterval"] = request.BillingInterval,
+            ["currencyCode"] = request.CurrencyCode, ["provider"] = request.Provider,
+            ["amountMinor"] = request.AmountMinor }, ct);
+    return Results.Created("/api/v1/admin/subscription-plans/" + created.Id,
+        new { id = created.Id, planKey = request.PlanKey });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/subscription-plans/{planId:guid}/prices", async (
+    Guid planId, AddPlatformPriceRequest request, PlatformBillingStore billing,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!billing.IsAvailable)
+        return Results.Problem(title: "Billing database is not configured", statusCode: 503);
+    var error = await billing.AddPriceAsync(
+        planId, request.CurrencyCode, request.Provider, request.CountryCode,
+        request.ProviderProductId, request.AmountMinor, request.Reason, actorId.Value, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Billing database is not configured", statusCode: 503),
+            "subscription_plan_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    await identity.RecordAuditEventAsync(actorId, null, "billing.subscription_price_changed",
+        "subscription_plan", planId.ToString("D"),
+        new JsonObject { ["currencyCode"] = request.CurrencyCode, ["provider"] = request.Provider,
+            ["countryCode"] = request.CountryCode, ["amountMinor"] = request.AmountMinor,
+            ["reason"] = request.Reason }, ct);
+    return Results.NoContent();
+}).RequireAuthorization("SuperAdmin");
 
 app.MapGet("/api/v1/creator/finance", async (
     CreatorWorkspaceStore creators, IdentityStore identity,
@@ -2336,6 +2399,8 @@ public sealed record CreateAcademyRequest(string Id, JsonObject Title, string St
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
 public sealed record CreateAcademyInvitationRequest(string Email, string Role, int? LifetimeDays);
 public sealed record ResendAcademyInvitationRequest(int? LifetimeDays);
+public sealed record CreatePlatformSubscriptionPlanRequest(string PlanKey, JsonObject DisplayName, string BillingInterval, string CurrencyCode, string Provider, string? CountryCode, string? ProviderProductId, long AmountMinor);
+public sealed record AddPlatformPriceRequest(string CurrencyCode, string Provider, string? CountryCode, string? ProviderProductId, long AmountMinor, string Reason);
 public sealed record AcceptAcademyInvitationRequest(string Token);
 
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
