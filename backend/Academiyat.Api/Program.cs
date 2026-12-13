@@ -1612,6 +1612,11 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
 
 // Public documents contain catalogue metadata only. Private lesson assets and all
 // authoring, learner and institution operations must be protected by authorization.
+app.MapGet("/api/v1/catalog/academies", async (IdentityStore identity, CancellationToken ct) =>
+{
+    return Results.Ok(await identity.ListActiveAcademiesAsync(ct));
+});
+
 app.MapGet("/api/v1/catalog/courses", async (CourseContentStore store, CancellationToken ct) =>
 {
     try
