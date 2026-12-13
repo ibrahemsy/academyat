@@ -41,14 +41,14 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   }
 
   Future<Map<String, dynamic>> _loadLevel() async {
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     final headers = <String, String>{};
     if (token != null && token.isNotEmpty) {
       headers['Authorization'] = 'Bearer $token';
     }
 
     final uri = Uri.parse(
-      '$apiBaseUrl/api/v1/catalog/academies/${Uri.encodeComponent(widget.academyId)}'
+      '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(widget.academyId)}'
       '/courses/${Uri.encodeComponent(widget.courseId)}'
       '/levels/${Uri.encodeComponent(widget.levelId)}',
     );
@@ -93,7 +93,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
 
   Future<void> _markLessonComplete(String lessonId) async {
     final enrollmentId = widget.enrollmentId;
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     if (enrollmentId == null || token == null || lessonId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('يجب أن تكون مسجلاً في الدورة لتسجيل التقدم.')),
@@ -101,7 +101,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
       return;
     }
     try {
-      final response = await http.post(
+      final response = await http.put(
         Uri.parse(
           '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}/progress',
         ),
@@ -114,15 +114,16 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
           'courseId': widget.courseId,
           'levelId': widget.levelId,
           'lessonId': lessonId,
-          'completed': true,
+          'state': 'completed',
           'progressPercent': 100,
+          'lastPositionSeconds': 0,
         }),
       ).timeout(const Duration(seconds: 15));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            response.statusCode == 200 || response.statusCode == 201
+            response.statusCode == 200 || response.statusCode == 204
                 ? 'تم تسجيل إكمال الدرس.'
                 : 'تعذر تسجيل التقدم (HTTP ${response.statusCode})',
           ),
