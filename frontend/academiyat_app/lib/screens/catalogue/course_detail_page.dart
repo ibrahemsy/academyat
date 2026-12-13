@@ -3,6 +3,7 @@ import '../../models/pricing.dart';
 import '../../services/auth_service.dart';
 import '../../services/checkout_service.dart';
 import '../auth/auth_page.dart';
+import 'course_levels_page.dart';
 
 class CourseDetailPage extends StatefulWidget {
   const CourseDetailPage({
@@ -212,6 +213,23 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               ),
             ],
             const SizedBox(height: 24),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CourseLevelsPage(
+                      academyId: widget.academyId,
+                      courseId: widget.courseId,
+                      enrollmentId: _enrollmentId,
+                      courseTitle: _title,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.list_alt),
+              label: const Text('عرض المستويات والدروس'),
+            ),
+            const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: _busy ? null : _startFlow,
               icon: _busy
