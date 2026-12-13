@@ -1175,18 +1175,6 @@ class _LessonDraft {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    TextField(
-                      controller: questionsController,
-                      minLines: 8,
-                      maxLines: 16,
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                      decoration: const InputDecoration(
-                        labelText: 'أسئلة الاختبار بصيغة JSON',
-                        helperText: 'كل سؤال يحتاج id وprompt وtype، ويمكن إضافة choices لأسئلة الاختيار.',
-                        alignLabelWithHint: true,
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
                     if (validationError != null) ...[
                       const SizedBox(height: 8),
                       Text(
