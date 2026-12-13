@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
+import 'memberships_page.dart';
 import 'payment_orders_page.dart';
 
 class AcademyWorkspacePage extends StatefulWidget {
@@ -72,21 +73,15 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
                   children: [
                     Text(msg),
                     const SizedBox(height: 12),
-                    if (msg.contains('سجّل') || msg.contains('الجلسة'))
-                      FilledButton(
-                        onPressed: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => const AuthPage()),
-                          );
-                          setState(() => _memberships = _load());
-                        },
-                        child: const Text('تسجيل الدخول'),
-                      )
-                    else
-                      FilledButton(
-                        onPressed: () => setState(() => _memberships = _load()),
-                        child: const Text('إعادة المحاولة'),
-                      ),
+                    FilledButton(
+                      onPressed: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                        );
+                        setState(() => _memberships = _load());
+                      },
+                      child: const Text('تسجيل الدخول'),
+                    ),
                   ],
                 ),
               );
@@ -108,13 +103,11 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
                       onTap: m['status'] != 'active'
                           ? null
                           : () {
-                              final academyId = m['academyId']?.toString() ?? '';
-                              final role = m['role']?.toString() ?? '';
                               Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   builder: (_) => AcademyToolsPage(
-                                    academyId: academyId,
-                                    role: role,
+                                    academyId: m['academyId']?.toString() ?? '',
+                                    role: m['role']?.toString() ?? '',
                                   ),
                                 ),
                               );
@@ -142,7 +135,7 @@ class AcademyToolsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canReviewPayments = role == 'academy_admin' ||
+    final canManage = role == 'academy_admin' ||
         role == 'admin' ||
         role == 'owner' ||
         role == 'super_admin';
@@ -160,12 +153,11 @@ class AcademyToolsPage extends StatelessWidget {
               subtitle: Text('الأكاديمية: $academyId'),
             ),
             const Divider(),
-            if (canReviewPayments)
+            if (canManage) ...[
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.payments_outlined),
                   title: const Text('مراجعة طلبات الدفع'),
-                  subtitle: const Text('اعتماد أو رفض التحويلات اليدوية'),
                   trailing: const Icon(Icons.chevron_left),
                   onTap: () {
                     Navigator.of(context).push(
@@ -176,19 +168,21 @@ class AcademyToolsPage extends StatelessWidget {
                   },
                 ),
               ),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.menu_book_outlined),
-                title: const Text('إدارة الدورات'),
-                subtitle: const Text('قائمة الدورات الخاصة بالأكاديمية (قيد التوسيع)'),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('شاشة إدارة الدورات التفصيلية قيد الاستكمال في v2.')),
-                  );
-                },
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.group_outlined),
+                  title: const Text('الأعضاء والعضويات'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => AcademyMembershipsPage(academyId: academyId),
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
