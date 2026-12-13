@@ -68,9 +68,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
   Future<void> _submit() async {
     if (_submitting) return;
     final enrollmentId = widget.enrollmentId;
-    final token = await _auth.ensureAccessToken();
-    if (!mounted) return;
-    if (enrollmentId == null || token == null) {
+    if (enrollmentId == null) {
       setState(() {
         _resultMessage = 'يجب أن تكون مسجلاً في الدورة لتسليم الاختبار.';
         _resultIsError = true;
@@ -82,6 +80,11 @@ class _AssessmentPageState extends State<AssessmentPage> {
       _resultMessage = null;
     });
     try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) {
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      if (!mounted) return;
       final response = await http.post(
         Uri.parse(
           '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
@@ -164,8 +167,12 @@ class _AssessmentPageState extends State<AssessmentPage> {
                     _QuestionCard(
                       index: i + 1,
                       question: questions[i],
-                      onChanged: (qid, value) => setState(() => _answers[qid] = value),
-                      value: _answers[questions[i]['id']?.toString() ?? 'q$i'],
+                      onChanged: (qid, value) {
+                        if (!_submitting && _resultMessage == null) {
+                          setState(() => _answers[qid] = value);
+                        }
+                      },
+                      value: _answers[questions[i]['id']?.toString() ?? 'q${i + 1}'],
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -181,7 +188,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
                   const SizedBox(height: 12),
                 ],
                 FilledButton.icon(
-                  onPressed: _submitting ? null : _submit,
+                  onPressed: _submitting || _resultMessage != null ? null : _submit,
                   icon: _submitting
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.send),
