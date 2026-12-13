@@ -92,7 +92,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       _message = null;
     });
     try {
-      final token = await _auth.readToken();
+      final token = await _auth.ensureAccessToken();
       if (token == null) throw Exception('سجّل الدخول أولاً.');
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/creator/workspace'),
