@@ -71,4 +71,35 @@ public sealed class ManualCourseOrderPersistencePolicyTests
         Assert.False(IsValid(courseId: null));
         Assert.False(IsValid(courseId: new string('x', 129)));
     }
+
+    [Fact]
+    public void Accepts_idempotent_replay_only_when_full_snapshot_and_title_match()
+    {
+        const string snapshot = """{"courseId":"course-1","title":{"en":"Course"},"pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100,"totalMinor":900}}""";
+        const string title = """{"en":"Course"}""";
+
+        Assert.True(ManualCourseOrderPersistencePolicy.AreReplayPayloadsEquivalent(
+            snapshot, title, snapshot, title));
+        Assert.True(ManualCourseOrderPersistencePolicy.AreReplayPayloadsEquivalent(
+            """{ "title": {"en":"Course"}, "courseId":"course-1", "pricing":{"totalMinor":900,"discountMinor":100,"amountMinor":1000,"currencyCode":"USD"} }""",
+            """{ "en":"Course" }""",
+            snapshot,
+            title));
+    }
+
+    [Fact]
+    public void Rejects_idempotent_replay_when_title_or_snapshot_changes()
+    {
+        const string snapshot = """{"courseId":"course-1","title":{"en":"Course"},"pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100,"totalMinor":900}}""";
+        const string title = """{"en":"Course"}""";
+
+        Assert.False(ManualCourseOrderPersistencePolicy.AreReplayPayloadsEquivalent(
+            snapshot, title, snapshot, """{"en":"Different course title"}"""));
+        Assert.False(ManualCourseOrderPersistencePolicy.AreReplayPayloadsEquivalent(
+            snapshot, title,
+            """{"courseId":"course-1","title":{"en":"Course"},"pricing":{"currencyCode":"USD","amountMinor":1100,"discountMinor":100,"totalMinor":1000}}""",
+            title));
+        Assert.False(ManualCourseOrderPersistencePolicy.AreReplayPayloadsEquivalent(
+            "{", title, snapshot, title));
+    }
 }
