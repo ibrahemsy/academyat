@@ -46,7 +46,6 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
     final currency = TextEditingController(text: 'USD');
     final amount = TextEditingController(text: '0');
     final product = TextEditingController();
-    final reason = TextEditingController();
     String interval = 'monthly';
     String provider = 'web';
     String? error;
@@ -116,7 +115,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
         ],
       )),
     );
-    key.dispose(); ar.dispose(); en.dispose(); country.dispose(); currency.dispose(); amount.dispose(); product.dispose(); reason.dispose();
+    key.dispose(); ar.dispose(); en.dispose(); country.dispose(); currency.dispose(); amount.dispose(); product.dispose();
     if (draft == null || !mounted) return;
     await _send('/api/v1/admin/subscription-plans', draft, 'تم إنشاء خطة الاشتراك.');
   }
