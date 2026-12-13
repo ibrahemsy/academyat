@@ -23,7 +23,8 @@ public static class ManualCourseOrderPersistencePolicy
             || string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128
             || string.IsNullOrWhiteSpace(currencyCode) || currencyCode.Length != 3
             || currencyCode.Any(c => c is < 'A' or > 'Z')
-            || subtotalMinor <= 0 || discountMinor < 0 || discountMinor >= subtotalMinor
+            || subtotalMinor <= 0 || subtotalMinor > CourseCheckoutPricingPolicy.MaximumSafeMinorUnitAmount
+            || discountMinor < 0 || discountMinor >= subtotalMinor
             || !ManualCheckoutEvidencePolicy.IsValid(paymentMethod, evidenceReference))
             return false;
 
