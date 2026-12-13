@@ -1606,6 +1606,35 @@ app.MapPost("/api/v1/admin/academies/{academyId}/invitations/{invitationId:guid}
     return Results.NoContent();
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/admin/academies/{academyId}/invitations/{invitationId:guid}/resend", async (
+    string academyId, Guid invitationId, ResendAcademyInvitationRequest request,
+    IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var lifetimeDays = request.LifetimeDays ?? 7;
+    var resent = await store.ResendAcademyInvitationAsync(
+        academyId, invitationId, TimeSpan.FromDays(lifetimeDays), ct);
+    if (resent.Error is not null)
+        return resent.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "invalid_invitation_lifetime" => Results.BadRequest(new { code = resent.Error }),
+            "pending_invitation_exists" => Results.Conflict(new { code = resent.Error }),
+            "invitation_not_resendable" => Results.Conflict(new { code = resent.Error }),
+            _ => Results.BadRequest(new { code = resent.Error })
+        };
+    await store.RecordAuditEventAsync(actorId, academyId, "academy.invitation_resent",
+        "academy_invitation", invitationId.ToString("D"),
+        new JsonObject { ["email"] = resent.Email, ["lifetimeDays"] = lifetimeDays }, ct);
+    return Results.Ok(new {
+        id = invitationId, email = resent.Email, role = resent.Role,
+        token = resent.Token, expiresInDays = lifetimeDays
+    });
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/academy-invitations/accept", async (
     AcceptAcademyInvitationRequest request, IdentityStore store,
     ClaimsPrincipal principal, CancellationToken ct) =>
@@ -2291,6 +2320,7 @@ public sealed record LoginRequest(string Email, string Password);
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
 public sealed record CreateAcademyInvitationRequest(string Email, string Role, int? LifetimeDays);
+public sealed record ResendAcademyInvitationRequest(int? LifetimeDays);
 public sealed record AcceptAcademyInvitationRequest(string Token);
 
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
