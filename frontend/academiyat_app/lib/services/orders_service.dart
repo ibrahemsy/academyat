@@ -19,6 +19,14 @@ class OrdersService {
     return t;
   }
 
+  List<Map<String, dynamic>> _parseOrderRows(Object? value, String message) {
+    if (value is! List) throw FormatException(message);
+    return value.map((item) {
+      if (item is! Map) throw FormatException(message);
+      return Map<String, dynamic>.from(item);
+    }).toList();
+  }
+
   Future<List<Map<String, dynamic>>> listMyOrders() async {
     const pageSize = 100;
     const maximumPages = 100;
@@ -43,19 +51,23 @@ class OrdersService {
       }
 
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      final list = decoded is List
-          ? decoded
-          : (decoded is Map ? decoded['orders'] as List? ?? const [] : const []);
-      final page = list
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
+      final page = decoded is List
+          ? _parseOrderRows(decoded, 'صيغة قائمة الطلبات غير صحيحة.')
+          : decoded is Map
+              ? _parseOrderRows(
+                  decoded['orders'],
+                  'صيغة قائمة الطلبات غير صحيحة.',
+                )
+              : throw const FormatException('صيغة قائمة الطلبات غير صحيحة.');
       orders.addAll(page);
 
       final hasMore = decoded is Map
           ? decoded['hasMore'] == true
           : page.length == pageSize;
-      if (!hasMore || page.isEmpty) return orders;
+      if (!hasMore) return orders;
+      if (page.isEmpty) {
+        throw const FormatException('استجابة الطلبات تشير إلى صفحات إضافية دون إرجاع سجلات.');
+      }
       offset += page.length;
     }
 
@@ -104,15 +116,20 @@ class OrdersService {
       if (decoded is! Map || decoded['orders'] is! List) {
         throw const FormatException('صيغة قائمة طلبات الأكاديمية غير صحيحة.');
       }
-      final list = decoded['orders'] as List;
-      final page = list
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
+      final page = _parseOrderRows(
+        decoded['orders'],
+        'صيغة قائمة طلبات الأكاديمية غير صحيحة.',
+      );
+      if (decoded['hasMore'] is! bool) {
+        throw const FormatException('حقل متابعة صفحات طلبات الأكاديمية غير صحيح.');
+      }
       orders.addAll(page);
 
-      final hasMore = decoded['hasMore'] == true;
-      if (!hasMore || page.isEmpty) return orders;
+      final hasMore = decoded['hasMore'] as bool;
+      if (!hasMore) return orders;
+      if (page.isEmpty) {
+        throw const FormatException('استجابة طلبات الأكاديمية تشير إلى صفحات إضافية دون إرجاع سجلات.');
+      }
       offset += page.length;
     }
 
