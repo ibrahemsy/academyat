@@ -30,12 +30,16 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   }
 
   Future<List<Map<String, dynamic>>> _loadCertificates() async {
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) return const [];
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/learning/certificates'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل الشهادات (HTTP ${response.statusCode})');
     }
@@ -45,7 +49,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   }
 
   Future<List<Map<String, dynamic>>> _loadEnrollments() async {
-    final token = await _auth.readToken();
+    final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) {
       throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
     }
@@ -53,6 +57,10 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
       Uri.parse('$apiBaseUrl/api/v1/learning/enrollments'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل دوراتك (HTTP ${response.statusCode})');
     }
