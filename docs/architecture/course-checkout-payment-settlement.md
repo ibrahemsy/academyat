@@ -113,3 +113,7 @@ A deferred PostgreSQL constraint trigger now verifies that the immutable course 
 ### Idempotent replay payload matching (13 Dec 2026)
 
 A retry using an existing learner-scoped idempotency key is replayed only when the request's complete course snapshot and localized title JSON match the originally persisted order and line item. JSON object property ordering and insignificant whitespace do not affect equivalence; changed course metadata or pricing snapshot returns an idempotency conflict instead of silently replaying the earlier order. Unit tests cover equivalent formatting, changed title, changed snapshot, and malformed stored JSON.
+
+### Flutter Web monetary precision
+
+The Flutter client rejects paid-course minor-unit amounts above 9,007,199,254,740,991 (2^53 - 1), the largest integer that JavaScript numbers represent exactly. This keeps displayed and locally validated amounts consistent across Flutter VM and Flutter Web. The API and PostgreSQL remain authoritative for checkout pricing and settlement; this client-side bound is a defensive presentation/validation boundary, not a substitute for server-side validation.
