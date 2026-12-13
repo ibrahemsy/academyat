@@ -37,8 +37,10 @@ class AuthService {
   }
 
   Future<bool> get isLoggedIn async {
-    final t = await readToken();
-    return t != null && t.isNotEmpty;
+    // A missing access token does not necessarily mean the user is signed out:
+    // a stored refresh token may still restore the session.
+    final token = await ensureAccessToken();
+    return token != null && token.isNotEmpty;
   }
 
   Future<void> _persistAuthBody(Map body) async {
