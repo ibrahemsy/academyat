@@ -84,11 +84,22 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
       ).timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) {
         final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
-        throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??
-            'تعذر إضافة العضو (HTTP ${response.statusCode})');
+        final code = body is Map ? body['code']?.toString() : null;
+        final message = switch (code) {
+          'academy_or_user_not_found' =>
+            'لم يتم العثور على الأكاديمية أو الحساب. يجب إنشاء حساب العضو أولاً.',
+          'invalid_membership_role' => 'الدور المحدد غير صالح.',
+          'invalid_membership_status' => 'حالة العضوية المحددة غير صالحة.',
+          'last_active_academy_admin' =>
+            'لا يمكن تغيير آخر مدير نشط في الأكاديمية.',
+          _ => (body is Map ? body['message'] ?? body['title'] : null)?.toString() ??
+              'تعذر إضافة العضوية (HTTP ${response.statusCode}).',
+        };
+        throw Exception(message);
       }
+      if (!mounted) return;
       setState(() {
-        _message = 'تمت إضافة / دعوة العضو.';
+        _message = 'تمت إضافة العضوية بنجاح.';
         _members = _load();
       });
     } catch (e) {
@@ -120,7 +131,8 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
             TextField(
               controller: _email,
               decoration: const InputDecoration(
-                labelText: 'البريد الإلكتروني',
+                labelText: 'بريد حساب موجود مسبقاً',
+                helperText: 'يجب أن يكون للعضو حساب مسجل في المنصة.',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -168,7 +180,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
                   );
                 }
                 final list = snapshot.data ?? [];
-                if (list.isEmpty) return const Text('لا يوجد أعضاء أو الواجهة غير متاحة.');
+                if (list.isEmpty) return const Text('لا يوجد أعضاء مسجلون في هذه الأكاديمية حتى الآن.');
                 return Column(
                   children: list
                       .map((m) => Card(
