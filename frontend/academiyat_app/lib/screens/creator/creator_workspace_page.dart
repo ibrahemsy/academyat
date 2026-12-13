@@ -98,7 +98,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       if (!mounted) return;
       setState(() {
         _workspace = workspace;
-        _slug.text = workspace['slug']?.toString() ?? '';
+        _slug.text = workspace['publicSlug']?.toString() ?? '';
         _channels = channels;
         _loading = false;
       });
@@ -266,7 +266,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                     Card(
                       child: ListTile(
                         leading: const Icon(Icons.verified_outlined),
-                        title: Text('الصفحة: ${_workspace!['slug'] ?? '—'}'),
+                        title: Text('الصفحة: ${_workspace!['publicSlug'] ?? '—'}'),
                         subtitle: Text('الحالة: ${_workspace!['status'] ?? '—'}'),
                       ),
                     ),
