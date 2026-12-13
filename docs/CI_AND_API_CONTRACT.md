@@ -107,6 +107,13 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 - Added Flutter tests for learner multi-page history, offset progression, malformed rows, empty pages that claim continuation, missing continuation flags, academy-admin multi-page history and pending-review filter preservation.
 - Tests are committed but not executed because the available workspace has no Flutter/Dart SDK and GitHub Actions jobs are failing before their first recorded step.
 
+## Order-service HTTP adapter regression fix
+
+- The optional test HTTP client is now used only when supplied; production calls fall back to the standard `http.get` / `http.post` functions.
+- All order read paths (learner history, individual learner order, academy pending-review queue) and manual-review writes route through the same adapter. This fixes a null-client runtime failure introduced during testability refactoring.
+- Added tests for individual order retrieval and academy manual-review submission, including URL, authorization header and decision payload assertions.
+- Eight order-service tests are committed; they have not yet been executed because CI currently fails before job steps and no local Flutter SDK is available.
+
 ## Strict Flutter order-page response validation
 
 - Learner and academy-admin order history now reject malformed page payloads instead of silently dropping non-object rows or treating a missing `orders` array as an empty history.
