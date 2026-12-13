@@ -95,3 +95,6 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 ## Concurrent duplicate checkout protection
 
 Manual checkout locks the learner's active academy-membership row (along with the active account and academy rows) before checking for an unresolved order and inserting a new one. This serializes checkout attempts for the same learner and academy, including against settlement's eligibility lock. A learner cannot create a second pending manual-review order for the same course with a different idempotency key; the API returns HTTP 409 with `checkout_order_pending`. Retries using the original idempotency key bypass this duplicate-pending guard and continue through the existing idempotent replay path. This is a transaction-level guard; PostgreSQL concurrency tests and runtime verification remain required.
+
+
+The idempotency replay lookup is read-only and does not acquire an order-row lock. This avoids reversing the settlement lock order (settlement locks the order before learner eligibility rows) while checkout holds the learner membership lock, reducing deadlock risk during a retry racing with manual approval. The replay returns the committed status visible to its database statement snapshot; callers can refresh the order-status endpoint for the latest state.
