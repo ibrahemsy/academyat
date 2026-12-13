@@ -127,8 +127,11 @@ class AuthService {
       }
     }
 
-    // Do not keep returning an expired or malformed bearer token to API calls.
-    await clearToken();
+    // A failed refresh may be caused by a temporary network/server problem.
+    // Keep the refresh credential so the next request can retry; only discard
+    // the unusable access token. refreshAccessToken already clears both tokens
+    // when the server explicitly rejects the refresh credential (401/403).
+    await _storage.delete(key: tokenKey);
     return null;
   }
 
