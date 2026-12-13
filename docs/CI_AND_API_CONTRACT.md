@@ -101,6 +101,12 @@ Status key: **Bound** (client calls path) · **Optional** (404-tolerant) · **Mi
 - No secrets or real API hosts are stored here.
 
 
+## Flutter order-service automated tests
+
+- `OrdersService` now accepts an optional injected `http.Client`; production defaults continue to use the package-level HTTP helpers, while tests can provide deterministic mock responses without changing app networking behavior.
+- Added Flutter tests for learner multi-page history, offset progression, malformed rows, empty pages that claim continuation, missing continuation flags, academy-admin multi-page history and pending-review filter preservation.
+- Tests are committed but not executed because the available workspace has no Flutter/Dart SDK and GitHub Actions jobs are failing before their first recorded step.
+
 ## Strict Flutter order-page response validation
 
 - Learner and academy-admin order history now reject malformed page payloads instead of silently dropping non-object rows or treating a missing `orders` array as an empty history.
