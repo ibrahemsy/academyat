@@ -1,0 +1,190 @@
+import 'dart:convert';
+import 'dart:math' as math;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+import '../core/api_config.dart';
+import '../models/pricing.dart';
+
+const _tokenStorage = FlutterSecureStorage();
+
+class CheckoutService {
+  CheckoutService({this.baseUrl, FlutterSecureStorage? storage})
+      : _storage = storage ?? _tokenStorage;
+
+  final String? baseUrl;
+  final FlutterSecureStorage _storage;
+
+  String get _base => baseUrl ?? apiBaseUrl;
+
+  String _requestKey(String academyId, String courseId) =>
+      'course-checkout-request:$academyId:$courseId';
+
+  Future<String?> _token() async {
+    final t = await _storage.read(key: 'access_token');
+    if (t == null || t.isEmpty) return null;
+    return t;
+  }
+
+  /// Creates a manual payment order for a paid course.
+  /// Uses idempotency keys stored locally to avoid duplicate orders.
+  Future<Map<String, dynamic>> requestManualPayment({
+    required String academyId,
+    required String courseId,
+    required String method,
+    required String evidence,
+  }) async {
+    final token = await _token();
+    if (token == null) {
+      throw Exception('سجّل الدخول أولاً لإرسال طلب الدفع.');
+    }
+
+    final storageKey = _requestKey(academyId, courseId);
+    final previousJson = await _storage.read(key: storageKey);
+    Map<String, dynamic>? previous;
+    if (previousJson != null) {
+      try {
+        final decoded = jsonDecode(previousJson);
+        if (decoded is Map) previous = Map<String, dynamic>.from(decoded);
+      } catch (_) {}
+    }
+
+    final hasPending = previous?['idempotencyKey'] is String;
+    final sameRequest = previous?['method'] == method &&
+        previous?['evidence'] == evidence;
+
+    if (hasPending && !sameRequest) {
+      throw Exception(
+        'يوجد طلب إرسال سابق لم تُحسم نتيجته. أعد المحاولة بنفس طريقة الدفع ومرجع التحويل لتجنب إنشاء طلب مكرر.',
+      );
+    }
+
+    final random = math.Random.secure();
+    final idempotencyKey = hasPending
+        ? previous!['idempotencyKey'].toString()
+        : List.generate(32, (_) => random.nextInt(16).toRadixString(16)).join();
+
+    await _storage.write(
+      key: storageKey,
+      value: jsonEncode({
+        'method': method,
+        'evidence': evidence,
+        'idempotencyKey': idempotencyKey,
+      }),
+    );
+
+    final response = await http
+        .post(
+          Uri.parse('$_base/api/v1/learning/checkout/manual'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+            'Idempotency-Key': idempotencyKey,
+          },
+          body: jsonEncode({
+            'academyId': academyId,
+            'courseId': courseId,
+            'paymentMethod': method,
+            'evidenceReference': evidence,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      final code = body is Map ? body['code']?.toString() : null;
+      final message = switch (code) {
+        'checkout_order_pending' =>
+          'لديك طلب دفع سابق لهذه الدورة ما زال قيد المراجعة. حدّث حالة الطلب بدلاً من إنشاء طلب جديد.',
+        'invalid_checkout_request' => 'بيانات طلب الدفع غير مكتملة أو غير صالحة.',
+        'course_not_purchasable' => 'هذه الدورة غير متاحة للشراء حالياً.',
+        'already_enrolled' => 'أنت مسجل بالفعل في هذه الدورة.',
+        _ => (body is Map ? (body['message'] ?? body['title'] ?? body['detail'] ?? code) : null)
+                ?.toString() ??
+            'تعذر إنشاء طلب الدفع (HTTP ${response.statusCode})',
+      };
+      throw Exception(message);
+    }
+
+    return Map<String, dynamic>.from(body as Map? ?? {});
+  }
+
+  /// Enrolls the current user in a free (or already-settled) course.
+  Future<String> enroll({
+    required String academyId,
+    required String courseId,
+  }) async {
+    final token = await _token();
+    if (token == null) {
+      throw Exception('سجّل الدخول أولاً للتسجيل في الدورة.');
+    }
+
+    final response = await http
+        .post(
+          Uri.parse('$_base/api/v1/learning/enrollments'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({
+            'academyId': academyId,
+            'courseId': courseId,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      final code = body is Map ? body['code']?.toString() : null;
+      final message = switch (code) {
+        'course_checkout_required' =>
+          'هذه دورة مدفوعة؛ يجب إكمال طلب الدفع وانتظار اعتماد الأكاديمية قبل فتح المحتوى.',
+        'already_enrolled' => 'أنت مسجل بالفعل في هذه الدورة.',
+        'membership_required' => 'يجب الانضمام للأكاديمية أولاً.',
+        _ => (body is Map ? (body['message'] ?? body['title'] ?? code) : null)?.toString() ??
+            'تعذر التسجيل في الدورة (HTTP ${response.statusCode})',
+      };
+      throw Exception(message);
+    }
+
+    final id = (body as Map)['enrollmentId']?.toString();
+    if (id == null || id.isEmpty) {
+      throw Exception('لم يُرجع الخادم رقم التسجيل.');
+    }
+
+    await _storage.write(
+      key: 'enrollment:$academyId:$courseId',
+      value: id,
+    );
+    return id;
+  }
+
+  /// Starts the correct flow based on pricing.
+  Future<Map<String, dynamic>> startEnrollmentOrCheckout({
+    required String academyId,
+    required String courseId,
+    required Map<String, dynamic> course,
+    required String method,
+    required String evidence,
+  }) async {
+    if (isExplicitlyFreeCoursePricing(course)) {
+      final enrollmentId = await enroll(academyId: academyId, courseId: courseId);
+      return {'type': 'enrollment', 'enrollmentId': enrollmentId};
+    }
+    if (!hasValidPaidCoursePricing(course)) {
+      throw Exception('تسعير هذه الدورة غير صالح أو غير مكتمل.');
+    }
+    final order = await requestManualPayment(
+      academyId: academyId,
+      courseId: courseId,
+      method: method,
+      evidence: evidence,
+    );
+    return {'type': 'checkout_order', ...order};
+  }
+}
