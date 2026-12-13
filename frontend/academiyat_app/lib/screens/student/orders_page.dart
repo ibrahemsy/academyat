@@ -220,7 +220,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
                     ? const Center(child: Text('لا توجد طلبات دفع مسجلة بعد.'))
                     : ListView.builder(
                         padding: const EdgeInsets.all(12),
-                        itemCount: _localOrders.length,
+                        itemCount: _localOrders.length + (_hasMore ? 1 : 0),
                         itemBuilder: (context, i) {
                           if (i == _localOrders.length) {
                             return Padding(
