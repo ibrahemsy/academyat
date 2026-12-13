@@ -41,12 +41,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_checkout_order_list_index',
                 '20261213_checkout_idempotency_scope',
                 '20261213_checkout_manual_evidence_integrity',
-                '20261213_checkout_review_note_integrity'
+                '20261213_checkout_review_note_integrity',
+                '20261213_checkout_snapshot_line_integrity'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(11L, appliedCount);
+            Assert.Equal(12L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -143,6 +144,18 @@ public sealed class SqlMigrationIntegrationTests
                     SELECT 1 FROM pg_trigger
                     WHERE tgrelid = 'public.marketplace_course_orders'::regclass
                       AND tgname = 'trg_marketplace_course_order_totals'
+                      AND tgconstraint <> 0
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_orders'::regclass
+                      AND tgname = 'trg_marketplace_course_order_snapshot_line'
+                      AND tgconstraint <> 0
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_order_items'::regclass
+                      AND tgname = 'trg_marketplace_course_order_item_snapshot_line'
                       AND tgconstraint <> 0
                 )
                 AND EXISTS (
