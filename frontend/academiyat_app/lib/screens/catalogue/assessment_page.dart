@@ -168,7 +168,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
                       index: i + 1,
                       question: questions[i],
                       onChanged: (qid, value) {
-                        if (!_submitting && _resultMessage == null) {
+                        if (!_submitting && (_resultMessage == null || _resultIsError)) {
                           setState(() => _answers[qid] = value);
                         }
                       },
@@ -188,7 +188,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
                   const SizedBox(height: 12),
                 ],
                 FilledButton.icon(
-                  onPressed: _submitting || _resultMessage != null ? null : _submit,
+                  onPressed: _submitting || (_resultMessage != null && !_resultIsError) ? null : _submit,
                   icon: _submitting
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.send),
