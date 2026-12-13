@@ -78,6 +78,13 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
     }
   }
 
+  Map<String, dynamic>? _academyById(String id) {
+    for (final academy in _academies) {
+      if (academy['id']?.toString() == id) return academy;
+    }
+    return null;
+  }
+
   String _academyName(Map<String, dynamic> academy) {
     final names = academy['displayName'];
     if (names is Map) {
@@ -227,7 +234,7 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
                       else
                         ..._affiliations.map((a) {
                           final id = a['academyId']?.toString() ?? '';
-                          final academy = _academies.where((x) => x['id']?.toString() == id).firstOrNull;
+                          final academy = _academyById(id);
                           return Card(child: ListTile(
                             leading: const Icon(Icons.account_balance_outlined),
                             title: Text(academy == null ? id : _academyName(academy)),
