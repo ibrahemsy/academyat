@@ -12,6 +12,7 @@ class CreatorFinancePage extends StatefulWidget {
 
 class _CreatorFinancePageState extends State<CreatorFinancePage> {
   final _auth = AuthService();
+  bool _busy = false;
   late Future<Map<String, dynamic>> _snapshot;
 
   @override
