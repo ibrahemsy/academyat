@@ -47,4 +47,13 @@ public sealed class ManualCourseOrderReviewPolicyTests
         Assert.False(ManualCourseOrderReviewPolicy.IsValid(
             "reject", new string('م', ManualCourseOrderReviewPolicy.MaximumNoteLength + 1)));
     }
+    [Fact]
+    public void Counts_supplementary_unicode_characters_like_database_text_length()
+    {
+        Assert.True(ManualCourseOrderReviewPolicy.IsValid(
+            "reject", string.Concat(Enumerable.Repeat("😀", ManualCourseOrderReviewPolicy.MaximumNoteLength))));
+        Assert.False(ManualCourseOrderReviewPolicy.IsValid(
+            "reject", string.Concat(Enumerable.Repeat("😀", ManualCourseOrderReviewPolicy.MaximumNoteLength + 1))));
+    }
+
 }
