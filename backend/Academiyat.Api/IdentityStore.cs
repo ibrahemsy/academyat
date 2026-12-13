@@ -1053,6 +1053,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 WHEN course_enrollments.status = 'completed' THEN 'completed'
                 ELSE 'active'
             END
+            WHERE course_enrollments.status IN ('active', 'completed')
             RETURNING id;
             """, connection);
         var enrollmentId = Guid.NewGuid();
@@ -1061,7 +1062,20 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.AddWithValue("course", courseId);
         command.Parameters.AddWithValue("user", userId);
         var result = await command.ExecuteScalarAsync(cancellationToken);
-        return result is Guid id ? (id, null) : (null, "active_student_membership_required");
+        if (result is Guid id) return (id, null);
+
+        await using var existing = new NpgsqlCommand("""
+            SELECT status
+            FROM course_enrollments
+            WHERE academy_id = @academy AND course_id = @course AND user_id = @user;
+            """, connection);
+        existing.Parameters.AddWithValue("academy", academyId);
+        existing.Parameters.AddWithValue("course", courseId);
+        existing.Parameters.AddWithValue("user", userId);
+        var existingStatus = await existing.ExecuteScalarAsync(cancellationToken) as string;
+        return existingStatus is not null && !EnrollmentReactivationPolicy.CanReuse(existingStatus)
+            ? (null, "enrollment_state_conflict")
+            : (null, "active_student_membership_required");
     }
 
     public async Task<string?> SaveLessonProgressAsync(
