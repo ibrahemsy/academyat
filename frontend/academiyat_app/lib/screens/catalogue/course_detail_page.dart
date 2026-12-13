@@ -54,6 +54,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     });
     try {
       await _ensureLoggedIn();
+      if (!mounted) return;
       if (!await _auth.isLoggedIn) {
         setState(() {
           _message = 'يجب تسجيل الدخول أولاً.';
@@ -112,7 +113,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     final methodCtrl = TextEditingController(text: 'sham_cash');
     final evidenceCtrl = TextEditingController();
 
-    return showDialog<Map<String, String>>(
+    final result = await showDialog<Map<String, String>>(
       context: context,
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
@@ -163,6 +164,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         ),
       ),
     );
+    methodCtrl.dispose();
+    evidenceCtrl.dispose();
+    return result;
   }
 
   @override
