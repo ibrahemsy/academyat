@@ -94,6 +94,18 @@ public sealed class SqlMigrationCatalogTests
             () => SqlMigrationCatalog.Discover(directory.Path));
     }
 
+    [Fact]
+    public void Discover_RejectsMultipleTransactionBlocks()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(
+            Path.Combine(directory.Path, "20261206_multiple_transactions.sql"),
+            "BEGIN;\\nSELECT 1;\\nCOMMIT;\\nBEGIN;\\nSELECT 2;\\nCOMMIT;\\n");
+
+        Assert.Throws<InvalidOperationException>(
+            () => SqlMigrationCatalog.Discover(directory.Path));
+    }
+
     private sealed class TemporaryDirectory : IDisposable
     {
         public TemporaryDirectory()
