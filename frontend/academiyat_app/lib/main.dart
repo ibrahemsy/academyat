@@ -2034,9 +2034,19 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         return;
       }
       if (response.statusCode != 200 || body is! Map) {
-        throw Exception(body is Map
-            ? body['code'] ?? 'تعذر تحديث حالة الطلب'
-            : 'تعذر تحديث حالة الطلب (HTTP ${response.statusCode})');
+        final code = body is Map ? body['code']?.toString() : null;
+        const statusMessages = <String, String>{
+          'course_order_not_found': 'لم يعد طلب الدفع موجوداً لهذا الحساب.',
+          'database_unavailable': 'خدمة متابعة طلب الدفع غير متاحة مؤقتاً.',
+        };
+        final fallback = switch (response.statusCode) {
+          401 => 'انتهت جلسة الدخول. سجّل الدخول مجدداً.',
+          403 => 'لا تملك صلاحية الاطلاع على طلب الدفع هذا.',
+          429 => 'تجاوزت عدد مرات تحديث الحالة المسموح بها. انتظر قليلاً ثم حاول.',
+          >= 500 => 'تعذر الاتصال بخدمة الدفع مؤقتاً. لم يتم تغيير حالة الطلب.',
+          _ => 'تعذر تحديث حالة الطلب (HTTP ${response.statusCode}).',
+        };
+        throw Exception(statusMessages[code] ?? code ?? fallback);
       }
       final status = body['status']?.toString() ?? 'unknown';
       if (!mounted) return;
@@ -2092,9 +2102,31 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           'courseId': widget.courseId,
         }),
       ).timeout(const Duration(seconds: 15));
-      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      final body = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 201) {
-        throw Exception(body is Map ? body['code'] ?? body['title'] : 'تعذر الالتحاق بالدورة');
+        final code = body is Map ? body['code']?.toString() : null;
+        const enrollmentMessages = <String, String>{
+          'published_course_not_found': 'الدورة غير منشورة أو لم تعد متاحة.',
+          'course_checkout_required': 'هذه دورة مدفوعة؛ يجب إكمال طلب الدفع وانتظار اعتماد الأكاديمية قبل فتح المحتوى.',
+          'enrollment_state_conflict': 'يوجد تسجيل سابق بحالة لا تسمح بإنشاء تسجيل جديد. راجع إدارة الأكاديمية.',
+          'database_unavailable': 'خدمة التسجيل غير متاحة مؤقتاً. حاول لاحقاً.',
+        };
+        final fallback = switch (response.statusCode) {
+          401 => 'انتهت جلسة الدخول. سجّل الدخول مجدداً.',
+          403 => 'لا تملك صلاحية التسجيل في هذه الدورة أو أن عضويتك غير نشطة.',
+          402 => 'هذه الدورة تتطلب إتمام الدفع أولاً.',
+          429 => 'طلبات التسجيل كثيرة حالياً. انتظر قليلاً ثم حاول.',
+          >= 500 => 'خدمة التسجيل غير متاحة مؤقتاً. لم يتم إنشاء تسجيل جديد.',
+          _ => 'تعذر الالتحاق بالدورة (HTTP ${response.statusCode}).',
+        };
+        throw Exception(
+          enrollmentMessages[code] ?? code ?? fallback,
+        );
+      }
+      if (body is! Map || body['enrollmentId'] == null) {
+        throw const FormatException('لم يرجع الخادم رقم التسجيل.');
       }
       final id = (body as Map)['enrollmentId'].toString();
       await _tokenStorage.write(
