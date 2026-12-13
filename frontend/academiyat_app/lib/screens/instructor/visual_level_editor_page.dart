@@ -692,11 +692,10 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     final thresholdController = TextEditingController(
       text: existing?['passThresholdPercent']?.toString() ?? '70',
     );
-    final questionsController = TextEditingController(
-      text: const JsonEncoder.withIndent('  ').convert(
-        existing?['questions'] ?? <dynamic>[],
-      ),
-    );
+    final draftQuestions = (existing?['questions'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
     String? validationError;
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -738,6 +737,38 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       ),
                     ),
                     const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(child: Text('الأسئلة: ' + draftQuestions.length.toString(), style: Theme.of(context).textTheme.titleMedium)),
+                      TextButton.icon(onPressed: () async {
+                        final question = await _editQuestionDialog();
+                        if (question != null) setDialogState(() => draftQuestions.add(question));
+                      }, icon: const Icon(Icons.add), label: const Text('إضافة سؤال')),
+                    ]),
+                    if (draftQuestions.isEmpty)
+                      const Padding(padding: EdgeInsets.all(12), child: Text('لم تتم إضافة أسئلة بعد. أضف سؤالاً واحداً على الأقل.')),
+                    ...draftQuestions.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final question = entry.value;
+                      final promptValue = question['prompt'];
+                      final promptText = promptValue is Map ? (promptValue['ar'] ?? promptValue['en'] ?? '') : promptValue;
+                      final typeLabel = switch (question['type']?.toString()) {
+                        'multiple_choice' => 'اختيارات متعددة',
+                        'short_answer' => 'إجابة نصية',
+                        _ => 'اختيار واحد',
+                      };
+                      return Card(child: ListTile(
+                        leading: CircleAvatar(child: Text((index + 1).toString())),
+                        title: Text(promptText?.toString() ?? question['id'].toString()),
+                        subtitle: Text(typeLabel + ' • ' + (question['points'] ?? 1).toString() + ' درجة • ' + question['id'].toString()),
+                        trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                          IconButton(tooltip: 'تحرير السؤال', icon: const Icon(Icons.edit_outlined), onPressed: () async {
+                            final updated = await _editQuestionDialog(existing: question);
+                            if (updated != null) setDialogState(() => draftQuestions[index] = updated);
+                          }),
+                          IconButton(tooltip: 'حذف السؤال', icon: const Icon(Icons.delete_outline), onPressed: () => setDialogState(() => draftQuestions.removeAt(index))),
+                        ]),
+                      ));
+                    }),
                     if (validationError != null) ...[
                       const SizedBox(height: 8),
                       Text(
@@ -768,18 +799,10 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     return;
                   }
                   try {
-                    final decoded = jsonDecode(questionsController.text);
-                    if (decoded is! List) {
-                      throw const FormatException('يجب أن تكون الأسئلة قائمة JSON.');
-                    }
-                    final questions = decoded.whereType<Map>()
-                        .map((item) => Map<String, dynamic>.from(item))
-                        .toList(growable: false);
-                    if (questions.length != decoded.length ||
-                        questions.any((q) => (q['id']?.toString().trim() ?? '').isEmpty)) {
-                      throw const FormatException('كل سؤال يجب أن يكون كائناً وله رمز id.');
-                    }
-                    final ids = questions.map((q) => q['id'].toString()).toSet();
+                    if (draftQuestions.isEmpty) throw const FormatException('أضف سؤالاً واحداً على الأقل.');
+                    final ids = draftQuestions.map((q) => q['id'].toString()).toSet();
+                    if (ids.length != draftQuestions.length) throw const FormatException('رموز الأسئلة يجب ألا تتكرر.');
+                    final questions = List<Map<String, dynamic>>.from(draftQuestions);
                     if (ids.length != questions.length) {
                       throw const FormatException('رموز الأسئلة يجب ألا تتكرر.');
                     }
@@ -804,7 +827,6 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     );
     idController.dispose();
     titleController.dispose();
-    questionsController.dispose();
     thresholdController.dispose();
     if (result == null || !mounted) return;
 
