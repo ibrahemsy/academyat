@@ -361,7 +361,6 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     final meeting = TextEditingController();
     final start = TextEditingController();
     final end = TextEditingController();
-    final now = DateTime.now();
     String? errorText;
     final values = await showDialog<bool>(
       context: context,
