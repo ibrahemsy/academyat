@@ -137,15 +137,15 @@ Future<void> openLessonVideo(
   BuildContext context, {
   required String title,
   required String streamUrl,
+  String? accessToken,
 }) async {
-  final token = await AuthService().readToken();
   if (!context.mounted) return;
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => VideoPlayerPage(
         title: title,
         streamUrl: streamUrl,
-        accessToken: token,
+        accessToken: accessToken,
       ),
     ),
   );
