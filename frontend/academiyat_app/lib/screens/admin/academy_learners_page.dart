@@ -36,7 +36,7 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
     final query = _learnerSearchController.text.trim().toLowerCase();
     return _learners.where((learner) {
       final email = (learner['email'] ?? '').toString().toLowerCase();
-      final id = (learner['studentId'] ?? '').toString().toLowerCase();
+      final id = (learner['userId'] ?? learner['studentId'] ?? '').toString().toLowerCase();
       final matchesQuery = query.isEmpty || email.contains(query) || id.contains(query);
       final status = learner['enrollmentStatus']?.toString() ?? '';
       final matchesStatus = _enrollmentFilter == 'all' || status == _enrollmentFilter;
@@ -204,7 +204,9 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
                           leading: CircleAvatar(child: Text(((learner['averageProgressPercent'] as num?) ?? 0).round().toString() + '%')),
                           title: Text((learner['email'] ?? learner['studentId'] ?? 'طالب').toString()),
                           subtitle: Text('الدروس: ' + (learner['completedLessons'] ?? 0).toString() + '/' +
-                              (learner['trackedLessons'] ?? 0).toString() + ' • ' + (learner['enrollmentStatus'] ?? '—').toString()),
+                              (learner['trackedLessons'] ?? 0).toString() + ' • ' +
+                              ((learner['enrollmentStatus'] == 'completed') ? 'مكتمل' :
+                               (learner['enrollmentStatus'] == 'active') ? 'نشط' : '—')),
                           children: [
                             ListTile(title: const Text('تاريخ التسجيل'), trailing: Text(_date(learner['enrolledAt']))),
                             ListTile(title: const Text('آخر نشاط'), trailing: Text(_date(learner['lastActivityAt']))),
