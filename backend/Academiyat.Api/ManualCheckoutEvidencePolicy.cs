@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 
 namespace Academiyat.Api;
@@ -25,10 +26,18 @@ public static class ManualCheckoutEvidencePolicy
     private static bool IsWithinUnicodeCharacterLimit(string value)
     {
         var count = 0;
-        foreach (var _ in value.EnumerateRunes())
+        var remaining = value.AsSpan();
+        while (!remaining.IsEmpty)
         {
+            // EnumerateRunes replaces malformed UTF-16 with U+FFFD. Reject malformed
+            // surrogate sequences instead, because PostgreSQL text cannot persist them.
+            if (Rune.DecodeFromUtf16(remaining, out _, out var consumed) != OperationStatus.Done)
+                return false;
+
             if (++count > MaximumReferenceLength)
                 return false;
+
+            remaining = remaining[consumed..];
         }
 
         return true;
