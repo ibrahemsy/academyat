@@ -109,6 +109,18 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     }
   }
 
+  Map<String, dynamic> _localizedTitle(dynamic existing, String arabic) {
+    final previous = existing is Map
+        ? Map<String, dynamic>.from(existing)
+        : <String, dynamic>{};
+    final english = previous['en']?.toString().trim();
+    return {
+      ...previous,
+      'ar': arabic,
+      'en': english == null || english.isEmpty ? arabic : english,
+    };
+  }
+
   Future<void> _save() async {
     if (_saving) return;
     if (!mounted) return;
@@ -125,7 +137,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       }
       final payload = Map<String, dynamic>.from(_raw ?? {});
       payload['id'] = widget.levelId;
-      payload['title'] = {'ar': levelTitle, 'en': levelTitle};
+      payload['title'] = _localizedTitle(payload['title'], levelTitle);
       final seenUnitIds = <String>{};
       final seenLessonIds = <String>{};
       final unitDocuments = <Map<String, dynamic>>[];
@@ -139,7 +151,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         }
         final unitDocument = Map<String, dynamic>.from(unit.original)
           ..['id'] = unitId
-          ..['title'] = {'ar': unit.titleCtrl.text.trim(), 'en': unit.titleCtrl.text.trim()};
+          ..['title'] = _localizedTitle(unit.original['title'], unit.titleCtrl.text.trim());
         final lessonDocuments = <Map<String, dynamic>>[];
         for (final lesson in unit.lessons) {
           final lessonId = lesson.idCtrl.text.trim().isEmpty ? lesson.id : lesson.idCtrl.text.trim();
@@ -151,7 +163,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
           }
           final lessonDocument = Map<String, dynamic>.from(lesson.original)
             ..['id'] = lessonId
-            ..['title'] = {'ar': lesson.titleCtrl.text.trim(), 'en': lesson.titleCtrl.text.trim()};
+            ..['title'] = _localizedTitle(lesson.original['title'], lesson.titleCtrl.text.trim());
           final mediaId = lesson.mediaCtrl.text.trim();
           if (mediaId.isNotEmpty) {
             lessonDocument['mediaId'] = mediaId;
