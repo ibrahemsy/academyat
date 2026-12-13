@@ -144,91 +144,141 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     final media = lesson['media'] is Map
         ? Map<String, dynamic>.from(lesson['media'] as Map)
         : <String, dynamic>{};
-    final videoAssets = (media['videos'] as List? ?? const [])
-        .whereType<Map>()
-        .toList();
-    final pdfAssets = (media['pdfs'] as List? ?? const [])
-        .whereType<Map>()
-        .toList();
-    final nestedVideoId = videoAssets.isEmpty
-        ? null
-        : videoAssets.first['assetId']?.toString();
-    final nestedPdfId = pdfAssets.isEmpty
-        ? null
-        : pdfAssets.first['assetId']?.toString();
-    final mediaId = lesson['mediaId']?.toString() ??
+    final resources = <Map<String, String>>[];
+
+    void addResources(dynamic values, String kind) {
+      if (values is! List) return;
+      for (final value in values.whereType<Map>()) {
+        final id = value['assetId']?.toString() ??
+            value['mediaId']?.toString() ??
+            value['id']?.toString();
+        if (id == null || id.isEmpty) continue;
+        if (resources.any((item) => item['id'] == id)) continue;
+        resources.add({'id': id, 'kind': kind});
+      }
+    }
+
+    addResources(media['videos'], 'video');
+    addResources(media['pdfs'], 'pdf');
+
+    final legacyId = lesson['mediaId']?.toString() ??
         lesson['videoMediaId']?.toString() ??
         lesson['pdfMediaId']?.toString() ??
-        (media['id']?.toString()) ??
-        nestedVideoId ??
-        nestedPdfId;
-    final contentType = lesson['contentType']?.toString() ??
-        lesson['mediaType']?.toString() ??
-        (nestedPdfId != null && mediaId == nestedPdfId ? 'application/pdf' : null) ??
-        (media['contentType']?.toString());
-    final directUrl = lesson['streamUrl']?.toString() ??
-        lesson['videoUrl']?.toString() ??
-        lesson['pdfUrl']?.toString() ??
-        lesson['fileUrl']?.toString();
+        media['id']?.toString();
+    if (resources.isEmpty && legacyId != null && legacyId.isNotEmpty) {
+      final legacyType = lesson['contentType']?.toString() ??
+          lesson['mediaType']?.toString() ??
+          media['contentType']?.toString();
+      resources.add({
+        'id': legacyId,
+        'kind': _looksLikePdf(null, legacyType, legacyId) ? 'pdf' : 'video',
+      });
+    }
 
-    if (_looksLikePdf(directUrl, contentType, mediaId)) {
-      var url = directUrl;
-      if ((url == null || url.isEmpty) && mediaId != null && mediaId.isNotEmpty) {
-        try {
-          url = (await _media.resolveStreamAccess(mediaId)).streamUrl;
-        } catch (e) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
-            );
-          }
-          return;
-        }
+    if (resources.isEmpty) {
+      final directUrl = lesson['streamUrl']?.toString() ??
+          lesson['videoUrl']?.toString() ??
+          lesson['pdfUrl']?.toString() ??
+          lesson['fileUrl']?.toString();
+      if (directUrl != null && directUrl.isNotEmpty) {
+        resources.add({
+          'id': directUrl,
+          'kind': _looksLikePdf(directUrl, lesson['contentType']?.toString(), null)
+              ? 'pdf'
+              : 'video',
+          'direct': 'true',
+        });
       }
-      if (url == null || url.isEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('لا يوجد ملف PDF مرتبط بهذا الدرس.')),
-          );
-        }
-        return;
+    }
+
+    if (resources.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('لا توجد وسائط مرتبطة بهذا الدرس.')),
+        );
       }
-      if (!mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PdfViewerPage(title: title, pdfUrl: url!),
-        ),
-      );
       return;
     }
 
-    if (mediaId != null && mediaId.isNotEmpty) {
-      try {
-        final access = await _media.resolveStreamAccess(mediaId);
-        if (!mounted) return;
+    if (resources.length == 1) {
+      await _openLessonResource(title, resources.single);
+      return;
+    }
+
+    if (!mounted) return;
+    final selected = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            children: [
+              Text('مواد الدرس', style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              for (var i = 0; i < resources.length; i++)
+                ListTile(
+                  leading: Icon(resources[i]['kind'] == 'pdf'
+                      ? Icons.picture_as_pdf_outlined
+                      : Icons.play_circle_outline),
+                  title: Text(resources[i]['kind'] == 'pdf'
+                      ? 'ملف PDF ${i + 1}'
+                      : 'فيديو ${i + 1}'),
+                  subtitle: Text(resources[i]['id']!),
+                  onTap: () => Navigator.of(sheetContext).pop(resources[i]),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selected != null) await _openLessonResource(title, selected);
+  }
+
+  Future<void> _openLessonResource(
+    String title,
+    Map<String, String> resource,
+  ) async {
+    final id = resource['id']!;
+    final isPdf = resource['kind'] == 'pdf';
+    if (resource['direct'] == 'true') {
+      if (isPdf) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => PdfViewerPage(title: title, pdfUrl: id),
+          ),
+        );
+      } else {
+        await openLessonVideo(context, title: title, streamUrl: id);
+      }
+      return;
+    }
+
+    try {
+      final access = await _media.resolveStreamAccess(id);
+      if (!mounted) return;
+      if (isPdf) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => PdfViewerPage(title: title, pdfUrl: access.streamUrl),
+          ),
+        );
+      } else {
         await openLessonVideo(
           context,
           title: title,
           streamUrl: access.streamUrl,
           accessToken: access.mediaAccessToken,
         );
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
-          );
-        }
       }
-      return;
-    }
-    if (directUrl != null && directUrl.isNotEmpty) {
-      await openLessonVideo(context, title: title, streamUrl: directUrl);
-      return;
-    }
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('لا توجد وسائط مرتبطة بهذا الدرس.')),
-      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
     }
   }
 
