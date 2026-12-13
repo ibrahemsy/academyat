@@ -12,7 +12,9 @@ class OrdersService {
   String get _base => baseUrl ?? apiBaseUrl;
 
   Future<String> _token() async {
-    final t = await _auth.readToken();
+    // Use the shared auth provider so order requests follow the same
+    // session-recovery path as the rest of the application.
+    final t = await _auth.ensureAccessToken();
     if (t == null || t.isEmpty) throw Exception('سجّل الدخول أولاً.');
     return t;
   }
