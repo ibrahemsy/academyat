@@ -1004,7 +1004,9 @@ public sealed class IdentityStore : IAsyncDisposable
             FROM auth_refresh_sessions s
             JOIN academy_users u ON u.id = s.user_id
             WHERE s.token_hash = @hash
-            FOR UPDATE OF s;
+            -- Lock the account row as well as the session so account deactivation
+            -- cannot race the active-account check and refresh-token rotation.
+            FOR UPDATE OF s, u;
             """, connection, transaction);
         find.Parameters.AddWithValue("hash", hash);
         await using var reader = await find.ExecuteReaderAsync(cancellationToken);
