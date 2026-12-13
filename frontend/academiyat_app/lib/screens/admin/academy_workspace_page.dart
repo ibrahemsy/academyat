@@ -145,6 +145,7 @@ class AcademyToolsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canManage = role == 'academy_admin' ||
+        role == 'institution_admin' ||
         role == 'admin' ||
         role == 'owner' ||
         role == 'super_admin';
