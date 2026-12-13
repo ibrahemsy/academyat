@@ -109,7 +109,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
   Future<Map<String, String>?> _showPaymentDialog() async {
-    final methodCtrl = TextEditingController(text: 'bank_transfer');
+    final methodCtrl = TextEditingController(text: 'sham_cash');
     final evidenceCtrl = TextEditingController();
 
     return showDialog<Map<String, String>>(
@@ -121,18 +121,25 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                controller: methodCtrl,
+              DropdownButtonFormField<String>(
+                value: methodCtrl.text,
                 decoration: const InputDecoration(
-                  labelText: 'طريقة الدفع (مثال: bank_transfer / sham_cash)',
+                  labelText: 'طريقة الدفع',
                   border: OutlineInputBorder(),
                 ),
+                items: const [
+                  DropdownMenuItem(value: 'sham_cash', child: Text('شام كاش')),
+                  DropdownMenuItem(value: 'in_person', child: Text('الدفع الحضوري في الأكاديمية')),
+                ],
+                onChanged: (value) {
+                  if (value != null) methodCtrl.text = value;
+                },
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: evidenceCtrl,
                 decoration: const InputDecoration(
-                  labelText: 'مرجع التحويل / رقم العملية',
+                  labelText: 'مرجع التحويل / رقم العملية (إلزامي لشام كاش)',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -147,7 +154,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               onPressed: () {
                 final method = methodCtrl.text.trim();
                 final evidence = evidenceCtrl.text.trim();
-                if (method.isEmpty || evidence.isEmpty) return;
+                if (method.isEmpty || (method == 'sham_cash' && evidence.isEmpty)) return;
                 Navigator.pop(ctx, {'method': method, 'evidence': evidence});
               },
               child: const Text('إرسال الطلب'),
