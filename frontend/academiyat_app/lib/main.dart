@@ -1972,7 +1972,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           'course_enrollment_exists': 'يوجد تسجيل سابق لهذه الدورة؛ تواصل مع إدارة الأكاديمية لمعالجة حالته.',
           'published_course_not_found': 'هذه الدورة غير منشورة حالياً.',
           'course_pricing_invalid': 'لم تُضبط تسعيرة صحيحة لهذه الدورة بعد.',
-          'idempotency_key_conflict': 'تعارض في طلب الدفع. أعد المحاولة.',
+          'course_currency_not_allowed': 'عملة هذه الدورة غير مفعّلة حالياً لدى الأكاديمية.',
+          'checkout_order_pending': 'لديك طلب دفع سابق لهذه الدورة ما زال قيد المراجعة. حدّث حالة الطلب بدلاً من إنشاء طلب جديد.',
+          'idempotency_key_conflict': 'تعارض في بيانات إعادة إرسال طلب الدفع. لا تنشئ طلباً جديداً قبل التحقق من حالة الطلب السابق.',
+          'invalid_checkout_request': 'بيانات طلب الدفع غير مكتملة أو غير صالحة.',
+          'database_unavailable': 'خدمة التسجيل والدفع غير متاحة مؤقتاً. حاول لاحقاً.',
         };
         throw Exception(messages[code] ?? code ?? 'تعذر إنشاء طلب الدفع (HTTP ${response.statusCode}).');
       }
@@ -2901,7 +2905,18 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
           : jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200) {
         final code = decoded is Map ? decoded['code']?.toString() : null;
-        throw Exception(code ?? 'تعذرت معالجة طلب الدفع (HTTP ${response.statusCode}).');
+        const reviewMessages = <String, String>{
+          'order_not_reviewable_or_reviewer_forbidden': 'لم يعد الطلب قابلاً للمراجعة أو لا تملك صلاحية مراجعته.',
+          'manual_review_conflict': 'تمت معالجة الطلب مسبقاً أو تغيرت حالته. حدّث القائمة.',
+          'enrollment_state_conflict': 'تعذر تفعيل التسجيل بسبب تعارض في حالة تسجيل الطالب.',
+          'enrollment_payment_link_conflict': 'تعذر ربط التسجيل بطلب الدفع. لم يتم اعتماد العملية.',
+          'order_items_invalid': 'بيانات بنود الطلب غير متوافقة؛ لم يتم اعتماد الدفع.',
+          'invalid_manual_review': 'قرار المراجعة أو الملاحظة غير صالح.',
+          'database_unavailable': 'قاعدة البيانات غير متاحة مؤقتاً.',
+        };
+        throw Exception(
+          reviewMessages[code] ?? code ?? 'تعذرت معالجة طلب الدفع (HTTP ${response.statusCode}).',
+        );
       }
       await _loadOrders();
       if (mounted) {
