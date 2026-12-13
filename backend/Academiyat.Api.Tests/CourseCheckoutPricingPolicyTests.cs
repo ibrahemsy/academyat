@@ -78,6 +78,30 @@ public sealed class CourseCheckoutPricingPolicyTests
         Assert.Equal("course_content_invalid", error);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Rejects_missing_course_content(string courseJson)
+    {
+        var valid = CourseCheckoutPricingPolicy.TryResolve(
+            courseJson, "course-1", out var price, out var error);
+
+        Assert.False(valid);
+        Assert.Null(price);
+        Assert.Equal("course_content_invalid", error);
+    }
+
+    [Fact]
+    public void Rejects_non_object_course_content()
+    {
+        var valid = CourseCheckoutPricingPolicy.TryResolve(
+            "[]", "course-1", out var price, out var error);
+
+        Assert.False(valid);
+        Assert.Null(price);
+        Assert.Equal("course_pricing_invalid", error);
+    }
+
     [Fact]
     public void Defaults_missing_discount_to_zero()
     {
