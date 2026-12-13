@@ -6,6 +6,7 @@ import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import 'memberships_page.dart';
 import 'payment_orders_page.dart';
+import 'course_instructors_page.dart';
 
 class AcademyWorkspacePage extends StatefulWidget {
   const AcademyWorkspacePage({super.key});
@@ -169,6 +170,58 @@ class AcademyToolsPage extends StatelessWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => AcademyPaymentOrdersPage(academyId: academyId),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.school_outlined),
+                  title: const Text('إسناد المدرّسين إلى الدورات'),
+                  subtitle: const Text('إضافة مدرس نشط إلى دورة أو إلغاء إسناده'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () async {
+                    final controller = TextEditingController();
+                    final courseId = await showDialog<String>(
+                      context: context,
+                      builder: (dialogContext) => Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: AlertDialog(
+                          title: const Text('اختيار الدورة'),
+                          content: TextField(
+                            controller: controller,
+                            autofocus: true,
+                            decoration: const InputDecoration(
+                              labelText: 'رمز الدورة',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialogContext),
+                              child: const Text('إلغاء'),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(
+                                dialogContext,
+                                controller.text.trim(),
+                              ),
+                              child: const Text('متابعة'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                    controller.dispose();
+                    if (!context.mounted || courseId == null || courseId.isEmpty) return;
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CourseInstructorsPage(
+                          academyId: academyId,
+                          courseId: courseId,
+                          courseTitle: courseId,
+                        ),
                       ),
                     );
                   },
