@@ -94,6 +94,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   Future<void> _markLessonComplete(String lessonId) async {
     final enrollmentId = widget.enrollmentId;
     final token = await _auth.ensureAccessToken();
+    if (!mounted) return;
     if (enrollmentId == null || token == null || lessonId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('يجب أن تكون مسجلاً في الدورة لتسجيل التقدم.')),
