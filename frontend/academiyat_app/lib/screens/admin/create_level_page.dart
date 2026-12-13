@@ -34,43 +34,84 @@ class _CreateLevelPageState extends State<CreateLevelPage> {
   }
 
   Future<void> _create() async {
-    if (_busy) return;
+    if (_busy || !mounted) return;
+    final levelId = _levelId.text.trim();
+    final title = _titleAr.text.trim();
+    if (levelId.isEmpty || title.isEmpty) {
+      setState(() {
+        _message = 'أدخل رمز المستوى وعنوانه.';
+        _error = true;
+      });
+      return;
+    }
     setState(() {
       _busy = true;
       _message = null;
     });
     try {
       final token = await _auth.ensureAccessToken();
-      if (token == null) throw Exception('سجّل الدخول.');
-      final paths = [
-        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels',
-        '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels',
-      ];
-      http.Response? res;
-      for (final p in paths) {
-        final r = await http.post(
-          Uri.parse(p),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode({
-            'id': _levelId.text.trim(),
-            'title': {'ar': _titleAr.text.trim(), 'en': _titleAr.text.trim()},
-            'units': <Map<String, dynamic>>[],
-          }),
-        ).timeout(const Duration(seconds: 20));
-        if (r.statusCode == 200 || r.statusCode == 201) {
-          res = r;
-          break;
-        }
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول.');
+
+      final courseUri = Uri.parse(
+        '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(widget.academyId)}'
+        '/courses/${Uri.encodeComponent(widget.courseId)}',
+      );
+      final courseResponse = await http.get(
+        courseUri,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (courseResponse.statusCode != 200) {
+        throw Exception('تعذر قراءة بيانات الدورة لتحديد إصدارها (HTTP ${courseResponse.statusCode}).');
       }
-      if (res == null) throw Exception('تعذر إنشاء المستوى (تحقق من الصلاحيات).');
+      final course = jsonDecode(utf8.decode(courseResponse.bodyBytes));
+      if (course is! Map) throw const FormatException('بيانات الدورة غير صحيحة.');
+      final versionValue = course['contentVersion'];
+      final expectedCourseVersion = versionValue is num
+          ? versionValue.toInt()
+          : int.tryParse(versionValue?.toString() ?? '');
+      if (expectedCourseVersion == null || expectedCourseVersion < 1) {
+        throw const FormatException('إصدار محتوى الدورة غير صالح.');
+      }
+
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}'
+        '/courses/${Uri.encodeComponent(widget.courseId)}/levels',
+      );
+      final response = await http.post(
+        uri,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'level': {
+            'documentType': 'level',
+            'id': levelId,
+            'courseId': widget.courseId,
+            'title': {'ar': title, 'en': title},
+            'units': <Map<String, dynamic>>[],
+            'assessments': <Map<String, dynamic>>[],
+          },
+          'expectedCourseVersion': expectedCourseVersion,
+        }),
+      ).timeout(const Duration(seconds: 20));
+
+      if (response.statusCode != 201 && response.statusCode != 200) {
+        final decoded = response.body.isEmpty
+            ? null
+            : jsonDecode(utf8.decode(response.bodyBytes));
+        final code = decoded is Map
+            ? (decoded['code'] ?? decoded['title'] ?? decoded['detail'])
+            : null;
+        throw Exception(code?.toString() ?? 'تعذر إنشاء المستوى (HTTP ${response.statusCode}).');
+      }
+      if (!mounted) return;
       setState(() {
-        _message = 'تم إنشاء المستوى ${_levelId.text.trim()}';
+        _message = 'تم إنشاء المستوى $levelId';
         _error = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _error = true;
