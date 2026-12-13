@@ -10,7 +10,7 @@ public sealed class ManualCourseOrderPersistencePolicyTests
         string? courseId = "course-1",
         string? currencyCode = "USD",
         string? title = """{"en":"Course"}""",
-        string? snapshot = """{"courseId":"course-1","pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100}}""")
+        string? snapshot = """{"courseId":"course-1","title":{"en":"Course"},"pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100,"totalMinor":900}}""")
         => ManualCourseOrderPersistencePolicy.IsValid(
             Guid.NewGuid(), academyId, courseId, "sham_cash", "request-key",
             currencyCode, 1000, 100, title, snapshot, "transfer-123");
@@ -43,17 +43,26 @@ public sealed class ManualCourseOrderPersistencePolicyTests
     [Fact]
     public void Rejects_snapshot_for_another_course()
         => Assert.False(IsValid(snapshot:
-            """{"courseId":"different-course","pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100}}"""));
+            """{"courseId":"different-course","title":{"en":"Course"},"pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100,"totalMinor":900}}"""));
 
     [Fact]
     public void Rejects_snapshot_amount_currency_or_discount_mismatch()
     {
         Assert.False(IsValid(snapshot:
-            """{"courseId":"course-1","pricing":{"currencyCode":"EUR","amountMinor":1000,"discountMinor":100}}"""));
+            """{"courseId":"course-1","title":{"en":"Course"},"pricing":{"currencyCode":"EUR","amountMinor":1000,"discountMinor":100,"totalMinor":900}}"""));
         Assert.False(IsValid(snapshot:
-            """{"courseId":"course-1","pricing":{"currencyCode":"USD","amountMinor":999,"discountMinor":100}}"""));
+            """{"courseId":"course-1","title":{"en":"Course"},"pricing":{"currencyCode":"USD","amountMinor":999,"discountMinor":100,"totalMinor":899}}"""));
         Assert.False(IsValid(snapshot:
-            """{"courseId":"course-1","pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":99}}"""));
+            """{"courseId":"course-1","title":{"en":"Course"},"pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":99,"totalMinor":901}}"""));
+    }
+
+    [Fact]
+    public void Rejects_snapshot_total_or_title_that_does_not_match_order_item()
+    {
+        Assert.False(IsValid(snapshot:
+            """{"courseId":"course-1","title":{"en":"Course"},"pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100,"totalMinor":899}}"""));
+        Assert.False(IsValid(snapshot:
+            """{"courseId":"course-1","title":{"en":"Different title"},"pricing":{"currencyCode":"USD","amountMinor":1000,"discountMinor":100,"totalMinor":900}}"""));
     }
 
     [Fact]
