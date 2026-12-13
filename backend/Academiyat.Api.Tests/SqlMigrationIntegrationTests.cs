@@ -8,12 +8,12 @@ namespace Academiyat.Api.Tests;
 
 public sealed class SqlMigrationIntegrationTests
 {
-    [Fact]
+    [PostgresFact]
     public async Task InitializeAsync_AppliesVersionedMigrationsExactlyOnce()
     {
-        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING");
-        if (string.IsNullOrWhiteSpace(connectionString))
-            return; // The PostgreSQL-backed test is enabled in CI; local unit tests remain self-contained.
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
 
         var configuration = new ConfigurationManager();
         configuration["ConnectionStrings:Academiyat"] = connectionString;
@@ -177,6 +177,23 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await checkoutConstraints.ExecuteScalarAsync() ?? false));
+        }
+    }
+}
+
+
+/// <summary>
+/// Marks database integration tests as skipped when no PostgreSQL test database is configured.
+/// This prevents an unexecuted integration test from being reported as a passing test.
+/// </summary>
+public sealed class PostgresFactAttribute : FactAttribute
+{
+    public PostgresFactAttribute()
+    {
+        if (string.IsNullOrWhiteSpace(
+            Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")))
+        {
+            Skip = "Set ACADEMIYAT_TEST_CONNECTION_STRING to run PostgreSQL integration tests.";
         }
     }
 }
