@@ -31,27 +31,37 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
 
   Future<List<Map<String, dynamic>>> _load() async {
     final token = await _auth.ensureAccessToken();
-    if (token == null) throw Exception('سجّل الدخول.');
-    final paths = [
-      '$apiBaseUrl/api/v1/instructor/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/enrollments',
-      '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/enrollments',
-    ];
-    for (final p in paths) {
-      final r = await http.get(
-        Uri.parse(p),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-      if (r.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة.');
-      }
-      if (r.statusCode == 200) {
-        final d = jsonDecode(utf8.decode(r.bodyBytes));
-        final list = d is List ? d : (d is Map ? d['enrollments'] as List? ?? const [] : const []);
-        return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-      }
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول.');
+
+    // The instructor API exposes /learners (not /enrollments).
+    final uri = Uri.parse(
+      '$apiBaseUrl/api/v1/instructor/academies/${Uri.encodeComponent(widget.academyId)}'
+      '/courses/${Uri.encodeComponent(widget.courseId)}/learners',
+    );
+    final response = await http.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
     }
-    return const [];
+    if (response.statusCode == 403) {
+      throw Exception('لا تملك صلاحية عرض تقدم هذه الدورة. يجب أن تكون مدرّساً معيّناً عليها.');
+    }
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل تقدم الطلاب (HTTP ${response.statusCode}).');
+    }
+
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    final list = decoded is List
+        ? decoded
+        : (decoded is Map ? decoded['learners'] as List? ?? const [] : const []);
+    return list
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
   }
 
   @override
@@ -108,11 +118,11 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                 return Card(
                   child: ListTile(
                     leading: CircleAvatar(child: Text('${progress.round()}%')),
-                    title: Text(e['studentEmail']?.toString() ??
+                    title: Text(e['email']?.toString() ??
                         e['userId']?.toString() ??
                         e['enrollmentId']?.toString() ??
                         '—'),
-                    subtitle: Text('الحالة: ${e['status'] ?? '—'}'),
+                    subtitle: Text('الحالة: ${e['enrollmentStatus'] ?? '—'} • الدروس المكتملة: ${e['completedLessons'] ?? 0}/${e['trackedLessons'] ?? 0}'),
                   ),
                 );
               },
