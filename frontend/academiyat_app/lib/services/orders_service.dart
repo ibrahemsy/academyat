@@ -1,0 +1,91 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../core/api_config.dart';
+import 'auth_service.dart';
+
+class OrdersService {
+  OrdersService({this.baseUrl, AuthService? auth}) : _auth = auth ?? AuthService();
+
+  final String? baseUrl;
+  final AuthService _auth;
+
+  String get _base => baseUrl ?? apiBaseUrl;
+
+  Future<String> _token() async {
+    final t = await _auth.readToken();
+    if (t == null || t.isEmpty) throw Exception('سجّل الدخول أولاً.');
+    return t;
+  }
+
+  Future<List<Map<String, dynamic>>> listMyOrders() async {
+    final token = await _token();
+    final response = await http.get(
+      Uri.parse('$_base/api/v1/learning/orders'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 404) return const [];
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    final list = decoded is List
+        ? decoded
+        : (decoded is Map ? decoded['orders'] as List? ?? const [] : const []);
+    return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  Future<Map<String, dynamic>> getOrder(String orderId) async {
+    final token = await _token();
+    final response = await http.get(
+      Uri.parse('$_base/api/v1/learning/orders/${Uri.encodeComponent(orderId)}'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل الطلب (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map) throw const FormatException('صيغة الطلب غير صحيحة');
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  Future<List<Map<String, dynamic>>> listAcademyPendingOrders(String academyId) async {
+    final token = await _token();
+    final uri = Uri.parse(
+      '$_base/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/orders',
+    ).replace(queryParameters: {
+      'status': 'pending_manual_review',
+      'limit': '50',
+      'offset': '0',
+    });
+    final response = await http.get(uri, headers: {'Authorization': 'Bearer $token'})
+        .timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل طلبات الأكاديمية (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    final list = decoded is Map ? decoded['orders'] as List? ?? const [] : const [];
+    return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  Future<void> reviewOrder({
+    required String academyId,
+    required String orderId,
+    required String decision,
+    String note = '',
+  }) async {
+    final token = await _token();
+    final response = await http.post(
+      Uri.parse(
+        '$_base/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/orders/${Uri.encodeComponent(orderId)}/manual-review',
+      ),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'decision': decision, 'note': note}),
+    ).timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر مراجعة الطلب (HTTP ${response.statusCode})');
+    }
+  }
+}
