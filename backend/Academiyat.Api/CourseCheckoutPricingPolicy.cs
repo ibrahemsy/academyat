@@ -21,6 +21,12 @@ public static class CourseCheckoutPricingPolicy
         error = "course_pricing_invalid";
         if (string.IsNullOrWhiteSpace(courseId) || courseId.Length > 128)
             return false;
+        if (string.IsNullOrWhiteSpace(courseJson))
+        {
+            error = "course_content_invalid";
+            return false;
+        }
+
         try
         {
             using var document = JsonDocument.Parse(courseJson);
