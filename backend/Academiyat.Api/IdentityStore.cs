@@ -1812,8 +1812,7 @@ public sealed class IdentityStore : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         if (orderId == Guid.Empty || reviewerId == Guid.Empty || string.IsNullOrWhiteSpace(academyId)
-            || decision is not ("approve" or "reject")
-            || (reviewerNote?.Length ?? 0) > 1000)
+            || !ManualCourseOrderReviewPolicy.IsValid(decision, reviewerNote))
             return "invalid_manual_review";
         if (_dataSource is null) return "database_unavailable";
 
