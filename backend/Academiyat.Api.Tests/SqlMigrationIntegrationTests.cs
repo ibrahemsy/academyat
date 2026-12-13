@@ -45,12 +45,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_checkout_manual_evidence_integrity',
                 '20261213_checkout_review_note_integrity',
                 '20261213_checkout_snapshot_line_integrity',
-                '20261213_checkout_snapshot_order_totals'
+                '20261213_checkout_snapshot_order_totals',
+                '20261213_auth_refresh_sessions'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(15L, appliedCount);
+            Assert.Equal(16L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -59,6 +60,19 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var refreshSessions = new NpgsqlCommand("""
+            SELECT to_regclass('public.auth_refresh_sessions') IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM pg_indexes
+                   WHERE schemaname = 'public'
+                     AND tablename = 'auth_refresh_sessions'
+                     AND indexname = 'ix_auth_refresh_sessions_family'
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await refreshSessions.ExecuteScalarAsync() ?? false));
         }
 
         await using (var learnerIdempotencyIndex = new NpgsqlCommand("""
