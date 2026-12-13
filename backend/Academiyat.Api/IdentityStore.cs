@@ -2246,6 +2246,190 @@ public sealed class IdentityStore : IAsyncDisposable
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    public async Task<(Guid? Id, string? Token, string? Error)> CreateAcademyInvitationAsync(
+        string academyId, string email, string role, Guid invitedBy, TimeSpan lifetime,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, null, "database_unavailable");
+        if (!MembershipEmailPolicy.IsValid(email)) return (null, null, "invalid_email");
+        if (role is not ("student" or "instructor" or "academy_admin")) return (null, null, "invalid_membership_role");
+        if (!AcademyInvitationToken.IsLifetimeAllowed(lifetime)) return (null, null, "invalid_invitation_lifetime");
+        var token = AcademyInvitationToken.Create();
+        var id = Guid.NewGuid();
+        var normalized = NormalizeEmail(email);
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO academy_invitations
+                (id, academy_id, email, normalized_email, role, token_hash, invited_by_user_id, expires_at)
+            SELECT @id, a.id, @email, @normalized, @role, @hash, @inviter, now() + @lifetime
+            FROM academies a
+            WHERE a.id = @academy AND a.status = 'active'
+              AND EXISTS (SELECT 1 FROM academy_users u WHERE u.id = @inviter AND u.is_active = true)
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("email", email.Trim());
+        command.Parameters.AddWithValue("normalized", normalized);
+        command.Parameters.AddWithValue("role", role);
+        command.Parameters.AddWithValue("hash", AcademyInvitationToken.Hash(token));
+        command.Parameters.AddWithValue("inviter", invitedBy);
+        command.Parameters.AddWithValue("lifetime", lifetime);
+        try
+        {
+            var inserted = await command.ExecuteScalarAsync(cancellationToken);
+            return inserted is Guid created
+                ? (created, token, null)
+                : (null, null, "academy_not_found");
+        }
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return (null, null, "pending_invitation_exists");
+        }
+    }
+
+    public async Task<IReadOnlyList<object>> ListAcademyInvitationsAsync(
+        string academyId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return [];
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, email, role, status, expires_at, created_at, accepted_at, revoked_at
+            FROM academy_invitations
+            WHERE academy_id = @academy
+            ORDER BY created_at DESC, id DESC;
+            """, connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        var result = new List<object>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(new
+            {
+                id = reader.GetGuid(0),
+                email = reader.GetString(1),
+                role = reader.GetString(2),
+                status = reader.GetString(3),
+                expiresAt = reader.GetDateTime(4),
+                createdAt = reader.GetDateTime(5),
+                acceptedAt = reader.IsDBNull(6) ? (DateTime?)null : reader.GetDateTime(6),
+                revokedAt = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7)
+            });
+        }
+        return result;
+    }
+
+    public async Task<string?> RevokeAcademyInvitationAsync(
+        string academyId, Guid invitationId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE academy_invitations
+            SET status = 'revoked', revoked_at = now()
+            WHERE id = @id AND academy_id = @academy AND status = 'pending'
+              AND expires_at > now();
+            """, connection);
+        command.Parameters.AddWithValue("id", invitationId);
+        command.Parameters.AddWithValue("academy", academyId);
+        return await command.ExecuteNonQueryAsync(cancellationToken) == 1 ? null : "invitation_not_pending";
+    }
+
+    public async Task<(string? AcademyId, string? Error)> AcceptAcademyInvitationAsync(
+        Guid userId, string token, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (!AcademyInvitationToken.IsWellFormed(token)) return (null, "invalid_invitation_token");
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var lookup = new NpgsqlCommand("""
+            SELECT i.id, i.academy_id, i.role, i.status, i.expires_at,
+                   i.normalized_email, u.normalized_email, u.email_confirmed, u.is_active
+            FROM academy_invitations i
+            JOIN academy_users u ON u.id = @user
+            WHERE i.token_hash = @hash
+            FOR UPDATE OF i;
+            """, connection, transaction);
+        lookup.Parameters.AddWithValue("user", userId);
+        lookup.Parameters.AddWithValue("hash", AcademyInvitationToken.Hash(token));
+        Guid invitationId;
+        string academyId;
+        string role;
+        string status;
+        DateTime expiresAt;
+        string invitedEmail;
+        string accountEmail;
+        bool confirmed;
+        bool active;
+        await using (var reader = await lookup.ExecuteReaderAsync(cancellationToken))
+        {
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, "invitation_or_account_not_found");
+            }
+            invitationId = reader.GetGuid(0);
+            academyId = reader.GetString(1);
+            role = reader.GetString(2);
+            status = reader.GetString(3);
+            expiresAt = reader.GetDateTime(4);
+            invitedEmail = reader.GetString(5);
+            accountEmail = reader.GetString(6);
+            confirmed = reader.GetBoolean(7);
+            active = reader.GetBoolean(8);
+        }
+        if (!active || !confirmed || !string.Equals(invitedEmail, accountEmail, StringComparison.Ordinal))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "verified_matching_account_required");
+        }
+        if (status != "pending" || expiresAt <= DateTime.UtcNow)
+        {
+            if (status == "pending")
+            {
+                await using var expire = new NpgsqlCommand("""
+                    UPDATE academy_invitations SET status = 'expired'
+                    WHERE id = @id AND status = 'pending';
+                    """, connection, transaction);
+                expire.Parameters.AddWithValue("id", invitationId);
+                await expire.ExecuteNonQueryAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return (null, "invitation_expired");
+            }
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "invitation_not_usable");
+        }
+        await using (var membership = new NpgsqlCommand("""
+            INSERT INTO academy_memberships (academy_id, user_id, role, status)
+            VALUES (@academy, @user, @role, 'active')
+            ON CONFLICT (academy_id, user_id) DO NOTHING;
+            """, connection, transaction))
+        {
+            membership.Parameters.AddWithValue("academy", academyId);
+            membership.Parameters.AddWithValue("user", userId);
+            membership.Parameters.AddWithValue("role", role);
+            if (await membership.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, "membership_already_exists");
+            }
+        }
+        await using (var consume = new NpgsqlCommand("""
+            UPDATE academy_invitations SET status = 'accepted', accepted_at = now()
+            WHERE id = @id AND status = 'pending';
+            """, connection, transaction))
+        {
+            consume.Parameters.AddWithValue("id", invitationId);
+            if (await consume.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, "invitation_not_usable");
+            }
+        }
+        await transaction.CommitAsync(cancellationToken);
+        return (academyId, null);
+    }
+
     private async Task EnsureBootstrapAdminAsync(
         string? email,
         string? password,
