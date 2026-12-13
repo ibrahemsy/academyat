@@ -2,7 +2,7 @@
 
 ## Scope of this change
 
-Checkout minor-unit amounts are capped at 9,007,199,254,740,991 (2^53−1), the largest integer exactly representable by Flutter Web's JavaScript number runtime. The API enforces the same ceiling so browser and server totals cannot diverge through integer precision loss.
+Checkout minor-unit amounts are capped at 9,007,199,254,740,991 (2^53−1), the largest integer exactly representable by Flutter Web's JavaScript number runtime. The API pricing policy and the independent persistence policy enforce the same ceiling, so alternate internal callers cannot bypass the browser-safe amount boundary and browser/server totals cannot diverge through integer precision loss.
 
 The migration `20261212_course_checkout_foundation.sql` introduces durable records for course orders, order-line price snapshots, payment attempts, manual-payment review, append-only payment events, and the link between a paid order line and its resulting enrollment.
 
