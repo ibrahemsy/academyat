@@ -5,9 +5,9 @@ Workflow: `.github/workflows/academiyat-ci.yml`
 
 ## Latest verification update (2026-12-14)
 
-Latest inspected PR head: `b7c58c894376917e9aefedb3deff55549eb792aa`. Run #4483 (`49167726715`) completed with all six jobs marked failed, but each job returned `steps=null`; no build/test command output or artifact was available. This is not evidence of a source compilation failure and does not establish a successful build.
+Latest inspected PR head: `f5e6f47e940a31eb0db54f91b5cc0f1ba8b53334`. The newest pull-request run is #4485 (`49168315985`), and all six jobs (`validate-json`, `build-api`, `analyze-flutter`, `test-learning-ai`, `build-windows`, `build-ios`) are marked failed. Each job response has `steps=null`; no step output, decoded job logs, or artifacts are available. The evidence therefore does not identify a source/build/test failure and does not establish a successful build. This repeats the runner/startup-level failure pattern seen in run #4483.
 
-The PR head includes creator payout amount validation: positive minor-unit values are limited to the maximum safe JSON/JavaScript integer (`9,007,199,254,740,991`), with boundary tests added. Those tests are committed but remain unexecuted pending a runner that actually starts jobs. A real HTTPS `ACADEMIYAT_API_URL` is still required for release builds. No installable release artifact is currently verified.
+The current PR head includes creator payout amount validation: positive minor-unit values are limited to the maximum safe JSON/JavaScript integer (`9,007,199,254,740,991`), with boundary tests added. Those tests remain unexecuted because jobs do not expose started steps. A real HTTPS `ACADEMIYAT_API_URL` is still required for release builds. No installable release artifact is currently verified.
 
 ## 1. CI jobs and likely failure modes
 
