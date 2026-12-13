@@ -78,22 +78,45 @@ class OrdersService {
   }
 
   Future<List<Map<String, dynamic>>> listAcademyPendingOrders(String academyId) async {
-    final token = await _token();
-    final uri = Uri.parse(
-      '$_base/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/orders',
-    ).replace(queryParameters: {
-      'status': 'pending_manual_review',
-      'limit': '50',
-      'offset': '0',
-    });
-    final response = await http.get(uri, headers: {'Authorization': 'Bearer $token'})
-        .timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200) {
-      throw Exception('تعذر تحميل طلبات الأكاديمية (HTTP ${response.statusCode})');
+    const pageSize = 100;
+    const maximumPages = 100;
+    final orders = <Map<String, dynamic>>[];
+    var offset = 0;
+
+    for (var pageNumber = 0; pageNumber < maximumPages; pageNumber++) {
+      final token = await _token();
+      final uri = Uri.parse(
+        '$_base/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/orders',
+      ).replace(queryParameters: {
+        'status': 'pending_manual_review',
+        'limit': '$pageSize',
+        'offset': '$offset',
+      });
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل طلبات الأكاديمية (HTTP ${response.statusCode})');
+      }
+
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map || decoded['orders'] is! List) {
+        throw const FormatException('صيغة قائمة طلبات الأكاديمية غير صحيحة.');
+      }
+      final list = decoded['orders'] as List;
+      final page = list
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      orders.addAll(page);
+
+      final hasMore = decoded['hasMore'] == true;
+      if (!hasMore || page.isEmpty) return orders;
+      offset += page.length;
     }
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    final list = decoded is Map ? decoded['orders'] as List? ?? const [] : const [];
-    return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+
+    throw Exception('طلبات الأكاديمية تتجاوز الحد الآمن للتحميل. استخدم العرض المرحلي.');
   }
 
   Future<void> reviewOrder({
