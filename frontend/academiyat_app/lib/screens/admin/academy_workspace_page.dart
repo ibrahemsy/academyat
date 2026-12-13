@@ -6,6 +6,7 @@ import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import 'memberships_page.dart';
 import 'payment_orders_page.dart';
+import 'academy_courses_page.dart';
 import 'academy_course_instructors_page.dart';
 
 class AcademyWorkspacePage extends StatefulWidget {
@@ -189,6 +190,19 @@ class AcademyToolsPage extends StatelessWidget {
                         ),
                       ),
                     );
+                  },
+                ),
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.menu_book_outlined),
+                  title: const Text('البرامج والدورات والمستويات'),
+                  subtitle: const Text('إنشاء البرامج وإدارة المستويات والدروس والاختبارات'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => AcademyCoursesPage(academyId: academyId),
+                    ));
                   },
                 ),
               ),
