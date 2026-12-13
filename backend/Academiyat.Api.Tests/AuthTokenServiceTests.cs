@@ -110,3 +110,40 @@ public sealed class AuthTokenServiceTests
         Assert.Equal(expected, AuthTokenService.AllowsQueryStringMediaToken(contentType));
     }
 }
+
+
+public sealed class AuthRefreshTokenTests
+{
+    [Fact]
+    public void Create_returns_unique_opaque_token_and_sha256_digest()
+    {
+        var first = AuthRefreshToken.Create();
+        var second = AuthRefreshToken.Create();
+
+        Assert.NotEqual(first.RawToken, second.RawToken);
+        Assert.Equal(86, first.RawToken.Length);
+        Assert.Equal(64, first.Sha256Hash.Length);
+        Assert.DoesNotContain(first.RawToken, first.Sha256Hash);
+        Assert.True(AuthRefreshToken.Matches(first.RawToken, first.Sha256Hash));
+    }
+
+    [Fact]
+    public void Hash_is_deterministic_and_matches_are_constant_format_safe()
+    {
+        const string raw = "opaque-refresh-token-value";
+        var hash = AuthRefreshToken.Hash(raw);
+
+        Assert.Equal(hash, AuthRefreshToken.Hash(raw));
+        Assert.True(AuthRefreshToken.Matches(raw, hash));
+        Assert.False(AuthRefreshToken.Matches(raw + "x", hash));
+        Assert.False(AuthRefreshToken.Matches(raw, "not-a-sha256-digest"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(null)]
+    public void Hash_rejects_empty_credentials(string? raw)
+    {
+        Assert.Throws<ArgumentException>(() => AuthRefreshToken.Hash(raw!));
+    }
+}
