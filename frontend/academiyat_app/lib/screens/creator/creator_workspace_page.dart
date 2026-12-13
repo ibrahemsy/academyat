@@ -27,6 +27,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
   bool _messageIsError = false;
   Map<String, dynamic>? _workspace;
   List<Map<String, dynamic>> _channels = [];
+  final Set<String> _creatorTypes = {'independent_teacher'};
 
   @override
   void initState() {
@@ -128,6 +129,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
     });
     try {
       final token = await _token();
+      if (_creatorTypes.isEmpty) throw Exception('اختر مجالاً واحداً على الأقل.');
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/creator/workspace'),
         headers: {
@@ -135,7 +137,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
           'Authorization': 'Bearer $token',
         },
         // The API DTO is CreateCreatorWorkspaceRequest(PublicSlug, CreatorTypes).
-        body: jsonEncode({'publicSlug': slug}),
+        body: jsonEncode({'publicSlug': slug, 'creatorTypes': _creatorTypes.toList()}),
       ).timeout(const Duration(seconds: 15));
       final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200 && response.statusCode != 201) {
@@ -381,6 +383,46 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
                         border: OutlineInputBorder(),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    Text('مجالات عملك', style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 8, runSpacing: 4, children: [
+                      FilterChip(
+                        label: const Text('مدرس مستقل'),
+                        selected: _creatorTypes.contains('independent_teacher'),
+                        onSelected: (selected) => setState(() {
+                          if (selected) { _creatorTypes.add('independent_teacher'); } else { _creatorTypes.remove('independent_teacher'); }
+                        }),
+                      ),
+                      FilterChip(
+                        label: const Text('مدرب محترف'),
+                        selected: _creatorTypes.contains('professional_trainer'),
+                        onSelected: (selected) => setState(() {
+                          if (selected) { _creatorTypes.add('professional_trainer'); } else { _creatorTypes.remove('professional_trainer'); }
+                        }),
+                      ),
+                      FilterChip(
+                        label: const Text('مدرس خصوصي'),
+                        selected: _creatorTypes.contains('private_tutor'),
+                        onSelected: (selected) => setState(() {
+                          if (selected) { _creatorTypes.add('private_tutor'); } else { _creatorTypes.remove('private_tutor'); }
+                        }),
+                      ),
+                      FilterChip(
+                        label: const Text('محاضر جامعي'),
+                        selected: _creatorTypes.contains('university_lecturer'),
+                        onSelected: (selected) => setState(() {
+                          if (selected) { _creatorTypes.add('university_lecturer'); } else { _creatorTypes.remove('university_lecturer'); }
+                        }),
+                      ),
+                      FilterChip(
+                        label: const Text('صانع محتوى تعليمي على YouTube'),
+                        selected: _creatorTypes.contains('youtube_educator'),
+                        onSelected: (selected) => setState(() {
+                          if (selected) { _creatorTypes.add('youtube_educator'); } else { _creatorTypes.remove('youtube_educator'); }
+                        }),
+                      ),
+                    ]),
                     const SizedBox(height: 12),
                     FilledButton(
                       onPressed: _saving ? null : _create,
