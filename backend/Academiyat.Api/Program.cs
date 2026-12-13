@@ -1549,6 +1549,85 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
 }).RequireAuthorization();
 
 
+app.MapPost("/api/v1/admin/academies/{academyId}/invitations", async (
+    string academyId, CreateAcademyInvitationRequest request, IdentityStore store,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var lifetimeDays = request.LifetimeDays ?? 7;
+    var created = await store.CreateAcademyInvitationAsync(
+        academyId, request.Email, request.Role, actorId.Value,
+        TimeSpan.FromDays(lifetimeDays), ct);
+    if (created.Error is not null)
+        return created.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "invalid_email" => Results.BadRequest(new { code = created.Error }),
+            "invalid_membership_role" => Results.BadRequest(new { code = created.Error }),
+            "invalid_invitation_lifetime" => Results.BadRequest(new { code = created.Error }),
+            "pending_invitation_exists" => Results.Conflict(new { code = created.Error }),
+            "academy_not_found" => Results.NotFound(new { code = created.Error }),
+            _ => Results.BadRequest(new { code = created.Error })
+        };
+    await store.RecordAuditEventAsync(actorId, academyId, "academy.invitation_created",
+        "academy_invitation", created.Id!.Value.ToString("D"),
+        new JsonObject { ["email"] = request.Email, ["role"] = request.Role, ["lifetimeDays"] = lifetimeDays }, ct);
+    // The raw secret is returned only once. Share it with the intended recipient
+    // through an approved channel; only its hash is persisted.
+    return Results.Created($"/api/v1/admin/academies/{academyId}/invitations/{created.Id}",
+        new { id = created.Id, email = request.Email, role = request.Role,
+            token = created.Token, expiresInDays = lifetimeDays });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/academies/{academyId}/invitations", async (
+    string academyId, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    return Results.Ok(await store.ListAcademyInvitationsAsync(academyId, ct));
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/invitations/{invitationId:guid}/revoke", async (
+    string academyId, Guid invitationId, IdentityStore store,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var error = await store.RevokeAcademyInvitationAsync(academyId, invitationId, ct);
+    if (error is not null)
+        return error == "database_unavailable"
+            ? Results.Problem(title: "Identity database is not configured", statusCode: 503)
+            : Results.Conflict(new { code = error });
+    await store.RecordAuditEventAsync(ActorId(principal), academyId, "academy.invitation_revoked",
+        "academy_invitation", invitationId.ToString("D"), null, ct);
+    return Results.NoContent();
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/academy-invitations/accept", async (
+    AcceptAcademyInvitationRequest request, IdentityStore store,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var accepted = await store.AcceptAcademyInvitationAsync(userId.Value, request.Token, ct);
+    if (accepted.Error is not null)
+        return accepted.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "invitation_or_account_not_found" => Results.NotFound(new { code = accepted.Error }),
+            "verified_matching_account_required" => Results.Forbid(),
+            "membership_already_exists" or "invitation_not_usable" or "invitation_expired" =>
+                Results.Conflict(new { code = accepted.Error }),
+            _ => Results.BadRequest(new { code = accepted.Error })
+        };
+    await store.RecordAuditEventAsync(userId, accepted.AcademyId, "academy.invitation_accepted",
+        "membership", userId.Value.ToString("D"), null, ct);
+    return Results.Ok(new { academyId = accepted.AcademyId, status = "active" });
+}).RequireAuthorization().RequireRateLimiting("auth");
+
 app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
     string academyId, JsonObject course, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
@@ -2211,6 +2290,8 @@ public sealed record LoginRequest(string Email, string Password);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
+public sealed record CreateAcademyInvitationRequest(string Email, string Role, int? LifetimeDays);
+public sealed record AcceptAcademyInvitationRequest(string Token);
 
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
 public sealed record CreateAssessmentRequest(JsonObject Assessment, int ExpectedVersion);
