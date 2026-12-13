@@ -190,7 +190,8 @@ class _CreatorReviewQueuePageState extends State<CreatorReviewQueuePage> {
                         children: [
                           Text(_value(item, 'publicSlug'), style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 4),
-                          Text('المنشئ: ${_value(item, 'userId')}'),
+                          Text('البريد الإلكتروني: ${_value(item, 'email')}'),
+                          Text('معرّف الحساب: ${_value(item, 'userId')}'),
                           Text('الحالة: ${_value(item, 'status')}'),
                           Text('تاريخ الإنشاء: ${_value(item, 'createdAt')}'),
                           if (_value(item, 'creatorTypes') != '—')
