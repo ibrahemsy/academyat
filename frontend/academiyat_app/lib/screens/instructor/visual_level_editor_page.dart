@@ -119,14 +119,21 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     try {
       final token = await _auth.ensureAccessToken();
       if (token == null) throw Exception('سجّل الدخول.');
+      final levelTitle = _levelTitle.text.trim();
+      if (levelTitle.isEmpty) {
+        throw const FormatException('عنوان المستوى مطلوب.');
+      }
       final payload = Map<String, dynamic>.from(_raw ?? {});
       payload['id'] = widget.levelId;
-      payload['title'] = {'ar': _levelTitle.text.trim(), 'en': _levelTitle.text.trim()};
+      payload['title'] = {'ar': levelTitle, 'en': levelTitle};
       final seenUnitIds = <String>{};
       final seenLessonIds = <String>{};
       final unitDocuments = <Map<String, dynamic>>[];
       for (final unit in _units) {
         final unitId = unit.idCtrl.text.trim().isEmpty ? unit.id : unit.idCtrl.text.trim();
+        if (unit.titleCtrl.text.trim().isEmpty) {
+          throw const FormatException('عنوان كل وحدة مطلوب.');
+        }
         if (unitId.isEmpty || !seenUnitIds.add(unitId)) {
           throw const FormatException('رموز الوحدات مطلوبة ويجب ألا تتكرر.');
         }
@@ -136,6 +143,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         final lessonDocuments = <Map<String, dynamic>>[];
         for (final lesson in unit.lessons) {
           final lessonId = lesson.idCtrl.text.trim().isEmpty ? lesson.id : lesson.idCtrl.text.trim();
+          if (lesson.titleCtrl.text.trim().isEmpty) {
+            throw const FormatException('عنوان كل درس مطلوب.');
+          }
           if (lessonId.isEmpty || !seenLessonIds.add(lessonId)) {
             throw const FormatException('رموز الدروس مطلوبة ويجب ألا تتكرر داخل المستوى.');
           }
