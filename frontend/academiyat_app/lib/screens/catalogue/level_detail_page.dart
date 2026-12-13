@@ -141,13 +141,31 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
 
   Future<void> _openLesson(Map<String, dynamic> lesson) async {
     final title = _titleOf(lesson['title'], lesson['id']?.toString() ?? 'درس');
+    final media = lesson['media'] is Map
+        ? Map<String, dynamic>.from(lesson['media'] as Map)
+        : <String, dynamic>{};
+    final videoAssets = (media['videos'] as List? ?? const [])
+        .whereType<Map>()
+        .toList();
+    final pdfAssets = (media['pdfs'] as List? ?? const [])
+        .whereType<Map>()
+        .toList();
+    final nestedVideoId = videoAssets.isEmpty
+        ? null
+        : videoAssets.first['assetId']?.toString();
+    final nestedPdfId = pdfAssets.isEmpty
+        ? null
+        : pdfAssets.first['assetId']?.toString();
     final mediaId = lesson['mediaId']?.toString() ??
         lesson['videoMediaId']?.toString() ??
         lesson['pdfMediaId']?.toString() ??
-        (lesson['media'] is Map ? lesson['media']['id']?.toString() : null);
+        (media['id']?.toString()) ??
+        nestedVideoId ??
+        nestedPdfId;
     final contentType = lesson['contentType']?.toString() ??
         lesson['mediaType']?.toString() ??
-        (lesson['media'] is Map ? lesson['media']['contentType']?.toString() : null);
+        (nestedPdfId != null && mediaId == nestedPdfId ? 'application/pdf' : null) ??
+        (media['contentType']?.toString());
     final directUrl = lesson['streamUrl']?.toString() ??
         lesson['videoUrl']?.toString() ??
         lesson['pdfUrl']?.toString() ??
