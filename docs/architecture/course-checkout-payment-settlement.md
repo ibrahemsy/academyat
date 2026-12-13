@@ -86,3 +86,5 @@ The following manual-payment routes are implemented in the API. Hosted provider 
 - Manual checkout accepts only `in_person` and `sham_cash`; Sham Cash requires a nonblank transfer reference. References are capped at 500 characters and reject control characters before persistence. In-person evidence remains optional.
 - Manual approval/rejection locks the order, review, reviewer membership/account, learner membership/account and academy rows in the settlement transaction. Both the reviewer and learner must remain active and eligible through commit; concurrent role revocation, account deactivation or academy deactivation waits until settlement commits or rolls back.
 - Checkout idempotency is unique per learner, not globally. This prevents one learner from reserving another learner's client-generated key while preserving same-learner replay protection across academies.
+
+- The legacy free-course enrollment path now also requires the learner account itself to be active, in addition to an active student membership and academy. This keeps free enrollment eligibility aligned with the paid-settlement path and blocks disabled accounts from creating new enrollments.
