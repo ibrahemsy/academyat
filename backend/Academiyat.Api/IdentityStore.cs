@@ -2288,6 +2288,41 @@ public sealed class IdentityStore : IAsyncDisposable
         }
     }
 
+    public async Task<(string? Token, string? Email, string? Role, string? Error)> ResendAcademyInvitationAsync(
+        string academyId, Guid invitationId, TimeSpan lifetime, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, null, null, "database_unavailable");
+        if (!AcademyInvitationToken.IsLifetimeAllowed(lifetime))
+            return (null, null, null, "invalid_invitation_lifetime");
+        var token = AcademyInvitationToken.Create();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE academy_invitations
+            SET token_hash = @hash,
+                expires_at = now() + @lifetime,
+                status = 'pending',
+                revoked_at = NULL
+            WHERE id = @id AND academy_id = @academy
+              AND status IN ('pending','expired')
+            RETURNING email, role;
+            """, connection);
+        command.Parameters.AddWithValue("hash", AcademyInvitationToken.Hash(token));
+        command.Parameters.AddWithValue("lifetime", lifetime);
+        command.Parameters.AddWithValue("id", invitationId);
+        command.Parameters.AddWithValue("academy", academyId);
+        try
+        {
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+                return (null, null, null, "invitation_not_resendable");
+            return (token, reader.GetString(0), reader.GetString(1), null);
+        }
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return (null, null, null, "pending_invitation_exists");
+        }
+    }
+
     public async Task<IReadOnlyList<object>> ListAcademyInvitationsAsync(
         string academyId, CancellationToken cancellationToken)
     {
