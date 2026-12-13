@@ -66,13 +66,17 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       }
       final map = Map<String, dynamic>.from(jsonDecode(utf8.decode(res.bodyBytes)) as Map);
       _raw = map;
+      for (final previous in _units) {
+        previous.dispose();
+      }
+      _units.clear();
       final t = map['title'];
       _levelTitle.text = t is Map ? (t['ar'] ?? '').toString() : (t ?? '').toString();
-      _units.clear();
       for (final u in (map['units'] as List? ?? const []).whereType<Map>()) {
         final unit = _UnitDraft(
           id: u['id']?.toString() ?? 'unit-${_units.length + 1}',
           title: (u['title'] is Map ? u['title']['ar'] : u['title'])?.toString() ?? '',
+          original: Map<String, dynamic>.from(u),
         );
         for (final l in (u['lessons'] as List? ?? const []).whereType<Map>()) {
           final lessonMedia = l['media'] is Map ? l['media'] as Map : const {};
@@ -88,6 +92,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
             title: (l['title'] is Map ? l['title']['ar'] : l['title'])?.toString() ?? '',
             mediaId: l['mediaId']?.toString() ?? attachedAssetId ?? '',
             media: Map<String, dynamic>.from(lessonMedia),
+            original: Map<String, dynamic>.from(l),
           ));
         }
         _units.add(unit);
@@ -117,18 +122,39 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       final payload = Map<String, dynamic>.from(_raw ?? {});
       payload['id'] = widget.levelId;
       payload['title'] = {'ar': _levelTitle.text.trim(), 'en': _levelTitle.text.trim()};
-      payload['units'] = _units.map((u) => {
-            'id': u.idCtrl.text.trim().isEmpty ? u.id : u.idCtrl.text.trim(),
-            'title': {'ar': u.titleCtrl.text.trim(), 'en': u.titleCtrl.text.trim()},
-            'lessons': u.lessons
-                .map((l) => {
-                      'id': l.idCtrl.text.trim().isEmpty ? l.id : l.idCtrl.text.trim(),
-                      'title': {'ar': l.titleCtrl.text.trim(), 'en': l.titleCtrl.text.trim()},
-                      if (l.mediaCtrl.text.trim().isNotEmpty) 'mediaId': l.mediaCtrl.text.trim(),
-                      if (l.media.isNotEmpty) 'media': l.media,
-                    })
-                .toList(),
-          }).toList();
+      final seenUnitIds = <String>{};
+      final seenLessonIds = <String>{};
+      final unitDocuments = <Map<String, dynamic>>[];
+      for (final unit in _units) {
+        final unitId = unit.idCtrl.text.trim().isEmpty ? unit.id : unit.idCtrl.text.trim();
+        if (unitId.isEmpty || !seenUnitIds.add(unitId)) {
+          throw const FormatException('رموز الوحدات مطلوبة ويجب ألا تتكرر.');
+        }
+        final unitDocument = Map<String, dynamic>.from(unit.original)
+          ..['id'] = unitId
+          ..['title'] = {'ar': unit.titleCtrl.text.trim(), 'en': unit.titleCtrl.text.trim()};
+        final lessonDocuments = <Map<String, dynamic>>[];
+        for (final lesson in unit.lessons) {
+          final lessonId = lesson.idCtrl.text.trim().isEmpty ? lesson.id : lesson.idCtrl.text.trim();
+          if (lessonId.isEmpty || !seenLessonIds.add(lessonId)) {
+            throw const FormatException('رموز الدروس مطلوبة ويجب ألا تتكرر داخل المستوى.');
+          }
+          final lessonDocument = Map<String, dynamic>.from(lesson.original)
+            ..['id'] = lessonId
+            ..['title'] = {'ar': lesson.titleCtrl.text.trim(), 'en': lesson.titleCtrl.text.trim()};
+          final mediaId = lesson.mediaCtrl.text.trim();
+          if (mediaId.isNotEmpty) {
+            lessonDocument['mediaId'] = mediaId;
+          } else if (lesson.original.containsKey('mediaId')) {
+            lessonDocument.remove('mediaId');
+          }
+          if (lesson.media.isNotEmpty) lessonDocument['media'] = lesson.media;
+          lessonDocuments.add(lessonDocument);
+        }
+        unitDocument['lessons'] = lessonDocuments;
+        unitDocuments.add(unitDocument);
+      }
+      payload['units'] = unitDocuments;
 
       final path = '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
       final currentVersion = _raw?['version'];
@@ -461,13 +487,15 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
 }
 
 class _UnitDraft {
-  _UnitDraft({required this.id, required String title})
+  _UnitDraft({required this.id, required String title, Map<String, dynamic> original = const {}})
       : idCtrl = TextEditingController(text: id),
-        titleCtrl = TextEditingController(text: title);
+        titleCtrl = TextEditingController(text: title),
+        original = Map<String, dynamic>.from(original);
 
   final String id;
   final TextEditingController idCtrl;
   final TextEditingController titleCtrl;
+  final Map<String, dynamic> original;
   final List<_LessonDraft> lessons = [];
 
   void dispose() {
@@ -485,16 +513,19 @@ class _LessonDraft {
     required String title,
     String mediaId = '',
     Map<String, dynamic> media = const {},
+    Map<String, dynamic> original = const {},
   })  : idCtrl = TextEditingController(text: id),
         titleCtrl = TextEditingController(text: title),
         mediaCtrl = TextEditingController(text: mediaId),
-        media = Map<String, dynamic>.from(media);
+        media = Map<String, dynamic>.from(media),
+        original = Map<String, dynamic>.from(original);
 
   final String id;
   final TextEditingController idCtrl;
   final TextEditingController titleCtrl;
   final TextEditingController mediaCtrl;
   final Map<String, dynamic> media;
+  final Map<String, dynamic> original;
 
   void dispose() {
     idCtrl.dispose();
