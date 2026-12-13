@@ -2847,7 +2847,19 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
           : jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200 || decoded is! Map || decoded['orders'] is! List) {
         final code = decoded is Map ? decoded['code']?.toString() : null;
-        throw Exception(code ?? 'تعذر تحميل طلبات الدفع (HTTP ${response.statusCode}).');
+        const orderListMessages = <String, String>{
+          'invalid_order_pagination': 'معايير تقسيم قائمة الطلبات غير صالحة. أعد تحميل الصفحة.',
+          'invalid_order_status': 'حالة الطلب المطلوبة غير مدعومة.',
+          'database_unavailable': 'قاعدة البيانات غير متاحة حالياً؛ تعذر تحميل طلبات الدفع.',
+        };
+        final fallback = switch (response.statusCode) {
+          401 => 'انتهت جلسة الدخول. سجّل الدخول مجدداً.',
+          403 => 'هذه القائمة متاحة لمديري الأكاديمية المخوّلين فقط.',
+          429 => 'طلبات كثيرة على قائمة الدفع. انتظر قليلاً ثم أعد المحاولة.',
+          >= 500 => 'تعذر تحميل الطلبات بسبب عطل مؤقت في الخدمة.',
+          _ => 'تعذر تحميل طلبات الدفع (HTTP ${response.statusCode}).',
+        };
+        throw Exception(orderListMessages[code] ?? code ?? fallback);
       }
       final orders = (decoded['orders'] as List)
           .whereType<Map>()
