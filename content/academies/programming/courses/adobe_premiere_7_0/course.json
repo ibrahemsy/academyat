@@ -8,8 +8,8 @@
     "en": "Adobe Premiere 7.0"
   },
   "description": {
-    "ar": "تحرير الفيديو باستخدام Adobe Premiere 7.0",
-    "en": "تحرير الفيديو باستخدام Adobe Premiere 7.0"
+    "ar": "دورة متدرجة في تحرير الفيديو باستخدام أدوبي بريمير 7.0، تشمل إدارة المشروع والوسائط، المونتاج على الخط الزمني، العناوين والصوت والمؤثرات، ضبط الجودة والتصدير والأرشفة.",
+    "en": "A progressive video-editing course using Adobe Premiere 7.0, covering project and media management, timeline editing, titles, audio, effects, quality control, export and archiving."
   },
   "departmentId": "information_technology_engineering",
   "academic": {
@@ -103,7 +103,7 @@
   },
   "contentVersion": 1,
   "createdAt": "2026-12-14T00:00:00Z",
-  "updatedAt": "2026-12-14T00:00:00Z",
+  "updatedAt": "2026-12-14T14:48:00Z",
   "provenance": {
     "source": "spa_training_flyer",
     "sourceFile": "image.webp",
@@ -112,6 +112,6 @@
   "importMetadata": {
     "departmentId": "information_technology_engineering",
     "titleVerifiedFromSourceImage": true,
-    "contentStatus": "level_scaffolds_created_lessons_pending_authoring"
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review"
   }
 }
