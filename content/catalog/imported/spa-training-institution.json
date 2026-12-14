@@ -134,8 +134,18 @@
         "ar": "قسم اللغات",
         "en": "Languages Department"
       },
-      "courses": [],
-      "courseTitlesExtraction": "partially_visible_but_not_reliably_transcribable"
+      "courses": [
+        {
+          "id": "english_outcomes_4",
+          "title": {
+            "ar": "اللغة الإنكليزية – Outcomes 4",
+            "en": "English Language – Outcomes 4"
+          },
+          "sourceText": "اللغة الانكليزية OUTCOMES 4",
+          "extractionConfidence": "medium"
+        }
+      ],
+      "courseTitlesExtraction": "one_title_partially_legible_transcribed"
     },
     {
       "id": "psychology_social",
