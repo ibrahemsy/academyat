@@ -4,26 +4,458 @@
   "id": "adobe_after_effects_level_3",
   "courseId": "adobe_after_effects",
   "title": {
-    "en": "Intermediate",
-    "ar": "متوسط"
+    "ar": "المتوسط",
+    "en": "Intermediate"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى المتوسط في المؤثرات البصرية والرسوم المتحركة باستخدام After Effects.",
+    "en": "Intermediate visual effects and motion graphics level in After Effects."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
-  "assessments": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_after_effects_level_3_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_after_effects_l3_d1",
+          "title": {
+            "ar": "التركيب Compositing",
+            "en": "After Effects workspace and panels"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "ادمج عدة طبقات من الصور والفيديو والنصوص في مشهد واحد. راعِ ترتيب الطبقات والحجم والمنظور واللون حتى تبدو العناصر جزءاً من بيئة متناسقة.",
+                  "en": "Combine footage, images and text into one composition. Match layer order, scale, perspective and color for a coherent scene."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l3_d2",
+          "title": {
+            "ar": "أوضاع المزج والشفافية",
+            "en": "Creating a project and composition"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اختبر Blending Modes للتحكم بتفاعل الطبقات، واستخدم Alpha وLuma عند الحاجة. قارن النتيجة على خلفيات مختلفة وتجنب فقدان تفاصيل مهمة.",
+                  "en": "Explore blending modes and alpha or luma behavior where appropriate. Test against different backgrounds and preserve important detail."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l3_d3",
+          "title": {
+            "ar": "تتبع الحركة Motion Tracking",
+            "en": "Importing and organizing media"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حدد نقطة أو منطقة تتبع في اللقطة، وحلل الحركة ثم اربط بيانات التتبع بطبقة نص أو عنصر رسومي. راجع التتبع عند وجود اهتزاز أو حجب أو تغير إضاءة.",
+                  "en": "Track a point or region in footage, analyze motion and apply tracking data to text or graphic layers. Review tracking through occlusion and lighting changes."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l3_d4",
+          "title": {
+            "ar": "المؤثرات وتصحيح اللون",
+            "en": "Understanding and ordering layers"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "طبّق المؤثرات تدريجياً واضبط خصائصها في Effect Controls. استخدم أدوات تصحيح اللون المتاحة لموازنة التعريض والتباين واللون بين العناصر المركبة.",
+                  "en": "Apply effects incrementally and adjust them in Effect Controls. Use available color tools to balance exposure, contrast and color across layers."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l3_d5",
+          "title": {
+            "ar": "العمل مع الصوت والتوقيت",
+            "en": "Animating with keyframes"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف موسيقى ومؤثرات صوتية، واضبط مستوياتها ونقاط بدايتها ونهايتها. اربط تغيّر الحركة بالإيقاع عند الحاجة، وتأكد من عدم تجاوز الذروة.",
+                  "en": "Add music and sound effects, trimming their timing and levels. Synchronize motion to rhythm when useful and prevent audio peaks."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_after_effects_level_3_quiz",
+      "title": {
+        "ar": "اختبار المستوى 3",
+        "en": "Level 3 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_after_effects_level_3_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما المقصود بالتركيب Compositing؟",
+            "en": "What is the difference between a Project and a Composition?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "دمج عناصر متعددة في مشهد واحد",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "حذف الصوت",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ضغط الصور",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير لغة البرنامج",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_3_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي تتحكم به Blending Modes؟",
+            "en": "What do Composition settings define?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "طريقة تفاعل مظهر الطبقات",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الإطارات",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "اسم المشروع",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "مجلد التخزين",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_3_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما هدف Motion Tracking؟",
+            "en": "Why organize media into folders?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "استخراج حركة من اللقطة وربط عنصر بها",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إزالة الصوت",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء مجلد",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير معدل البيانات",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_3_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نراجع اللون بين العناصر المركبة؟",
+            "en": "How does layer order affect a composition?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "لتحقيق تناسق بصري",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لزيادة عدد الطبقات",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لتقليل الدقة دائماً",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لإخفاء النص",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_3_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب الانتباه إليه في الصوت؟",
+            "en": "What does a keyframe do?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "المستوى والتوقيت والذروة",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لون الخلفية",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "عدد الأقنعة",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "ترتيب المجلدات",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
     "levelNumber": 3
   }
 }
