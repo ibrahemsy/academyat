@@ -28,7 +28,19 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   late Future<Catalogue> _catalogueFuture;
   String _searchQuery = '';
   String? _selectedAcademyId;
+  String? _selectedDepartmentId;
   int _selectedIndex = 0;
+
+  static const _departmentTitles = <String, String>{
+    'leadership_administration': 'القيادي والإداري',
+    'information_technology_engineering': 'المعلوماتي والهندسي',
+    'education_training': 'التعليمي والتربوي',
+    'vocational': 'المهني',
+    'languages': 'اللغات',
+    'psychology_social': 'النفسي والاجتماعي',
+    'medical': 'الطبي',
+    'development': 'التنموي',
+  };
 
   static const _sections = <({String title, IconData icon, String subtitle})>[
     (title: 'الرئيسية', icon: Icons.home_outlined, subtitle: 'منصة تعليمية موحدة لجميع المراحل والتخصصات'),
@@ -60,6 +72,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     return courses.where((c) {
       if (stage != null && (c['stage'] as String?) != stage) return false;
       if (_selectedAcademyId != null && c['academyId'] != _selectedAcademyId) return false;
+      if (_selectedDepartmentId != null && c['departmentId'] != _selectedDepartmentId) return false;
       if (q.isEmpty) return true;
       final title = (c['title'] is Map ? (c['title']['ar'] ?? c['title']['en']) : c['title'])?.toString().toLowerCase() ?? '';
       final id = (c['id'] ?? '').toString().toLowerCase();
@@ -238,6 +251,35 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                     )),
                               ],
                             ),
+                          final departmentCounts = <String, int>{};
+                          for (final course in catalogue.courses) {
+                            final departmentId = course['departmentId']?.toString();
+                            if (departmentId != null && _departmentTitles.containsKey(departmentId)) {
+                              departmentCounts.update(departmentId, (count) => count + 1, ifAbsent: () => 1);
+                            }
+                          }
+                          if (departmentCounts.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            Text('التخصصات', style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                FilterChip(
+                                  label: const Text('كل التخصصات'),
+                                  selected: _selectedDepartmentId == null,
+                                  onSelected: (_) => setState(() => _selectedDepartmentId = null),
+                                ),
+                                ...departmentCounts.entries.map((entry) => FilterChip(
+                                      label: Text('${_departmentTitles[entry.key]} (${entry.value})'),
+                                      selected: _selectedDepartmentId == entry.key,
+                                      onSelected: (_) => setState(() => _selectedDepartmentId =
+                                          _selectedDepartmentId == entry.key ? null : entry.key),
+                                    )),
+                              ],
+                            ),
+                          ],
                           const SizedBox(height: 16),
                           TextField(
                             onChanged: (v) => setState(() => _searchQuery = v),
