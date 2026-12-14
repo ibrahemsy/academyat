@@ -164,6 +164,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                                       academyId: widget.academyId,
                                       courseId: widget.courseId,
                                       levelId: levelId,
+                                      canManageLiveSessions: widget.canCreateLevel,
                                     ),
                                   ),
                                 );
