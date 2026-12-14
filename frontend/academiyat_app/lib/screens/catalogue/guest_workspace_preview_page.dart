@@ -656,12 +656,85 @@ class _ModulePreviewPage extends StatefulWidget {
 
 class _ModulePreviewPageState extends State<_ModulePreviewPage> {
   final _formKey = GlobalKey<FormState>();
+  final _recordSearch = TextEditingController();
   late final List<TextEditingController> _controllers;
+  late final List<String> _records;
   bool _saved = false;
+
   @override
-  void initState() { super.initState(); _controllers = List.generate(widget.module.fields.length, (_) => TextEditingController()); }
+  void initState() {
+    super.initState();
+    _controllers = List.generate(widget.module.fields.length, (_) => TextEditingController());
+    _records = List<String>.from(_sampleRecords(widget.module.title));
+  }
+
   @override
-  void dispose() { for (final controller in _controllers) { controller.dispose(); } super.dispose(); }
+  void dispose() {
+    _recordSearch.dispose();
+    for (final controller in _controllers) { controller.dispose(); }
+    super.dispose();
+  }
+
+  Future<void> _addRecord() async {
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('إضافة إلى ${widget.module.title}'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'اسم أو وصف السجل', border: OutlineInputBorder()),
+          onSubmitted: (_) => Navigator.pop(dialogContext, controller.text.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('إضافة')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (!mounted || value == null || value.isEmpty) return;
+    setState(() { _records.insert(0, value); _saved = false; });
+  }
+
+  void _removeRecord(String record) {
+    setState(() => _records.remove(record));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم الحذف من بيانات المعاينة المحلية فقط.')));
+  }
+
+  static List<String> _sampleRecords(String title) {
+    const samples = <String, List<String>>{
+      'التحقق من البريد الإلكتروني': ['student.demo@example.com · تم التحقق', 'teacher.demo@example.com · بانتظار التحقق'],
+      'استعادة كلمة المرور': ['طلب #RP-104 · قيد المعالجة', 'طلب #RP-103 · مكتمل'],
+      'الموافقات والدعوات': ['دعوة مدرس رياضيات · بانتظار القبول', 'طلب انضمام أكاديمية الشام · جديد'],
+      'الواجبات والمهام': ['واجب أساسيات الحاسوب · التسليم غداً', 'تمارين الوحدة الثانية · تم التسليم'],
+      'الجدول والحضور': ['الأحد 10:00 · برمجة Flutter', 'الثلاثاء 12:00 · المحاسبة'],
+      'الشهادات والإنجازات': ['شهادة ICDL التمهيدية · مكتملة', 'إنجاز 10 دروس · 80%'],
+      'بنك الأسئلة': ['ما وظيفة وحدة المعالجة المركزية؟ · اختيار متعدد', 'عرّف المتغير في البرمجة · قصير'],
+      'إدارة الواجبات': ['تطبيق عملي على Excel · 20 درجة', 'مشروع واجهة Flutter · 30 درجة'],
+      'الجدول والجلسات': ['جلسة مباشرة · اليوم 16:00', 'مراجعة فردية · غداً 11:30'],
+      'تقييم المتعلمين': ['أحمد محمد · 88/100', 'سارة خالد · 94/100'],
+      'إدارة الفروع': ['الفرع الرئيسي · دمشق', 'فرع التدريب · حلب'],
+      'الشعب والمجموعات': ['مجموعة Flutter A · 18 طالباً', 'شعبة المحاسبة B · 22 طالباً'],
+      'العروض والخصومات': ['خصم التسجيل المبكر · 15%', 'عرض دورة اللغة الإنجليزية · 10%'],
+      'واجهة المتجر العام': ['أكاديمية التقنية · 12 دورة', 'مدرس اللغة الإنجليزية · 4 برامج'],
+      'مكتبة الوسائط': ['intro-flutter.mp4 · فيديو', 'lesson-01.pdf · مستند'],
+      'طلبات السحب': ['طلب سحب #PO-204 · قيد المراجعة', 'طلب سحب #PO-203 · مكتمل'],
+      'المحفظة والرصيد': ['إيداع تجريبي · +50.00', 'شراء دورة · -20.00'],
+      'الفواتير والإيصالات': ['INV-2026-104 · مدفوعة', 'INV-2026-103 · بانتظار الدفع'],
+      'طرق الدفع': ['الدفع بالبطاقة · متاح', 'الدفع لدى المؤسسة · متاح'],
+      'الدول والعملات': ['المملكة المتحدة · GBP', 'سوريا · SYP'],
+      'الأدوار والصلاحيات': ['مدير الأكاديمية · إدارة الأكاديمية', 'مدرس · إدارة محتوى مقرراته'],
+      'سجل التدقيق': ['تحديث بيانات دورة · المدير العام', 'إضافة مدرس · مدير الأكاديمية'],
+      'الإشعارات والتنبيهات': ['تم تسجيلك في دورة جديدة', 'موعد جلستك المباشرة غداً'],
+      'مركز المساعدة': ['كيف أسجل في دورة؟', 'كيف أحصل على الشهادة؟'],
+      'تواصل معنا': ['استفسار عن التسجيل · جديد', 'مشكلة في مشاهدة درس · قيد المتابعة'],
+      'الشروط والخصوصية': ['شروط الاستخدام · الإصدار 1.0', 'سياسة الخصوصية · الإصدار 1.0'],
+      'إعدادات الحساب': ['لغة الواجهة · العربية', 'المظهر · تلقائي'],
+    };
+    return samples[title] ?? ['سجل تجريبي أول', 'سجل تجريبي ثانٍ'];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -687,8 +760,30 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
             Icon(module.icon, size: 34), const SizedBox(height: 8), Text(module.title, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 6), Text(module.description), const SizedBox(height: 8), const Chip(avatar: Icon(Icons.science_outlined), label: Text('واجهة تجريبية')),
           ]))),
-          const SizedBox(height: 12), Text('أقسام الواجهة', style: Theme.of(context).textTheme.titleMedium),
-          for (final field in module.fields) Card(child: ListTile(leading: const Icon(Icons.view_list_outlined), title: Text(field), subtitle: const Text('قسم جاهز للربط في المرحلة التالية.'))),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: Text('سجلات تجريبية', style: Theme.of(context).textTheme.titleMedium)),
+            TextButton.icon(onPressed: _addRecord, icon: const Icon(Icons.add), label: const Text('إضافة سجل')),
+          ]),
+          TextField(
+            controller: _recordSearch,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(isDense: true, prefixIcon: Icon(Icons.search), hintText: 'ابحث ضمن السجلات', border: OutlineInputBorder()),
+          ),
+          const SizedBox(height: 8),
+          if (_records.where((r) => r.contains(_recordSearch.text.trim())).isEmpty)
+            const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('لا توجد سجلات مطابقة.')))
+          else
+            for (final record in _records.where((r) => r.contains(_recordSearch.text.trim())))
+              Card(child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.description_outlined)),
+                title: Text(record),
+                trailing: IconButton(tooltip: 'حذف من المعاينة', icon: const Icon(Icons.delete_outline), onPressed: () => _removeRecord(record)),
+              )),
+          const SizedBox(height: 12),
+          Text('أقسام الواجهة', style: Theme.of(context).textTheme.titleMedium),
+          for (final field in module.fields)
+            Card(child: ListTile(leading: const Icon(Icons.view_list_outlined), title: Text(field), subtitle: const Text('قسم جاهز للربط في المرحلة التالية.'))),
         ]);
         return SingleChildScrollView(padding: const EdgeInsets.all(18), child: wide
           ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: overview), const SizedBox(width: 16), Expanded(child: form)])
