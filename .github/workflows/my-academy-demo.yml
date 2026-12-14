@@ -1,0 +1,86 @@
+name: MY ACADEMY Demo Builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/course-checkout-payment-foundation]
+    paths:
+      - 'frontend/academiyat_app/**'
+      - '.github/workflows/my-academy-demo.yml'
+  pull_request:
+    branches: [feature/platform-multitenant-foundation]
+    paths:
+      - 'frontend/academiyat_app/**'
+      - '.github/workflows/my-academy-demo.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-web-and-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Run demo widget tests
+        working-directory: frontend/academiyat_app
+        run: flutter test test/screens/guest_workspace_preview_page_test.dart
+      - name: Analyze standalone demo entry point
+        working-directory: frontend/academiyat_app
+        run: flutter analyze lib/main_demo.dart lib/screens/catalogue/guest_workspace_preview_page.dart
+      - name: Build standalone demo for Web
+        working-directory: frontend/academiyat_app
+        run: flutter build web --release --base-href ./ -t lib/main_demo.dart
+      - name: Upload Web demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-academy-demo-web
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Generate Android platform scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=android --project-name my_academy_demo --org com.myacademy .
+      - name: Build standalone Android demo APK
+        working-directory: frontend/academiyat_app
+        run: flutter build apk --release -t lib/main_demo.dart
+      - name: Upload Android demo APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-academy-demo-android-apk
+          path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Generate Windows desktop scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=windows --project-name my_academy_demo --org com.myacademy .
+      - name: Build standalone Windows demo
+        working-directory: frontend/academiyat_app
+        run: flutter build windows --release -t lib/main_demo.dart
+      - name: Package Windows demo
+        shell: pwsh
+        working-directory: frontend/academiyat_app/build/windows/x64/runner
+        run: Compress-Archive -Path Release/* -DestinationPath $env:GITHUB_WORKSPACE/my-academy-demo-windows-x64.zip
+      - name: Upload Windows demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-academy-demo-windows-x64
+          path: my-academy-demo-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
