@@ -67,16 +67,28 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
     if (status is! String || !allowedStatuses.contains(status)) {
       throw const FormatException('يتضمن سجل الطلب حالة غير معروفة أو غير صالحة.');
     }
-    final courseTitle = item['courseTitle'] is String
-        ? (item['courseTitle'] as String).trim()
+    final rawCourseTitle = item['courseTitle'];
+    final courseTitle = rawCourseTitle is String &&
+            rawCourseTitle.length <= 300 &&
+            !unsafeIdentity.hasMatch(rawCourseTitle)
+        ? rawCourseTitle.trim()
         : '';
-    final createdAt = DateTime.tryParse(item['createdAt']?.toString() ?? '');
+    final rawPaymentMethod = item['paymentMethod'];
+    final paymentMethod = rawPaymentMethod is String &&
+            rawPaymentMethod.length <= 64 &&
+            !unsafeIdentity.hasMatch(rawPaymentMethod)
+        ? rawPaymentMethod.trim()
+        : '';
+    final rawCreatedAt = item['createdAt'];
+    final createdAt = rawCreatedAt is String
+        ? DateTime.tryParse(rawCreatedAt)
+        : null;
     return _LocalOrder(
       orderId: id,
       academyId: academyId,
       courseId: courseId,
       courseTitle: courseTitle.isEmpty ? courseId : courseTitle,
-      paymentMethod: item['paymentMethod']?.toString() ?? '',
+      paymentMethod: paymentMethod,
       createdAt: createdAt,
       status: status,
     );
