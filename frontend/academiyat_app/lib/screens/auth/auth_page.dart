@@ -4,14 +4,17 @@ import '../../services/guest_mode.dart';
 import 'forgot_password_page.dart';
 
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key});
+  const AuthPage({super.key, this.authService});
+
+  /// Injectable authentication boundary for deterministic UI tests.
+  final AuthService? authService;
 
   @override
   State<AuthPage> createState() => _AuthPageState();
 }
 
 class _AuthPageState extends State<AuthPage> {
-  final _auth = AuthService();
+  late final AuthService _auth;
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _displayName = TextEditingController();
@@ -22,11 +25,11 @@ class _AuthPageState extends State<AuthPage> {
   bool _checkingSession = true;
   String? _error;
   String? _notice;
-  Map<String, dynamic>? _profile;
 
   @override
   void initState() {
     super.initState();
+    _auth = widget.authService ?? AuthService();
     _checkExistingSession();
   }
 
@@ -125,7 +128,6 @@ class _AuthPageState extends State<AuthPage> {
     GuestMode.leave();
     if (mounted) {
       setState(() {
-        _profile = null;
         _notice = 'تم تسجيل الخروج.';
         _error = null;
       });
