@@ -4,6 +4,24 @@ import '../core/api_config.dart';
 import 'auth_service.dart';
 
 class OrdersService {
+  static bool _hasWellFormedUtf16(String value) {
+    final units = value.codeUnits;
+    for (var i = 0; i < units.length; i++) {
+      final unit = units[i];
+      if (unit >= 0xD800 && unit <= 0xDBFF) {
+        if (i + 1 >= units.length ||
+            units[i + 1] < 0xDC00 ||
+            units[i + 1] > 0xDFFF) {
+          return false;
+        }
+        i++;
+      } else if (unit >= 0xDC00 && unit <= 0xDFFF) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   OrdersService({this.baseUrl, AuthService? auth, http.Client? client})
       : _auth = auth ?? AuthService(),
         _client = client;
@@ -263,7 +281,7 @@ class OrdersService {
     if (decision != 'approve' && decision != 'reject') {
       throw ArgumentError.value(decision, 'decision', 'قرار المراجعة غير صالح.');
     }
-    if (note.runes.length > 1000 ||
+    if (!_hasWellFormedUtf16(note) ||\n        note.runes.length > 1000 ||
         note.contains(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'))) {
       throw ArgumentError.value(note, 'note', 'ملاحظة المراجعة غير صالحة أو أطول من الحد المسموح.');
     }
