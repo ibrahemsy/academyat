@@ -1,0 +1,60 @@
+import 'package:academiyat_app/screens/instructor/student_progress_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Widget buildPage(Future<List<Map<String, dynamic>>> Function() loader) {
+    return MaterialApp(
+      home: StudentProgressPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        loadLearners: loader,
+      ),
+    );
+  }
+
+  testWidgets('empty learner list has a clear empty state and refresh action', (tester) async {
+    var loads = 0;
+    await tester.pumpWidget(buildPage(() async {
+      loads++;
+      return <Map<String, dynamic>>[];
+    }));
+    await tester.pumpAndSettle();
+
+    expect(loads, 1);
+    expect(find.text('لا يوجد طلاب مسجلون في هذه الدورة حتى الآن.'), findsOneWidget);
+    expect(find.text('ستظهر بيانات التقدم هنا بعد تسجيل أول طالب في الدورة.'), findsOneWidget);
+    expect(find.text('تحديث القائمة'), findsOneWidget);
+
+    await tester.tap(find.text('تحديث القائمة'));
+    await tester.pumpAndSettle();
+    expect(loads, 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('server errors offer retry without incorrectly prompting login', (tester) async {
+    await tester.pumpWidget(buildPage(
+      () => Future<List<Map<String, dynamic>>>.error(
+        Exception('تعذر تحميل تقدم الطلاب (HTTP 503).'),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تعذر تحميل تقدم الطلاب (HTTP 503).'), findsOneWidget);
+    expect(find.text('إعادة المحاولة'), findsOneWidget);
+    expect(find.text('تسجيل الدخول'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('authentication errors offer both retry and login', (tester) async {
+    await tester.pumpWidget(buildPage(
+      () => Future<List<Map<String, dynamic>>>.error(Exception('سجّل الدخول.')),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('سجّل الدخول.'), findsOneWidget);
+    expect(find.text('إعادة المحاولة'), findsOneWidget);
+    expect(find.text('تسجيل الدخول'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
