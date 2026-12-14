@@ -172,6 +172,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('نموذج الواجهة'), findsOneWidget);
+    expect(find.text('طلب #RP-104 · قيد المعالجة'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'RP-104');
+    await tester.pumpAndSettle();
+    expect(find.text('طلب #RP-104 · قيد المعالجة'), findsOneWidget);
+    await tester.tap(find.byTooltip('حذف من المعاينة'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم الحذف من بيانات المعاينة المحلية فقط.'), findsOneWidget);
+    await tester.tap(find.text('إضافة سجل'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(AlertDialog).last == find.byType(AlertDialog) ? find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)) : find.byType(TextField).last, 'طلب جديد تجريبي');
+    await tester.tap(find.text('إضافة').last);
+    await tester.pumpAndSettle();
+    expect(find.text('طلب جديد تجريبي'), findsOneWidget);
     await tester.tap(find.text('حفظ تجريبي محلي'));
     await tester.pumpAndSettle();
     expect(find.text('هذا الحقل مطلوب في المعاينة'), findsWidgets);
