@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course",
+  "id": "english_outcomes_4",
+  "academyId": "programming",
+  "title": {
+    "ar": "اللغة الإنكليزية – Outcomes 4",
+    "en": "English Language – Outcomes 4"
+  },
+  "description": {
+    "ar": "دورة اللغة الإنكليزية وفق عنوان Outcomes 4 الوارد في الإعلان.",
+    "en": "English language course identified by the Outcomes 4 title in the supplied flyer."
+  },
+  "status": "draft",
+  "visibility": "private",
+  "reviewStatus": "needs_review",
+  "provenance": {
+    "source": "spa_training_flyer",
+    "sourceFile": "image.webp",
+    "reviewStatus": "needs_review"
+  },
+  "levelRefs": [],
+  "units": [],
+  "assessments": [],
+  "liveSessions": [],
+  "importMetadata": {
+    "departmentId": "languages",
+    "titleVerifiedFromSourceImage": true,
+    "contentStatus": "placeholder_pending_curriculum_authoring"
+  }
+}
