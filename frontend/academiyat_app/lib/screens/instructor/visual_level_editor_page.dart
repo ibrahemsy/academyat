@@ -12,12 +12,14 @@ class VisualLevelEditorPage extends StatefulWidget {
     required this.academyId,
     required this.courseId,
     required this.levelId,
+    this.canManageLiveSessions = false,
     super.key,
   });
 
   final String academyId;
   final String courseId;
   final String levelId;
+  final bool canManageLiveSessions;
 
   @override
   State<VisualLevelEditorPage> createState() => _VisualLevelEditorPageState();
@@ -1147,11 +1149,12 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       Expanded(
                         child: Text('الجلسات المباشرة', style: Theme.of(context).textTheme.titleLarge),
                       ),
-                      FilledButton.tonalIcon(
-                        onPressed: _saving || _uploadingMedia ? null : _addLiveSession,
-                        icon: const Icon(Icons.video_call_outlined),
-                        label: const Text('جدولة جلسة'),
-                      ),
+                      if (widget.canManageLiveSessions)
+                        FilledButton.tonalIcon(
+                          onPressed: _saving || _uploadingMedia ? null : _addLiveSession,
+                          icon: const Icon(Icons.video_call_outlined),
+                          label: const Text('جدولة جلسة'),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 8),
