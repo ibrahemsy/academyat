@@ -5,25 +5,211 @@
   "courseId": "adobe_indesign",
   "title": {
     "en": "Foundation",
-    "ar": "تأسيسي"
+    "ar": "التأسيسي"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى التأسيسي في Adobe InDesign.",
+    "en": "Foundation Adobe InDesign level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_1_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l1_d1",
+          "title": {
+            "ar": "التعرف إلى واجهة InDesign",
+            "en": "التعرف إلى واجهة InDesign"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "تعرف إلى مساحة العمل واللوحات وأشرطة التحكم وأدوات الإطار. أنشئ مستنداً جديداً وحدد حجم الصفحة والاتجاه وعدد الصفحات والوحدات. احفظ ملف INDD للعمل المستمر.",
+                  "en": "Explore the workspace, panels, control bar and frame tools. Create a document with page size, orientation, page count and units, then save an editable INDD file."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l1_d2",
+          "title": {
+            "ar": "الصفحات الرئيسية وترتيب الصفحات",
+            "en": "الصفحات الرئيسية وترتيب الصفحات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Pages panel لإضافة الصفحات وحذفها وإعادة ترتيبها. أنشئ Parent Pages للعناصر المتكررة مثل أرقام الصفحات والرؤوس والتذييلات، وطبقها على نطاقات محددة.",
+                  "en": "Use the Pages panel to add, remove and reorder pages. Create Parent Pages for recurring elements such as page numbers, headers and footers."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l1_d3",
+          "title": {
+            "ar": "إطارات النص والصور",
+            "en": "إطارات النص والصور"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ Text Frames وGraphic Frames، وميّز بين الإطار ومحتواه. ضع الصور داخل الإطارات، وعدّل الملاءمة Fit Content وFit Frame دون تشويه النسب.",
+                  "en": "Create text and graphic frames and distinguish a frame from its contents. Place images and fit them without distorting proportions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l1_d4",
+          "title": {
+            "ar": "الأعمدة والهوامش والشبكات",
+            "en": "الأعمدة والهوامش والشبكات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط الهوامش والأعمدة والـGutter، واستخدم Guides وBaseline Grid لتنظيم النصوص. حافظ على شبكة ثابتة تسهّل محاذاة العناوين والفقرات والصور.",
+                  "en": "Set margins, columns and gutters. Use guides and baseline grids to align headings, paragraphs and images consistently."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l1_d5",
+          "title": {
+            "ar": "الحفظ والتصدير الأساسي",
+            "en": "الحفظ والتصدير الأساسي"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "احفظ ملف العمل بصيغة INDD، واستخدم Package لجمع الخطوط والروابط عند التسليم. صدّر PDF تجريبياً وافحص الصفحات والخطوط والصور قبل مشاركة الملف.",
+                  "en": "Save the INDD master and use Package to collect fonts and links for handoff. Export a test PDF and inspect pages, fonts and images."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 1
   }
 }
