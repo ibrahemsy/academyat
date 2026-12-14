@@ -5,25 +5,211 @@
   "courseId": "adobe_illustrator",
   "title": {
     "en": "Professional",
-    "ar": "احترافي"
+    "ar": "الاحترافي"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى الاحترافي في Adobe Illustrator.",
+    "en": "Professional Adobe Illustrator level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_illustrator_level_5_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_illustrator_l5_d1",
+          "title": {
+            "ar": "بناء مكتبة أصول وقوالب",
+            "en": "بناء مكتبة أصول وقوالب"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ مكتبة منظمة للألوان والرموز والأنماط والعناصر المتكررة. صمم قوالب قابلة لإعادة الاستخدام مع أسماء طبقات واضحة وإرشادات تحديث المحتوى.",
+                  "en": "Build reusable libraries of colors, symbols, patterns and components. Create templates with clear layer naming and update guidance."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l5_d2",
+          "title": {
+            "ar": "تصميم متعدد ألواح الرسم",
+            "en": "تصميم متعدد ألواح الرسم"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ مخرجات متعددة المقاسات ضمن Artboards، واستخدم أصولاً مشتركة للحفاظ على الاتساق. سمّ ألواح الرسم وفق قنوات الاستخدام وتحقق من كل نسخة قبل التصدير.",
+                  "en": "Create multiple sizes with artboards and shared assets. Name artboards by delivery channel and verify each variant before export."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l5_d3",
+          "title": {
+            "ar": "الأتمتة والإجراءات والتصدير الدفعي",
+            "en": "الأتمتة والإجراءات والتصدير الدفعي"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Actions وScripts المتاحة لتقليل الأعمال المتكررة، واختبرها على نسخة من المشروع. أنشئ إعدادات تصدير مناسبة للأيقونات والويب والطباعة وراجع النتائج آلياً وبصرياً.",
+                  "en": "Use actions and available scripts for repetitive tasks, test on copies, and configure exports for icons, web and print."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l5_d4",
+          "title": {
+            "ar": "مراجعة الجودة والتسليم الاحترافي",
+            "en": "مراجعة الجودة والتسليم الاحترافي"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "افحص المسارات والنقاط الزائدة والنصوص والخطوط والروابط والألوان وأبعاد ألواح الرسم. سلّم ملف AI منظماً ونسخ PDF وSVG وPNG بحسب متطلبات العميل.",
+                  "en": "Check paths, excess points, typography, fonts, links, color and artboard sizes. Deliver an organized AI master plus required PDF, SVG and PNG files."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l5_d5",
+          "title": {
+            "ar": "مشروع تطبيقي نهائي للهوية البصرية",
+            "en": "مشروع تطبيقي نهائي للهوية البصرية"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ هوية مصغرة تشمل شعاراً وألواناً وخطوطاً وأيقونات وبطاقة تعريف ومنشوراً رقمياً. جهز نسخاً للطباعة والويب، ووثق الأصول والتراخيص وقرارات التصميم.",
+                  "en": "Create a mini identity system with logo, palette, typography, icons, business card and digital post. Prepare print and web outputs and document asset licenses."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 5
   }
 }
