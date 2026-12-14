@@ -35,10 +35,12 @@ class CheckoutService {
     final normalizedMethod = method.trim();
     final normalizedEvidence = evidence.trim();
 
-    if (normalizedAcademyId.isEmpty ||
-        normalizedAcademyId.length > 128 ||
-        normalizedCourseId.isEmpty ||
-        normalizedCourseId.length > 128) {
+    final hasUnsafeIdentifier = (String value) =>
+        value.isEmpty ||
+        value.length > 128 ||
+        value.contains(RegExp(r'[\x00-\x1F\x7F]'));
+    if (hasUnsafeIdentifier(normalizedAcademyId) ||
+        hasUnsafeIdentifier(normalizedCourseId)) {
       throw ArgumentError('رمز الأكاديمية أو الدورة غير صالح.');
     }
     if (normalizedMethod != 'sham_cash' && normalizedMethod != 'in_person') {
@@ -146,10 +148,150 @@ class CheckoutService {
         'استجابة الخادم لا تحتوي بيانات طلب دفع صالحة؛ احتفظنا بمفتاح إعادة المحاولة لتجنب تكرار الطلب.',
       );
     }
-    final orderId = body['orderId']?.toString().trim() ?? '';
-    final status = body['status']?.toString();
-    if (orderId.isEmpty ||
-        status == null ||
+    final orderId = body['orderId'];
+    final normalizedOrderId = orderId is String ? orderId.trim() : '';
+    final orderIdPattern = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}
+        !const {
+          'pending_payment',
+          'pending_manual_review',
+          'paid',
+        }.contains(status) ||
+        body['paymentMethod'] != normalizedMethod) {
+      throw const FormatException(
+        'استجابة طلب الدفع ناقصة أو لا تطابق الطلب؛ احتفظنا بمفتاح إعادة المحاولة لتجنب إنشاء طلب مكرر.',
+      );
+    }
+
+    // Keep the idempotency key until the server's success contract is verified.
+    await _storage.delete(key: storageKey);
+    return Map<String, dynamic>.from(body);
+  }
+
+  Future<String> enroll({
+    required String academyId,
+    required String courseId,
+  }) async {
+    final normalizedAcademyId = academyId.trim();
+    final normalizedCourseId = courseId.trim();
+    final hasUnsafeIdentifier = (String value) =>
+        value.isEmpty ||
+        value.length > 128 ||
+        value.contains(RegExp(r'[\x00-\x1F\x7F]'));
+    if (hasUnsafeIdentifier(normalizedAcademyId) ||
+        hasUnsafeIdentifier(normalizedCourseId)) {
+      throw ArgumentError('رمز الأكاديمية أو الدورة غير صالح.');
+    }
+
+    final token = await _token();
+    if (token == null) {
+      throw Exception('سجّل الدخول أولاً للتسجيل في الدورة.');
+    }
+
+    final response = await http
+        .post(
+          Uri.parse('$_base/api/v1/learning/enrollments'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({
+            'academyId': normalizedAcademyId,
+            'courseId': normalizedCourseId,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+
+    dynamic body;
+    try {
+      body = response.body.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      throw const FormatException('تعذر قراءة استجابة التسجيل من الخادم.');
+    }
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      final code = body is Map ? body['code']?.toString() : null;
+      final message = switch (code) {
+        'course_checkout_required' =>
+          'هذه دورة مدفوعة؛ يجب إكمال طلب الدفع وانتظار اعتماد الأكاديمية قبل فتح المحتوى.',
+        'enrollment_state_conflict' =>
+          'حالة تسجيلك السابقة لا تسمح بإعادة التسجيل تلقائياً. تواصل مع إدارة الأكاديمية.',
+        'published_course_not_found' => 'الدورة غير منشورة أو لم تعد متاحة.',
+        _ => response.statusCode == 402
+            ? 'هذه الدورة تتطلب إتمام الدفع أولاً.'
+            : response.statusCode == 403
+                ? 'يجب أن تكون عضواً فعالاً بصفة طالب في الأكاديمية للتسجيل.'
+                : response.statusCode == 503
+                    ? 'خدمة التسجيل غير متاحة حالياً. حاول لاحقاً.'
+                    : (body is Map
+                            ? (body['message'] ??
+                                body['title'] ??
+                                body['detail'] ??
+                                code)
+                            : null)
+                        ?.toString() ??
+                        'تعذر التسجيل في الدورة (HTTP ${response.statusCode})',
+      };
+      throw Exception(message);
+    }
+
+    if (body is! Map) {
+      throw const FormatException('استجابة التسجيل لا تحتوي بيانات صالحة.');
+    }
+
+    final enrollmentId = body['enrollmentId']?.toString().trim() ?? '';
+    final uuidPattern = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+    );
+    if (!uuidPattern.hasMatch(enrollmentId) ||
+        body['academyId']?.toString() != normalizedAcademyId ||
+        body['courseId']?.toString() != normalizedCourseId ||
+        body['status']?.toString() != 'active') {
+      throw const FormatException(
+        'استجابة التسجيل ناقصة أو لا تطابق الأكاديمية والدورة المطلوبة.',
+      );
+    }
+
+    await _storage.write(
+      key: 'enrollment:$normalizedAcademyId:$normalizedCourseId',
+      value: enrollmentId,
+    );
+    return enrollmentId;
+  }
+
+  Future<Map<String, dynamic>> startEnrollmentOrCheckout({
+    required String academyId,
+    required String courseId,
+    required Map<String, dynamic> course,
+    required String method,
+    required String evidence,
+  }) async {
+    if (isExplicitlyFreeCoursePricing(course)) {
+      final enrollmentId = await enroll(
+        academyId: academyId,
+        courseId: courseId,
+      );
+      return {'type': 'enrollment', 'enrollmentId': enrollmentId};
+    }
+    if (!hasValidPaidCoursePricing(course)) {
+      throw Exception('تسعير هذه الدورة غير صالح أو غير مكتمل.');
+    }
+    final order = await requestManualPayment(
+      academyId: academyId,
+      courseId: courseId,
+      method: method,
+      evidence: evidence,
+    );
+    return {'type': 'checkout_order', ...order};
+  }
+}
+,
+    );
+    final status = body['status'];
+    if (!orderIdPattern.hasMatch(normalizedOrderId) ||
+        status is! String ||
         !const {
           'pending_payment',
           'pending_manual_review',
