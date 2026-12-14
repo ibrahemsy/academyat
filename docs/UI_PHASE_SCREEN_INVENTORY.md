@@ -220,3 +220,12 @@ Only after this gate should the integration phase map each screen action to an A
 - Distinguished a missing profile from a failed profile request; server/auth failures now show a retry action instead of presenting a misleading profile-creation form.
 - Added four widget tests for profile/credential loading, missing-profile creation, profile-request retry, and credential-list refresh after a server error.
 - Included the screen and tests in the standalone demo's targeted analyze/test commands. Tests are authored but remain unexecuted until a working Flutter runner is available.
+
+
+## Live session screen retry and safe joining — 2026-12-15
+
+- Added an injectable session loader and meeting opener so the screen can be previewed and tested without live credentials or external meeting launches.
+- Added explicit retry states for failed loads and refresh controls for empty results.
+- Rejected malformed session rows instead of silently dropping them; meeting links must use HTTPS and cannot embed user credentials.
+- Added four widget tests for empty/refresh, server retry, successful session joining, and rejection of insecure meeting URLs.
+- Included the live-session tests in the standalone demo workflow. Tests are authored but remain unexecuted until a Flutter runner completes them.
