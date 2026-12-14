@@ -45,7 +45,7 @@ jobs:
           retention-days: 30
       - name: Generate Android platform scaffolding
         working-directory: frontend/academiyat_app
-        run: flutter create --platforms=android --project-name my_academy_demo --org com.myacademy .
+        run: flutter create --platforms=android --project-name academiyat_app --org com.myacademy .
       - name: Build standalone Android demo APK
         working-directory: frontend/academiyat_app
         run: flutter build apk --release -t lib/main_demo.dart
@@ -70,7 +70,7 @@ jobs:
         run: flutter pub get
       - name: Generate iOS platform scaffolding
         working-directory: frontend/academiyat_app
-        run: flutter create --platforms=ios --project-name my_academy_demo --org com.myacademy .
+        run: flutter create --platforms=ios --project-name academiyat_app --org com.myacademy .
       - name: Build standalone iOS demo (unsigned)
         working-directory: frontend/academiyat_app
         run: flutter build ios --release --no-codesign -t lib/main_demo.dart
@@ -97,7 +97,7 @@ jobs:
         run: flutter pub get
       - name: Generate Windows desktop scaffolding
         working-directory: frontend/academiyat_app
-        run: flutter create --platforms=windows --project-name my_academy_demo --org com.myacademy .
+        run: flutter create --platforms=windows --project-name academiyat_app --org com.myacademy .
       - name: Build standalone Windows demo
         working-directory: frontend/academiyat_app
         run: flutter build windows --release -t lib/main_demo.dart
