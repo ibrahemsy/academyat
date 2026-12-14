@@ -135,6 +135,9 @@ class OrdersService {
   }
 
   Future<Map<String, dynamic>> getOrder(String orderId) async {
+    if (orderId.trim().isEmpty) {
+      throw ArgumentError.value(orderId, 'orderId', 'رقم الطلب مطلوب.');
+    }
     final token = await _token();
     final response = await _get(
       Uri.parse('$_base/api/v1/learning/orders/${Uri.encodeComponent(orderId)}'),
@@ -145,7 +148,21 @@ class OrdersService {
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map) throw const FormatException('صيغة الطلب غير صحيحة');
-    return Map<String, dynamic>.from(decoded);
+    final order = Map<String, dynamic>.from(decoded);
+    final orderIdValue = order['orderId'];
+    final idValue = order['id'];
+    if (orderIdValue == null && idValue == null) {
+      throw const FormatException('استجابة الطلب لا تحتوي على رقم تعريف.');
+    }
+    if ((orderIdValue != null && orderIdValue.toString() != orderId) ||
+        (idValue != null && idValue.toString() != orderId)) {
+      throw const FormatException('استجابة الطلب لا تطابق رقم الطلب المطلوب.');
+    }
+    if (order['status'] is! String ||
+        (order['status'] as String).trim().isEmpty) {
+      throw const FormatException('حالة الطلب غير موجودة أو غير صحيحة.');
+    }
+    return order;
   }
 
   Future<List<Map<String, dynamic>>> listAcademyPendingOrders(String academyId) async {
