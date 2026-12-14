@@ -27,7 +27,7 @@
           "id": "adobe_indesign_l4_d1",
           "title": {
             "ar": "إعداد ما قبل الطباعة Preflight",
-            "en": "إعداد ما قبل الطباعة Preflight"
+            "en": "Preflight and print preparation"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_indesign_l4_d2",
           "title": {
             "ar": "النزف وعلامات الطباعة",
-            "en": "النزف وعلامات الطباعة"
+            "en": "Bleed and printer marks"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_indesign_l4_d3",
           "title": {
             "ar": "إدارة الألوان وPDF/X",
-            "en": "إدارة الألوان وPDF/X"
+            "en": "Color management and PDF/X"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_indesign_l4_d4",
           "title": {
             "ar": "الشفافية والتراكب والفواصل",
-            "en": "الشفافية والتراكب والفواصل"
+            "en": "Transparency, overprint and separations"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_indesign_l4_d5",
           "title": {
             "ar": "الطباعة متعددة اللغات واتجاه RTL",
-            "en": "الطباعة متعددة اللغات واتجاه RTL"
+            "en": "Multilingual publishing and RTL text"
           },
           "order": 5000,
           "status": "draft",
