@@ -85,15 +85,26 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
         throw Exception(message);
       }
 
-      final list = (decoded['orders'] as List)
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
-      // The API returns an explicit hasMore flag, not a total count.
-      // Reading a nonexistent "total" field made pagination stop after page 1.
-      final hasMore = decoded['hasMore'] is bool
-          ? decoded['hasMore'] as bool
-          : list.length == _pageSize;
+      final rawOrders = decoded['orders'] as List;
+      final list = <Map<String, dynamic>>[];
+      for (final item in rawOrders) {
+        if (item is! Map) {
+          throw const FormatException('تحتوي استجابة طلبات الدفع على سجل غير صالح.');
+        }
+        final row = Map<String, dynamic>.from(item);
+        final orderId = row['orderId']?.toString().trim() ?? '';
+        if (orderId.isEmpty) {
+          throw const FormatException('يوجد طلب دفع دون رقم تعريف.');
+        }
+        list.add(row);
+      }
+      if (decoded['hasMore'] is! bool) {
+        throw const FormatException('استجابة طلبات الدفع لا تتضمن حالة متابعة الصفحات.');
+      }
+      final hasMore = decoded['hasMore'] as bool;
+      if (hasMore && list.isEmpty) {
+        throw const FormatException('تشير استجابة الدفع إلى صفحات إضافية دون إرجاع طلبات.');
+      }
 
       if (mounted) {
         setState(() {
