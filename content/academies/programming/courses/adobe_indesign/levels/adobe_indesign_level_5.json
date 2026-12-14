@@ -201,7 +201,253 @@
       ]
     }
   ],
-  "assessments": [],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_5_quiz",
+      "title": {
+        "ar": "اختبار المستوى 5",
+        "en": "Level 5 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_5_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة نظام الأنماط التحريرية؟",
+            "en": "ما فائدة نظام الأنماط التحريرية؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الحفاظ على اتساق المنشور",
+                "en": "الحفاظ على اتساق المنشور"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة عدد الصفحات عشوائياً",
+                "en": "زيادة عدد الصفحات عشوائياً"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إخفاء الصور",
+                "en": "إخفاء الصور"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إلغاء المراجعة",
+                "en": "إلغاء المراجعة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_5_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نختبر القالب مع أطوال نص مختلفة؟",
+            "en": "لماذا نختبر القالب مع أطوال نص مختلفة؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "للتأكد من عدم حدوث فيضان أو خلل تخطيط",
+                "en": "للتأكد من عدم حدوث فيضان أو خلل تخطيط"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لتغيير اللغة تلقائياً",
+                "en": "لتغيير اللغة تلقائياً"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لزيادة حجم الملف",
+                "en": "لزيادة حجم الملف"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لإزالة الصفحات الرئيسية",
+                "en": "لإزالة الصفحات الرئيسية"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_5_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Data Merge؟",
+            "en": "ما وظيفة Data Merge؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إنشاء نسخ مخصصة من مصدر بيانات منظم",
+                "en": "إنشاء نسخ مخصصة من مصدر بيانات منظم"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ضغط الفيديو",
+                "en": "ضغط الفيديو"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء مؤثرات ثلاثية الأبعاد",
+                "en": "إنشاء مؤثرات ثلاثية الأبعاد"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تعديل نظام التشغيل",
+                "en": "تعديل نظام التشغيل"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_5_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب تضمينه في حزمة التسليم؟",
+            "en": "ما الذي يجب تضمينه في حزمة التسليم؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "المستند والموارد والخطوط والملفات النهائية المطلوبة",
+                "en": "المستند والموارد والخطوط والملفات النهائية المطلوبة"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لقطات الشاشة فقط",
+                "en": "لقطات الشاشة فقط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ملف صوتي فقط",
+                "en": "ملف صوتي فقط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "كلمة المرور",
+                "en": "كلمة المرور"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_5_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة النسخة الأرشيفية القابلة لإعادة الفتح؟",
+            "en": "ما فائدة النسخة الأرشيفية القابلة لإعادة الفتح؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إتاحة مراجعة المشروع وتحديثه لاحقاً",
+                "en": "إتاحة مراجعة المشروع وتحديثه لاحقاً"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "منع كل تعديل",
+                "en": "منع كل تعديل"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حذف الموارد",
+                "en": "حذف الموارد"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تحويل المستند إلى صورة",
+                "en": "تحويل المستند إلى صورة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
     "source": "curriculum_authoring",
