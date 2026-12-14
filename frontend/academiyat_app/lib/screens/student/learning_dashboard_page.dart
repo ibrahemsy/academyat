@@ -137,6 +137,27 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     }
   }
 
+  String _enrollmentStatusLabel(String status) {
+    switch (status) {
+      case 'active':
+        return 'نشط';
+      case 'completed':
+        return 'مكتمل';
+      case 'pending_payment':
+        return 'بانتظار الدفع';
+      case 'pending_manual_review':
+        return 'بانتظار مراجعة الدفع';
+      case 'cancelled':
+        return 'ملغى';
+      case 'suspended':
+        return 'موقوف';
+      case 'refunded':
+        return 'مسترد';
+      default:
+        return 'غير معروف';
+    }
+  }
+
   Future<void> _openCertificate(Map<String, dynamic> certificate) async {
     final number = certificate['certificateNumber']?.toString();
     if (number == null || number.isEmpty || certificate['status'] != 'issued') return;
@@ -239,22 +260,35 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                           ? rawProgress.toDouble()
                           : 0.0;
                       final status = e['status']?.toString() ?? '';
+                      final canOpenCourse = status == 'active' || status == 'completed';
                       return Card(
                         child: ListTile(
                           title: Text(title),
-                          subtitle: Text('التقدم: ${progress.toStringAsFixed(0)}% — الحالة: $status'),
-                          trailing: const Icon(Icons.chevron_left),
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => CourseDetailPage(
-                                  academyId: academyId,
-                                  courseId: courseId,
-                                  courseSummary: {'id': courseId, 'academyId': academyId, 'title': title},
-                                ),
-                              ),
-                            );
-                          },
+                          subtitle: Text(
+                            'التقدم: ${progress.toStringAsFixed(0)}% — الحالة: ${_enrollmentStatusLabel(status)}',
+                          ),
+                          trailing: Icon(
+                            canOpenCourse ? Icons.chevron_left : Icons.lock_outline,
+                            color: canOpenCourse ? null : Theme.of(context).disabledColor,
+                          ),
+                          enabled: canOpenCourse,
+                          onTap: canOpenCourse
+                              ? () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => CourseDetailPage(
+                                        academyId: academyId,
+                                        courseId: courseId,
+                                        courseSummary: {
+                                          'id': courseId,
+                                          'academyId': academyId,
+                                          'title': title,
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                }
+                              : null,
                         ),
                       );
                     }).toList(),
