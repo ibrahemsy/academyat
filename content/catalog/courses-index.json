@@ -1190,24 +1190,6 @@
       "reviewStatus": "needs_review"
     },
     {
-      "id": "adobe_premiere_pro",
-      "academyId": "programming",
-      "departmentId": "information_technology_engineering",
-      "title": {
-        "ar": "أدوبي بريمير برو",
-        "en": "Adobe Premiere Pro"
-      },
-      "description": {
-        "ar": "تحرير الفيديو باستخدام Adobe Premiere Pro",
-        "en": "تحرير الفيديو باستخدام Adobe Premiere Pro"
-      },
-      "path": "academies/programming/courses/adobe_premiere_pro/course.json",
-      "status": "draft",
-      "visibility": "private",
-      "stage": "professional",
-      "reviewStatus": "needs_review"
-    },
-    {
       "id": "adobe_after_effects",
       "academyId": "programming",
       "departmentId": "information_technology_engineering",
@@ -1274,6 +1256,42 @@
         "en": "النمذجة والتصميم ثلاثي الأبعاد باستخدام Autodesk 3ds Max"
       },
       "path": "academies/programming/courses/autodesk_3ds_max/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_premiere_5_0",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي بريمير 5.0",
+        "en": "Adobe Premiere 5.0"
+      },
+      "description": {
+        "ar": "تحرير الفيديو باستخدام Adobe Premiere 5.0",
+        "en": "تحرير الفيديو باستخدام Adobe Premiere 5.0"
+      },
+      "path": "academies/programming/courses/adobe_premiere_5_0/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_premiere_7_0",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي بريمير 7.0",
+        "en": "Adobe Premiere 7.0"
+      },
+      "description": {
+        "ar": "تحرير الفيديو باستخدام Adobe Premiere 7.0",
+        "en": "تحرير الفيديو باستخدام Adobe Premiere 7.0"
+      },
+      "path": "academies/programming/courses/adobe_premiere_7_0/course.json",
       "status": "draft",
       "visibility": "private",
       "stage": "professional",
