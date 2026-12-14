@@ -6,10 +6,13 @@ import '../../services/auth_service.dart';
 import '../../services/orders_service.dart';
 import '../auth/auth_page.dart';
 
+typedef PaymentOrdersLoader = Future<List<Map<String, dynamic>>> Function({required int offset});
+
 class AcademyPaymentOrdersPage extends StatefulWidget {
-  const AcademyPaymentOrdersPage({required this.academyId, super.key});
+  const AcademyPaymentOrdersPage({required this.academyId, this.loadOrders, super.key});
 
   final String academyId;
+  final PaymentOrdersLoader? loadOrders;
 
   @override
   State<AcademyPaymentOrdersPage> createState() => _AcademyPaymentOrdersPageState();
@@ -60,6 +63,19 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
     final generation = ++_loadGeneration;
     if (mounted) setState(() { _loading = true; _error = null; });
     try {
+      final injectedLoader = widget.loadOrders;
+      if (injectedLoader != null) {
+        final orders = await injectedLoader(offset: pageOffset);
+        if (mounted && generation == _loadGeneration) {
+          setState(() {
+            _orders = orders;
+            _offset = pageOffset;
+            _hasMore = false;
+            _loading = false;
+          });
+        }
+        return;
+      }
       final token = await _accessToken();
       if (!mounted || generation != _loadGeneration) return;
       final uri = Uri.parse(
