@@ -3,7 +3,11 @@ import '../../services/orders_service.dart';
 import '../auth/auth_page.dart';
 
 class StudentOrdersPage extends StatefulWidget {
-  const StudentOrdersPage({super.key});
+  const StudentOrdersPage({this.loadOrdersPage, this.loadOrder, super.key});
+
+  /// Optional data sources for deterministic preview and widget testing.
+  final Future<({List<Map<String, dynamic>> orders, bool hasMore})> Function({required int limit, required int offset})? loadOrdersPage;
+  final Future<Map<String, dynamic>> Function(String orderId)? loadOrder;
 
   @override
   State<StudentOrdersPage> createState() => _StudentOrdersPageState();
@@ -95,6 +99,13 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
     );
   }
 
+  Future<({List<Map<String, dynamic>> orders, bool hasMore})> _fetchPage({required int limit, required int offset}) =>
+      widget.loadOrdersPage?.call(limit: limit, offset: offset) ??
+      _ordersService.listMyOrdersPage(limit: limit, offset: offset);
+
+  Future<Map<String, dynamic>> _fetchOrder(String orderId) =>
+      widget.loadOrder?.call(orderId) ?? _ordersService.getOrder(orderId);
+
   Future<void> _load() async {
     final generation = ++_loadGeneration;
     setState(() {
@@ -105,10 +116,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
       _error = null;
     });
     try {
-      final page = await _ordersService.listMyOrdersPage(
-        limit: _pageSize,
-        offset: 0,
-      );
+      final page = await _fetchPage(limit: _pageSize, offset: 0);
       final orders = page.orders.map(_parseOrder).toList();
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
@@ -138,10 +146,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
     final requestedOffset = _offset;
     setState(() => _loadingMore = true);
     try {
-      final page = await _ordersService.listMyOrdersPage(
-        limit: _pageSize,
-        offset: requestedOffset,
-      );
+      final page = await _fetchPage(limit: _pageSize, offset: requestedOffset);
       final nextOrders = page.orders.map(_parseOrder).toList();
       if (!mounted || generation != _loadGeneration || requestedOffset != _offset) return;
       setState(() {
@@ -181,7 +186,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
       if (localOrder == null) {
         throw const FormatException('لم يعد الطلب موجوداً في القائمة؛ حدّث سجل الطلبات أولاً.');
       }
-      final body = await _ordersService.getOrder(orderId);
+      final body = await _fetchOrder(orderId);
       final responseAcademyId = body['academyId'];
       final responseCourseId = body['courseId'];
       if (responseAcademyId is! String ||
@@ -286,15 +291,18 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
                           const SizedBox(height: 12),
                           Wrap(
                             spacing: 8,
+                            runSpacing: 8,
                             children: [
                               OutlinedButton(
                                 onPressed: _load,
                                 child: const Text('إعادة المحاولة'),
                               ),
-                              FilledButton(
-                                onPressed: _openLogin,
-                                child: const Text('تسجيل الدخول'),
-                              ),
+                              if (_error!.contains('سجّل الدخول') ||
+                                  _error!.contains('انتهت الجلسة'))
+                                FilledButton(
+                                  onPressed: _openLogin,
+                                  child: const Text('تسجيل الدخول'),
+                                ),
                             ],
                           ),
                         ],
