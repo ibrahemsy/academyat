@@ -201,7 +201,253 @@
       ]
     }
   ],
-  "assessments": [],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_4_quiz",
+      "title": {
+        "ar": "اختبار المستوى 4",
+        "en": "Level 4 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_4_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Preflight؟",
+            "en": "ما وظيفة Preflight؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "كشف مشكلات تجهيز المستند للطباعة",
+                "en": "كشف مشكلات تجهيز المستند للطباعة"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إضافة مؤثرات صوتية",
+                "en": "إضافة مؤثرات صوتية"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء بريد إلكتروني",
+                "en": "إنشاء بريد إلكتروني"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير اتجاه الشاشة",
+                "en": "تغيير اتجاه الشاشة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_4_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما المقصود بـ Bleed؟",
+            "en": "ما المقصود بـ Bleed؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "امتداد التصميم خارج حد القص",
+                "en": "امتداد التصميم خارج حد القص"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "مسافة بين الأسطر",
+                "en": "مسافة بين الأسطر"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "نوع من الخطوط",
+                "en": "نوع من الخطوط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "ضغط الصور",
+                "en": "ضغط الصور"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_4_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يحدده Output Intent؟",
+            "en": "ما الذي يحدده Output Intent؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "وجهة/خصائص إخراج الألوان في ملف PDF",
+                "en": "وجهة/خصائص إخراج الألوان في ملف PDF"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ترتيب الصفحات",
+                "en": "ترتيب الصفحات"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لغة النص",
+                "en": "لغة النص"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدد الصور",
+                "en": "عدد الصور"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_4_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Overprint Preview؟",
+            "en": "ما فائدة Overprint Preview؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "معاينة سلوك تراكب الأحبار",
+                "en": "معاينة سلوك تراكب الأحبار"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "معاينة الصوت",
+                "en": "معاينة الصوت"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ضغط الصفحات",
+                "en": "ضغط الصفحات"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير الخط",
+                "en": "تغيير الخط"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_4_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب اختباره في مستند عربي/لاتيني مختلط؟",
+            "en": "ما الذي يجب اختباره في مستند عربي/لاتيني مختلط؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "اتجاه النص والأرقام وعلامات الترقيم والتشكيل",
+                "en": "اتجاه النص والأرقام وعلامات الترقيم والتشكيل"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الألوان فقط",
+                "en": "عدد الألوان فقط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حجم الملف فقط",
+                "en": "حجم الملف فقط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "نوع الطابعة فقط",
+                "en": "نوع الطابعة فقط"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
     "source": "curriculum_authoring",
