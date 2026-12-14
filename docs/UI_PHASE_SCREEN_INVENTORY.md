@@ -1,0 +1,132 @@
+# MY ACADEMY — UI-first delivery inventory
+
+## Delivery order
+
+This project is being completed in two deliberately separate stages:
+
+1. **UI completion first:** every user-facing screen, navigation path, empty/loading/error/success state, form layout and responsive behavior is built and reviewed with local/demo data.
+2. **Integration second:** connect the finished screens to authentication, API endpoints, persistence, uploads, notifications, payment providers and authorization rules.
+
+A screen being present in the repository does not by itself mean its visual design, states, validation or interactions are complete. Each item below must be checked against the running app.
+
+## Global shell and public experience
+
+- [ ] Brand/splash and app startup experience
+- [ ] Guest entry and public home/catalogue
+- [ ] Academy and department browsing
+- [ ] Search, filters, sorting and catalogue empty state
+- [ ] Course details, curriculum, levels and lesson preview
+- [ ] Public instructor/academy profile presentation
+- [ ] About, help, contact, terms and privacy screens
+- [ ] Responsive navigation: phone, tablet and desktop
+- [ ] Consistent Arabic RTL, typography, spacing, icons and theme
+
+## Identity and account screens
+
+- [ ] Sign in
+- [ ] Registration and academy-specific registration mode
+- [ ] Email verification / pending approval
+- [ ] Forgot/reset password
+- [ ] Change password
+- [ ] Profile and personal settings
+- [ ] Invitation acceptance
+- [ ] Session expired / unauthorized / access denied
+
+## Learner screens
+
+- [ ] Learner dashboard and learning overview
+- [ ] My courses and enrollment details
+- [ ] Course learning path and level list
+- [ ] Lesson player: text, video, attachments and resources
+- [ ] PDF/document viewer
+- [ ] Quiz, exam, result and review
+- [ ] Progress, completion and certificates
+- [ ] Live sessions and meeting details
+- [ ] Orders, payment history, receipts and refunds/status
+
+## Instructor and private tutor screens
+
+- [ ] Instructor workspace/dashboard
+- [ ] Educator profile and public profile preview
+- [ ] Qualifications, evidence and affiliations
+- [ ] Course list and course creation/editing
+- [ ] Course outline, levels and lesson editor
+- [ ] Visual lesson/level editor and content preview
+- [ ] Question bank, quiz and assessment authoring
+- [ ] Learner list and individual progress
+- [ ] Live session scheduling and session list
+- [ ] Instructor/tutor availability and service presentation
+- [ ] Earnings and payout request presentation
+
+## Academy and institution screens
+
+- [ ] Academy workspace and academy profile
+- [ ] Institution workspace/profile
+- [ ] Academy departments, programmes and courses
+- [ ] Members, invitations, roles and permissions
+- [ ] Learners and instructors directory
+- [ ] Course instructor assignments
+- [ ] Enrollment and admission review
+- [ ] Institution reports and activity views
+
+## Creator marketplace screens
+
+- [ ] Creator onboarding and workspace
+- [ ] Creator profile and public storefront
+- [ ] Course submission and review status
+- [ ] External channel/playlist presentation
+- [ ] Media/evidence asset management
+- [ ] Sales, commissions and earnings
+- [ ] Payout requests and payout history
+
+## Administration screens
+
+- [ ] General admin dashboard
+- [ ] Academy management
+- [ ] User/member management
+- [ ] Role and permission management
+- [ ] Course review queue
+- [ ] Creator review queue
+- [ ] Educator affiliation/evidence review
+- [ ] Payment order review and manual-payment evidence
+- [ ] Subscription plans and platform billing
+- [ ] Reports, analytics and audit history
+- [ ] Support cases and system notifications
+- [ ] Platform settings, countries and currencies
+
+## Shared interface states and quality
+
+- [ ] Every list: loading, populated, empty, filtered-empty and failure states
+- [ ] Every form: required fields, validation, disabled/saving and success/failure feedback
+- [ ] Destructive actions: confirmation and clear outcome
+- [ ] No dead-end buttons or misleading controls
+- [ ] Keyboard navigation and desktop form usability
+- [ ] Small-screen layouts without clipped or inaccessible controls
+- [ ] Consistent reusable components and design tokens
+- [ ] Accessibility: contrast, labels, focus and scalable text
+- [ ] Demo mode is visibly labelled and never implies real server-side changes
+
+## Existing screen files discovered in the current Flutter client
+
+The repository already contains screen modules under:
+
+- `lib/screens/auth/`
+- `lib/screens/catalogue/`
+- `lib/screens/student/`
+- `lib/screens/instructor/`
+- `lib/screens/creator/`
+- `lib/screens/institution/`
+- `lib/screens/admin/`
+
+It also contains a guest workspace preview with role-based sample workspaces. These are the starting point for the UI-first pass, not a declaration that every item above is complete.
+
+## UI acceptance gate before integration
+
+Do not begin the broad API-wiring phase until:
+1. Every applicable checklist item has a real screen or an explicitly documented out-of-scope decision.
+2. All navigation routes can be reached through the UI.
+3. Demo interactions have coherent local outcomes and clear demo labels.
+4. Responsive layouts are checked at phone and desktop widths.
+5. Form and screen widget tests cover the critical navigation and validation paths.
+
+Only after this gate should the integration phase map each screen action to an API contract and test authenticated/unauthenticated behavior.
