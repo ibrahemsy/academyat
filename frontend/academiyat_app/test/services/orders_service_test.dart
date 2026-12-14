@@ -287,7 +287,7 @@ void main() {
           'decision': 'approve',
           'note': 'Evidence verified',
         });
-        return _json({'success': true});
+        return _json({'orderId': 'order-42', 'status': 'paid', 'enrollmentCreated': true});
       });
       final service = OrdersService(
         baseUrl: 'https://api.example.test',
@@ -301,6 +301,48 @@ void main() {
         decision: 'approve',
         note: 'Evidence verified',
       );
+    });
+
+    test('rejects a manual-review response for a different order', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+          'orderId': 'another-order',
+          'status': 'paid',
+        })),
+      );
+
+      expect(
+        service.reviewOrder(
+          academyId: 'academy-1',
+          orderId: 'order-42',
+          decision: 'approve',
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('rejects unsupported review decisions before making a request', () async {
+      var requested = false;
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async {
+          requested = true;
+          return _json({'orderId': 'order-42', 'status': 'paid'});
+        }),
+      );
+
+      expect(
+        service.reviewOrder(
+          academyId: 'academy-1',
+          orderId: 'order-42',
+          decision: 'refund',
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(requested, isFalse);
     });
 
     test('rejects academy pages that claim more data but are empty', () async {
