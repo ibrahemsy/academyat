@@ -65,7 +65,7 @@ void main() {
           'meetingUrl': 'https://meet.google.com/abc-defg-hij',
         },
       ],
-      opener: (url) async => opened = url,
+      opener: (url) async { opened = url; },
     ));
     await tester.pumpAndSettle();
 
