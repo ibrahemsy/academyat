@@ -40,7 +40,7 @@ class CheckoutService {
       throw ArgumentError('طريقة الدفع المحددة غير مدعومة.');
     }
     if (normalizedEvidence.length > 500 ||
-        normalizedEvidence.contains(RegExp(r'[\\x00-\\x1F\\x7F]')) ||
+        normalizedEvidence.contains(RegExp(r'[\x00-\x1F\x7F]')) ||
         (normalizedMethod == 'sham_cash' && normalizedEvidence.isEmpty)) {
       throw ArgumentError('مرجع الدفع مطلوب لشام كاش ويجب ألا يتجاوز 500 محرف.');
     }
@@ -115,7 +115,6 @@ class CheckoutService {
         'active_student_membership_required' => 'يجب أن يكون حسابك عضواً فعالاً في الأكاديمية قبل طلب الشراء.',
         'published_course_not_found' => 'الدورة غير منشورة أو لم تعد متاحة.',
         'idempotency_key_required' => 'تعذر تأكيد مفتاح الطلب الآمن؛ أعد المحاولة.',
-        'invalid_checkout_request' => 'بيانات طلب الدفع غير مكتملة أو غير صالحة.',
         _ => response.statusCode == 503
             ? 'خدمة الدفع غير جاهزة حالياً. لم يتم تأكيد الطلب؛ يمكنك إعادة المحاولة.'
             : (body is Map ? (body['message'] ?? body['title'] ?? body['detail'] ?? code) : null)
