@@ -27,7 +27,7 @@
           "id": "adobe_illustrator_l1_d1",
           "title": {
             "ar": "التعرف إلى بيئة Illustrator",
-            "en": "التعرف إلى بيئة Illustrator"
+            "en": "Explore the Illustrator workspace"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_illustrator_l1_d2",
           "title": {
             "ar": "فهم الرسوم المتجهية والراستر",
-            "en": "فهم الرسوم المتجهية والراستر"
+            "en": "Vector and raster graphics"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_illustrator_l1_d3",
           "title": {
             "ar": "الأشكال الأساسية وأدوات الرسم",
-            "en": "الأشكال الأساسية وأدوات الرسم"
+            "en": "Basic shapes and drawing tools"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_illustrator_l1_d4",
           "title": {
             "ar": "التحديد والتحريك والمحاذاة",
-            "en": "التحديد والتحريك والمحاذاة"
+            "en": "Selection, movement and alignment"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_illustrator_l1_d5",
           "title": {
             "ar": "الألوان والحدود والطبقات",
-            "en": "الألوان والحدود والطبقات"
+            "en": "Color, strokes and layers"
           },
           "order": 5000,
           "status": "draft",
@@ -206,11 +206,11 @@
       "id": "adobe_illustrator_level_1_quiz",
       "title": {
         "ar": "اختبار المستوى 1",
-        "en": "Level 1 Quiz"
+        "en": "Level 1 Assessment"
       },
       "description": {
         "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
-        "en": "A short practice assessment covering the level's core concepts."
+        "en": "A short practice assessment to check understanding of the core concepts."
       },
       "type": "quiz",
       "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الميزة الأساسية للرسوم المتجهية؟",
-            "en": "ما الميزة الأساسية للرسوم المتجهية؟"
+            "en": "What is the main advantage of vector graphics?"
           },
           "points": 1,
           "options": [
@@ -262,7 +262,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "أي صيغة تحفظ مشروع Illustrator قابلاً للتحرير؟",
-            "en": "أي صيغة تحفظ مشروع Illustrator قابلاً للتحرير؟"
+            "en": "Which format keeps an Illustrator project editable?"
           },
           "points": 1,
           "options": [
@@ -306,7 +306,7 @@
           "correctOptionId": "option_2",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما وظيفة Artboard؟",
-            "en": "ما وظيفة Artboard؟"
+            "en": "What is an artboard used for?"
           },
           "points": 1,
           "options": [
@@ -350,7 +350,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "أي عنصر يحدد لون داخل الشكل؟",
-            "en": "أي عنصر يحدد لون داخل الشكل؟"
+            "en": "Which property defines an object's interior color?"
           },
           "points": 1,
           "options": [
@@ -394,7 +394,7 @@
           "correctOptionId": "option_2",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الفرق الأساسي بين Vector وRaster؟",
-            "en": "ما الفرق الأساسي بين Vector وRaster؟"
+            "en": "What is the basic difference between vector and raster artwork?"
           },
           "points": 1,
           "options": [
@@ -438,7 +438,7 @@
           "correctOptionId": "option_2",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         }
       ],
