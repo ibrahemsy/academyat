@@ -27,7 +27,7 @@
           "id": "adobe_premiere_5_0_l4_d1",
           "title": {
             "ar": "بناء قصة وإيقاع بصري",
-            "en": "Project workspace and panels"
+            "en": "Visual storytelling and pacing"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_premiere_5_0_l4_d2",
           "title": {
             "ar": "إدارة المشاريع الكبيرة",
-            "en": "Project setup and sequence settings"
+            "en": "Managing large projects"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_premiere_5_0_l4_d3",
           "title": {
             "ar": "العمل مع المواد المختلطة",
-            "en": "Importing video and audio media"
+            "en": "Working with mixed media"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_premiere_5_0_l4_d4",
           "title": {
             "ar": "المراجعة وضبط الجودة",
-            "en": "Timeline and sequence editing"
+            "en": "Review and quality control"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_premiere_5_0_l4_d5",
           "title": {
             "ar": "إعداد التصدير والأرشفة",
-            "en": "Saving and media organization"
+            "en": "Export settings and archiving"
           },
           "order": 5000,
           "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يحدد إيقاع المشهد؟",
-            "en": "What is the purpose of the Project panel?"
+            "en": "What shapes the pace of a scene?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "ترتيب اللقطات ومددها والقطع بينها",
-                "en": "Organize and manage media and sequences"
+                "en": "Shot order, duration and the cuts between shots"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لون واجهة البرنامج",
-                "en": "Frames per second"
+                "en": "The interface color"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "عدد المجلدات",
-                "en": "Find and manage files more easily"
+                "en": "Folder count"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "اسم المشروع",
-                "en": "Arrange clips over time on tracks"
+                "en": "Project name"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة النسخ الاحتياطية؟",
-            "en": "What does frame rate specify?"
+            "en": "Why create backups?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "حماية المشروع وإمكانية استعادته",
-                "en": "Organize and manage media and sequences"
+                "en": "To protect and restore the project"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "رفع جودة المصدر",
-                "en": "Frames per second"
+                "en": "To improve source quality"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إضافة عناوين تلقائياً",
-                "en": "Find and manage files more easily"
+                "en": "To add titles automatically"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير الترميز",
-                "en": "Arrange clips over time on tracks"
+                "en": "To change the codec"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الخطر في خلط معدلات الإطارات؟",
-            "en": "Why organize media into bins?"
+            "en": "What is a risk of mixing frame rates?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "حركة غير سلسة أو تحويل غير مرغوب",
-                "en": "Organize and manage media and sequences"
+                "en": "Jerky motion or unwanted conversion"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "اختفاء أسماء الملفات",
-                "en": "Frames per second"
+                "en": "Missing file names"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "زيادة عدد المسارات الصوتية",
-                "en": "Find and manage files more easily"
+                "en": "More audio tracks"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير لغة البرنامج",
-                "en": "Arrange clips over time on tracks"
+                "en": "Changing the app language"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي تفحصه في مراجعة الجودة؟",
-            "en": "What is the Timeline used for?"
+            "en": "What should quality review check?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "الإطارات السوداء والوسائط المفقودة والقطع والصوت",
-                "en": "Organize and manage media and sequences"
+                "en": "Black frames, offline media, cuts and audio"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لون سطح المكتب",
-                "en": "Frames per second"
+                "en": "Desktop color"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "اسم المستخدم",
-                "en": "Find and manage files more easily"
+                "en": "User name"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "عدد النوافذ المفتوحة",
-                "en": "Arrange clips over time on tracks"
+                "en": "Open window count"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا تحتفظ بنسخة رئيسية عالية الجودة؟",
-            "en": "Why save sequential project versions?"
+            "en": "Why keep a high-quality master?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "لإنتاج نسخ توزيع لاحقة دون إعادة ضغط نسخة منخفضة",
-                "en": "Organize and manage media and sequences"
+                "en": "To make later distribution copies without re-encoding a low-quality copy"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لتقليل حجم الأرشيف دائماً",
-                "en": "Frames per second"
+                "en": "To always reduce archive size"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لإلغاء الحاجة للمشروع",
-                "en": "Find and manage files more easily"
+                "en": "To remove the need for a project"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "لمنع التعديل",
-                "en": "Arrange clips over time on tracks"
+                "en": "To prevent editing"
               }
             }
           ],
