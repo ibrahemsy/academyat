@@ -275,6 +275,24 @@ void main() {
       expect(order['status'], 'paid');
     });
 
+    test('rejects non-UUID learner order identifiers before networking', () async {
+      var requested = false;
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async {
+          requested = true;
+          return _json({'orderId': 'order-123', 'status': 'paid'});
+        }),
+      );
+
+      expect(
+        service.getOrder('order-123'),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(requested, isFalse);
+    });
+
     test('rejects blank or unsafe learner order identifiers before networking', () async {
       var requested = false;
       final service = OrdersService(
