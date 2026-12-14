@@ -142,12 +142,14 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
       final body = await _ordersService.getOrder(orderId);
       final responseAcademyId = body['academyId'];
       final responseCourseId = body['courseId'];
-      if ((responseAcademyId != null &&
-              responseAcademyId.toString() != localOrder.academyId) ||
-          (responseCourseId != null &&
-              responseCourseId.toString() != localOrder.courseId)) {
+      if (responseAcademyId is! String ||
+          responseCourseId is! String ||
+          responseAcademyId.trim().isEmpty ||
+          responseCourseId.trim().isEmpty ||
+          responseAcademyId.trim() != localOrder.academyId ||
+          responseCourseId.trim() != localOrder.courseId) {
         throw const FormatException(
-          'بيانات الطلب المعادة لا تطابق الأكاديمية أو الدورة المسجلة؛ لم نغيّر الحالة.',
+          'استجابة تحديث الطلب لا تحتوي هوية أكاديمية ودورة مطابقة؛ لم نغيّر الحالة.',
         );
       }
       const allowedStatuses = {
