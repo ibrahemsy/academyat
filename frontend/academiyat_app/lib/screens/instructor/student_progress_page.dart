@@ -9,11 +9,15 @@ class StudentProgressPage extends StatefulWidget {
   const StudentProgressPage({
     required this.academyId,
     required this.courseId,
+    this.loadLearners,
     super.key,
   });
 
   final String academyId;
   final String courseId;
+
+  /// Optional data source for deterministic widget tests and embedded previews.
+  final Future<List<Map<String, dynamic>>> Function()? loadLearners;
 
   @override
   State<StudentProgressPage> createState() => _StudentProgressPageState();
@@ -29,7 +33,11 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
     _future = _load();
   }
 
-  Future<List<Map<String, dynamic>>> _load() async {
+  Future<List<Map<String, dynamic>>> _load() {
+    return widget.loadLearners?.call() ?? _loadFromApi();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول.');
 
