@@ -277,3 +277,10 @@ Only after this gate should the integration phase map each screen action to an A
 - Enrollment-list server failures now expose a dedicated retry action without incorrectly forcing sign-in; certificate-list failures can be retried independently without reloading enrollments.
 - Added two widget tests for retrying a failed enrollment list and retrying certificate loading independently.
 - Included the learner dashboard screen and tests in the standalone demo workflow's targeted analysis/test commands. The tests are authored, not yet executed by a successful Flutter runner.
+
+
+## Academy course-creation validation repair — 2026-12-15
+
+- Repaired a malformed course-ID validation expression in the academy course administration screen that prevented Dart parsing.
+- Course creation now validates the identifier format and requires Arabic and English course titles before allowing submission.
+- Added the academy course administration screen to the standalone demo's targeted Flutter analysis list so this class of syntax issue is checked by CI.
