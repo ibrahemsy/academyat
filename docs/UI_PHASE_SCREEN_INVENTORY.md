@@ -3,15 +3,15 @@
 ## Latest UI-only implementation log — 2026-12-14
 
 - The guest preview includes a role selector for 19 demo roles and sample course/lesson/assessment content.
-- A searchable catalogue of 33 additional UI modules is embedded in the guest preview and reachable from the preview navigation.
-- Module previews now include sample records, local search, add-record dialog, delete action, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
+- A shared searchable catalogue of 33 UI modules is available from the guest preview navigation and the main application navigation.
+- Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
 - The standalone catalogue screen now exposes 33 searchable modules across eight functional groups; the guest role-preview opens this same shared screen rather than maintaining a separate duplicate catalogue.
-- Each module preview now provides three synthetic sample records, local record search, validated add-record dialog, and delete-from-preview action.
+- Each module preview now provides three synthetic sample records, local record search, validated add/edit dialogs, delete-from-preview action and visible local-operation feedback.
 - Added dedicated widget tests for guest-to-catalogue navigation, catalogue filtering/module navigation, and local record validation/add/delete. These tests are authored but remain unexecuted until a working Flutter test runner is available.
 - All module data remains in-memory demo data. No API calls, authentication, remote writes, or persistent database writes were added in this UI-only pass.
 
