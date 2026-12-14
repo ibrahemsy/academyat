@@ -47,7 +47,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
     final academyId = widget.academyId.trim();
     if (academyId.isEmpty ||
         academyId.length > 128 ||
-        RegExp(r'[\\x00-\\x1F\\x7F]').hasMatch(academyId)) {
+        RegExp(r'[\x00-\x1F\x7F]').hasMatch(academyId)) {
       if (mounted) {
         setState(() {
           _loading = false;
@@ -308,7 +308,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
 }
 ,
       );
-      final unsafeText = RegExp(r'[\\x00-\\x1F\\x7F]');
+      final unsafeText = RegExp(r'[\x00-\x1F\x7F]');
       for (final item in rawOrders) {
         if (item is! Map) {
           throw const FormatException('تحتوي استجابة طلبات الدفع على سجل غير صالح.');
