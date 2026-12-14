@@ -979,6 +979,80 @@ public sealed class ContentAuthoringStore(
         }, cancellationToken);
     }
 
+    public async Task<ContentWriteResult> ReviewLevelContentAsync(
+        string academyId, string courseId, string levelId, string documentType, string documentId,
+        string decision, string reviewerId, string? notes, int expectedVersion,
+        CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId) || !Safe(documentId)
+            || !Guid.TryParse(reviewerId, out _))
+            return Fail("invalid_identifier");
+        if (documentType is not ("level" or "lesson" or "assessment"))
+            return Fail("invalid_review_document_type");
+        if (documentType == "level" && documentId != levelId)
+            return Fail("document_identity_mismatch");
+        if (decision is not ("approve" or "reject"))
+            return Fail("invalid_review_decision");
+        var normalizedNotes = notes?.Trim();
+        if (decision == "reject" && string.IsNullOrWhiteSpace(normalizedNotes))
+            return Fail("review_rejection_reason_required");
+        if (normalizedNotes is { Length: > 2000 }) return Fail("review_notes_too_long");
+
+        return await MutateLevelAsync(
+            LevelPath(academyId, courseId, levelId), academyId, courseId, levelId,
+            expectedVersion, root =>
+            {
+                JsonObject? target = null;
+                if (documentType == "level")
+                {
+                    target = root;
+                }
+                else if (documentType == "lesson")
+                {
+                    target = (root["units"] as JsonArray ?? new JsonArray())
+                        .OfType<JsonObject>()
+                        .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                        .FirstOrDefault(item => ReadString(item["id"]) == documentId);
+                }
+                else
+                {
+                    target = (root["assessments"] as JsonArray ?? new JsonArray())
+                        .OfType<JsonObject>()
+                        .FirstOrDefault(item => ReadString(item["id"]) == documentId);
+                }
+
+                if (target is null) return "review_document_not_found";
+                var status = ReadString(target["status"]);
+                var reviewStatus = documentType == "level"
+                    ? ReadString(target["provenance"]?["reviewStatus"]) ?? ReadString(target["reviewStatus"])
+                    : ReadString(target["reviewStatus"]);
+                if (status is not ("draft" or "review")
+                    || reviewStatus is not ("needs_review" or "in_review" or "rejected"))
+                    return "document_not_awaiting_review";
+
+                var approved = decision == "approve";
+                target["status"] = approved ? "published" : "draft";
+                target["reviewStatus"] = approved ? "approved" : "rejected";
+                target["reviewedByUserId"] = reviewerId;
+                target["reviewedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                target["reviewNotes"] = normalizedNotes;
+                if (documentType == "level")
+                {
+                    var provenance = target["provenance"] as JsonObject;
+                    if (provenance is null)
+                    {
+                        provenance = new JsonObject();
+                        target["provenance"] = provenance;
+                    }
+                    provenance["reviewStatus"] = approved ? "approved" : "rejected";
+                    provenance["reviewedByUserId"] = reviewerId;
+                    provenance["reviewedAt"] = target["reviewedAt"]?.DeepClone();
+                    provenance["reviewNotes"] = normalizedNotes;
+                }
+                return null;
+            }, cancellationToken);
+    }
+
     public async Task<ContentWriteResult> AddAssessmentAsync(
         string academyId, string courseId, string levelId, JsonObject assessment,
         int expectedVersion, CancellationToken cancellationToken)
