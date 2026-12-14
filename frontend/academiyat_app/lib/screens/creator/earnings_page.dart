@@ -5,8 +5,12 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 
+typedef CreatorEarningsLoader = Future<Map<String, dynamic>> Function();
+
 class CreatorEarningsPage extends StatefulWidget {
-  const CreatorEarningsPage({super.key});
+  const CreatorEarningsPage({super.key, this.loadEarnings});
+
+  final CreatorEarningsLoader? loadEarnings;
 
   @override
   State<CreatorEarningsPage> createState() => _CreatorEarningsPageState();
@@ -25,12 +29,28 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
     _load();
   }
 
+  List<Map<String, dynamic>> _records(dynamic value) => value is List
+      ? value.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+      : <Map<String, dynamic>>[];
+
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _message = null;
     });
     try {
+      final injected = widget.loadEarnings;
+      if (injected != null) {
+        final data = await injected();
+        if (!mounted) return;
+        setState(() {
+          _commissions = _records(data['commissions']);
+          _payouts = _records(data['payouts']);
+          _loading = false;
+        });
+        return;
+      }
       final token = await _auth.readToken();
       if (token == null) throw Exception('سجّل الدخول أولاً.');
 
@@ -68,6 +88,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
         _loading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _loading = false;
