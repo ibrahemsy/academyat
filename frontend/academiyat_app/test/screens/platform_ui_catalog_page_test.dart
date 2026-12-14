@@ -45,9 +45,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('مستخدم تجريبي'), findsOneWidget);
+    await tester.tap(find.byTooltip('تعديل في المعاينة').first);
+    await tester.pumpAndSettle();
+    final editFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(editFields.at(0), 'مستخدم معدل');
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+    expect(find.text('مستخدم معدل'), findsOneWidget);
+    expect(find.text('تم تحديث السجل في بيانات المعاينة المحلية فقط.'), findsOneWidget);
     await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
-    expect(find.text('مستخدم تجريبي'), findsNothing);
+    expect(find.text('مستخدم معدل'), findsNothing);
+    expect(find.text('تم الحذف من بيانات المعاينة المحلية فقط.'), findsOneWidget);
   });
   testWidgets('guest preview opens the shared 33-module catalogue', (tester) async {
     tester.view.physicalSize = const Size(1200, 1000);
