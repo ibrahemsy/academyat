@@ -15,6 +15,14 @@
 - Added dedicated widget tests for guest-to-catalogue navigation, catalogue filtering/module navigation, and local record validation/add/delete. These tests are authored but remain unexecuted until a working Flutter test runner is available.
 - All module data remains in-memory demo data. No API calls, authentication, remote writes, or persistent database writes were added in this UI-only pass.
 
+## Identity UI follow-up — 2026-12-14
+
+- Added a dedicated password-recovery screen with email-format validation, responsive constrained layout, clear local-preview messaging, and a return path to sign-in.
+- Linked the recovery screen from the sign-in form (login mode only).
+- Added a widget test for empty/invalid/valid email states and explicit confirmation that no recovery email is sent in preview mode.
+- Included the new screen and test in the standalone Web/Android/Windows demo analysis and test commands.
+- The recovery request remains a UI-only preview until the authentication API contract is connected.
+
 ## Delivery order
 
 This project is being completed in two deliberately separate stages:
