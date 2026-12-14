@@ -14,6 +14,7 @@ class CourseLevelsPage extends StatefulWidget {
     this.enrollmentId,
     this.courseTitle,
     this.canEdit = false,
+    this.canCreateLevel = true,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class CourseLevelsPage extends StatefulWidget {
   final String? enrollmentId;
   final String? courseTitle;
   final bool canEdit;
+  final bool canCreateLevel;
 
   @override
   State<CourseLevelsPage> createState() => _CourseLevelsPageState();
@@ -95,7 +97,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
             ),
           ],
         ),
-        floatingActionButton: widget.canEdit
+        floatingActionButton: widget.canEdit && widget.canCreateLevel
             ? FloatingActionButton.extended(
                 onPressed: () async {
                   final created = await Navigator.of(context).push<bool>(
