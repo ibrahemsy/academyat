@@ -130,9 +130,25 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   Future<void> _refreshOrder(String orderId) async {
     try {
       final body = await _ordersService.getOrder(orderId);
+      const allowedStatuses = {
+        'pending_payment',
+        'pending_manual_review',
+        'paid',
+        'failed',
+        'cancelled',
+        'partially_refunded',
+        'refunded',
+      };
+      final refreshedStatus = body['status'];
+      if (refreshedStatus is! String ||
+          !allowedStatuses.contains(refreshedStatus)) {
+        throw const FormatException(
+          'أعاد الخادم حالة طلب غير معروفة؛ لم نغيّر الحالة المعروضة.',
+        );
+      }
       if (mounted) {
         setState(() {
-          _statuses[orderId] = body['status']?.toString() ?? 'unknown';
+          _statuses[orderId] = refreshedStatus;
         });
       }
     } catch (e) {
