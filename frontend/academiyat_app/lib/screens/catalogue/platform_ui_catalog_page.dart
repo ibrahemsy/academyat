@@ -100,10 +100,76 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
   final _formKey = GlobalKey<FormState>();
   late final List<TextEditingController> _controllers;
   bool _saved = false;
+  String _recordQuery = '';
+  late final List<Map<String, String>> _records;
   @override
-  void initState() { super.initState(); _controllers = List.generate(widget.module.fields.length, (_) => TextEditingController()); }
+  void initState() {
+    super.initState();
+    _controllers = List.generate(widget.module.fields.length, (_) => TextEditingController());
+    _records = List.generate(3, (index) => {
+      for (var i = 0; i < widget.module.fields.length; i++)
+        widget.module.fields[i]: 'مثال ${index + 1} — ${widget.module.fields[i]}',
+    });
+  }
   @override
   void dispose() { for (final controller in _controllers) { controller.dispose(); } super.dispose(); }
+
+  Future<void> _addRecord() async {
+    final controllers = List.generate(widget.module.fields.length, (_) => TextEditingController());
+    final formKey = GlobalKey<FormState>();
+    final record = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text('إضافة سجل — ${widget.module.title}'),
+          content: SizedBox(
+            width: 440,
+            child: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < widget.module.fields.length; i++) ...[
+                      TextFormField(
+                        controller: controllers[i],
+                        decoration: InputDecoration(labelText: widget.module.fields[i]),
+                        validator: (value) => value == null || value.trim().isEmpty
+                            ? 'هذا الحقل مطلوب'
+                            : null,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () {
+                if (!formKey.currentState!.validate()) return;
+                Navigator.pop(dialogContext, {
+                  for (var i = 0; i < widget.module.fields.length; i++)
+                    widget.module.fields[i]: controllers[i].text.trim(),
+                });
+              },
+              child: const Text('إضافة محلية'),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final controller in controllers) { controller.dispose(); }
+    if (record != null && mounted) {
+      setState(() { _records.insert(0, record); _saved = false; });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('أضيف السجل إلى بيانات المعاينة المحلية فقط.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,9 +198,74 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
           const SizedBox(height: 12), Text('أقسام الواجهة', style: Theme.of(context).textTheme.titleMedium),
           for (final field in module.fields) Card(child: ListTile(leading: const Icon(Icons.view_list_outlined), title: Text(field), subtitle: const Text('قسم جاهز للربط في المرحلة التالية.'))),
         ]);
-        return SingleChildScrollView(padding: const EdgeInsets.all(18), child: wide
-          ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: overview), const SizedBox(width: 16), Expanded(child: form)])
-          : Column(children: [overview, const SizedBox(height: 14), form]));
+        final filteredRecords = _records.where((record) => record.values.any(
+          (value) => value.toLowerCase().contains(_recordQuery.trim().toLowerCase()),
+        )).toList();
+        final recordsPanel = Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Expanded(child: Text('سجلات تجريبية', style: Theme.of(context).textTheme.titleLarge)),
+                Text('${_records.length} سجل'),
+                const SizedBox(width: 8),
+                FilledButton.tonalIcon(
+                  key: const ValueKey('module-add-record'),
+                  onPressed: _addRecord,
+                  icon: const Icon(Icons.add),
+                  label: const Text('إضافة سجل'),
+                ),
+              ]),
+              const SizedBox(height: 10),
+              TextField(
+                key: const ValueKey('module-record-search'),
+                onChanged: (value) => setState(() => _recordQuery = value),
+                decoration: const InputDecoration(
+                  labelText: 'ابحث في السجلات',
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              if (filteredRecords.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(18),
+                  child: Text('لا توجد سجلات مطابقة. جرّب عبارة أخرى أو أضف سجلاً جديداً.'),
+                )
+              else
+                for (final record in filteredRecords)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.description_outlined),
+                      title: Text(record.values.first),
+                      subtitle: Text(record.entries.skip(1).map((e) => '${e.key}: ${e.value}').join(' • ')),
+                      trailing: IconButton(
+                        tooltip: 'حذف من المعاينة',
+                        onPressed: () => setState(() => _records.remove(record)),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: 4),
+              const Text('هذه السجلات افتراضية ومؤقتة داخل الشاشة؛ لا تُحفظ في الخادم أو قاعدة بيانات.',
+                style: TextStyle(color: Colors.grey)),
+            ]),
+          ),
+        );
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(18),
+          child: Column(children: [
+            wide
+              ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: overview),
+                  const SizedBox(width: 16),
+                  Expanded(child: form),
+                ])
+              : Column(children: [overview, const SizedBox(height: 14), form]),
+            const SizedBox(height: 16),
+            recordsPanel,
+          ]),
+        );
       }),
     ));
   }
