@@ -1278,6 +1278,60 @@
       "visibility": "private",
       "stage": "professional",
       "reviewStatus": "needs_review"
+    },
+    {
+      "id": "microsoft_access",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "مايكروسوفت أكسس",
+        "en": "Microsoft Access"
+      },
+      "description": {
+        "ar": "إدارة قواعد البيانات باستخدام Microsoft Access",
+        "en": "إدارة قواعد البيانات باستخدام Microsoft Access"
+      },
+      "path": "academies/programming/courses/microsoft_access/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "autodesk_3ds_max",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أوتوديسك ثري دي ماكس",
+        "en": "Autodesk 3ds Max"
+      },
+      "description": {
+        "ar": "النمذجة والتصميم ثلاثي الأبعاد باستخدام Autodesk 3ds Max",
+        "en": "النمذجة والتصميم ثلاثي الأبعاد باستخدام Autodesk 3ds Max"
+      },
+      "path": "academies/programming/courses/autodesk_3ds_max/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_premiere",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي بريمير",
+        "en": "Adobe Premiere"
+      },
+      "description": {
+        "ar": "تحرير الفيديو باستخدام Adobe Premiere",
+        "en": "تحرير الفيديو باستخدام Adobe Premiere"
+      },
+      "path": "academies/programming/courses/adobe_premiere/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
     }
   ]
 }
