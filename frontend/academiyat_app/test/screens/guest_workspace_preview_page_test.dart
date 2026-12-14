@@ -97,7 +97,9 @@ void main() {
     ];
 
     for (final role in roles) {
-      await tester.tap(find.text('الدخول كـ $role'));
+      final roleEntry = find.text('الدخول كـ $role');
+      await tester.ensureVisible(roleEntry);
+      await tester.tap(roleEntry);
       await tester.pumpAndSettle();
       expect(find.text('أنت الآن تستعرض: $role · وضع تجريبي للقراءة والتجربة'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.grid_view_rounded));
