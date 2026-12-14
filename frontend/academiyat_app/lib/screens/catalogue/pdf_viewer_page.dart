@@ -5,11 +5,13 @@ class PdfViewerPage extends StatefulWidget {
   const PdfViewerPage({
     required this.title,
     required this.pdfUrl,
+    this.openPdf,
     super.key,
   });
 
   final String title;
   final String pdfUrl;
+  final Future<bool> Function(Uri uri)? openPdf;
 
   @override
   State<PdfViewerPage> createState() => _PdfViewerPageState();
@@ -26,7 +28,8 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
     });
     try {
       final uri = Uri.parse(widget.pdfUrl);
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final opened = await (widget.openPdf?.call(uri) ??
+          launchUrl(uri, mode: LaunchMode.externalApplication));
       if (!opened && mounted) {
         setState(() => _error = 'تعذر فتح ملف PDF في عارض خارجي.');
       }
