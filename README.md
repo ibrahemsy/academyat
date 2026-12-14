@@ -113,3 +113,16 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 - يمكن استعراض نماذج لوحات التحكم والقوائم والدورات والدروس والاختبارات التفاعلية التجريبية.
 - لا تتطلب تسجيل الدخول، ولا تستدعي واجهات API، ولا تنشئ حسابات أو تسجيلات أو مدفوعات حقيقية.
 - هذه مساحة محاكاة للواجهات وسير الاستخدام وليست بديلاً عن اختبار الصلاحيات والتكاملات في بيئة تشغيل فعلية.
+
+
+### بناء نسخة العرض المستقلة (دون خادم أو تسجيل دخول)
+
+أُضيف مدخل تشغيل منفصل: `frontend/academiyat_app/lib/main_demo.dart`. هذا المدخل يفتح شاشة اختيار الأدوار مباشرة ولا يستورد إعدادات API أو خدمات المصادقة أو الدفع.
+
+يمكن بناء النسخ محلياً من مجلد `frontend/academiyat_app` بعد تثبيت Flutter:
+
+- الويب: `flutter build web --release --base-href ./ -t lib/main_demo.dart`
+- Android APK: `flutter build apk --release -t lib/main_demo.dart`
+- Windows x64: `flutter create --platforms=windows --project-name my_academy_demo --org com.myacademy .` ثم `flutter build windows --release -t lib/main_demo.dart`
+
+أضيف سير GitHub Actions مستقل باسم **MY ACADEMY Demo Builds** لبناء الويب وAPK وWindows ورفعها كملفات artifacts. هذه حزم عرض منفصلة عن تطبيق الإنتاج، ولا تحتاج إلى عنوان خادم أو حساب مستخدم. بعد اكتمال البناء، تظهر الملفات في قسم Artifacts ضمن تشغيل سير العمل على GitHub.
