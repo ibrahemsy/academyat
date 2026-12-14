@@ -57,6 +57,34 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Generate iOS platform scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=ios --project-name my_academy_demo --org com.myacademy .
+      - name: Build standalone iOS demo (unsigned)
+        working-directory: frontend/academiyat_app
+        run: flutter build ios --release --no-codesign -t lib/main_demo.dart
+      - name: Package unsigned iOS app
+        working-directory: frontend/academiyat_app
+        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app "$RUNNER_TEMP/my-academy-demo-ios-unsigned.zip"
+      - name: Upload unsigned iOS demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-academy-demo-ios-unsigned
+          path: ${{ runner.temp }}/my-academy-demo-ios-unsigned.zip
+          if-no-files-found: error
+          retention-days: 30
+
   build-windows:
     runs-on: windows-latest
     steps:
