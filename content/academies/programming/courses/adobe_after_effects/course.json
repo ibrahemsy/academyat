@@ -8,8 +8,8 @@
     "en": "Adobe After Effects"
   },
   "description": {
-    "ar": "المؤثرات البصرية والرسوم المتحركة باستخدام Adobe After Effects",
-    "en": "المؤثرات البصرية والرسوم المتحركة باستخدام Adobe After Effects"
+    "ar": "دورة متدرجة في المؤثرات البصرية والرسوم المتحركة باستخدام Adobe After Effects، تشمل التراكيب والطبقات والمفاتيح الزمنية والأقنعة وتتبع الحركة والتركيب البصري والهوية الحركية والتصدير.",
+    "en": "A progressive Adobe After Effects curriculum covering compositions, layers, keyframes, masks, motion tracking, visual compositing, motion identity and rendering."
   },
   "departmentId": "information_technology_engineering",
   "academic": {
@@ -103,7 +103,7 @@
   },
   "contentVersion": 1,
   "createdAt": "2026-12-14T00:00:00Z",
-  "updatedAt": "2026-12-14T00:00:00Z",
+  "updatedAt": "2026-12-14T14:50:00Z",
   "provenance": {
     "source": "spa_training_flyer",
     "sourceFile": "image.webp",
@@ -112,6 +112,6 @@
   "importMetadata": {
     "departmentId": "information_technology_engineering",
     "titleVerifiedFromSourceImage": true,
-    "contentStatus": "level_scaffolds_created_lessons_pending_authoring"
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review"
   }
 }
