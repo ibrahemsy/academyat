@@ -279,6 +279,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                                       builder: (_) => CourseDetailPage(
                                         academyId: academyId,
                                         courseId: courseId,
+                                        initialEnrollmentId: e['enrollmentId']?.toString(),
                                         courseSummary: {
                                           'id': courseId,
                                           'academyId': academyId,
