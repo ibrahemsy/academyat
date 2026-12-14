@@ -1,4 +1,5 @@
 import 'package:academiyat_app/screens/catalogue/platform_ui_catalog_page.dart';
+import 'package:academiyat_app/screens/catalogue/guest_workspace_preview_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,4 +49,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مستخدم تجريبي'), findsNothing);
   });
+  testWidgets('guest preview opens the shared 33-module catalogue', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+
+    await tester.tap(find.byIcon(Icons.dashboard_customize_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دليل واجهات MY ACADEMY'), findsOneWidget);
+    expect(find.text('33 وحدة واجهة · 8 مجموعات'), findsOneWidget);
+  });
+
 }
