@@ -5,25 +5,211 @@
   "courseId": "adobe_indesign",
   "title": {
     "en": "Intermediate",
-    "ar": "متوسط"
+    "ar": "المتوسط"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى المتوسط في Adobe InDesign.",
+    "en": "Intermediate Adobe InDesign level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_3_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l3_d1",
+          "title": {
+            "ar": "الجداول وتنسيق البيانات",
+            "en": "الجداول وتنسيق البيانات"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ الجداول داخل إطارات النص، واضبط الصفوف والأعمدة والحدود والتعبئة. استخدم أنماط الخلايا والجداول لتوحيد التقارير والقوائم الطويلة.",
+                  "en": "Create tables in text frames and format rows, columns, strokes and fills. Use table and cell styles for consistent reports."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l3_d2",
+          "title": {
+            "ar": "الصور المرتبطة وإدارة الروابط",
+            "en": "الصور المرتبطة وإدارة الروابط"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "راقب Links panel لتحديث الصور ومعالجة الروابط المفقودة. تحقق من الدقة الفعلية Effective PPI، وقرر متى تستخدم الصور المرتبطة أو المضمنة.",
+                  "en": "Use the Links panel to update images and resolve missing links. Check effective PPI and choose linked or embedded assets deliberately."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l3_d3",
+          "title": {
+            "ar": "القوائم والترقيم والفهارس",
+            "en": "القوائم والترقيم والفهارس"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ قوائم نقطية ورقمية، واستخدم ترقيم الأقسام والمستويات. تعرف إلى إعدادات الفهرس وجدول المحتويات المبني على أنماط الفقرات.",
+                  "en": "Create bulleted and numbered lists and configure multilevel numbering. Build tables of contents from paragraph styles."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l3_d4",
+          "title": {
+            "ar": "المستندات الطويلة وBook",
+            "en": "المستندات الطويلة وBook"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "قسّم المنشورات الكبيرة إلى مستندات ضمن Book، ووحّد ترقيم الصفحات والأنماط والألوان. حدّث الفهارس وجدول المحتويات بعد اكتمال التحرير.",
+                  "en": "Organize long publications with Book files and synchronize numbering, styles and swatches. Update indexes and contents after editing."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l3_d5",
+          "title": {
+            "ar": "النماذج التفاعلية والروابط",
+            "en": "النماذج التفاعلية والروابط"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ أزراراً وحقولاً وروابط داخلية وخارجية عند إعداد PDF تفاعلي. اختبر ترتيب التنقل وأسماء الحقول وسلوك الملف في قارئ PDF المستهدف.",
+                  "en": "Create buttons, form fields and hyperlinks for interactive PDFs. Test navigation order, field names and behavior in the target PDF reader."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 3
   }
 }
