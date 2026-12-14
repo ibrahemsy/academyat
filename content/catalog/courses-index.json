@@ -1296,6 +1296,24 @@
       "visibility": "private",
       "stage": "professional",
       "reviewStatus": "needs_review"
+    },
+    {
+      "id": "english_outcomes_4",
+      "academyId": "programming",
+      "departmentId": "languages",
+      "title": {
+        "ar": "اللغة الإنكليزية – Outcomes 4",
+        "en": "English Language – Outcomes 4"
+      },
+      "description": {
+        "ar": "دورة اللغة الإنكليزية وفق عنوان Outcomes 4 الوارد في الإعلان.",
+        "en": "English language course identified by the Outcomes 4 title in the supplied flyer."
+      },
+      "path": "academies/programming/courses/english_outcomes_4/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
     }
   ]
 }
