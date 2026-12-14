@@ -11,12 +11,15 @@ import 'live_sessions_page.dart';
 import 'pdf_viewer_page.dart';
 import 'video_player_page.dart';
 
+typedef LevelDetailLoader = Future<Map<String, dynamic>> Function();
+
 class LevelDetailPage extends StatefulWidget {
   const LevelDetailPage({
     required this.academyId,
     required this.courseId,
     required this.levelId,
     this.enrollmentId,
+    this.loadLevel,
     super.key,
   });
 
@@ -24,6 +27,7 @@ class LevelDetailPage extends StatefulWidget {
   final String courseId;
   final String levelId;
   final String? enrollmentId;
+  final LevelDetailLoader? loadLevel;
 
   @override
   State<LevelDetailPage> createState() => _LevelDetailPageState();
@@ -40,7 +44,10 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     _levelFuture = _loadLevel();
   }
 
-  Future<Map<String, dynamic>> _loadLevel() async {
+  Future<Map<String, dynamic>> _loadLevel() =>
+      widget.loadLevel?.call() ?? _loadLevelFromApi();
+
+  Future<Map<String, dynamic>> _loadLevelFromApi() async {
     final token = await _auth.ensureAccessToken();
     final headers = <String, String>{};
     if (token != null && token.isNotEmpty) {
