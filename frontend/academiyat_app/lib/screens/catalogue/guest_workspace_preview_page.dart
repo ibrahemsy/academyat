@@ -455,16 +455,14 @@ class _DemoRegistrationFormState extends State<_DemoRegistrationForm> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (!_consent) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى الموافقة على شروط الطلب التجريبي.')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يرجى الموافقة على شروط الطلب التجريبي.')));
       return;
     }
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('اكتمل الإرسال التجريبي'),
-        content: Text('تم تجهيز طلب ${_nameController.text.trim()} محلياً للمعاينة. لم تُرسل أي بيانات إلى الخادم.'),
+        content: Text('تم تجهيز طلب ' + _nameController.text.trim() + ' محلياً للمعاينة. لم تُرسل أي بيانات إلى الخادم.'),
         actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق'))],
       ),
     );
@@ -499,31 +497,9 @@ class _DemoRegistrationFormState extends State<_DemoRegistrationForm> {
               textInputAction: TextInputAction.done,
               validator: (value) {
                 final email = value?.trim() ?? '';
-                return RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+
-  String? _answer;
-  bool _checked = false;
-
-  @override
-  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Text('ما الجزء الذي ينفذ التعليمات ويعالج البيانات؟'),
-      for (final option in const ['الشاشة', 'وحدة المعالجة المركزية', 'لوحة المفاتيح'])
-        RadioListTile<String>(
-          contentPadding: EdgeInsets.zero,
-          title: Text(option),
-          value: option,
-          groupValue: _answer,
-          onChanged: (v) => setState(() { _answer = v; _checked = false; }),
-        ),
-      FilledButton(onPressed: _answer == null ? null : () => setState(() => _checked = true), child: const Text('تحقق من الإجابة')),
-      if (_checked)
-        Text(_answer == 'وحدة المعالجة المركزية' ? 'إجابة صحيحة! (نتيجة افتراضية)' : 'حاول مرة أخرى. الإجابة الصحيحة: وحدة المعالجة المركزية.',
-          style: TextStyle(color: _answer == 'وحدة المعالجة المركزية' ? Colors.green : Colors.deepOrange)),
-    ],
-  )));
-}
-).hasMatch(email) ? null : 'أدخل بريداً إلكترونياً صحيحاً';
+                final at = email.indexOf('@');
+                final dot = email.lastIndexOf('.');
+                return at > 0 && dot > at + 1 && dot < email.length - 1 ? null : 'أدخل بريداً إلكترونياً صحيحاً';
               },
             ),
             CheckboxListTile(
@@ -547,10 +523,16 @@ class _DemoRegistrationFormState extends State<_DemoRegistrationForm> {
     ),
   );
 }
+
+class _DemoQuiz extends StatefulWidget {
+  const _DemoQuiz();
+  @override
+  State<_DemoQuiz> createState() => _DemoQuizState();
+}
+
 class _DemoQuizState extends State<_DemoQuiz> {
   String? _answer;
   bool _checked = false;
-
   @override
   Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -562,12 +544,17 @@ class _DemoQuizState extends State<_DemoQuiz> {
           title: Text(option),
           value: option,
           groupValue: _answer,
-          onChanged: (v) => setState(() { _answer = v; _checked = false; }),
+          onChanged: (value) => setState(() { _answer = value; _checked = false; }),
         ),
-      FilledButton(onPressed: _answer == null ? null : () => setState(() => _checked = true), child: const Text('تحقق من الإجابة')),
+      FilledButton(
+        onPressed: _answer == null ? null : () => setState(() => _checked = true),
+        child: const Text('تحقق من الإجابة'),
+      ),
       if (_checked)
-        Text(_answer == 'وحدة المعالجة المركزية' ? 'إجابة صحيحة! (نتيجة افتراضية)' : 'حاول مرة أخرى. الإجابة الصحيحة: وحدة المعالجة المركزية.',
-          style: TextStyle(color: _answer == 'وحدة المعالجة المركزية' ? Colors.green : Colors.deepOrange)),
+        Text(
+          _answer == 'وحدة المعالجة المركزية' ? 'إجابة صحيحة! (نتيجة افتراضية)' : 'حاول مرة أخرى. الإجابة الصحيحة: وحدة المعالجة المركزية.',
+          style: TextStyle(color: _answer == 'وحدة المعالجة المركزية' ? Colors.green : Colors.deepOrange),
+        ),
     ],
   )));
 }
