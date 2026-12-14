@@ -25,6 +25,9 @@ public static class ManualCourseOrderReviewPolicy
             if (Rune.DecodeFromUtf16(remaining, out _, out var consumed) != OperationStatus.Done)
                 return false;
 
+            var rune = Rune.GetRuneAt(remaining, 0);
+            if (rune.Value is <= 0x08 or 0x0B or 0x0C or (>= 0x0E and <= 0x1F) or 0x7F)
+                return false;
             if (++count > MaximumNoteLength) return false;
             remaining = remaining[consumed..];
         }
