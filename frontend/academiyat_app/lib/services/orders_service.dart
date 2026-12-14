@@ -281,7 +281,8 @@ class OrdersService {
     if (decision != 'approve' && decision != 'reject') {
       throw ArgumentError.value(decision, 'decision', 'قرار المراجعة غير صالح.');
     }
-    if (!_hasWellFormedUtf16(note) ||\n        note.runes.length > 1000 ||
+    if (!_hasWellFormedUtf16(note) ||
+        note.runes.length > 1000 ||
         note.contains(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'))) {
       throw ArgumentError.value(note, 'note', 'ملاحظة المراجعة غير صالحة أو أطول من الحد المسموح.');
     }
