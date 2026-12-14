@@ -435,6 +435,26 @@ void main() {
       );
     });
 
+    test('rejects non-string order identifiers in manual-review responses', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+          'orderId': 111,
+          'status': 'paid',
+        })),
+      );
+
+      expect(
+        service.reviewOrder(
+          academyId: 'academy-1',
+          orderId: '11111111-1111-4111-8111-111111111111',
+          decision: 'approve',
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('rejects unsupported review decisions before making a request', () async {
       var requested = false;
       final service = OrdersService(
