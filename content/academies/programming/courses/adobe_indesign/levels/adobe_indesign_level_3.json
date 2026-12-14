@@ -201,7 +201,253 @@
       ]
     }
   ],
-  "assessments": [],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_3_quiz",
+      "title": {
+        "ar": "اختبار المستوى 3",
+        "en": "Level 3 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_3_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Links Panel؟",
+            "en": "ما فائدة Links Panel؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إدارة الصور والملفات المرتبطة",
+                "en": "إدارة الصور والملفات المرتبطة"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إدارة كلمات المرور",
+                "en": "إدارة كلمات المرور"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء الجداول فقط",
+                "en": "إنشاء الجداول فقط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إدارة الصفحات الرئيسية",
+                "en": "إدارة الصفحات الرئيسية"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_3_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "من أين يمكن بناء Table of Contents؟",
+            "en": "من أين يمكن بناء Table of Contents؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "أنماط الفقرات",
+                "en": "أنماط الفقرات"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "أسماء الصور",
+                "en": "أسماء الصور"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ألوان الخلفية",
+                "en": "ألوان الخلفية"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "أرقام الملفات",
+                "en": "أرقام الملفات"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_3_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Book في InDesign؟",
+            "en": "ما فائدة Book في InDesign؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تنظيم عدة مستندات ضمن منشور طويل",
+                "en": "تنظيم عدة مستندات ضمن منشور طويل"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ضغط مستند واحد",
+                "en": "ضغط مستند واحد"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تحويل النص إلى مسارات",
+                "en": "تحويل النص إلى مسارات"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إدارة حسابات المستخدمين",
+                "en": "إدارة حسابات المستخدمين"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_3_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي ينبغي اختباره في PDF تفاعلي؟",
+            "en": "ما الذي ينبغي اختباره في PDF تفاعلي؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الروابط وترتيب التنقل والحقول",
+                "en": "الروابط وترتيب التنقل والحقول"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "سرعة الإنترنت فقط",
+                "en": "سرعة الإنترنت فقط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "دقة الشاشة فقط",
+                "en": "دقة الشاشة فقط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم الطابعة",
+                "en": "اسم الطابعة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_3_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يساعد على تقييم جودة الصورة الموضوعة؟",
+            "en": "ما الذي يساعد على تقييم جودة الصورة الموضوعة؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "Effective PPI",
+                "en": "Effective PPI"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الصفحات",
+                "en": "عدد الصفحات"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لون الإطار",
+                "en": "لون الإطار"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم الطبقة",
+                "en": "اسم الطبقة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
     "source": "curriculum_authoring",
