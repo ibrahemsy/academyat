@@ -7,7 +7,10 @@ import '../auth/auth_page.dart';
 import '../admin/academy_workspace_page.dart';
 
 class InstitutionWorkspacePage extends StatefulWidget {
-  const InstitutionWorkspacePage({super.key});
+  const InstitutionWorkspacePage({this.loadMemberships, super.key});
+
+  /// Optional data source for deterministic previews and widget tests.
+  final Future<List<Map<String, dynamic>>> Function()? loadMemberships;
 
   @override
   State<InstitutionWorkspacePage> createState() => _InstitutionWorkspacePageState();
@@ -23,7 +26,11 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
     _memberships = _load();
   }
 
-  Future<List<Map<String, dynamic>>> _load() async {
+  Future<List<Map<String, dynamic>>> _load() {
+    return widget.loadMemberships?.call() ?? _loadFromApi();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     final response = await http.get(
@@ -32,7 +39,7 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
     ).timeout(const Duration(seconds: 15));
     if (response.statusCode == 401) {
       await _auth.clearToken();
-      throw Exception('انتهت الجلسة.');
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
     }
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل عضويات المؤسسة (HTTP ${response.statusCode})');
@@ -52,6 +59,13 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
         .toList();
   }
 
+  Future<void> _openLogin() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+    );
+    if (mounted) setState(() => _memberships = _load());
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -61,6 +75,7 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
           title: const Text('مساحة المؤسسة'),
           actions: [
             IconButton(
+              tooltip: 'تحديث العضويات',
               icon: const Icon(Icons.refresh),
               onPressed: () => setState(() => _memberships = _load()),
             ),
@@ -73,33 +88,79 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
+              final message = snapshot.error
+                  .toString()
+                  .replaceFirst('Exception: ', '');
+              final requiresAuthentication =
+                  message.contains('سجّل الدخول') || message.contains('انتهت الجلسة');
               return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () async {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const AuthPage()),
-                        );
-                        setState(() => _memberships = _load());
-                      },
-                      child: const Text('تسجيل الدخول'),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.business_outlined, size: 44),
+                        const SizedBox(height: 12),
+                        Text(message, textAlign: TextAlign.center),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 10,
+                          runSpacing: 8,
+                          children: [
+                            FilledButton.icon(
+                              onPressed: () => setState(() => _memberships = _load()),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('إعادة المحاولة'),
+                            ),
+                            if (requiresAuthentication)
+                              OutlinedButton.icon(
+                                onPressed: _openLogin,
+                                icon: const Icon(Icons.login),
+                                label: const Text('تسجيل الدخول'),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               );
             }
             final list = snapshot.data ?? [];
             if (list.isEmpty) {
-              return const Center(
+              return Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text(
-                    'لا توجد عضويات إدارية لمؤسسة. استخدم مساحة الأكاديميات إن كنت مديراً لأكاديمية.',
-                    textAlign: TextAlign.center,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.business_center_outlined, size: 48),
+                      const SizedBox(height: 12),
+                      Text(
+                        'لا توجد عضويات إدارية لمؤسسة.',
+                        style: Theme.of(context).textTheme.titleMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'إذا كنت مديراً لأكاديمية، يمكنك فتح مساحة الأكاديميات بدلاً من مساحة المؤسسة.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      OutlinedButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AcademyWorkspacePage(),
+                            ),
+                          );
+                        },
+                        child: const Text('فتح مساحة الأكاديميات'),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -107,6 +168,11 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Text(
+                  'المؤسسات التي تديرها',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
                 for (final m in list)
                   Card(
                     child: ListTile(
