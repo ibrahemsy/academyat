@@ -69,4 +69,51 @@ void main() {
     expect(find.textContaining('تفاصيل افتراضية للمعاينة فقط'), findsOneWidget);
   });
 
+  testWidgets('all 19 role entry buttons open their matching demo workspace', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+
+    const roles = [
+      'زائر',
+      'المدير العام',
+      'مدير الأكاديمية',
+      'المدرّس',
+      'المدرّس الخصوصي',
+      'المدرّب',
+      'الطالب',
+      'المؤسسة التعليمية',
+      'صانع المحتوى',
+      'ولي الأمر',
+      'المشرف الأكاديمي',
+      'موظف القبول والتسجيل',
+      'المسؤول المالي',
+      'مشرف المحتوى',
+      'الدعم الفني وخدمة المستخدمين',
+      'مشرف الاختبارات',
+      'مدير الموارد البشرية',
+      'مسؤول الشهادات',
+      'الشريك والجهة الراعية',
+    ];
+
+    for (final role in roles) {
+      await tester.tap(find.text('الدخول كـ $role'));
+      await tester.pumpAndSettle();
+      expect(find.text('أنت الآن تستعرض: $role · وضع تجريبي للقراءة والتجربة'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.grid_view_rounded));
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('compact layout exposes horizontally scrollable section navigation', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+
+    await tester.tap(find.text('الدخول كـ الطالب'));
+    await tester.pumpAndSettle();
+    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsWidgets);
+  });
+
 }
