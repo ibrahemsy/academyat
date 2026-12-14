@@ -201,7 +201,253 @@
       ]
     }
   ],
-  "assessments": [],
+  "assessments": [
+    {
+      "id": "adobe_illustrator_level_1_quiz",
+      "title": {
+        "ar": "اختبار المستوى 1",
+        "en": "Level 1 Quiz"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_illustrator_level_1_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الميزة الأساسية للرسوم المتجهية؟",
+            "en": "ما الميزة الأساسية للرسوم المتجهية؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إمكانية تكبيرها دون فقدان الحدة",
+                "en": "إمكانية تكبيرها دون فقدان الحدة"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تتكون دائماً من بكسلات",
+                "en": "تتكون دائماً من بكسلات"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لا يمكن تعديل ألوانها",
+                "en": "لا يمكن تعديل ألوانها"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تستخدم للصور الفوتوغرافية فقط",
+                "en": "تستخدم للصور الفوتوغرافية فقط"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_1_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "أي صيغة تحفظ مشروع Illustrator قابلاً للتحرير؟",
+            "en": "أي صيغة تحفظ مشروع Illustrator قابلاً للتحرير؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "JPG",
+                "en": "JPG"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "AI",
+                "en": "AI"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "GIF",
+                "en": "GIF"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "BMP",
+                "en": "BMP"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_1_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Artboard؟",
+            "en": "ما وظيفة Artboard؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إدارة ألواح الرسم ومناطق التصميم",
+                "en": "إدارة ألواح الرسم ومناطق التصميم"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "حذف الطبقات",
+                "en": "حذف الطبقات"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تغيير حجم الخط فقط",
+                "en": "تغيير حجم الخط فقط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "ضغط الصور",
+                "en": "ضغط الصور"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_1_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "أي عنصر يحدد لون داخل الشكل؟",
+            "en": "أي عنصر يحدد لون داخل الشكل؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "Stroke",
+                "en": "Stroke"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "Fill",
+                "en": "Fill"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "Opacity فقط",
+                "en": "Opacity فقط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "Anchor Point",
+                "en": "Anchor Point"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_1_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الفرق الأساسي بين Vector وRaster؟",
+            "en": "ما الفرق الأساسي بين Vector وRaster؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "كلاهما بكسلات",
+                "en": "كلاهما بكسلات"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "Vector مسارات ونقاط، وRaster بكسلات",
+                "en": "Vector مسارات ونقاط، وRaster بكسلات"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "Raster لا يحتوي ألواناً",
+                "en": "Raster لا يحتوي ألواناً"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "Vector لا يمكن طباعته",
+                "en": "Vector لا يمكن طباعته"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
     "source": "curriculum_authoring",
