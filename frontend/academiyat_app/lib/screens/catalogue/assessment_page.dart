@@ -233,6 +233,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
                   const SizedBox(height: 12),
                 ],
                 FilledButton.icon(
+                  onPressed: _submitting || questions.isEmpty || (_resultMessage != null && !_resultIsError) ? null : _submit,
                   icon: _submitting
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.send),
