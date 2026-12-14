@@ -4,26 +4,458 @@
   "id": "adobe_after_effects_level_5",
   "courseId": "adobe_after_effects",
   "title": {
-    "en": "Professional",
-    "ar": "احترافي"
+    "ar": "الاحترافي",
+    "en": "Professional"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى الاحترافي في المؤثرات البصرية والرسوم المتحركة باستخدام After Effects.",
+    "en": "Professional visual effects and motion graphics level in After Effects."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
-  "assessments": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_after_effects_level_5_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_after_effects_l5_d1",
+          "title": {
+            "ar": "تصميم الهوية الحركية Motion Graphics",
+            "en": "After Effects workspace and panels"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حوّل عناصر الهوية البصرية إلى حركة تشمل الشعار والعناوين والأشكال والألوان. حدد قواعد الحركة والسرعة والانتقال لتبقى متسقة عبر الفيديوهات.",
+                  "en": "Animate brand elements such as logos, titles, shapes and colors. Define consistent motion, speed and transition rules across videos."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l5_d2",
+          "title": {
+            "ar": "إنشاء إعلان موشن جرافيك",
+            "en": "Creating a project and composition"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "خطط لإعلان قصير من الفكرة والسيناريو إلى لوحة المشاهد والتحريك والصوت. اجعل الرسالة واضحة خلال المدة المحددة، وراجع وضوح النص على الشاشات الصغيرة.",
+                  "en": "Plan a short motion-graphics advertisement from concept and script to storyboard, animation and sound. Keep the message clear and readable on small screens."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l5_d3",
+          "title": {
+            "ar": "تجهيز قوالب قابلة لإعادة الاستخدام",
+            "en": "Importing and organizing media"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ مشروعاً منظماً بعناصر قابلة للاستبدال مثل النصوص والشعارات والألوان. وثّق طريقة تغيير المحتوى، واختبر القالب ببيانات مختلفة قبل تسليمه.",
+                  "en": "Build reusable projects with replaceable text, logos and colors. Document customization steps and test the template with varied content."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l5_d4",
+          "title": {
+            "ar": "التصدير وإدارة الجودة",
+            "en": "Understanding and ordering layers"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اختر إعدادات Render Queue أو Media Encoder المتاحة وفق متطلبات التسليم. راجع الدقة ومعدل الإطارات والترميز والصوت والشفافية إن كانت مطلوبة.",
+                  "en": "Choose available Render Queue or Media Encoder settings for delivery. Check dimensions, frame rate, codec, audio and alpha when required."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l5_d5",
+          "title": {
+            "ar": "مشروع تطبيقي نهائي للمؤثرات والحركة",
+            "en": "Animating with keyframes"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ فيديو قصيراً يجمع نصوصاً متحركة وتركيب طبقات وتتبعاً أو Keying ومؤثرات وصوتاً. سلّم ملف المشروع والوسائط ونسخة نهائية مفحوصة.",
+                  "en": "Create a short video combining animated text, layered compositing, tracking or keying, effects and audio. Deliver the project, media and reviewed final render."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_after_effects_level_5_quiz",
+      "title": {
+        "ar": "اختبار المستوى 5",
+        "en": "Level 5 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_after_effects_level_5_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يميز الهوية الحركية؟",
+            "en": "What is the difference between a Project and a Composition?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "اتساق قواعد الحركة مع الهوية البصرية",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "استخدام حركة عشوائية",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إلغاء الألوان",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير الشعار في كل لقطة",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_5_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب أن يحدده السيناريو الإعلاني؟",
+            "en": "What do Composition settings define?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الرسالة والمشاهد والزمن",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "نوع لوحة المفاتيح",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حجم القرص فقط",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدد المجلدات",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_5_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نستخدم قوالب قابلة للتخصيص؟",
+            "en": "Why organize media into folders?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تسريع إنتاج نسخ متسقة بمحتوى مختلف",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "منع أي تعديل",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "زيادة حجم المشروع",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "حذف الأصول",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_5_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب التحقق منه عند التصدير؟",
+            "en": "How does layer order affect a composition?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الدقة ومعدل الإطارات والترميز والصوت",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "اسم المستخدم",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لون سطح المكتب",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدد النوافذ",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_5_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ماذا يتضمن التسليم الاحترافي؟",
+            "en": "What does a keyframe do?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "ملف المشروع والوسائط والنسخة النهائية المفحوصة",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "فيديو فقط دائماً",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "صورة للشاشة فقط",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم المشروع",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
     "levelNumber": 5
   }
 }
