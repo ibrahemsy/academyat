@@ -166,6 +166,23 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     }
   }
 
+  String _certificateStatusLabel(String status) {
+    switch (status) {
+      case 'issued':
+        return 'صادرة وصالحة';
+      case 'revoked':
+        return 'ملغاة';
+      default:
+        return 'حالة غير معروفة';
+    }
+  }
+
+  String _certificateCourseTitle(Map<String, dynamic> certificate) {
+    final academyId = certificate['academyId']?.toString() ?? '';
+    final courseId = certificate['courseId']?.toString() ?? '';
+    return _courseTitles['$academyId:$courseId'] ?? courseId;
+  }
+
   Future<void> _openCertificate(Map<String, dynamic> certificate) async {
     final number = certificate['certificateNumber']?.toString();
     if (number == null || number.isEmpty || certificate['status'] != 'issued') return;
@@ -325,15 +342,17 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                     children: list.map((c) {
                       final number = c['certificateNumber']?.toString() ?? '—';
                       final status = c['status']?.toString() ?? '';
-                      final courseId = c['courseId']?.toString() ?? '';
+                      final courseTitle = _certificateCourseTitle(c);
                       return Card(
                         child: ListTile(
                           leading: Icon(
-                            status == 'issued' ? Icons.verified : Icons.hourglass_empty,
-                            color: status == 'issued' ? Colors.green : null,
+                            status == 'issued' ? Icons.verified : Icons.block,
+                            color: status == 'issued' ? Colors.green : Theme.of(context).colorScheme.error,
                           ),
-                          title: Text(courseId),
-                          subtitle: Text('رقم: $number — $status'),
+                          title: Text(courseTitle),
+                          subtitle: Text(
+                            'رقم: $number — ${_certificateStatusLabel(status)}',
+                          ),
                           trailing: status == 'issued'
                               ? IconButton(
                                   icon: const Icon(Icons.open_in_new),
