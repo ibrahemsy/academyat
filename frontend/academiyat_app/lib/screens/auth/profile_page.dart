@@ -7,7 +7,10 @@ import 'auth_page.dart';
 import 'change_password_page.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({this.loadProfile, super.key});
+
+  /// Optional source for deterministic previews and widget tests.
+  final Future<Map<String, dynamic>?> Function()? loadProfile;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -23,7 +26,11 @@ class _ProfilePageState extends State<ProfilePage> {
     _profile = _load();
   }
 
-  Future<Map<String, dynamic>?> _load() async {
+  Future<Map<String, dynamic>?> _load() {
+    return widget.loadProfile?.call() ?? _loadFromApi();
+  }
+
+  Future<Map<String, dynamic>?> _loadFromApi() async {
     final token = await _auth.ensureAccessToken();
     if (token == null) return null;
     final response = await http.get(
@@ -36,7 +43,7 @@ class _ProfilePageState extends State<ProfilePage> {
         await _auth.clearToken();
         return null;
       }
-      return _load();
+      return _loadFromApi();
     }
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل الملف الشخصي (HTTP ${response.statusCode})');
@@ -44,6 +51,13 @@ class _ProfilePageState extends State<ProfilePage> {
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map) throw const FormatException('صيغة الملف الشخصي غير صحيحة');
     return Map<String, dynamic>.from(decoded);
+  }
+
+  Future<void> _openLogin() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+    );
+    if (mounted) setState(() => _profile = _load());
   }
 
   Future<void> _logout() async {
@@ -64,6 +78,7 @@ class _ProfilePageState extends State<ProfilePage> {
           title: const Text('الملف الشخصي'),
           actions: [
             IconButton(
+              tooltip: 'تحديث الملف الشخصي',
               icon: const Icon(Icons.refresh),
               onPressed: () => setState(() => _profile = _load()),
             ),
@@ -76,7 +91,46 @@ class _ProfilePageState extends State<ProfilePage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
-              return Center(child: Text(snapshot.error.toString().replaceFirst('Exception: ', '')));
+              final message = snapshot.error
+                  .toString()
+                  .replaceFirst('Exception: ', '');
+              final requiresAuthentication =
+                  message.contains('سجّل الدخول') || message.contains('انتهت الجلسة');
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.person_off_outlined, size: 44),
+                        const SizedBox(height: 12),
+                        Text(message, textAlign: TextAlign.center),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 10,
+                          runSpacing: 8,
+                          children: [
+                            FilledButton.icon(
+                              onPressed: () => setState(() => _profile = _load()),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('إعادة المحاولة'),
+                            ),
+                            if (requiresAuthentication)
+                              OutlinedButton.icon(
+                                onPressed: _openLogin,
+                                icon: const Icon(Icons.login),
+                                label: const Text('تسجيل الدخول'),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
             }
             final data = snapshot.data;
             if (data == null) {
@@ -84,15 +138,12 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    const Icon(Icons.account_circle_outlined, size: 44),
+                    const SizedBox(height: 8),
                     const Text('غير مسجّل الدخول.'),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: () async {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const AuthPage()),
-                        );
-                        setState(() => _profile = _load());
-                      },
+                      onPressed: _openLogin,
                       child: const Text('تسجيل الدخول'),
                     ),
                   ],
@@ -110,10 +161,12 @@ class _ProfilePageState extends State<ProfilePage> {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.person)),
-                  title: Text(name),
-                  subtitle: Text(email),
+                Card(
+                  child: ListTile(
+                    leading: const CircleAvatar(child: Icon(Icons.person)),
+                    title: Text(name),
+                    subtitle: Text(email),
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.badge_outlined),
@@ -128,6 +181,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 else
                   ...memberships.map((m) => Card(
                         child: ListTile(
+                          leading: const Icon(Icons.school_outlined),
                           title: Text(m['academyId']?.toString() ?? '—'),
                           subtitle: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
                         ),
