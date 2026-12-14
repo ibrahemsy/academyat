@@ -555,8 +555,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                           itemCount: _orders.length,
                           itemBuilder: (context, index) {
                             final order = _orders[index];
-                            final orderId = order['orderId']?.toString() ?? '—';
-                            final courseId = order['courseId']?.toString() ?? '—';
+                            final orderId = order['orderId'] as String;
                             final method = order['paymentMethod']?.toString() ?? '—';
                             final evidence = order['evidenceReference']?.toString() ?? '—';
                             final busy = _savingOrderId == orderId;
@@ -756,8 +755,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                           itemCount: _orders.length,
                           itemBuilder: (context, index) {
                             final order = _orders[index];
-                            final orderId = order['orderId']?.toString() ?? '—';
-                            final courseId = order['courseId']?.toString() ?? '—';
+                            final orderId = order['orderId'] as String;
                             final method = order['paymentMethod']?.toString() ?? '—';
                             final evidence = order['evidenceReference']?.toString() ?? '—';
                             final busy = _savingOrderId == orderId;
