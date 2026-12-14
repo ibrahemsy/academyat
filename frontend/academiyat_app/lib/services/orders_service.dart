@@ -232,13 +232,47 @@ class OrdersService {
   }) async {
     final normalizedAcademyId = academyId.trim();
     final normalizedOrderId = orderId.trim();
+    final orderIdPattern = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}
+    if (decision != 'approve' && decision != 'reject') {
+      throw ArgumentError.value(decision, 'decision', 'قرار المراجعة غير صالح.');
+    }
+    if (note.length > 1000) {
+      throw ArgumentError.value(note, 'note', 'ملاحظة المراجعة أطول من الحد المسموح.');
+    }
+
+    final token = await _token();
+    final response = await _post(
+      Uri.parse(
+        '$_base/api/v1/admin/academies/${Uri.encodeComponent(normalizedAcademyId)}/orders/${Uri.encodeComponent(normalizedOrderId)}/manual-review',
+      ),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'decision': decision, 'note': note}),
+    ).timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر مراجعة الطلب (HTTP ${response.statusCode})');
+    }
+
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map ||
+        decoded['orderId']?.toString() != normalizedOrderId ||
+        decoded['status'] != (decision == 'approve' ? 'paid' : 'failed')) {
+      throw const FormatException(
+        'استجابة مراجعة الدفع لا تطابق الطلب أو القرار المرسل.',
+      );
+    }
+  }
+}
+,
+    );
     if (normalizedAcademyId.isEmpty ||
         normalizedAcademyId.length > 128 ||
-        normalizedOrderId.isEmpty ||
-        normalizedOrderId.length > 128 ||
         normalizedAcademyId.contains(RegExp(r'[\x00-\x1F\x7F]')) ||
-        normalizedOrderId.contains(RegExp(r'[\x00-\x1F\x7F]'))) {
-      throw ArgumentError('معرّف الأكاديمية والطلب مطلوبان ويجب أن يكونا صالحين.');
+        !orderIdPattern.hasMatch(normalizedOrderId)) {
+      throw ArgumentError('معرّف الأكاديمية ورقم الطلب (UUID) مطلوبان ويجب أن يكونا صالحين.');
     }
     if (decision != 'approve' && decision != 'reject') {
       throw ArgumentError.value(decision, 'decision', 'قرار المراجعة غير صالح.');
