@@ -223,9 +223,9 @@ void main() {
     test('loads an individual learner-owned order', () async {
       final client = MockClient((request) async {
         expect(request.method, 'GET');
-        expect(request.url.path, '/api/v1/learning/orders/order-42');
+        expect(request.url.path, '/api/v1/learning/orders/11111111-1111-4111-8111-111111111111');
         expect(request.headers['Authorization'], 'Bearer test-access-token');
-        return _json({'id': 'order-42', 'status': 'pending_manual_review'});
+        return _json({'id': '11111111-1111-4111-8111-111111111111', 'status': 'pending_manual_review'});
       });
       final service = OrdersService(
         baseUrl: 'https://api.example.test',
@@ -233,9 +233,9 @@ void main() {
         client: client,
       );
 
-      final order = await service.getOrder('order-42');
+      final order = await service.getOrder('11111111-1111-4111-8111-111111111111');
 
-      expect(order['id'], 'order-42');
+      expect(order['id'], '11111111-1111-4111-8111-111111111111');
       expect(order['status'], 'pending_manual_review');
     });
 
@@ -244,12 +244,12 @@ void main() {
         baseUrl: 'https://api.example.test',
         auth: _TestAuthService(),
         client: MockClient((request) async {
-          expect(request.url.path, '/api/v1/learning/orders/order-42');
-          return _json({'orderId': 'order-42', 'status': 'paid'});
+          expect(request.url.path, '/api/v1/learning/orders/11111111-1111-4111-8111-111111111111');
+          return _json({'orderId': '11111111-1111-4111-8111-111111111111', 'status': 'paid'});
         }),
       );
 
-      final order = await service.getOrder('  order-42  ');
+      final order = await service.getOrder('  11111111-1111-4111-8111-111111111111  ');
       expect(order['status'], 'paid');
     });
 
@@ -260,12 +260,12 @@ void main() {
         auth: _TestAuthService(),
         client: MockClient((_) async {
           requested = true;
-          return _json({'orderId': 'order-42', 'status': 'paid'});
+          return _json({'orderId': '11111111-1111-4111-8111-111111111111', 'status': 'paid'});
         }),
       );
 
       expect(service.getOrder('   '), throwsA(isA<ArgumentError>()));
-      expect(service.getOrder('order-42\\n'), throwsA(isA<ArgumentError>()));
+      expect(service.getOrder('11111111-1111-4111-8111-111111111111\\n'), throwsA(isA<ArgumentError>()));
       expect(requested, isFalse);
     });
 
@@ -274,11 +274,11 @@ void main() {
         baseUrl: 'https://api.example.test',
         auth: _TestAuthService(),
         client: MockClient((_) async =>
-            _json({'orderId': 'different-order', 'status': 'paid'})),
+            _json({'orderId': '22222222-2222-4222-8222-222222222222', 'status': 'paid'})),
       );
 
       expect(
-        service.getOrder('order-42'),
+        service.getOrder('11111111-1111-4111-8111-111111111111'),
         throwsA(isA<FormatException>()),
       );
     });
@@ -288,13 +288,13 @@ void main() {
         baseUrl: 'https://api.example.test',
         auth: _TestAuthService(),
         client: MockClient((_) async => _json({
-          'id': 'order-42',
+          'id': '11111111-1111-4111-8111-111111111111',
           'status': 'awaiting_magic',
         })),
       );
 
       expect(
-        service.getOrder('order-42'),
+        service.getOrder('11111111-1111-4111-8111-111111111111'),
         throwsA(isA<FormatException>()),
       );
     });
@@ -308,15 +308,15 @@ void main() {
       final missingStatus = OrdersService(
         baseUrl: 'https://api.example.test',
         auth: _TestAuthService(),
-        client: MockClient((_) async => _json({'id': 'order-42', 'status': ' '})),
+        client: MockClient((_) async => _json({'id': '11111111-1111-4111-8111-111111111111', 'status': ' '})),
       );
 
       expect(
-        missingIdentity.getOrder('order-42'),
+        missingIdentity.getOrder('11111111-1111-4111-8111-111111111111'),
         throwsA(isA<FormatException>()),
       );
       expect(
-        missingStatus.getOrder('order-42'),
+        missingStatus.getOrder('11111111-1111-4111-8111-111111111111'),
         throwsA(isA<FormatException>()),
       );
     });
@@ -326,14 +326,14 @@ void main() {
         expect(request.method, 'POST');
         expect(
           request.url.path,
-          '/api/v1/admin/academies/academy-1/orders/order-42/manual-review',
+          '/api/v1/admin/academies/academy-1/orders/11111111-1111-4111-8111-111111111111/manual-review',
         );
         expect(request.headers['Authorization'], 'Bearer test-access-token');
         expect(jsonDecode(request.body), {
           'decision': 'approve',
           'note': 'Evidence verified',
         });
-        return _json({'orderId': 'order-42', 'status': 'paid', 'enrollmentCreated': true});
+        return _json({'orderId': '11111111-1111-4111-8111-111111111111', 'status': 'paid', 'enrollmentCreated': true});
       });
       final service = OrdersService(
         baseUrl: 'https://api.example.test',
@@ -343,7 +343,7 @@ void main() {
 
       await service.reviewOrder(
         academyId: 'academy-1',
-        orderId: 'order-42',
+        orderId: '11111111-1111-4111-8111-111111111111',
         decision: 'approve',
         note: 'Evidence verified',
       );
@@ -353,9 +353,9 @@ void main() {
       final client = MockClient((request) async {
         expect(
           request.url.path,
-          '/api/v1/admin/academies/academy-1/orders/order-42/manual-review',
+          '/api/v1/admin/academies/academy-1/orders/11111111-1111-4111-8111-111111111111/manual-review',
         );
-        return _json({'orderId': 'order-42', 'status': 'failed'});
+        return _json({'orderId': '11111111-1111-4111-8111-111111111111', 'status': 'failed'});
       });
       final service = OrdersService(
         baseUrl: 'https://api.example.test',
@@ -365,7 +365,7 @@ void main() {
 
       await service.reviewOrder(
         academyId: ' academy-1 ',
-        orderId: ' order-42 ',
+        orderId: ' 11111111-1111-4111-8111-111111111111 ',
         decision: 'reject',
       );
     });
@@ -375,7 +375,7 @@ void main() {
         baseUrl: 'https://api.example.test',
         auth: _TestAuthService(),
         client: MockClient((_) async => _json({
-          'orderId': 'another-order',
+          'orderId': '33333333-3333-4333-8333-333333333333',
           'status': 'paid',
         })),
       );
@@ -383,7 +383,7 @@ void main() {
       expect(
         service.reviewOrder(
           academyId: 'academy-1',
-          orderId: 'order-42',
+          orderId: '11111111-1111-4111-8111-111111111111',
           decision: 'approve',
         ),
         throwsA(isA<FormatException>()),
@@ -397,14 +397,14 @@ void main() {
         auth: _TestAuthService(),
         client: MockClient((_) async {
           requested = true;
-          return _json({'orderId': 'order-42', 'status': 'paid'});
+          return _json({'orderId': '11111111-1111-4111-8111-111111111111', 'status': 'paid'});
         }),
       );
 
       expect(
         service.reviewOrder(
           academyId: 'academy-1',
-          orderId: 'order-42',
+          orderId: '11111111-1111-4111-8111-111111111111',
           decision: 'refund',
         ),
         throwsA(isA<ArgumentError>()),
