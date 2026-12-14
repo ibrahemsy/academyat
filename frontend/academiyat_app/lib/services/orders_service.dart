@@ -285,7 +285,8 @@ class OrdersService {
 
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map ||
-        decoded['orderId']?.toString() != normalizedOrderId ||
+        decoded['orderId'] is! String ||
+        decoded['orderId'] != normalizedOrderId ||
         decoded['status'] != (decision == 'approve' ? 'paid' : 'failed')) {
       throw const FormatException(
         'استجابة مراجعة الدفع لا تطابق الطلب أو القرار المرسل.',
