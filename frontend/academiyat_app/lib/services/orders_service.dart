@@ -41,6 +41,48 @@ class OrdersService {
     }).toList();
   }
 
+  Future<({List<Map<String, dynamic>> orders, bool hasMore})> listMyOrdersPage({
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    if (limit < 1 || limit > 100 || offset < 0 || offset > 1000000) {
+      throw ArgumentError('معايير تقسيم قائمة الطلبات غير صالحة.');
+    }
+    final token = await _token();
+    final uri = Uri.parse('$_base/api/v1/learning/orders').replace(
+      queryParameters: {'limit': '$limit', 'offset': '$offset'},
+    );
+    final response = await _get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is List) {
+      final rows = _parseOrderRows(decoded, 'صيغة قائمة الطلبات غير صحيحة.');
+      return (orders: rows, hasMore: rows.length == limit);
+    }
+    if (decoded is! Map) {
+      throw const FormatException('صيغة قائمة الطلبات غير صحيحة.');
+    }
+    final rows = _parseOrderRows(
+      decoded['orders'],
+      'صيغة قائمة الطلبات غير صحيحة.',
+    );
+    if (decoded['hasMore'] is! bool) {
+      throw const FormatException('حقل متابعة صفحات الطلبات غير صحيح.');
+    }
+    final hasMore = decoded['hasMore'] as bool;
+    if (hasMore && rows.isEmpty) {
+      throw const FormatException(
+        'استجابة الطلبات تشير إلى صفحات إضافية دون إرجاع سجلات.',
+      );
+    }
+    return (orders: rows, hasMore: hasMore);
+  }
+
   Future<List<Map<String, dynamic>>> listMyOrders() async {
     const pageSize = 100;
     const maximumPages = 100;
