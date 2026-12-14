@@ -27,7 +27,7 @@
           "id": "adobe_premiere_7_0_l3_d1",
           "title": {
             "ar": "المونتاج متعدد المسارات",
-            "en": "Project workspace and panels"
+            "en": "Multitrack editing"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_premiere_7_0_l3_d2",
           "title": {
             "ar": "التحكم بالسرعة والحركة",
-            "en": "Project setup and sequence settings"
+            "en": "Speed and motion control"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_premiere_7_0_l3_d3",
           "title": {
             "ar": "تصحيح اللون الأساسي",
-            "en": "Importing video and audio media"
+            "en": "Basic color correction"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_premiere_7_0_l3_d4",
           "title": {
             "ar": "المؤثرات والفلاتر",
-            "en": "Timeline and sequence editing"
+            "en": "Effects and filters"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_premiere_7_0_l3_d5",
           "title": {
             "ar": "المزامنة والعمل مع الصوت الخارجي",
-            "en": "Saving and media organization"
+            "en": "Synchronizing external audio"
           },
           "order": 5000,
           "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا تستخدم مسارات متعددة؟",
-            "en": "What is the purpose of the Project panel?"
+            "en": "Why use multiple tracks?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تركيب الصورة والعناوين والصوت بصورة مستقلة",
-                "en": "Organize and manage media and sequences"
+                "en": "To layer picture, titles and audio independently"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "زيادة حجم الشاشة",
-                "en": "Frames per second"
+                "en": "To enlarge the screen"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تغيير نظام الملفات",
-                "en": "Find and manage files more easily"
+                "en": "To change the file system"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "حذف التسلسل",
-                "en": "Arrange clips over time on tracks"
+                "en": "To delete the sequence"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي قد يحدث عند تغيير سرعة المقطع؟",
-            "en": "What does frame rate specify?"
+            "en": "What may happen when clip speed changes?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "يتغير زمنه وقد يتأثر الصوت والإطارات",
-                "en": "Organize and manage media and sequences"
+                "en": "Duration changes and audio or frames may be affected"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "تتغير أسماء الملفات فقط",
-                "en": "Frames per second"
+                "en": "Only file names change"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تختفي كل المسارات",
-                "en": "Find and manage files more easily"
+                "en": "All tracks disappear"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "يتغير لون المشروع",
-                "en": "Arrange clips over time on tracks"
+                "en": "The project color changes"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما هدف تصحيح اللون الأساسي؟",
-            "en": "Why organize media into bins?"
+            "en": "What is the goal of basic color correction?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "موازنة التعريض والتباين وتوازن الأبيض",
-                "en": "Organize and manage media and sequences"
+                "en": "Balance exposure, contrast and white balance"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "إضافة ترجمة",
-                "en": "Frames per second"
+                "en": "Add subtitles"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "ضغط الملف",
-                "en": "Find and manage files more easily"
+                "en": "Compress the file"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير معدل الإطارات فقط",
-                "en": "Arrange clips over time on tracks"
+                "en": "Change frame rate only"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا لا تكدس المؤثرات بلا حاجة؟",
-            "en": "What is the Timeline used for?"
+            "en": "Why avoid stacking unnecessary effects?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "لتجنب بطء المعاينة والمعالجة غير الضرورية",
-                "en": "Organize and manage media and sequences"
+                "en": "To prevent slow previews and needless processing"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لزيادة عدد اللقطات",
-                "en": "Frames per second"
+                "en": "To increase the number of shots"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لإخفاء الصوت",
-                "en": "Find and manage files more easily"
+                "en": "To hide audio"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "لمنع الحفظ",
-                "en": "Arrange clips over time on tracks"
+                "en": "To prevent saving"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما طريقة شائعة لمزامنة الصوت الخارجي؟",
-            "en": "Why save sequential project versions?"
+            "en": "How can external audio commonly be synchronized?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "مقارنة شكل الموجة أو علامة مرجعية",
-                "en": "Organize and manage media and sequences"
+                "en": "Compare waveforms or a reference cue"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "تغيير حجم الخط",
-                "en": "Frames per second"
+                "en": "Change font size"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إضافة انتقال بصري",
-                "en": "Find and manage files more easily"
+                "en": "Add a visual transition"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير اسم الملف",
-                "en": "Arrange clips over time on tracks"
+                "en": "Rename the file"
               }
             }
           ],
