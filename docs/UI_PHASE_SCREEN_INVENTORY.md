@@ -196,3 +196,10 @@ Only after this gate should the integration phase map each screen action to an A
 - Added a clear route to the academy workspace when the account has no institution-admin memberships, plus a visible refresh action.
 - Added five widget tests for populated memberships, empty state, server failure, authentication failure, and refresh behavior.
 - Included the institution workspace and its tests in the standalone demo's targeted analysis/test commands. Tests are authored but remain unexecuted until a working Flutter runner is available.
+
+
+## Subscription plan management testability and validation — 2026-12-14
+
+- Added injectable plan loading and submission hooks while preserving the authenticated API path as the default runtime behavior.
+- Added widget coverage for plan/price rendering, empty state, retry after a server error, and validated plan creation through the injected submit path.
+- Included the subscription-plan screen and its widget tests in the standalone demo's targeted analyze/test commands. Tests are authored but not yet executed by a working Flutter runner.
