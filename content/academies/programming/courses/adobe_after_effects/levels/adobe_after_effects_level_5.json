@@ -27,7 +27,7 @@
           "id": "adobe_after_effects_l5_d1",
           "title": {
             "ar": "تصميم الهوية الحركية Motion Graphics",
-            "en": "After Effects workspace and panels"
+            "en": "Motion graphics identity design"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_after_effects_l5_d2",
           "title": {
             "ar": "إنشاء إعلان موشن جرافيك",
-            "en": "Creating a project and composition"
+            "en": "Creating a motion-graphics advertisement"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_after_effects_l5_d3",
           "title": {
             "ar": "تجهيز قوالب قابلة لإعادة الاستخدام",
-            "en": "Importing and organizing media"
+            "en": "Building reusable templates"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_after_effects_l5_d4",
           "title": {
             "ar": "التصدير وإدارة الجودة",
-            "en": "Understanding and ordering layers"
+            "en": "Rendering and quality management"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_after_effects_l5_d5",
           "title": {
             "ar": "مشروع تطبيقي نهائي للمؤثرات والحركة",
-            "en": "Animating with keyframes"
+            "en": "Final motion graphics and VFX project"
           },
           "order": 5000,
           "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يميز الهوية الحركية؟",
-            "en": "What is the difference between a Project and a Composition?"
+            "en": "What characterizes a motion identity?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "اتساق قواعد الحركة مع الهوية البصرية",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Motion rules consistent with the visual identity"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "استخدام حركة عشوائية",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Random movement"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إلغاء الألوان",
-                "en": "Make assets easier to find and manage"
+                "en": "Removing colors"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير الشعار في كل لقطة",
-                "en": "It determines how elements appear above one another"
+                "en": "Changing the logo in every shot"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب أن يحدده السيناريو الإعلاني؟",
-            "en": "What do Composition settings define?"
+            "en": "What should an advertisement script define?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "الرسالة والمشاهد والزمن",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "The message, scenes and timing"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "نوع لوحة المفاتيح",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Keyboard type"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "حجم القرص فقط",
-                "en": "Make assets easier to find and manage"
+                "en": "Disk size only"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "عدد المجلدات",
-                "en": "It determines how elements appear above one another"
+                "en": "Folder count"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا نستخدم قوالب قابلة للتخصيص؟",
-            "en": "Why organize media into folders?"
+            "en": "Why use customizable templates?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تسريع إنتاج نسخ متسقة بمحتوى مختلف",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "To produce consistent versions with different content faster"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "منع أي تعديل",
-                "en": "Dimensions, frame rate and duration"
+                "en": "To prevent all edits"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "زيادة حجم المشروع",
-                "en": "Make assets easier to find and manage"
+                "en": "To increase project size"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "حذف الأصول",
-                "en": "It determines how elements appear above one another"
+                "en": "To delete assets"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب التحقق منه عند التصدير؟",
-            "en": "How does layer order affect a composition?"
+            "en": "What should be checked when rendering?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "الدقة ومعدل الإطارات والترميز والصوت",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Dimensions, frame rate, codec and audio"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "اسم المستخدم",
-                "en": "Dimensions, frame rate and duration"
+                "en": "User name"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لون سطح المكتب",
-                "en": "Make assets easier to find and manage"
+                "en": "Desktop color"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "عدد النوافذ",
-                "en": "It determines how elements appear above one another"
+                "en": "Window count"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ماذا يتضمن التسليم الاحترافي؟",
-            "en": "What does a keyframe do?"
+            "en": "What does a professional handoff include?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "ملف المشروع والوسائط والنسخة النهائية المفحوصة",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "The project file, media and reviewed final render"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "فيديو فقط دائماً",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Video only in every case"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "صورة للشاشة فقط",
-                "en": "Make assets easier to find and manage"
+                "en": "A screenshot only"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "اسم المشروع",
-                "en": "It determines how elements appear above one another"
+                "en": "Project name"
               }
             }
           ],
