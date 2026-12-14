@@ -17,6 +17,7 @@ import '../creator/earnings_page.dart';
 import '../institution/institution_workspace_page.dart';
 import 'course_detail_page.dart';
 import 'guest_workspace_preview_page.dart';
+import 'platform_ui_catalog_page.dart';
 
 class AcademiyatHomePage extends StatefulWidget {
   const AcademiyatHomePage({super.key});
@@ -95,11 +96,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     if (GuestMode.isEnabled) {
       return [
         _navTile(Icons.dashboard_customize_outlined, 'معاينة جميع الأدوار والواجهات', () => go(const GuestWorkspacePreviewPage())),
+        _navTile(Icons.view_quilt_outlined, 'دليل جميع وحدات الواجهات', () => go(const PlatformUiCatalogPage())),
         _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(const AuthPage())),
       ];
     }
     return [
       _navTile(Icons.dashboard_customize_outlined, 'استعراض النسخة التجريبية كاملة', () => go(const GuestWorkspacePreviewPage())),
+      _navTile(Icons.view_quilt_outlined, 'دليل جميع وحدات الواجهات', () => go(const PlatformUiCatalogPage())),
       _navTile(Icons.school_outlined, 'لوحة التعلم', () => go(const StudentLearningPage())),
       _navTile(Icons.receipt_long_outlined, 'طلباتي / المدفوعات', () => go(const StudentOrdersPage())),
       _navTile(Icons.apartment_outlined, 'مساحة الأكاديميات', () => go(const AcademyWorkspacePage())),
@@ -131,6 +134,11 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
               tooltip: 'استعراض جميع واجهات MY ACADEMY',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GuestWorkspacePreviewPage())),
               icon: const Icon(Icons.dashboard_customize_outlined),
+            ),
+            IconButton(
+              tooltip: 'دليل جميع وحدات الواجهات',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PlatformUiCatalogPage())),
+              icon: const Icon(Icons.view_quilt_outlined),
             ),
             if (!GuestMode.isEnabled)
               IconButton(
