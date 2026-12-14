@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الغرض من ملف INDD؟",
-            "en": "ما الغرض من ملف INDD؟"
+            "en": "What is an INDD file used for?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "حفظ مشروع InDesign قابلاً للتحرير",
-                "en": "حفظ مشروع InDesign قابلاً للتحرير"
+                "en": "To save an editable InDesign project"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "ضغط الصور فقط",
-                "en": "ضغط الصور فقط"
+                "en": "To compress images only"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تشغيل الفيديو",
-                "en": "تشغيل الفيديو"
+                "en": "To play video"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "إنشاء قاعدة بيانات",
-                "en": "إنشاء قاعدة بيانات"
+                "en": "To create a database"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي توفره Parent Pages؟",
-            "en": "ما الذي توفره Parent Pages؟"
+            "en": "What do Parent Pages provide?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "عناصر متكررة عبر صفحات متعددة",
-                "en": "عناصر متكررة عبر صفحات متعددة"
+                "en": "Reusable elements across multiple pages"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "حذف الصفحات تلقائياً",
-                "en": "حذف الصفحات تلقائياً"
+                "en": "Automatic page deletion"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تغيير لغة البرنامج",
-                "en": "تغيير لغة البرنامج"
+                "en": "Changing the app language"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تحويل النص إلى صورة",
-                "en": "تحويل النص إلى صورة"
+                "en": "Converting text to images"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الفرق بين Text Frame ومحتواه؟",
-            "en": "ما الفرق بين Text Frame ومحتواه؟"
+            "en": "What is the difference between a text frame and its content?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "الإطار حاوية والمحتوى نص بداخله",
-                "en": "الإطار حاوية والمحتوى نص بداخله"
+                "en": "The frame is a container and the content is the text inside it"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لا يوجد فرق",
-                "en": "لا يوجد فرق"
+                "en": "There is no difference"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "الإطار هو ملف PDF",
-                "en": "الإطار هو ملف PDF"
+                "en": "The frame is a PDF file"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "المحتوى هو لون الصفحة",
-                "en": "المحتوى هو لون الصفحة"
+                "en": "The content is the page color"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة Baseline Grid؟",
-            "en": "ما فائدة Baseline Grid؟"
+            "en": "What is the Baseline Grid used for?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تنظيم محاذاة أسطر النص",
-                "en": "تنظيم محاذاة أسطر النص"
+                "en": "Aligning lines of text consistently"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "ضغط الصور",
-                "en": "ضغط الصور"
+                "en": "Compressing images"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إنشاء الروابط",
-                "en": "إنشاء الروابط"
+                "en": "Creating hyperlinks"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير حجم الورق",
-                "en": "تغيير حجم الورق"
+                "en": "Changing paper size"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما وظيفة Package؟",
-            "en": "ما وظيفة Package؟"
+            "en": "What does Package do?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "جمع المستند والموارد المرتبطة للتسليم",
-                "en": "جمع المستند والموارد المرتبطة للتسليم"
+                "en": "Collecting the document and linked resources for handoff"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "نشر الموقع",
-                "en": "نشر الموقع"
+                "en": "Publishing a website"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "حذف الخطوط",
-                "en": "حذف الخطوط"
+                "en": "Deleting fonts"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تحويل PDF إلى فيديو",
-                "en": "تحويل PDF إلى فيديو"
+                "en": "Converting PDF to video"
               }
             }
           ],
