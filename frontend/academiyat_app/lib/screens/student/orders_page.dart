@@ -20,6 +20,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   bool _loadingMore = false;
   bool _hasMore = false;
   int _offset = 0;
+  int _loadGeneration = 0;
   String? _error;
 
   @override
@@ -95,6 +96,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
     setState(() {
       _loading = true;
       _loadingMore = false;
@@ -108,7 +110,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
         offset: 0,
       );
       final orders = page.orders.map(_parseOrder).toList();
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _orders
           ..clear()
@@ -121,7 +123,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
         _loading = false;
       });
     } catch (e) {
-      if (mounted) {
+      if (mounted && generation == _loadGeneration) {
         setState(() {
           _error = e.toString().replaceFirst('Exception: ', '');
           _loading = false;
@@ -132,14 +134,16 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
 
   Future<void> _loadMore() async {
     if (_loadingMore || !_hasMore || _loading) return;
+    final generation = _loadGeneration;
+    final requestedOffset = _offset;
     setState(() => _loadingMore = true);
     try {
       final page = await _ordersService.listMyOrdersPage(
         limit: _pageSize,
-        offset: _offset,
+        offset: requestedOffset,
       );
       final nextOrders = page.orders.map(_parseOrder).toList();
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration || requestedOffset != _offset) return;
       setState(() {
         final knownIds = _orders.map((order) => order.orderId).toSet();
         for (final order in nextOrders) {
@@ -151,13 +155,15 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
         _hasMore = page.hasMore;
       });
     } catch (e) {
-      if (mounted) {
+      if (mounted && generation == _loadGeneration) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
         );
       }
     } finally {
-      if (mounted) setState(() => _loadingMore = false);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _loadingMore = false);
+      }
     }
   }
 
