@@ -5,25 +5,211 @@
   "courseId": "adobe_illustrator",
   "title": {
     "en": "Beginner",
-    "ar": "مبتدئ"
+    "ar": "المبتدئ"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى المبتدئ في Adobe Illustrator.",
+    "en": "Beginner Adobe Illustrator level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_illustrator_level_2_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_illustrator_l2_d1",
+          "title": {
+            "ar": "أداة القلم Pen Tool",
+            "en": "أداة القلم Pen Tool"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "ارسم مسارات مستقيمة ومنحنية باستخدام نقاط الارتكاز ومقابض الاتجاه. قلل عدد النقاط قدر الإمكان للحصول على منحنيات أنظف، وتدرب على إغلاق المسار وتعديله.",
+                  "en": "Draw straight and curved paths with anchor points and direction handles. Use fewer points for smoother curves and practice closing paths."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l2_d2",
+          "title": {
+            "ar": "تعديل المسارات ونقاط الارتكاز",
+            "en": "تعديل المسارات ونقاط الارتكاز"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف نقاطاً واحذفها وحول النقاط بين الزاوية والمنحنى. عدّل المقابض دون تشويه بقية المسار، واستخدم أدوات Anchor Point لتصحيح الانحناءات.",
+                  "en": "Add, remove and convert anchor points. Adjust handles and refine curves without introducing unnecessary distortions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l2_d3",
+          "title": {
+            "ar": "أدوات Pathfinder وShape Builder",
+            "en": "أدوات Pathfinder وShape Builder"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "ادمج الأشكال أو اطرحها أو قاطع بينها باستخدام Pathfinder. استخدم Shape Builder لتجميع المناطق وحذفها بصرياً، واحتفظ بنسخة من الأشكال الأصلية عند الحاجة.",
+                  "en": "Combine, subtract and intersect shapes with Pathfinder. Use Shape Builder to merge or remove regions while preserving source shapes when needed."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l2_d4",
+          "title": {
+            "ar": "النصوص والطباعة",
+            "en": "النصوص والطباعة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف نصاً نقطياً أو فقرياً، واضبط الخط والحجم والتباعد والمحاذاة. حوّل النص إلى مسارات فقط عند الضرورة النهائية، واحتفظ بنسخة نصية قابلة للتحرير.",
+                  "en": "Create point and area text, control typography and spacing, and outline text only when required for final delivery."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l2_d5",
+          "title": {
+            "ar": "التدرجات والشفافية",
+            "en": "التدرجات والشفافية"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ تدرجات خطية وشعاعية واضبط نقاط اللون والاتجاه. تحكم بالشفافية وأوضاع المزج، وراجع وضوح العناصر وتباينها فوق الخلفيات المختلفة.",
+                  "en": "Build linear and radial gradients, control opacity and blending, and check contrast against different backgrounds."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 2
   }
 }
