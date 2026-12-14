@@ -1,0 +1,67 @@
+name: MY ACADEMY Preview Builds
+
+on:
+  push:
+    branches: [feature/course-checkout-payment-foundation]
+    paths:
+      - 'frontend/academiyat_app/**'
+      - '.github/workflows/my-academy-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-preview:
+    name: Build browser preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate web platform files
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=web --project-name my_academy_preview --org com.myacademy .
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Build MY ACADEMY preview for web
+        working-directory: frontend/academiyat_app
+        run: flutter build web --release --target lib/demo_main.dart --base-href ./
+      - name: Upload browser preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: MY-ACADEMY-Web-Preview
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
+          retention-days: 30
+
+  windows-preview:
+    name: Build Windows preview
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Windows desktop files
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=windows --project-name my_academy_preview --org com.myacademy .
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Build MY ACADEMY preview for Windows
+        working-directory: frontend/academiyat_app
+        run: flutter build windows --release --target lib/demo_main.dart
+      - name: Package Windows preview
+        shell: pwsh
+        run: |
+          Compress-Archive -Path frontend/academiyat_app/build/windows/x64/runner/Release/* -DestinationPath MY-ACADEMY-Windows-Preview.zip -Force
+      - name: Upload Windows preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: MY-ACADEMY-Windows-Preview
+          path: MY-ACADEMY-Windows-Preview.zip
+          if-no-files-found: error
+          retention-days: 30
