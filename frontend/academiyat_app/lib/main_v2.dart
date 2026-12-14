@@ -15,7 +15,8 @@ class AcademiyatAppV2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'أكاديميات | Academiyat',
+      title: 'MY ACADEMY',
+      // Developer: ابراهيم زينب
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2457A7)),
