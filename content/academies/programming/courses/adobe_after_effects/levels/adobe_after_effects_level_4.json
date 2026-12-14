@@ -27,7 +27,7 @@
           "id": "adobe_after_effects_l4_d1",
           "title": {
             "ar": "التحريك المتقدم والتوقيت",
-            "en": "After Effects workspace and panels"
+            "en": "Advanced animation and timing"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_after_effects_l4_d2",
           "title": {
             "ar": "تقنيات الشاشة الخضراء Keying",
-            "en": "Creating a project and composition"
+            "en": "Green-screen keying techniques"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_after_effects_l4_d3",
           "title": {
             "ar": "المؤثرات البصرية والتركيب المتقدم",
-            "en": "Importing and organizing media"
+            "en": "Advanced visual effects compositing"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_after_effects_l4_d4",
           "title": {
             "ar": "إدارة الأداء والمعاينة",
-            "en": "Understanding and ordering layers"
+            "en": "Preview and performance management"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_after_effects_l4_d5",
           "title": {
             "ar": "إدارة المشاريع والقوالب",
-            "en": "Animating with keyframes"
+            "en": "Project management and pre-compositions"
           },
           "order": 5000,
           "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة Null Object؟",
-            "en": "What is the difference between a Project and a Composition?"
+            "en": "What is a Null Object useful for?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "التحكم بمجموعة طبقات دون أن يكون عنصراً مرئياً بذاته",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Controlling a group of layers without being a visible element itself"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "إضافة موسيقى",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Adding music"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تصدير الصور",
-                "en": "Make assets easier to find and manage"
+                "en": "Exporting images"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "حذف المؤثرات",
-                "en": "It determines how elements appear above one another"
+                "en": "Removing effects"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يتطلبه Keying الجيد؟",
-            "en": "What do Composition settings define?"
+            "en": "What does good keying require?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "ضبط الحواف وتسرب اللون ومراجعة خلفيات متعددة",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Refining edges, color spill and checking multiple backgrounds"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "رفع الصوت",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Raising audio"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "زيادة عدد العناوين",
-                "en": "Make assets easier to find and manage"
+                "en": "Adding more titles"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "حذف الطبقات",
-                "en": "It determines how elements appear above one another"
+                "en": "Deleting layers"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجعل التركيب مقنعاً؟",
-            "en": "Why organize media into folders?"
+            "en": "What makes a composite convincing?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "اتساق الضوء والمنظور والحركة",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Consistent lighting, perspective and motion"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "اختلاف اتجاهات الظلال",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Shadows pointing in different directions"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "ألوان عشوائية",
-                "en": "Make assets easier to find and manage"
+                "en": "Random colors"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "عدم مطابقة الحجم",
-                "en": "It determines how elements appear above one another"
+                "en": "Mismatched scale"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "كيف يمكن تحسين المعاينة؟",
-            "en": "How does layer order affect a composition?"
+            "en": "How can previews be made faster?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "خفض دقتها أو تعطيل العناصر غير اللازمة مؤقتاً",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Lower preview resolution or temporarily disable unnecessary elements"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "زيادة كل المؤثرات",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Increase every effect"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إغلاق الحفظ",
-                "en": "Make assets easier to find and manage"
+                "en": "Disable saving"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "حذف الوسائط",
-                "en": "It determines how elements appear above one another"
+                "en": "Delete media"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة Pre-composition؟",
-            "en": "What does a keyframe do?"
+            "en": "What is a pre-composition useful for?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تجميع عناصر في تركيب فرعي قابل لإعادة الاستخدام",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Grouping elements into a reusable nested composition"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "تحويل الصوت إلى صورة",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Turning audio into an image"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إزالة الطبقات",
-                "en": "Make assets easier to find and manage"
+                "en": "Removing layers"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير لغة الواجهة",
-                "en": "It determines how elements appear above one another"
+                "en": "Changing interface language"
               }
             }
           ],
