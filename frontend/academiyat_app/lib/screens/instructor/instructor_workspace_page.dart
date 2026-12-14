@@ -11,8 +11,12 @@ import 'student_progress_page.dart';
 import 'educator_credentials_page.dart';
 import 'educator_affiliations_page.dart';
 
+typedef InstructorCoursesLoader = Future<List<Map<String, dynamic>>> Function();
+
 class InstructorWorkspacePage extends StatefulWidget {
-  const InstructorWorkspacePage({super.key});
+  const InstructorWorkspacePage({this.loadCourses, super.key});
+
+  final InstructorCoursesLoader? loadCourses;
 
   @override
   State<InstructorWorkspacePage> createState() => _InstructorWorkspacePageState();
@@ -29,6 +33,8 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
+    final injectedLoader = widget.loadCourses;
+    if (injectedLoader != null) return injectedLoader();
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) {
       throw Exception('سجّل الدخول أولاً.');
@@ -220,21 +226,43 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
+              final message = snapshot.error.toString().replaceFirst('Exception: ', '');
+              final needsLogin = message.contains('سجّل الدخول') ||
+                  message.contains('انتهت الجلسة');
               return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
-                    FilledButton(
-                      onPressed: () async {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const AuthPage()),
-                        );
-                        setState(() => _courses = _load());
-                      },
-                      child: const Text('تسجيل الدخول'),
-                    ),
-                  ],
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off_outlined, size: 40),
+                      const SizedBox(height: 12),
+                      Text(message, textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => setState(() => _courses = _load()),
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('إعادة المحاولة'),
+                          ),
+                          if (needsLogin)
+                            FilledButton(
+                              onPressed: () async {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                                );
+                                if (mounted) setState(() => _courses = _load());
+                              },
+                              child: const Text('تسجيل الدخول'),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               );
             }
@@ -244,7 +272,7 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'لا توجد دورات مسندة إليك حالياً، أو أن واجهة المدرّس على الخادم لم تُفعّل بعد.',
+                    'لا توجد دورات مسندة إليك حالياً.',
                     textAlign: TextAlign.center,
                   ),
                 ),
