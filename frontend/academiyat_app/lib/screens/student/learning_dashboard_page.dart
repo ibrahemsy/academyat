@@ -23,6 +23,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   Map<String, String> _courseTitles = {};
   Map<String, Map<String, dynamic>> _courseDetails = {};
   bool _refreshing = false;
+  String? _catalogueNotice;
 
   @override
   void initState() {
@@ -119,9 +120,17 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
         setState(() {
           _courseTitles = titles;
           _courseDetails = details;
+          _catalogueNotice = null;
         });
       }
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _catalogueNotice =
+              'تعذر تحديث أسماء الدورات وتفاصيلها؛ ستبقى سجلات التسجيل متاحة باستخدام معرف الدورة.';
+        });
+      }
+    }
     return enrollments;
   }
 
@@ -246,6 +255,24 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
             padding: const EdgeInsets.all(16),
             children: [
               Text('دوراتي', style: Theme.of(context).textTheme.titleLarge),
+              if (_catalogueNotice != null) ...[
+                const SizedBox(height: 8),
+                Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.info_outline, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(_catalogueNotice!)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               FutureBuilder<List<Map<String, dynamic>>>(
                 future: _enrollments,
