@@ -2254,7 +2254,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         request.ExpectedVersion, ct);
     if (result.Success)
         await identity.RecordAuditEventAsync(reviewerId, academyId,
-            $"content.{documentType}_{request.Decision}d", documentType, documentId,
+            $"content.{documentType}_{request.Decision}", documentType, documentId,
             new JsonObject
             {
                 ["courseId"] = courseId,
