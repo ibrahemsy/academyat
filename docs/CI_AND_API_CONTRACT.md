@@ -5,9 +5,9 @@ Workflow: `.github/workflows/academiyat-ci.yml`
 
 ## Latest verification update (2026-12-14)
 
-Latest inspected PR head: `f5e6f47e940a31eb0db54f91b5cc0f1ba8b53334`. The newest pull-request run is #4485 (`49168315985`), and all six jobs (`validate-json`, `build-api`, `analyze-flutter`, `test-learning-ai`, `build-windows`, `build-ios`) are marked failed. Each job response has `steps=null`; no step output, decoded job logs, or artifacts are available. The evidence therefore does not identify a source/build/test failure and does not establish a successful build. This repeats the runner/startup-level failure pattern seen in run #4483. A push-triggered run for the documentation update, #4486 (`49170206115`), also completed with failure; its job details must be inspected before attributing that result to code or runner provisioning.
+Latest inspected PR head: `316a76531118720cc789c1bea14bf97ee004d23d`. The newest inspected pull-request run is #4865 (`49282995893`), and all six jobs (`validate-json`, `build-api`, `analyze-flutter`, `test-learning-ai`, `build-windows`, `build-ios`) are marked failed. Each job response has `steps=null`; no step output, decoded job logs, or artifacts are available. The evidence therefore does not identify a source/build/test failure and does not establish a successful build. The failure remains consistent with the earlier runner/startup-level pattern, but the exact cause is not exposed by GitHub's available job data.
 
-The current PR head includes creator payout amount validation: positive minor-unit values are limited to the maximum safe JSON/JavaScript integer (`9,007,199,254,740,991`), with boundary tests added. Those tests remain unexecuted because jobs do not expose started steps. A real HTTPS `ACADEMIYAT_API_URL` is still required for release builds. No installable release artifact is currently verified.
+The latest source change also fixes a duplicate `initState()` declaration in the academy payment-orders page; source verification confirms one initializer remains and that it creates `OrdersService` before the first load. This is not a substitute for Flutter analysis or tests. A real HTTPS `ACADEMIYAT_API_URL` is still required for release builds. No installable release artifact is currently verified.
 
 ## 1. CI jobs and likely failure modes
 
