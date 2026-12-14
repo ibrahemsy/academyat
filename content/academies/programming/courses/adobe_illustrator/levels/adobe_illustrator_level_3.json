@@ -201,7 +201,253 @@
       ]
     }
   ],
-  "assessments": [],
+  "assessments": [
+    {
+      "id": "adobe_illustrator_level_3_quiz",
+      "title": {
+        "ar": "اختبار المستوى 3",
+        "en": "Level 3 Quiz"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_illustrator_level_3_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الاستخدام المناسب لـ Symbols؟",
+            "en": "ما الاستخدام المناسب لـ Symbols؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إعادة استخدام عنصر متكرر وتحديث نسخه",
+                "en": "إعادة استخدام عنصر متكرر وتحديث نسخه"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تحويل الصورة إلى صوت",
+                "en": "تحويل الصورة إلى صوت"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حذف نقاط المسار",
+                "en": "حذف نقاط المسار"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إدارة ملفات PDF فقط",
+                "en": "إدارة ملفات PDF فقط"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_3_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ماذا تفعل Clipping Mask؟",
+            "en": "ماذا تفعل Clipping Mask؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تظهر أجزاء العمل داخل شكل قناع",
+                "en": "تظهر أجزاء العمل داخل شكل قناع"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تغير دقة الشاشة",
+                "en": "تغير دقة الشاشة"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تدمج كل الطبقات نهائياً",
+                "en": "تدمج كل الطبقات نهائياً"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تحذف اللون الأبيض",
+                "en": "تحذف اللون الأبيض"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_3_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Shape Builder؟",
+            "en": "ما وظيفة Shape Builder؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إنشاء قواعد بيانات",
+                "en": "إنشاء قواعد بيانات"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "دمج أو حذف مناطق الأشكال بصرياً",
+                "en": "دمج أو حذف مناطق الأشكال بصرياً"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تصحيح الصور الفوتوغرافية",
+                "en": "تصحيح الصور الفوتوغرافية"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إدارة الخطوط",
+                "en": "إدارة الخطوط"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_3_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Blend Tool؟",
+            "en": "ما فائدة Blend Tool؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إنشاء انتقال بين كائنات أو أشكال",
+                "en": "إنشاء انتقال بين كائنات أو أشكال"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ضغط ملف AI",
+                "en": "ضغط ملف AI"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تغيير لغة الواجهة",
+                "en": "تغيير لغة الواجهة"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تثبيت الخطوط",
+                "en": "تثبيت الخطوط"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_3_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نستخدم صورة مرجعية مقفلة؟",
+            "en": "لماذا نستخدم صورة مرجعية مقفلة؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "لمنع تحريكها أثناء إعادة الرسم",
+                "en": "لمنع تحريكها أثناء إعادة الرسم"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لجعلها متجهية تلقائياً",
+                "en": "لجعلها متجهية تلقائياً"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لإخفاء جميع الطبقات",
+                "en": "لإخفاء جميع الطبقات"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لتحويلها إلى PDF",
+                "en": "لتحويلها إلى PDF"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
     "source": "curriculum_authoring",
