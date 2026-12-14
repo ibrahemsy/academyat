@@ -4,8 +4,12 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
+typedef CreatorFinanceLoader = Future<Map<String, dynamic>> Function();
+
 class CreatorFinancePage extends StatefulWidget {
-  const CreatorFinancePage({super.key});
+  const CreatorFinancePage({super.key, this.loadFinance});
+
+  final CreatorFinanceLoader? loadFinance;
   @override
   State<CreatorFinancePage> createState() => _CreatorFinancePageState();
 }
@@ -18,7 +22,10 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
   @override
   void initState() { super.initState(); _snapshot = _load(); }
 
-  Future<Map<String, dynamic>> _load() async {
+  Future<Map<String, dynamic>> _load() =>
+      widget.loadFinance?.call() ?? _loadFromApi();
+
+  Future<Map<String, dynamic>> _loadFromApi() async {
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     final response = await http.get(
