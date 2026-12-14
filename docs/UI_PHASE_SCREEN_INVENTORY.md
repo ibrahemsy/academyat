@@ -165,3 +165,9 @@ Only after this gate should the integration phase map each screen action to an A
 ## Responsive role-selection smoke coverage
 - Extended `test/main_demo_test.dart` with a narrow mobile viewport (390×844), scroll-to-last-role navigation, opening the partner/sponsor workspace, and Flutter exception checks before and after navigation.
 - This complements the desktop root-entry smoke test and guards against a demo that works only at wide desktop sizes. The test is authored; it has not been reported as passing until a runner executes it.
+
+## Instructor learner-progress screen hardening
+- Replaced the ambiguous empty message (which mixed 'no learners' with 'interface unavailable') with a dedicated empty state and explicit refresh action.
+- Server/permission errors now offer retry; the login action appears only for authentication-related errors, rather than sending users to sign-in for HTTP 403/503 failures.
+- Added an injectable learner loader for deterministic widget tests and three tests covering empty state/refresh, server error, and authentication error states.
+- Included the new screen and tests in the demo workflow's targeted analyze/test commands. Tests are authored but not yet verified as passing by a runner.
