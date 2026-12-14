@@ -1,0 +1,51 @@
+import 'package:academiyat_app/screens/catalogue/platform_ui_catalog_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('searches the module catalogue and opens a local preview', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
+
+    expect(find.text('دليل واجهات MY ACADEMY'), findsOneWidget);
+    expect(find.text('التحقق من البريد الإلكتروني'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'بنك الأسئلة');
+    await tester.pumpAndSettle();
+    expect(find.text('بنك الأسئلة'), findsOneWidget);
+    expect(find.text('التحقق من البريد الإلكتروني'), findsNothing);
+
+    await tester.tap(find.text('بنك الأسئلة'));
+    await tester.pumpAndSettle();
+    expect(find.text('نموذج الواجهة'), findsOneWidget);
+    expect(find.text('سجلات تجريبية'), findsOneWidget);
+  });
+
+  testWidgets('validates and adds then deletes a local module record', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
+
+    await tester.tap(find.text('التحقق من البريد الإلكتروني'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('module-add-record')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة محلية'));
+    await tester.pumpAndSettle();
+    expect(find.text('هذا الحقل مطلوب'), findsWidgets);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'مستخدم تجريبي');
+    await tester.enterText(fields.at(1), 'مكتمل');
+    await tester.enterText(fields.at(2), 'تم التحقق');
+    await tester.tap(find.text('إضافة محلية'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مستخدم تجريبي'), findsOneWidget);
+    await tester.tap(find.byTooltip('حذف من المعاينة').first);
+    await tester.pumpAndSettle();
+    expect(find.text('مستخدم تجريبي'), findsNothing);
+  });
+}
