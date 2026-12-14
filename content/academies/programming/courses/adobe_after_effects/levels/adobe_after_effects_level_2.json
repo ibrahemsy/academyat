@@ -27,7 +27,7 @@
           "id": "adobe_after_effects_l2_d1",
           "title": {
             "ar": "تحريك الخصائص الأساسية",
-            "en": "After Effects workspace and panels"
+            "en": "Animating basic properties"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_after_effects_l2_d2",
           "title": {
             "ar": "محرر الرسوم البيانية Graph Editor",
-            "en": "Creating a project and composition"
+            "en": "The Graph Editor"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_after_effects_l2_d3",
           "title": {
             "ar": "الأقنعة Masks",
-            "en": "Importing and organizing media"
+            "en": "Masks"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_after_effects_l2_d4",
           "title": {
             "ar": "النصوص والعناوين المتحركة",
-            "en": "Understanding and ordering layers"
+            "en": "Animated text and titles"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_after_effects_l2_d5",
           "title": {
             "ar": "الانتقالات وبناء مشهد قصير",
-            "en": "Animating with keyframes"
+            "en": "Transitions and short scenes"
           },
           "order": 5000,
           "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي تتحكم به Position؟",
-            "en": "What is the difference between a Project and a Composition?"
+            "en": "What does Position control?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "موقع الطبقة",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "A layer's location"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لون الصوت",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Audio color"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "حجم الملف",
-                "en": "Make assets easier to find and manage"
+                "en": "File size"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "معدل الإطارات",
-                "en": "It determines how elements appear above one another"
+                "en": "Frame rate"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما وظيفة Graph Editor؟",
-            "en": "What do Composition settings define?"
+            "en": "What is the Graph Editor used for?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تشكيل تغير السرعة أو القيمة مع الزمن",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Shaping how speed or value changes over time"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "استيراد الصور",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Importing images"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تغيير اسم المشروع",
-                "en": "Make assets easier to find and manage"
+                "en": "Renaming a project"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "ضغط الفيديو",
-                "en": "It determines how elements appear above one another"
+                "en": "Compressing video"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة Mask Feather؟",
-            "en": "Why organize media into folders?"
+            "en": "What does Mask Feather do?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تنعيم حافة القناع",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Softens the mask edge"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "زيادة مدة الفيديو",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Increases video duration"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "رفع مستوى الصوت",
-                "en": "Make assets easier to find and manage"
+                "en": "Raises audio level"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير حجم النص",
-                "en": "It determines how elements appear above one another"
+                "en": "Changes text size"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب مراعاته عند تحريك العناوين؟",
-            "en": "How does layer order affect a composition?"
+            "en": "What should be considered when animating titles?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "وضوح النص ووقت القراءة والتباين",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Text clarity, reading time and contrast"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "عدد الطبقات فقط",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Layer count only"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "سرعة المعالج",
-                "en": "Make assets easier to find and manage"
+                "en": "Processor speed"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "اسم الملف",
-                "en": "It determines how elements appear above one another"
+                "en": "File name"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "متى يكون الانتقال ناجحاً؟",
-            "en": "What does a keyframe do?"
+            "en": "When is a transition effective?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "عندما يخدم المعنى والربط بين المشاهد",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "When it supports meaning and connects scenes"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "عندما يحتوي مؤثرات كثيرة",
-                "en": "Dimensions, frame rate and duration"
+                "en": "When it contains many effects"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "عندما يغطي كل النص",
-                "en": "Make assets easier to find and manage"
+                "en": "When it covers all text"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "عندما يطيل الفيديو",
-                "en": "It determines how elements appear above one another"
+                "en": "When it lengthens the video"
               }
             }
           ],
