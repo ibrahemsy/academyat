@@ -122,7 +122,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('أكاديميات'),
+          title: const Text('MY ACADEMY'),
           actions: [
             if (!GuestMode.isEnabled)
               IconButton(
@@ -171,6 +171,14 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         ),
                       const Divider(),
                       ..._workspaceLinks(popDrawer: true),
+                      const AboutListTile(
+                        icon: Icon(Icons.info_outline),
+                        applicationName: 'MY ACADEMY',
+                        applicationLegalese: 'تطوير: ابراهيم زينب',
+                        aboutBoxChildren: [
+                          Text('منصة تعليمية متعددة الأكاديميات والمراحل والمؤسسات.'),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -192,6 +200,14 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       ),
                     const Divider(),
                     ..._workspaceLinks(popDrawer: false),
+                    const AboutListTile(
+                      icon: Icon(Icons.info_outline),
+                      applicationName: 'MY ACADEMY',
+                      applicationLegalese: 'تطوير: ابراهيم زينب',
+                      aboutBoxChildren: [
+                        Text('منصة تعليمية متعددة الأكاديميات والمراحل والمؤسسات.'),
+                      ],
+                    ),
                   ],
                 ),
               ),
