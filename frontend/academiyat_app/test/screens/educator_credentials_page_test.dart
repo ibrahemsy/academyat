@@ -42,7 +42,7 @@ void main() {
     await tester.pumpWidget(page(profile: () async => null));
     await tester.pumpAndSettle();
 
-    expect(find.text('إنشاء ملف المدرّس'), findsOneWidget);
+    expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
     expect(find.text('الاسم المهني'), findsOneWidget);
     expect(find.text('إعادة التحقق'), findsNothing);
     expect(tester.takeException(), isNull);
