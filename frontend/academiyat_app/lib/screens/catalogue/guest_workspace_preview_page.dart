@@ -360,7 +360,7 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(title),
-        content: Text('$subtitle\\n\\nهذه تفاصيل افتراضية للمعاينة فقط. لا يتم إرسال بيانات أو تعديل سجلات حقيقية.'),
+        content: Text('$subtitle\n\nهذه تفاصيل افتراضية للمعاينة فقط. لا يتم إرسال بيانات أو تعديل سجلات حقيقية.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق')),
         ],
