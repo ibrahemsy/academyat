@@ -12,6 +12,9 @@ void main() {
     expect(find.text('الدخول كـ المدير العام'), findsOneWidget);
     expect(find.text('الدخول كـ المدرّس الخصوصي'), findsOneWidget);
     expect(find.text('الدخول كـ الطالب'), findsOneWidget);
+    expect(find.text('الدخول كـ مشرف الاختبارات'), findsOneWidget);
+    expect(find.text('الدخول كـ مسؤول الشهادات'), findsOneWidget);
+    expect(find.text('الدخول كـ الشريك والجهة الراعية'), findsOneWidget);
     expect(find.text('بيانات العرض لا تمثل حسابات أو سجلات حقيقية، ولا ترتبط بخدمات الدفع أو الخادم.'), findsOneWidget);
   });
 
