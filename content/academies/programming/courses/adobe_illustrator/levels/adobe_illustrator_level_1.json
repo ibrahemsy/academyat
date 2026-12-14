@@ -5,25 +5,211 @@
   "courseId": "adobe_illustrator",
   "title": {
     "en": "Foundation",
-    "ar": "تأسيسي"
+    "ar": "التأسيسي"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى التأسيسي في Adobe Illustrator.",
+    "en": "Foundation Adobe Illustrator level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_illustrator_level_1_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_illustrator_l1_d1",
+          "title": {
+            "ar": "التعرف إلى بيئة Illustrator",
+            "en": "التعرف إلى بيئة Illustrator"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "تعرف إلى مساحة العمل وشريط الأدوات واللوحات وشريط التحكم. أنشئ مستنداً جديداً وحدد وحدات القياس وعدد ألواح الرسم Artboards. احفظ العمل بصيغة AI كي تبقى العناصر المتجهية قابلة للتحرير.",
+                  "en": "Explore the workspace, toolbar and panels. Create a document, set units and artboards, and save an editable AI master."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l1_d2",
+          "title": {
+            "ar": "فهم الرسوم المتجهية والراستر",
+            "en": "فهم الرسوم المتجهية والراستر"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "ميّز بين المسارات المتجهية المبنية على نقاط ومقابض وبين الصور النقطية المبنية على وحدات بكسل. افهم متى تختار SVG أو PDF أو PNG أو JPEG، ولماذا يمكن تكبير المتجه دون فقدان الحدة.",
+                  "en": "Compare vector paths with pixel-based raster images. Choose SVG, PDF, PNG or JPEG according to the output and understand scalable vector artwork."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l1_d3",
+          "title": {
+            "ar": "الأشكال الأساسية وأدوات الرسم",
+            "en": "الأشكال الأساسية وأدوات الرسم"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ مستطيلات ودوائر ومضلعات وخطوطاً، واضبط التعبئة والحدود والسماكة والزوايا. استخدم أدوات الرسم الأساسية لبناء أيقونة بسيطة من أشكال واضحة.",
+                  "en": "Create rectangles, ellipses, polygons and lines. Set fills, strokes, weights and corners to build a simple icon."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l1_d4",
+          "title": {
+            "ar": "التحديد والتحريك والمحاذاة",
+            "en": "التحديد والتحريك والمحاذاة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Selection وDirect Selection لاختيار الكائن أو نقاطه. حرّك العناصر وانسخها ودوّرها، واستعمل Align وDistribute لترتيبها بدقة على لوح الرسم.",
+                  "en": "Use Selection and Direct Selection to manipulate objects and anchor points. Move, duplicate and rotate artwork, then align and distribute it."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l1_d5",
+          "title": {
+            "ar": "الألوان والحدود والطبقات",
+            "en": "الألوان والحدود والطبقات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ ألواناً من Swatches واضبط Fill وStroke، واستخدم لوحة Layers لتسمية العناصر وقفلها وإخفائها. نظم الرسم في طبقات واضحة قبل الانتقال إلى تصميم أكبر.",
+                  "en": "Create swatches, manage fills and strokes, and organize artwork with named, locked and hidden layers."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 1
   }
 }
