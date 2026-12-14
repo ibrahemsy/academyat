@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Global course review queue — 2026-12-15
+
+- Added an injectable review-queue loader; the authenticated admin catalog request remains the default.
+- Added three widget tests for localized course review cards and available decisions, the empty queue, and retry after a temporary error.
+- Added the review queue screen and tests to targeted Flutter analysis/test commands.
+- Authored widget-test inventory is now 102 tests across 29 test files. These tests are not verified passing until CI returns successful execution.
+
 ## Global admin dashboard form validation — 2026-12-15
 
 - Added widget tests for required academy identity and Arabic/English names, and required course identity and bilingual titles.
