@@ -19,14 +19,6 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
   final _auth = AuthService();
   late final OrdersService _ordersService;
 
-  @override
-  void initState() {
-    super.initState();
-    _ordersService = OrdersService();
-    _loadOrders();
-  }
-
-  /*INIT_STATE_REPLACEMENT*/
   List<Map<String, dynamic>> _orders = [];
   int _offset = 0;
   bool _hasMore = false;
@@ -38,6 +30,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
   @override
   void initState() {
     super.initState();
+    _ordersService = OrdersService();
     _loadOrders();
   }
 
