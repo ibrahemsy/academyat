@@ -112,7 +112,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
-    await tester.tap(find.text('الدخول كـ الطالب'));
+    final studentEntry = find.text('الدخول كـ الطالب');
+    await tester.ensureVisible(studentEntry);
+    await tester.tap(studentEntry);
     await tester.pumpAndSettle();
     expect(find.text('لوحة التعلم'), findsOneWidget);
     expect(find.byType(ChoiceChip), findsWidgets);
