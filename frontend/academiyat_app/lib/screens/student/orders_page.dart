@@ -129,7 +129,13 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
 
   Future<void> _refreshOrder(String orderId) async {
     try {
-      final localOrder = _orders.where((order) => order.orderId == orderId).firstOrNull;
+      _LocalOrder? localOrder;
+      for (final order in _orders) {
+        if (order.orderId == orderId) {
+          localOrder = order;
+          break;
+        }
+      }
       if (localOrder == null) {
         throw const FormatException('لم يعد الطلب موجوداً في القائمة؛ حدّث سجل الطلبات أولاً.');
       }
