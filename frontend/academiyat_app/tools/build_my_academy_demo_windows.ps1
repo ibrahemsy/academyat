@@ -23,7 +23,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Demo widget tests failed." }
     }
 
-    flutter analyze lib/main_demo.dart lib/screens/catalogue/guest_workspace_preview_page.dart lib/screens/catalogue/platform_ui_catalog_page.dart lib/screens/auth/forgot_password_page.dart test/screens/guest_workspace_preview_page_test.dart test/screens/platform_ui_catalog_page_test.dart test/screens/forgot_password_page_test.dart
+    flutter analyze lib/main_demo.dart lib/screens/catalogue/home_page.dart lib/screens/catalogue/guest_workspace_preview_page.dart lib/screens/auth/auth_page.dart lib/screens/catalogue/platform_ui_catalog_page.dart lib/screens/auth/forgot_password_page.dart test/screens/guest_workspace_preview_page_test.dart test/screens/platform_ui_catalog_page_test.dart test/screens/forgot_password_page_test.dart
     if ($LASTEXITCODE -ne 0) { throw "Flutter analysis failed." }
 
     flutter build windows --release -t lib/main_demo.dart
