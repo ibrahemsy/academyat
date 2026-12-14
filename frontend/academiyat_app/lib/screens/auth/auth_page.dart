@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
+import '../../services/guest_mode.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -64,6 +65,7 @@ class _AuthPageState extends State<AuthPage> {
         email: _email.text,
         password: _password.text,
       );
+      GuestMode.leave();
       if (!mounted) return;
       setState(() => _notice = 'تم تسجيل الدخول بنجاح.');
       Navigator.of(context).pop(true);
@@ -98,6 +100,7 @@ class _AuthPageState extends State<AuthPage> {
         displayName: _displayName.text,
         academyId: _academyId.text.trim().isEmpty ? null : _academyId.text.trim(),
       );
+      GuestMode.leave();
       if (!mounted) return;
       setState(() => _notice = 'تم إنشاء الحساب.');
       Navigator.of(context).pop(true);
@@ -110,8 +113,15 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+  void _continueAsGuest() {
+    if (_busy || _checkingSession) return;
+    GuestMode.enter();
+    Navigator.of(context).pop(true);
+  }
+
   Future<void> _logout() async {
     await _auth.logout();
+    GuestMode.leave();
     if (mounted) {
       setState(() {
         _profile = null;
@@ -215,6 +225,19 @@ class _AuthPageState extends State<AuthPage> {
                   child: Text(_registerMode
                       ? 'لدي حساب بالفعل — تسجيل الدخول'
                       : 'إنشاء حساب أو الانضمام لأكاديمية'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: (_busy || _checkingSession) ? null : _continueAsGuest,
+                  icon: const Icon(Icons.visibility_outlined),
+                  label: const Text('الدخول كزائر واستكشاف التطبيق'),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'وضع الزائر يسمح بتصفح الأكاديميات والدورات فقط. التسجيل والشراء والصفحات الخاصة تتطلب حساباً.',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 TextButton(
                   onPressed: _busy ? null : _logout,
