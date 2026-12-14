@@ -158,9 +158,18 @@ class OrdersService {
         (idValue != null && idValue.toString() != orderId)) {
       throw const FormatException('استجابة الطلب لا تطابق رقم الطلب المطلوب.');
     }
-    if (order['status'] is! String ||
-        (order['status'] as String).trim().isEmpty) {
-      throw const FormatException('حالة الطلب غير موجودة أو غير صحيحة.');
+    const allowedStatuses = {
+      'pending_payment',
+      'pending_manual_review',
+      'paid',
+      'failed',
+      'cancelled',
+      'partially_refunded',
+      'refunded',
+    };
+    final status = order['status'];
+    if (status is! String || !allowedStatuses.contains(status)) {
+      throw const FormatException('حالة الطلب غير موجودة أو غير معروفة.');
     }
     return order;
   }
