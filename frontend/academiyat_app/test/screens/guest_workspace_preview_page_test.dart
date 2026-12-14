@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('shows demo entry points for the platform roles without login', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1200, 1000));
+    tester.view.physicalSize = const Size(1200, 1000);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
@@ -16,8 +16,8 @@ void main() {
   });
 
   testWidgets('opens the private teacher demo workspace without authentication', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1200, 1000));
-    await tester.view.set devicePixelRatio(1);
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
     await tester.tap(find.text('الدخول كـ المدرّس الخصوصي'));
@@ -28,8 +28,8 @@ void main() {
   });
 
   testWidgets('opens sample lesson and interactive demo quiz', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1200, 1000));
-    await tester.view.set devicePixelRatio(1);
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
     await tester.tap(find.text('الدخول كـ الطالب'));
