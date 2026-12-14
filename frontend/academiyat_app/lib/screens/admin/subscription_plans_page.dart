@@ -5,7 +5,11 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 class SubscriptionPlansPage extends StatefulWidget {
-  const SubscriptionPlansPage({super.key});
+  const SubscriptionPlansPage({this.loadPlans, this.submitAction, super.key});
+
+  /// Optional sources keep previews and widget tests independent of a live API.
+  final Future<List<Map<String, dynamic>>> Function()? loadPlans;
+  final Future<void> Function(String path, Map<String, dynamic> body)? submitAction;
   @override
   State<SubscriptionPlansPage> createState() => _SubscriptionPlansPageState();
 }
@@ -19,13 +23,16 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
   @override
   void initState() { super.initState(); _plans = _load(); }
 
+  Future<List<Map<String, dynamic>>> _load() =>
+      widget.loadPlans?.call() ?? _loadFromApi();
+
   Future<String> _token() async {
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول بصلاحية المدير العام.');
     return token;
   }
 
-  Future<List<Map<String, dynamic>>> _load() async {
+  Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _token();
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/admin/subscription-plans'),
@@ -187,6 +194,12 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
     if (_busy) return;
     setState(() { _busy = true; _message = null; });
     try {
+      if (widget.submitAction != null) {
+        await widget.submitAction!(path, body);
+        if (!mounted) return;
+        setState(() { _message = success; _plans = _load(); });
+        return;
+      }
       final token = await _token();
       final response = await http.post(Uri.parse('$apiBaseUrl' + path),
         headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
