@@ -5,25 +5,211 @@
   "courseId": "adobe_indesign",
   "title": {
     "en": "Professional",
-    "ar": "احترافي"
+    "ar": "الاحترافي"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى الاحترافي في Adobe InDesign.",
+    "en": "Professional Adobe InDesign level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_5_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l5_d1",
+          "title": {
+            "ar": "تصميم نظام تحرير ونشر",
+            "en": "تصميم نظام تحرير ونشر"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حدد شبكة تحريرية وأحجاماً طباعية وأنماطاً للعناوين والمتن والتعليقات. أنشئ دليلاً قصيراً للمحررين يشرح القواعد التي تحافظ على الاتساق.",
+                  "en": "Define a publication grid, type scale and styles for headings, body and captions. Document editorial rules to preserve consistency."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l5_d2",
+          "title": {
+            "ar": "قوالب الكتب والمجلات",
+            "en": "قوالب الكتب والمجلات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ قالباً متعدد الصفحات يتضمن Parent Pages وأنماطاً وشبكات وأقساماً وترقيم صفحات. اختبره مع نصوص قصيرة وطويلة وصور بأبعاد مختلفة.",
+                  "en": "Build a multipage template with parent pages, styles, grids, sections and numbering. Test it with varied text lengths and image sizes."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l5_d3",
+          "title": {
+            "ar": "الأتمتة وData Merge",
+            "en": "الأتمتة وData Merge"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Data Merge لإنشاء بطاقات أو شهادات أو مراسلات من مصدر بيانات منظم. افحص الحقول الفارغة وترميز النصوص وأسماء الملفات قبل إنتاج دفعة كبيرة.",
+                  "en": "Use Data Merge for cards, certificates or mailings from structured data. Check empty fields, text encoding and file naming before batch output."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l5_d4",
+          "title": {
+            "ar": "تسليم المشروع والأرشفة",
+            "en": "تسليم المشروع والأرشفة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اجمع المستند والخطوط والروابط وملفات PDF النهائية ضمن حزمة منظمة. وثّق الإصدار ومواصفات التصدير واحتفظ بنسخة أرشيفية قابلة لإعادة الفتح.",
+                  "en": "Package the document, fonts, links and final PDFs in an organized handoff. Record version and export settings and retain a reopenable archive."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l5_d5",
+          "title": {
+            "ar": "مشروع تطبيقي نهائي للنشر",
+            "en": "مشروع تطبيقي نهائي للنشر"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنتج كتيباً من عدة صفحات يشمل غلافاً وفهرساً ومتنًا وصوراً وجداول. نفذ Preflight، ثم صدّر PDF للطباعة ونسخة رقمية، وسلّم الحزمة المصدرية.",
+                  "en": "Produce a multipage booklet with cover, contents, text, images and tables. Run preflight, export print and digital PDFs, and deliver the source package."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 5
   }
 }
