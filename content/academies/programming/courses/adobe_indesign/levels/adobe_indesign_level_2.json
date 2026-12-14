@@ -201,7 +201,253 @@
       ]
     }
   ],
-  "assessments": [],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_2_quiz",
+      "title": {
+        "ar": "اختبار المستوى 2",
+        "en": "Level 2 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_2_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نستخدم Paragraph Styles؟",
+            "en": "لماذا نستخدم Paragraph Styles؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "توحيد تنسيق الفقرات وتحديثه مركزياً",
+                "en": "توحيد تنسيق الفقرات وتحديثه مركزياً"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تغيير أسماء الملفات",
+                "en": "تغيير أسماء الملفات"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "قص الصور",
+                "en": "قص الصور"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إنشاء صفحات رئيسية فقط",
+                "en": "إنشاء صفحات رئيسية فقط"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_2_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما معنى Overset Text؟",
+            "en": "ما معنى Overset Text؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "وجود نص لا يظهر داخل الإطار",
+                "en": "وجود نص لا يظهر داخل الإطار"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "صورة منخفضة الدقة",
+                "en": "صورة منخفضة الدقة"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "خط مفقود",
+                "en": "خط مفقود"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "صفحة فارغة",
+                "en": "صفحة فارغة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_2_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Threading Text Frames؟",
+            "en": "ما فائدة Threading Text Frames؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تدفق النص بين إطارات وصفحات",
+                "en": "تدفق النص بين إطارات وصفحات"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تكرار الصور",
+                "en": "تكرار الصور"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "دمج الألوان",
+                "en": "دمج الألوان"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إغلاق المستند",
+                "en": "إغلاق المستند"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_2_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يفعله Text Wrap؟",
+            "en": "ما الذي يفعله Text Wrap؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "ينظم التفاف النص حول عنصر",
+                "en": "ينظم التفاف النص حول عنصر"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "يحذف النص",
+                "en": "يحذف النص"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "يقسم الصفحة",
+                "en": "يقسم الصفحة"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "يضغط الملف",
+                "en": "يضغط الملف"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_2_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "أي نظام ألوان يرتبط غالباً بالطباعة؟",
+            "en": "أي نظام ألوان يرتبط غالباً بالطباعة؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "CMYK",
+                "en": "CMYK"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "RGB فقط",
+                "en": "RGB فقط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "HSL فقط",
+                "en": "HSL فقط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "Grayscale دائماً",
+                "en": "Grayscale دائماً"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
     "source": "curriculum_authoring",
