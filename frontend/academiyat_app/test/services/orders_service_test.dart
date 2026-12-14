@@ -525,6 +525,34 @@ void main() {
       expect(requested, isFalse);
     });
 
+    test('rejects unpaired UTF-16 surrogates in review notes before request', () async {
+      for (final codeUnit in [0xD800, 0xDC00]) {
+        var requested = false;
+        final service = OrdersService(
+          baseUrl: 'https://api.example.test',
+          auth: _TestAuthService(),
+          client: MockClient((_) async {
+            requested = true;
+            return _json({
+              'orderId': '11111111-1111-4111-8111-111111111111',
+              'status': 'paid',
+            });
+          }),
+        );
+
+        expect(
+          service.reviewOrder(
+            academyId: 'academy-1',
+            orderId: '11111111-1111-4111-8111-111111111111',
+            decision: 'approve',
+            note: String.fromCharCode(codeUnit),
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+        expect(requested, isFalse);
+      }
+    });
+
     test('rejects manual-review notes containing control characters before request', () async {
       var requested = false;
       final service = OrdersService(
