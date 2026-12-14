@@ -24,4 +24,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('أنت الآن تستعرض: زائر · وضع تجريبي للقراءة والتجربة'), findsOneWidget);
   });
+
+  testWidgets('mobile layout can reach and open the final role without overflow', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const demo.MyAcademyDemoApp());
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final finalRole = find.text('الدخول كـ الشريك والجهة الراعية');
+    await tester.ensureVisible(finalRole);
+    await tester.pumpAndSettle();
+    expect(finalRole, findsOneWidget);
+
+    await tester.tap(finalRole);
+    await tester.pumpAndSettle();
+    expect(find.text('أنت الآن تستعرض: الشريك والجهة الراعية · وضع تجريبي للقراءة والتجربة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
