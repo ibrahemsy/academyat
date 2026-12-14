@@ -30,6 +30,13 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    if (_current.text.isEmpty) {
+      setState(() {
+        _message = 'أدخل كلمة المرور الحالية.';
+        _error = true;
+      });
+      return;
+    }
     if (_next.text != _confirm.text) {
       setState(() {
         _message = 'تأكيد كلمة المرور غير مطابق.';
@@ -72,6 +79,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               'تعذر تغيير كلمة المرور (HTTP ${response.statusCode})',
         });
       }
+      if (!mounted) return;
       setState(() {
         _message = 'تم تغيير كلمة المرور بنجاح.';
         _error = false;
@@ -80,6 +88,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         _confirm.clear();
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _error = true;
