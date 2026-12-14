@@ -1981,7 +1981,9 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
     string academyId, string courseId, CreateLevelRequest request, ContentAuthoringStore content,
     IdentityStore identity, EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, educators, content, academyId, courseId, ct))
+    // Creating the course structure is an academy-admin operation. Assigned
+    // instructors can edit permitted lesson content, but cannot add levels.
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var result = await content.CreateLevelAsync(
         academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
