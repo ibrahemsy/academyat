@@ -477,6 +477,54 @@ void main() {
       expect(requested, isFalse);
     });
 
+    test('accepts notes up to 1000 Unicode code points, including supplementary characters', () async {
+      final note = List.filled(600, '😀').join();
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((request) async {
+          expect((jsonDecode(request.body) as Map)['note'], note);
+          return _json({
+            'orderId': '11111111-1111-4111-8111-111111111111',
+            'status': 'paid',
+          });
+        }),
+      );
+
+      await service.reviewOrder(
+        academyId: 'academy-1',
+        orderId: '11111111-1111-4111-8111-111111111111',
+        decision: 'approve',
+        note: note,
+      );
+    });
+
+    test('rejects manual-review notes exceeding 1000 Unicode code points', () async {
+      var requested = false;
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async {
+          requested = true;
+          return _json({
+            'orderId': '11111111-1111-4111-8111-111111111111',
+            'status': 'paid',
+          });
+        }),
+      );
+
+      expect(
+        service.reviewOrder(
+          academyId: 'academy-1',
+          orderId: '11111111-1111-4111-8111-111111111111',
+          decision: 'approve',
+          note: List.filled(1001, '😀').join(),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(requested, isFalse);
+    });
+
     test('rejects manual-review notes containing control characters before request', () async {
       var requested = false;
       final service = OrdersService(
