@@ -355,16 +355,29 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
     ]);
   }
 
+  void _showDemoDetails(String title, String subtitle) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text('$subtitle\\n\\nهذه تفاصيل افتراضية للمعاينة فقط. لا يتم إرسال بيانات أو تعديل سجلات حقيقية.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق')),
+        ],
+      ),
+    );
+  }
+
   Widget _peopleList() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     const Text('سجلات أشخاص افتراضية', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
     for (final p in const [('سارة أحمد', 'نشط · الصف الثالث'), ('محمد خالد', 'نشط · دورة Excel'), ('ليان عمر', 'بانتظار المراجعة'), ('أحمد يوسف', 'نشط · مدرّس')])
-      Card(child: ListTile(leading: const CircleAvatar(child: Icon(Icons.person_outline)), title: Text(p.$1), subtitle: Text(p.$2), trailing: const Icon(Icons.more_horiz))),
+      Card(child: ListTile(leading: const CircleAvatar(child: Icon(Icons.person_outline)), title: Text(p.$1), subtitle: Text(p.$2), trailing: const Icon(Icons.more_horiz), onTap: () => _showDemoDetails(p.$1, p.$2))),
   ]);
 
   Widget _paymentsList() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     const Text('حركات مالية افتراضية', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
     for (final p in const [('طلب شراء دورة Excel', '25.00 USD', 'قيد المراجعة'), ('اشتراك أكاديمية تجريبي', '120.00 USD', 'مدفوع'), ('طلب سحب صانع محتوى', '45.00 USD', 'بانتظار المعالجة')])
-      Card(child: ListTile(leading: const Icon(Icons.receipt_long_outlined), title: Text(p.$1), subtitle: Text(p.$3), trailing: Text(p.$2))),
+      Card(child: ListTile(leading: const Icon(Icons.receipt_long_outlined), title: Text(p.$1), subtitle: Text(p.$3), trailing: Text(p.$2), onTap: () => _showDemoDetails(p.$1, '${p.$2} · ${p.$3}'))),
   ]);
 
   Widget _reportPanel() => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -379,7 +392,7 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
   Widget _genericRecords(String title) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Text('عناصر ${title} التجريبية', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
     for (final item in ['إعدادات عامة', 'إدارة الطلبات', 'المراجعة والموافقة', 'الأرشيف والسجل'])
-      Card(child: ListTile(leading: const Icon(Icons.folder_open_outlined), title: Text(item), subtitle: const Text('عنصر افتراضي للمعاينة'), trailing: const Icon(Icons.chevron_left))),
+      Card(child: ListTile(leading: const Icon(Icons.folder_open_outlined), title: Text(item), subtitle: const Text('عنصر افتراضي للمعاينة'), trailing: const Icon(Icons.chevron_left), onTap: () => _showDemoDetails(item, 'قسم من واجهة ' + title))),
   ]);
 }
 
