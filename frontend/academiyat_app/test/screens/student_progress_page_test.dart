@@ -57,4 +57,32 @@ void main() {
     expect(find.text('تسجيل الدخول'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('renders learner progress, assessment and certificate metrics', (tester) async {
+    await tester.pumpWidget(buildPage(() async => [
+      {
+        'email': 'learner@example.com',
+        'averageProgressPercent': 65,
+        'completedLessons': 13,
+        'trackedLessons': 20,
+        'assessmentAttempts': 4,
+        'averageAssessmentScore': 82.5,
+        'hasIssuedCertificate': true,
+        'enrollmentStatus': 'active',
+        'enrolledAt': '2026-11-01T10:00:00Z',
+        'lastActivityAt': '2026-12-10T09:30:00Z',
+      },
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('learner@example.com'), findsOneWidget);
+    expect(find.text('65%'), findsOneWidget);
+    expect(find.text('إنجاز الدروس: 13 من 20'), findsOneWidget);
+    expect(find.text('محاولات الاختبارات'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('82.5%'), findsOneWidget);
+    expect(find.text('صادرة'), findsOneWidget);
+    expect(find.text('نشط'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
