@@ -132,6 +132,10 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
         final paymentMethod = row['paymentMethod'];
         final currencyCode = row['currencyCode'];
         final totalMinor = row['totalMinor'];
+        final subtotalMinor = row['subtotalMinor'];
+        final discountMinor = row['discountMinor'];
+        final rawItems = row['items'];
+        final createdAt = row['createdAt'];
         final evidence = row['evidenceReference'];
         if (orderId is! String ||
             !orderIdPattern.hasMatch(orderId) ||
@@ -149,6 +153,24 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
             !RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode) ||
             totalMinor is! int ||
             totalMinor < 0 ||
+            subtotalMinor is! int ||
+            subtotalMinor < 0 ||
+            discountMinor is! int ||
+            discountMinor < 0 ||
+            rawItems is! List ||
+            rawItems.isEmpty ||
+            rawItems.any((item) =>
+                item is! Map ||
+                item['courseId'] is! String ||
+                (item['courseId'] as String).trim().isEmpty ||
+                (item['courseId'] as String).length > 128 ||
+                unsafeText.hasMatch(item['courseId'] as String) ||
+                item['courseTitle'] is! String ||
+                (item['courseTitle'] as String).trim().isEmpty ||
+                (item['courseTitle'] as String).length > 300 ||
+                unsafeText.hasMatch(item['courseTitle'] as String)) ||
+            createdAt is! String ||
+            DateTime.tryParse(createdAt) == null ||
             (evidence != null &&
                 (evidence is! String ||
                     evidence.length > 500 ||
@@ -289,6 +311,10 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                             final order = _orders[index];
                             final orderId = order['orderId']?.toString() ?? '—';
                             final courseId = order['courseId']?.toString() ?? '—';
+                            final courseItems = order['items'] as List;
+                            final courseLabels = courseItems
+                                .map((item) => (item as Map)['courseTitle'] as String)
+                                .join('، ');
                             final learnerEmail = order['learnerEmail']?.toString() ?? '—';
                             final method = order['paymentMethod'] == 'sham_cash'
                                 ? 'شام كاش'
@@ -298,6 +324,13 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                             final currencyCode = order['currencyCode']?.toString() ?? '';
                             final totalMinor = order['totalMinor'] as int? ?? 0;
                             final amountLabel = '$totalMinor $currencyCode (بوحدات العملة الصغرى)';
+                            final subtotalMinor = order['subtotalMinor'] as int;
+                            final discountMinor = order['discountMinor'] as int;
+                            final createdAt = DateTime.parse(order['createdAt'] as String).toLocal();
+                            final dateLabel = MaterialLocalizations.of(context).formatMediumDate(createdAt);
+                            final timeLabel = MaterialLocalizations.of(context).formatTimeOfDay(
+                              TimeOfDay.fromDateTime(createdAt),
+                            );
                             final evidence = order['evidenceReference']?.toString() ?? '—';
                             final busy = _savingOrderId == orderId;
                             return Card(
@@ -306,9 +339,12 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                                 title: Text('طلب $orderId'),
                                 subtitle: Text(
                                   'الطالب: $learnerEmail\n'
-                                  'الدورة: $courseId\n'
+                                  'الدورات: $courseLabels\n'
                                   'طريقة الدفع: $method\n'
-                                  'المبلغ: $amountLabel\n'
+                                  'الإجمالي: $amountLabel\n'
+                                  'المجموع قبل الحسم: $subtotalMinor $currencyCode\n'
+                                  'الحسم: $discountMinor $currencyCode\n'
+                                  'تاريخ الطلب: $dateLabel - $timeLabel\n'
                                   'مرجع الإثبات: $evidence',
                                 ),
                                 isThreeLine: false,
