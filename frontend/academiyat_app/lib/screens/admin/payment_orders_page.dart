@@ -289,15 +289,29 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                             final order = _orders[index];
                             final orderId = order['orderId']?.toString() ?? '—';
                             final courseId = order['courseId']?.toString() ?? '—';
-                            final method = order['paymentMethod']?.toString() ?? '—';
+                            final learnerEmail = order['learnerEmail']?.toString() ?? '—';
+                            final method = order['paymentMethod'] == 'sham_cash'
+                                ? 'شام كاش'
+                                : order['paymentMethod'] == 'in_person'
+                                    ? 'دفع حضوري'
+                                    : '—';
+                            final currencyCode = order['currencyCode']?.toString() ?? '';
+                            final totalMinor = order['totalMinor'] as int? ?? 0;
+                            final amountLabel = '$totalMinor $currencyCode (بوحدات العملة الصغرى)';
                             final evidence = order['evidenceReference']?.toString() ?? '—';
                             final busy = _savingOrderId == orderId;
                             return Card(
                               margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               child: ListTile(
                                 title: Text('طلب $orderId'),
-                                subtitle: Text('دورة: $courseId\nطريقة: $method\nمرجع: $evidence'),
-                                isThreeLine: true,
+                                subtitle: Text(
+                                  'الطالب: $learnerEmail\n'
+                                  'الدورة: $courseId\n'
+                                  'طريقة الدفع: $method\n'
+                                  'المبلغ: $amountLabel\n'
+                                  'مرجع الإثبات: $evidence',
+                                ),
+                                isThreeLine: false,
                                 trailing: busy
                                     ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
                                     : Row(
