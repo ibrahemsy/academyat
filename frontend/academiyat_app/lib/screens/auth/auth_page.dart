@@ -82,6 +82,10 @@ class _AuthPageState extends State<AuthPage> {
       setState(() => _error = 'أدخل الاسم المعروض.');
       return;
     }
+    if (_academyId.text.trim().isEmpty) {
+      setState(() => _error = 'رمز الأكاديمية مطلوب لإرسال طلب الانضمام.');
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -161,7 +165,7 @@ class _AuthPageState extends State<AuthPage> {
                   TextField(
                     controller: _academyId,
                     decoration: const InputDecoration(
-                      labelText: 'رمز الأكاديمية (اختياري)',
+                      labelText: 'رمز الأكاديمية',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.school_outlined),
                     ),
