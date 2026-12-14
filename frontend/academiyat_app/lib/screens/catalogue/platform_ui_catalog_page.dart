@@ -177,6 +177,69 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
     }
   }
 
+  Future<void> _editRecord(Map<String, String> existing) async {
+    final controllers = [
+      for (final field in widget.module.fields)
+        TextEditingController(text: existing[field] ?? ''),
+    ];
+    final formKey = GlobalKey<FormState>();
+    final updated = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text('تعديل سجل — ${widget.module.title}'),
+          content: SizedBox(
+            width: 440,
+            child: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < widget.module.fields.length; i++) ...[
+                      TextFormField(
+                        controller: controllers[i],
+                        decoration: InputDecoration(labelText: widget.module.fields[i]),
+                        validator: (value) => value == null || value.trim().isEmpty
+                            ? 'هذا الحقل مطلوب'
+                            : null,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () {
+                if (!formKey.currentState!.validate()) return;
+                Navigator.pop(dialogContext, {
+                  for (var i = 0; i < widget.module.fields.length; i++)
+                    widget.module.fields[i]: controllers[i].text.trim(),
+                });
+              },
+              child: const Text('حفظ التعديل'),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final controller in controllers) { controller.dispose(); }
+    if (updated != null && mounted) {
+      setState(() {
+        final index = _records.indexOf(existing);
+        if (index >= 0) _records[index] = updated;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تحديث السجل في بيانات المعاينة المحلية فقط.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final module = widget.module;
@@ -245,10 +308,25 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
                       leading: const Icon(Icons.description_outlined),
                       title: Text(record.values.first),
                       subtitle: Text(record.entries.skip(1).map((e) => '${e.key}: ${e.value}').join(' • ')),
-                      trailing: IconButton(
-                        tooltip: 'حذف من المعاينة',
-                        onPressed: () => setState(() => _records.remove(record)),
-                        icon: const Icon(Icons.delete_outline),
+                      trailing: Wrap(
+                        spacing: 0,
+                        children: [
+                          IconButton(
+                            tooltip: 'تعديل في المعاينة',
+                            onPressed: () => _editRecord(record),
+                            icon: const Icon(Icons.edit_outlined),
+                          ),
+                          IconButton(
+                            tooltip: 'حذف من المعاينة',
+                            onPressed: () {
+                              setState(() => _records.remove(record));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('تم الحذف من بيانات المعاينة المحلية فقط.')),
+                              );
+                            },
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                        ],
                       ),
                     ),
                   ),
