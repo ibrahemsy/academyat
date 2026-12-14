@@ -9,8 +9,13 @@ import '../auth/auth_page.dart';
 import '../auth/accept_academy_invitation_page.dart';
 import '../catalogue/course_detail_page.dart';
 
+typedef StudentRecordsLoader = Future<List<Map<String, dynamic>>> Function();
+
 class StudentLearningPage extends StatefulWidget {
-  const StudentLearningPage({super.key});
+  const StudentLearningPage({this.loadEnrollments, this.loadCertificates, super.key});
+
+  final StudentRecordsLoader? loadEnrollments;
+  final StudentRecordsLoader? loadCertificates;
 
   @override
   State<StudentLearningPage> createState() => _StudentLearningPageState();
@@ -61,6 +66,8 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   }
 
   Future<List<Map<String, dynamic>>> _loadCertificates() async {
+    final injectedLoader = widget.loadCertificates;
+    if (injectedLoader != null) return injectedLoader();
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) {
       throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
@@ -85,6 +92,8 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   }
 
   Future<List<Map<String, dynamic>>> _loadEnrollments() async {
+    final injectedLoader = widget.loadEnrollments;
+    if (injectedLoader != null) return injectedLoader();
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) {
       throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
@@ -302,7 +311,20 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                         ],
                       );
                     }
-                    return Text(msg.replaceFirst('Exception: ', ''));
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(msg.replaceFirst('Exception: ', '')),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: _refreshing
+                              ? null
+                              : () => setState(() => _enrollments = _loadEnrollments()),
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('إعادة تحميل الدورات'),
+                        ),
+                      ],
+                    );
                   }
                   final list = snapshot.data ?? [];
                   if (list.isEmpty) {
@@ -371,7 +393,18 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                     );
                   }
                   if (snapshot.hasError) {
-                    return Text(snapshot.error.toString().replaceFirst('Exception: ', ''));
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: () => setState(() => _certificates = _loadCertificates()),
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('إعادة تحميل الشهادات'),
+                        ),
+                      ],
+                    );
                   }
                   final list = snapshot.data ?? [];
                   if (list.isEmpty) return const Text('لا توجد شهادات صادرة بعد.');
