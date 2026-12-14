@@ -178,3 +178,12 @@ Only after this gate should the integration phase map each screen action to an A
 - Replaced the two-count report stub with a responsive catalogue report: academy/course metrics, course counts by education stage, searchable published-course rows, and academy labels.
 - Reused the catalogue service so the page benefits from the existing cached-catalogue fallback; added a retryable error state and a useful zero-content state.
 - Added three widget tests for populated reports/search, empty catalogue, and retry after a server error. Included the page and tests in the demo workflow's targeted analysis/test commands. These tests are authored, not yet verified as passing.
+
+
+## Account profile screen resilience — 2026-12-14
+
+- Added an injectable profile data source for deterministic widget tests and embedded previews.
+- Added a dedicated retryable profile-load error state; login is shown only for authentication-related errors instead of every server failure.
+- Kept the signed-out state distinct from server errors and added responsive wrapping for retry/login actions.
+- Added four widget tests covering populated identity and memberships, signed-out navigation affordance, retry after HTTP 503, and authentication-specific actions.
+- Added the profile screen and test to the standalone demo's targeted analysis/test commands. Tests are authored but remain unexecuted until a working Flutter runner is available.
