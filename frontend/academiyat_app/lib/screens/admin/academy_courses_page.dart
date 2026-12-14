@@ -6,9 +6,12 @@ import '../../services/auth_service.dart';
 import '../catalogue/course_levels_page.dart';
 import 'course_instructors_page.dart';
 
+typedef AcademyCoursesLoader = Future<List<Map<String, dynamic>>> Function();
+
 class AcademyCoursesPage extends StatefulWidget {
-  const AcademyCoursesPage({required this.academyId, super.key});
+  const AcademyCoursesPage({required this.academyId, this.loadCourses, super.key});
   final String academyId;
+  final AcademyCoursesLoader? loadCourses;
   @override
   State<AcademyCoursesPage> createState() => _AcademyCoursesPageState();
 }
@@ -23,6 +26,8 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   void initState() { super.initState(); _courses = _load(); }
 
   Future<List<Map<String, dynamic>>> _load() async {
+    final injectedLoader = widget.loadCourses;
+    if (injectedLoader != null) return injectedLoader();
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     final uri = Uri.parse('$apiBaseUrl/api/v1/academies/' + Uri.encodeComponent(widget.academyId) + '/admin/catalog/courses');
