@@ -129,27 +129,90 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
+              final message = snapshot.error
+                  .toString()
+                  .replaceFirst('Exception: ', '');
+              final requiresAuthentication =
+                  message.contains('سجّل الدخول') || message.contains('انتهت الجلسة');
               return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
-                    FilledButton(
-                      onPressed: () async {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const AuthPage()),
-                        );
-                        setState(() => _future = _load());
-                      },
-                      child: const Text('تسجيل الدخول'),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.cloud_off_outlined, size: 42),
+                        const SizedBox(height: 12),
+                        Text(message, textAlign: TextAlign.center),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 10,
+                          runSpacing: 8,
+                          children: [
+                            FilledButton.icon(
+                              onPressed: () => setState(() => _future = _load()),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('إعادة المحاولة'),
+                            ),
+                            if (requiresAuthentication)
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  await Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const AuthPage(),
+                                    ),
+                                  );
+                                  if (mounted) {
+                                    setState(() => _future = _load());
+                                  }
+                                },
+                                icon: const Icon(Icons.login),
+                                label: const Text('تسجيل الدخول'),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               );
             }
             final list = snapshot.data ?? [];
             if (list.isEmpty) {
-              return const Center(child: Text('لا يوجد طلاب مسجلون أو الواجهة غير متاحة.'));
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.groups_outlined,
+                        size: 48,
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'لا يوجد طلاب مسجلون في هذه الدورة حتى الآن.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'ستظهر بيانات التقدم هنا بعد تسجيل أول طالب في الدورة.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        onPressed: () => setState(() => _future = _load()),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('تحديث القائمة'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
             }
             return ListView.builder(
               padding: const EdgeInsets.all(12),
