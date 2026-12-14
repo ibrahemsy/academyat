@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Creator workspace review queue — 2026-12-15
+
+- Added an injectable creator review-queue loader; authenticated administrator API loading remains the default.
+- Added three widget tests for creator identity/status details and review actions, the empty queue, and retry after a temporary error.
+- Added the review queue screen and tests to targeted Flutter analysis/test commands.
+- Authored widget-test inventory is now 105 tests across 30 test files. These are authored tests only until a successful CI run verifies them.
+
 ## Global course review queue — 2026-12-15
 
 - Added an injectable review-queue loader; the authenticated admin catalog request remains the default.
