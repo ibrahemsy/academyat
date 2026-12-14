@@ -5,25 +5,211 @@
   "courseId": "adobe_indesign",
   "title": {
     "en": "Beginner",
-    "ar": "مبتدئ"
+    "ar": "المبتدئ"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى المبتدئ في Adobe InDesign.",
+    "en": "Beginner Adobe InDesign level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_2_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l2_d1",
+          "title": {
+            "ar": "تنسيق النصوص والفقرات",
+            "en": "تنسيق النصوص والفقرات"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط الخط والحجم والوزن واللون والمحاذاة والتباعد. استخدم Paragraph panel للتحكم بالمسافات والبادئات والفواصل، وتجنب التنسيق اليدوي المتكرر.",
+                  "en": "Control font, size, weight, color, alignment and spacing. Use paragraph settings for indents and spacing instead of repeated manual formatting."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l2_d2",
+          "title": {
+            "ar": "أنماط الفقرات والمحارف",
+            "en": "أنماط الفقرات والمحارف"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ Paragraph Styles للعناوين والنصوص والتعليقات وCharacter Styles للتأكيدات الموضعية. عدّل النمط مرة واحدة لتحديث جميع المواضع المرتبطة به.",
+                  "en": "Create paragraph styles for headings and body text, and character styles for inline emphasis. Update a style once to refresh all linked text."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l2_d3",
+          "title": {
+            "ar": "تدفق النص بين الإطارات",
+            "en": "تدفق النص بين الإطارات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اربط إطارات النص لتدفق المحتوى عبر الصفحات، واكتشف النص الزائد Overset Text. افحص سلاسل الإطارات بعد تعديل حجم الخط أو أبعاد الصفحة.",
+                  "en": "Thread text frames across pages and detect overset text. Recheck text threads after changing type size or page dimensions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l2_d4",
+          "title": {
+            "ar": "التفاف النص حول الصور",
+            "en": "التفاف النص حول الصور"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Text Wrap لإبعاد النص عن الصور والأشكال، واضبط حدود الالتفاف والمسافة. راجع المساحات الضيقة وتأكد من بقاء القراءة واضحة.",
+                  "en": "Use text wrap around images and shapes. Adjust wrap boundaries and spacing while preserving readable text flow."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l2_d5",
+          "title": {
+            "ar": "الألوان والعينات",
+            "en": "الألوان والعينات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ Swatches بأسماء واضحة، واستخدم ألوان CMYK للمطبوعات وفق مواصفات المطبعة وRGB للمخرجات الرقمية عند الحاجة. تجنب تكرار عينات متقاربة بلا داع.",
+                  "en": "Create named swatches. Use CMYK for print according to printer specifications and RGB for digital outputs when appropriate."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 2
   }
 }
