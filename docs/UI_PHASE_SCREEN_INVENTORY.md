@@ -187,3 +187,12 @@ Only after this gate should the integration phase map each screen action to an A
 - Kept the signed-out state distinct from server errors and added responsive wrapping for retry/login actions.
 - Added four widget tests covering populated identity and memberships, signed-out navigation affordance, retry after HTTP 503, and authentication-specific actions.
 - Added the profile screen and test to the standalone demo's targeted analysis/test commands. Tests are authored but remain unexecuted until a working Flutter runner is available.
+
+
+## Institution workspace states and membership navigation — 2026-12-14
+
+- Added an injectable membership loader for deterministic preview and widget-test coverage.
+- Separated the empty institution-membership state from server and authentication failures; retry is always available, while sign-in is shown only for authentication errors.
+- Added a clear route to the academy workspace when the account has no institution-admin memberships, plus a visible refresh action.
+- Added five widget tests for populated memberships, empty state, server failure, authentication failure, and refresh behavior.
+- Included the institution workspace and its tests in the standalone demo's targeted analysis/test commands. Tests are authored but remain unexecuted until a working Flutter runner is available.
