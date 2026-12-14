@@ -145,6 +145,13 @@ class CheckoutService {
     required String academyId,
     required String courseId,
   }) async {
+    final normalizedAcademyId = academyId.trim();
+    final normalizedCourseId = courseId.trim();
+    if (normalizedAcademyId.isEmpty || normalizedAcademyId.length > 128 ||
+        normalizedCourseId.isEmpty || normalizedCourseId.length > 128) {
+      throw ArgumentError('رمز الأكاديمية أو الدورة غير صالح.');
+    }
+
     final token = await _token();
     if (token == null) {
       throw Exception('سجّل الدخول أولاً للتسجيل في الدورة.');
@@ -158,15 +165,20 @@ class CheckoutService {
             'Authorization': 'Bearer $token',
           },
           body: jsonEncode({
-            'academyId': academyId,
-            'courseId': courseId,
+            'academyId': normalizedAcademyId,
+            'courseId': normalizedCourseId,
           }),
         )
         .timeout(const Duration(seconds: 15));
 
-    final body = response.body.isEmpty
-        ? <String, dynamic>{}
-        : jsonDecode(utf8.decode(response.bodyBytes));
+    dynamic body;
+    try {
+      body = response.body.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      throw const FormatException('تعذر قراءة استجابة التسجيل من الخادم.');
+    }
 
     if (response.statusCode != 200 && response.statusCode != 201) {
       final code = body is Map ? body['code']?.toString() : null;
@@ -175,18 +187,60 @@ class CheckoutService {
           'هذه دورة مدفوعة؛ يجب إكمال طلب الدفع وانتظار اعتماد الأكاديمية قبل فتح المحتوى.',
         'already_enrolled' => 'أنت مسجل بالفعل في هذه الدورة.',
         'membership_required' => 'يجب الانضمام للأكاديمية أولاً.',
-        _ => (body is Map ? (body['message'] ?? body['title'] ?? code) : null)?.toString() ??
-            'تعذر التسجيل في الدورة (HTTP ${response.statusCode})',
+        'published_course_not_found' => 'الدورة غير منشورة أو لم تعد متاحة.',
+        _ => response.statusCode == 402
+            ? 'هذه الدورة تتطلب إتمام الدفع أولاً.'
+            : (body is Map ? (body['message'] ?? body['title'] ?? body['detail'] ?? code) : null)
+                    ?.toString() ??
+                'تعذر التسجيل في الدورة (HTTP ${response.statusCode})',
       };
       throw Exception(message);
     }
 
-    final id = (body as Map)['enrollmentId']?.toString();
-    if (id == null || id.isEmpty) {
-      throw Exception('لم يُرجع الخادم رقم التسجيل.');
+    if (body is! Map) {
+      throw const FormatException('استجابة التسجيل لا تحتوي بيانات صالحة.');
+    }
+    final id = body['enrollmentId']?.toString().trim() ?? '';
+    final idPattern = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}
+  }
+
+  Future<Map<String, dynamic>> startEnrollmentOrCheckout({
+    required String academyId,
+    required String courseId,
+    required Map<String, dynamic> course,
+    required String method,
+    required String evidence,
+  }) async {
+    if (isExplicitlyFreeCoursePricing(course)) {
+      final enrollmentId = await enroll(academyId: academyId, courseId: courseId);
+      return {'type': 'enrollment', 'enrollmentId': enrollmentId};
+    }
+    if (!hasValidPaidCoursePricing(course)) {
+      throw Exception('تسعير هذه الدورة غير صالح أو غير مكتمل.');
+    }
+    final order = await requestManualPayment(
+      academyId: academyId,
+      courseId: courseId,
+      method: method,
+      evidence: evidence,
+    );
+    return {'type': 'checkout_order', ...order};
+  }
+}
+,
+    );
+    if (!idPattern.hasMatch(id) ||
+        body['academyId']?.toString() != normalizedAcademyId ||
+        body['courseId']?.toString() != normalizedCourseId ||
+        body['status']?.toString() != 'active') {
+      throw const FormatException('استجابة التسجيل ناقصة أو لا تطابق الأكاديمية والدورة المطلوبة.');
     }
 
-    await _storage.write(key: 'enrollment:$academyId:$courseId', value: id);
+    await _storage.write(
+      key: 'enrollment:$normalizedAcademyId:$normalizedCourseId',
+      value: id,
+    );
     return id;
   }
 
