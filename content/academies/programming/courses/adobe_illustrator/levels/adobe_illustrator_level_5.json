@@ -201,7 +201,253 @@
       ]
     }
   ],
-  "assessments": [],
+  "assessments": [
+    {
+      "id": "adobe_illustrator_level_5_quiz",
+      "title": {
+        "ar": "اختبار المستوى 5",
+        "en": "Level 5 Quiz"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_illustrator_level_5_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة مكتبة الأصول؟",
+            "en": "ما فائدة مكتبة الأصول؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "توحيد وإعادة استخدام الألوان والرموز والعناصر",
+                "en": "توحيد وإعادة استخدام الألوان والرموز والعناصر"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة حجم الملفات فقط",
+                "en": "زيادة حجم الملفات فقط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إخفاء حقوق الاستخدام",
+                "en": "إخفاء حقوق الاستخدام"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "منع التعاون",
+                "en": "منع التعاون"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_5_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نستخدم Artboards متعددة؟",
+            "en": "لماذا نستخدم Artboards متعددة؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إنتاج مقاسات ونسخ مختلفة من التصميم",
+                "en": "إنتاج مقاسات ونسخ مختلفة من التصميم"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "حذف كل الطبقات",
+                "en": "حذف كل الطبقات"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "منع التصدير",
+                "en": "منع التصدير"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير نوع الخط تلقائياً",
+                "en": "تغيير نوع الخط تلقائياً"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_5_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما أفضل ممارسة قبل استخدام Actions دفعة واحدة؟",
+            "en": "ما أفضل ممارسة قبل استخدام Actions دفعة واحدة؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "اختبارها على نسخة وعينة",
+                "en": "اختبارها على نسخة وعينة"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تشغيلها على كل الملفات الأصلية مباشرة",
+                "en": "تشغيلها على كل الملفات الأصلية مباشرة"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حذف ملفات المصدر",
+                "en": "حذف ملفات المصدر"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إيقاف الحفظ",
+                "en": "إيقاف الحفظ"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_5_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "أي مجموعة ملفات قد تسلمها لمشروع متجهي؟",
+            "en": "أي مجموعة ملفات قد تسلمها لمشروع متجهي؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "AI وPDF وSVG وPNG حسب الحاجة",
+                "en": "AI وPDF وSVG وPNG حسب الحاجة"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "MP3 فقط",
+                "en": "MP3 فقط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "EXE فقط",
+                "en": "EXE فقط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "CSV فقط",
+                "en": "CSV فقط"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_5_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب توثيقه في مشروع الهوية؟",
+            "en": "ما الذي يجب توثيقه في مشروع الهوية؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "مصادر الأصول والتراخيص وقرارات التصميم",
+                "en": "مصادر الأصول والتراخيص وقرارات التصميم"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "كلمة مرور الجهاز",
+                "en": "كلمة مرور الجهاز"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "سجل التصفح الشخصي",
+                "en": "سجل التصفح الشخصي"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لا شيء",
+                "en": "لا شيء"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
     "source": "curriculum_authoring",
