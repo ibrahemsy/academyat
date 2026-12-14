@@ -65,4 +65,26 @@ public sealed class ManualCourseOrderReviewPolicyTests
             "reject", string.Concat(Enumerable.Repeat("😀", ManualCourseOrderReviewPolicy.MaximumNoteLength + 1))));
     }
 
+    [Theory]
+    [InlineData("\\u0000")]
+    [InlineData("\\u0001")]
+    [InlineData("\\u0008")]
+    [InlineData("\\u000B")]
+    [InlineData("\\u000C")]
+    [InlineData("\\u001F")]
+    [InlineData("\\u007F")]
+    public void Rejects_disallowed_control_characters_in_reviewer_notes(string note)
+    {
+        Assert.False(ManualCourseOrderReviewPolicy.IsValid("reject", note));
+    }
+
+    [Theory]
+    [InlineData("\\t")]
+    [InlineData("\\n")]
+    [InlineData("\\r")]
+    public void Allows_tab_and_line_breaks_in_reviewer_notes(string note)
+    {
+        Assert.True(ManualCourseOrderReviewPolicy.IsValid("reject", note));
+    }
+
 }
