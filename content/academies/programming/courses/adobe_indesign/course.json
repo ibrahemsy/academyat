@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course",
+  "id": "adobe_indesign",
+  "academyId": "programming",
+  "title": {
+    "ar": "أدوبي إنديزاين",
+    "en": "Adobe InDesign"
+  },
+  "description": {
+    "ar": "تصميم الصفحات والمنشورات باستخدام Adobe InDesign",
+    "en": "تصميم الصفحات والمنشورات باستخدام Adobe InDesign"
+  },
+  "status": "draft",
+  "visibility": "private",
+  "reviewStatus": "needs_review",
+  "provenance": {
+    "source": "spa_training_flyer",
+    "sourceFile": "image.webp",
+    "reviewStatus": "needs_review"
+  },
+  "levelRefs": [],
+  "units": [],
+  "assessments": [],
+  "liveSessions": [],
+  "importMetadata": {
+    "departmentId": "information_technology_engineering",
+    "titleVerifiedFromSourceImage": true,
+    "contentStatus": "placeholder_pending_curriculum_authoring"
+  }
+}
