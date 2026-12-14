@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Academy membership workspace — 2026-12-15
+
+- Added an injectable membership loader to the academy workspace; the authenticated `/api/v1/auth/me` request remains the default.
+- Added three widget tests for active membership navigation and role tools, the empty-membership state, and retry after a temporary failure.
+- Added the academy workspace screen and tests to targeted Flutter analysis/test commands.
+- Authored widget-test inventory is now 97 tests across 27 test files. CI must execute these tests successfully before they can be reported as passing.
+
 ## Learning level detail and lesson content — 2026-12-15
 
 - Added an injectable level-content loader to the lesson learning screen; authenticated API loading remains the default.
