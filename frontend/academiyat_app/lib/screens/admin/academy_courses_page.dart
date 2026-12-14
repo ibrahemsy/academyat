@@ -184,3 +184,19 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                       )),
                     ),
                     const Icon(Icons.chevron_left),
+                  ]),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CourseLevelsPage(
+                    academyId: widget.academyId,
+                    courseId: course['id'].toString(),
+                    courseTitle: _titleOf(course),
+                    canEdit: true,
+                  ))),
+                )),
+              if (_busy) const LinearProgressIndicator(),
+            ]);
+          },
+        ),
+      ),
+    );
+  }
+}
