@@ -218,6 +218,16 @@ class OrdersService {
     required String decision,
     String note = '',
   }) async {
+    if (academyId.trim().isEmpty || orderId.trim().isEmpty) {
+      throw ArgumentError('معرّف الأكاديمية والطلب مطلوبان.');
+    }
+    if (decision != 'approve' && decision != 'reject') {
+      throw ArgumentError.value(decision, 'decision', 'قرار المراجعة غير صالح.');
+    }
+    if (note.length > 1000) {
+      throw ArgumentError.value(note, 'note', 'ملاحظة المراجعة أطول من الحد المسموح.');
+    }
+
     final token = await _token();
     final response = await _post(
       Uri.parse(
@@ -231,6 +241,15 @@ class OrdersService {
     ).timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
       throw Exception('تعذر مراجعة الطلب (HTTP ${response.statusCode})');
+    }
+
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map ||
+        decoded['orderId']?.toString() != orderId ||
+        decoded['status'] != (decision == 'approve' ? 'paid' : 'failed')) {
+      throw const FormatException(
+        'استجابة مراجعة الدفع لا تطابق الطلب أو القرار المرسل.',
+      );
     }
   }
 }
