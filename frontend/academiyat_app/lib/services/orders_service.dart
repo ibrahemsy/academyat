@@ -135,12 +135,15 @@ class OrdersService {
   }
 
   Future<Map<String, dynamic>> getOrder(String orderId) async {
-    if (orderId.trim().isEmpty) {
-      throw ArgumentError.value(orderId, 'orderId', 'رقم الطلب مطلوب.');
+    final normalizedOrderId = orderId.trim();
+    if (normalizedOrderId.isEmpty ||
+        normalizedOrderId.length > 128 ||
+        normalizedOrderId.contains(RegExp(r'[\\x00-\\x1F\\x7F]'))) {
+      throw ArgumentError.value(orderId, 'orderId', 'رقم الطلب مطلوب ويجب أن يكون صالحاً.');
     }
     final token = await _token();
     final response = await _get(
-      Uri.parse('$_base/api/v1/learning/orders/${Uri.encodeComponent(orderId)}'),
+      Uri.parse('$_base/api/v1/learning/orders/${Uri.encodeComponent(normalizedOrderId)}'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
@@ -154,8 +157,8 @@ class OrdersService {
     if (orderIdValue == null && idValue == null) {
       throw const FormatException('استجابة الطلب لا تحتوي على رقم تعريف.');
     }
-    if ((orderIdValue != null && orderIdValue.toString() != orderId) ||
-        (idValue != null && idValue.toString() != orderId)) {
+    if ((orderIdValue != null && orderIdValue.toString() != normalizedOrderId) ||
+        (idValue != null && idValue.toString() != normalizedOrderId)) {
       throw const FormatException('استجابة الطلب لا تطابق رقم الطلب المطلوب.');
     }
     const allowedStatuses = {
@@ -227,8 +230,15 @@ class OrdersService {
     required String decision,
     String note = '',
   }) async {
-    if (academyId.trim().isEmpty || orderId.trim().isEmpty) {
-      throw ArgumentError('معرّف الأكاديمية والطلب مطلوبان.');
+    final normalizedAcademyId = academyId.trim();
+    final normalizedOrderId = orderId.trim();
+    if (normalizedAcademyId.isEmpty ||
+        normalizedAcademyId.length > 128 ||
+        normalizedOrderId.isEmpty ||
+        normalizedOrderId.length > 128 ||
+        normalizedAcademyId.contains(RegExp(r'[\\x00-\\x1F\\x7F]')) ||
+        normalizedOrderId.contains(RegExp(r'[\\x00-\\x1F\\x7F]'))) {
+      throw ArgumentError('معرّف الأكاديمية والطلب مطلوبان ويجب أن يكونا صالحين.');
     }
     if (decision != 'approve' && decision != 'reject') {
       throw ArgumentError.value(decision, 'decision', 'قرار المراجعة غير صالح.');
@@ -240,7 +250,7 @@ class OrdersService {
     final token = await _token();
     final response = await _post(
       Uri.parse(
-        '$_base/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/orders/${Uri.encodeComponent(orderId)}/manual-review',
+        '$_base/api/v1/admin/academies/${Uri.encodeComponent(normalizedAcademyId)}/orders/${Uri.encodeComponent(normalizedOrderId)}/manual-review',
       ),
       headers: {
         'Content-Type': 'application/json',
@@ -254,7 +264,7 @@ class OrdersService {
 
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map ||
-        decoded['orderId']?.toString() != orderId ||
+        decoded['orderId']?.toString() != normalizedOrderId ||
         decoded['status'] != (decision == 'approve' ? 'paid' : 'failed')) {
       throw const FormatException(
         'استجابة مراجعة الدفع لا تطابق الطلب أو القرار المرسل.',
