@@ -8,8 +8,8 @@
     "en": "Adobe InDesign"
   },
   "description": {
-    "ar": "تصميم الصفحات والمنشورات باستخدام Adobe InDesign",
-    "en": "تصميم الصفحات والمنشورات باستخدام Adobe InDesign"
+    "ar": "مسار تدريبي متدرج لتعلم Adobe InDesign من إعداد الصفحات وإطارات النص والصور وأنماط الفقرات إلى إدارة الكتب والمطبوعات متعددة الصفحات وتجهيز ملفات الطباعة والنشر الرقمي.",
+    "en": "A progressive Adobe InDesign curriculum covering page setup, text and image frames, paragraph styles, long-document workflows, print production and digital publishing."
   },
   "departmentId": "information_technology_engineering",
   "academic": {
@@ -103,7 +103,7 @@
   },
   "contentVersion": 1,
   "createdAt": "2026-12-14T00:00:00Z",
-  "updatedAt": "2026-12-14T00:00:00Z",
+  "updatedAt": "2026-12-14T14:30:00Z",
   "provenance": {
     "source": "spa_training_flyer",
     "sourceFile": "image.webp",
@@ -112,6 +112,6 @@
   "importMetadata": {
     "departmentId": "information_technology_engineering",
     "titleVerifiedFromSourceImage": true,
-    "contentStatus": "level_scaffolds_created_lessons_pending_authoring"
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review"
   }
 }
