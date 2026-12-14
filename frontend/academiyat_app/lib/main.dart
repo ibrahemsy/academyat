@@ -8675,7 +8675,7 @@ class AcademiyatApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'أكاديميات | Academiyat',
+      title: 'MY ACADEMY',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2457A7)),
