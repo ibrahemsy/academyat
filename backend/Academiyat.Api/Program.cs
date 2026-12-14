@@ -2217,6 +2217,12 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
         return Results.Forbid();
     var reviewerId = ActorId(principal);
     if (reviewerId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (!await identity.IsActiveUserAsync(reviewerId.Value, ct)
+        || !await identity.IsAcademyActiveAsync(academyId, ct))
+        return Results.Forbid();
+
     var result = await store.ReviewCourseAsync(
         academyId, courseId, request.Decision, reviewerId.Value.ToString("D"),
         request.Notes, request.ExpectedVersion, ct);
