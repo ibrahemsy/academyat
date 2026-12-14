@@ -175,9 +175,10 @@ void main() {
 
     expect(find.text('نموذج الواجهة'), findsOneWidget);
     expect(find.text('طلب #RP-104 · قيد المعالجة'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).last, 'RP-104');
+    await tester.enterText(find.byKey(const ValueKey('module-record-search')), 'RP-104');
     await tester.pumpAndSettle();
     expect(find.text('طلب #RP-104 · قيد المعالجة'), findsOneWidget);
+    expect(find.text('طلب #RP-103 · مكتمل'), findsNothing);
     await tester.tap(find.byTooltip('حذف من المعاينة'));
     await tester.pumpAndSettle();
     expect(find.text('تم الحذف من بيانات المعاينة المحلية فقط.'), findsOneWidget);
