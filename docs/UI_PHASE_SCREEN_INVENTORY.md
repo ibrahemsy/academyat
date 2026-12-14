@@ -10,9 +10,9 @@
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
-- The standalone catalogue screen now exposes 33 searchable modules across the platform's functional groups (not only the embedded role-preview navigation).
+- The standalone catalogue screen now exposes 33 searchable modules across eight functional groups; the guest role-preview opens this same shared screen rather than maintaining a separate duplicate catalogue.
 - Each module preview now provides three synthetic sample records, local record search, validated add-record dialog, and delete-from-preview action.
-- Added dedicated widget tests for catalogue filtering/navigation and local record validation/add/delete. These tests are authored but remain unexecuted until a working Flutter test runner is available.
+- Added dedicated widget tests for guest-to-catalogue navigation, catalogue filtering/module navigation, and local record validation/add/delete. These tests are authored but remain unexecuted until a working Flutter test runner is available.
 - All module data remains in-memory demo data. No API calls, authentication, remote writes, or persistent database writes were added in this UI-only pass.
 
 ## Delivery order
