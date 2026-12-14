@@ -129,7 +129,21 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
 
   Future<void> _refreshOrder(String orderId) async {
     try {
+      final localOrder = _orders.where((order) => order.orderId == orderId).firstOrNull;
+      if (localOrder == null) {
+        throw const FormatException('لم يعد الطلب موجوداً في القائمة؛ حدّث سجل الطلبات أولاً.');
+      }
       final body = await _ordersService.getOrder(orderId);
+      final responseAcademyId = body['academyId'];
+      final responseCourseId = body['courseId'];
+      if ((responseAcademyId != null &&
+              responseAcademyId.toString() != localOrder.academyId) ||
+          (responseCourseId != null &&
+              responseCourseId.toString() != localOrder.courseId)) {
+        throw const FormatException(
+          'بيانات الطلب المعادة لا تطابق الأكاديمية أو الدورة المسجلة؛ لم نغيّر الحالة.',
+        );
+      }
       const allowedStatuses = {
         'pending_payment',
         'pending_manual_review',
