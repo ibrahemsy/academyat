@@ -180,7 +180,7 @@ class OrdersService {
     final normalizedAcademyId = academyId.trim();
     if (normalizedAcademyId.isEmpty ||
         normalizedAcademyId.length > 128 ||
-        normalizedAcademyId.contains(RegExp(r'[\\x00-\\x1F\\x7F]'))) {
+        normalizedAcademyId.contains(RegExp(r'[\x00-\x1F\x7F]'))) {
       throw ArgumentError.value(
         academyId,
         'academyId',
