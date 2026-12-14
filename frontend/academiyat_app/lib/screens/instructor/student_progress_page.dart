@@ -64,6 +64,50 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
         .toList();
   }
 
+  Widget _metric(IconData icon, String label, String value) {
+    return SizedBox(
+      width: 135,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: Theme.of(context).textTheme.bodySmall),
+                Text(value, style: Theme.of(context).textTheme.titleSmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statusChip(String? status) {
+    final label = switch (status) {
+      'active' => 'نشط',
+      'completed' => 'مكتمل',
+      'cancelled' => 'ملغى',
+      'pending' => 'قيد الانتظار',
+      _ => status?.isNotEmpty == true ? status! : 'غير محدد',
+    };
+    return Chip(
+      visualDensity: VisualDensity.compact,
+      label: Text(label),
+    );
+  }
+
+  String _formatDate(DateTime? value) {
+    if (value == null) return '—';
+    final local = value.toLocal();
+    final day = local.day.toString().padLeft(2, '0');
+    final month = local.month.toString().padLeft(2, '0');
+    return '$day/$month/${local.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -112,17 +156,81 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
               itemCount: list.length,
               itemBuilder: (context, i) {
                 final e = list[i];
-                final progress = (e['averageProgressPercent'] as num?)?.toDouble() ??
-                    (e['progressPercent'] as num?)?.toDouble() ??
-                    0;
+                final progress = ((e['averageProgressPercent'] as num?)?.toDouble() ??
+                        (e['progressPercent'] as num?)?.toDouble() ??
+                        0)
+                    .clamp(0.0, 100.0);
+                final completed = (e['completedLessons'] as num?)?.toInt() ?? 0;
+                final tracked = (e['trackedLessons'] as num?)?.toInt() ?? 0;
+                final attempts = (e['assessmentAttempts'] as num?)?.toInt() ?? 0;
+                final score = (e['averageAssessmentScore'] as num?)?.toDouble();
+                final lastActivity = DateTime.tryParse(
+                  e['lastActivityAt']?.toString() ?? '',
+                );
+                final enrolledAt = DateTime.tryParse(
+                  e['enrolledAt']?.toString() ?? '',
+                );
+                final hasCertificate = e['hasIssuedCertificate'] == true;
                 return Card(
-                  child: ListTile(
-                    leading: CircleAvatar(child: Text('${progress.round()}%')),
-                    title: Text(e['email']?.toString() ??
-                        e['userId']?.toString() ??
-                        e['enrollmentId']?.toString() ??
-                        '—'),
-                    subtitle: Text('الحالة: ${e['enrollmentStatus'] ?? '—'} • الدروس المكتملة: ${e['completedLessons'] ?? 0}/${e['trackedLessons'] ?? 0}'),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              child: Text('${progress.round()}%'),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                e['email']?.toString() ??
+                                    e['userId']?.toString() ??
+                                    e['enrollmentId']?.toString() ??
+                                    'طالب',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            _statusChip(e['enrollmentStatus']?.toString()),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        LinearProgressIndicator(value: progress / 100),
+                        const SizedBox(height: 8),
+                        Text('إنجاز الدروس: $completed من $tracked'),
+                        const Divider(height: 24),
+                        Wrap(
+                          spacing: 18,
+                          runSpacing: 12,
+                          children: [
+                            _metric(
+                              Icons.quiz_outlined,
+                              'محاولات الاختبارات',
+                              '$attempts',
+                            ),
+                            _metric(
+                              Icons.grade_outlined,
+                              'متوسط العلامة',
+                              score == null ? '—' : '${score.toStringAsFixed(1)}%',
+                            ),
+                            _metric(
+                              Icons.workspace_premium_outlined,
+                              'الشهادة',
+                              hasCertificate ? 'صادرة' : 'غير صادرة',
+                            ),
+                          ],
+                        ),
+                        if (enrolledAt != null || lastActivity != null) ...[
+                          const SizedBox(height: 14),
+                          Text(
+                            'التسجيل: ${_formatDate(enrolledAt)}  •  آخر نشاط: ${_formatDate(lastActivity)}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 );
               },
