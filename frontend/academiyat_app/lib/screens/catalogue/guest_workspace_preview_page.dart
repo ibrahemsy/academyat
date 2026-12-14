@@ -778,6 +778,7 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
             TextButton.icon(onPressed: _addRecord, icon: const Icon(Icons.add), label: const Text('إضافة سجل')),
           ]),
           TextField(
+            key: const ValueKey('module-record-search'),
             controller: _recordSearch,
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(isDense: true, prefixIcon: Icon(Icons.search), hintText: 'ابحث ضمن السجلات', border: OutlineInputBorder()),
