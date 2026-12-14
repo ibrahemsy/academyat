@@ -201,7 +201,253 @@
       ]
     }
   ],
-  "assessments": [],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_1_quiz",
+      "title": {
+        "ar": "اختبار المستوى 1",
+        "en": "Level 1 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_1_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الغرض من ملف INDD؟",
+            "en": "ما الغرض من ملف INDD؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "حفظ مشروع InDesign قابلاً للتحرير",
+                "en": "حفظ مشروع InDesign قابلاً للتحرير"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ضغط الصور فقط",
+                "en": "ضغط الصور فقط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تشغيل الفيديو",
+                "en": "تشغيل الفيديو"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إنشاء قاعدة بيانات",
+                "en": "إنشاء قاعدة بيانات"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_1_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي توفره Parent Pages؟",
+            "en": "ما الذي توفره Parent Pages؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "عناصر متكررة عبر صفحات متعددة",
+                "en": "عناصر متكررة عبر صفحات متعددة"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "حذف الصفحات تلقائياً",
+                "en": "حذف الصفحات تلقائياً"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تغيير لغة البرنامج",
+                "en": "تغيير لغة البرنامج"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تحويل النص إلى صورة",
+                "en": "تحويل النص إلى صورة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_1_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الفرق بين Text Frame ومحتواه؟",
+            "en": "ما الفرق بين Text Frame ومحتواه؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الإطار حاوية والمحتوى نص بداخله",
+                "en": "الإطار حاوية والمحتوى نص بداخله"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لا يوجد فرق",
+                "en": "لا يوجد فرق"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "الإطار هو ملف PDF",
+                "en": "الإطار هو ملف PDF"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "المحتوى هو لون الصفحة",
+                "en": "المحتوى هو لون الصفحة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_1_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Baseline Grid؟",
+            "en": "ما فائدة Baseline Grid؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تنظيم محاذاة أسطر النص",
+                "en": "تنظيم محاذاة أسطر النص"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ضغط الصور",
+                "en": "ضغط الصور"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء الروابط",
+                "en": "إنشاء الروابط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير حجم الورق",
+                "en": "تغيير حجم الورق"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_1_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Package؟",
+            "en": "ما وظيفة Package؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "جمع المستند والموارد المرتبطة للتسليم",
+                "en": "جمع المستند والموارد المرتبطة للتسليم"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "نشر الموقع",
+                "en": "نشر الموقع"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حذف الخطوط",
+                "en": "حذف الخطوط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تحويل PDF إلى فيديو",
+                "en": "تحويل PDF إلى فيديو"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
     "source": "curriculum_authoring",
