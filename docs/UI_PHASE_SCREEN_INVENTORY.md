@@ -161,3 +161,7 @@ Only after this gate should the integration phase map each screen action to an A
 - Added `frontend/academiyat_app/test/main_demo_test.dart` to launch `MyAcademyDemoApp` itself, verify direct no-login role selection and synthetic-data boundary messaging, then enter the guest workspace.
 - Included the entry-point test in the standalone demo workflow's test and analyze commands. This adds a real application-root smoke test rather than testing only the nested preview screen.
 - Test is authored but remains unexecuted until a successful Flutter runner is available.
+
+## Responsive role-selection smoke coverage
+- Extended `test/main_demo_test.dart` with a narrow mobile viewport (390×844), scroll-to-last-role navigation, opening the partner/sponsor workspace, and Flutter exception checks before and after navigation.
+- This complements the desktop root-entry smoke test and guards against a demo that works only at wide desktop sizes. The test is authored; it has not been reported as passing until a runner executes it.
