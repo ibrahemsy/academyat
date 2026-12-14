@@ -22,6 +22,8 @@
 - Added a widget test for empty/invalid/valid email states and explicit confirmation that no recovery email is sent in preview mode.
 - Included the new screen and test in the standalone Web/Android/Windows demo analysis and test commands.
 - The recovery request remains a UI-only preview until the authentication API contract is connected.
+- The module catalogue is shared by the guest preview and main home navigation; the home page imports the dedicated catalogue screen directly.
+- The three focused test files currently contain 14 authored widget tests in total (10 guest-preview, 3 catalogue and 1 password-recovery test). They remain unexecuted until a Flutter test runner is available.
 
 ## Delivery order
 
