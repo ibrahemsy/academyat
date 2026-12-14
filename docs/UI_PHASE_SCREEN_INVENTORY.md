@@ -7,7 +7,7 @@
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
-- Current authored widget-test inventory: 52 widget tests across 13 test files (11 screen-level files plus the standalone demo entry-point test); this count is coverage written, not a passing test result.
+- Current authored widget-test inventory: 56 widget tests across 14 test files (11 screen-level files plus the standalone demo entry-point test); this count is coverage written, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
@@ -240,3 +240,13 @@ Only after this gate should the integration phase map each screen action to an A
 - Added four widget tests for missing current password, mismatched confirmation, too-short new password, and successful submission/field clearing.
 - Included the password-change screen and its tests in the standalone demo workflow's analyze/test commands. The tests are authored, not yet executed or claimed passing.
 - Updated authored coverage inventory to 52 tests across 13 files (12 screen-level files plus the standalone demo entry-point test).
+
+
+## Academy invitation acceptance UI quality pass — 2026-12-15
+
+- Extracted the invitation acceptance operation behind an injectable action, preserving the authenticated API implementation as the default.
+- Kept the invitation token on failure for correction/retry, clear it only after successful acceptance, and retain the academy identifier confirmation when returned.
+- Preserved duplicate-submit protection and guarded all asynchronous UI updates after disposal.
+- Added four widget tests covering required token validation, trimmed token submission/success, actionable failure with token retention, and disabled duplicate submission while pending.
+- Included the invitation screen and tests in the standalone demo workflow's targeted analysis/test commands.
+- Updated authored widget-test inventory to 56 tests across 14 files (13 screen-level files plus the standalone demo entry-point test). Tests are authored, not yet executed or claimed passing.
