@@ -35,7 +35,7 @@ class CheckoutService {
     final normalizedMethod = method.trim();
     final normalizedEvidence = evidence.trim();
 
-    final hasUnsafeIdentifier = (String value) =>
+    bool hasUnsafeIdentifier(String value) =>
         value.isEmpty ||
         value.length > 128 ||
         value.contains(RegExp(r'[\x00-\x1F\x7F]'));
