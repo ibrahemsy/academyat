@@ -117,7 +117,48 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
       final rawOrders = decoded['orders'] as List;
       final list = <Map<String, dynamic>>[];
       final orderIdPattern = RegExp(
-        r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}
+        r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+      );
+      final unsafeText = RegExp(r'[\x00-\x1F\x7F]');
+      for (final item in rawOrders) {
+        if (item is! Map) {
+          throw const FormatException('تحتوي استجابة طلبات الدفع على سجل غير صالح.');
+        }
+        final row = Map<String, dynamic>.from(item);
+        final orderId = row['orderId'];
+        final learnerEmail = row['learnerEmail'];
+        final courseId = row['courseId'];
+        final status = row['status'];
+        final paymentMethod = row['paymentMethod'];
+        final currencyCode = row['currencyCode'];
+        final totalMinor = row['totalMinor'];
+        final evidence = row['evidenceReference'];
+        if (orderId is! String ||
+            !orderIdPattern.hasMatch(orderId) ||
+            learnerEmail is! String ||
+            learnerEmail.trim().isEmpty ||
+            learnerEmail.length > 320 ||
+            unsafeText.hasMatch(learnerEmail) ||
+            courseId is! String ||
+            courseId.trim().isEmpty ||
+            courseId.length > 128 ||
+            unsafeText.hasMatch(courseId) ||
+            status != 'pending_manual_review' ||
+            (paymentMethod != 'sham_cash' && paymentMethod != 'in_person') ||
+            currencyCode is! String ||
+            !RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode) ||
+            totalMinor is! int ||
+            totalMinor < 0 ||
+            (evidence != null &&
+                (evidence is! String ||
+                    evidence.length > 500 ||
+                    unsafeText.hasMatch(evidence)))) {
+          throw const FormatException(
+            'يوجد طلب دفع يحتوي بيانات تعريف أو دفع غير صالحة.',
+          );
+        }
+        list.add(row);
+      }
       if (decoded['hasMore'] is! bool) {
         throw const FormatException('استجابة طلبات الدفع لا تتضمن حالة متابعة الصفحات.');
       }
