@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Creator payout administration queue — 2026-12-15
+
+- Added an injectable payout-request loader parameterized by the selected status; the authenticated administrator API remains the default.
+- Added three widget tests for payout details and allowed next actions, the empty filtered state, and retry after a temporary failure.
+- Added the payout administration screen and tests to targeted Flutter analysis/test commands.
+- Authored widget-test inventory is now 111 tests across 32 test files. CI has not yet reported a successful run for this coverage.
+
 ## Creator finance and payout summary — 2026-12-15
 
 - Added an injectable finance snapshot loader while preserving the authenticated finance API as the default.
