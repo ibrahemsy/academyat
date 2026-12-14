@@ -4,6 +4,8 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
+typedef AssessmentLoader = Future<Map<String, dynamic>> Function();
+
 class AssessmentPage extends StatefulWidget {
   const AssessmentPage({
     required this.academyId,
@@ -11,6 +13,7 @@ class AssessmentPage extends StatefulWidget {
     required this.assessmentId,
     this.enrollmentId,
     this.levelId,
+    this.loadAssessment,
     super.key,
   });
 
@@ -19,6 +22,7 @@ class AssessmentPage extends StatefulWidget {
   final String assessmentId;
   final String? enrollmentId;
   final String? levelId;
+  final AssessmentLoader? loadAssessment;
 
   @override
   State<AssessmentPage> createState() => _AssessmentPageState();
@@ -39,6 +43,8 @@ class _AssessmentPageState extends State<AssessmentPage> {
   }
 
   Future<Map<String, dynamic>> _load() async {
+    final injectedLoader = widget.loadAssessment;
+    if (injectedLoader != null) return injectedLoader();
     final token = await _auth.ensureAccessToken();
     final headers = <String, String>{};
     if (token != null) headers['Authorization'] = 'Bearer $token';
@@ -157,7 +163,33 @@ class _AssessmentPageState extends State<AssessmentPage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
-              return Center(child: Text(snapshot.error.toString().replaceFirst('Exception: ', '')));
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off_outlined, size: 40),
+                      const SizedBox(height: 12),
+                      Text(
+                        snapshot.error.toString().replaceFirst('Exception: ', ''),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: () {
+                          setState(() {
+                            _resultMessage = null;
+                            _assessmentFuture = _load();
+                          });
+                        },
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('إعادة المحاولة'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
             }
             final data = snapshot.data!;
             final title = data['title'] is Map
@@ -201,7 +233,6 @@ class _AssessmentPageState extends State<AssessmentPage> {
                   const SizedBox(height: 12),
                 ],
                 FilledButton.icon(
-                  onPressed: _submitting || (_resultMessage != null && !_resultIsError) ? null : _submit,
                   icon: _submitting
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.send),
