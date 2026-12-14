@@ -13,6 +13,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   final _ordersService = OrdersService();
   final List<_LocalOrder> _orders = [];
   final Map<String, String> _statuses = {};
+  final Set<String> _refreshingOrderIds = {};
   static const int _pageSize = 50;
 
   bool _loading = true;
@@ -128,6 +129,8 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   }
 
   Future<void> _refreshOrder(String orderId) async {
+    if (!_refreshingOrderIds.add(orderId)) return;
+    if (mounted) setState(() {});
     try {
       _LocalOrder? localOrder;
       for (final order in _orders) {
@@ -179,6 +182,9 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
           SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
         );
       }
+    } finally {
+      _refreshingOrderIds.remove(orderId);
+      if (mounted) setState(() {});
     }
   }
 
@@ -303,9 +309,17 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
                                     ),
                                     isThreeLine: true,
                                     trailing: IconButton(
-                                      icon: const Icon(Icons.sync),
+                                      icon: _refreshingOrderIds.contains(order.orderId)
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            )
+                                          : const Icon(Icons.sync),
                                       tooltip: 'تحديث الحالة',
-                                      onPressed: () => _refreshOrder(order.orderId),
+                                      onPressed: _refreshingOrderIds.contains(order.orderId)
+                                          ? null
+                                          : () => _refreshOrder(order.orderId),
                                     ),
                                   ),
                                 );
