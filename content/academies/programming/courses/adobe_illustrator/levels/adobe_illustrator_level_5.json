@@ -27,7 +27,7 @@
           "id": "adobe_illustrator_l5_d1",
           "title": {
             "ar": "بناء مكتبة أصول وقوالب",
-            "en": "بناء مكتبة أصول وقوالب"
+            "en": "Building reusable asset libraries and templates"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_illustrator_l5_d2",
           "title": {
             "ar": "تصميم متعدد ألواح الرسم",
-            "en": "تصميم متعدد ألواح الرسم"
+            "en": "Designing across multiple artboards"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_illustrator_l5_d3",
           "title": {
             "ar": "الأتمتة والإجراءات والتصدير الدفعي",
-            "en": "الأتمتة والإجراءات والتصدير الدفعي"
+            "en": "Actions, automation and batch export"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_illustrator_l5_d4",
           "title": {
             "ar": "مراجعة الجودة والتسليم الاحترافي",
-            "en": "مراجعة الجودة والتسليم الاحترافي"
+            "en": "Professional quality review and handoff"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_illustrator_l5_d5",
           "title": {
             "ar": "مشروع تطبيقي نهائي للهوية البصرية",
-            "en": "مشروع تطبيقي نهائي للهوية البصرية"
+            "en": "Final visual identity project"
           },
           "order": 5000,
           "status": "draft",
@@ -206,11 +206,11 @@
       "id": "adobe_illustrator_level_5_quiz",
       "title": {
         "ar": "اختبار المستوى 5",
-        "en": "Level 5 Quiz"
+        "en": "Level 5 Assessment"
       },
       "description": {
         "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
-        "en": "A short practice assessment covering the level's core concepts."
+        "en": "A short practice assessment to check understanding of the core concepts."
       },
       "type": "quiz",
       "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة مكتبة الأصول؟",
-            "en": "ما فائدة مكتبة الأصول؟"
+            "en": "What is the benefit of an asset library?"
           },
           "points": 1,
           "options": [
@@ -262,7 +262,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا نستخدم Artboards متعددة؟",
-            "en": "لماذا نستخدم Artboards متعددة؟"
+            "en": "Why use multiple artboards?"
           },
           "points": 1,
           "options": [
@@ -306,7 +306,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما أفضل ممارسة قبل استخدام Actions دفعة واحدة؟",
-            "en": "ما أفضل ممارسة قبل استخدام Actions دفعة واحدة؟"
+            "en": "What is the best practice before running batch Actions?"
           },
           "points": 1,
           "options": [
@@ -350,7 +350,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "أي مجموعة ملفات قد تسلمها لمشروع متجهي؟",
-            "en": "أي مجموعة ملفات قد تسلمها لمشروع متجهي؟"
+            "en": "Which file set may be appropriate for vector delivery?"
           },
           "points": 1,
           "options": [
@@ -394,7 +394,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب توثيقه في مشروع الهوية؟",
-            "en": "ما الذي يجب توثيقه في مشروع الهوية؟"
+            "en": "What should be documented in a brand identity project?"
           },
           "points": 1,
           "options": [
@@ -438,7 +438,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         }
       ],
