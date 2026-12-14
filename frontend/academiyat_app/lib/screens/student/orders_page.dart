@@ -29,10 +29,30 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   }
 
   _LocalOrder _parseOrder(Map<String, dynamic> item) {
-    final orderId = item['orderId']?.toString().trim() ?? '';
-    final id = orderId.isNotEmpty ? orderId : item['id']?.toString().trim() ?? '';
-    if (id.isEmpty) {
-      throw const FormatException('يوجد طلب دون رقم تعريف صالح.');
+    final orderId = item['orderId'] is String
+        ? (item['orderId'] as String).trim()
+        : '';
+    final fallbackId = item['id'] is String ? (item['id'] as String).trim() : '';
+    final id = orderId.isNotEmpty ? orderId : fallbackId;
+    final academyId = item['academyId'] is String
+        ? (item['academyId'] as String).trim()
+        : '';
+    final courseId = item['courseId'] is String
+        ? (item['courseId'] as String).trim()
+        : '';
+    final unsafeIdentity = RegExp(r'[\\x00-\\x1F\\x7F]');
+    if (id.isEmpty ||
+        id.length > 128 ||
+        unsafeIdentity.hasMatch(id) ||
+        academyId.isEmpty ||
+        academyId.length > 128 ||
+        unsafeIdentity.hasMatch(academyId) ||
+        courseId.isEmpty ||
+        courseId.length > 128 ||
+        unsafeIdentity.hasMatch(courseId)) {
+      throw const FormatException(
+        'يتضمن سجل الطلب رقماً أو هوية أكاديمية أو دورة غير صالحة.',
+      );
     }
     const allowedStatuses = {
       'pending_payment',
@@ -47,12 +67,13 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
     if (status is! String || !allowedStatuses.contains(status)) {
       throw const FormatException('يتضمن سجل الطلب حالة غير معروفة أو غير صالحة.');
     }
-    final courseTitle = item['courseTitle']?.toString().trim() ?? '';
-    final courseId = item['courseId']?.toString().trim() ?? '';
+    final courseTitle = item['courseTitle'] is String
+        ? (item['courseTitle'] as String).trim()
+        : '';
     final createdAt = DateTime.tryParse(item['createdAt']?.toString() ?? '');
     return _LocalOrder(
       orderId: id,
-      academyId: item['academyId']?.toString() ?? '',
+      academyId: academyId,
       courseId: courseId,
       courseTitle: courseTitle.isEmpty ? courseId : courseTitle,
       paymentMethod: item['paymentMethod']?.toString() ?? '',
