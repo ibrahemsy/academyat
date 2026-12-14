@@ -1985,6 +1985,13 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
     // instructors can edit permitted lesson content, but cannot add levels.
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var levelProvenance = request.Level["provenance"] as JsonObject ?? new JsonObject();
+    request.Level["provenance"] = levelProvenance;
+    levelProvenance["createdByUserId"] = actorId.Value.ToString("D");
+    levelProvenance["reviewStatus"] = "needs_review";
+
     var result = await content.CreateLevelAsync(
         academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
     if (!result.Success) return ToWriteResult(result);
@@ -2316,6 +2323,10 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
             return Results.Problem(title: "Level content is invalid", statusCode: 500);
         }
     }
+    var lessonProvenance = request.Lesson["provenance"] as JsonObject ?? new JsonObject();
+    request.Lesson["provenance"] = lessonProvenance;
+    lessonProvenance["createdByUserId"] = actorId.Value.ToString("D");
+    lessonProvenance["reviewStatus"] = "needs_review";
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
     if (result.Success)
         await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.created", "lesson",
@@ -2363,6 +2374,10 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
             return Results.Problem(title: "Level content is invalid", statusCode: 500);
         }
     }
+    var assessmentProvenance = request.Assessment["provenance"] as JsonObject ?? new JsonObject();
+    request.Assessment["provenance"] = assessmentProvenance;
+    assessmentProvenance["createdByUserId"] = actorId.Value.ToString("D");
+    assessmentProvenance["reviewStatus"] = "needs_review";
     var result = await store.AddAssessmentAsync(
         academyId, courseId, levelId, request.Assessment, request.ExpectedVersion, ct);
     if (result.Success)
@@ -2545,6 +2560,12 @@ static IResult ToWriteResult(ContentWriteResult result)
         "creator_cannot_review_own_course" => Results.Json(
             new { code = result.Error, message = "لا يمكن لمنشئ الدورة اعتماد محتواه بنفسه." },
             statusCode: StatusCodes.Status403Forbidden),
+        "creator_cannot_review_own_content" => Results.Json(
+            new { code = result.Error, message = "لا يمكن لمنشئ المحتوى اعتماد محتواه بنفسه." },
+            statusCode: StatusCodes.Status403Forbidden),
+        "document_not_awaiting_review" => Results.Conflict(
+            new { code = result.Error, message = "هذا المحتوى ليس ضمن قائمة انتظار المراجعة." }),
+        "review_document_not_found" => Results.NotFound(new { code = result.Error }),
         "review_rejection_reason_required" => Results.BadRequest(
             new { code = result.Error, message = "يجب إدخال سبب واضح لرفض الدورة." }),
         "review_notes_too_long" => Results.BadRequest(
