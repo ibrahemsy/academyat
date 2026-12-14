@@ -239,6 +239,36 @@ void main() {
       expect(order['status'], 'pending_manual_review');
     });
 
+    test('trims learner order identifiers before requesting and validating', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((request) async {
+          expect(request.url.path, '/api/v1/learning/orders/order-42');
+          return _json({'orderId': 'order-42', 'status': 'paid'});
+        }),
+      );
+
+      final order = await service.getOrder('  order-42  ');
+      expect(order['status'], 'paid');
+    });
+
+    test('rejects blank or unsafe learner order identifiers before networking', () async {
+      var requested = false;
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async {
+          requested = true;
+          return _json({'orderId': 'order-42', 'status': 'paid'});
+        }),
+      );
+
+      expect(service.getOrder('   '), throwsA(isA<ArgumentError>()));
+      expect(service.getOrder('order-42\\n'), throwsA(isA<ArgumentError>()));
+      expect(requested, isFalse);
+    });
+
     test('rejects an order response whose identifier does not match the request', () async {
       final service = OrdersService(
         baseUrl: 'https://api.example.test',
@@ -316,6 +346,27 @@ void main() {
         orderId: 'order-42',
         decision: 'approve',
         note: 'Evidence verified',
+      );
+    });
+
+    test('normalizes academy and order identifiers before manual review', () async {
+      final client = MockClient((request) async {
+        expect(
+          request.url.path,
+          '/api/v1/admin/academies/academy-1/orders/order-42/manual-review',
+        );
+        return _json({'orderId': 'order-42', 'status': 'failed'});
+      });
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: client,
+      );
+
+      await service.reviewOrder(
+        academyId: ' academy-1 ',
+        orderId: ' order-42 ',
+        decision: 'reject',
       );
     });
 
