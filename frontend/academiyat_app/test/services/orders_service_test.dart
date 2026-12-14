@@ -253,6 +253,22 @@ void main() {
       );
     });
 
+    test('rejects an order response with an unknown lifecycle status', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+          'id': 'order-42',
+          'status': 'awaiting_magic',
+        })),
+      );
+
+      expect(
+        service.getOrder('order-42'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('rejects an order response without identity or valid status', () async {
       final missingIdentity = OrdersService(
         baseUrl: 'https://api.example.test',
