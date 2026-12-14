@@ -5,25 +5,211 @@
   "courseId": "adobe_indesign",
   "title": {
     "en": "Advanced",
-    "ar": "متقدم"
+    "ar": "المتقدم"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى المتقدم في Adobe InDesign.",
+    "en": "Advanced Adobe InDesign level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_4_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l4_d1",
+          "title": {
+            "ar": "إعداد ما قبل الطباعة Preflight",
+            "en": "إعداد ما قبل الطباعة Preflight"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Preflight للتحقق من الخطوط المفقودة والصور منخفضة الدقة والنص الزائد وألوان الطباعة. أنشئ Profile مناسباً لمواصفات المشروع ولا تعتمد على الإعداد الافتراضي وحده.",
+                  "en": "Use Preflight to detect missing fonts, low-resolution images, overset text and print-color issues. Configure a profile for the job."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l4_d2",
+          "title": {
+            "ar": "النزف وعلامات الطباعة",
+            "en": "النزف وعلامات الطباعة"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط Bleed وSlug وعلامات القص وفق طلب المطبعة. افحص العناصر الممتدة حتى حافة الصفحة، ولا تضف علامات غير مطلوبة إلى ملف التسليم.",
+                  "en": "Set bleed, slug and printer marks according to the print provider. Check edge-to-edge artwork and avoid unnecessary marks."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l4_d3",
+          "title": {
+            "ar": "إدارة الألوان وPDF/X",
+            "en": "إدارة الألوان وPDF/X"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "افهم Output Intent وملفات ICC وخيارات تحويل الألوان. اختر معيار PDF/X الذي تطلبه المطبعة، وتحقق من الخطوط والشفافية والملف الناتج قبل الإرسال.",
+                  "en": "Understand output intents, ICC profiles and color conversion. Select the PDF/X standard requested by the printer and inspect the result."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l4_d4",
+          "title": {
+            "ar": "الشفافية والتراكب والفواصل",
+            "en": "الشفافية والتراكب والفواصل"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "راجع Transparency Flattener عند الحاجة، وافهم Overprint Preview وSeparations Preview. تحقق من التراكب والفواصل اللونية لتجنب مفاجآت الطباعة.",
+                  "en": "Review transparency flattening when needed and use overprint and separations previews to catch print-production issues."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l4_d5",
+          "title": {
+            "ar": "الطباعة متعددة اللغات واتجاه RTL",
+            "en": "الطباعة متعددة اللغات واتجاه RTL"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ أنماطاً للنص العربي واللاتيني، واضبط اتجاه الفقرة والربط والتشكيل وفق إمكانات إصدار البرنامج. اختبر الأرقام وعلامات الترقيم والنص المختلط قبل التصدير.",
+                  "en": "Create styles for Arabic and Latin text. Configure paragraph direction and shaping supported by the installed version, and test mixed-direction text."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 4
   }
 }
