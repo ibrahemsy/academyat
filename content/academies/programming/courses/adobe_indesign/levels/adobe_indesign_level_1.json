@@ -27,7 +27,7 @@
           "id": "adobe_indesign_l1_d1",
           "title": {
             "ar": "التعرف إلى واجهة InDesign",
-            "en": "التعرف إلى واجهة InDesign"
+            "en": "Explore the InDesign workspace"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_indesign_l1_d2",
           "title": {
             "ar": "الصفحات الرئيسية وترتيب الصفحات",
-            "en": "الصفحات الرئيسية وترتيب الصفحات"
+            "en": "Parent pages and page organization"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_indesign_l1_d3",
           "title": {
             "ar": "إطارات النص والصور",
-            "en": "إطارات النص والصور"
+            "en": "Text and graphic frames"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_indesign_l1_d4",
           "title": {
             "ar": "الأعمدة والهوامش والشبكات",
-            "en": "الأعمدة والهوامش والشبكات"
+            "en": "Columns, margins and grids"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_indesign_l1_d5",
           "title": {
             "ar": "الحفظ والتصدير الأساسي",
-            "en": "الحفظ والتصدير الأساسي"
+            "en": "Saving and basic export"
           },
           "order": 5000,
           "status": "draft",
