@@ -414,23 +414,10 @@ public sealed class ContentAuthoringStore(
             // fields in the submitted JSON document.
             updatedCourse["status"] = originalCourse["status"]?.DeepClone();
             updatedCourse["visibility"] = originalCourse["visibility"]?.DeepClone();
-            if (originalCourse["provenance"] is JsonObject originalProvenance
-                && originalProvenance.ContainsKey("reviewStatus"))
-            {
-                if (updatedCourse["provenance"] is not JsonObject updatedProvenance)
-                {
-                    updatedProvenance = new JsonObject();
-                    updatedCourse["provenance"] = updatedProvenance;
-                }
-                foreach (var serverField in new[]
-                {
-                    "createdByUserId", "reviewStatus", "reviewedByUserId", "reviewedAt", "reviewNotes"
-                })
-                {
-                    if (originalProvenance.ContainsKey(serverField))
-                        updatedProvenance[serverField] = originalProvenance[serverField]?.DeepClone();
-                }
-            }
+            if (originalCourse["provenance"] is JsonObject originalProvenance)
+                updatedCourse["provenance"] = originalProvenance.DeepClone();
+            else
+                updatedCourse.Remove("provenance");
             // Level references are server-managed: a course edit must not be able to
             // detach existing level documents by submitting a shortened or empty array.
             updatedCourse["levelRefs"] = originalCourse["levelRefs"]?.DeepClone() ?? new JsonArray();
