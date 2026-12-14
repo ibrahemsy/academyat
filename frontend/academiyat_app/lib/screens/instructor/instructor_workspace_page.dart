@@ -98,6 +98,7 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
         if (item is! Map) continue;
         final course = Map<String, dynamic>.from(item);
         course['academyId'] ??= academyId;
+        course['canCreateLevel'] = membership['role'] == 'academy_admin';
         final courseId = course['id']?.toString() ?? '';
         if (courseId.isEmpty) continue;
         final key = '$academyId/$courseId';
@@ -131,23 +132,25 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
                       courseId: courseId,
                       courseTitle: title,
                       canEdit: true,
+                      canCreateLevel: course['canCreateLevel'] == true,
                     ),
                   ));
                 },
               ),
-              ListTile(
-                leading: const Icon(Icons.add_box_outlined),
-                title: const Text('إنشاء مستوى'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => CreateLevelPage(
-                      academyId: academyId,
-                      courseId: courseId,
-                    ),
-                  ));
-                },
-              ),
+              if (course['canCreateLevel'] == true)
+                ListTile(
+                  leading: const Icon(Icons.add_box_outlined),
+                  title: const Text('إنشاء مستوى'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => CreateLevelPage(
+                        academyId: academyId,
+                        courseId: courseId,
+                      ),
+                    ));
+                  },
+                ),
               ListTile(
                 leading: const Icon(Icons.insights_outlined),
                 title: const Text('تقدم الطلاب'),
