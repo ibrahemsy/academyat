@@ -1,5 +1,13 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Academy learner progress and filtering — 2026-12-15
+
+- Added injectable course and learner loaders while preserving the authenticated API as the default runtime path.
+- Added four widget tests for learner progress/certificate metrics, empty state, email search/clear, and retry after a temporary learner-load failure.
+- Included the screen and test in the standalone demo's targeted Flutter analysis and test commands.
+- Authored widget-test inventory is now 118 tests across 34 test files. Successful CI execution is still required before these tests can be reported as passing.
+
+
 ## Academy course-to-instructor assignment catalogue — 2026-12-15
 
 - Added an injectable course catalogue loader to the academy-level instructor assignment screen; the authenticated API remains the default.
