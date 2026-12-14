@@ -27,7 +27,7 @@
           "id": "adobe_indesign_l3_d1",
           "title": {
             "ar": "الجداول وتنسيق البيانات",
-            "en": "الجداول وتنسيق البيانات"
+            "en": "Tables and data formatting"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_indesign_l3_d2",
           "title": {
             "ar": "الصور المرتبطة وإدارة الروابط",
-            "en": "الصور المرتبطة وإدارة الروابط"
+            "en": "Linked images and link management"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_indesign_l3_d3",
           "title": {
             "ar": "القوائم والترقيم والفهارس",
-            "en": "القوائم والترقيم والفهارس"
+            "en": "Lists, numbering and indexes"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_indesign_l3_d4",
           "title": {
             "ar": "المستندات الطويلة وBook",
-            "en": "المستندات الطويلة وBook"
+            "en": "Long documents and Book files"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_indesign_l3_d5",
           "title": {
             "ar": "النماذج التفاعلية والروابط",
-            "en": "النماذج التفاعلية والروابط"
+            "en": "Interactive forms and hyperlinks"
           },
           "order": 5000,
           "status": "draft",
