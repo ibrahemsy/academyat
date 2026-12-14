@@ -254,7 +254,7 @@ class OrdersService {
     final token = await _token();
     final response = await _post(
       Uri.parse(
-        '$_base/api/v1/admin/academies/\${Uri.encodeComponent(normalizedAcademyId)}/orders/\${Uri.encodeComponent(normalizedOrderId)}/manual-review',
+        '$_base/api/v1/admin/academies/${Uri.encodeComponent(normalizedAcademyId)}/orders/${Uri.encodeComponent(normalizedOrderId)}/manual-review',
       ),
       headers: {
         'Content-Type': 'application/json',
@@ -263,7 +263,7 @@ class OrdersService {
       body: jsonEncode({'decision': decision, 'note': note}),
     ).timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
-      throw Exception('تعذر مراجعة الطلب (HTTP \${response.statusCode})');
+      throw Exception('تعذر مراجعة الطلب (HTTP ${response.statusCode})');
     }
 
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
