@@ -246,6 +246,10 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
         _courseList(showProgress: true),
       if (section.contains('درس') || section.contains('واجب') || section.contains('اختبار') || section.contains('جلس'))
         _lessonList(),
+      if (role.id == 'admissions' && section.contains('طلبات التسجيل')) ...[
+        const SizedBox(height: 16),
+        const _DemoRegistrationForm(),
+      ],
       if (section.contains('طلاب') || section.contains('متدرب') || section.contains('أبناء') ||
           section.contains('مدرسون') || section.contains('كوادر') || section.contains('مستخدمون'))
         _peopleList(),
@@ -429,6 +433,120 @@ class _DemoQuiz extends StatefulWidget {
   State<_DemoQuiz> createState() => _DemoQuizState();
 }
 
+class _DemoRegistrationForm extends StatefulWidget {
+  const _DemoRegistrationForm();
+  @override
+  State<_DemoRegistrationForm> createState() => _DemoRegistrationFormState();
+}
+
+class _DemoRegistrationFormState extends State<_DemoRegistrationForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  bool _consent = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (!_consent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يرجى الموافقة على شروط الطلب التجريبي.')),
+      );
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('اكتمل الإرسال التجريبي'),
+        content: Text('تم تجهيز طلب ${_nameController.text.trim()} محلياً للمعاينة. لم تُرسل أي بيانات إلى الخادم.'),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق'))],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('نموذج تسجيل تجريبي', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            const Text('اختبر التحقق من الحقول والإرسال المحلي دون إنشاء حساب حقيقي.'),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const Key('demo-registration-name'),
+              controller: _nameController,
+              decoration: const InputDecoration(labelText: 'الاسم الكامل', border: OutlineInputBorder()),
+              textInputAction: TextInputAction.next,
+              validator: (value) => value == null || value.trim().length < 2 ? 'أدخل اسماً صحيحاً' : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const Key('demo-registration-email'),
+              controller: _emailController,
+              decoration: const InputDecoration(labelText: 'البريد الإلكتروني', border: OutlineInputBorder()),
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.done,
+              validator: (value) {
+                final email = value?.trim() ?? '';
+                return RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+
+  String? _answer;
+  bool _checked = false;
+
+  @override
+  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text('ما الجزء الذي ينفذ التعليمات ويعالج البيانات؟'),
+      for (final option in const ['الشاشة', 'وحدة المعالجة المركزية', 'لوحة المفاتيح'])
+        RadioListTile<String>(
+          contentPadding: EdgeInsets.zero,
+          title: Text(option),
+          value: option,
+          groupValue: _answer,
+          onChanged: (v) => setState(() { _answer = v; _checked = false; }),
+        ),
+      FilledButton(onPressed: _answer == null ? null : () => setState(() => _checked = true), child: const Text('تحقق من الإجابة')),
+      if (_checked)
+        Text(_answer == 'وحدة المعالجة المركزية' ? 'إجابة صحيحة! (نتيجة افتراضية)' : 'حاول مرة أخرى. الإجابة الصحيحة: وحدة المعالجة المركزية.',
+          style: TextStyle(color: _answer == 'وحدة المعالجة المركزية' ? Colors.green : Colors.deepOrange)),
+    ],
+  )));
+}
+).hasMatch(email) ? null : 'أدخل بريداً إلكترونياً صحيحاً';
+              },
+            ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _consent,
+              onChanged: (value) => setState(() => _consent = value ?? false),
+              title: const Text('أوافق على إرسال طلب تجريبي محلي'),
+              controlAffinity: ListTileControlAffinity.leading,
+            ),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _submit,
+                icon: const Icon(Icons.send_outlined),
+                label: const Text('إرسال طلب التسجيل التجريبي'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 class _DemoQuizState extends State<_DemoQuiz> {
   String? _answer;
   bool _checked = false;
