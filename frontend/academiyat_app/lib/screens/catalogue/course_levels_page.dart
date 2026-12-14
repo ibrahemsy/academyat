@@ -7,6 +7,8 @@ import 'level_detail_page.dart';
 import '../instructor/visual_level_editor_page.dart';
 import '../admin/create_level_page.dart';
 
+typedef CourseLevelsLoader = Future<List<Map<String, dynamic>>> Function();
+
 class CourseLevelsPage extends StatefulWidget {
   const CourseLevelsPage({
     required this.academyId,
@@ -15,6 +17,7 @@ class CourseLevelsPage extends StatefulWidget {
     this.courseTitle,
     this.canEdit = false,
     this.canCreateLevel = true,
+    this.loadLevels,
     super.key,
   });
 
@@ -24,6 +27,7 @@ class CourseLevelsPage extends StatefulWidget {
   final String? courseTitle;
   final bool canEdit;
   final bool canCreateLevel;
+  final CourseLevelsLoader? loadLevels;
 
   @override
   State<CourseLevelsPage> createState() => _CourseLevelsPageState();
@@ -36,8 +40,11 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
   @override
   void initState() {
     super.initState();
-    _levelsFuture = _loadLevels();
+    _levelsFuture = _load();
   }
+
+  Future<List<Map<String, dynamic>>> _load() =>
+      widget.loadLevels?.call() ?? _loadLevels();
 
   Future<List<Map<String, dynamic>>> _loadLevels() async {
     final token = await _auth.ensureAccessToken();
@@ -93,7 +100,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _levelsFuture = _loadLevels()),
+              onPressed: () => setState(() => _levelsFuture = _load()),
             ),
           ],
         ),
@@ -109,7 +116,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                     ),
                   );
                   if (created == true && mounted) {
-                    setState(() => _levelsFuture = _loadLevels());
+                    setState(() => _levelsFuture = _load());
                   }
                 },
                 icon: const Icon(Icons.add),
@@ -130,7 +137,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                     Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: () => setState(() => _levelsFuture = _loadLevels()),
+                      onPressed: () => setState(() => _levelsFuture = _load()),
                       child: const Text('إعادة المحاولة'),
                     ),
                   ],
