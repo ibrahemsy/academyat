@@ -8,6 +8,13 @@
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
 
+## Dedicated UI catalogue interaction pass — 2026-12-14
+
+- The standalone catalogue screen now exposes 33 searchable modules across the platform's functional groups (not only the embedded role-preview navigation).
+- Each module preview now provides three synthetic sample records, local record search, validated add-record dialog, and delete-from-preview action.
+- Added dedicated widget tests for catalogue filtering/navigation and local record validation/add/delete. These tests are authored but remain unexecuted until a working Flutter test runner is available.
+- All module data remains in-memory demo data. No API calls, authentication, remote writes, or persistent database writes were added in this UI-only pass.
+
 ## Delivery order
 
 This project is being completed in two deliberately separate stages:
