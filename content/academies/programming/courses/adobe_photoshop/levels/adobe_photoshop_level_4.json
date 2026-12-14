@@ -5,25 +5,211 @@
   "courseId": "adobe_photoshop",
   "title": {
     "en": "Advanced",
-    "ar": "متقدم"
+    "ar": "المتقدم"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى المتقدم في Adobe Photoshop.",
+    "en": "Advanced Adobe Photoshop level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_photoshop_level_4_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_photoshop_l4_d1",
+          "title": {
+            "ar": "تنقيح الصور بأسلوب احترافي",
+            "en": "تنقيح الصور بأسلوب احترافي"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم فصل الترددات عند الحاجة وبفهم واضح لدور اللون والملمس، أو اعتمد Dodge and Burn على طبقات منفصلة. حافظ على ملمس البشرة الطبيعي وتجنب التنعيم المفرط.",
+                  "en": "Use frequency separation only when appropriate, or apply dodge and burn on separate layers. Preserve natural skin texture."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l4_d2",
+          "title": {
+            "ar": "تصحيح الألوان المتقدم",
+            "en": "تصحيح الألوان المتقدم"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Curves وSelective Color وColor Lookup بصورة مدروسة. أنشئ معالجة متسقة بين مجموعة صور، واستعمل مجموعات طبقات وأقنعة لتقييد التأثير على أجزاء محددة.",
+                  "en": "Use Curves, Selective Color and lookup adjustments deliberately. Build a consistent grade across a set of images with masks and grouped layers."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l4_d3",
+          "title": {
+            "ar": "التركيب الواقعي والإضاءة",
+            "en": "التركيب الواقعي والإضاءة"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "طابق المنظور ودرجة حرارة اللون واتجاه الضوء والظلال وعمق المجال عند تركيب العناصر. أضف ظلال تماس وانعكاسات عند الحاجة، ثم افحص الحواف ومناطق التداخل عند تكبير 100%.",
+                  "en": "Match perspective, color temperature, light direction, shadows and depth of field in composites. Inspect edges and overlaps at 100%."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l4_d4",
+          "title": {
+            "ar": "الإجراءات والأتمتة",
+            "en": "الإجراءات والأتمتة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "سجل Actions للخطوات المتكررة، واستخدم Batch على نسخ الملفات مع تجربة الإجراء على عينة أولاً. حدد خطوات لا تصلح للأتمتة مثل قرارات القص أو التنقيح الخاصة بكل صورة.",
+                  "en": "Record actions for repeatable tasks and batch-process copies after testing on a sample. Keep image-specific creative decisions manual."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l4_d5",
+          "title": {
+            "ar": "إعداد الملفات للطباعة والويب",
+            "en": "إعداد الملفات للطباعة والويب"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "افهم RGB وCMYK وملفات ICC والنزف وهوامش الأمان وحجم الإخراج. اطلب مواصفات المطبعة قبل التحويل، وصدّر للويب بأبعاد وملف لوني مناسبين.",
+                  "en": "Understand RGB, CMYK, ICC profiles, bleed, safe margins and output size. Obtain printer specifications before conversion."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 4
   }
 }
