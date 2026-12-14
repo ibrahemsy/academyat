@@ -126,6 +126,12 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
           actions: [
             if (!GuestMode.isEnabled)
               IconButton(
+                tooltip: 'الدخول كزائر واستكشاف التطبيق',
+                onPressed: () => setState(GuestMode.enter),
+                icon: const Icon(Icons.visibility_outlined),
+              ),
+            if (!GuestMode.isEnabled)
+              IconButton(
                 tooltip: 'لوحة التعلم',
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const StudentLearningPage()),
