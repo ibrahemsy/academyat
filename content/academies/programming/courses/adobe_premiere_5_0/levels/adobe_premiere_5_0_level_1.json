@@ -27,7 +27,7 @@
           "id": "adobe_premiere_5_0_l1_d1",
           "title": {
             "ar": "التعرف إلى بيئة البرنامج",
-            "en": "Project workspace and panels"
+            "en": "Program workspace and panels"
           },
           "order": 1000,
           "status": "draft",
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تنظيم وإدارة ملفات الوسائط والتسلسلات",
-                "en": "Organize and manage media and sequences"
+                "en": "Organize and manage media files and sequences"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "تغيير إعدادات الشاشة",
-                "en": "Frames per second"
+                "en": "Change display settings"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تسجيل الصوت فقط",
-                "en": "Find and manage files more easily"
+                "en": "Record audio only"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "حذف المشروع",
-                "en": "Arrange clips over time on tracks"
+                "en": "Delete the project"
               }
             }
           ],
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "عدد الإطارات في الثانية",
-                "en": "Organize and manage media and sequences"
+                "en": "The number of frames per second"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "عدد المسارات الصوتية",
-                "en": "Frames per second"
+                "en": "The number of audio tracks"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "حجم اسم الملف",
-                "en": "Find and manage files more easily"
+                "en": "The file-name length"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "عدد الصور الثابتة",
-                "en": "Arrange clips over time on tracks"
+                "en": "The number of still images"
               }
             }
           ],
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تسهيل العثور على الملفات وإدارتها",
-                "en": "Organize and manage media and sequences"
+                "en": "To find and manage files more easily"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "زيادة دقة الفيديو",
-                "en": "Frames per second"
+                "en": "To increase video resolution"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إضافة مؤثرات",
-                "en": "Find and manage files more easily"
+                "en": "To add effects"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "ضغط الصوت",
-                "en": "Arrange clips over time on tracks"
+                "en": "To compress audio"
               }
             }
           ],
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "ترتيب المقاطع زمنياً على مسارات",
-                "en": "Organize and manage media and sequences"
+                "en": "Arrange clips over time on tracks"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "إنشاء كلمات مرور",
-                "en": "Frames per second"
+                "en": "Create passwords"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تعديل الصور فقط",
-                "en": "Find and manage files more easily"
+                "en": "Edit still images only"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "إدارة الخطوط",
-                "en": "Arrange clips over time on tracks"
+                "en": "Manage fonts"
               }
             }
           ],
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "العودة إلى إصدار سابق عند الحاجة",
-                "en": "Organize and manage media and sequences"
+                "en": "To return to an earlier version when needed"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "منع فتح الملف",
-                "en": "Frames per second"
+                "en": "To prevent opening the file"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "حذف الوسائط",
-                "en": "Find and manage files more easily"
+                "en": "To delete media"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "زيادة سرعة المعالج",
-                "en": "Arrange clips over time on tracks"
+                "en": "To increase processor speed"
               }
             }
           ],
