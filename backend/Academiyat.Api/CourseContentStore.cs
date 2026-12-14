@@ -296,7 +296,9 @@ public sealed class CourseContentStore(
     {
         var visible = assessments
             .OfType<System.Text.Json.Nodes.JsonObject>()
-            .Where(assessment => assessment["status"]?.GetValue<string>() == "published")
+            .Where(assessment =>
+                assessment["status"]?.GetValue<string>() == "published"
+                && assessment["reviewStatus"]?.GetValue<string>() == "approved")
             .Select(assessment => (System.Text.Json.Nodes.JsonObject)assessment.DeepClone())
             .ToArray();
         foreach (var assessment in visible)
