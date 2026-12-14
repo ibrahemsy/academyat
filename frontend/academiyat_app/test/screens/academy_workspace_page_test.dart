@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تعذر تحميل العضويات.'), findsOneWidget);
-    await tester.tap(find.byTooltip('تحديث'));
+    await tester.tap(find.byIcon(Icons.refresh));
     await tester.pumpAndSettle();
 
     expect(attempts, 2);
