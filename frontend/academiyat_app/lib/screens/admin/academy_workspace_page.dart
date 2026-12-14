@@ -10,8 +10,12 @@ import 'academy_courses_page.dart';
 import 'academy_course_instructors_page.dart';
 import 'academy_learners_page.dart';
 
+typedef AcademyMembershipsLoader = Future<List<Map<String, dynamic>>> Function();
+
 class AcademyWorkspacePage extends StatefulWidget {
-  const AcademyWorkspacePage({super.key});
+  const AcademyWorkspacePage({super.key, this.loadMemberships});
+
+  final AcademyMembershipsLoader? loadMemberships;
 
   @override
   State<AcademyWorkspacePage> createState() => _AcademyWorkspacePageState();
@@ -27,7 +31,10 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
     _memberships = _load();
   }
 
-  Future<List<Map<String, dynamic>>> _load() async {
+  Future<List<Map<String, dynamic>>> _load() =>
+      widget.loadMemberships?.call() ?? _loadFromApi();
+
+  Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) {
       throw Exception('سجّل الدخول أولاً.');
