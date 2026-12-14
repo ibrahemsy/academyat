@@ -32,10 +32,16 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
     if (id.trim().isEmpty) {
       throw const FormatException('يوجد طلب دون رقم تعريف صالح.');
     }
+    final courseTitle = item['courseTitle']?.toString().trim() ?? '';
+    final courseId = item['courseId']?.toString().trim() ?? '';
+    final createdAt = DateTime.tryParse(item['createdAt']?.toString() ?? '');
     return _LocalOrder(
       orderId: id,
       academyId: item['academyId']?.toString() ?? '',
-      courseId: item['courseId']?.toString() ?? '',
+      courseId: courseId,
+      courseTitle: courseTitle.isEmpty ? courseId : courseTitle,
+      paymentMethod: item['paymentMethod']?.toString() ?? '',
+      createdAt: createdAt,
       status: item['status']?.toString() ?? 'unknown',
     );
   }
@@ -125,12 +131,29 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   }
 
   String _statusLabel(String status) => switch (status) {
+        'pending_payment' => 'بانتظار الدفع',
         'pending_manual_review' => 'قيد مراجعة الأكاديمية',
         'paid' => 'مدفوع / معتمد',
         'failed' => 'مرفوض',
         'cancelled' => 'ملغى',
-        _ => status,
+        'partially_refunded' => 'مسترد جزئياً',
+        'refunded' => 'مسترد بالكامل',
+        _ => 'حالة الطلب: $status',
       };
+
+  String _paymentMethodLabel(String method) => switch (method) {
+        'in_person' => 'دفع حضوري',
+        'sham_cash' => 'شام كاش',
+        _ => method.isEmpty ? 'غير محددة' : method,
+      };
+
+  String _dateLabel(DateTime? date) {
+    if (date == null) return 'التاريخ غير متاح';
+    final local = date.toLocal();
+    final day = local.day.toString().padLeft(2, '0');
+    final month = local.month.toString().padLeft(2, '0');
+    return '$day/$month/${local.year}';
+  }
 
   Future<void> _openLogin() async {
     await Navigator.of(context).push(
@@ -224,7 +247,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
                                   child: ListTile(
                                     title: Text('طلب ${order.orderId}'),
                                     subtitle: Text(
-                                      '${order.academyId} / ${order.courseId}\n${_statusLabel(status)}',
+                                      '${order.courseTitle}\n${_paymentMethodLabel(order.paymentMethod)} • ${_dateLabel(order.createdAt)}\n${_statusLabel(status)}',
                                     ),
                                     isThreeLine: true,
                                     trailing: IconButton(
@@ -249,11 +272,17 @@ class _LocalOrder {
     required this.orderId,
     required this.academyId,
     required this.courseId,
+    required this.courseTitle,
+    required this.paymentMethod,
+    required this.createdAt,
     required this.status,
   });
 
   final String orderId;
   final String academyId;
   final String courseId;
+  final String courseTitle;
+  final String paymentMethod;
+  final DateTime? createdAt;
   final String status;
 }
