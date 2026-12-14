@@ -4,8 +4,12 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
+typedef CourseReviewQueueLoader = Future<List<Map<String, dynamic>>> Function();
+
 class CourseReviewQueuePage extends StatefulWidget {
-  const CourseReviewQueuePage({super.key});
+  const CourseReviewQueuePage({super.key, this.loadQueue});
+
+  final CourseReviewQueueLoader? loadQueue;
 
   @override
   State<CourseReviewQueuePage> createState() => _CourseReviewQueuePageState();
@@ -31,7 +35,10 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
     return value?.toString() ?? fallback;
   }
 
-  Future<List<Map<String, dynamic>>> _load() async {
+  Future<List<Map<String, dynamic>>> _load() =>
+      widget.loadQueue?.call() ?? _loadFromApi();
+
+  Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول بحساب المدير العام.');
     final response = await http.get(
