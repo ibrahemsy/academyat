@@ -203,3 +203,11 @@ Only after this gate should the integration phase map each screen action to an A
 - Added injectable plan loading and submission hooks while preserving the authenticated API path as the default runtime behavior.
 - Added widget coverage for plan/price rendering, empty state, retry after a server error, and validated plan creation through the injected submit path.
 - Included the subscription-plan screen and its widget tests in the standalone demo's targeted analyze/test commands. Tests are authored but not yet executed by a working Flutter runner.
+
+
+## Learner order history and status refresh — 2026-12-14
+
+- Added injectable paged-order and order-status loaders while retaining the authenticated OrdersService as the default.
+- Server failures now expose retry without incorrectly forcing sign-in; sign-in is only offered for expired/missing authentication.
+- Added widget tests for the empty order history, order details and verified status refresh, retry after HTTP 503, and authentication-specific sign-in affordance.
+- Included the learner order screen and tests in the standalone demo's targeted analysis/test commands. Tests are authored but remain unexecuted pending a functioning Flutter runner.
