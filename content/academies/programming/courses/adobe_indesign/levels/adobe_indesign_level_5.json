@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة نظام الأنماط التحريرية؟",
-            "en": "ما فائدة نظام الأنماط التحريرية؟"
+            "en": "What is the benefit of an editorial style system?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "الحفاظ على اتساق المنشور",
-                "en": "الحفاظ على اتساق المنشور"
+                "en": "Maintaining publication consistency"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "زيادة عدد الصفحات عشوائياً",
-                "en": "زيادة عدد الصفحات عشوائياً"
+                "en": "Randomly increasing page count"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إخفاء الصور",
-                "en": "إخفاء الصور"
+                "en": "Hiding images"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "إلغاء المراجعة",
-                "en": "إلغاء المراجعة"
+                "en": "Skipping review"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا نختبر القالب مع أطوال نص مختلفة؟",
-            "en": "لماذا نختبر القالب مع أطوال نص مختلفة؟"
+            "en": "Why test a template with different text lengths?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "للتأكد من عدم حدوث فيضان أو خلل تخطيط",
-                "en": "للتأكد من عدم حدوث فيضان أو خلل تخطيط"
+                "en": "To catch overset text and layout problems"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لتغيير اللغة تلقائياً",
-                "en": "لتغيير اللغة تلقائياً"
+                "en": "To change language automatically"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لزيادة حجم الملف",
-                "en": "لزيادة حجم الملف"
+                "en": "To increase file size"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "لإزالة الصفحات الرئيسية",
-                "en": "لإزالة الصفحات الرئيسية"
+                "en": "To remove parent pages"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما وظيفة Data Merge؟",
-            "en": "ما وظيفة Data Merge؟"
+            "en": "What is Data Merge used for?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "إنشاء نسخ مخصصة من مصدر بيانات منظم",
-                "en": "إنشاء نسخ مخصصة من مصدر بيانات منظم"
+                "en": "Generating personalized variations from structured data"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "ضغط الفيديو",
-                "en": "ضغط الفيديو"
+                "en": "Compressing video"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إنشاء مؤثرات ثلاثية الأبعاد",
-                "en": "إنشاء مؤثرات ثلاثية الأبعاد"
+                "en": "Creating 3D effects"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تعديل نظام التشغيل",
-                "en": "تعديل نظام التشغيل"
+                "en": "Modifying the operating system"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب تضمينه في حزمة التسليم؟",
-            "en": "ما الذي يجب تضمينه في حزمة التسليم؟"
+            "en": "What should a handoff package include?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "المستند والموارد والخطوط والملفات النهائية المطلوبة",
-                "en": "المستند والموارد والخطوط والملفات النهائية المطلوبة"
+                "en": "The document, resources, fonts and required final files"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لقطات الشاشة فقط",
-                "en": "لقطات الشاشة فقط"
+                "en": "Screenshots only"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "ملف صوتي فقط",
-                "en": "ملف صوتي فقط"
+                "en": "An audio file only"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "كلمة المرور",
-                "en": "كلمة المرور"
+                "en": "A password"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة النسخة الأرشيفية القابلة لإعادة الفتح؟",
-            "en": "ما فائدة النسخة الأرشيفية القابلة لإعادة الفتح؟"
+            "en": "Why keep a reopenable archive copy?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "إتاحة مراجعة المشروع وتحديثه لاحقاً",
-                "en": "إتاحة مراجعة المشروع وتحديثه لاحقاً"
+                "en": "To review and update the project later"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "منع كل تعديل",
-                "en": "منع كل تعديل"
+                "en": "To prevent all editing"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "حذف الموارد",
-                "en": "حذف الموارد"
+                "en": "To delete resources"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تحويل المستند إلى صورة",
-                "en": "تحويل المستند إلى صورة"
+                "en": "To turn the document into an image"
               }
             }
           ],
