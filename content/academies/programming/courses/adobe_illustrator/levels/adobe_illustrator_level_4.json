@@ -27,7 +27,7 @@
           "id": "adobe_illustrator_l4_d1",
           "title": {
             "ar": "تصميم الشعارات ونظام الهوية",
-            "en": "تصميم الشعارات ونظام الهوية"
+            "en": "Logo design and brand identity"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_illustrator_l4_d2",
           "title": {
             "ar": "الرسوم التوضيحية وبناء المشاهد",
-            "en": "الرسوم التوضيحية وبناء المشاهد"
+            "en": "Illustration and scene building"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_illustrator_l4_d3",
           "title": {
             "ar": "الرسوم البيانية والإنفوغرافيك",
-            "en": "الرسوم البيانية والإنفوغرافيك"
+            "en": "Charts and infographics"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_illustrator_l4_d4",
           "title": {
             "ar": "إعداد الملفات للطباعة",
-            "en": "إعداد الملفات للطباعة"
+            "en": "Preparing artwork for print"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_illustrator_l4_d5",
           "title": {
             "ar": "إدارة الألوان والملفات المرتبطة",
-            "en": "إدارة الألوان والملفات المرتبطة"
+            "en": "Color management and linked assets"
           },
           "order": 5000,
           "status": "draft",
@@ -206,11 +206,11 @@
       "id": "adobe_illustrator_level_4_quiz",
       "title": {
         "ar": "اختبار المستوى 4",
-        "en": "Level 4 Quiz"
+        "en": "Level 4 Assessment"
       },
       "description": {
         "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
-        "en": "A short practice assessment covering the level's core concepts."
+        "en": "A short practice assessment to check understanding of the core concepts."
       },
       "type": "quiz",
       "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما أول اختبار مهم للشعار؟",
-            "en": "ما أول اختبار مهم للشعار؟"
+            "en": "What is an important early logo test?"
           },
           "points": 1,
           "options": [
@@ -262,7 +262,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب التحقق منه في الإنفوغرافيك؟",
-            "en": "ما الذي يجب التحقق منه في الإنفوغرافيك؟"
+            "en": "What should be verified in an infographic?"
           },
           "points": 1,
           "options": [
@@ -306,7 +306,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما المقصود بـ Bleed في الطباعة؟",
-            "en": "ما المقصود بـ Bleed في الطباعة؟"
+            "en": "What does print bleed mean?"
           },
           "points": 1,
           "options": [
@@ -350,7 +350,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا تستخدم ملفات ICC؟",
-            "en": "لماذا تستخدم ملفات ICC؟"
+            "en": "What are ICC profiles used for?"
           },
           "points": 1,
           "options": [
@@ -394,7 +394,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "متى نستخدم الصور المرتبطة؟",
-            "en": "متى نستخدم الصور المرتبطة؟"
+            "en": "Why use linked images?"
           },
           "points": 1,
           "options": [
@@ -438,7 +438,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         }
       ],
