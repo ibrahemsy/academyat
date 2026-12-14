@@ -155,3 +155,9 @@ Do not begin the broad API-wiring phase until:
 5. Form and screen widget tests cover the critical navigation and validation paths.
 
 Only after this gate should the integration phase map each screen action to an API contract and test authenticated/unauthenticated behavior.
+
+
+## Standalone demo entry-point coverage
+- Added `frontend/academiyat_app/test/main_demo_test.dart` to launch `MyAcademyDemoApp` itself, verify direct no-login role selection and synthetic-data boundary messaging, then enter the guest workspace.
+- Included the entry-point test in the standalone demo workflow's test and analyze commands. This adds a real application-root smoke test rather than testing only the nested preview screen.
+- Test is authored but remains unexecuted until a successful Flutter runner is available.
