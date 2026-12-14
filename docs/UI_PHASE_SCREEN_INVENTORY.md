@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Authentication screen testability — 2026-12-15
+
+- Added an injectable `AuthService` boundary to the sign-in/register screen; the real authenticated service remains the default.
+- Added four widget tests covering successful login/navigation, visible login failure, registration required-field validation, and guest-mode entry.
+- Added the auth-screen test to the standalone demo workflow's targeted Flutter test and analysis commands.
+- Authored widget-test inventory is now 75 tests across 20 test files. This is authored coverage only; it is not a passing test result. The GitHub Actions runner has not yet provided a successful execution result.
+
 ## Academy payment-review screen testability — 2026-12-15
 
 - Added an injectable paged loader to the academy payment-review screen while preserving the authenticated API path as the default.
@@ -31,7 +38,7 @@
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
-- Current authored widget-test inventory: 71 widget tests across 19 test files; this count is authored coverage, not a passing test result.
+- Current authored widget-test inventory: 75 widget tests across 20 test files; this count is authored coverage, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
