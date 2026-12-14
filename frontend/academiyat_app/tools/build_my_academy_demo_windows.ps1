@@ -12,7 +12,7 @@ try {
     }
 
     Write-Host "== MY ACADEMY: preparing standalone Windows demo ==" -ForegroundColor Cyan
-    flutter create --platforms=windows --project-name my_academy_demo --org com.myacademy .
+    flutter create --platforms=windows --project-name academiyat_app --org com.myacademy .
     if ($LASTEXITCODE -ne 0) { throw "Flutter Windows project generation failed." }
 
     flutter pub get
