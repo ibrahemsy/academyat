@@ -110,10 +110,6 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   Future<void> _refreshOrder(String orderId) async {
     try {
       final body = await _ordersService.getOrder(orderId);
-      if (body['orderId'] != null && body['orderId'].toString() != orderId &&
-          body['id'] != null && body['id'].toString() != orderId) {
-        throw const FormatException('استجابة الطلب لا تطابق رقم الطلب المطلوب.');
-      }
       if (mounted) {
         setState(() {
           _statuses[orderId] = body['status']?.toString() ?? 'unknown';
