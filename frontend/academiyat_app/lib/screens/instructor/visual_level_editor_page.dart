@@ -123,6 +123,113 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     };
   }
 
+  Future<void> _reviewContent(String documentType, String documentId, String decision) async {
+    if (!widget.canManageLiveSessions || _saving || _uploadingMedia) return;
+    String? notes;
+    if (decision == 'reject') {
+      final controller = TextEditingController();
+      notes = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('سبب رفض المحتوى'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'سبب الرفض (مطلوب)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = controller.text.trim();
+                if (value.isEmpty) return;
+                Navigator.pop(dialogContext, value);
+              },
+              child: const Text('تأكيد الرفض'),
+            ),
+          ],
+        ),
+      );
+      controller.dispose();
+      if (notes == null || notes!.trim().isEmpty) return;
+    } else {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('اعتماد المحتوى'),
+          content: const Text('سيصبح هذا المحتوى متاحاً للطلاب بعد اعتماد الدورة ونشرها.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('اعتماد'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null) throw Exception('سجّل الدخول.');
+      final version = _raw?['version'];
+      final expectedVersion = version is num
+          ? version.toInt()
+          : int.tryParse(version?.toString() ?? '') ?? 1;
+      final path = '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}/content/${Uri.encodeComponent(documentType)}/${Uri.encodeComponent(documentId)}/review';
+      final response = await http.post(
+        Uri.parse(path),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'decision': decision,
+          'notes': notes,
+          'expectedVersion': expectedVersion,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) {
+        final body = utf8.decode(response.bodyBytes);
+        throw Exception('تعذرت مراجعة المحتوى (HTTP ${response.statusCode}): $body');
+      }
+      await _load();
+      if (!mounted) return;
+      setState(() {
+        _message = decision == 'approve' ? 'تم اعتماد المحتوى.' : 'تم رفض المحتوى وإعادته للمراجعة.';
+        _error = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
+        _error = true;
+      });
+    }
+  }
+
+  bool _canReviewDocument(Map document, {bool level = false}) {
+    if (!widget.canManageLiveSessions) return false;
+    final status = document['status']?.toString();
+    final provenance = document['provenance'];
+    final reviewStatus = level && provenance is Map
+        ? provenance['reviewStatus']?.toString() ?? document['reviewStatus']?.toString()
+        : document['reviewStatus']?.toString();
+    return (status == 'draft' || status == 'review') &&
+        (reviewStatus == 'needs_review' || reviewStatus == 'in_review' || reviewStatus == 'rejected');
+  }
+
   Future<void> _save() async {
     if (_saving) return;
     if (!mounted) return;
