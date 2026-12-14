@@ -178,6 +178,16 @@ class OrdersService {
   }
 
   Future<List<Map<String, dynamic>>> listAcademyPendingOrders(String academyId) async {
+    final normalizedAcademyId = academyId.trim();
+    if (normalizedAcademyId.isEmpty ||
+        normalizedAcademyId.length > 128 ||
+        normalizedAcademyId.contains(RegExp(r'[\\x00-\\x1F\\x7F]'))) {
+      throw ArgumentError.value(
+        academyId,
+        'academyId',
+        'معرّف الأكاديمية مطلوب ويجب أن يكون صالحاً.',
+      );
+    }
     const pageSize = 100;
     const maximumPages = 100;
     final orders = <Map<String, dynamic>>[];
@@ -186,7 +196,7 @@ class OrdersService {
     for (var pageNumber = 0; pageNumber < maximumPages; pageNumber++) {
       final token = await _token();
       final uri = Uri.parse(
-        '$_base/api/v1/admin/academies/${Uri.encodeComponent(academyId)}/orders',
+        '$_base/api/v1/admin/academies/${Uri.encodeComponent(normalizedAcademyId)}/orders',
       ).replace(queryParameters: {
         'status': 'pending_manual_review',
         'limit': '$pageSize',
