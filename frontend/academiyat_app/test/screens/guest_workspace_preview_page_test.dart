@@ -159,6 +159,8 @@ void main() {
     expect(find.text('استعادة كلمة المرور'), findsOneWidget);
     expect(find.text('مركز المساعدة'), findsOneWidget);
     expect(find.text('الدول والعملات'), findsOneWidget);
+    expect(find.text('التسجيل وإنشاء حساب'), findsOneWidget);
+    expect(find.text('مراجعة الدورات والنشر'), findsOneWidget);
   });
 
   testWidgets('module preview validates and locally saves its fields', (tester) async {
