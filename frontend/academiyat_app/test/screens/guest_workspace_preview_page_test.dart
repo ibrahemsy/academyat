@@ -182,8 +182,8 @@ void main() {
       'التحقق من البريد الإلكتروني',
       'استعادة كلمة المرور',
       'الموافقات والدعوات',
-      'التسجيل وإنشاء حساب',
-      'حالة الجلسة والوصول',
+      'التسجيل وإنشاء الحساب',
+      'الجلسة ومستوى الوصول',
       'طلبات الانضمام للأكاديميات',
       'الواجبات والمهام',
       'الجدول والحضور',
@@ -225,7 +225,7 @@ void main() {
     }
   });
 
-  testWidgets('module preview validates and locally saves its fields', (tester) async {
+  testWidgets('module preview searches and manages local records then validates its form', (tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
@@ -236,28 +236,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('نموذج الواجهة'), findsOneWidget);
-    expect(find.text('طلب #RP-104 · قيد المعالجة'), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('module-record-search')), 'RP-104');
+    final search = find.byKey(const ValueKey('module-record-search'));
+    await tester.enterText(search, 'مثال 1');
     await tester.pumpAndSettle();
-    expect(find.text('طلب #RP-104 · قيد المعالجة'), findsOneWidget);
-    expect(find.text('طلب #RP-103 · مكتمل'), findsNothing);
-    await tester.tap(find.byTooltip('حذف من المعاينة'));
+    expect(find.textContaining('مثال 1'), findsOneWidget);
+    expect(find.textContaining('مثال 2'), findsNothing);
+
+    await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
-    expect(find.text('تم الحذف من بيانات المعاينة المحلية فقط.'), findsOneWidget);
-    await tester.tap(find.text('إضافة سجل'));
+    expect(find.textContaining('مثال 1'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'طلب جديد تجريبي');
-    await tester.tap(find.text('إضافة').last);
+    await tester.tap(find.text('إضافة محلية'));
     await tester.pumpAndSettle();
-    expect(find.text('طلب جديد تجريبي'), findsOneWidget);
+    expect(find.text('هذا الحقل مطلوب'), findsWidgets);
+
+    final dialogFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(dialogFields.at(0), 'learner@example.com');
+    await tester.enterText(dialogFields.at(1), '123456');
+    await tester.enterText(dialogFields.at(2), 'NewPassword123');
+    await tester.tap(find.text('إضافة محلية'));
+    await tester.pumpAndSettle();
+    expect(find.text('learner@example.com'), findsOneWidget);
+
     await tester.tap(find.text('حفظ تجريبي محلي'));
     await tester.pumpAndSettle();
     expect(find.text('هذا الحقل مطلوب في المعاينة'), findsWidgets);
-
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'learner@example.com');
-    await tester.enterText(fields.at(1), '123456');
-    await tester.enterText(fields.at(2), 'NewPassword123');
+    final formFields = find.byType(TextFormField);
+    await tester.enterText(formFields.at(0), 'learner@example.com');
+    await tester.enterText(formFields.at(1), '123456');
+    await tester.enterText(formFields.at(2), 'NewPassword123');
     await tester.tap(find.text('حفظ تجريبي محلي'));
     await tester.pumpAndSettle();
     expect(find.textContaining('تم حفظ البيانات في حالة الشاشة الحالية فقط'), findsOneWidget);
