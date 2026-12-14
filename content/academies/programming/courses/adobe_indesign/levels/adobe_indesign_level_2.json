@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا نستخدم Paragraph Styles؟",
-            "en": "لماذا نستخدم Paragraph Styles؟"
+            "en": "Why use Paragraph Styles?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "توحيد تنسيق الفقرات وتحديثه مركزياً",
-                "en": "توحيد تنسيق الفقرات وتحديثه مركزياً"
+                "en": "To standardize and centrally update paragraph formatting"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "تغيير أسماء الملفات",
-                "en": "تغيير أسماء الملفات"
+                "en": "To rename files"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "قص الصور",
-                "en": "قص الصور"
+                "en": "To crop images"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "إنشاء صفحات رئيسية فقط",
-                "en": "إنشاء صفحات رئيسية فقط"
+                "en": "To create parent pages only"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما معنى Overset Text؟",
-            "en": "ما معنى Overset Text؟"
+            "en": "What does Overset Text mean?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "وجود نص لا يظهر داخل الإطار",
-                "en": "وجود نص لا يظهر داخل الإطار"
+                "en": "Text exists but does not fit visibly in its frame"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "صورة منخفضة الدقة",
-                "en": "صورة منخفضة الدقة"
+                "en": "An image has low resolution"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "خط مفقود",
-                "en": "خط مفقود"
+                "en": "A font is missing"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "صفحة فارغة",
-                "en": "صفحة فارغة"
+                "en": "A page is blank"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة Threading Text Frames؟",
-            "en": "ما فائدة Threading Text Frames؟"
+            "en": "What is the purpose of threading text frames?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تدفق النص بين إطارات وصفحات",
-                "en": "تدفق النص بين إطارات وصفحات"
+                "en": "To flow text between frames and pages"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "تكرار الصور",
-                "en": "تكرار الصور"
+                "en": "To duplicate images"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "دمج الألوان",
-                "en": "دمج الألوان"
+                "en": "To merge colors"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "إغلاق المستند",
-                "en": "إغلاق المستند"
+                "en": "To close a document"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يفعله Text Wrap؟",
-            "en": "ما الذي يفعله Text Wrap؟"
+            "en": "What does Text Wrap do?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "ينظم التفاف النص حول عنصر",
-                "en": "ينظم التفاف النص حول عنصر"
+                "en": "Controls how text flows around an object"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "يحذف النص",
-                "en": "يحذف النص"
+                "en": "Deletes text"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "يقسم الصفحة",
-                "en": "يقسم الصفحة"
+                "en": "Splits a page"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "يضغط الملف",
-                "en": "يضغط الملف"
+                "en": "Compresses a file"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "أي نظام ألوان يرتبط غالباً بالطباعة؟",
-            "en": "أي نظام ألوان يرتبط غالباً بالطباعة؟"
+            "en": "Which color model is commonly associated with print?"
           },
           "points": 1,
           "options": [
@@ -417,21 +417,21 @@
               "id": "option_2",
               "text": {
                 "ar": "RGB فقط",
-                "en": "RGB فقط"
+                "en": "RGB only"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "HSL فقط",
-                "en": "HSL فقط"
+                "en": "HSL only"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "Grayscale دائماً",
-                "en": "Grayscale دائماً"
+                "en": "Always grayscale"
               }
             }
           ],
