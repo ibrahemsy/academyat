@@ -158,7 +158,7 @@ public sealed class CourseContentStore(
             throw new JsonException("Catalogue root must be a JSON object.");
         if (!document.RootElement.TryGetProperty("courses", out var courses)
             || courses.ValueKind != JsonValueKind.Array)
-            return json;
+            throw new JsonException("Catalogue courses must be an array.");
 
         var publishedCourses = courses.EnumerateArray()
             .Where(course =>
