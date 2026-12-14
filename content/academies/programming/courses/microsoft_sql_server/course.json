@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course",
+  "id": "microsoft_sql_server",
+  "academyId": "programming",
+  "title": {
+    "ar": "مايكروسوفت SQL Server",
+    "en": "Microsoft SQL Server"
+  },
+  "description": {
+    "ar": "إدارة قواعد البيانات باستخدام Microsoft SQL Server",
+    "en": "إدارة قواعد البيانات باستخدام Microsoft SQL Server"
+  },
+  "status": "draft",
+  "visibility": "private",
+  "reviewStatus": "needs_review",
+  "provenance": {
+    "source": "spa_training_flyer",
+    "sourceFile": "image.webp",
+    "reviewStatus": "needs_review"
+  },
+  "levelRefs": [],
+  "units": [],
+  "assessments": [],
+  "liveSessions": [],
+  "importMetadata": {
+    "departmentId": "information_technology_engineering",
+    "titleVerifiedFromSourceImage": true,
+    "contentStatus": "placeholder_pending_curriculum_authoring"
+  }
+}
