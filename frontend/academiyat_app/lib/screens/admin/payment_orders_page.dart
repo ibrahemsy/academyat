@@ -21,6 +21,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
 
   List<Map<String, dynamic>> _orders = [];
   int _offset = 0;
+  int _loadGeneration = 0;
   bool _hasMore = false;
   static const int _pageSize = 50;
   bool _loading = true;
@@ -44,9 +45,11 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
 
   Future<void> _loadOrders({int? requestedOffset}) async {
     final pageOffset = requestedOffset ?? _offset;
+    final generation = ++_loadGeneration;
     if (mounted) setState(() { _loading = true; _error = null; });
     try {
       final token = await _accessToken();
+      if (!mounted || generation != _loadGeneration) return;
       final uri = Uri.parse(
         '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/orders',
       ).replace(queryParameters: {
@@ -59,18 +62,28 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
 
-      final decoded = response.bodyBytes.isEmpty
-          ? <String, dynamic>{}
-          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (!mounted || generation != _loadGeneration) return;
 
       if (response.statusCode == 401) {
         await _auth.clearToken();
-        if (mounted) {
-          await Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const AuthPage()),
-          );
-        }
+        if (!mounted || generation != _loadGeneration) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+        );
+        if (!mounted || generation != _loadGeneration) return;
         throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+
+      dynamic decoded;
+      try {
+        decoded = response.bodyBytes.isEmpty
+            ? <String, dynamic>{}
+            : jsonDecode(utf8.decode(response.bodyBytes));
+      } on FormatException {
+        if (response.statusCode == 200) {
+          throw const FormatException('استجابة الخادم لقائمة الطلبات ليست JSON صالحاً.');
+        }
+        decoded = <String, dynamic>{};
       }
 
       if (response.statusCode != 200 || decoded is! Map || decoded['orders'] is! List) {
@@ -110,7 +123,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
         throw const FormatException('تشير استجابة الدفع إلى صفحات إضافية دون إرجاع طلبات.');
       }
 
-      if (mounted) {
+      if (mounted && generation == _loadGeneration) {
         setState(() {
           _orders = list;
           _offset = pageOffset;
@@ -119,7 +132,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && generation == _loadGeneration) {
         setState(() {
           _error = e.toString().replaceFirst('Exception: ', '');
           _loading = false;
