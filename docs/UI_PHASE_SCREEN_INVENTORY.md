@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Creator finance and payout summary — 2026-12-15
+
+- Added an injectable finance snapshot loader while preserving the authenticated finance API as the default.
+- Added three widget tests for balances/commission/payout display, empty financial history, and retry after a temporary failure.
+- Added the creator finance screen and tests to targeted Flutter analysis/test commands.
+- Authored widget-test inventory is now 108 tests across 31 test files. This is not a passing-test claim; CI execution is still required.
+
 ## Creator workspace review queue — 2026-12-15
 
 - Added an injectable creator review-queue loader; authenticated administrator API loading remains the default.
