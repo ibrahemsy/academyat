@@ -36,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('هذا الحقل مطلوب'), findsWidgets);
 
-    final fields = find.byType(TextFormField);
+    final fields = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextFormField));
     await tester.enterText(fields.at(0), 'مستخدم تجريبي');
     await tester.enterText(fields.at(1), 'مكتمل');
     await tester.enterText(fields.at(2), 'تم التحقق');
