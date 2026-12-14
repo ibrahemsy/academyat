@@ -40,10 +40,30 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   Map<String, dynamic> get _course => widget.courseSummary ?? {};
 
+  String _localizedValue(dynamic value) {
+    if (value is Map) {
+      final localized = value['ar'] ?? value['en'];
+      return localized?.toString().trim() ?? '';
+    }
+    return value?.toString().trim() ?? '';
+  }
+
   String get _title {
-    final t = _course['title'];
-    if (t is Map) return (t['ar'] ?? t['en'] ?? widget.courseId).toString();
-    return (t ?? widget.courseId).toString();
+    final title = _localizedValue(_course['title']);
+    return title.isEmpty ? widget.courseId : title;
+  }
+
+  String get _description {
+    for (final key in const ['description', 'summary', 'shortDescription']) {
+      final value = _localizedValue(_course[key]);
+      if (value.isNotEmpty) return value;
+    }
+    return '';
+  }
+
+  String? _metadataLabel(String key, String label) {
+    final value = _localizedValue(_course[key]);
+    return value.isEmpty ? null : '$label: $value';
   }
 
   Future<void> _ensureLoggedIn() async {
@@ -201,6 +221,20 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             const SizedBox(height: 8),
             Text('الأكاديمية: ${widget.academyId}'),
             Text('رمز الدورة: ${widget.courseId}'),
+            if (_metadataLabel('category', 'التصنيف') case final category?) ...[
+              const SizedBox(height: 6),
+              Text(category),
+            ],
+            if (_metadataLabel('language', 'لغة الدورة') case final language?) ...[
+              const SizedBox(height: 6),
+              Text(language),
+            ],
+            if (_description.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text('نبذة عن الدورة', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 6),
+              Text(_description, style: Theme.of(context).textTheme.bodyMedium),
+            ],
             const SizedBox(height: 16),
             if (isFree)
               const Chip(label: Text('دورة مجانية'), avatar: Icon(Icons.money_off)),
