@@ -1,8 +1,5 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import '../../core/api_config.dart';
-import '../../services/auth_service.dart';
+import '../../services/orders_service.dart';
 import '../auth/auth_page.dart';
 
 class StudentOrdersPage extends StatefulWidget {
@@ -13,20 +10,34 @@ class StudentOrdersPage extends StatefulWidget {
 }
 
 class _StudentOrdersPageState extends State<StudentOrdersPage> {
-  final _auth = AuthService();
-  final List<_LocalOrder> _localOrders = [];
+  final _ordersService = OrdersService();
+  final List<_LocalOrder> _orders = [];
   final Map<String, String> _statuses = {};
+  static const int _pageSize = 50;
+
   bool _loading = true;
   bool _loadingMore = false;
   bool _hasMore = false;
   int _offset = 0;
-  static const int _pageSize = 50;
   String? _error;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  _LocalOrder _parseOrder(Map<String, dynamic> item) {
+    final id = item['orderId']?.toString() ?? item['id']?.toString() ?? '';
+    if (id.trim().isEmpty) {
+      throw const FormatException('يوجد طلب دون رقم تعريف صالح.');
+    }
+    return _LocalOrder(
+      orderId: id,
+      academyId: item['academyId']?.toString() ?? '',
+      courseId: item['courseId']?.toString() ?? '',
+      status: item['status']?.toString() ?? 'unknown',
+    );
   }
 
   Future<void> _load() async {
@@ -38,60 +49,30 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
       _error = null;
     });
     try {
-      final token = await _auth.ensureAccessToken();
-      if (token == null || token.isEmpty) {
-        throw Exception('سجّل الدخول أولاً.');
-      }
-      if (!mounted) return;
-
-      final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/learning/orders').replace(
-          queryParameters: {'limit': '$_pageSize', 'offset': '0'},
-        ),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة.');
-      }
-      if (response.statusCode != 200) {
-        throw Exception('تعذر تحميل طلباتك (HTTP ${response.statusCode}).');
-      }
-
-      final orders = <_LocalOrder>[];
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-        final list = decoded is List
-            ? decoded
-            : (decoded is Map ? decoded['orders'] as List? ?? const [] : const []);
-        _hasMore = decoded is Map && decoded['hasMore'] == true;
-        _offset = list.length;
-        for (final item in list.whereType<Map>()) {
-          orders.add(_LocalOrder(
-            orderId: item['orderId']?.toString() ?? item['id']?.toString() ?? '',
-            academyId: item['academyId']?.toString() ?? '',
-            courseId: item['courseId']?.toString() ?? '',
-            status: item['status']?.toString() ?? 'unknown',
-          ));
-        }
-      }
-
+      final page = await _ordersService.listMyOrdersPage(
+        limit: _pageSize,
+        offset: 0,
+      );
+      final orders = page.orders.map(_parseOrder).toList();
       if (!mounted) return;
       setState(() {
-        _localOrders
+        _orders
           ..clear()
-          ..addAll(orders.where((o) => o.orderId.isNotEmpty));
-        for (final o in _localOrders) {
-          _statuses[o.orderId] = o.status;
-        }
+          ..addAll(orders);
+        _statuses
+          ..clear()
+          ..addEntries(orders.map((order) => MapEntry(order.orderId, order.status)));
+        _offset = page.orders.length;
+        _hasMore = page.hasMore;
         _loading = false;
       });
     } catch (e) {
-      if (mounted) setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
-        _loading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _error = e.toString().replaceFirst('Exception: ', '');
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -99,53 +80,21 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
     if (_loadingMore || !_hasMore || _loading) return;
     setState(() => _loadingMore = true);
     try {
-      final token = await _auth.ensureAccessToken();
-      if (token == null || token.isEmpty) {
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (!mounted) return;
-
-      final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/learning/orders').replace(
-          queryParameters: {
-            'limit': '$_pageSize',
-            'offset': '$_offset',
-          },
-        ),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (response.statusCode != 200) {
-        throw Exception('تعذر تحميل بقية الطلبات (HTTP ${response.statusCode}).');
-      }
-
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      final list = decoded is List
-          ? decoded
-          : (decoded is Map ? decoded['orders'] as List? ?? const [] : const []);
-      final nextOrders = <_LocalOrder>[];
-      for (final item in list.whereType<Map>()) {
-        nextOrders.add(_LocalOrder(
-          orderId: item['orderId']?.toString() ?? item['id']?.toString() ?? '',
-          academyId: item['academyId']?.toString() ?? '',
-          courseId: item['courseId']?.toString() ?? '',
-          status: item['status']?.toString() ?? 'unknown',
-        ));
-      }
+      final page = await _ordersService.listMyOrdersPage(
+        limit: _pageSize,
+        offset: _offset,
+      );
+      final nextOrders = page.orders.map(_parseOrder).toList();
       if (!mounted) return;
       setState(() {
-        final knownIds = _localOrders.map((order) => order.orderId).toSet();
+        final knownIds = _orders.map((order) => order.orderId).toSet();
         for (final order in nextOrders) {
-          if (order.orderId.isEmpty || !knownIds.add(order.orderId)) continue;
-          _localOrders.add(order);
+          if (!knownIds.add(order.orderId)) continue;
+          _orders.add(order);
           _statuses[order.orderId] = order.status;
         }
-        _offset += list.length;
-        _hasMore = decoded is Map && decoded['hasMore'] == true;
+        _offset += page.orders.length;
+        _hasMore = page.hasMore;
       });
     } catch (e) {
       if (mounted) {
@@ -160,20 +109,23 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
 
   Future<void> _refreshOrder(String orderId) async {
     try {
-      final token = await _auth.ensureAccessToken();
-      if (token == null || token.isEmpty) return;
-      final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/learning/orders/${Uri.encodeComponent(orderId)}'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) return;
-      final body = jsonDecode(utf8.decode(response.bodyBytes));
-      if (body is Map && mounted) {
+      final body = await _ordersService.getOrder(orderId);
+      if (body['orderId'] != null && body['orderId'].toString() != orderId &&
+          body['id'] != null && body['id'].toString() != orderId) {
+        throw const FormatException('استجابة الطلب لا تطابق رقم الطلب المطلوب.');
+      }
+      if (mounted) {
         setState(() {
           _statuses[orderId] = body['status']?.toString() ?? 'unknown';
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
+    }
   }
 
   String _statusLabel(String status) => switch (status) {
@@ -184,6 +136,13 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
         _ => status,
       };
 
+  Future<void> _openLogin() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+    );
+    if (mounted) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -192,69 +151,97 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
         appBar: AppBar(
           title: const Text('طلباتي / المدفوعات'),
           actions: [
-            IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load),
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: _loading ? null : _load,
+            ),
           ],
         ),
-        body: _loading
+        body: _loading && _orders.isEmpty
             ? const Center(child: CircularProgressIndicator())
-            : _error != null
+            : _error != null && _orders.isEmpty
                 ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_error!),
-                        const SizedBox(height: 12),
-                        FilledButton(
-                          onPressed: () async {
-                            await Navigator.of(context).push(
-                              MaterialPageRoute<void>(builder: (_) => const AuthPage()),
-                            );
-                            _load();
-                          },
-                          child: const Text('تسجيل الدخول'),
-                        ),
-                      ],
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_error!, textAlign: TextAlign.center),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              OutlinedButton(
+                                onPressed: _load,
+                                child: const Text('إعادة المحاولة'),
+                              ),
+                              FilledButton(
+                                onPressed: _openLogin,
+                                child: const Text('تسجيل الدخول'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   )
-                : _localOrders.isEmpty
+                : _orders.isEmpty
                     ? const Center(child: Text('لا توجد طلبات دفع مسجلة بعد.'))
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(12),
-                        itemCount: _localOrders.length + (_hasMore ? 1 : 0),
-                        itemBuilder: (context, i) {
-                          if (i == _localOrders.length) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Center(
-                                child: OutlinedButton.icon(
-                                  onPressed: _loadingMore ? null : _loadMore,
-                                  icon: _loadingMore
-                                      ? const SizedBox(
-                                          width: 16,
-                                          height: 16,
-                                          child: CircularProgressIndicator(strokeWidth: 2),
-                                        )
-                                      : const Icon(Icons.expand_more),
-                                  label: Text(_loadingMore ? 'جارٍ التحميل...' : 'تحميل المزيد'),
+                    : Column(
+                        children: [
+                          if (_error != null)
+                            MaterialBanner(
+                              content: Text(_error!),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => setState(() => _error = null),
+                                  child: const Text('إخفاء'),
                                 ),
-                              ),
-                            );
-                          }
-                          final o = _localOrders[i];
-                          final status = _statuses[o.orderId] ?? o.status;
-                          return Card(
-                            child: ListTile(
-                              title: Text('طلب ${o.orderId}'),
-                              subtitle: Text('${o.academyId} / ${o.courseId}\n${_statusLabel(status)}'),
-                              isThreeLine: true,
-                              trailing: IconButton(
-                                icon: const Icon(Icons.sync),
-                                tooltip: 'تحديث الحالة',
-                                onPressed: () => _refreshOrder(o.orderId),
-                              ),
+                              ],
                             ),
-                          );
-                        },
+                          Expanded(
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(12),
+                              itemCount: _orders.length + (_hasMore ? 1 : 0),
+                              itemBuilder: (context, index) {
+                                if (index == _orders.length) {
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    child: Center(
+                                      child: OutlinedButton.icon(
+                                        onPressed: _loadingMore ? null : _loadMore,
+                                        icon: _loadingMore
+                                            ? const SizedBox(
+                                                width: 16,
+                                                height: 16,
+                                                child: CircularProgressIndicator(strokeWidth: 2),
+                                              )
+                                            : const Icon(Icons.expand_more),
+                                        label: Text(_loadingMore ? 'جارٍ التحميل...' : 'تحميل المزيد'),
+                                      ),
+                                    ),
+                                  );
+                                }
+                                final order = _orders[index];
+                                final status = _statuses[order.orderId] ?? order.status;
+                                return Card(
+                                  child: ListTile(
+                                    title: Text('طلب ${order.orderId}'),
+                                    subtitle: Text(
+                                      '${order.academyId} / ${order.courseId}\n${_statusLabel(status)}',
+                                    ),
+                                    isThreeLine: true,
+                                    trailing: IconButton(
+                                      icon: const Icon(Icons.sync),
+                                      tooltip: 'تحديث الحالة',
+                                      onPressed: () => _refreshOrder(order.orderId),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
       ),
     );
@@ -262,12 +249,13 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
 }
 
 class _LocalOrder {
-  _LocalOrder({
+  const _LocalOrder({
     required this.orderId,
     required this.academyId,
     required this.courseId,
     required this.status,
   });
+
   final String orderId;
   final String academyId;
   final String courseId;
