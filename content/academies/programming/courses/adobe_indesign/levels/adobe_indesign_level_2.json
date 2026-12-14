@@ -27,7 +27,7 @@
           "id": "adobe_indesign_l2_d1",
           "title": {
             "ar": "تنسيق النصوص والفقرات",
-            "en": "تنسيق النصوص والفقرات"
+            "en": "Formatting text and paragraphs"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_indesign_l2_d2",
           "title": {
             "ar": "أنماط الفقرات والمحارف",
-            "en": "أنماط الفقرات والمحارف"
+            "en": "Paragraph and character styles"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_indesign_l2_d3",
           "title": {
             "ar": "تدفق النص بين الإطارات",
-            "en": "تدفق النص بين الإطارات"
+            "en": "Threading text between frames"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_indesign_l2_d4",
           "title": {
             "ar": "التفاف النص حول الصور",
-            "en": "التفاف النص حول الصور"
+            "en": "Text wrap around images"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_indesign_l2_d5",
           "title": {
             "ar": "الألوان والعينات",
-            "en": "الألوان والعينات"
+            "en": "Colors and swatches"
           },
           "order": 5000,
           "status": "draft",
