@@ -27,7 +27,7 @@
           "id": "adobe_illustrator_l2_d1",
           "title": {
             "ar": "أداة القلم Pen Tool",
-            "en": "أداة القلم Pen Tool"
+            "en": "The Pen Tool"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_illustrator_l2_d2",
           "title": {
             "ar": "تعديل المسارات ونقاط الارتكاز",
-            "en": "تعديل المسارات ونقاط الارتكاز"
+            "en": "Editing paths and anchor points"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_illustrator_l2_d3",
           "title": {
             "ar": "أدوات Pathfinder وShape Builder",
-            "en": "أدوات Pathfinder وShape Builder"
+            "en": "Pathfinder and Shape Builder"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_illustrator_l2_d4",
           "title": {
             "ar": "النصوص والطباعة",
-            "en": "النصوص والطباعة"
+            "en": "Typography and text objects"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_illustrator_l2_d5",
           "title": {
             "ar": "التدرجات والشفافية",
-            "en": "التدرجات والشفافية"
+            "en": "Gradients and transparency"
           },
           "order": 5000,
           "status": "draft",
@@ -206,11 +206,11 @@
       "id": "adobe_illustrator_level_2_quiz",
       "title": {
         "ar": "اختبار المستوى 2",
-        "en": "Level 2 Quiz"
+        "en": "Level 2 Assessment"
       },
       "description": {
         "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
-        "en": "A short practice assessment covering the level's core concepts."
+        "en": "A short practice assessment to check understanding of the core concepts."
       },
       "type": "quiz",
       "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يتحكم بانحناء المسار في Pen Tool؟",
-            "en": "ما الذي يتحكم بانحناء المسار في Pen Tool؟"
+            "en": "What controls the curve of a path in the Pen Tool?"
           },
           "points": 1,
           "options": [
@@ -262,7 +262,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "أي أداة تختار نقاط المسار مباشرة؟",
-            "en": "أي أداة تختار نقاط المسار مباشرة؟"
+            "en": "Which tool selects individual path points?"
           },
           "points": 1,
           "options": [
@@ -306,7 +306,7 @@
           "correctOptionId": "option_2",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما وظيفة Pathfinder Unite؟",
-            "en": "ما وظيفة Pathfinder Unite؟"
+            "en": "What does Pathfinder Unite do?"
           },
           "points": 1,
           "options": [
@@ -350,7 +350,7 @@
           "correctOptionId": "option_2",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "متى يفضل تحويل النص إلى Outlines؟",
-            "en": "متى يفضل تحويل النص إلى Outlines؟"
+            "en": "When should text be converted to outlines?"
           },
           "points": 1,
           "options": [
@@ -394,7 +394,7 @@
           "correctOptionId": "option_2",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يحدد شفافية الكائن؟",
-            "en": "ما الذي يحدد شفافية الكائن؟"
+            "en": "Which property controls an object's transparency?"
           },
           "points": 1,
           "options": [
@@ -438,7 +438,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         }
       ],
