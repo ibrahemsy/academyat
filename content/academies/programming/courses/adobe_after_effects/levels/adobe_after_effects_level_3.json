@@ -27,7 +27,7 @@
           "id": "adobe_after_effects_l3_d1",
           "title": {
             "ar": "التركيب Compositing",
-            "en": "After Effects workspace and panels"
+            "en": "Compositing"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_after_effects_l3_d2",
           "title": {
             "ar": "أوضاع المزج والشفافية",
-            "en": "Creating a project and composition"
+            "en": "Blending modes and transparency"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_after_effects_l3_d3",
           "title": {
             "ar": "تتبع الحركة Motion Tracking",
-            "en": "Importing and organizing media"
+            "en": "Motion tracking"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_after_effects_l3_d4",
           "title": {
             "ar": "المؤثرات وتصحيح اللون",
-            "en": "Understanding and ordering layers"
+            "en": "Effects and color correction"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_after_effects_l3_d5",
           "title": {
             "ar": "العمل مع الصوت والتوقيت",
-            "en": "Animating with keyframes"
+            "en": "Working with audio and timing"
           },
           "order": 5000,
           "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما المقصود بالتركيب Compositing؟",
-            "en": "What is the difference between a Project and a Composition?"
+            "en": "What is compositing?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "دمج عناصر متعددة في مشهد واحد",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Combining multiple elements into one scene"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "حذف الصوت",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Deleting audio"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "ضغط الصور",
-                "en": "Make assets easier to find and manage"
+                "en": "Compressing images"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير لغة البرنامج",
-                "en": "It determines how elements appear above one another"
+                "en": "Changing the app language"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي تتحكم به Blending Modes؟",
-            "en": "What do Composition settings define?"
+            "en": "What do blending modes control?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "طريقة تفاعل مظهر الطبقات",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "How layer appearances interact"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "عدد الإطارات",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Frame count"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "اسم المشروع",
-                "en": "Make assets easier to find and manage"
+                "en": "Project name"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "مجلد التخزين",
-                "en": "It determines how elements appear above one another"
+                "en": "Storage folder"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما هدف Motion Tracking؟",
-            "en": "Why organize media into folders?"
+            "en": "What is the goal of motion tracking?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "استخراج حركة من اللقطة وربط عنصر بها",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Extracting movement from footage and attaching an element to it"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "إزالة الصوت",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Removing audio"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إنشاء مجلد",
-                "en": "Make assets easier to find and manage"
+                "en": "Creating a folder"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير معدل البيانات",
-                "en": "It determines how elements appear above one another"
+                "en": "Changing bitrate"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا نراجع اللون بين العناصر المركبة؟",
-            "en": "How does layer order affect a composition?"
+            "en": "Why review color across composited elements?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "لتحقيق تناسق بصري",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "To achieve visual consistency"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لزيادة عدد الطبقات",
-                "en": "Dimensions, frame rate and duration"
+                "en": "To increase layer count"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لتقليل الدقة دائماً",
-                "en": "Make assets easier to find and manage"
+                "en": "To always lower resolution"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "لإخفاء النص",
-                "en": "It determines how elements appear above one another"
+                "en": "To hide text"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب الانتباه إليه في الصوت؟",
-            "en": "What does a keyframe do?"
+            "en": "What should be monitored in audio?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "المستوى والتوقيت والذروة",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Level, timing and peaks"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لون الخلفية",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Background color"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "عدد الأقنعة",
-                "en": "Make assets easier to find and manage"
+                "en": "Number of masks"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "ترتيب المجلدات",
-                "en": "It determines how elements appear above one another"
+                "en": "Folder order"
               }
             }
           ],
