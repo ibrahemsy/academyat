@@ -2181,34 +2181,21 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
 
 app.MapPost("/api/v1/academies/{academyId}/courses/{courseId}/submit-review", async (
     string academyId, string courseId, SubmitCourseForReviewRequest request,
-    ContentAuthoringStore content, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore content, IdentityStore identity, EducatorStore educators,
+    ClaimsPrincipal principal, CancellationToken ct) =>
 {
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
-    if (principal.IsInRole("super_admin")
-        || !await identity.IsActiveUserAsync(actorId.Value, ct)
-        || !await identity.IsAcademyActiveAsync(academyId, ct))
+    if (principal.IsInRole("super_admin"))
         return Results.Forbid();
 
+    // Reuse the same persisted-identity authorization as course editing:
+    // active account + active academy + academy-admin membership, active
+    // course assignment, or course ownership with an active teaching affiliation.
     var courseJson = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
     if (courseJson is null) return Results.NotFound(new { code = "course_not_found" });
-    var isAcademyAdmin = await identity.HasAcademyRoleAsync(
-        actorId.Value, academyId, ["academy_admin"], ct);
-    var isAssignedInstructor = await identity.IsInstructorAssignedAsync(
-        actorId.Value, academyId, courseId, ct);
-    var isCreator = false;
-    try
-    {
-        var document = JsonNode.Parse(courseJson)?.AsObject();
-        var creatorId = document?["provenance"]?["createdByUserId"]?.ToString();
-        isCreator = Guid.TryParse(creatorId, out var creatorGuid)
-            && creatorGuid == actorId.Value;
-    }
-    catch (JsonException)
-    {
-        return Results.Problem(title: "Course document is invalid", statusCode: 500);
-    }
-    if (!isAcademyAdmin && !isAssignedInstructor && !isCreator)
+    if (!await CanAccessCourseAsync(
+            principal, identity, educators, content, academyId, courseId, ct))
         return Results.Forbid();
 
     var result = await content.SubmitCourseForReviewAsync(
