@@ -5,8 +5,10 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 class AcademyLearnersPage extends StatefulWidget {
-  const AcademyLearnersPage({required this.academyId, super.key});
+  const AcademyLearnersPage({required this.academyId, this.loadCourses, this.loadLearners, super.key});
   final String academyId;
+  final Future<List<Map<String, dynamic>>> Function()? loadCourses;
+  final Future<List<Map<String, dynamic>>> Function(String courseId)? loadLearners;
   @override
   State<AcademyLearnersPage> createState() => _AcademyLearnersPageState();
 }
@@ -59,6 +61,17 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
   Future<void> _loadCourses() async {
     setState(() { _loadingCourses = true; _error = null; });
     try {
+      if (widget.loadCourses != null) {
+        final courses = await widget.loadCourses!();
+        if (!mounted) return;
+        setState(() {
+          _courses = courses;
+          _selectedCourseId = courses.isEmpty ? null : courses.first['id']?.toString();
+          _loadingCourses = false;
+        });
+        if (_selectedCourseId != null) await _loadLearners();
+        return;
+      }
       final token = await _token();
       final uri = Uri.parse('$apiBaseUrl/api/v1/academies/' +
           Uri.encodeComponent(widget.academyId) + '/admin/catalog/courses');
@@ -91,6 +104,12 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
     final requestGeneration = ++_learnersRequestGeneration;
     setState(() { _loadingLearners = true; _error = null; });
     try {
+      if (widget.loadLearners != null) {
+        final learners = await widget.loadLearners!(courseId);
+        if (!mounted || requestGeneration != _learnersRequestGeneration) return;
+        setState(() { _learners = learners; _loadingLearners = false; });
+        return;
+      }
       final token = await _token();
       final uri = Uri.parse('$apiBaseUrl/api/v1/admin/academies/' +
           Uri.encodeComponent(widget.academyId) + '/courses/' +
