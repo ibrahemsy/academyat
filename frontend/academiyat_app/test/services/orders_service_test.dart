@@ -204,6 +204,10 @@ void main() {
         service.listAcademyPendingOrders('academy-1\\n'),
         throwsA(isA<ArgumentError>()),
       );
+      expect(
+        service.listAcademyPendingOrders('academy-1\u0001'),
+        throwsA(isA<ArgumentError>()),
+      );
       expect(requested, isFalse);
     });
 
