@@ -185,6 +185,28 @@ void main() {
       expect(service.listMyOrders(), throwsA(isA<FormatException>()));
     });
 
+    test('rejects blank or unsafe academy identifiers before networking', () async {
+      var requested = false;
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async {
+          requested = true;
+          return _json({'orders': <Object>[], 'hasMore': false});
+        }),
+      );
+
+      expect(
+        service.listAcademyPendingOrders('   '),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        service.listAcademyPendingOrders('academy-1\\n'),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(requested, isFalse);
+    });
+
     test('loads all academy pending-order pages and preserves filters', () async {
       final requestedOffsets = <String?>[];
       final client = MockClient((request) async {
