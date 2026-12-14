@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../catalogue/course_levels_page.dart';
+import 'course_instructors_page.dart';
 
 class AcademyCoursesPage extends StatefulWidget {
   const AcademyCoursesPage({required this.academyId, super.key});
@@ -161,7 +162,20 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   leading: const Icon(Icons.menu_book_outlined),
                   title: Text(_titleOf(course)),
                   subtitle: Text((course['id'] ?? '').toString() + ' • ' + (course['status'] ?? 'مسودة').toString()),
-                  trailing: const Icon(Icons.chevron_left),
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(
+                      tooltip: 'إدارة مدرّسي الدورة',
+                      icon: const Icon(Icons.people_alt_outlined),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => CourseInstructorsPage(
+                          academyId: widget.academyId,
+                          courseId: course['id'].toString(),
+                          courseTitle: _titleOf(course),
+                        ),
+                      )),
+                    ),
+                    const Icon(Icons.chevron_left),
+                  ]),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CourseLevelsPage(
                     academyId: widget.academyId,
                     courseId: course['id'].toString(),
