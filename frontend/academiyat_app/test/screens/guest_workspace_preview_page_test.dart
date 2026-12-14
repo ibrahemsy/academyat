@@ -147,4 +147,42 @@ void main() {
     expect(find.textContaining('لم تُرسل أي بيانات إلى الخادم'), findsOneWidget);
   });
 
+
+  testWidgets('opens the complete platform UI catalogue from guest preview', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+
+    await tester.tap(find.byIcon(Icons.dashboard_customize_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('دليل واجهات MY ACADEMY'), findsOneWidget);
+    expect(find.text('استعادة كلمة المرور'), findsOneWidget);
+    expect(find.text('مركز المساعدة'), findsOneWidget);
+    expect(find.text('الدول والعملات'), findsOneWidget);
+  });
+
+  testWidgets('module preview validates and locally saves its fields', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+
+    await tester.tap(find.byIcon(Icons.dashboard_customize_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('استعادة كلمة المرور'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('نموذج الواجهة'), findsOneWidget);
+    await tester.tap(find.text('حفظ تجريبي محلي'));
+    await tester.pumpAndSettle();
+    expect(find.text('هذا الحقل مطلوب في المعاينة'), findsWidgets);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'learner@example.com');
+    await tester.enterText(fields.at(1), '123456');
+    await tester.enterText(fields.at(2), 'NewPassword123');
+    await tester.tap(find.text('حفظ تجريبي محلي'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تم حفظ البيانات في حالة الشاشة الحالية فقط'), findsOneWidget);
+  });
+
 }
