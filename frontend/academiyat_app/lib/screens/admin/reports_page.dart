@@ -48,6 +48,15 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
     return (title ?? course['id'] ?? 'دورة').toString();
   }
 
+  String _academyTitle(
+    Map<String, dynamic> course,
+    Map<String, String> academiesById,
+  ) {
+    final academyId = course['academyId']?.toString() ?? '';
+    return academiesById[academyId] ??
+        (academyId.isEmpty ? 'أكاديمية غير محددة' : academyId);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -213,7 +222,7 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
                         ),
                         title: Text(_courseTitle(course)),
                         subtitle: Text(
-                          '${academiesById[course['academyId']?.toString()] ?? course['academyId'] ?? 'أكاديمية غير محددة'}'
+                          '${_academyTitle(course, academiesById)}'
                           ' · ${_stageLabel(course['stage']?.toString())}',
                         ),
                         trailing: const Icon(Icons.description_outlined),
