@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course",
+  "id": "dotnet",
+  "academyId": "programming",
+  "title": {
+    "ar": ".NET",
+    "en": ".NET"
+  },
+  "description": {
+    "ar": "منصة مايكروسوفت للتطوير",
+    "en": "Microsoft development platform"
+  },
+  "status": "draft",
+  "visibility": "private",
+  "reviewStatus": "needs_review",
+  "provenance": {
+    "source": "spa_training_flyer",
+    "sourceFile": "image.webp",
+    "reviewStatus": "needs_review"
+  },
+  "levelRefs": [],
+  "units": [],
+  "assessments": [],
+  "liveSessions": [],
+  "importMetadata": {
+    "departmentId": "information_technology_engineering",
+    "titleVerifiedFromSourceImage": true,
+    "contentStatus": "placeholder_pending_curriculum_authoring"
+  }
+}
