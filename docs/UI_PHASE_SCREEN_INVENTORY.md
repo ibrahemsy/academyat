@@ -1,5 +1,13 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## PDF viewer launch and recovery states — 2026-12-15
+
+- Added an injectable PDF-opening action while retaining the platform external-application launcher as the production default.
+- Added three widget tests for automatic/manual opening, an unavailable external viewer, and a thrown platform-launch error.
+- Included the PDF viewer screen and its tests in the standalone demo's targeted Flutter analysis and test commands.
+- Authored widget-test inventory is now 121 tests across 35 test files. This is authored coverage only; the workflow must execute successfully before tests are reported as passing.
+
+
 ## Academy learner progress and filtering — 2026-12-15
 
 - Added injectable course and learner loaders while preserving the authenticated API as the default runtime path.
