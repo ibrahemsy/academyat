@@ -154,7 +154,9 @@ public sealed class AssessmentGradingService(
             && id == assessmentId);
         if (assessment.ValueKind != JsonValueKind.Object)
             return (null, "assessment_not_found");
-        if (!TryGetString(assessment, "status", out var status) || status != "published")
+        if (!TryGetString(assessment, "status", out var status) || status != "published"
+            || !TryGetString(assessment, "reviewStatus", out var reviewStatus)
+            || reviewStatus != "approved")
             return (null, "assessment_not_published");
         if (!assessment.TryGetProperty("questions", out var questions)
             || questions.ValueKind != JsonValueKind.Array
