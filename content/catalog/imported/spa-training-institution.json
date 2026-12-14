@@ -14,8 +14,8 @@
     "file": "image.webp",
     "extractionStatus": "partial",
     "notes": {
-      "ar": "تمت إضافة أسماء البرامج الإنجليزية المقروءة بوضوح في القسم المعلوماتي والهندسي فقط. بقية أسماء الدورات غير واضحة أو مقطوعة، ولا تُستكمل بالتخمين.",
-      "en": "Only clearly legible English software/course names in the IT and Engineering department were added. Other titles remain untranscribed because they are blurred or cropped."
+      "ar": "أضيفت أسماء البرامج الإنجليزية التي أمكن تمييزها من تكبير القسم المعلوماتي والهندسي. بقيت الأسطر العربية الأخرى غير مقروءة بما يكفي، ولم تُستكمل بالتخمين.",
+      "en": "Additional software names were transcribed from an enlarged crop of the IT/Engineering section. Other Arabic lines remain too blurred to transcribe reliably."
     }
   },
   "departments": [
@@ -97,9 +97,36 @@
           },
           "sourceText": "Adobe InDesign",
           "extractionConfidence": "high"
+        },
+        {
+          "id": "microsoft_access",
+          "title": {
+            "ar": "مايكروسوفت أكسس",
+            "en": "Microsoft Access"
+          },
+          "sourceText": "MS Access",
+          "extractionConfidence": "medium"
+        },
+        {
+          "id": "autodesk_3ds_max",
+          "title": {
+            "ar": "أوتوديسك ثري دي ماكس",
+            "en": "Autodesk 3ds Max"
+          },
+          "sourceText": "Autodesk 3D Max",
+          "extractionConfidence": "medium"
+        },
+        {
+          "id": "adobe_premiere",
+          "title": {
+            "ar": "أدوبي بريمير",
+            "en": "Adobe Premiere"
+          },
+          "sourceText": "Adobe Premiere",
+          "extractionConfidence": "medium"
         }
       ],
-      "courseTitlesExtraction": "partially_transcribed_verified_english_software_names"
+      "courseTitlesExtraction": "partially_transcribed_software_names_from_enhanced_crop"
     },
     {
       "id": "education_training",
