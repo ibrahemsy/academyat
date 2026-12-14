@@ -151,7 +151,11 @@ class CheckoutService {
     final orderId = body['orderId'];
     final normalizedOrderId = orderId is String ? orderId.trim() : '';
     final orderIdPattern = RegExp(
-      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+    );
+    final status = body['status'];
+    if (!orderIdPattern.hasMatch(normalizedOrderId) ||
+        status is! String ||
         !const {
           'pending_payment',
           'pending_manual_review',
