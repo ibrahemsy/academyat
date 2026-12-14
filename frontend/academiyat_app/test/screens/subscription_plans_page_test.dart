@@ -34,6 +34,8 @@ void main() {
 
     expect(find.text('الخطة الاحترافية'), findsOneWidget);
     expect(find.text('professional • monthly'), findsOneWidget);
+    await tester.tap(find.text('الخطة الاحترافية'));
+    await tester.pumpAndSettle();
     expect(find.text('1299 USD'), findsOneWidget);
     expect(find.textContaining('web • GB'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -85,11 +87,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('أدخل معرّفاً صالحاً واسم الخطة باللغتين.'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextField, 'معرّف الخطة (plan key)'), 'pro-monthly');
-    await tester.enterText(find.widgetWithText(TextField, 'اسم الخطة بالعربية'), 'الخطة الاحترافية');
-    await tester.enterText(find.widgetWithText(TextField, 'اسم الخطة بالإنجليزية'), 'Professional');
-    await tester.enterText(find.widgetWithText(TextField, 'رمز العملة (3 أحرف)'), 'USD');
-    await tester.enterText(find.widgetWithText(TextField, 'السعر بأصغر وحدة نقدية'), '1299');
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'pro-monthly');
+    await tester.enterText(fields.at(1), 'الخطة الاحترافية');
+    await tester.enterText(fields.at(2), 'Professional');
+    await tester.enterText(fields.at(4), 'USD');
+    await tester.enterText(fields.at(5), '1299');
     await tester.tap(find.text('إنشاء الخطة'));
     await tester.pumpAndSettle();
 
