@@ -7,7 +7,7 @@
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
-- Current authored widget-test inventory: 63 widget tests across 16 test files; this count is authored coverage, not a passing test result.
+- Current authored widget-test inventory: 65 widget tests across 17 test files; this count is authored coverage, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
@@ -269,3 +269,11 @@ Only after this gate should the integration phase map each screen action to an A
 - Submission is disabled when the assessment contains no questions, while preserving duplicate-submit protection and the existing enrollment requirement.
 - Added three widget tests for injected assessment content, retry after a failed load, and disabled submission for an empty assessment.
 - Included the assessment screen and test in the standalone demo workflow's targeted analyze/test commands. These tests are authored but have not been executed by a successful Flutter runner.
+
+
+## Learner dashboard retry and independent recovery — 2026-12-15
+
+- Added injectable enrollment and certificate loaders to make the learner dashboard deterministic in demo/widget tests while retaining authenticated API loading as the default.
+- Enrollment-list server failures now expose a dedicated retry action without incorrectly forcing sign-in; certificate-list failures can be retried independently without reloading enrollments.
+- Added two widget tests for retrying a failed enrollment list and retrying certificate loading independently.
+- Included the learner dashboard screen and tests in the standalone demo workflow's targeted analysis/test commands. The tests are authored, not yet executed by a successful Flutter runner.
