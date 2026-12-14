@@ -8,8 +8,8 @@
     "en": "Adobe Illustrator"
   },
   "description": {
-    "ar": "الرسم والتصميم المتجهي باستخدام Adobe Illustrator",
-    "en": "الرسم والتصميم المتجهي باستخدام Adobe Illustrator"
+    "ar": "مسار تدريبي متدرج لتعلم Adobe Illustrator من أساسيات الرسوم المتجهية والأشكال والمسارات إلى بناء الشعارات والهوية البصرية والإنفوغرافيك وتجهيز ملفات الطباعة والتسليم الاحترافي.",
+    "en": "A progressive Adobe Illustrator curriculum covering vector fundamentals, shapes and paths, logo and identity design, infographics, print preparation and professional delivery."
   },
   "departmentId": "information_technology_engineering",
   "academic": {
@@ -103,7 +103,7 @@
   },
   "contentVersion": 1,
   "createdAt": "2026-12-14T00:00:00Z",
-  "updatedAt": "2026-12-14T00:00:00Z",
+  "updatedAt": "2026-12-14T14:10:00Z",
   "provenance": {
     "source": "spa_training_flyer",
     "sourceFile": "image.webp",
@@ -112,6 +112,6 @@
   "importMetadata": {
     "departmentId": "information_technology_engineering",
     "titleVerifiedFromSourceImage": true,
-    "contentStatus": "level_scaffolds_created_lessons_pending_authoring"
+    "contentStatus": "25_lessons_and_25_draft_assessment_questions_authored_across_five_levels_pending_subject_matter_review"
   }
 }
