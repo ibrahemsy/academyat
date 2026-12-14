@@ -722,6 +722,7 @@ public sealed class ContentAuthoringStore(
             expectedVersion, root =>
             {
                 var updated = (JsonObject)replacement.DeepClone();
+                PreserveEditorialMetadata(updated, root);
                 root.Clear();
                 foreach (var property in updated)
                     root[property.Key] = property.Value?.DeepClone();
@@ -981,6 +982,7 @@ public sealed class ContentAuthoringStore(
                 if (lessonVersion < 1) return "invalid_lesson_version";
                 if (lessonVersion == int.MaxValue) return "version_exhausted";
                 var updated = (JsonObject)replacement.DeepClone();
+                PreserveEditorialMetadata(updated, old);
                 updated["order"] = old["order"]?.DeepClone();
                 updated["contentVersion"] = lessonVersion + 1;
                 lessons[index] = updated;
@@ -1064,10 +1066,30 @@ public sealed class ContentAuthoringStore(
             if (assessmentVersion < 1) return "invalid_assessment_version";
             if (assessmentVersion == int.MaxValue) return "version_exhausted";
             var updated = (JsonObject)replacement.DeepClone();
+            PreserveEditorialMetadata(updated, old);
             updated["version"] = assessmentVersion + 1;
             assessments[index] = updated;
             return null;
         }, cancellationToken);
+    }
+
+    // Moderation state and provenance are server-owned. Content replacement
+    // requests may edit the learning material, but cannot publish, approve,
+    // reject, or rewrite who created/reviewed an existing document.
+    private static void PreserveEditorialMetadata(JsonObject updated, JsonObject original)
+    {
+        foreach (var field in new[] { "status", "reviewStatus" })
+        {
+            if (original.ContainsKey(field))
+                updated[field] = original[field]?.DeepClone();
+            else
+                updated.Remove(field);
+        }
+
+        if (original["provenance"] is JsonObject provenance)
+            updated["provenance"] = provenance.DeepClone();
+        else
+            updated.Remove("provenance");
     }
 
     private async Task<ContentWriteResult> UpdateDocumentAsync(
