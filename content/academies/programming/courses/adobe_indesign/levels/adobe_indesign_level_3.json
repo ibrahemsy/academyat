@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة Links Panel؟",
-            "en": "ما فائدة Links Panel؟"
+            "en": "What is the Links panel used for?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "إدارة الصور والملفات المرتبطة",
-                "en": "إدارة الصور والملفات المرتبطة"
+                "en": "Managing linked images and files"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "إدارة كلمات المرور",
-                "en": "إدارة كلمات المرور"
+                "en": "Managing passwords"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إنشاء الجداول فقط",
-                "en": "إنشاء الجداول فقط"
+                "en": "Creating tables only"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "إدارة الصفحات الرئيسية",
-                "en": "إدارة الصفحات الرئيسية"
+                "en": "Managing parent pages"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "من أين يمكن بناء Table of Contents؟",
-            "en": "من أين يمكن بناء Table of Contents؟"
+            "en": "What can a table of contents be generated from?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "أنماط الفقرات",
-                "en": "أنماط الفقرات"
+                "en": "Paragraph styles"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "أسماء الصور",
-                "en": "أسماء الصور"
+                "en": "Image names"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "ألوان الخلفية",
-                "en": "ألوان الخلفية"
+                "en": "Background colors"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "أرقام الملفات",
-                "en": "أرقام الملفات"
+                "en": "File numbers"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة Book في InDesign؟",
-            "en": "ما فائدة Book في InDesign؟"
+            "en": "What is an InDesign Book useful for?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تنظيم عدة مستندات ضمن منشور طويل",
-                "en": "تنظيم عدة مستندات ضمن منشور طويل"
+                "en": "Organizing multiple documents in a long publication"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "ضغط مستند واحد",
-                "en": "ضغط مستند واحد"
+                "en": "Compressing one document"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تحويل النص إلى مسارات",
-                "en": "تحويل النص إلى مسارات"
+                "en": "Converting text to outlines"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "إدارة حسابات المستخدمين",
-                "en": "إدارة حسابات المستخدمين"
+                "en": "Managing user accounts"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي ينبغي اختباره في PDF تفاعلي؟",
-            "en": "ما الذي ينبغي اختباره في PDF تفاعلي؟"
+            "en": "What should be tested in an interactive PDF?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "الروابط وترتيب التنقل والحقول",
-                "en": "الروابط وترتيب التنقل والحقول"
+                "en": "Links, navigation order and form fields"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "سرعة الإنترنت فقط",
-                "en": "سرعة الإنترنت فقط"
+                "en": "Internet speed only"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "دقة الشاشة فقط",
-                "en": "دقة الشاشة فقط"
+                "en": "Screen resolution only"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "اسم الطابعة",
-                "en": "اسم الطابعة"
+                "en": "Printer name"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يساعد على تقييم جودة الصورة الموضوعة؟",
-            "en": "ما الذي يساعد على تقييم جودة الصورة الموضوعة؟"
+            "en": "What helps evaluate the quality of a placed image?"
           },
           "points": 1,
           "options": [
@@ -417,21 +417,21 @@
               "id": "option_2",
               "text": {
                 "ar": "عدد الصفحات",
-                "en": "عدد الصفحات"
+                "en": "Page count"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لون الإطار",
-                "en": "لون الإطار"
+                "en": "Frame color"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "اسم الطبقة",
-                "en": "اسم الطبقة"
+                "en": "Layer name"
               }
             }
           ],
