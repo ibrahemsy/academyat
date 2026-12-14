@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_premiere_5_0_level_5",
+  "courseId": "adobe_premiere_5_0",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
+    "en": "Curriculum content for this level is being prepared and reviewed."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 1,
+  "units": [],
+  "assessments": [],
+  "liveSessions": [],
+  "provenance": {
+    "source": "spa_training_flyer",
+    "sourceFile": "image.webp",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "levelNumber": 5
+  }
+}
