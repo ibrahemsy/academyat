@@ -32,7 +32,7 @@ jobs:
         run: flutter test test/screens/guest_workspace_preview_page_test.dart
       - name: Analyze standalone demo entry point
         working-directory: frontend/academiyat_app
-        run: flutter analyze lib/main_demo.dart lib/screens/catalogue/guest_workspace_preview_page.dart
+        run: flutter analyze lib/main_demo.dart lib/screens/catalogue/guest_workspace_preview_page.dart test/screens/guest_workspace_preview_page_test.dart
       - name: Build standalone demo for Web
         working-directory: frontend/academiyat_app
         run: flutter build web --release --base-href ./ -t lib/main_demo.dart
