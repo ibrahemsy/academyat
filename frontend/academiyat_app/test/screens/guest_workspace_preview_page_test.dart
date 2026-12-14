@@ -159,7 +159,7 @@ void main() {
     expect(find.text('استعادة كلمة المرور'), findsOneWidget);
     expect(find.text('مركز المساعدة'), findsOneWidget);
     expect(find.text('الدول والعملات'), findsOneWidget);
-    expect(find.text('التسجيل وإنشاء حساب'), findsOneWidget);
+    expect(find.text('التسجيل وإنشاء الحساب'), findsOneWidget);
     expect(find.text('مراجعة الدورات والنشر'), findsOneWidget);
     expect(find.textContaining('33 وحدة واجهة'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'الخصوصية');
@@ -245,6 +245,8 @@ void main() {
     await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('مثال 1'), findsNothing);
+    await tester.enterText(search, '');
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
