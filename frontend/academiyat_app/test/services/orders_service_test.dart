@@ -239,6 +239,42 @@ void main() {
       expect(order['status'], 'pending_manual_review');
     });
 
+    test('rejects an order response whose identifier does not match the request', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async =>
+            _json({'orderId': 'different-order', 'status': 'paid'})),
+      );
+
+      expect(
+        service.getOrder('order-42'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('rejects an order response without identity or valid status', () async {
+      final missingIdentity = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({'status': 'paid'})),
+      );
+      final missingStatus = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({'id': 'order-42', 'status': ' '})),
+      );
+
+      expect(
+        missingIdentity.getOrder('order-42'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        missingStatus.getOrder('order-42'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('submits an academy manual-review decision through the injected client', () async {
       final client = MockClient((request) async {
         expect(request.method, 'POST');
