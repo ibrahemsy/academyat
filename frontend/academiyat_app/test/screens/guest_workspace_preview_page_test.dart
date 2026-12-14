@@ -134,6 +134,10 @@ void main() {
     expect(find.text('أدخل اسماً صحيحاً'), findsOneWidget);
     expect(find.text('أدخل بريداً إلكترونياً صحيحاً'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('demo-registration-name')), 'سارة أحمد');
+    await tester.enterText(find.byKey(const Key('demo-registration-email')), 'invalid-email');
+    await tester.tap(find.text('إرسال طلب التسجيل التجريبي'));
+    await tester.pumpAndSettle();
+    expect(find.text('أدخل بريداً إلكترونياً صحيحاً'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('demo-registration-email')), 'sara@example.com');
     await tester.tap(find.text('أوافق على إرسال طلب تجريبي محلي'));
     await tester.pumpAndSettle();
