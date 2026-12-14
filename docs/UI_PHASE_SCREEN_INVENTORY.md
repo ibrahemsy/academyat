@@ -1,13 +1,13 @@
 # MY ACADEMY — UI-first delivery inventory
 
-## Latest UI-only implementation log — 2026-12-14
+## Latest UI-only implementation log — 2026-12-15
 
 - The guest preview includes a role selector for 19 demo roles and sample course/lesson/assessment content.
 - A shared searchable catalogue of 33 UI modules is available from the guest preview navigation and the main application navigation.
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
-- Current authored widget-test inventory: 60 widget tests across 15 test files; this count is authored coverage, not a passing test result.
+- Current authored widget-test inventory: 63 widget tests across 16 test files; this count is authored coverage, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
@@ -260,3 +260,12 @@ Only after this gate should the integration phase map each screen action to an A
 - Added four widget tests covering assigned-course navigation, empty state, retry after HTTP 503, and refresh behavior.
 - Added the instructor workspace screen and test to the standalone demo workflow's targeted analyze/test commands.
 - The four tests are authored but have not yet been executed by a successful Flutter runner. The global UI acceptance checklist remains open.
+
+
+## Assessment-taking screen recovery and demo coverage — 2026-12-15
+
+- Added an injectable assessment loader while preserving the authenticated API request as the normal runtime path.
+- Assessment load failures now show a clear retry action instead of a dead-end error message.
+- Submission is disabled when the assessment contains no questions, while preserving duplicate-submit protection and the existing enrollment requirement.
+- Added three widget tests for injected assessment content, retry after a failed load, and disabled submission for an empty assessment.
+- Included the assessment screen and test in the standalone demo workflow's targeted analyze/test commands. These tests are authored but have not been executed by a successful Flutter runner.
