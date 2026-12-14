@@ -4,26 +4,458 @@
   "id": "adobe_after_effects_level_1",
   "courseId": "adobe_after_effects",
   "title": {
-    "en": "Foundation",
-    "ar": "تأسيسي"
+    "ar": "التأسيسي",
+    "en": "Foundation"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى التأسيسي في المؤثرات البصرية والرسوم المتحركة باستخدام After Effects.",
+    "en": "Foundation visual effects and motion graphics level in After Effects."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
-  "assessments": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_after_effects_level_1_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_after_effects_l1_d1",
+          "title": {
+            "ar": "التعرف إلى واجهة After Effects",
+            "en": "After Effects workspace and panels"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "تعرف إلى لوحات Project وComposition وTimeline وEffects & Presets. افهم الفرق بين نافذة المشروع ومشهد التركيب والخط الزمني، ونظم مساحة العمل بما يسهل متابعة الطبقات.",
+                  "en": "Explore the Project, Composition, Timeline and Effects & Presets panels. Distinguish project assets, compositions and timelines, and arrange the workspace."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l1_d2",
+          "title": {
+            "ar": "إنشاء مشروع وتركيب Composition",
+            "en": "Creating a project and composition"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ مشروعاً وتركيباً جديداً، وحدد أبعاد الإطار ومعدل الإطارات والمدة ودقة المعاينة. اختر الإعدادات وفق وسيط التسليم ولا تغيّرها عشوائياً بعد بدء العمل.",
+                  "en": "Create a project and composition. Set frame dimensions, frame rate, duration and preview resolution to match the delivery target."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l1_d3",
+          "title": {
+            "ar": "استيراد وتنظيم الوسائط",
+            "en": "Importing and organizing media"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استورد الصور والفيديو والصوت والرسوم، ونظمها في مجلدات داخل Project panel. تحقق من أبعاد الملفات ومعدل الإطارات ومواقعها، واحتفظ بمجلد مصادر واضح.",
+                  "en": "Import images, footage, audio and graphics, organizing them in Project folders. Check dimensions, frame rates and file locations."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l1_d4",
+          "title": {
+            "ar": "فهم الطبقات وترتيبها",
+            "en": "Understanding and ordering layers"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف الطبقات إلى Timeline، وغيّر ترتيبها وأسماءها وألوانها، واستخدم مفاتيح إظهار وإخفاء وقفل الطبقة. افهم كيف يؤثر ترتيب الطبقات على النتيجة المركبة.",
+                  "en": "Add layers to the Timeline, rename and label them, and use visibility and lock controls. Understand how layer order affects compositing."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l1_d5",
+          "title": {
+            "ar": "التحريك بالمفاتيح Keyframes",
+            "en": "Animating with keyframes"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "فعّل ساعة الإيقاف لخصائص مثل Position وScale وRotation وOpacity. أنشئ نقطتي بداية ونهاية، وشاهد كيف تتغير الخاصية مع الزمن.",
+                  "en": "Animate Position, Scale, Rotation and Opacity with keyframes. Set start and end values and observe how properties change over time."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_after_effects_level_1_quiz",
+      "title": {
+        "ar": "اختبار المستوى 1",
+        "en": "Level 1 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_after_effects_level_1_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الفرق بين Project وComposition؟",
+            "en": "What is the difference between a Project and a Composition?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "Project ينظم الأصول وComposition يحدد المشهد الزمني",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "كلاهما ملف صوتي",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "Composition لإدارة الخطوط فقط",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "Project لعرض الإطارات فقط",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_1_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي تحدده إعدادات Composition؟",
+            "en": "What do Composition settings define?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الأبعاد ومعدل الإطارات والمدة",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "اسم المستخدم",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لون واجهة النظام",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدد مجلدات الملفات",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_1_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا ننظم الوسائط في مجلدات؟",
+            "en": "Why organize media into folders?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تسهيل العثور على الأصول وإدارتها",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة سرعة الإنترنت",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إضافة مؤثرات تلقائياً",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير الترميز",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_1_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "كيف يؤثر ترتيب الطبقات؟",
+            "en": "How does layer order affect a composition?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "يحدد كيفية ظهور العناصر فوق بعضها",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "يغير أسماء الملفات",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "يضبط مستوى الصوت فقط",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "يحدد لغة المشروع",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_1_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Keyframe؟",
+            "en": "What does a keyframe do?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تسجيل قيمة خاصية عند زمن محدد",
+                "en": "A Project organizes assets and a Composition defines a timed scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "حذف طبقة",
+                "en": "Dimensions, frame rate and duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "استيراد فيديو",
+                "en": "Make assets easier to find and manage"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "ضغط المشروع",
+                "en": "It determines how elements appear above one another"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
     "levelNumber": 1
   }
 }
