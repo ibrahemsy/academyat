@@ -1,5 +1,13 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Academy course screen source cleanup — 2026-12-15
+
+- Removed accumulated duplicate fragments from `academy_courses_page.dart` and restored one complete `AcademyCoursesPage` implementation (single widget class and single `build` method).
+- Preserved course creation validation, Arabic/English titles, pricing fields, instructor management navigation and level-management navigation.
+- Retained the injectable loader and the three deterministic widget tests introduced in the same UI quality pass.
+- Static source inspection confirms the file is now 203 lines with one screen class and one `build` method. This is a source-structure check, not a Flutter compile/test result.
+
+
 ## Academy course-management screen testability — 2026-12-15
 
 - Added an injectable course-list loader to the academy course-management screen. The normal authenticated API path remains the default; the seam allows deterministic preview and widget tests without credentials or network access.
