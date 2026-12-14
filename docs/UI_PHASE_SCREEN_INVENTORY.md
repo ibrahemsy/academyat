@@ -7,7 +7,7 @@
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
-- Current authored widget-test inventory: 48 widget tests across 12 test files (11 screen-level files plus the standalone demo entry-point test); this count is coverage written, not a passing test result.
+- Current authored widget-test inventory: 52 widget tests across 13 test files (11 screen-level files plus the standalone demo entry-point test); this count is coverage written, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
@@ -230,3 +230,13 @@ Only after this gate should the integration phase map each screen action to an A
 - Rejected malformed session rows instead of silently dropping them; meeting links must use HTTPS and cannot embed user credentials.
 - Added four widget tests for empty/refresh, server retry, successful session joining, and rejection of insecure meeting URLs.
 - Included the live-session tests in the standalone demo workflow. Tests are authored but remain unexecuted until a Flutter runner completes them.
+
+
+## Identity password-change screen quality pass — 2026-12-15
+
+- Added an injectable password-change action so the screen can be exercised in deterministic widget tests without calling the live API.
+- Added an explicit current-password required check, confirmation matching and minimum-length validation; added password autofill hints.
+- Guarded asynchronous success/error UI updates after disposal to prevent setState-after-dispose failures.
+- Added four widget tests for missing current password, mismatched confirmation, too-short new password, and successful submission/field clearing.
+- Included the password-change screen and its tests in the standalone demo workflow's analyze/test commands. The tests are authored, not yet executed or claimed passing.
+- Updated authored coverage inventory to 52 tests across 13 files (12 screen-level files plus the standalone demo entry-point test).
