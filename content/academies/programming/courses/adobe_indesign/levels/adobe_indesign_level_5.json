@@ -27,7 +27,7 @@
           "id": "adobe_indesign_l5_d1",
           "title": {
             "ar": "تصميم نظام تحرير ونشر",
-            "en": "تصميم نظام تحرير ونشر"
+            "en": "Building an editorial and publishing system"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_indesign_l5_d2",
           "title": {
             "ar": "قوالب الكتب والمجلات",
-            "en": "قوالب الكتب والمجلات"
+            "en": "Book and magazine templates"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_indesign_l5_d3",
           "title": {
             "ar": "الأتمتة وData Merge",
-            "en": "الأتمتة وData Merge"
+            "en": "Automation and Data Merge"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_indesign_l5_d4",
           "title": {
             "ar": "تسليم المشروع والأرشفة",
-            "en": "تسليم المشروع والأرشفة"
+            "en": "Project handoff and archiving"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_indesign_l5_d5",
           "title": {
             "ar": "مشروع تطبيقي نهائي للنشر",
-            "en": "مشروع تطبيقي نهائي للنشر"
+            "en": "Final publishing project"
           },
           "order": 5000,
           "status": "draft",
