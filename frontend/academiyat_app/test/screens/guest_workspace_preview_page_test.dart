@@ -181,7 +181,7 @@ void main() {
     expect(find.text('تم الحذف من بيانات المعاينة المحلية فقط.'), findsOneWidget);
     await tester.tap(find.text('إضافة سجل'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(AlertDialog).last == find.byType(AlertDialog) ? find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)) : find.byType(TextField).last, 'طلب جديد تجريبي');
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'طلب جديد تجريبي');
     await tester.tap(find.text('إضافة').last);
     await tester.pumpAndSettle();
     expect(find.text('طلب جديد تجريبي'), findsOneWidget);
