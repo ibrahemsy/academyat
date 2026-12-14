@@ -7,7 +7,11 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 
 class EducatorCredentialsPage extends StatefulWidget {
-  const EducatorCredentialsPage({super.key});
+  const EducatorCredentialsPage({this.loadProfile, this.loadCredentials, super.key});
+
+  /// Optional sources make profile and credential states testable without an API.
+  final Future<Map<String, dynamic>?> Function()? loadProfile;
+  final Future<List<Map<String, dynamic>>> Function()? loadCredentials;
 
   @override
   State<EducatorCredentialsPage> createState() => _EducatorCredentialsPageState();
@@ -35,6 +39,12 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   bool _isError = false;
 
   @override
+  void initState() {
+    super.initState();
+    _checkProfile();
+  }
+
+  @override
   void dispose() {
     _profileName.dispose();
     _profileBio.dispose();
@@ -45,7 +55,28 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   }
 
   Future<void> _checkProfile() async {
+    if (mounted) setState(() {
+      _checkingProfile = true;
+      _message = null;
+      _isError = false;
+    });
     try {
+      if (widget.loadProfile != null) {
+        final body = await widget.loadProfile!();
+        if (!mounted) return;
+        if (body == null) {
+          setState(() => _checkingProfile = false);
+          return;
+        }
+        setState(() {
+          _profileReady = true;
+          _profileName.text = body['displayName']?.toString() ?? '';
+          _profileBio.text = body['biography']?.toString() ?? '';
+          _checkingProfile = false;
+        });
+        await _loadCredentials();
+        return;
+      }
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
       final response = await http.get(
@@ -126,6 +157,12 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
     if (_loadingCredentials || !_profileReady) return;
     setState(() => _loadingCredentials = true);
     try {
+      if (widget.loadCredentials != null) {
+        final rows = await widget.loadCredentials!();
+        if (!mounted) return;
+        setState(() => _credentials = rows);
+        return;
+      }
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) {
         throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
@@ -333,7 +370,17 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
             const SizedBox(height: 16),
             if (_checkingProfile)
               const Center(child: CircularProgressIndicator())
-            else if (!_profileReady) ...[
+            else if (!_profileReady && _isError) ...[
+              const Icon(Icons.error_outline, size: 42),
+              const SizedBox(height: 8),
+              Text(_message ?? 'تعذر التحقق من ملف المدرّس.', textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _checkingProfile ? null : _checkProfile,
+                icon: const Icon(Icons.refresh),
+                label: const Text('إعادة التحقق'),
+              ),
+            ] else if (!_profileReady) ...[
               Text('إنشاء ملف المدرّس', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
               TextField(
