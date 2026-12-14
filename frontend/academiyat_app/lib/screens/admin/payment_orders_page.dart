@@ -208,8 +208,9 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
   }
 
   Future<void> _reviewOrder(Map<String, dynamic> order, String decision) async {
-    final orderId = order['orderId']?.toString() ?? '';
-    if (orderId.isEmpty || _savingOrderId != null) return;
+    final orderIdValue = order['orderId'];
+    if (orderIdValue is! String || orderIdValue.isEmpty || _savingOrderId != null) return;
+    final orderId = orderIdValue;
 
     final noteController = TextEditingController();
     final note = await showDialog<String?>(
@@ -309,8 +310,7 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
                           itemCount: _orders.length,
                           itemBuilder: (context, index) {
                             final order = _orders[index];
-                            final orderId = order['orderId']?.toString() ?? '—';
-                            final courseId = order['courseId']?.toString() ?? '—';
+                            final orderId = order['orderId'] as String;
                             final courseItems = order['items'] as List;
                             final courseLabels = courseItems
                                 .map((item) => (item as Map)['courseTitle'] as String)
