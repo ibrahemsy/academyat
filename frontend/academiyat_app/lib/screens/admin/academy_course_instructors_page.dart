@@ -10,10 +10,12 @@ import 'course_instructors_page.dart';
 class AcademyCourseInstructorsPage extends StatefulWidget {
   const AcademyCourseInstructorsPage({
     required this.academyId,
+    this.loadCourses,
     super.key,
   });
 
   final String academyId;
+  final Future<List<Map<String, dynamic>>> Function()? loadCourses;
 
   @override
   State<AcademyCourseInstructorsPage> createState() =>
@@ -32,6 +34,7 @@ class _AcademyCourseInstructorsPageState
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
+    if (widget.loadCourses != null) return widget.loadCourses!();
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     final response = await http.get(
