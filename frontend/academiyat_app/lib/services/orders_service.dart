@@ -138,7 +138,7 @@ class OrdersService {
     final normalizedOrderId = orderId.trim();
     if (normalizedOrderId.isEmpty ||
         normalizedOrderId.length > 128 ||
-        normalizedOrderId.contains(RegExp(r'[\\x00-\\x1F\\x7F]'))) {
+        normalizedOrderId.contains(RegExp(r'[\x00-\x1F\x7F]'))) {
       throw ArgumentError.value(orderId, 'orderId', 'رقم الطلب مطلوب ويجب أن يكون صالحاً.');
     }
     final token = await _token();
@@ -236,8 +236,8 @@ class OrdersService {
         normalizedAcademyId.length > 128 ||
         normalizedOrderId.isEmpty ||
         normalizedOrderId.length > 128 ||
-        normalizedAcademyId.contains(RegExp(r'[\\x00-\\x1F\\x7F]')) ||
-        normalizedOrderId.contains(RegExp(r'[\\x00-\\x1F\\x7F]'))) {
+        normalizedAcademyId.contains(RegExp(r'[\x00-\x1F\x7F]')) ||
+        normalizedOrderId.contains(RegExp(r'[\x00-\x1F\x7F]'))) {
       throw ArgumentError('معرّف الأكاديمية والطلب مطلوبان ويجب أن يكونا صالحين.');
     }
     if (decision != 'approve' && decision != 'reject') {
