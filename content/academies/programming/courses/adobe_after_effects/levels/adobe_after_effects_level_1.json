@@ -241,21 +241,21 @@
               "id": "option_2",
               "text": {
                 "ar": "كلاهما ملف صوتي",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Both are audio files"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "Composition لإدارة الخطوط فقط",
-                "en": "Make assets easier to find and manage"
+                "en": "A Composition only manages fonts"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "Project لعرض الإطارات فقط",
-                "en": "It determines how elements appear above one another"
+                "en": "A Project only displays frames"
               }
             }
           ],
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "الأبعاد ومعدل الإطارات والمدة",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Dimensions, frame rate and duration"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "اسم المستخدم",
-                "en": "Dimensions, frame rate and duration"
+                "en": "User name"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لون واجهة النظام",
-                "en": "Make assets easier to find and manage"
+                "en": "Operating-system interface color"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "عدد مجلدات الملفات",
-                "en": "It determines how elements appear above one another"
+                "en": "Number of folders"
               }
             }
           ],
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تسهيل العثور على الأصول وإدارتها",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "To make assets easier to find and manage"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "زيادة سرعة الإنترنت",
-                "en": "Dimensions, frame rate and duration"
+                "en": "To increase internet speed"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إضافة مؤثرات تلقائياً",
-                "en": "Make assets easier to find and manage"
+                "en": "To add effects automatically"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير الترميز",
-                "en": "It determines how elements appear above one another"
+                "en": "To change encoding"
               }
             }
           ],
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "يحدد كيفية ظهور العناصر فوق بعضها",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "It determines how elements appear above one another"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "يغير أسماء الملفات",
-                "en": "Dimensions, frame rate and duration"
+                "en": "It changes file names"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "يضبط مستوى الصوت فقط",
-                "en": "Make assets easier to find and manage"
+                "en": "It only sets audio level"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "يحدد لغة المشروع",
-                "en": "It determines how elements appear above one another"
+                "en": "It sets the project language"
               }
             }
           ],
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تسجيل قيمة خاصية عند زمن محدد",
-                "en": "A Project organizes assets and a Composition defines a timed scene"
+                "en": "Records a property value at a specific time"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "حذف طبقة",
-                "en": "Dimensions, frame rate and duration"
+                "en": "Deletes a layer"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "استيراد فيديو",
-                "en": "Make assets easier to find and manage"
+                "en": "Imports video"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "ضغط المشروع",
-                "en": "It determines how elements appear above one another"
+                "en": "Compresses a project"
               }
             }
           ],
