@@ -120,4 +120,27 @@ void main() {
     expect(find.byType(ChoiceChip), findsWidgets);
   });
 
+  testWidgets('validates and submits the admissions demo form locally', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.text('الدخول كـ موظف القبول والتسجيل'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('طلبات التسجيل').first);
+    await tester.pumpAndSettle();
+    expect(find.text('نموذج تسجيل تجريبي'), findsOneWidget);
+    await tester.tap(find.text('إرسال طلب التسجيل التجريبي'));
+    await tester.pumpAndSettle();
+    expect(find.text('أدخل اسماً صحيحاً'), findsOneWidget);
+    expect(find.text('أدخل بريداً إلكترونياً صحيحاً'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('demo-registration-name')), 'سارة أحمد');
+    await tester.enterText(find.byKey(const Key('demo-registration-email')), 'sara@example.com');
+    await tester.tap(find.text('أوافق على إرسال طلب تجريبي محلي'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إرسال طلب التسجيل التجريبي'));
+    await tester.pumpAndSettle();
+    expect(find.text('اكتمل الإرسال التجريبي'), findsOneWidget);
+    expect(find.textContaining('لم تُرسل أي بيانات إلى الخادم'), findsOneWidget);
+  });
+
 }
