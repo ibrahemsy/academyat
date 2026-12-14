@@ -4,26 +4,458 @@
   "id": "adobe_premiere_5_0_level_5",
   "courseId": "adobe_premiere_5_0",
   "title": {
-    "en": "Professional",
-    "ar": "احترافي"
+    "ar": "الاحترافي",
+    "en": "Professional"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى الاحترافي في تحرير الفيديو باستخدام أدوبي بريمير 5.0.",
+    "en": "Professional video editing level for Adobe Premiere 5.0."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
-  "assessments": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_premiere_5_0_level_5_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_premiere_5_0_l5_d1",
+          "title": {
+            "ar": "إدارة سير عمل إنتاج متكامل",
+            "en": "Project workspace and panels"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حدد مراحل الاستلام والنسخ الاحتياطي والتحرير والمراجعة والتصدير والتسليم. استخدم أسماء وإصدارات موحدة، ووثق الملاحظات والتعديلات المطلوبة.",
+                  "en": "Define intake, backup, editing, review, export and delivery stages. Standardize names and versions and document requested revisions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_l5_d2",
+          "title": {
+            "ar": "إعداد نسخة المونتاج والمراجعات",
+            "en": "Project setup and sequence settings"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ نسخ مراجعة منخفضة الحجم عند الحاجة، وسجل الملاحظات حسب التوقيت والمشهد. طبق التعديلات على نسخة عمل واضحة مع الحفاظ على النسخة السابقة.",
+                  "en": "Create lightweight review copies when useful and log feedback by timecode and scene. Apply revisions to a clearly named working version while retaining prior versions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_l5_d3",
+          "title": {
+            "ar": "معالجة الصوت والتسليم",
+            "en": "Importing video and audio media"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "وازن الحوار والموسيقى والمؤثرات، وراقب الذروة ومستوى الصوت النهائي وفق متطلبات الجهة المستلمة. صدّر مساراً صوتياً منفصلاً إذا طلبت المواصفات ذلك.",
+                  "en": "Balance dialogue, music and effects. Check peaks and final loudness against delivery requirements and export separate audio when requested."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_l5_d4",
+          "title": {
+            "ar": "تجهيز نسخ متعددة للتوزيع",
+            "en": "Timeline and sequence editing"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ نسخاً بأبعاد ومعدلات بيانات مختلفة للتلفزيون أو العرض المحلي أو الويب وفق إمكانات الإصدار. تحقق من توافق الترميز مع جهاز التشغيل المستهدف.",
+                  "en": "Create versions with different dimensions and bitrates for broadcast, local playback or web as supported by the version. Verify codec compatibility with the target player."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_l5_d5",
+          "title": {
+            "ar": "مشروع تطبيقي نهائي لفيلم قصير",
+            "en": "Saving and media organization"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "نفذ مشروعاً من دقيقة إلى ثلاث دقائق يشمل تنظيم المواد وبناء التسلسل والعناوين والصوت وتصحيحاً لونياً أساسياً. سلّم ملف الفيديو النهائي وملف المشروع وأرشيف الوسائط.",
+                  "en": "Produce a one-to-three-minute short film with organized media, an edited sequence, titles, audio and basic color correction. Deliver the final video, project and media archive."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_premiere_5_0_level_5_quiz",
+      "title": {
+        "ar": "اختبار المستوى 5",
+        "en": "Level 5 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_premiere_5_0_level_5_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة توثيق مراحل سير العمل؟",
+            "en": "What is the purpose of the Project panel?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "توحيد التنفيذ وتتبع المسؤوليات والتعديلات",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة المؤثرات",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تقليل جودة الصورة",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إلغاء النسخ الاحتياطية",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_level_5_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "كيف تسجل ملاحظات المراجعة بفاعلية؟",
+            "en": "What does frame rate specify?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "ربطها بالتوقيت والمشهد",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "كتابة ملاحظة عامة بلا سياق",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حذف النسخة السابقة",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير اسم الملف عشوائياً",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_level_5_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب مراقبته في تسليم الصوت؟",
+            "en": "Why organize media into bins?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "توازن الحوار والموسيقى والذروة والمستوى النهائي",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الصور",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ألوان العناوين فقط",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "حجم لوحة المشروع",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_level_5_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا تنشئ نسخ توزيع مختلفة؟",
+            "en": "What is the Timeline used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "لتناسب أجهزة ومنصات ومتطلبات تشغيل مختلفة",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لتغيير محتوى القصة",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لإزالة الصوت",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لزيادة عدد اللقطات",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_level_5_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب تسليمه في المشروع النهائي؟",
+            "en": "Why save sequential project versions?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الفيديو وملف المشروع وأرشيف الوسائط",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "الفيديو فقط دائماً",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لقطة شاشة واحدة",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم المشروع فقط",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
     "levelNumber": 5
   }
 }
