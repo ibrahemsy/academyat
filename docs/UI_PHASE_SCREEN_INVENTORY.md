@@ -1,5 +1,13 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Latest UI-only implementation log — 2026-12-14
+
+- The guest preview includes a role selector for 19 demo roles and sample course/lesson/assessment content.
+- A searchable catalogue of 27 additional UI modules is embedded in the guest preview and reachable from the preview navigation.
+- Module previews now include sample records, local search, add-record dialog, delete action, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
+- Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
+- These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
+
 ## Delivery order
 
 This project is being completed in two deliberately separate stages:
