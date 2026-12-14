@@ -5,25 +5,211 @@
   "courseId": "adobe_illustrator",
   "title": {
     "en": "Intermediate",
-    "ar": "متوسط"
+    "ar": "المتوسط"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى المتوسط في Adobe Illustrator.",
+    "en": "Intermediate Adobe Illustrator level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_illustrator_level_3_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_illustrator_l3_d1",
+          "title": {
+            "ar": "الفرش والرسم الحر",
+            "en": "الفرش والرسم الحر"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Paintbrush وBlob Brush والفرش الفنية لإنشاء خطوط وتعبئات مخصصة. اضبط خصائص الفرشاة، ونظف المسارات بعد الرسم، ووازن بين الطابع اليدوي وسهولة التحرير.",
+                  "en": "Use Paintbrush, Blob Brush and art brushes to create custom strokes and shapes. Refine paths and balance expressive drawing with editability."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l3_d2",
+          "title": {
+            "ar": "الرموز والأنماط المتكررة",
+            "en": "الرموز والأنماط المتكررة"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ Symbols للعناصر المتكررة، واستخدمها لتحديث نسخ متعددة بكفاءة. صمم Pattern Swatches واضبط التكرار والفواصل ثم اختبر النمط على مساحات كبيرة.",
+                  "en": "Create reusable symbols and pattern swatches. Update repeated artwork efficiently and test pattern spacing across larger areas."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l3_d3",
+          "title": {
+            "ar": "المزج والتحويل والتكرار",
+            "en": "المزج والتحويل والتكرار"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Blend وTransform وTransform Again لإنشاء تدرجات متكررة وتكوينات هندسية. راقب عدد العناصر الناتجة ونظمها لتجنب ملف ثقيل يصعب تحريره.",
+                  "en": "Use Blend and repeat transformations to create repeated geometry and transitions. Keep generated objects organized and manageable."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l3_d4",
+          "title": {
+            "ar": "الأقنعة وقص الصور",
+            "en": "الأقنعة وقص الصور"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Clipping Masks لإظهار أجزاء محددة من الصور أو الرسوم. افهم الفرق بينها وبين Opacity Masks، وتأكد من ترتيب العناصر داخل مجموعة القناع.",
+                  "en": "Use clipping and opacity masks to reveal selected portions of artwork. Understand stacking order and keep mask groups organized."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l3_d5",
+          "title": {
+            "ar": "إعادة رسم الشعارات والصور المرجعية",
+            "en": "إعادة رسم الشعارات والصور المرجعية"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "ضع صورة مرجعية في طبقة مقفلة وخفف شفافيتها، ثم أعد بناء الأشكال والمسارات بدقة. استخدم الصورة مرجعاً لا عنصراً نهائياً، وتحقق من حقوق استخدامها.",
+                  "en": "Place and lock a reference image, reduce its opacity, and rebuild clean vector shapes. Treat it as a guide and verify usage rights."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 3
   }
 }
