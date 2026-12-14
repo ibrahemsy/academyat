@@ -1111,6 +1111,24 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       border: OutlineInputBorder(),
                     ),
                   ),
+                  if (_raw != null && _canReviewDocument(_raw!, level: true)) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => _reviewContent('level', widget.levelId, 'approve'),
+                          icon: const Icon(Icons.verified_outlined),
+                          label: const Text('اعتماد المستوى'),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => _reviewContent('level', widget.levelId, 'reject'),
+                          icon: const Icon(Icons.assignment_return_outlined),
+                          label: const Text('رفض المستوى'),
+                        ),
+                      ],
+                    ),
+                  ],
                   if (_message != null) ...[
                     const SizedBox(height: 8),
                     Text(
@@ -1179,6 +1197,20 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                           ? null
                                           : () => _uploadLessonMedia(_units[i].lessons[j]),
                                     ),
+                                    if (_canReviewDocument(_units[i].lessons[j].original))
+                                      PopupMenuButton<String>(
+                                        tooltip: 'مراجعة الدرس',
+                                        onSelected: (decision) => _reviewContent(
+                                          'lesson',
+                                          _units[i].lessons[j].id,
+                                          decision,
+                                        ),
+                                        itemBuilder: (context) => const [
+                                          PopupMenuItem(value: 'approve', child: Text('اعتماد الدرس')),
+                                          PopupMenuItem(value: 'reject', child: Text('رفض الدرس')),
+                                        ],
+                                        icon: const Icon(Icons.fact_check_outlined),
+                                      ),
                                     IconButton(
                                       icon: const Icon(Icons.close),
                                       onPressed: _uploadingMedia ? null : () => setState(() {
@@ -1240,12 +1272,31 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                         leading: const Icon(Icons.quiz_outlined),
                         title: Text(title?.toString() ?? 'اختبار'),
                         subtitle: Text('${assessment['id']} • $count سؤال'),
-                        trailing: IconButton(
-                          tooltip: 'تحرير الاختبار والأسئلة',
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: _saving || _uploadingMedia
-                              ? null
-                              : () => _editAssessment(existing: assessment),
+                        trailing: Wrap(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_canReviewDocument(assessment))
+                              PopupMenuButton<String>(
+                                tooltip: 'مراجعة الاختبار',
+                                onSelected: (decision) => _reviewContent(
+                                  'assessment',
+                                  assessment['id'].toString(),
+                                  decision,
+                                ),
+                                itemBuilder: (context) => const [
+                                  PopupMenuItem(value: 'approve', child: Text('اعتماد الاختبار')),
+                                  PopupMenuItem(value: 'reject', child: Text('رفض الاختبار')),
+                                ],
+                                icon: const Icon(Icons.fact_check_outlined),
+                              ),
+                            IconButton(
+                              tooltip: 'تحرير الاختبار والأسئلة',
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: _saving || _uploadingMedia
+                                  ? null
+                                  : () => _editAssessment(existing: assessment),
+                            ),
+                          ],
                         ),
                       ),
                     );
