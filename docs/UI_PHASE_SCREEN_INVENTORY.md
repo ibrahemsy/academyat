@@ -1,5 +1,13 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Academy payment-review screen testability — 2026-12-15
+
+- Added an injectable paged loader to the academy payment-review screen while preserving the authenticated API path as the default.
+- Added three widget tests for rendering pending manual-payment details, the empty queue, and retry after a temporary service failure.
+- Included the screen and its tests in the standalone demo's targeted analysis and widget-test commands.
+- Authored widget-test inventory increased to 71 tests across 19 test files; execution is still pending a functioning GitHub Actions runner.
+
+
 ## Academy course screen source cleanup — 2026-12-15
 
 - Removed accumulated duplicate fragments from `academy_courses_page.dart` and restored one complete `AcademyCoursesPage` implementation (single widget class and single `build` method).
@@ -23,7 +31,7 @@
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
-- Current authored widget-test inventory: 68 widget tests across 18 test files; this count is authored coverage, not a passing test result.
+- Current authored widget-test inventory: 71 widget tests across 19 test files; this count is authored coverage, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
