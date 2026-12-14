@@ -19,8 +19,12 @@ import 'course_detail_page.dart';
 import 'guest_workspace_preview_page.dart';
 import 'platform_ui_catalog_page.dart';
 
+typedef HomeCatalogueLoader = Future<Catalogue> Function();
+
 class AcademiyatHomePage extends StatefulWidget {
-  const AcademiyatHomePage({super.key});
+  const AcademiyatHomePage({super.key, this.loadCatalogue});
+
+  final HomeCatalogueLoader? loadCatalogue;
 
   @override
   State<AcademiyatHomePage> createState() => _AcademiyatHomePageState();
@@ -56,11 +60,14 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   @override
   void initState() {
     super.initState();
-    _catalogueFuture = _catalogueService.load();
+    _catalogueFuture = _loadCatalogue();
   }
 
+  Future<Catalogue> _loadCatalogue() =>
+      widget.loadCatalogue?.call() ?? _catalogueService.load();
+
   void _reload() {
-    setState(() => _catalogueFuture = _catalogueService.load());
+    setState(() => _catalogueFuture = _loadCatalogue());
   }
 
   List<Map<String, dynamic>> _filterCourses(List<Map<String, dynamic>> courses) {
