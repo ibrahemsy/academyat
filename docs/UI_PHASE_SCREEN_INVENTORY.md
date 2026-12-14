@@ -7,6 +7,7 @@
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
+- Current authored widget-test inventory: 48 widget tests across 12 screen-level test files; this count is coverage written, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
