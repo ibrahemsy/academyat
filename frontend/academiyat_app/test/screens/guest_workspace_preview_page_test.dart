@@ -171,6 +171,60 @@ void main() {
     expect(find.text('لا توجد واجهات مطابقة للبحث.'), findsOneWidget);
   });
 
+  testWidgets('all 33 UI catalogue modules open a usable local preview', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1800);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.byIcon(Icons.dashboard_customize_outlined));
+    await tester.pumpAndSettle();
+
+    const moduleTitles = [
+      'التحقق من البريد الإلكتروني',
+      'استعادة كلمة المرور',
+      'الموافقات والدعوات',
+      'التسجيل وإنشاء حساب',
+      'حالة الجلسة والوصول',
+      'طلبات الانضمام للأكاديميات',
+      'الواجبات والمهام',
+      'الجدول والحضور',
+      'الشهادات والإنجازات',
+      'بنك الأسئلة',
+      'إدارة الواجبات',
+      'الجدول والجلسات',
+      'تقييم المتعلمين',
+      'إدارة الفروع',
+      'الشعب والمجموعات',
+      'العروض والخصومات',
+      'واجهة المتجر العام',
+      'الملف العام للأكاديمية والمدرس',
+      'مراجعة الدورات والنشر',
+      'مكتبة الوسائط',
+      'طلبات السحب',
+      'المحفظة والرصيد',
+      'الفواتير والإيصالات',
+      'طرق الدفع',
+      'الدول والعملات',
+      'الأدوار والصلاحيات',
+      'سجل التدقيق',
+      'تقارير الإيرادات والعمولات',
+      'الإشعارات والتنبيهات',
+      'مركز المساعدة',
+      'تواصل معنا',
+      'الشروط والخصوصية',
+      'إعدادات الحساب',
+    ];
+
+    for (final title in moduleTitles) {
+      final tile = find.text(title).first;
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.text('نموذج الواجهة'), findsOneWidget, reason: title);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('module preview validates and locally saves its fields', (tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
