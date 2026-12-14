@@ -229,20 +229,28 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             ],
             const SizedBox(height: 24),
             OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => CourseLevelsPage(
-                      academyId: widget.academyId,
-                      courseId: widget.courseId,
-                      enrollmentId: _enrollmentId,
-                      courseTitle: _title,
-                    ),
-                  ),
-                );
-              },
+              // A manual-payment request is not an enrollment. Keep course
+              // content locked until the API confirms an active enrollment.
+              onPressed: _enrollmentId == null
+                  ? null
+                  : () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => CourseLevelsPage(
+                            academyId: widget.academyId,
+                            courseId: widget.courseId,
+                            enrollmentId: _enrollmentId,
+                            courseTitle: _title,
+                          ),
+                        ),
+                      );
+                    },
               icon: const Icon(Icons.list_alt),
-              label: const Text('عرض المستويات والدروس'),
+              label: Text(
+                _enrollmentId == null
+                    ? 'تُفتح المستويات بعد اعتماد التسجيل'
+                    : 'عرض المستويات والدروس',
+              ),
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
