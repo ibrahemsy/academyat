@@ -79,7 +79,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     return _parseObjectList(
       decoded,
       label: 'الشهادات',
-      requiredFields: const ['certificateNumber', 'courseId', 'status'],
+      requiredFields: const ['certificateNumber', 'academyId', 'courseId', 'status'],
     );
   }
 
@@ -181,6 +181,16 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     final academyId = certificate['academyId']?.toString() ?? '';
     final courseId = certificate['courseId']?.toString() ?? '';
     return _courseTitles['$academyId:$courseId'] ?? courseId;
+  }
+
+  String? _certificateIssuedDate(dynamic value) {
+    final raw = value?.toString().trim() ?? '';
+    if (raw.isEmpty) return null;
+    final date = DateTime.tryParse(raw)?.toLocal();
+    if (date == null) return null;
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    return '$day/$month/${date.year}';
   }
 
   Future<void> _openCertificate(Map<String, dynamic> certificate) async {
@@ -343,6 +353,15 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                       final number = c['certificateNumber']?.toString() ?? '—';
                       final status = c['status']?.toString() ?? '';
                       final courseTitle = _certificateCourseTitle(c);
+                      final issuedDate = _certificateIssuedDate(c['issuedAt']);
+                      final lessonCount = c['lessonCount'];
+                      final certificateDetails = <String>[
+                        'رقم: $number',
+                        _certificateStatusLabel(status),
+                        if (issuedDate != null) 'تاريخ الإصدار: $issuedDate',
+                        if (lessonCount is int && lessonCount > 0)
+                          'عدد الدروس: $lessonCount',
+                      ].join(' — ');
                       return Card(
                         child: ListTile(
                           leading: Icon(
@@ -350,9 +369,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                             color: status == 'issued' ? Colors.green : Theme.of(context).colorScheme.error,
                           ),
                           title: Text(courseTitle),
-                          subtitle: Text(
-                            'رقم: $number — ${_certificateStatusLabel(status)}',
-                          ),
+                          subtitle: Text(certificateDetails),
                           trailing: status == 'issued'
                               ? IconButton(
                                   icon: const Icon(Icons.open_in_new),
