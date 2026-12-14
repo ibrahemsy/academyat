@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../services/guest_mode.dart';
+import 'forgot_password_page.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -226,6 +227,20 @@ class _AuthPageState extends State<AuthPage> {
                       ? 'لدي حساب بالفعل — تسجيل الدخول'
                       : 'إنشاء حساب أو الانضمام لأكاديمية'),
                 ),
+                if (!_registerMode)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: (_busy || _checkingSession)
+                          ? null
+                          : () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const ForgotPasswordPage(),
+                                ),
+                              ),
+                      child: const Text('نسيت كلمة المرور؟'),
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: (_busy || _checkingSession) ? null : _continueAsGuest,
