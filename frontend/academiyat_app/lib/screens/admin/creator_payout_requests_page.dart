@@ -4,8 +4,12 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
+typedef CreatorPayoutRequestsLoader = Future<List<Map<String, dynamic>>> Function({required String status});
+
 class CreatorPayoutRequestsPage extends StatefulWidget {
-  const CreatorPayoutRequestsPage({super.key});
+  const CreatorPayoutRequestsPage({super.key, this.loadRequests});
+
+  final CreatorPayoutRequestsLoader? loadRequests;
   @override
   State<CreatorPayoutRequestsPage> createState() => _CreatorPayoutRequestsPageState();
 }
@@ -30,6 +34,16 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try {
+      final injected = widget.loadRequests;
+      if (injected != null) {
+        final rows = await injected(status: _filter);
+        if (!mounted) return;
+        setState(() {
+          _requests = rows;
+          _loading = false;
+        });
+        return;
+      }
       final token = await _token();
       final uri = Uri.parse('$apiBaseUrl/api/v1/admin/creator-payout-requests')
           .replace(queryParameters: {'status': _filter, 'limit': '100', 'offset': '0'});
