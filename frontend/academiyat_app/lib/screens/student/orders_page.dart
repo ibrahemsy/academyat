@@ -28,9 +28,23 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
   }
 
   _LocalOrder _parseOrder(Map<String, dynamic> item) {
-    final id = item['orderId']?.toString() ?? item['id']?.toString() ?? '';
-    if (id.trim().isEmpty) {
+    final orderId = item['orderId']?.toString().trim() ?? '';
+    final id = orderId.isNotEmpty ? orderId : item['id']?.toString().trim() ?? '';
+    if (id.isEmpty) {
       throw const FormatException('يوجد طلب دون رقم تعريف صالح.');
+    }
+    const allowedStatuses = {
+      'pending_payment',
+      'pending_manual_review',
+      'paid',
+      'failed',
+      'cancelled',
+      'partially_refunded',
+      'refunded',
+    };
+    final status = item['status'];
+    if (status is! String || !allowedStatuses.contains(status)) {
+      throw const FormatException('يتضمن سجل الطلب حالة غير معروفة أو غير صالحة.');
     }
     final courseTitle = item['courseTitle']?.toString().trim() ?? '';
     final courseId = item['courseId']?.toString().trim() ?? '';
@@ -42,7 +56,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
       courseTitle: courseTitle.isEmpty ? courseId : courseTitle,
       paymentMethod: item['paymentMethod']?.toString() ?? '',
       createdAt: createdAt,
-      status: item['status']?.toString() ?? 'unknown',
+      status: status,
     );
   }
 
