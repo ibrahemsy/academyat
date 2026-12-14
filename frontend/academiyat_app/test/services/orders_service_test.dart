@@ -201,7 +201,7 @@ void main() {
         throwsA(isA<ArgumentError>()),
       );
       expect(
-        service.listAcademyPendingOrders('academy-1\\n'),
+        service.listAcademyPendingOrders('academy-1\n'),
         throwsA(isA<ArgumentError>()),
       );
       expect(
@@ -309,7 +309,7 @@ void main() {
       );
 
       expect(service.getOrder('   '), throwsA(isA<ArgumentError>()));
-      expect(service.getOrder('11111111-1111-4111-8111-111111111111\\n'), throwsA(isA<ArgumentError>()));
+      expect(service.getOrder('11111111-1111-4111-8111-111111111111\n'), throwsA(isA<ArgumentError>()));
       expect(service.getOrder('11111111-1111-4111-8111-111111111111\u0001'), throwsA(isA<ArgumentError>()));
       expect(requested, isFalse);
     });
