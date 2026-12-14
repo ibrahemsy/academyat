@@ -84,7 +84,13 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
             FilledButton(onPressed: () {
               final courseId = id.text.trim();
               final courseTitle = title.text.trim();
-              if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}
+              if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$').hasMatch(courseId) ||
+                  courseTitle.isEmpty || titleEn.text.trim().isEmpty) {
+                setDialogState(() => error = 'أدخل رمز دورة صالحاً وعنواناً بالعربية والإنجليزية.');
+                return;
+              }
+              final price = int.tryParse(amount.text.trim());
+              final currencyCode = currency.text.trim().toUpperCase();
               if (!isFree && (price == null || price <= 0 || !RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode))) {
                 setDialogState(() => error = 'أدخل سعراً موجباً ورمز عملة من ثلاثة أحرف.'); return;
               }
