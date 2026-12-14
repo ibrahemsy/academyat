@@ -14,56 +14,144 @@
     "file": "image.webp",
     "extractionStatus": "partial",
     "notes": {
-      "ar": "تم استخراج أسماء الأقسام الظاهرة فقط. أسماء الدورات التفصيلية في الصورة الأصلية صغيرة ومشوّشة ولا يمكن قراءتها بثقة؛ لا تُنشأ دورات بأسماء تخمينية.",
-      "en": "Only visible department headings were transcribed. Individual course titles are too small and blurred to read reliably; do not fabricate course titles."
+      "ar": "تمت إضافة أسماء البرامج الإنجليزية المقروءة بوضوح في القسم المعلوماتي والهندسي فقط. بقية أسماء الدورات غير واضحة أو مقطوعة، ولا تُستكمل بالتخمين.",
+      "en": "Only clearly legible English software/course names in the IT and Engineering department were added. Other titles remain untranscribed because they are blurred or cropped."
     }
   },
   "departments": [
     {
       "id": "leadership_administration",
-      "title": { "ar": "القسم القيادي والإداري", "en": "Leadership and Administration" },
+      "title": {
+        "ar": "القسم القيادي والإداري",
+        "en": "Leadership and Administration"
+      },
       "courses": [],
       "courseTitlesExtraction": "unreadable_in_source_image"
     },
     {
       "id": "information_technology_engineering",
-      "title": { "ar": "القسم المعلوماتي والهندسي", "en": "Information Technology and Engineering" },
-      "courses": [],
-      "courseTitlesExtraction": "partially_visible_but_not_reliably_transcribable"
+      "title": {
+        "ar": "القسم المعلوماتي والهندسي",
+        "en": "Information Technology and Engineering"
+      },
+      "courses": [
+        {
+          "id": "dotnet",
+          "title": {
+            "ar": ".NET",
+            "en": ".NET"
+          },
+          "sourceText": "Microsoft .NET",
+          "extractionConfidence": "high"
+        },
+        {
+          "id": "microsoft_sql_server",
+          "title": {
+            "ar": "مايكروسوفت SQL Server",
+            "en": "Microsoft SQL Server"
+          },
+          "sourceText": "Microsoft SQL Server",
+          "extractionConfidence": "high"
+        },
+        {
+          "id": "adobe_photoshop",
+          "title": {
+            "ar": "أدوبي فوتوشوب",
+            "en": "Adobe Photoshop"
+          },
+          "sourceText": "Adobe Photoshop",
+          "extractionConfidence": "high"
+        },
+        {
+          "id": "adobe_illustrator",
+          "title": {
+            "ar": "أدوبي إليستريتور",
+            "en": "Adobe Illustrator"
+          },
+          "sourceText": "Adobe Illustrator",
+          "extractionConfidence": "high"
+        },
+        {
+          "id": "adobe_premiere_pro",
+          "title": {
+            "ar": "أدوبي بريمير برو",
+            "en": "Adobe Premiere Pro"
+          },
+          "sourceText": "Adobe Premiere Pro",
+          "extractionConfidence": "high"
+        },
+        {
+          "id": "adobe_after_effects",
+          "title": {
+            "ar": "أدوبي أفتر إفكتس",
+            "en": "Adobe After Effects"
+          },
+          "sourceText": "Adobe After Effects",
+          "extractionConfidence": "high"
+        },
+        {
+          "id": "adobe_indesign",
+          "title": {
+            "ar": "أدوبي إنديزاين",
+            "en": "Adobe InDesign"
+          },
+          "sourceText": "Adobe InDesign",
+          "extractionConfidence": "high"
+        }
+      ],
+      "courseTitlesExtraction": "partially_transcribed_verified_english_software_names"
     },
     {
       "id": "education_training",
-      "title": { "ar": "القسم التعليمي والتربوي", "en": "Education and Training" },
+      "title": {
+        "ar": "القسم التعليمي والتربوي",
+        "en": "Education and Training"
+      },
       "courses": [],
       "courseTitlesExtraction": "unreadable_in_source_image"
     },
     {
       "id": "vocational",
-      "title": { "ar": "القسم المهني", "en": "Vocational Department" },
+      "title": {
+        "ar": "القسم المهني",
+        "en": "Vocational Department"
+      },
       "courses": [],
       "courseTitlesExtraction": "unreadable_in_source_image"
     },
     {
       "id": "languages",
-      "title": { "ar": "قسم اللغات", "en": "Languages Department" },
+      "title": {
+        "ar": "قسم اللغات",
+        "en": "Languages Department"
+      },
       "courses": [],
       "courseTitlesExtraction": "partially_visible_but_not_reliably_transcribable"
     },
     {
       "id": "psychology_social",
-      "title": { "ar": "القسم النفسي والاجتماعي", "en": "Psychology and Social Sciences" },
+      "title": {
+        "ar": "القسم النفسي والاجتماعي",
+        "en": "Psychology and Social Sciences"
+      },
       "courses": [],
       "courseTitlesExtraction": "unreadable_in_source_image"
     },
     {
       "id": "medical",
-      "title": { "ar": "القسم الطبي", "en": "Medical Department" },
+      "title": {
+        "ar": "القسم الطبي",
+        "en": "Medical Department"
+      },
       "courses": [],
       "courseTitlesExtraction": "unreadable_in_source_image"
     },
     {
       "id": "development",
-      "title": { "ar": "القسم التنموي", "en": "Development Department" },
+      "title": {
+        "ar": "القسم التنموي",
+        "en": "Development Department"
+      },
       "courses": [],
       "courseTitlesExtraction": "heading_visible_details_cut_off_in_source_image"
     }
