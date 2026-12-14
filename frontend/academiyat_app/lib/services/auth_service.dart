@@ -205,9 +205,11 @@ class AuthService {
       'password': password,
       'displayName': displayName.trim(),
     };
-    if (academyId != null && academyId.isNotEmpty) {
-      payload['academyId'] = academyId;
+    final normalizedAcademyId = academyId?.trim() ?? '';
+    if (normalizedAcademyId.isEmpty) {
+      throw ArgumentError('رمز الأكاديمية مطلوب لإنشاء الحساب.');
     }
+    payload['academyId'] = normalizedAcademyId;
 
     final response = await http
         .post(
@@ -225,10 +227,18 @@ class AuthService {
       final code = body is Map ? body['code']?.toString() : null;
       final message = switch (code) {
         'email_already_registered' => 'هذا البريد مسجل مسبقاً.',
+        'membership_already_exists' => 'هذا الحساب منضم إلى الأكاديمية مسبقاً.',
+        'academy_not_found' => 'رمز الأكاديمية غير صحيح أو الأكاديمية غير موجودة.',
+        'registration_invite_only' => 'هذه الأكاديمية تتطلب دعوة للانضمام.',
         'registration_disabled' => 'التسجيل العام معطل حالياً.',
+        'password_policy' => 'كلمة المرور لا تحقق شروط الأمان؛ استخدم 12 محرفاً على الأقل.',
         'weak_password' => 'كلمة المرور ضعيفة.',
-        _ => (body is Map ? (body['message'] ?? body['title']) : null)?.toString() ??
-            'تعذر إنشاء الحساب (HTTP ${response.statusCode})',
+        'invalid_email' => 'صيغة البريد الإلكتروني غير صحيحة.',
+        _ => response.statusCode == 403
+            ? 'التسجيل العام معطل أو يتطلب موافقة/دعوة من الأكاديمية.'
+            : (body is Map ? (body['message'] ?? body['title'] ?? body['detail']) : null)
+                    ?.toString() ??
+                'تعذر إنشاء الحساب (HTTP ${response.statusCode})',
       };
       throw Exception(message);
     }
