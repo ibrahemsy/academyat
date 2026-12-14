@@ -173,3 +173,8 @@ Only after this gate should the integration phase map each screen action to an A
 - Included the new screen and tests in the demo workflow's targeted analyze/test commands. Tests are authored but not yet verified as passing by a runner.
 
 - Added a fourth learner-progress widget test that verifies a populated learner row, progress percentage, completed/total lessons, assessment attempts and score, certificate status, and enrollment status.
+
+## Admin reporting dashboard expansion
+- Replaced the two-count report stub with a responsive catalogue report: academy/course metrics, course counts by education stage, searchable published-course rows, and academy labels.
+- Reused the catalogue service so the page benefits from the existing cached-catalogue fallback; added a retryable error state and a useful zero-content state.
+- Added three widget tests for populated reports/search, empty catalogue, and retry after a server error. Included the page and tests in the demo workflow's targeted analysis/test commands. These tests are authored, not yet verified as passing.
