@@ -2238,6 +2238,33 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
     return ToWriteResult(result);
 }).RequireAuthorization("SuperAdmin");
 
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/content/{documentType}/{documentId}/review", async (
+    string academyId, string courseId, string levelId, string documentType, string documentId,
+    ReviewLevelContentRequest request, ContentAuthoringStore store, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+
+    var result = await store.ReviewLevelContentAsync(
+        academyId, courseId, levelId, documentType, documentId,
+        request.Decision, reviewerId.Value.ToString("D"), request.Notes,
+        request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(reviewerId, academyId,
+            $"content.{documentType}_{request.Decision}d", documentType, documentId,
+            new JsonObject
+            {
+                ["courseId"] = courseId,
+                ["levelId"] = levelId,
+                ["reviewNotes"] = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(),
+                ["contentVersion"] = result.Document?["version"]?.DeepClone()
+            }, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization();
+
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
     ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
@@ -2537,6 +2564,7 @@ app.Run();
 
 public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
 public sealed record ReviewCourseRequest(string Decision, string? Notes, int ExpectedVersion);
+public sealed record ReviewLevelContentRequest(string Decision, string? Notes, int ExpectedVersion);
 public sealed record SubmitCourseForReviewRequest(int ExpectedVersion);
 
 
