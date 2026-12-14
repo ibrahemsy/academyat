@@ -137,7 +137,16 @@ class OrdersService {
   Future<Map<String, dynamic>> getOrder(String orderId) async {
     final normalizedOrderId = orderId.trim();
     final orderIdPattern = RegExp(
-      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+    );
+    if (!orderIdPattern.hasMatch(normalizedOrderId)) {
+      throw ArgumentError.value(
+        orderId,
+        'orderId',
+        'رقم الطلب يجب أن يكون UUID صالحاً.',
+      );
+    }
+    final token = await _token();
     final response = await _get(
       Uri.parse('$_base/api/v1/learning/orders/${Uri.encodeComponent(normalizedOrderId)}'),
       headers: {'Authorization': 'Bearer $token'},
