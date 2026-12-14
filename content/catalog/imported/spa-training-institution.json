@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "institution_department_import",
+  "id": "spa-training-institution",
+  "institution": {
+    "title": {
+      "ar": "مؤسسة تطويرية للتنمية والتدريب",
+      "en": "SPA Development and Training Institution"
+    },
+    "sourceLabel": "S.P.A"
+  },
+  "source": {
+    "type": "user_supplied_image",
+    "file": "image.webp",
+    "extractionStatus": "partial",
+    "notes": {
+      "ar": "تم استخراج أسماء الأقسام الظاهرة فقط. أسماء الدورات التفصيلية في الصورة الأصلية صغيرة ومشوّشة ولا يمكن قراءتها بثقة؛ لا تُنشأ دورات بأسماء تخمينية.",
+      "en": "Only visible department headings were transcribed. Individual course titles are too small and blurred to read reliably; do not fabricate course titles."
+    }
+  },
+  "departments": [
+    {
+      "id": "leadership_administration",
+      "title": { "ar": "القسم القيادي والإداري", "en": "Leadership and Administration" },
+      "courses": [],
+      "courseTitlesExtraction": "unreadable_in_source_image"
+    },
+    {
+      "id": "information_technology_engineering",
+      "title": { "ar": "القسم المعلوماتي والهندسي", "en": "Information Technology and Engineering" },
+      "courses": [],
+      "courseTitlesExtraction": "partially_visible_but_not_reliably_transcribable"
+    },
+    {
+      "id": "education_training",
+      "title": { "ar": "القسم التعليمي والتربوي", "en": "Education and Training" },
+      "courses": [],
+      "courseTitlesExtraction": "unreadable_in_source_image"
+    },
+    {
+      "id": "vocational",
+      "title": { "ar": "القسم المهني", "en": "Vocational Department" },
+      "courses": [],
+      "courseTitlesExtraction": "unreadable_in_source_image"
+    },
+    {
+      "id": "languages",
+      "title": { "ar": "قسم اللغات", "en": "Languages Department" },
+      "courses": [],
+      "courseTitlesExtraction": "partially_visible_but_not_reliably_transcribable"
+    },
+    {
+      "id": "psychology_social",
+      "title": { "ar": "القسم النفسي والاجتماعي", "en": "Psychology and Social Sciences" },
+      "courses": [],
+      "courseTitlesExtraction": "unreadable_in_source_image"
+    },
+    {
+      "id": "medical",
+      "title": { "ar": "القسم الطبي", "en": "Medical Department" },
+      "courses": [],
+      "courseTitlesExtraction": "unreadable_in_source_image"
+    },
+    {
+      "id": "development",
+      "title": { "ar": "القسم التنموي", "en": "Development Department" },
+      "courses": [],
+      "courseTitlesExtraction": "heading_visible_details_cut_off_in_source_image"
+    }
+  ],
+  "importPolicy": {
+    "createCourseRecordsOnlyFromVerifiedTitles": true,
+    "requireArabicAndEnglishTitles": true,
+    "defaultPublicationStatus": "draft",
+    "defaultVisibility": "private"
+  }
+}
