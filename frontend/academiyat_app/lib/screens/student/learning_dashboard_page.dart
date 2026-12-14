@@ -30,6 +30,34 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     _certificates = _loadCertificates();
   }
 
+  List<Map<String, dynamic>> _parseObjectList(
+    dynamic decoded, {
+    required String label,
+    required List<String> requiredFields,
+  }) {
+    if (decoded is! List) {
+      throw FormatException('صيغة قائمة $label غير صحيحة.');
+    }
+    final records = <Map<String, dynamic>>[];
+    for (var index = 0; index < decoded.length; index++) {
+      final value = decoded[index];
+      if (value is! Map) {
+        throw FormatException('السجل رقم ${index + 1} في $label غير صالح.');
+      }
+      final record = Map<String, dynamic>.from(value);
+      for (final field in requiredFields) {
+        final fieldValue = record[field]?.toString().trim() ?? '';
+        if (fieldValue.isEmpty) {
+          throw FormatException(
+            'السجل رقم ${index + 1} في $label لا يحتوي على الحقل المطلوب: $field.',
+          );
+        }
+      }
+      records.add(record);
+    }
+    return records;
+  }
+
   Future<List<Map<String, dynamic>>> _loadCertificates() async {
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) {
@@ -47,8 +75,11 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
       throw Exception('تعذر تحميل الشهادات (HTTP ${response.statusCode})');
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! List) throw const FormatException('صيغة قائمة الشهادات غير صحيحة');
-    return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return _parseObjectList(
+      decoded,
+      label: 'الشهادات',
+      requiredFields: const ['certificateNumber', 'courseId', 'status'],
+    );
   }
 
   Future<List<Map<String, dynamic>>> _loadEnrollments() async {
@@ -68,8 +99,11 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
       throw Exception('تعذر تحميل دوراتك (HTTP ${response.statusCode})');
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! List) throw const FormatException('صيغة قائمة الدورات غير صحيحة');
-    final enrollments = decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    final enrollments = _parseObjectList(
+      decoded,
+      label: 'الدورات المسجل بها',
+      requiredFields: const ['enrollmentId', 'academyId', 'courseId', 'status'],
+    );
     try {
       final catalogue = await CatalogueService().load();
       final titles = <String, String>{};
@@ -197,7 +231,13 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                       final courseId = e['courseId']?.toString() ?? '';
                       final key = '$academyId:$courseId';
                       final title = _courseTitles[key] ?? courseId;
-                      final progress = (e['averageProgressPercent'] as num?)?.toDouble() ?? 0;
+                      final rawProgress = e['averageProgressPercent'];
+                      final progress = rawProgress is num &&
+                              rawProgress.isFinite &&
+                              rawProgress >= 0 &&
+                              rawProgress <= 100
+                          ? rawProgress.toDouble()
+                          : 0.0;
                       final status = e['status']?.toString() ?? '';
                       return Card(
                         child: ListTile(
