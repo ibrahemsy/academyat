@@ -31,7 +31,7 @@ void main() {
     expect(find.text('طريقة الاستلام'), findsOneWidget);
     expect(find.text('bank_transfer'), findsOneWidget);
     expect(find.text('مرجع الوجهة'), findsOneWidget);
-    expect(find.text('ACCOUNT-REF'), findsOneWidget);
+    expect(find.text('ACCOUNT-REF', findRichText: true), findsOneWidget);
     expect(find.text('بدء المراجعة'), findsOneWidget);
     expect(find.text('رفض'), findsOneWidget);
     expect(tester.takeException(), isNull);
