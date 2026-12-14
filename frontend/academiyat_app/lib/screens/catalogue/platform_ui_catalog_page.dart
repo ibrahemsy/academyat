@@ -60,7 +60,7 @@ class _PlatformUiCatalogPageState extends State<PlatformUiCatalogPage> {
             const SizedBox(height: 6),
             const Text('واجهات عرض أولية ببيانات محلية لاستكمال تجربة الشاشات قبل ربطها بالخادم.'),
             const SizedBox(height: 10),
-            Text('\${_modules.length} وحدة واجهة · \${_categories.length - 1} مجموعات', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text('${_modules.length} وحدة واجهة · ${_categories.length - 1} مجموعات', style: const TextStyle(fontWeight: FontWeight.bold)),
           ]))),
           const SizedBox(height: 14),
           TextField(controller: _search, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'ابحث عن واجهة أو قسم', prefixIcon: Icon(Icons.search), border: OutlineInputBorder())),
