@@ -40,7 +40,7 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
     final courseId = item['courseId'] is String
         ? (item['courseId'] as String).trim()
         : '';
-    final unsafeIdentity = RegExp(r'[\\x00-\\x1F\\x7F]');
+    final unsafeIdentity = RegExp(r'[\x00-\x1F\x7F]');
     if (id.isEmpty ||
         id.length > 128 ||
         unsafeIdentity.hasMatch(id) ||
