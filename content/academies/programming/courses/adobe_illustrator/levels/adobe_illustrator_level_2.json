@@ -201,7 +201,253 @@
       ]
     }
   ],
-  "assessments": [],
+  "assessments": [
+    {
+      "id": "adobe_illustrator_level_2_quiz",
+      "title": {
+        "ar": "اختبار المستوى 2",
+        "en": "Level 2 Quiz"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_illustrator_level_2_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يتحكم بانحناء المسار في Pen Tool؟",
+            "en": "ما الذي يتحكم بانحناء المسار في Pen Tool؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "مقابض الاتجاه",
+                "en": "مقابض الاتجاه"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لوحة Layers فقط",
+                "en": "لوحة Layers فقط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حجم Artboard",
+                "en": "حجم Artboard"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "نمط التصدير",
+                "en": "نمط التصدير"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_2_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "أي أداة تختار نقاط المسار مباشرة؟",
+            "en": "أي أداة تختار نقاط المسار مباشرة؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "Selection",
+                "en": "Selection"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "Direct Selection",
+                "en": "Direct Selection"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "Hand",
+                "en": "Hand"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "Zoom",
+                "en": "Zoom"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_2_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Pathfinder Unite؟",
+            "en": "ما وظيفة Pathfinder Unite؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تقسيم الشكل",
+                "en": "تقسيم الشكل"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "دمج الأشكال المحددة",
+                "en": "دمج الأشكال المحددة"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تغيير لون الحدود",
+                "en": "تغيير لون الحدود"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إخفاء الطبقات",
+                "en": "إخفاء الطبقات"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_2_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "متى يفضل تحويل النص إلى Outlines؟",
+            "en": "متى يفضل تحويل النص إلى Outlines؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "أثناء كل تعديل",
+                "en": "أثناء كل تعديل"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عند التسليم النهائي إذا تطلب الأمر ضمان شكل الخط",
+                "en": "عند التسليم النهائي إذا تطلب الأمر ضمان شكل الخط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "قبل كتابة النص",
+                "en": "قبل كتابة النص"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لزيادة دقة الصورة",
+                "en": "لزيادة دقة الصورة"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_2_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يحدد شفافية الكائن؟",
+            "en": "ما الذي يحدد شفافية الكائن؟"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "Opacity",
+                "en": "Opacity"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "Stroke Weight",
+                "en": "Stroke Weight"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "Artboard Count",
+                "en": "Artboard Count"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "Ruler Units",
+                "en": "Ruler Units"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson explanation before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
     "source": "curriculum_authoring",
