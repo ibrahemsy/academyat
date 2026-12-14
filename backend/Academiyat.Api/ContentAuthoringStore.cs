@@ -1022,6 +1022,12 @@ public sealed class ContentAuthoringStore(
                 }
 
                 if (target is null) return "review_document_not_found";
+                var creatorId = ReadString(target["provenance"]?["createdByUserId"])
+                    ?? ReadString(target["createdByUserId"]);
+                if (Guid.TryParse(creatorId, out var creatorGuid)
+                    && Guid.TryParse(reviewerId, out var reviewerGuid)
+                    && creatorGuid == reviewerGuid)
+                    return "creator_cannot_review_own_content";
                 var status = ReadString(target["status"]);
                 var reviewStatus = documentType == "level"
                     ? ReadString(target["provenance"]?["reviewStatus"]) ?? ReadString(target["reviewStatus"])
