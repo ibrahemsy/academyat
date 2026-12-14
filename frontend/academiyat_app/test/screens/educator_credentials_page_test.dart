@@ -65,7 +65,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(attempts, 2);
-    expect(find.text('إنشاء ملف المدرّس'), findsOneWidget);
+    expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 
