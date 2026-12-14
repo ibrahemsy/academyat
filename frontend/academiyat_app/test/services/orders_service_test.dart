@@ -20,6 +20,97 @@ http.Response _json(Object body, {int statusCode = 200}) => http.Response(
 
 void main() {
   group('OrdersService pagination', () {
+  group('OrdersService paged learner history', () {
+    test('returns the requested page and continuation flag', () async {
+      final client = MockClient((request) async {
+        expect(request.url.path, '/api/v1/learning/orders');
+        expect(request.url.queryParameters, {'limit': '25', 'offset': '50'});
+        expect(request.headers['Authorization'], 'Bearer test-access-token');
+        return _json({
+          'orders': [
+            {'orderId': 'order-51', 'status': 'paid'},
+          ],
+          'hasMore': true,
+        });
+      });
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: client,
+      );
+
+      final page = await service.listMyOrdersPage(limit: 25, offset: 50);
+
+      expect(page.orders.single['orderId'], 'order-51');
+      expect(page.hasMore, isTrue);
+    });
+
+    test('rejects malformed learner order rows', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+          'orders': [{'orderId': 'order-1'}, 'invalid-row'],
+          'hasMore': false,
+        })),
+      );
+
+      expect(
+        service.listMyOrdersPage(),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('rejects missing continuation metadata', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+          'orders': <Object>[],
+        })),
+      );
+
+      expect(
+        service.listMyOrdersPage(),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('rejects an empty page that claims more orders exist', () async {
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async => _json({
+          'orders': <Object>[],
+          'hasMore': true,
+        })),
+      );
+
+      expect(
+        service.listMyOrdersPage(),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('rejects invalid pagination bounds before making a request', () async {
+      var requested = false;
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: _TestAuthService(),
+        client: MockClient((_) async {
+          requested = true;
+          return _json({'orders': [], 'hasMore': false});
+        }),
+      );
+
+      expect(
+        service.listMyOrdersPage(limit: 101),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(requested, isFalse);
+    });
+  });
+
     test('loads every learner order page using the returned page length', () async {
       final requestedOffsets = <String?>[];
       final client = MockClient((request) async {
