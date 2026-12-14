@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Learning level detail and lesson content — 2026-12-15
+
+- Added an injectable level-content loader to the lesson learning screen; authenticated API loading remains the default.
+- Added three widget tests for localized units/lessons/assessments, empty level content, and retry after a temporary failure.
+- Added the level-detail screen and tests to targeted Flutter analysis/test commands.
+- Authored widget-test inventory is now 94 tests across 26 test files. These tests still require successful CI execution before being called passing.
+
 ## Creator earnings and payout history — 2026-12-15
 
 - Added an injectable earnings data loader while preserving authenticated API loading as the default.
