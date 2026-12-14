@@ -1,5 +1,11 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Global admin dashboard form validation — 2026-12-15
+
+- Added widget tests for required academy identity and Arabic/English names, and required course identity and bilingual titles.
+- Added the admin dashboard screen and tests to the targeted Flutter analysis/test workflow.
+- Authored widget-test inventory is now 99 tests across 28 test files. CI has not yet supplied a successful execution result.
+
 ## Academy membership workspace — 2026-12-15
 
 - Added an injectable membership loader to the academy workspace; the authenticated `/api/v1/auth/me` request remains the default.
