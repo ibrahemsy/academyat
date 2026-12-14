@@ -7,7 +7,7 @@
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
-- Current authored widget-test inventory: 56 widget tests across 14 test files (11 screen-level files plus the standalone demo entry-point test); this count is coverage written, not a passing test result.
+- Current authored widget-test inventory: 60 widget tests across 15 test files (11 screen-level files plus the standalone demo entry-point test); this count is coverage written, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
@@ -250,3 +250,13 @@ Only after this gate should the integration phase map each screen action to an A
 - Added four widget tests covering required token validation, trimmed token submission/success, actionable failure with token retention, and disabled duplicate submission while pending.
 - Included the invitation screen and tests in the standalone demo workflow's targeted analysis/test commands.
 - Updated authored widget-test inventory to 56 tests across 14 files (13 screen-level files plus the standalone demo entry-point test). Tests are authored, not yet executed or claimed passing.
+
+
+## Instructor workspace recovery and coverage — 2026-12-15
+
+- Added an injectable course loader to the instructor workspace so the screen can be previewed and tested without a live API or credentials.
+- Server failures now provide a retry action without incorrectly forcing sign-in; sign-in is shown only for signed-out or expired-session messages.
+- Clarified the empty state so an empty course assignment list is not presented as an unverified server-feature outage.
+- Added four widget tests covering assigned-course navigation, empty state, retry after HTTP 503, and refresh behavior.
+- Added the instructor workspace screen and test to the standalone demo workflow's targeted analyze/test commands.
+- The four tests are authored but have not yet been executed by a successful Flutter runner. The global UI acceptance checklist remains open.
