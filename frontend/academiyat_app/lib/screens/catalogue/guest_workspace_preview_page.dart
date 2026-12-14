@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'platform_ui_catalog_page.dart';
 
 /// Fully local, read-only product tour. All names, metrics, courses and lessons
 /// are synthetic demo data; this screen never calls the API or changes real data.
@@ -95,6 +96,11 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
               ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.maybePop(context))
               : IconButton(icon: const Icon(Icons.grid_view_rounded), tooltip: 'اختيار دور آخر', onPressed: () => setState(() { _roleIndex = null; _openedLesson = null; })),
           actions: [
+            IconButton(
+              icon: const Icon(Icons.dashboard_customize_outlined),
+              tooltip: 'دليل جميع وحدات الواجهات',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PlatformUiCatalogPage())),
+            ),
             if (_roleIndex != null)
               IconButton(icon: const Icon(Icons.home_outlined), tooltip: 'الرئيسية التجريبية', onPressed: () => setState(() { _sectionIndex = 0; _openedLesson = null; })),
           ],
