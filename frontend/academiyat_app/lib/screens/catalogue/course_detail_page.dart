@@ -11,11 +11,13 @@ class CourseDetailPage extends StatefulWidget {
     required this.academyId,
     required this.courseId,
     this.courseSummary,
+    this.initialEnrollmentId,
   });
 
   final String academyId;
   final String courseId;
   final Map<String, dynamic>? courseSummary;
+  final String? initialEnrollmentId;
 
   @override
   State<CourseDetailPage> createState() => _CourseDetailPageState();
@@ -29,6 +31,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   String? _message;
   bool _messageIsError = false;
   String? _enrollmentId;
+
+  @override
+  void initState() {
+    super.initState();
+    _enrollmentId = widget.initialEnrollmentId;
+  }
 
   Map<String, dynamic> get _course => widget.courseSummary ?? {};
 
@@ -47,7 +55,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
   Future<void> _startFlow() async {
-    if (_busy) return;
+    if (_busy || _enrollmentId != null) return;
     setState(() {
       _busy = true;
       _message = null;
@@ -254,7 +262,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: _busy ? null : _startFlow,
+              onPressed: (_busy || _enrollmentId != null) ? null : _startFlow,
               icon: _busy
                   ? const SizedBox(
                       width: 18,
@@ -262,7 +270,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Icon(isFree ? Icons.school : Icons.shopping_cart_checkout),
-              label: Text(isFree ? 'التسجيل في الدورة' : 'طلب شراء / دفع'),
+              label: Text(
+                _enrollmentId != null
+                    ? 'أنت مسجل بالفعل'
+                    : isFree
+                        ? 'التسجيل في الدورة'
+                        : 'طلب شراء / دفع',
+              ),
             ),
           ],
         ),
