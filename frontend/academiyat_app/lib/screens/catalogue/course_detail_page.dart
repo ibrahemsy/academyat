@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/pricing.dart';
 import '../../services/auth_service.dart';
 import '../../services/checkout_service.dart';
+import '../../services/guest_mode.dart';
 import '../auth/auth_page.dart';
 import 'course_levels_page.dart';
 
@@ -81,6 +82,19 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       _message = null;
     });
     try {
+      if (GuestMode.isEnabled) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+        );
+        if (!mounted) return;
+        if (GuestMode.isEnabled) {
+          setState(() {
+            _message = 'أنت في وضع الزائر. سجّل الدخول للمتابعة بالتسجيل أو الشراء.';
+            _messageIsError = true;
+          });
+          return;
+        }
+      }
       await _ensureLoggedIn();
       if (!mounted) return;
       final loggedIn = await _auth.isLoggedIn;
