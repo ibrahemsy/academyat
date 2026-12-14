@@ -159,7 +159,8 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                 final progress = ((e['averageProgressPercent'] as num?)?.toDouble() ??
                         (e['progressPercent'] as num?)?.toDouble() ??
                         0)
-                    .clamp(0.0, 100.0);
+                    .clamp(0.0, 100.0)
+                    .toDouble();
                 final completed = (e['completedLessons'] as num?)?.toInt() ?? 0;
                 final tracked = (e['trackedLessons'] as num?)?.toInt() ?? 0;
                 final attempts = (e['assessmentAttempts'] as num?)?.toInt() ?? 0;
