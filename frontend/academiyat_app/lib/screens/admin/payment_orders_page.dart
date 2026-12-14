@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
+import '../../services/orders_service.dart';
 import '../auth/auth_page.dart';
 
 class AcademyPaymentOrdersPage extends StatefulWidget {
@@ -16,6 +17,16 @@ class AcademyPaymentOrdersPage extends StatefulWidget {
 
 class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
   final _auth = AuthService();
+  late final OrdersService _ordersService;
+
+  @override
+  void initState() {
+    super.initState();
+    _ordersService = OrdersService();
+    _loadOrders();
+  }
+
+  /*INIT_STATE_REPLACEMENT*/
   List<Map<String, dynamic>> _orders = [];
   int _offset = 0;
   bool _hasMore = false;
@@ -169,23 +180,12 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
 
     setState(() => _savingOrderId = orderId);
     try {
-      final token = await _accessToken();
-      final response = await http.post(
-        Uri.parse(
-          '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/orders/${Uri.encodeComponent(orderId)}/manual-review',
-        ),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({'decision': decision, 'note': note}),
-      ).timeout(const Duration(seconds: 20));
-
-      if (response.statusCode != 200) {
-        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
-        final code = body is Map ? body['code']?.toString() : null;
-        throw Exception(code ?? 'تعذر مراجعة الطلب (HTTP ${response.statusCode})');
-      }
+      await _ordersService.reviewOrder(
+        academyId: widget.academyId,
+        orderId: orderId,
+        decision: decision,
+        note: note,
+      );
       await _loadOrders(requestedOffset: _offset);
     } catch (e) {
       if (mounted) {
