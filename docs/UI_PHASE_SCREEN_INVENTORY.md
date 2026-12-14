@@ -1,5 +1,13 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Academy course-management screen testability — 2026-12-15
+
+- Added an injectable course-list loader to the academy course-management screen. The normal authenticated API path remains the default; the seam allows deterministic preview and widget tests without credentials or network access.
+- Added three widget tests covering populated course rows/statuses, the empty academy catalogue, and retry after an HTTP 503-style failure.
+- Included the new screen test in the standalone demo test command and the screen/test in targeted Flutter analysis.
+- Authored widget-test inventory increased to 68 tests across 18 test files. These tests have not yet been executed by a successful Flutter runner.
+
+
 ## Latest UI-only implementation log — 2026-12-15
 
 - The guest preview includes a role selector for 19 demo roles and sample course/lesson/assessment content.
@@ -7,7 +15,7 @@
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
-- Current authored widget-test inventory: 65 widget tests across 17 test files; this count is authored coverage, not a passing test result.
+- Current authored widget-test inventory: 68 widget tests across 18 test files; this count is authored coverage, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
