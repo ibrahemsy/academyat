@@ -426,13 +426,6 @@ class _DemoLesson {
   const _DemoLesson(this.title, this.course, this.summary, this.body);
 }
 
-class _DemoQuiz extends StatefulWidget {
-  const _DemoQuiz();
-
-  @override
-  State<_DemoQuiz> createState() => _DemoQuizState();
-}
-
 class _DemoRegistrationForm extends StatefulWidget {
   const _DemoRegistrationForm();
   @override
