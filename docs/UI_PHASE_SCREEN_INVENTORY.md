@@ -171,3 +171,5 @@ Only after this gate should the integration phase map each screen action to an A
 - Server/permission errors now offer retry; the login action appears only for authentication-related errors, rather than sending users to sign-in for HTTP 403/503 failures.
 - Added an injectable learner loader for deterministic widget tests and three tests covering empty state/refresh, server error, and authentication error states.
 - Included the new screen and tests in the demo workflow's targeted analyze/test commands. Tests are authored but not yet verified as passing by a runner.
+
+- Added a fourth learner-progress widget test that verifies a populated learner row, progress percentage, completed/total lessons, assessment attempts and score, certificate status, and enrollment status.
