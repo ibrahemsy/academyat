@@ -4,26 +4,458 @@
   "id": "adobe_premiere_7_0_level_1",
   "courseId": "adobe_premiere_7_0",
   "title": {
-    "en": "Foundation",
-    "ar": "تأسيسي"
+    "ar": "التأسيسي",
+    "en": "Foundation"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى التأسيسي في تحرير الفيديو باستخدام أدوبي بريمير 7.0.",
+    "en": "Foundation video editing level for Adobe Premiere 7.0."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
-  "assessments": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_premiere_7_0_level_1_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_premiere_7_0_l1_d1",
+          "title": {
+            "ar": "التعرف إلى بيئة البرنامج",
+            "en": "Project workspace and panels"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "تعرف إلى نافذة المشروع ولوحة المعاينة ولوحة Timeline وأدوات التحرير. افهم وظيفة كل لوحة وكيفية إظهارها وإخفائها وترتيب مساحة العمل بما يناسب التحرير.",
+                  "en": "Explore the Project, Monitor and Timeline panels and editing tools. Learn each panel's purpose and arrange the workspace for editing."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l1_d2",
+          "title": {
+            "ar": "إنشاء المشروع وإعداداته",
+            "en": "Project setup and sequence settings"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ مشروعاً جديداً، واختر إعدادات الفيديو ومعدل الإطارات ونسبة الأبعاد وفق مادة التصوير ووجهة العرض. لا تخلط إعدادات مشروع PAL وNTSC دون سبب إنتاجي واضح.",
+                  "en": "Create a project and choose video settings, frame rate and aspect ratio to match the source footage and delivery target. Do not mix PAL and NTSC settings without a production reason."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l1_d3",
+          "title": {
+            "ar": "استيراد ملفات الفيديو والصوت",
+            "en": "Importing video and audio media"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استورد المقاطع والصور والملفات الصوتية إلى نافذة المشروع، ونظمها في مجلدات أو Bins حسب المشهد ونوع الوسيط. تحقق من سلامة الملفات ومواقعها قبل بدء المونتاج.",
+                  "en": "Import video, stills and audio into the Project panel. Organize media into bins by scene or type and verify files and locations before editing."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l1_d4",
+          "title": {
+            "ar": "فهم الخط الزمني وتسلسل التحرير",
+            "en": "Timeline and sequence editing"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ Sequence مناسباً للمادة، وضع المقاطع على مسارات الفيديو والصوت. تعلم تحديد المقاطع وتحريكها وقص بداياتها ونهاياتها دون إتلاف الأصل.",
+                  "en": "Create a sequence suited to the footage and place clips on video and audio tracks. Select, move and trim clips without altering source media."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l1_d5",
+          "title": {
+            "ar": "حفظ المشروع وتنظيم الوسائط",
+            "en": "Saving and media organization"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "احفظ المشروع بإصدارات متتابعة، واستخدم أسماء واضحة للمشاهد والتسلسلات. اجمع الوسائط في بنية مجلدات منظمة وتجنب نقل الملفات بعد ربطها بالمشروع.",
+                  "en": "Save versioned project files and use clear names for scenes and sequences. Keep media in an organized folder structure and avoid moving linked files."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_premiere_7_0_level_1_quiz",
+      "title": {
+        "ar": "اختبار المستوى 1",
+        "en": "Level 1 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_premiere_7_0_level_1_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة نافذة Project؟",
+            "en": "What is the purpose of the Project panel?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تنظيم وإدارة ملفات الوسائط والتسلسلات",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تغيير إعدادات الشاشة",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تسجيل الصوت فقط",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "حذف المشروع",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_1_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يحدد معدل الإطارات؟",
+            "en": "What does frame rate specify?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "عدد الإطارات في الثانية",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد المسارات الصوتية",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حجم اسم الملف",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدد الصور الثابتة",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_1_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا تنظم الوسائط في Bins؟",
+            "en": "Why organize media into bins?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تسهيل العثور على الملفات وإدارتها",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة دقة الفيديو",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إضافة مؤثرات",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "ضغط الصوت",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_1_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Timeline؟",
+            "en": "What is the Timeline used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "ترتيب المقاطع زمنياً على مسارات",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إنشاء كلمات مرور",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تعديل الصور فقط",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إدارة الخطوط",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_1_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا تحفظ نسخاً متتابعة من المشروع؟",
+            "en": "Why save sequential project versions?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "العودة إلى إصدار سابق عند الحاجة",
+                "en": "Organize and manage media and sequences"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "منع فتح الملف",
+                "en": "Frames per second"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حذف الوسائط",
+                "en": "Find and manage files more easily"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "زيادة سرعة المعالج",
+                "en": "Arrange clips over time on tracks"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
     "levelNumber": 1
   }
 }
