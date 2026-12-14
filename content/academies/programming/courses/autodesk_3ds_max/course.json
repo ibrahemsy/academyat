@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "documentType": "course",
   "id": "autodesk_3ds_max",
-  "academyId": "programming",
+  "slug": "autodesk-3ds-max",
   "title": {
     "ar": "أوتوديسك ثري دي ماكس",
     "en": "Autodesk 3ds Max"
@@ -11,21 +11,107 @@
     "ar": "النمذجة والتصميم ثلاثي الأبعاد باستخدام Autodesk 3ds Max",
     "en": "النمذجة والتصميم ثلاثي الأبعاد باستخدام Autodesk 3ds Max"
   },
+  "departmentId": "information_technology_engineering",
+  "academic": {
+    "stage": "professional",
+    "gradeOrYear": null,
+    "subjectId": "autodesk_3ds_max",
+    "specialtyId": null,
+    "qualificationLevel": null,
+    "jurisdiction": null
+  },
+  "delivery": {
+    "mode": "self_paced",
+    "liveProvider": null
+  },
   "status": "draft",
   "visibility": "private",
   "reviewStatus": "needs_review",
+  "language": "ar",
+  "supportedLanguages": [
+    "ar",
+    "en"
+  ],
+  "levelRefs": [
+    {
+      "id": "autodesk_3ds_max_level_1",
+      "path": "levels/autodesk_3ds_max_level_1.json",
+      "title": {
+        "en": "Foundation",
+        "ar": "تأسيسي"
+      },
+      "order": 1000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "autodesk_3ds_max_level_2",
+      "path": "levels/autodesk_3ds_max_level_2.json",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "order": 2000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "autodesk_3ds_max_level_3",
+      "path": "levels/autodesk_3ds_max_level_3.json",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "order": 3000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "autodesk_3ds_max_level_4",
+      "path": "levels/autodesk_3ds_max_level_4.json",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "order": 4000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "autodesk_3ds_max_level_5",
+      "path": "levels/autodesk_3ds_max_level_5.json",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "order": 5000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    }
+  ],
+  "assessments": [],
+  "instructorIds": [],
+  "mediaPolicy": {
+    "streamingOnly": true,
+    "allowDownload": false,
+    "watermark": true
+  },
+  "contentVersion": 1,
+  "createdAt": "2026-12-14T00:00:00Z",
+  "updatedAt": "2026-12-14T00:00:00Z",
   "provenance": {
     "source": "spa_training_flyer",
     "sourceFile": "image.webp",
     "reviewStatus": "needs_review"
   },
-  "levelRefs": [],
-  "units": [],
-  "assessments": [],
-  "liveSessions": [],
   "importMetadata": {
     "departmentId": "information_technology_engineering",
     "titleVerifiedFromSourceImage": true,
-    "contentStatus": "placeholder_pending_curriculum_authoring"
+    "contentStatus": "level_scaffolds_created_lessons_pending_authoring"
   }
 }
