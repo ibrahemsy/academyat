@@ -27,7 +27,7 @@
           "id": "adobe_illustrator_l3_d1",
           "title": {
             "ar": "الفرش والرسم الحر",
-            "en": "الفرش والرسم الحر"
+            "en": "Brushes and freehand drawing"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_illustrator_l3_d2",
           "title": {
             "ar": "الرموز والأنماط المتكررة",
-            "en": "الرموز والأنماط المتكررة"
+            "en": "Symbols and repeating patterns"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_illustrator_l3_d3",
           "title": {
             "ar": "المزج والتحويل والتكرار",
-            "en": "المزج والتحويل والتكرار"
+            "en": "Blends, transforms and repetition"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_illustrator_l3_d4",
           "title": {
             "ar": "الأقنعة وقص الصور",
-            "en": "الأقنعة وقص الصور"
+            "en": "Clipping masks and image clipping"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_illustrator_l3_d5",
           "title": {
             "ar": "إعادة رسم الشعارات والصور المرجعية",
-            "en": "إعادة رسم الشعارات والصور المرجعية"
+            "en": "Tracing logos and reference images"
           },
           "order": 5000,
           "status": "draft",
@@ -206,11 +206,11 @@
       "id": "adobe_illustrator_level_3_quiz",
       "title": {
         "ar": "اختبار المستوى 3",
-        "en": "Level 3 Quiz"
+        "en": "Level 3 Assessment"
       },
       "description": {
         "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
-        "en": "A short practice assessment covering the level's core concepts."
+        "en": "A short practice assessment to check understanding of the core concepts."
       },
       "type": "quiz",
       "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الاستخدام المناسب لـ Symbols؟",
-            "en": "ما الاستخدام المناسب لـ Symbols؟"
+            "en": "What are Symbols useful for?"
           },
           "points": 1,
           "options": [
@@ -262,7 +262,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ماذا تفعل Clipping Mask؟",
-            "en": "ماذا تفعل Clipping Mask؟"
+            "en": "What does a clipping mask do?"
           },
           "points": 1,
           "options": [
@@ -306,7 +306,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما وظيفة Shape Builder؟",
-            "en": "ما وظيفة Shape Builder؟"
+            "en": "What is Shape Builder used for?"
           },
           "points": 1,
           "options": [
@@ -350,7 +350,7 @@
           "correctOptionId": "option_2",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة Blend Tool؟",
-            "en": "ما فائدة Blend Tool؟"
+            "en": "What is a suitable use of the Blend Tool?"
           },
           "points": 1,
           "options": [
@@ -394,7 +394,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         },
         {
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا نستخدم صورة مرجعية مقفلة؟",
-            "en": "لماذا نستخدم صورة مرجعية مقفلة؟"
+            "en": "Why lock a reference image layer?"
           },
           "points": 1,
           "options": [
@@ -438,7 +438,7 @@
           "correctOptionId": "option_1",
           "explanation": {
             "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
-            "en": "Review the related lesson explanation before retrying."
+            "en": "Review the related lesson and compare the key concepts before trying again."
           }
         }
       ],
