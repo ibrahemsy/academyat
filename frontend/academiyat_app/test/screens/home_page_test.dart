@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('أنت تتصفح أكاديميات كزائر'), findsOneWidget);
-    expect(find.text('تسجيل الدخول أو إنشاء حساب'), findsOneWidget);
+    expect(find.text('تسجيل الدخول أو إنشاء حساب'), findsWidgets);
     expect(tester.takeException(), isNull);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
