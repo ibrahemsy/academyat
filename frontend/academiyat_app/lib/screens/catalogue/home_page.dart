@@ -212,11 +212,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       }
                       final catalogue = snapshot.data!;
                       final courses = _filterCourses(catalogue.courses);
-                      final departmentCounts = <String, int>{};
+                      final departmentCounts = <String, int>{
+                        for (final departmentId in _departmentTitles.keys) departmentId: 0,
+                      };
                       for (final course in catalogue.courses) {
                         final departmentId = course['departmentId']?.toString();
-                        if (departmentId != null && _departmentTitles.containsKey(departmentId)) {
-                          departmentCounts.update(departmentId, (count) => count + 1, ifAbsent: () => 1);
+                        if (departmentId != null && departmentCounts.containsKey(departmentId)) {
+                          departmentCounts.update(departmentId, (count) => count + 1);
                         }
                       }
                       return Column(
