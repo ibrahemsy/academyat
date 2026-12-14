@@ -5,25 +5,211 @@
   "courseId": "adobe_illustrator",
   "title": {
     "en": "Advanced",
-    "ar": "متقدم"
+    "ar": "المتقدم"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى المتقدم في Adobe Illustrator.",
+    "en": "Advanced Adobe Illustrator level."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_illustrator_level_4_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_illustrator_l4_d1",
+          "title": {
+            "ar": "تصميم الشعارات ونظام الهوية",
+            "en": "تصميم الشعارات ونظام الهوية"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حوّل فكرة العلامة إلى أشكال بسيطة قابلة للتذكر. اختبر الشعار بالأحجام الصغيرة والأحادية اللون، وأنشئ نسخاً أفقية ورأسية مع قواعد المساحة الآمنة.",
+                  "en": "Translate a brand idea into memorable vector forms. Test at small sizes and in monochrome, then create variants and clear-space rules."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l4_d2",
+          "title": {
+            "ar": "الرسوم التوضيحية وبناء المشاهد",
+            "en": "الرسوم التوضيحية وبناء المشاهد"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "قسّم المشهد إلى طبقات أمامية ووسطى وخلفية. استخدم المنظور والتدرجات والظلال المتجهية لبناء عمق بصري مع الحفاظ على اتساق الأسلوب.",
+                  "en": "Build illustrations with foreground, middle-ground and background layers. Use perspective, gradients and vector shadows consistently."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l4_d3",
+          "title": {
+            "ar": "الرسوم البيانية والإنفوغرافيك",
+            "en": "الرسوم البيانية والإنفوغرافيك"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حوّل البيانات إلى رسوم واضحة باستخدام أدوات الرسم البياني والأشكال والعناوين. تحقق من صحة القيم والتسميات، ولا تستخدم الزخرفة بما يضلل المقارنة.",
+                  "en": "Turn data into clear charts and infographics. Verify values and labels, and avoid decorative choices that distort comparisons."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l4_d4",
+          "title": {
+            "ar": "إعداد الملفات للطباعة",
+            "en": "إعداد الملفات للطباعة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط نظام الألوان وفق متطلبات المطبعة، واستخدم الألوان الموضعية عند الحاجة، وراجع النزف والهوامش والخطوط والصور المرتبطة. صدّر PDF بإعداد مناسب للمواصفات المطلوبة.",
+                  "en": "Prepare print artwork with the printer's color requirements, spot colors when needed, bleed, margins, fonts and linked images. Export a compliant PDF."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l4_d5",
+          "title": {
+            "ar": "إدارة الألوان والملفات المرتبطة",
+            "en": "إدارة الألوان والملفات المرتبطة"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "افهم ملفات ICC وفرق RGB وCMYK، واستخدم Links لتحديث الصور المرتبطة وتضمينها عند التسليم. راجع التحذيرات وتأكد من عدم فقدان الموارد.",
+                  "en": "Understand ICC profiles and RGB/CMYK workflows. Manage linked and embedded assets, resolve warnings and verify resources before handoff."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "assessments": [],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
     "levelNumber": 4
   }
 }
