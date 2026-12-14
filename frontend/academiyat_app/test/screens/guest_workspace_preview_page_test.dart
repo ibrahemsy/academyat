@@ -161,6 +161,14 @@ void main() {
     expect(find.text('الدول والعملات'), findsOneWidget);
     expect(find.text('التسجيل وإنشاء حساب'), findsOneWidget);
     expect(find.text('مراجعة الدورات والنشر'), findsOneWidget);
+    expect(find.textContaining('33 وحدة واجهة'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'الخصوصية');
+    await tester.pumpAndSettle();
+    expect(find.text('الشروط والخصوصية'), findsOneWidget);
+    expect(find.text('استعادة كلمة المرور'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, 'لا توجد واجهة بهذا الاسم');
+    await tester.pumpAndSettle();
+    expect(find.text('لا توجد واجهات مطابقة للبحث.'), findsOneWidget);
   });
 
   testWidgets('module preview validates and locally saves its fields', (tester) async {
