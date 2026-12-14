@@ -17,7 +17,6 @@ import '../creator/earnings_page.dart';
 import '../institution/institution_workspace_page.dart';
 import 'course_detail_page.dart';
 import 'guest_workspace_preview_page.dart';
-import 'platform_ui_catalog_page.dart';
 
 class AcademiyatHomePage extends StatefulWidget {
   const AcademiyatHomePage({super.key});
