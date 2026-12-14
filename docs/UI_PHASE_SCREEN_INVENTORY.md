@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Main catalogue and discovery screen — 2026-12-15
+
+- Added an injectable catalogue loader to the main MY ACADEMY home screen; the existing network/cache service remains the default.
+- Added four widget tests for catalogue rendering, search/clear behavior, guest-mode banner/login entry, and retry after a catalogue-load failure.
+- Added the home screen and tests to the standalone demo's targeted Flutter analysis/test commands.
+- Authored widget-test inventory is now 88 tests across 24 test files. This is written coverage only; successful execution still depends on a runner reporting passing results.
+
 ## Course-detail presentation coverage — 2026-12-15
 
 - Added three widget tests for localized course information, free-course presentation, discounted paid pricing, and malformed pricing warnings.
@@ -58,7 +65,7 @@
 - Module previews now include sample records, local search, add/edit/delete actions, required-field validation and local-save feedback. These actions are in-memory demo interactions only.
 - Widget tests were extended for catalogue navigation, module form validation, and local record search/add/delete.
 - These additions are progress toward the UI acceptance gate; they do **not** mark the full UI phase complete. The checklist below remains the authoritative acceptance list and must be verified screen-by-screen on a running Flutter build.
-- Current authored widget-test inventory: 84 widget tests across 23 test files; this count is authored coverage, not a passing test result.
+- Current authored widget-test inventory: 88 widget tests across 24 test files; this count is authored coverage, not a passing test result.
 
 ## Dedicated UI catalogue interaction pass — 2026-12-14
 
