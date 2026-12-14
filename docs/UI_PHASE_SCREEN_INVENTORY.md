@@ -1,5 +1,13 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Academy course-to-instructor assignment catalogue — 2026-12-15
+
+- Added an injectable course catalogue loader to the academy-level instructor assignment screen; the authenticated API remains the default.
+- Added three widget tests for localized course selection, the empty catalogue state, and retry after a temporary load failure.
+- Included the screen and test in the standalone demo's targeted Flutter analysis and test commands.
+- Authored widget-test inventory is now 114 tests across 33 test files. These tests are authored coverage only; CI must execute them successfully before they can be reported as passing.
+
+
 ## Creator payout administration queue — 2026-12-15
 
 - Added an injectable payout-request loader parameterized by the selected status; the authenticated administrator API remains the default.
