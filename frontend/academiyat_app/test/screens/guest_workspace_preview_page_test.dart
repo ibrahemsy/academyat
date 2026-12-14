@@ -46,4 +46,27 @@ void main() {
     expect(find.text('اختبر فهمك'), findsOneWidget);
     expect(find.text('تحقق من الإجابة'), findsOneWidget);
   });
+  testWidgets('opens synthetic finance and person details without sending data', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+
+    await tester.tap(find.text('الدخول كـ المسؤول المالي'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('طلب شراء دورة Excel'));
+    await tester.pumpAndSettle();
+    expect(find.text('هذه تفاصيل افتراضية للمعاينة فقط. لا يتم إرسال بيانات أو تعديل سجلات حقيقية.'), findsOneWidget);
+    await tester.tap(find.text('إغلاق'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.grid_view_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الدخول كـ المدرّس'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('سارة أحمد'));
+    await tester.pumpAndSettle();
+    expect(find.text('سارة أحمد'), findsOneWidget);
+    expect(find.textContaining('تفاصيل افتراضية للمعاينة فقط'), findsOneWidget);
+  });
+
 }
