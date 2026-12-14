@@ -14,8 +14,8 @@
     "file": "image.webp",
     "extractionStatus": "partial_verified",
     "notes": {
-      "ar": "بعد تكبير القسم المعلوماتي والهندسي، تم حصر الأسماء المقروءة في MS Access وAutodesk 3D Max وAdobe Photoshop وAdobe Illustrator وAdobe Premiere Pro وAdobe After Effects وAdobe InDesign. أزيلت إدخالات سابقة لم يتأكد ظهورها في الصورة، ولم تُستكمل الأسطر العربية غير الواضحة بالتخمين.",
-      "en": "After enlarging the IT/Engineering panel, the legible titles were limited to MS Access, Autodesk 3D Max, Adobe Photoshop, Adobe Illustrator, Adobe Premiere Pro, Adobe After Effects and Adobe InDesign. Earlier entries not confirmed in the image were removed; unreadable Arabic lines were not guessed."
+      "ar": "تمت مراجعة اللوحة المكبرة: يظهر في القائمة MS Access وAutodesk 3D Max وAdobe Photoshop وAdobe Illustrator وAdobe Premiere 5.0 وAdobe Premiere 7.0 وAdobe After Effects وAdobe InDesign. بقية الأسطر العربية غير واضحة بما يكفي للنقل الحرفي.",
+      "en": "The enlarged panel shows MS Access, Autodesk 3D Max, Adobe Photoshop, Adobe Illustrator, Adobe Premiere 5.0, Adobe Premiere 7.0, Adobe After Effects and Adobe InDesign. Other Arabic lines are not legible enough for faithful transcription."
     }
   },
   "departments": [
@@ -54,15 +54,6 @@
           "extractionConfidence": "high"
         },
         {
-          "id": "adobe_premiere_pro",
-          "title": {
-            "ar": "أدوبي بريمير برو",
-            "en": "Adobe Premiere Pro"
-          },
-          "sourceText": "Adobe Premiere Pro",
-          "extractionConfidence": "medium"
-        },
-        {
           "id": "adobe_after_effects",
           "title": {
             "ar": "أدوبي أفتر إفكتس",
@@ -96,6 +87,24 @@
             "en": "Autodesk 3ds Max"
           },
           "sourceText": "Autodesk 3D Max",
+          "extractionConfidence": "medium"
+        },
+        {
+          "id": "adobe_premiere_5_0",
+          "title": {
+            "ar": "أدوبي بريمير 5.0",
+            "en": "Adobe Premiere 5.0"
+          },
+          "sourceText": "Adobe Premiere 5.0",
+          "extractionConfidence": "medium"
+        },
+        {
+          "id": "adobe_premiere_7_0",
+          "title": {
+            "ar": "أدوبي بريمير 7.0",
+            "en": "Adobe Premiere 7.0"
+          },
+          "sourceText": "Adobe Premiere 7.0",
           "extractionConfidence": "medium"
         }
       ],
