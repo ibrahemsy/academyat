@@ -27,7 +27,7 @@
           "id": "adobe_premiere_5_0_l5_d1",
           "title": {
             "ar": "إدارة سير عمل إنتاج متكامل",
-            "en": "Project workspace and panels"
+            "en": "End-to-end production workflow"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_premiere_5_0_l5_d2",
           "title": {
             "ar": "إعداد نسخة المونتاج والمراجعات",
-            "en": "Project setup and sequence settings"
+            "en": "Edit versions and review cycles"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_premiere_5_0_l5_d3",
           "title": {
             "ar": "معالجة الصوت والتسليم",
-            "en": "Importing video and audio media"
+            "en": "Audio finishing and delivery"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_premiere_5_0_l5_d4",
           "title": {
             "ar": "تجهيز نسخ متعددة للتوزيع",
-            "en": "Timeline and sequence editing"
+            "en": "Preparing multiple distribution versions"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_premiere_5_0_l5_d5",
           "title": {
             "ar": "مشروع تطبيقي نهائي لفيلم قصير",
-            "en": "Saving and media organization"
+            "en": "Final short-film project"
           },
           "order": 5000,
           "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما فائدة توثيق مراحل سير العمل؟",
-            "en": "What is the purpose of the Project panel?"
+            "en": "Why document the workflow stages?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "توحيد التنفيذ وتتبع المسؤوليات والتعديلات",
-                "en": "Organize and manage media and sequences"
+                "en": "To standardize work and track responsibilities and revisions"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "زيادة المؤثرات",
-                "en": "Frames per second"
+                "en": "To add more effects"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تقليل جودة الصورة",
-                "en": "Find and manage files more easily"
+                "en": "To lower image quality"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "إلغاء النسخ الاحتياطية",
-                "en": "Arrange clips over time on tracks"
+                "en": "To remove backups"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "كيف تسجل ملاحظات المراجعة بفاعلية؟",
-            "en": "What does frame rate specify?"
+            "en": "How should review notes be recorded?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "ربطها بالتوقيت والمشهد",
-                "en": "Organize and manage media and sequences"
+                "en": "Link them to timecode and scene"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "كتابة ملاحظة عامة بلا سياق",
-                "en": "Frames per second"
+                "en": "Write a context-free general note"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "حذف النسخة السابقة",
-                "en": "Find and manage files more easily"
+                "en": "Delete the previous version"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير اسم الملف عشوائياً",
-                "en": "Arrange clips over time on tracks"
+                "en": "Rename files randomly"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب مراقبته في تسليم الصوت؟",
-            "en": "Why organize media into bins?"
+            "en": "What should audio delivery monitor?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "توازن الحوار والموسيقى والذروة والمستوى النهائي",
-                "en": "Organize and manage media and sequences"
+                "en": "Dialogue, music, peaks and final level balance"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "عدد الصور",
-                "en": "Frames per second"
+                "en": "Image count"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "ألوان العناوين فقط",
-                "en": "Find and manage files more easily"
+                "en": "Title colors only"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "حجم لوحة المشروع",
-                "en": "Arrange clips over time on tracks"
+                "en": "Project panel size"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "لماذا تنشئ نسخ توزيع مختلفة؟",
-            "en": "What is the Timeline used for?"
+            "en": "Why create multiple distribution versions?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "لتناسب أجهزة ومنصات ومتطلبات تشغيل مختلفة",
-                "en": "Organize and manage media and sequences"
+                "en": "To suit different devices, platforms and playback requirements"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لتغيير محتوى القصة",
-                "en": "Frames per second"
+                "en": "To change the story"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لإزالة الصوت",
-                "en": "Find and manage files more easily"
+                "en": "To remove audio"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "لزيادة عدد اللقطات",
-                "en": "Arrange clips over time on tracks"
+                "en": "To increase shot count"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب تسليمه في المشروع النهائي؟",
-            "en": "Why save sequential project versions?"
+            "en": "What should the final project handoff include?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "الفيديو وملف المشروع وأرشيف الوسائط",
-                "en": "Organize and manage media and sequences"
+                "en": "The video, project file and media archive"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "الفيديو فقط دائماً",
-                "en": "Frames per second"
+                "en": "Video only in every case"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لقطة شاشة واحدة",
-                "en": "Find and manage files more easily"
+                "en": "One screenshot"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "اسم المشروع فقط",
-                "en": "Arrange clips over time on tracks"
+                "en": "Project name only"
               }
             }
           ],
