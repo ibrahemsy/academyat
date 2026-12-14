@@ -27,7 +27,7 @@
           "id": "adobe_premiere_5_0_l2_d1",
           "title": {
             "ar": "أدوات القص والتحرير",
-            "en": "Project workspace and panels"
+            "en": "Cutting and editing tools"
           },
           "order": 1000,
           "status": "draft",
@@ -62,7 +62,7 @@
           "id": "adobe_premiere_5_0_l2_d2",
           "title": {
             "ar": "التحرير ثلاثي النقاط",
-            "en": "Project setup and sequence settings"
+            "en": "Three-point editing"
           },
           "order": 2000,
           "status": "draft",
@@ -97,7 +97,7 @@
           "id": "adobe_premiere_5_0_l2_d3",
           "title": {
             "ar": "الانتقالات بين اللقطات",
-            "en": "Importing video and audio media"
+            "en": "Transitions between clips"
           },
           "order": 3000,
           "status": "draft",
@@ -132,7 +132,7 @@
           "id": "adobe_premiere_5_0_l2_d4",
           "title": {
             "ar": "العناوين والكتابة على الفيديو",
-            "en": "Timeline and sequence editing"
+            "en": "Titles and on-screen text"
           },
           "order": 4000,
           "status": "draft",
@@ -167,7 +167,7 @@
           "id": "adobe_premiere_5_0_l2_d5",
           "title": {
             "ar": "مبادئ معالجة الصوت",
-            "en": "Saving and media organization"
+            "en": "Audio processing fundamentals"
           },
           "order": 5000,
           "status": "draft",
@@ -226,7 +226,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما وظيفة أداة Razor؟",
-            "en": "What is the purpose of the Project panel?"
+            "en": "What does the Razor tool do?"
           },
           "points": 1,
           "options": [
@@ -234,28 +234,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تقسيم المقطع عند نقطة محددة",
-                "en": "Organize and manage media and sequences"
+                "en": "Splits a clip at a chosen point"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "تغيير لون النص",
-                "en": "Frames per second"
+                "en": "Changes text color"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تسجيل التعليق",
-                "en": "Find and manage files more easily"
+                "en": "Records narration"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تصدير الفيديو",
-                "en": "Arrange clips over time on tracks"
+                "en": "Exports video"
               }
             }
           ],
@@ -270,7 +270,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما المقصود بنقطتي In وOut؟",
-            "en": "What does frame rate specify?"
+            "en": "What do In and Out points define?"
           },
           "points": 1,
           "options": [
@@ -278,28 +278,28 @@
               "id": "option_1",
               "text": {
                 "ar": "تحديد بداية ونهاية الجزء المستخدم",
-                "en": "Organize and manage media and sequences"
+                "en": "The start and end of a selected source range"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "تحديد حجم الشاشة",
-                "en": "Frames per second"
+                "en": "Screen dimensions"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "تحديد مستوى الصوت",
-                "en": "Find and manage files more easily"
+                "en": "Audio level"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تحديد لون الخلفية",
-                "en": "Arrange clips over time on tracks"
+                "en": "Background color"
               }
             }
           ],
@@ -314,7 +314,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "متى تستخدم Dissolve؟",
-            "en": "Why organize media into bins?"
+            "en": "When might you use a dissolve?"
           },
           "points": 1,
           "options": [
@@ -322,28 +322,28 @@
               "id": "option_1",
               "text": {
                 "ar": "لانتقال تدريجي بين لقطتين",
-                "en": "Organize and manage media and sequences"
+                "en": "For a gradual transition between shots"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "لإصلاح ملف مفقود",
-                "en": "Frames per second"
+                "en": "To repair missing media"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "لرفع الصوت",
-                "en": "Find and manage files more easily"
+                "en": "To raise volume"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "لتغيير اسم المشروع",
-                "en": "Arrange clips over time on tracks"
+                "en": "To rename a project"
               }
             }
           ],
@@ -358,7 +358,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يجب مراعاته عند تصميم عنوان؟",
-            "en": "What is the Timeline used for?"
+            "en": "What should be considered when designing a title?"
           },
           "points": 1,
           "options": [
@@ -366,28 +366,28 @@
               "id": "option_1",
               "text": {
                 "ar": "التباين والمدة ومناطق الأمان",
-                "en": "Organize and manage media and sequences"
+                "en": "Contrast, duration and safe areas"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "عدد الملفات فقط",
-                "en": "Frames per second"
+                "en": "File count only"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "سرعة الإنترنت",
-                "en": "Find and manage files more easily"
+                "en": "Internet speed"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "اسم الكاميرا",
-                "en": "Arrange clips over time on tracks"
+                "en": "Camera name"
               }
             }
           ],
@@ -402,7 +402,7 @@
           "type": "single_choice",
           "prompt": {
             "ar": "ما الذي يساعد على تجنب تشويه الصوت؟",
-            "en": "Why save sequential project versions?"
+            "en": "What helps prevent audio distortion?"
           },
           "points": 1,
           "options": [
@@ -410,28 +410,28 @@
               "id": "option_1",
               "text": {
                 "ar": "مراقبة الذروة ومستوى الصوت",
-                "en": "Organize and manage media and sequences"
+                "en": "Monitoring peaks and audio levels"
               }
             },
             {
               "id": "option_2",
               "text": {
                 "ar": "زيادة كل المستويات لأقصى حد",
-                "en": "Frames per second"
+                "en": "Setting every level to maximum"
               }
             },
             {
               "id": "option_3",
               "text": {
                 "ar": "إلغاء المسارات",
-                "en": "Find and manage files more easily"
+                "en": "Removing tracks"
               }
             },
             {
               "id": "option_4",
               "text": {
                 "ar": "تغيير لون المقطع",
-                "en": "Arrange clips over time on tracks"
+                "en": "Changing clip color"
               }
             }
           ],
