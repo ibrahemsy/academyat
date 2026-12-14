@@ -4,15 +4,19 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
+typedef CreateLevelAction = Future<void> Function(String levelId, String title);
+
 class CreateLevelPage extends StatefulWidget {
   const CreateLevelPage({
     required this.academyId,
     required this.courseId,
+    this.createLevel,
     super.key,
   });
 
   final String academyId;
   final String courseId;
+  final CreateLevelAction? createLevel;
 
   @override
   State<CreateLevelPage> createState() => _CreateLevelPageState();
@@ -49,6 +53,14 @@ class _CreateLevelPageState extends State<CreateLevelPage> {
       _message = null;
     });
     try {
+      final injectedAction = widget.createLevel;
+      if (injectedAction != null) {
+        await injectedAction(levelId, title);
+        if (!mounted) return;
+        Navigator.of(context).pop(true);
+        return;
+      }
+
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول.');
 
