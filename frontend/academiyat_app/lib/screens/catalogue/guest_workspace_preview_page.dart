@@ -309,7 +309,7 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
   ]);
 
   Widget _lessonDetail(String title) {
-    final lesson = _lessons.firstWhere((l) => l.title == title, orElse: () => _lessons.first);
+    final lesson = _lessons.firstWhere((l) => l.title == title || l.course == title, orElse: () => _lessons.first);
     return ListView(padding: const EdgeInsets.all(20), children: [
       Text(lesson.title, style: Theme.of(context).textTheme.headlineSmall),
       Text('${lesson.course} · محتوى تعليمي افتراضي'),
