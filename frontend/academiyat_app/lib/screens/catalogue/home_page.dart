@@ -212,6 +212,13 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       }
                       final catalogue = snapshot.data!;
                       final courses = _filterCourses(catalogue.courses);
+                      final departmentCounts = <String, int>{};
+                      for (final course in catalogue.courses) {
+                        final departmentId = course['departmentId']?.toString();
+                        if (departmentId != null && _departmentTitles.containsKey(departmentId)) {
+                          departmentCounts.update(departmentId, (count) => count + 1, ifAbsent: () => 1);
+                        }
+                      }
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -251,13 +258,6 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                     )),
                               ],
                             ),
-                          final departmentCounts = <String, int>{};
-                          for (final course in catalogue.courses) {
-                            final departmentId = course['departmentId']?.toString();
-                            if (departmentId != null && _departmentTitles.containsKey(departmentId)) {
-                              departmentCounts.update(departmentId, (count) => count + 1, ifAbsent: () => 1);
-                            }
-                          }
                           if (departmentCounts.isNotEmpty) ...[
                             const SizedBox(height: 16),
                             Text('التخصصات', style: Theme.of(context).textTheme.titleMedium),
