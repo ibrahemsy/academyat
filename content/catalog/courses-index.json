@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "documentType": "course_catalog",
-  "updatedAt": "2026-12-05T00:00:00Z",
+  "updatedAt": "2026-12-14T10:55:00Z",
   "academies": [
     {
       "id": "programming",
@@ -369,7 +369,8 @@
       "status": "draft",
       "visibility": "private",
       "stage": "professional",
-      "reviewStatus": "needs_review"
+      "reviewStatus": "needs_review",
+      "departmentId": "information_technology_engineering"
     },
     {
       "id": "electronics",
@@ -1165,6 +1166,114 @@
         "ar": ""
       },
       "path": "academies/programming/courses/windows/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "microsoft_sql_server",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "مايكروسوفت SQL Server",
+        "en": "Microsoft SQL Server"
+      },
+      "description": {
+        "ar": "إدارة قواعد البيانات باستخدام Microsoft SQL Server",
+        "en": "إدارة قواعد البيانات باستخدام Microsoft SQL Server"
+      },
+      "path": "academies/programming/courses/microsoft_sql_server/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_photoshop",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي فوتوشوب",
+        "en": "Adobe Photoshop"
+      },
+      "description": {
+        "ar": "تحرير الصور والتصميم باستخدام Adobe Photoshop",
+        "en": "تحرير الصور والتصميم باستخدام Adobe Photoshop"
+      },
+      "path": "academies/programming/courses/adobe_photoshop/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_illustrator",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي إليستريتور",
+        "en": "Adobe Illustrator"
+      },
+      "description": {
+        "ar": "الرسم والتصميم المتجهي باستخدام Adobe Illustrator",
+        "en": "الرسم والتصميم المتجهي باستخدام Adobe Illustrator"
+      },
+      "path": "academies/programming/courses/adobe_illustrator/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_premiere_pro",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي بريمير برو",
+        "en": "Adobe Premiere Pro"
+      },
+      "description": {
+        "ar": "تحرير الفيديو باستخدام Adobe Premiere Pro",
+        "en": "تحرير الفيديو باستخدام Adobe Premiere Pro"
+      },
+      "path": "academies/programming/courses/adobe_premiere_pro/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_after_effects",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي أفتر إفكتس",
+        "en": "Adobe After Effects"
+      },
+      "description": {
+        "ar": "المؤثرات البصرية والرسوم المتحركة باستخدام Adobe After Effects",
+        "en": "المؤثرات البصرية والرسوم المتحركة باستخدام Adobe After Effects"
+      },
+      "path": "academies/programming/courses/adobe_after_effects/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_indesign",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي إنديزاين",
+        "en": "Adobe InDesign"
+      },
+      "description": {
+        "ar": "تصميم الصفحات والمنشورات باستخدام Adobe InDesign",
+        "en": "تصميم الصفحات والمنشورات باستخدام Adobe InDesign"
+      },
+      "path": "academies/programming/courses/adobe_indesign/course.json",
       "status": "draft",
       "visibility": "private",
       "stage": "professional",
