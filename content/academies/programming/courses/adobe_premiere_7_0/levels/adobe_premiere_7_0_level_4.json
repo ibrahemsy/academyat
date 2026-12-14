@@ -4,26 +4,458 @@
   "id": "adobe_premiere_7_0_level_4",
   "courseId": "adobe_premiere_7_0",
   "title": {
-    "en": "Advanced",
-    "ar": "متقدم"
+    "ar": "المتقدم",
+    "en": "Advanced"
   },
   "description": {
-    "ar": "محتوى هذا المستوى قيد الإعداد والمراجعة.",
-    "en": "Curriculum content for this level is being prepared and reviewed."
+    "ar": "مستوى 4 في تحرير الفيديو باستخدام أدوبي بريمير 7.0.",
+    "en": "Level 4 in video editing with Adobe Premiere 7.0."
   },
   "status": "draft",
   "reviewStatus": "needs_review",
-  "version": 1,
-  "units": [],
-  "assessments": [],
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_premiere_7_0_level_4_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_premiere_7_0_l4_d1",
+          "title": {
+            "ar": "بناء قصة وإيقاع بصري",
+            "en": "Visual storytelling and pacing"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "خطط لتسلسل المشاهد وفق بداية ووسط ونهاية، ووازن بين اللقطات الواسعة والمتوسطة والقريبة. استخدم القطع والإيقاع لخدمة الفكرة لا لمجرد استعراض الأدوات.",
+                  "en": "Structure scenes with a beginning, middle and end. Balance wide, medium and close shots, using pacing and cuts to serve the story."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l4_d2",
+          "title": {
+            "ar": "إدارة المشاريع الكبيرة",
+            "en": "Managing large projects"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "نظم المواد في Bins، واستخدم تسميات موحدة وتسلسلات منفصلة للمشاهد والنسخ. أنشئ نسخاً احتياطية واختبر إعادة فتح المشروع بعد نقل الأرشيف.",
+                  "en": "Organize media in bins with consistent labels and separate sequences for scenes and versions. Back up projects and test reopening archived copies."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l4_d3",
+          "title": {
+            "ar": "العمل مع المواد المختلطة",
+            "en": "Working with mixed media"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "تعامل مع دقات ومعدلات إطارات ومصادر صوت مختلفة. اختر إعداد تسلسل مناسباً للمخرج النهائي، وراقب إعادة التحجيم وتغيير معدل الإطارات وجودة الصوت.",
+                  "en": "Handle mixed resolutions, frame rates and audio sources. Choose sequence settings for the final output and monitor scaling and frame-rate conversion."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l4_d4",
+          "title": {
+            "ar": "المراجعة وضبط الجودة",
+            "en": "Review and quality control"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "راجع التسلسل كاملاً بحثاً عن الإطارات السوداء واللقطات المفقودة والقطع غير المقصود ومستويات الصوت غير المتوازنة. افحص بداية ونهاية الملف بعد التصدير.",
+                  "en": "Review the full sequence for black frames, offline media, accidental cuts and uneven audio. Inspect the beginning and end of the exported file."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l4_d5",
+          "title": {
+            "ar": "إعداد التصدير والأرشفة",
+            "en": "Export settings and archiving"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اختر صيغة وترميزاً ومقاساً ومعدل بيانات مناسباً لوسيط العرض. احتفظ بنسخة رئيسية عالية الجودة ونسخة توزيع، وأرشف المشروع مع الوسائط اللازمة لإعادة فتحه.",
+                  "en": "Choose a format, codec, dimensions and bitrate suited to delivery. Keep a high-quality master and a distribution copy, and archive project media."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_premiere_7_0_level_4_quiz",
+      "title": {
+        "ar": "اختبار المستوى 4",
+        "en": "Level 4 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_premiere_7_0_level_4_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يحدد إيقاع المشهد؟",
+            "en": "What shapes the pace of a scene?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "ترتيب اللقطات ومددها والقطع بينها",
+                "en": "Shot order, duration and the cuts between shots"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لون واجهة البرنامج",
+                "en": "The interface color"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "عدد المجلدات",
+                "en": "Folder count"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم المشروع",
+                "en": "Project name"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_4_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة النسخ الاحتياطية؟",
+            "en": "Why create backups?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "حماية المشروع وإمكانية استعادته",
+                "en": "To protect and restore the project"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "رفع جودة المصدر",
+                "en": "To improve source quality"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إضافة عناوين تلقائياً",
+                "en": "To add titles automatically"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير الترميز",
+                "en": "To change the codec"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_4_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الخطر في خلط معدلات الإطارات؟",
+            "en": "What is a risk of mixing frame rates?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "حركة غير سلسة أو تحويل غير مرغوب",
+                "en": "Jerky motion or unwanted conversion"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "اختفاء أسماء الملفات",
+                "en": "Missing file names"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "زيادة عدد المسارات الصوتية",
+                "en": "More audio tracks"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير لغة البرنامج",
+                "en": "Changing the app language"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_4_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي تفحصه في مراجعة الجودة؟",
+            "en": "What should quality review check?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الإطارات السوداء والوسائط المفقودة والقطع والصوت",
+                "en": "Black frames, offline media, cuts and audio"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لون سطح المكتب",
+                "en": "Desktop color"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "اسم المستخدم",
+                "en": "User name"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدد النوافذ المفتوحة",
+                "en": "Open window count"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_4_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا تحتفظ بنسخة رئيسية عالية الجودة؟",
+            "en": "Why keep a high-quality master?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "لإنتاج نسخ توزيع لاحقة دون إعادة ضغط نسخة منخفضة",
+                "en": "To make later distribution copies without re-encoding a low-quality copy"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لتقليل حجم الأرشيف دائماً",
+                "en": "To always reduce archive size"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لإلغاء الحاجة للمشروع",
+                "en": "To remove the need for a project"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لمنع التعديل",
+                "en": "To prevent editing"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
   "liveSessions": [],
   "provenance": {
-    "source": "spa_training_flyer",
-    "sourceFile": "image.webp",
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
     "reviewStatus": "needs_review"
   },
   "importMetadata": {
-    "contentStatus": "empty_level_scaffold_pending_lesson_authoring",
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
     "levelNumber": 4
   }
 }
