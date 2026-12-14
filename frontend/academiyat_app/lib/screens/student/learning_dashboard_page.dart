@@ -21,6 +21,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
   late Future<List<Map<String, dynamic>>> _enrollments;
   late Future<List<Map<String, dynamic>>> _certificates;
   Map<String, String> _courseTitles = {};
+  Map<String, Map<String, dynamic>> _courseDetails = {};
   bool _refreshing = false;
 
   @override
@@ -107,12 +108,19 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     try {
       final catalogue = await CatalogueService().load();
       final titles = <String, String>{};
+      final details = <String, Map<String, dynamic>>{};
       for (final course in catalogue.courses) {
         final key = '${course['academyId']}:${course['id']}';
         final t = course['title'];
         titles[key] = t is Map ? (t['ar'] ?? t['en'] ?? course['id']).toString() : (t ?? course['id']).toString();
+        details[key] = Map<String, dynamic>.from(course);
       }
-      if (mounted) setState(() => _courseTitles = titles);
+      if (mounted) {
+        setState(() {
+          _courseTitles = titles;
+          _courseDetails = details;
+        });
+      }
     } catch (_) {}
     return enrollments;
   }
@@ -280,7 +288,7 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                                         academyId: academyId,
                                         courseId: courseId,
                                         initialEnrollmentId: e['enrollmentId']?.toString(),
-                                        courseSummary: {
+                                        courseSummary: _courseDetails[key] ?? {
                                           'id': courseId,
                                           'academyId': academyId,
                                           'title': title,
