@@ -211,3 +211,12 @@ Only after this gate should the integration phase map each screen action to an A
 - Server failures now expose retry without incorrectly forcing sign-in; sign-in is only offered for expired/missing authentication.
 - Added widget tests for the empty order history, order details and verified status refresh, retry after HTTP 503, and authentication-specific sign-in affordance.
 - Included the learner order screen and tests in the standalone demo's targeted analysis/test commands. Tests are authored but remain unexecuted pending a functioning Flutter runner.
+
+
+## Educator credential screen lifecycle and retry — 2026-12-14
+
+- Fixed a missing initialization hook: the educator credential page now checks the educator profile on entry instead of remaining indefinitely on its loading indicator.
+- Added injectable profile and credential loaders for deterministic previews and tests while preserving authenticated API calls as the default behavior.
+- Distinguished a missing profile from a failed profile request; server/auth failures now show a retry action instead of presenting a misleading profile-creation form.
+- Added four widget tests for profile/credential loading, missing-profile creation, profile-request retry, and credential-list refresh after a server error.
+- Included the screen and tests in the standalone demo's targeted analyze/test commands. Tests are authored but remain unexecuted until a working Flutter runner is available.
