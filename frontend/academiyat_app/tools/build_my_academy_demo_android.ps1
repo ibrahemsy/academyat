@@ -12,7 +12,7 @@ try {
     }
 
     Write-Host "== MY ACADEMY: preparing standalone Android demo ==" -ForegroundColor Cyan
-    flutter create --platforms=android --project-name my_academy_demo --org com.myacademy .
+    flutter create --platforms=android --project-name academiyat_app --org com.myacademy .
     if ($LASTEXITCODE -ne 0) { throw "Flutter Android project generation failed." }
 
     flutter pub get
