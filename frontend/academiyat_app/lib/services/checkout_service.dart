@@ -28,12 +28,29 @@ class CheckoutService {
     required String method,
     required String evidence,
   }) async {
+    final normalizedAcademyId = academyId.trim();
+    final normalizedCourseId = courseId.trim();
+    final normalizedMethod = method.trim();
+    final normalizedEvidence = evidence.trim();
+    if (normalizedAcademyId.isEmpty || normalizedAcademyId.length > 128 ||
+        normalizedCourseId.isEmpty || normalizedCourseId.length > 128) {
+      throw ArgumentError('رمز الأكاديمية أو الدورة غير صالح.');
+    }
+    if (normalizedMethod != 'sham_cash' && normalizedMethod != 'in_person') {
+      throw ArgumentError('طريقة الدفع المحددة غير مدعومة.');
+    }
+    if (normalizedEvidence.length > 500 ||
+        normalizedEvidence.contains(RegExp(r'[\\x00-\\x1F\\x7F]')) ||
+        (normalizedMethod == 'sham_cash' && normalizedEvidence.isEmpty)) {
+      throw ArgumentError('مرجع الدفع مطلوب لشام كاش ويجب ألا يتجاوز 500 محرف.');
+    }
+
     final token = await _token();
     if (token == null) {
       throw Exception('سجّل الدخول أولاً لإرسال طلب الدفع.');
     }
 
-    final storageKey = _requestKey(academyId, courseId);
+    final storageKey = _requestKey(normalizedAcademyId, normalizedCourseId);
     final previousJson = await _storage.read(key: storageKey);
     Map<String, dynamic>? previous;
     if (previousJson != null) {
@@ -44,7 +61,7 @@ class CheckoutService {
     }
 
     final hasPending = previous?['idempotencyKey'] is String;
-    final sameRequest = previous?['method'] == method && previous?['evidence'] == evidence;
+    final sameRequest = previous?['method'] == normalizedMethod && previous?['evidence'] == normalizedEvidence;
 
     if (hasPending && !sameRequest) {
       throw Exception(
@@ -60,8 +77,8 @@ class CheckoutService {
     await _storage.write(
       key: storageKey,
       value: jsonEncode({
-        'method': method,
-        'evidence': evidence,
+        'method': normalizedMethod,
+        'evidence': normalizedEvidence,
         'idempotencyKey': idempotencyKey,
       }),
     );
@@ -75,10 +92,10 @@ class CheckoutService {
             'Idempotency-Key': idempotencyKey,
           },
           body: jsonEncode({
-            'academyId': academyId,
-            'courseId': courseId,
-            'paymentMethod': method,
-            'evidenceReference': evidence,
+            'academyId': normalizedAcademyId,
+            'courseId': normalizedCourseId,
+            'paymentMethod': normalizedMethod,
+            'evidenceReference': normalizedEvidence,
           }),
         )
         .timeout(const Duration(seconds: 20));
@@ -95,21 +112,32 @@ class CheckoutService {
         'invalid_checkout_request' => 'بيانات طلب الدفع غير مكتملة أو غير صالحة.',
         'course_not_purchasable' => 'هذه الدورة غير متاحة للشراء حالياً.',
         'already_enrolled' => 'أنت مسجل بالفعل في هذه الدورة.',
-        _ => (body is Map ? (body['message'] ?? body['title'] ?? body['detail'] ?? code) : null)
-                ?.toString() ??
-            'تعذر إنشاء طلب الدفع (HTTP ${response.statusCode})',
+        'active_student_membership_required' => 'يجب أن يكون حسابك عضواً فعالاً في الأكاديمية قبل طلب الشراء.',
+        'published_course_not_found' => 'الدورة غير منشورة أو لم تعد متاحة.',
+        'idempotency_key_required' => 'تعذر تأكيد مفتاح الطلب الآمن؛ أعد المحاولة.',
+        'invalid_checkout_request' => 'بيانات طلب الدفع غير مكتملة أو غير صالحة.',
+        _ => response.statusCode == 503
+            ? 'خدمة الدفع غير جاهزة حالياً. لم يتم تأكيد الطلب؛ يمكنك إعادة المحاولة.'
+            : (body is Map ? (body['message'] ?? body['title'] ?? body['detail'] ?? code) : null)
+                    ?.toString() ??
+                'تعذر إنشاء طلب الدفع (HTTP ${response.statusCode})',
       };
       throw Exception(message);
     }
 
     if (body is! Map) {
-      throw const FormatException('صيغة استجابة طلب الدفع غير صحيحة.');
+      throw const FormatException('استجابة الخادم لا تحتوي بيانات طلب دفع صالحة؛ احتفظنا بمفتاح إعادة المحاولة لتجنب تكرار الطلب.');
+    }
+    final orderId = body['orderId']?.toString().trim() ?? '';
+    final status = body['status']?.toString();
+    if (orderId.isEmpty || status == null ||
+        !const {'pending_payment', 'pending_manual_review', 'paid'}.contains(status) ||
+        body['paymentMethod']?.toString() != normalizedMethod) {
+      throw const FormatException('استجابة طلب الدفع ناقصة أو لا تطابق الطلب؛ احتفظنا بمفتاح إعادة المحاولة لتجنب إنشاء طلب مكرر.');
     }
 
-    // The server has confirmed this request (including an idempotent replay).
-    // Release the local key so a later, genuinely new checkout can be created.
-    // On network errors or non-success responses this line is never reached,
-    // so the key remains available for a safe retry.
+    // Only release the idempotency key after validating the server's complete
+    // success contract. A malformed success response must remain safely retryable.
     await _storage.delete(key: storageKey);
     return Map<String, dynamic>.from(body);
   }
