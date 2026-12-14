@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/catalogue.dart';
 import '../../services/catalogue_service.dart';
+import '../../services/guest_mode.dart';
 import '../auth/auth_page.dart';
 import '../auth/change_password_page.dart';
 import '../auth/profile_page.dart';
@@ -90,6 +91,11 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       if (popDrawer) Navigator.pop(context);
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     }
+    if (GuestMode.isEnabled) {
+      return [
+        _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(const AuthPage())),
+      ];
+    }
     return [
       _navTile(Icons.school_outlined, 'لوحة التعلم', () => go(const StudentLearningPage())),
       _navTile(Icons.receipt_long_outlined, 'طلباتي / المدفوعات', () => go(const StudentOrdersPage())),
@@ -118,22 +124,25 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         appBar: AppBar(
           title: const Text('أكاديميات'),
           actions: [
-            IconButton(
-              tooltip: 'لوحة التعلم',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const StudentLearningPage()),
+            if (!GuestMode.isEnabled)
+              IconButton(
+                tooltip: 'لوحة التعلم',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const StudentLearningPage()),
+                ),
+                icon: const Icon(Icons.school_outlined),
               ),
-              icon: const Icon(Icons.school_outlined),
-            ),
             IconButton(
-              tooltip: 'الملف الشخصي',
+              tooltip: GuestMode.isEnabled ? 'تسجيل الدخول' : 'الملف الشخصي',
               onPressed: () async {
                 await Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => GuestMode.isEnabled ? const AuthPage() : const ProfilePage(),
+                  ),
                 );
                 if (mounted) setState(() {});
               },
-              icon: const Icon(Icons.account_circle_outlined),
+              icon: Icon(GuestMode.isEnabled ? Icons.login : Icons.account_circle_outlined),
             ),
             IconButton(tooltip: 'تحديث', onPressed: _reload, icon: const Icon(Icons.refresh)),
             const SizedBox(width: 8),
@@ -184,6 +193,41 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
+                  if (GuestMode.isEnabled)
+                    Card(
+                      color: Theme.of(context).colorScheme.secondaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.visibility_outlined),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('أنت تتصفح أكاديميات كزائر', style: Theme.of(context).textTheme.titleMedium),
+                                  const SizedBox(height: 4),
+                                  const Text('يمكنك استكشاف الأكاديميات والدورات وتفاصيلها. يلزم تسجيل الدخول للتسجيل أو الشراء أو استخدام المساحات الخاصة.'),
+                                  const SizedBox(height: 8),
+                                  TextButton.icon(
+                                    onPressed: () async {
+                                      await Navigator.of(context).push(
+                                        MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                                      );
+                                      if (mounted) setState(() {});
+                                    },
+                                    icon: const Icon(Icons.login),
+                                    label: const Text('تسجيل الدخول أو إنشاء حساب'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   Text(selected.title, style: Theme.of(context).textTheme.headlineMedium),
                   const SizedBox(height: 8),
                   Text(selected.subtitle),
