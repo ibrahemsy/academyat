@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> _openEditor(
   WidgetTester tester, {
   required ContentLevelLoader loadLevel,
+  ContentLevelSaver? saveLevel,
 }) async {
   await tester.pumpWidget(MaterialApp(
     home: Builder(
@@ -17,6 +18,7 @@ Future<void> _openEditor(
                 courseId: 'course-1',
                 levelId: 'level-1',
                 loadLevel: loadLevel,
+                saveLevel: saveLevel,
               ),
             ),
           ),
@@ -72,12 +74,19 @@ void main() {
   testWidgets('rejects invalid JSON without calling the save operation',
       (tester) async {
     var saves = 0;
-    await _openEditor(tester, loadLevel: () async => {
-      'id': 'level-1',
-      'title': {'ar': 'مستوى تجريبي', 'en': 'Demo level'},
-      'version': 2,
-      'units': <Object>[],
-    });
+    await _openEditor(
+      tester,
+      loadLevel: () async => {
+        'id': 'level-1',
+        'title': {'ar': 'مستوى تجريبي', 'en': 'Demo level'},
+        'version': 2,
+        'units': <Object>[],
+      },
+      saveLevel: (document, version) async {
+        saves++;
+        return {...document, 'version': version + 1};
+      },
+    );
     // The second field is the raw JSON editor.
     await tester.enterText(find.byType(TextField).at(1), '{invalid json');
     await tester.tap(find.text('حفظ التعديلات'));
@@ -93,43 +102,20 @@ void main() {
       (tester) async {
     Map<String, dynamic>? savedPayload;
     int? savedVersion;
-    await tester.pumpWidget(const SizedBox.shrink());
-    await _openEditor(tester, loadLevel: () async => {
-      'id': 'level-1',
-      'title': {'ar': 'قديم', 'en': 'Old'},
-      'version': 7,
-      'units': <Object>[],
-    });
-    // Rebuild the editor with a saver by navigating to a fresh instance.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(builder: (context) => Scaffold(
-        body: TextButton(
-          onPressed: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(builder: (_) => ContentEditorPage(
-              academyId: 'academy-1',
-              courseId: 'course-1',
-              levelId: 'level-1',
-              loadLevel: () async => {
-                'id': 'level-1',
-                'title': {'ar': 'قديم', 'en': 'Old'},
-                'version': 7,
-                'units': <Object>[],
-              },
-              saveLevel: (document, version) async {
-                savedPayload = document;
-                savedVersion = version;
-                return {...document, 'version': 8};
-              },
-            )),
-          ),
-          child: const Text('open-editor'),
-        ),
-      )),
-    ));
-    await tester.tap(find.text('open-editor'));
-    await tester.pumpAndSettle();
+    await _openEditor(
+      tester,
+      loadLevel: () async => {
+        'id': 'level-1',
+        'title': {'ar': 'قديم', 'en': 'Old'},
+        'version': 7,
+        'units': <Object>[],
+      },
+      saveLevel: (document, version) async {
+        savedPayload = document;
+        savedVersion = version;
+        return {...document, 'version': 8};
+      },
+    );
     await tester.enterText(find.byType(TextField).at(0), 'عنوان جديد');
     await tester.tap(find.text('حفظ التعديلات'));
     await tester.pumpAndSettle();
