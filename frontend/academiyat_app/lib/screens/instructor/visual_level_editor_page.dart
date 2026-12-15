@@ -7,12 +7,15 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 /// Form-based level editor: units and lessons without hand-writing full JSON.
+typedef VisualLevelLoader = Future<Map<String, dynamic>> Function();
+
 class VisualLevelEditorPage extends StatefulWidget {
   const VisualLevelEditorPage({
     required this.academyId,
     required this.courseId,
     required this.levelId,
     this.canManageLiveSessions = false,
+    this.loadLevel,
     super.key,
   });
 
@@ -20,6 +23,7 @@ class VisualLevelEditorPage extends StatefulWidget {
   final String courseId;
   final String levelId;
   final bool canManageLiveSessions;
+  final VisualLevelLoader? loadLevel;
 
   @override
   State<VisualLevelEditorPage> createState() => _VisualLevelEditorPageState();
@@ -58,15 +62,25 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       _message = null;
     });
     try {
-      final token = await _auth.ensureAccessToken();
-      if (token == null) throw Exception('سجّل الدخول.');
-      final path = '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
-      final res = await http.get(Uri.parse(path), headers: {'Authorization': 'Bearer $token'})
-          .timeout(const Duration(seconds: 15));
-      if (res.statusCode != 200) {
-        throw Exception('تعذر تحميل المستوى (HTTP ${res.statusCode}).');
+      late final Map<String, dynamic> map;
+      if (widget.loadLevel != null) {
+        // Injectable loader enables deterministic widget tests without a backend.
+        map = await widget.loadLevel!();
+      } else {
+        final token = await _auth.ensureAccessToken();
+        if (token == null) throw Exception('سجّل الدخول.');
+        final path = '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
+        final res = await http.get(
+          Uri.parse(path),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 15));
+        if (res.statusCode != 200) {
+          throw Exception('تعذر تحميل المستوى (HTTP ${res.statusCode}).');
+        }
+        final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+        if (decoded is! Map) throw const FormatException('صيغة المستوى غير صحيحة.');
+        map = Map<String, dynamic>.from(decoded);
       }
-      final map = Map<String, dynamic>.from(jsonDecode(utf8.decode(res.bodyBytes)) as Map);
       _raw = map;
       for (final previous in _units) {
         previous.dispose();
