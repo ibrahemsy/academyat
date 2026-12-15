@@ -1,3 +1,10 @@
+## Complete Flutter CI coverage — 2026-12-15
+
+- Replaced the manually maintained demo test/analyze file lists with package-wide `flutter test` and `flutter analyze` commands.
+- The previous test command enumerated the 41 screen widget-test files but omitted the 11 package-root test files (API/configuration, core logic, policy, URI and progress tests). The full test command now discovers both root and screen tests automatically, including future additions.
+- The previous analyze command selected a subset of application and test files; the package-wide analyze command now checks the complete Flutter package.
+- This improves CI coverage but is not evidence of a passing run. The latest GitHub Actions jobs still fail before any runner steps are reported; no artifacts are available yet.
+
 ## Course instructor assignment screen — 2026-12-15
 
 - Added injectable list/assign/remove operations to the course instructor assignment screen so UI behavior can be verified without a live API or credentials; production HTTP/authentication remains the default when no test loader is supplied.
