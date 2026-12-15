@@ -594,3 +594,11 @@ Only after this gate should the integration phase map each screen action to an A
 - Latest test source contains 20 widget tests in this file. These tests are committed but not yet executed because the hosted jobs are failing before runner allocation.
 - Retried the latest failed CI and demo-build workflow runs. Both retry attempts again completed in approximately four seconds with runner_id=0 and an empty steps array for every job. This confirms no runner executed checkout, Flutter, .NET, Python or other build/test commands; it does not identify the underlying GitHub Actions service/account cause.
 - No APK, EXE, Web archive, API artifact or iOS bundle was generated. Do not treat the source tests as passing until a runner actually executes them.
+
+
+## Latest CI confirmation — 2026-12-15
+
+- Branch HEAD: 147dabd88987621cb34b87640116375dfc94b363.
+- Pull-request runs 49443753430 (Academiyat CI) and 49443753437 (MY ACADEMY Demo Builds) failed across all jobs. Raw GitHub job records show runner_id=0 and steps=[] for every job, with jobs ending within seconds.
+- The repeated failure is upstream of the workflow commands. The available records do not identify whether this is an account, repository, or GitHub-hosted runner service restriction; no root cause is asserted.
+- The branch remains unmerged. No release artifacts exist, and the 20 guest-workspace widget tests remain unexecuted.
