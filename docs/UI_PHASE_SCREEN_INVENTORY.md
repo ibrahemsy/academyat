@@ -1,5 +1,20 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Creator workspace and channel catalogue — 2026-12-15
+
+- Added injectable creator-workspace and linked-channel loaders; the authenticated API remains the production default.
+- Added three widget tests covering approved workspace/channel rendering, the no-workspace creation state, and retry after a temporary loading failure.
+- Included the creator workspace screen and tests in the standalone demo Flutter test and analysis commands.
+- Authored widget-test inventory is now 132 tests across 39 test files. This is authored coverage only; CI execution is currently failing before job steps and no passing result is claimed.
+
+## Instructor content editor loading — 2026-12-15
+
+- Added an injectable level-document loader while retaining the authenticated admin/educator API as the production default.
+- Added two widget tests for localized level/JSON rendering and recovery after a temporary load failure.
+- Included the instructor content editor screen and tests in the standalone demo Flutter test and analysis commands.
+- Authored widget-test inventory is now 129 tests across 38 test files. Tests are authored, not confirmed passing.
+
+
 ## Academy payment review queue — 2026-12-15
 
 - Added three widget tests for rendering learner/course/payment evidence, empty queue and disabled pagination, and retry after a temporary failure.
