@@ -6,10 +6,20 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 
+typedef AcademyMembershipListLoader =
+    Future<List<Map<String, dynamic>>> Function();
+
 class AcademyMembershipsPage extends StatefulWidget {
-  const AcademyMembershipsPage({required this.academyId, super.key});
+  const AcademyMembershipsPage({
+    required this.academyId,
+    this.loadMembers,
+    this.loadInvitations,
+    super.key,
+  });
 
   final String academyId;
+  final AcademyMembershipListLoader? loadMembers;
+  final AcademyMembershipListLoader? loadInvitations;
 
   @override
   State<AcademyMembershipsPage> createState() => _AcademyMembershipsPageState();
@@ -42,6 +52,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
+    if (widget.loadMembers != null) return widget.loadMembers!();
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     final response = await http.get(
@@ -66,6 +77,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
   }
 
   Future<List<Map<String, dynamic>>> _loadInvitations() async {
+    if (widget.loadInvitations != null) return widget.loadInvitations!();
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     final url = '$apiBaseUrl/api/v1/admin/academies/' + Uri.encodeComponent(widget.academyId) + '/invitations';
