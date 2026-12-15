@@ -85,6 +85,7 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -190,7 +191,7 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (!mounted || confirmed != true) return;
     setState(() {
       _saving = true;
       _error = null;
