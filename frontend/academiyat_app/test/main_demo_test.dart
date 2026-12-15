@@ -142,4 +142,31 @@ void main() {
     }
   });
 
+
+  testWidgets('role sections show domain-specific demo records instead of generic placeholders', (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const demo.MyAcademyDemoApp());
+
+    await tester.tap(find.text('الدخول كـ المدير العام'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('طلبات الانضمام'));
+    await tester.pumpAndSettle();
+    expect(find.text('طلب انضمام أكاديمية الشام'), findsOneWidget);
+    expect(find.text('طلب انضمام معهد المستقبل'), findsOneWidget);
+
+    await tester.tap(find.text('تغيير الدور'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الدخول كـ مشرف الاختبارات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بنك الأسئلة'));
+    await tester.pumpAndSettle();
+    expect(find.text('أسئلة أساسيات الحاسوب'), findsOneWidget);
+    expect(find.text('أسئلة Python'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
