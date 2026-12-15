@@ -1,11 +1,17 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Educator affiliation review queue — 2026-12-15
+
+- Added an injectable queue loader while preserving the authenticated admin API as the production default.
+- Added three widget tests for empty state, pending affiliation details and retry after a temporary load failure.
+- Included the review screen and its test in the standalone demo test and analysis commands.
+
 ## Visual level editor — 2026-12-15
 
 - Added an injectable level-document loader while preserving the authenticated admin API as the production default.
 - Added two widget tests for localized level/unit/lesson rendering and recovery after a temporary loading failure.
 - Included the visual editor and its test in the standalone demo Flutter test and analysis commands.
-- Authored widget-test inventory is now 132 tests across 39 test files. This is authored coverage only; execution remains unverified because the latest GitHub Actions jobs fail before exposing steps or logs.
+- Authored widget-test inventory is now 135 tests across 40 test files. This is authored coverage only; execution remains unverified because the latest GitHub Actions jobs fail before exposing steps or logs.
 
 
 ## Creator workspace and channel catalogue — 2026-12-15
