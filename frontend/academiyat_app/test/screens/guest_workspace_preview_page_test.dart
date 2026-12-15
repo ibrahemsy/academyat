@@ -507,4 +507,35 @@ void main() {
     }
   });
 
+
+  testWidgets('module preview edits a synthetic record locally', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.byIcon(Icons.dashboard_customize_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('استعادة كلمة المرور'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('تعديل في المعاينة').first);
+    await tester.pumpAndSettle();
+
+    final fields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(fields.at(0), 'edited@example.com');
+    await tester.enterText(fields.at(1), '654321');
+    await tester.enterText(fields.at(2), 'ChangedPassword123');
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('edited@example.com'), findsOneWidget);
+    expect(find.textContaining('654321'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
