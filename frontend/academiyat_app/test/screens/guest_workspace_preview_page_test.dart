@@ -307,4 +307,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('learner can return from lesson detail to the course list and open another course', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.text('الدخول كـ الطالب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دوراتي'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('أساسيات الحاسوب'));
+    await tester.pumpAndSettle();
+    expect(find.text('مقدمة إلى الحاسوب'), findsOneWidget);
+    await tester.tap(find.text('العودة إلى الواجهة'));
+    await tester.pumpAndSettle();
+    expect(find.text('الدورات والبرامج التجريبية'), findsOneWidget);
+
+    await tester.tap(find.text('مبادئ البرمجة بلغة Python'));
+    await tester.pumpAndSettle();
+    expect(find.text('المتغيرات في Python'), findsOneWidget);
+    expect(find.text('محتوى تعليمي افتراضي'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
