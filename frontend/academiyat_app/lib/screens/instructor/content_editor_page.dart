@@ -6,6 +6,10 @@ import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 
 typedef ContentLevelLoader = Future<Map<String, dynamic>> Function();
+typedef ContentLevelSaver = Future<Map<String, dynamic>> Function(
+  Map<String, dynamic> document,
+  int expectedVersion,
+);
 
 class ContentEditorPage extends StatefulWidget {
   const ContentEditorPage({
@@ -13,6 +17,7 @@ class ContentEditorPage extends StatefulWidget {
     required this.courseId,
     required this.levelId,
     this.loadLevel,
+    this.saveLevel,
     super.key,
   });
 
@@ -20,6 +25,7 @@ class ContentEditorPage extends StatefulWidget {
   final String courseId;
   final String levelId;
   final ContentLevelLoader? loadLevel;
+  final ContentLevelSaver? saveLevel;
 
   @override
   State<ContentEditorPage> createState() => _ContentEditorPageState();
@@ -118,7 +124,6 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
       _message = null;
     });
     try {
-      final token = await _token();
       Map<String, dynamic> payload;
       try {
         final decoded = jsonDecode(_rawJson.text);
@@ -127,9 +132,6 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         }
         payload = Map<String, dynamic>.from(decoded);
       } on FormatException catch (error) {
-        // Never fall back to the previously loaded document here: doing so
-        // would silently discard the user's invalid/in-progress JSON edits
-        // while reporting a successful save.
         throw Exception('صيغة JSON غير صحيحة: ${error.message}');
       }
       if (_titleAr.text.trim().isNotEmpty) {
@@ -144,50 +146,55 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
       final expectedVersion = levelVersion is num
           ? levelVersion.toInt()
           : int.tryParse(levelVersion?.toString() ?? '') ?? 1;
-      final path =
-          '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
-      final response = await http.put(
-        Uri.parse(path),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        // UpdateDocumentRequest is a versioned API contract, not a raw document.
-        body: jsonEncode({
-          'document': payload,
-          'expectedVersion': expectedVersion,
-        }),
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة.');
-      }
-      if (response.statusCode != 200 && response.statusCode != 204) {
-        final decodedError = response.body.isEmpty
-            ? null
+      late final Map<String, dynamic> savedDocument;
+      if (widget.saveLevel != null) {
+        savedDocument = await widget.saveLevel!(payload, expectedVersion);
+      } else {
+        final token = await _token();
+        final path =
+            '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
+        final response = await http.put(
+          Uri.parse(path),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({
+            'document': payload,
+            'expectedVersion': expectedVersion,
+          }),
+        ).timeout(const Duration(seconds: 20));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة.');
+        }
+        if (response.statusCode != 200 && response.statusCode != 204) {
+          final decodedError = response.body.isEmpty
+              ? null
+              : jsonDecode(utf8.decode(response.bodyBytes));
+          final code = decodedError is Map
+              ? (decodedError['code'] ?? decodedError['title'] ?? decodedError['detail'])
+              : null;
+          throw Exception(
+            code?.toString() ?? 'تعذر حفظ المستوى (HTTP ${response.statusCode}).',
+          );
+        }
+        final savedValue = response.body.isEmpty
+            ? payload
             : jsonDecode(utf8.decode(response.bodyBytes));
-        final code = decodedError is Map
-            ? (decodedError['code'] ?? decodedError['title'] ?? decodedError['detail'])
-            : null;
-        throw Exception(
-          code?.toString() ?? 'تعذر حفظ المستوى (HTTP ${response.statusCode}).',
-        );
+        savedDocument = savedValue is Map
+            ? Map<String, dynamic>.from(savedValue)
+            : payload;
       }
-      final savedValue = response.body.isEmpty
-          ? payload
-          : jsonDecode(utf8.decode(response.bodyBytes));
-      final savedDocument = savedValue is Map
-          ? Map<String, dynamic>.from(savedValue)
-          : payload;
+      if (!mounted) return;
       setState(() {
         _message = 'تم حفظ المستوى بنجاح.';
         _messageIsError = false;
         _level = savedDocument;
-        // Keep the editor's version in sync with the server so a second save
-        // in the same session does not submit a stale expectedVersion.
         _rawJson.text = const JsonEncoder.withIndent('  ').convert(savedDocument);
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _messageIsError = true;
