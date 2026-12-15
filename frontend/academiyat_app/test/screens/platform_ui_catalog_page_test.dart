@@ -73,4 +73,63 @@ void main() {
     expect(find.text('33 وحدة واجهة · 8 مجموعات'), findsOneWidget);
   });
 
+
+  testWidgets('all 33 catalogue modules open their preview forms', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const moduleTitles = [
+      'التحقق من البريد الإلكتروني',
+      'استعادة كلمة المرور',
+      'الموافقات والدعوات',
+      'الواجبات والمهام',
+      'الجدول والحضور',
+      'الشهادات والإنجازات',
+      'بنك الأسئلة',
+      'إدارة الواجبات',
+      'الجدول والجلسات',
+      'تقييم المتعلمين',
+      'إدارة الفروع',
+      'الشعب والمجموعات',
+      'العروض والخصومات',
+      'واجهة المتجر العام',
+      'مكتبة الوسائط',
+      'طلبات السحب',
+      'المحفظة والرصيد',
+      'الفواتير والإيصالات',
+      'طرق الدفع',
+      'الدول والعملات',
+      'الأدوار والصلاحيات',
+      'سجل التدقيق',
+      'الإشعارات والتنبيهات',
+      'مركز المساعدة',
+      'تواصل معنا',
+      'الشروط والخصوصية',
+      'إعدادات الحساب',
+      'التسجيل وإنشاء الحساب',
+      'الجلسة ومستوى الوصول',
+      'طلبات الانضمام للأكاديميات',
+      'الملف العام للأكاديمية والمدرس',
+      'مراجعة الدورات والنشر',
+      'تقارير الإيرادات والعمولات',
+    ];
+
+    await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
+    for (final title in moduleTitles) {
+      final moduleCard = find.text(title).first;
+      await tester.ensureVisible(moduleCard);
+      await tester.tap(moduleCard);
+      await tester.pumpAndSettle();
+
+      expect(find.text('نموذج الواجهة'), findsOneWidget, reason: title);
+      expect(find.text('سجلات تجريبية'), findsOneWidget, reason: title);
+      expect(tester.takeException(), isNull, reason: title);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+  });
+
 }
