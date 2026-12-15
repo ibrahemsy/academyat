@@ -620,3 +620,9 @@ Only after this gate should the integration phase map each screen action to an A
 - Guest preview test source now contains 22 widget tests. These are authored regression checks only; they are not reported as passing until CI executes them.
 - The demo workflow and CI workflow both trigger for changes to the Flutter test path through the PR target branch; latest run evidence is recorded after the new commit is observed.
 
+## Latest Actions verification — 2026-12-15 02:43 UTC
+- The new `MyAcademyDemoApp` smoke test and its documentation triggered fresh pull-request runs: `49449002837` (MY ACADEMY Demo Builds) and `49449002827` (Academiyat CI).
+- Both runs completed with failure. The returned job records contain no step summaries (`steps: null`), and attempts to retrieve job logs returned GitHub `BlobNotFound`; both runs have zero artifacts. This does not establish a source-code failure or prove a particular runner/billing cause; it means no test/build output is available to validate.
+- The guest-preview test source contains 22 widget tests, including the root-app smoke test. None is represented as executed or passing.
+- Latest code/test commit: `2d5ad49e6096a61d7f8317fffb2466d1411ddd72`; latest documentation commit: `b6a7d7ee7cdfc30b67595314088d3f14d7e3418a`.
+
