@@ -277,4 +277,34 @@ void main() {
     expect(find.textContaining('تم حفظ البيانات في حالة الشاشة الحالية فقط'), findsOneWidget);
   });
 
+
+  testWidgets('demo quiz reports incorrect and correct answers and resets feedback', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.text('الدخول كـ الطالب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دوراتي'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('أساسيات الحاسوب'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الشاشة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحقق من الإجابة'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('حاول مرة أخرى'), findsOneWidget);
+
+    await tester.tap(find.text('وحدة المعالجة المركزية'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('حاول مرة أخرى'), findsNothing);
+    await tester.tap(find.text('تحقق من الإجابة'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('إجابة صحيحة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
