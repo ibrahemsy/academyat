@@ -1,8 +1,15 @@
+## Lesson-specific quiz state reset — 2026-12-15
+
+- Fixed the demo lesson quiz retaining its selected answer/feedback when the learner navigates from one lesson to another.
+- The quiz widget now receives a lesson-specific key, so its local answer and checked state are recreated for each lesson.
+- Added a widget regression test that submits an incorrect answer in one course, opens another course, and verifies the prior selection and feedback are cleared.
+- Authored widget-test inventory is now 148 tests across 41 test files; CI execution is still required to verify the change.
+
 ## Learner course-to-lesson return flow — 2026-12-15
 
 - Added a widget test that opens a course, verifies its mapped lesson content, returns to the course list, and opens a second course.
 - Checks that the lesson detail and return navigation complete without a Flutter exception.
-- Authored widget-test inventory is now 147 tests across 41 test files; execution remains unverified until CI runners are available.
+- Authored widget-test inventory is now 148 tests across 41 test files; execution remains unverified until CI runners are available.
 
 ## Demo quiz feedback validation — 2026-12-15
 
