@@ -45,4 +45,52 @@ void main() {
     expect(find.text('أنت الآن تستعرض: الشريك والجهة الراعية · وضع تجريبي للقراءة والتجربة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('all 19 demo roles can be opened and switched without login', (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const roles = [
+      'زائر',
+      'المدير العام',
+      'مدير الأكاديمية',
+      'المدرّس',
+      'المدرّس الخصوصي',
+      'المدرّب',
+      'الطالب',
+      'المؤسسة التعليمية',
+      'صانع المحتوى',
+      'ولي الأمر',
+      'المشرف الأكاديمي',
+      'موظف القبول والتسجيل',
+      'المسؤول المالي',
+      'مشرف المحتوى',
+      'الدعم الفني وخدمة المستخدمين',
+      'مشرف الاختبارات',
+      'مدير الموارد البشرية',
+      'مسؤول الشهادات',
+      'الشريك والجهة الراعية',
+    ];
+
+    await tester.pumpWidget(const demo.MyAcademyDemoApp());
+    for (final role in roles) {
+      final entry = find.text('الدخول كـ $role');
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('أنت الآن تستعرض: $role · وضع تجريبي للقراءة والتجربة'),
+        findsOneWidget,
+      );
+      expect(find.text('تغيير الدور'), findsOneWidget);
+
+      await tester.tap(find.text('تغيير الدور'));
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+  });
+
 }
