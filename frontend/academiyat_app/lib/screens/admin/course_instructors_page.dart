@@ -6,17 +6,27 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
+typedef CourseInstructorLoader = Future<List<Map<String, dynamic>>> Function();
+typedef CourseInstructorAction = Future<void> Function(String email);
+
 class CourseInstructorsPage extends StatefulWidget {
   const CourseInstructorsPage({
     required this.academyId,
     required this.courseId,
     required this.courseTitle,
+    this.loadInstructors,
+    this.assignInstructor,
+    this.removeInstructor,
     super.key,
   });
 
   final String academyId;
   final String courseId;
   final String courseTitle;
+  /// Optional data operations for deterministic preview and widget testing.
+  final CourseInstructorLoader? loadInstructors;
+  final CourseInstructorAction? assignInstructor;
+  final CourseInstructorAction? removeInstructor;
 
   @override
   State<CourseInstructorsPage> createState() => _CourseInstructorsPageState();
@@ -80,6 +90,16 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
       _error = null;
     });
     try {
+      final injectedLoader = widget.loadInstructors;
+      if (injectedLoader != null) {
+        final items = await injectedLoader();
+        if (!mounted) return;
+        setState(() {
+          _instructors = items;
+          _loading = false;
+        });
+        return;
+      }
       final token = await _token();
       final response = await http.get(
         Uri.parse(_base),
@@ -119,6 +139,17 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
       _error = null;
     });
     try {
+      final injectedAssign = widget.assignInstructor;
+      if (injectedAssign != null) {
+        await injectedAssign(email);
+        if (!mounted) return;
+        _email.clear();
+        await _load();
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم إسناد المدرّس إلى الدورة.')),
+        );
+        return;
+      }
       final token = await _token();
       final response = await http.put(
         Uri.parse(_base),
@@ -165,6 +196,12 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
       _error = null;
     });
     try {
+      final injectedRemove = widget.removeInstructor;
+      if (injectedRemove != null) {
+        await injectedRemove(email);
+        await _load();
+        return;
+      }
       final token = await _token();
       final response = await http.delete(
         Uri.parse('$_base/${Uri.encodeComponent(email)}'),
