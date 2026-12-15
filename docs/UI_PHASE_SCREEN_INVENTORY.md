@@ -1,3 +1,10 @@
+## Parent teacher-contact navigation fix — 2026-12-15
+
+- Fixed a routing gap in the no-login parent workspace: the `التواصل مع المدرسين` section was excluded from generic records because its label contains `مدرس`, but it did not match the narrower `مدرسون` people-list condition. It now displays the synthetic teacher/contact list.
+- Added a widget regression test that opens the parent role, navigates to teacher contacts, and verifies teacher records render without a Flutter exception.
+- Authored test inventory is now 155 tests across 42 files (154 previously documented plus this regression test). This is source-level coverage only; no passing test run is claimed.
+- Renamed the standalone demo workflow steps to accurately describe package-wide `flutter test` and `flutter analyze` execution.
+
 ## Complete Flutter CI coverage — 2026-12-15
 
 - Replaced the manually maintained demo test/analyze file lists with package-wide `flutter test` and `flutter analyze` commands.
