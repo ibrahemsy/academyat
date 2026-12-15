@@ -615,3 +615,8 @@ Only after this gate should the integration phase map each screen action to an A
 - This documentation change does not alter the demo application or claim that any platform build has succeeded.
 - Latest code/test commit: `7046ca192a7679261521ab9564a6fc94c0113ea5`; the current documentation revision is tracked by the branch head and PR #272.
 
+## Standalone demo entry-point smoke test — 2026-12-15
+- Added a widget smoke test that boots the actual `MyAcademyDemoApp` root at a 390×844 viewport and verifies it opens directly into the guest role selector, exposes the student entry, has no login action on the initial screen, and reports no Flutter framework exception.
+- Guest preview test source now contains 22 widget tests. These are authored regression checks only; they are not reported as passing until CI executes them.
+- The demo workflow and CI workflow both trigger for changes to the Flutter test path through the PR target branch; latest run evidence is recorded after the new commit is observed.
+
