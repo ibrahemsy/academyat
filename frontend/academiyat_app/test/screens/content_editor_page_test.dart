@@ -90,7 +90,6 @@ void main() {
     // The second field is the raw JSON editor.
     await tester.enterText(find.byType(TextField).at(1), '{invalid json');
     await tester.ensureVisible(find.text('حفظ التعديلات'));
-    await tester.ensureVisible(find.text('حفظ التعديلات'));
     await tester.tap(find.text('حفظ التعديلات'));
     await tester.pumpAndSettle();
 
