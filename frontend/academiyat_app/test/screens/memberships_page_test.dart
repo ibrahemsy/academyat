@@ -87,7 +87,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'بحث بالبريد أو معرّف الحساب'),
+      find.byWidgetPredicate((widget) =>
+        widget is TextField &&
+        widget.decoration?.labelText == 'بحث بالبريد أو معرّف الحساب'),
       'second@',
     );
     await tester.pumpAndSettle();
