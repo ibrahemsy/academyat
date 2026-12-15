@@ -17,6 +17,14 @@ permissions:
   contents: read
 
 jobs:
+  runner-allocation-probe:
+    name: Runner allocation control probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm hosted runner allocation
+        run: echo "MY_ACADEMY_RUNNER_ALLOCATED"
+
   build-web-and-android:
     runs-on: ubuntu-latest
     steps:
