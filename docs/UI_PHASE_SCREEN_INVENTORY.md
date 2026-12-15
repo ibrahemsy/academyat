@@ -1,8 +1,14 @@
+## Full role-section navigation coverage — 2026-12-15
+
+- Added a widget test that enters all 19 demo roles and opens every listed navigation section.
+- The test checks for Flutter exceptions after each section transition and returns to the role selector between roles.
+- This extends role coverage beyond the role-picker smoke test; execution is pending a functioning GitHub Actions runner.
+
 ## Complete demo role-switch navigation — 2026-12-15
 
 - Added a widget test that opens and switches through all 19 demo roles from the no-login role selector.
 - Verifies each role's preview banner and return-to-role-selector path, with a final Flutter test exception check.
-- Authored widget-test inventory is now 142 tests across 41 test files. This is written coverage only; execution still requires a successful CI runner.
+- Authored widget-test inventory is now 143 tests across 41 test files. This is written coverage only; execution still requires a successful CI runner.
 
 # MY ACADEMY — UI-first delivery inventory
 
