@@ -1,8 +1,26 @@
+import 'package:academiyat_app/main_demo.dart';
 import 'package:academiyat_app/screens/catalogue/guest_workspace_preview_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+
+  testWidgets('standalone demo app boots directly into the guest role selector', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MyAcademyDemoApp());
+
+    expect(find.byType(GuestWorkspacePreviewPage), findsOneWidget);
+    expect(find.text('مرحباً بك في MY ACADEMY'), findsOneWidget);
+    expect(find.text('اختر طريقة الاستعراض'), findsOneWidget);
+    expect(find.text('الدخول كـ الطالب'), findsOneWidget);
+    expect(find.text('تسجيل الدخول'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('shows demo entry points for the platform roles without login', (tester) async {
     tester.view.physicalSize = const Size(1200, 1000);
     tester.view.devicePixelRatio = 1;
