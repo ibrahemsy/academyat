@@ -538,4 +538,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('compact mobile workspace navigates through horizontal section chips', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    final studentRole = find.text('الدخول كـ الطالب');
+    await tester.ensureVisible(studentRole);
+    await tester.tap(studentRole);
+    await tester.pumpAndSettle();
+
+    expect(find.text('لوحة التعلم'), findsOneWidget);
+    final certificatesChip = find.text('الشهادات').first;
+    await tester.ensureVisible(certificatesChip);
+    await tester.tap(certificatesChip);
+    await tester.pumpAndSettle();
+
+    expect(find.text('شهادة أساسيات الحاسوب'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
