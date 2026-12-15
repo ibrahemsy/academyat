@@ -370,4 +370,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('demo lesson detail exposes its objectives, explanation and video placeholder', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.text('الدخول كـ الطالب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دوراتي'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('أساسيات الحاسوب'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مقدمة إلى الحاسوب'), findsOneWidget);
+    expect(find.text('أهداف الدرس'), findsOneWidget);
+    expect(find.text('شرح الدرس'), findsOneWidget);
+    expect(find.text('اختبر فهمك'), findsOneWidget);
+    expect(find.text('مشغل فيديو تجريبي · لا يوجد بث فعلي'), findsOneWidget);
+    expect(find.textContaining('يستقبل البيانات ويعالجها'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
