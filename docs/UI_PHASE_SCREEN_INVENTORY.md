@@ -1,9 +1,16 @@
+## Remaining role-section coverage — 2026-12-15
+
+- Added dedicated preview records for platform/academy listings, course catalogue, settings, certificates and issuance, messaging, student orders and payments, role permissions, partnership beneficiaries and budgets, academic visits, staff development, and review approvals.
+- Fixed guest navigation so the exact `الدورات` section opens the demo course list; academy lists also surface the course cards.
+- Added regression tests for guest course discovery/opening and the student's certificate/payment sections.
+- Authored widget-test inventory is now 152 tests across 41 test files. This is a source inventory count, not a claim that CI has executed successfully.
+
 ## Role-specific demo workspace records — 2026-12-15
 
 - Replaced several generic sample lists with role/section-specific demo records for admissions, subscriptions and commissions, pricing offers, assignments, exams, appointments, creator channels, parent communication, academic quality, student documents, finance, support, question banks, certificates, and partner programs.
 - Added a widget regression test that opens the global-admin admissions queue and exam-supervisor question bank and verifies their distinct sample records.
 - All entries remain synthetic and local to the no-login preview; no backend writes or real financial transactions are performed.
-- Authored widget-test inventory is now 150 tests across 41 test files; CI execution is still required.
+- Authored widget-test inventory is now 152 tests across 41 test files; CI execution is still required.
 
 ## Demo lesson detail content coverage — 2026-12-15
 
