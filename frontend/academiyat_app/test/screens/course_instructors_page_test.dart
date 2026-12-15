@@ -44,17 +44,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('course instructor removal requires confirmation and preserves cancellation', (tester) async {
+  testWidgets('course instructor removal requires confirmation and refreshes the list', (tester) async {
     var removed = '';
+    var records = <Map<String, dynamic>>[
+      {'email': 'teacher@example.com', 'assignedAt': '2026-12-15'},
+    ];
     await tester.pumpWidget(MaterialApp(
       home: CourseInstructorsPage(
         academyId: 'academy-1',
         courseId: 'course-1',
         courseTitle: 'دورة تجريبية',
-        loadInstructors: () async => [
-          {'email': 'teacher@example.com', 'assignedAt': '2026-12-15'},
-        ],
-        removeInstructor: (email) async => removed = email,
+        loadInstructors: () async => List<Map<String, dynamic>>.of(records),
+        removeInstructor: (email) async {
+          removed = email;
+          records = records.where((item) => item['email'] != email).toList();
+        },
       ),
     ));
     await tester.pumpAndSettle();
@@ -71,6 +75,8 @@ void main() {
     await tester.tap(find.text('إزالة'));
     await tester.pumpAndSettle();
     expect(removed, 'teacher@example.com');
+    expect(find.text('لم يتم إسناد مدرّسين إلى هذه الدورة بعد.'), findsOneWidget);
+    expect(find.text('teacher@example.com'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
