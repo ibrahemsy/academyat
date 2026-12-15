@@ -360,7 +360,7 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(lesson.body, style: const TextStyle(height: 1.7)))),
       const SizedBox(height: 16),
       const Text('اختبر فهمك', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-      const _DemoQuiz(),
+      _DemoQuiz(key: ValueKey(lesson.title)),
       const SizedBox(height: 16),
       FilledButton.icon(onPressed: () => setState(() => _openedLesson = null), icon: const Icon(Icons.arrow_forward), label: const Text('العودة إلى الواجهة')),
     ]);
@@ -525,7 +525,7 @@ class _DemoRegistrationFormState extends State<_DemoRegistrationForm> {
 }
 
 class _DemoQuiz extends StatefulWidget {
-  const _DemoQuiz();
+  const _DemoQuiz({super.key});
   @override
   State<_DemoQuiz> createState() => _DemoQuizState();
 }
