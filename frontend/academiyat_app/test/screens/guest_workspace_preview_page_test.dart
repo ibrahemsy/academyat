@@ -394,4 +394,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('guest course catalogue displays course cards and opens a course lesson', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.text('الدخول كـ زائر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الدورات'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الدورات والبرامج التجريبية'), findsOneWidget);
+    expect(find.text('أساسيات الحاسوب'), findsOneWidget);
+    expect(find.text('Excel وتحليل البيانات'), findsOneWidget);
+
+    await tester.tap(find.text('أساسيات الحاسوب'));
+    await tester.pumpAndSettle();
+    expect(find.text('مقدمة إلى الحاسوب'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('student certificate and payment sections show relevant demo records', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.text('الدخول كـ الطالب'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الشهادات'));
+    await tester.pumpAndSettle();
+    expect(find.text('شهادة أساسيات الحاسوب'), findsOneWidget);
+
+    await tester.tap(find.text('طلباتي ومدفوعاتي'));
+    await tester.pumpAndSettle();
+    expect(find.text('طلب دورة Excel'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
