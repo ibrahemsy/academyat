@@ -51,4 +51,41 @@ void main() {
     expect(find.text('لا توجد شهادات صادرة بعد.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('student sees enrollment progress and issued certificate',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: StudentLearningPage(
+        loadEnrollments: () async => [
+          {
+            'enrollmentId': 'enrollment-1',
+            'academyId': 'academy-1',
+            'courseId': 'course-1',
+            'status': 'active',
+            'averageProgressPercent': 65,
+          },
+        ],
+        loadCertificates: () async => [
+          {
+            'certificateNumber': 'CERT-2026-001',
+            'academyId': 'academy-1',
+            'courseId': 'course-1',
+            'status': 'issued',
+            'issuedAt': '2026-12-10T09:00:00Z',
+            'lessonCount': 12,
+          },
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دوراتي'), findsOneWidget);
+    expect(find.text('course-1'), findsNWidgets(2));
+    expect(find.textContaining('التقدم: 65%'), findsOneWidget);
+    expect(find.textContaining('نشط'), findsOneWidget);
+    expect(find.text('شهاداتي'), findsOneWidget);
+    expect(find.textContaining('CERT-2026-001'), findsOneWidget);
+    expect(find.textContaining('صادرة وصالحة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
