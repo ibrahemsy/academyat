@@ -438,4 +438,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('parent teacher-contact section displays the teacher contact records', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.text('الدخول كـ ولي الأمر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('التواصل مع المدرسين'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('سجلات أشخاص افتراضية'), findsOneWidget);
+    expect(find.text('أحمد يوسف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
