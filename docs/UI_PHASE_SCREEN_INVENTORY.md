@@ -609,4 +609,9 @@ Only after this gate should the integration phase map each screen action to an A
 - The guest workspace test file now contains 21 widget tests. This is authored source coverage only; the test has not been executed because the latest GitHub Actions jobs failed before runner steps were reported.
 - Latest observed Actions runs for the current branch: 49443839356 (Academiyat CI) and 49443838271 (MY ACADEMY Demo Builds). Their jobs completed as failures with no step summaries/logs available; no successful build/test or release artifact is claimed.
 - Latest code commit: 7046ca192a7679261521ab9564a6fc94c0113ea5.
+## Standalone demo run instructions — 2026-12-15
+
+- Expanded `frontend/academiyat_app/tools/BUILD-DEMO.md` with direct Chrome and Windows `flutter run` commands, the static Web output location, and an explicit warning that the iOS workflow output is unsigned and is not an App Store-ready IPA.
+- This documentation change does not alter the demo application or claim that any platform build has succeeded.
+- Latest code/test commit: `7046ca192a7679261521ab9564a6fc94c0113ea5`; latest documentation commit: pending final branch verification.
 
