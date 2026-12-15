@@ -488,7 +488,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
     for (final entry in roleSections.entries) {
-      final roleEntry = find.text('الدخول كـ \${entry.key}');
+      final roleEntry = find.text('الدخول كـ ${entry.key}');
       await tester.ensureVisible(roleEntry);
       await tester.tap(roleEntry);
       await tester.pumpAndSettle();
