@@ -1,3 +1,9 @@
+## Complete demo role-switch navigation — 2026-12-15
+
+- Added a widget test that opens and switches through all 19 demo roles from the no-login role selector.
+- Verifies each role's preview banner and return-to-role-selector path, with a final Flutter test exception check.
+- Authored widget-test inventory is now 142 tests across 41 test files. This is written coverage only; execution still requires a successful CI runner.
+
 # MY ACADEMY — UI-first delivery inventory
 
 ## Instructor content editor save workflow — 2026-12-15
@@ -5,7 +11,7 @@
 - Added an injectable save action while retaining the authenticated, versioned admin API as the production default.
 - Added three widget tests for invalid JSON rejection before persistence, successful version-aware saving, and recovery/retry after a temporary save failure.
 - The editor now updates its local document/version only after a successful save and retains the user's edits when saving fails.
-- Authored widget-test inventory is now 141 tests across 41 test files. These are authored tests, not a passing-test claim; GitHub Actions execution is still required.
+- Authored widget-test inventory is now 142 tests across 41 test files. These are authored tests, not a passing-test claim; GitHub Actions execution is still required.
 
 ## Academy membership administration — 2026-12-15
 
