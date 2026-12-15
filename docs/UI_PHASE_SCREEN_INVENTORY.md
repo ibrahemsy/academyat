@@ -1,8 +1,15 @@
+## Role-specific demo workspace records — 2026-12-15
+
+- Replaced several generic sample lists with role/section-specific demo records for admissions, subscriptions and commissions, pricing offers, assignments, exams, appointments, creator channels, parent communication, academic quality, student documents, finance, support, question banks, certificates, and partner programs.
+- Added a widget regression test that opens the global-admin admissions queue and exam-supervisor question bank and verifies their distinct sample records.
+- All entries remain synthetic and local to the no-login preview; no backend writes or real financial transactions are performed.
+- Authored widget-test inventory is now 150 tests across 41 test files; CI execution is still required.
+
 ## Demo lesson detail content coverage — 2026-12-15
 
 - Added a learner widget test for the demo lesson detail's learning objectives, explanatory lesson text, quiz heading, and explicitly labelled non-streaming video placeholder.
 - The test checks that the lesson content is visible without a Flutter exception; it does not claim that video playback or remote learning services are implemented.
-- Authored widget-test inventory is now 149 tests across 41 test files; successful CI execution is still required.
+- Authored widget-test inventory is now 150 tests across 41 test files; successful CI execution is still required.
 
 ## Lesson-specific quiz state reset — 2026-12-15
 
