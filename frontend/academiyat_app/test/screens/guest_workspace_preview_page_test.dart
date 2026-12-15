@@ -4,6 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('learner courses section shows progress list only once', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.text('الدخول كـ الطالب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دوراتي'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('متابعة التعلم'), findsOneWidget);
+    expect(find.text('الدورات والبرامج التجريبية'), findsNothing);
+    expect(find.text('أساسيات الحاسوب'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 
   testWidgets('standalone demo app boots directly into the guest role selector', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
