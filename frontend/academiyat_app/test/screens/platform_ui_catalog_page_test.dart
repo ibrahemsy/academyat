@@ -132,4 +132,30 @@ void main() {
     }
   });
 
+
+  testWidgets('catalogue and module preview remain usable on a narrow mobile screen', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final firstModule = find.text('التحقق من البريد الإلكتروني');
+    await tester.ensureVisible(firstModule);
+    await tester.tap(firstModule);
+    await tester.pumpAndSettle();
+
+    expect(find.text('نموذج الواجهة'), findsOneWidget);
+    expect(find.text('سجلات تجريبية'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey('module-add-record')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
