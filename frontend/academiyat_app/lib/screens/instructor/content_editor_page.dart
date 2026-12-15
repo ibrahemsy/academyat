@@ -5,17 +5,21 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 
+typedef ContentLevelLoader = Future<Map<String, dynamic>> Function();
+
 class ContentEditorPage extends StatefulWidget {
   const ContentEditorPage({
     required this.academyId,
     required this.courseId,
     required this.levelId,
+    this.loadLevel,
     super.key,
   });
 
   final String academyId;
   final String courseId;
   final String levelId;
+  final ContentLevelLoader? loadLevel;
 
   @override
   State<ContentEditorPage> createState() => _ContentEditorPageState();
@@ -56,32 +60,41 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
       _message = null;
     });
     try {
-      final token = await _token();
-      final paths = [
-        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
-        '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
-      ];
-      http.Response? response;
-      for (final path in paths) {
-        final r = await http.get(
-          Uri.parse(path),
-          headers: {'Authorization': 'Bearer $token'},
-        ).timeout(const Duration(seconds: 15));
-        if (r.statusCode == 200) {
-          response = r;
-          break;
+      late final Map<String, dynamic> level;
+      if (widget.loadLevel != null) {
+        // Injectable read seam keeps production API behavior intact while
+        // allowing deterministic widget coverage without a live backend.
+        level = await widget.loadLevel!();
+      } else {
+        final token = await _token();
+        final paths = [
+          '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
+          '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
+        ];
+        http.Response? response;
+        for (final path in paths) {
+          final r = await http.get(
+            Uri.parse(path),
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 15));
+          if (r.statusCode == 200) {
+            response = r;
+            break;
+          }
+          if (r.statusCode == 401) {
+            await _auth.clearToken();
+            throw Exception('انتهت الجلسة.');
+          }
         }
-        if (r.statusCode == 401) {
-          await _auth.clearToken();
-          throw Exception('انتهت الجلسة.');
+        if (response == null) {
+          throw Exception('تعذر تحميل المستوى للتحرير (تحقق من الصلاحيات).');
         }
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is! Map) {
+          throw const FormatException('صيغة المستوى غير صحيحة');
+        }
+        level = Map<String, dynamic>.from(decoded);
       }
-      if (response == null) {
-        throw Exception('تعذر تحميل المستوى للتحرير (تحقق من الصلاحيات).');
-      }
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is! Map) throw const FormatException('صيغة المستوى غير صحيحة');
-      final level = Map<String, dynamic>.from(decoded);
       final title = level['title'];
       _titleAr.text = title is Map ? (title['ar'] ?? '').toString() : (title ?? '').toString();
       _rawJson.text = const JsonEncoder.withIndent('  ').convert(level);
