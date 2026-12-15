@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Instructor content editor save workflow — 2026-12-15
+
+- Added an injectable save action while retaining the authenticated, versioned admin API as the production default.
+- Added three widget tests for invalid JSON rejection before persistence, successful version-aware saving, and recovery/retry after a temporary save failure.
+- The editor now updates its local document/version only after a successful save and retains the user's edits when saving fails.
+- Authored widget-test inventory is now 141 tests across 41 test files. These are authored tests, not a passing-test claim; GitHub Actions execution is still required.
+
 ## Academy membership administration — 2026-12-15
 
 - Added injectable member and invitation list loaders; authenticated API requests remain the production defaults.
@@ -17,7 +24,7 @@
 - Added an injectable level-document loader while preserving the authenticated admin API as the production default.
 - Added two widget tests for localized level/unit/lesson rendering and recovery after a temporary loading failure.
 - Included the visual editor and its test in the standalone demo Flutter test and analysis commands.
-- Authored widget-test inventory is now 138 tests across 41 test files. This is authored coverage only; execution remains unverified because the latest GitHub Actions jobs fail before exposing steps or logs.
+- Authored widget-test inventory is now 141 tests across 41 test files. This is authored coverage only; execution remains unverified because the latest GitHub Actions jobs fail before exposing steps or logs.
 
 
 ## Creator workspace and channel catalogue — 2026-12-15
