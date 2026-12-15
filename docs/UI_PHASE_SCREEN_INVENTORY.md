@@ -1,3 +1,10 @@
+## Role catalogue audit — 2026-12-15
+
+- Audited all 19 role definitions and their non-dashboard navigation sections against the preview renderer.
+- Added 43 named section-specific record sets; every non-dashboard section now maps to a dedicated sample set or a relevant course/people/payment/report view instead of silently falling through to the generic list.
+- Corrected the guest `الدورات` route so it opens the course catalogue and does not also render the generic fallback list.
+- Current authored test inventory remains 152 widget tests across 41 files; CI execution and packaged build artifacts remain unverified while GitHub Actions jobs are failing before runner steps appear.
+
 ## Remaining role-section coverage — 2026-12-15
 
 - Added dedicated preview records for platform/academy listings, course catalogue, settings, certificates and issuance, messaging, student orders and payments, role permissions, partnership beneficiaries and budgets, academic visits, staff development, and review approvals.
