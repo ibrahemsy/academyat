@@ -4,8 +4,13 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
+typedef EducatorAffiliationQueueLoader =
+    Future<List<Map<String, dynamic>>> Function();
+
 class EducatorAffiliationReviewPage extends StatefulWidget {
-  const EducatorAffiliationReviewPage({super.key});
+  const EducatorAffiliationReviewPage({this.loadQueue, super.key});
+
+  final EducatorAffiliationQueueLoader? loadQueue;
 
   @override
   State<EducatorAffiliationReviewPage> createState() =>
@@ -31,6 +36,7 @@ class _EducatorAffiliationReviewPageState
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
+    if (widget.loadQueue != null) return widget.loadQueue!();
     final token = await _token();
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/admin/educators/affiliations/review-queue'),
