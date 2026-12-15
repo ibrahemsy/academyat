@@ -1,8 +1,14 @@
+## Learner course-to-lesson return flow — 2026-12-15
+
+- Added a widget test that opens a course, verifies its mapped lesson content, returns to the course list, and opens a second course.
+- Checks that the lesson detail and return navigation complete without a Flutter exception.
+- Authored widget-test inventory is now 147 tests across 41 test files; execution remains unverified until CI runners are available.
+
 ## Demo quiz feedback validation — 2026-12-15
 
 - Added a learner lesson-flow widget test that submits an incorrect answer, changes the selection, and submits the correct answer.
 - Verifies that feedback resets when the selected answer changes and that the correct-answer state is shown after checking.
-- Authored widget-test inventory is now 146 tests across 41 test files; execution remains unverified until CI runners are available.
+- Authored widget-test inventory is now 147 tests across 41 test files; execution remains unverified until CI runners are available.
 
 ## Mobile catalogue preview coverage — 2026-12-15
 
