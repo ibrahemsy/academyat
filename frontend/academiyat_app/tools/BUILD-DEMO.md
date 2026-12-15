@@ -48,3 +48,17 @@ flutter build web --release --base-href ./ -t lib/main_demo.dart
 ```
 
 The preview is a demonstration, not the production multi-user application. Registration and payment interactions in this preview are local simulations and never create server records. The production API, payment-provider verification, and account-based authorization must be configured and tested separately before a production release.
+## Run locally without creating a release build
+
+From `frontend/academiyat_app` after `flutter pub get`:
+
+```powershell
+# Browser preview (Chrome)
+flutter run -d chrome -t lib/main_demo.dart
+
+# Windows desktop preview (requires the Windows desktop toolchain)
+flutter run -d windows -t lib/main_demo.dart
+```
+
+For a Web release archive, run `flutter build web --release --base-href ./ -t lib/main_demo.dart`; the generated site is in `build/web/` and can be hosted as static files. iOS builds produced by the repository workflow are **unsigned** app bundles for packaging/testing only; they are not a signed IPA ready for App Store distribution or direct installation.
+
