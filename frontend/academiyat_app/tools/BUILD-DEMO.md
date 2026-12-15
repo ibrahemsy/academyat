@@ -32,7 +32,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 Output: `dist\my-academy-demo-android.apk`. Copy it to the device and install it. The device may ask to allow installation from that file source.
 
-Both scripts run the focused demo widget tests and static analysis before building. To skip the widget tests only (not analysis), pass `-SkipTests`.
+Both scripts run the complete Flutter package test suite (`flutter test`) and analyze the complete package (`flutter analyze`) before building. To skip the test suite only (not analysis), pass `-SkipTests`.
 
 ## Manual commands
 
@@ -40,8 +40,8 @@ From `frontend/academiyat_app`:
 
 ```powershell
 flutter pub get
-flutter test test/screens/guest_workspace_preview_page_test.dart
-flutter analyze lib/main_demo.dart lib/screens/catalogue/guest_workspace_preview_page.dart test/screens/guest_workspace_preview_page_test.dart
+flutter test
+flutter analyze
 flutter build windows --release -t lib/main_demo.dart
 flutter build apk --release -t lib/main_demo.dart
 flutter build web --release --base-href ./ -t lib/main_demo.dart
