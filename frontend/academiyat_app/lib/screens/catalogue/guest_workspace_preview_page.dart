@@ -271,8 +271,8 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
       if (isTeacher && _sectionIndex == 0) _peopleList(),
       if (isAdmin && _sectionIndex == 0) ...[_peopleList(), _paymentsList()],
       if (role.id == 'parent' && _sectionIndex == 0) _peopleList(),
-      if (_sectionIndex > 0 && !section.contains('دورة') && !section.contains('درس') &&
-          !section.contains('طلاب') && !section.contains('مدرس') && !section.contains('دفع') &&
+      if (_sectionIndex > 0 && !section.contains('دورة') && !section.contains('دورات') &&
+          !section.contains('أكاديميات') && !section.contains('درس') && !section.contains('طلاب') && !section.contains('مدرس') && !section.contains('دفع') &&
           !section.contains('مالية') && !section.contains('ربح') && !section.contains('تقرير') &&
           !section.contains('نتائج') && !section.contains('حضور') && !section.contains('محتوى') &&
           !section.contains('اختبار') && !section.contains('جلس') && !section.contains('برامج') &&
