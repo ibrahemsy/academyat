@@ -585,3 +585,12 @@ Only after this gate should the integration phase map each screen action to an A
 - Added a widget test for editing one of the catalogue preview's synthetic records, validating the edit dialog fields and confirming the updated values appear in the local list.
 - Together with the add/delete/search test, this now covers the local preview record-management loop; these actions remain in-memory and do not persist to an account or backend.
 - Latest branch head at this audit: 478cc37dee50b781af2b7a114717c624cf372a65. CI runs 49438060974 and 49438060984 again failed with no reported job steps and no artifacts. Runtime verification remains blocked.
+
+
+## Navigation test hardening and mobile layout — 2026-12-15
+
+- Corrected the all-role navigation test so it interpolates each role's actual Arabic label instead of searching for a literal placeholder string. This was a test defect found during source audit, not a confirmed app runtime defect.
+- Added a compact 390×844 widget test for the student's horizontal section-chip navigation and certificate preview.
+- Latest test source contains 20 widget tests in this file. These tests are committed but not yet executed because the hosted jobs are failing before runner allocation.
+- Retried the latest failed CI and demo-build workflow runs. Both retry attempts again completed in approximately four seconds with runner_id=0 and an empty steps array for every job. This confirms no runner executed checkout, Flutter, .NET, Python or other build/test commands; it does not identify the underlying GitHub Actions service/account cause.
+- No APK, EXE, Web archive, API artifact or iOS bundle was generated. Do not treat the source tests as passing until a runner actually executes them.
