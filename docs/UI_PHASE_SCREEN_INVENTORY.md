@@ -626,3 +626,10 @@ Only after this gate should the integration phase map each screen action to an A
 - The guest-preview test source contains 22 widget tests, including the root-app smoke test. None is represented as executed or passing.
 - Latest code/test commit: `2d5ad49e6096a61d7f8317fffb2466d1411ddd72`; latest documentation commit: `b6a7d7ee7cdfc30b67595314088d3f14d7e3418a`.
 
+## Learner course-progress duplicate-list fix — 2026-12-15
+- Static review found that the `دوراتي` learner section matched both the general course-list condition and the progress-list condition, rendering duplicate course lists.
+- Updated the guest workspace section selection so progress-oriented sections render only the progress list.
+- Added a widget regression test asserting exactly one `متابعة التعلم` heading and no general `الدورات والبرامج التجريبية` heading in the learner's `دوراتي` section.
+- Guest-preview test source now contains 23 widget tests. This is source-level coverage only; no test pass is claimed because the latest Actions jobs failed before runner allocation (`runner_id=0`, `steps=[]`).
+- Fix commit: `483e3d2e1cd497aab0a0d89d483d38826ffa222b`; regression test commit: `125b5bab34311be9fa144cf9ab4c9b5c13701bf4`.
+
