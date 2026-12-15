@@ -1,8 +1,14 @@
+## Mobile catalogue preview coverage — 2026-12-15
+
+- Added a narrow-screen widget test for the catalogue, module preview, records panel, and add-record dialog.
+- Checks for layout/runtime exceptions while opening the preview and its dialog at a mobile viewport size.
+- Authored widget-test inventory is now 145 tests across 41 test files; this is not a claim that CI executed them successfully.
+
 ## Full 33-module catalogue navigation — 2026-12-15
 
 - Added a widget test that opens every module card and verifies its preview form and sample-record panel render without Flutter exceptions.
 - The test returns to the catalogue between modules to exercise the complete open/close route cycle.
-- Authored widget-test inventory is now 144 tests across 41 test files; execution is pending a functioning GitHub Actions runner.
+- Authored widget-test inventory is now 145 tests across 41 test files; execution is pending a functioning GitHub Actions runner.
 
 ## Full role-section navigation coverage — 2026-12-15
 
