@@ -334,4 +334,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('switching courses resets the previous lesson quiz selection and feedback', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+    await tester.tap(find.text('الدخول كـ الطالب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دوراتي'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('أساسيات الحاسوب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الشاشة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحقق من الإجابة'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('حاول مرة أخرى'), findsOneWidget);
+
+    await tester.tap(find.text('العودة إلى الواجهة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Microsoft Word'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('التعرف على واجهة Word'), findsOneWidget);
+    expect(find.textContaining('حاول مرة أخرى'), findsNothing);
+    expect(
+      tester.widgetList<RadioListTile<String>>(find.byType(RadioListTile<String>))
+          .every((tile) => tile.groupValue == null),
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
 }
