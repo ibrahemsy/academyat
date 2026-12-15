@@ -245,10 +245,12 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
         _welcomeCard(role),
         const SizedBox(height: 16),
       ],
-      if (section.contains('درس') || section.contains('محتوى') || section.contains('دورة') ||
-          section.contains('دورات') || section.contains('أكاديميات') ||
-          section.contains('برامج') || section.contains('كتالوج') || section.contains('التدريب') ||
-          section.contains('قنوات') || section.contains('الاختبارات'))
+      if (!section.contains('دوراتي') && !section.contains('التقدم') &&
+          !section.contains('التعلم') &&
+          (section.contains('درس') || section.contains('محتوى') || section.contains('دورة') ||
+              section.contains('دورات') || section.contains('أكاديميات') ||
+              section.contains('برامج') || section.contains('كتالوج') || section.contains('التدريب') ||
+              section.contains('قنوات') || section.contains('الاختبارات')))
         _courseList(),
       if (section.contains('دوراتي') || section.contains('التقدم') || section.contains('التعلم'))
         _courseList(showProgress: true),
