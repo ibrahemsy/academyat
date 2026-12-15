@@ -1,3 +1,9 @@
+## Full 33-module catalogue navigation — 2026-12-15
+
+- Added a widget test that opens every module card and verifies its preview form and sample-record panel render without Flutter exceptions.
+- The test returns to the catalogue between modules to exercise the complete open/close route cycle.
+- Authored widget-test inventory is now 144 tests across 41 test files; execution is pending a functioning GitHub Actions runner.
+
 ## Full role-section navigation coverage — 2026-12-15
 
 - Added a widget test that enters all 19 demo roles and opens every listed navigation section.
@@ -8,7 +14,7 @@
 
 - Added a widget test that opens and switches through all 19 demo roles from the no-login role selector.
 - Verifies each role's preview banner and return-to-role-selector path, with a final Flutter test exception check.
-- Authored widget-test inventory is now 143 tests across 41 test files. This is written coverage only; execution still requires a successful CI runner.
+- Authored widget-test inventory is now 144 tests across 41 test files. This is written coverage only; execution still requires a successful CI runner.
 
 # MY ACADEMY — UI-first delivery inventory
 
