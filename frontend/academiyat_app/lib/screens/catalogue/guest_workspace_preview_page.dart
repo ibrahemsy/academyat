@@ -259,7 +259,7 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
         const _DemoRegistrationForm(),
       ],
       if (section.contains('طلاب') || section.contains('متدرب') || section.contains('أبناء') ||
-          section.contains('مدرسون') || section.contains('كوادر') || section.contains('مستخدمون'))
+          section.contains('مدرس') || section.contains('كوادر') || section.contains('مستخدمون'))
         _peopleList(),
       if (section.contains('دفع') || section.contains('مالية') || section.contains('أرباح') ||
           section.contains('اشتراك') || section.contains('عمول'))
