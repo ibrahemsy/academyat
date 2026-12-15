@@ -578,3 +578,10 @@ Only after this gate should the integration phase map each screen action to an A
 - Each section is checked for successful rendering and absence of Flutter framework exceptions; the existing dedicated parent teacher-contact regression test remains in place.
 - This expands navigation coverage beyond checking role entry buttons alone. It does not imply that every preview is a production workflow: demo records remain synthetic and local.
 - The test is committed as 2c0c3a026847e4ab2ca2be93cc3766e8b9a25406. GitHub Actions runs 49437936861 (demo builds) and 49437936804 (CI) failed before any job steps were reported; no artifacts were produced. Flutter tests and analysis therefore remain unexecuted.
+
+
+## Guest catalogue record-edit coverage — 2026-12-15
+
+- Added a widget test for editing one of the catalogue preview's synthetic records, validating the edit dialog fields and confirming the updated values appear in the local list.
+- Together with the add/delete/search test, this now covers the local preview record-management loop; these actions remain in-memory and do not persist to an account or backend.
+- Latest branch head at this audit: 478cc37dee50b781af2b7a114717c624cf372a65. CI runs 49438060974 and 49438060984 again failed with no reported job steps and no artifacts. Runtime verification remains blocked.
