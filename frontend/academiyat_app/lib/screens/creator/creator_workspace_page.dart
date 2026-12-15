@@ -8,8 +8,14 @@ import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import 'creator_finance_page.dart';
 
+typedef CreatorWorkspaceLoader = Future<Map<String, dynamic>?> Function();
+typedef CreatorChannelsLoader = Future<List<Map<String, dynamic>>> Function();
+
 class CreatorWorkspacePage extends StatefulWidget {
-  const CreatorWorkspacePage({super.key});
+  const CreatorWorkspacePage({this.loadWorkspace, this.loadChannels, super.key});
+
+  final CreatorWorkspaceLoader? loadWorkspace;
+  final CreatorChannelsLoader? loadChannels;
 
   @override
   State<CreatorWorkspacePage> createState() => _CreatorWorkspacePageState();
@@ -58,45 +64,52 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       _message = null;
     });
     try {
-      final token = await _token();
-      final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/creator/workspace'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      late final Map<String, dynamic>? workspace;
+      late final List<Map<String, dynamic>> channels;
+      if (widget.loadWorkspace != null && widget.loadChannels != null) {
+        workspace = await widget.loadWorkspace!();
+        channels = workspace == null ? <Map<String, dynamic>>[] : await widget.loadChannels!();
+      } else {
+        final token = await _token();
+        final response = await http.get(
+          Uri.parse('$apiBaseUrl/api/v1/creator/workspace'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 15));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (response.statusCode == 404) {
+          if (!mounted) return;
+          setState(() {
+            _workspace = null;
+            _channels = [];
+            _loading = false;
+          });
+          return;
+        }
+        if (response.statusCode != 200) {
+          throw Exception('تعذر تحميل مساحة المنشئ (HTTP ${response.statusCode}).');
+        }
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is! Map) throw const FormatException('بيانات مساحة المنشئ غير صحيحة.');
+        workspace = Map<String, dynamic>.from(decoded);
+        final channelsResponse = await http.get(
+          Uri.parse('$apiBaseUrl/api/v1/creator/channels'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 15));
+        if (channelsResponse.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (channelsResponse.statusCode != 200) {
+          throw Exception('تعذر تحميل القنوات المرتبطة (HTTP ${channelsResponse.statusCode}).');
+        }
+        final channelsDecoded = jsonDecode(utf8.decode(channelsResponse.bodyBytes));
+        if (channelsDecoded is! List) throw const FormatException('صيغة القنوات المرتبطة غير صحيحة.');
+        channels = channelsDecoded.whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList(growable: false);
       }
-      if (response.statusCode == 404) {
-        if (!mounted) return;
-        setState(() {
-          _workspace = null;
-          _channels = [];
-          _loading = false;
-        });
-        return;
-      }
-      if (response.statusCode != 200) {
-        throw Exception('تعذر تحميل مساحة المنشئ (HTTP ${response.statusCode}).');
-      }
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is! Map) throw const FormatException('بيانات مساحة المنشئ غير صحيحة.');
-      final workspace = Map<String, dynamic>.from(decoded);
-      final channelsResponse = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/creator/channels'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-      if (channelsResponse.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (channelsResponse.statusCode != 200) {
-        throw Exception('تعذر تحميل القنوات المرتبطة (HTTP ${channelsResponse.statusCode}).');
-      }
-      final channelsDecoded = jsonDecode(utf8.decode(channelsResponse.bodyBytes));
-      if (channelsDecoded is! List) throw const FormatException('صيغة القنوات المرتبطة غير صحيحة.');
-      final channels = channelsDecoded.whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item)).toList(growable: false);
       if (!mounted) return;
       setState(() {
         _workspace = workspace;
