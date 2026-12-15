@@ -1,8 +1,14 @@
+## Demo quiz feedback validation — 2026-12-15
+
+- Added a learner lesson-flow widget test that submits an incorrect answer, changes the selection, and submits the correct answer.
+- Verifies that feedback resets when the selected answer changes and that the correct-answer state is shown after checking.
+- Authored widget-test inventory is now 146 tests across 41 test files; execution remains unverified until CI runners are available.
+
 ## Mobile catalogue preview coverage — 2026-12-15
 
 - Added a narrow-screen widget test for the catalogue, module preview, records panel, and add-record dialog.
 - Checks for layout/runtime exceptions while opening the preview and its dialog at a mobile viewport size.
-- Authored widget-test inventory is now 145 tests across 41 test files; this is not a claim that CI executed them successfully.
+- Authored widget-test inventory is now 146 tests across 41 test files; this is not a claim that CI executed them successfully.
 
 ## Full 33-module catalogue navigation — 2026-12-15
 
