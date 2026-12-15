@@ -408,6 +408,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الدورات والبرامج التجريبية'), findsOneWidget);
+    expect(find.text('عناصر الدورات التجريبية'), findsNothing);
     expect(find.text('أساسيات الحاسوب'), findsOneWidget);
     expect(find.text('Excel وتحليل البيانات'), findsOneWidget);
 
