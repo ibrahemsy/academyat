@@ -1,3 +1,10 @@
+## Course instructor assignment screen — 2026-12-15
+
+- Added injectable list/assign/remove operations to the course instructor assignment screen so UI behavior can be verified without a live API or credentials; production HTTP/authentication remains the default when no test loader is supplied.
+- Added widget coverage for email validation, successful assignment/list refresh, and the confirmation/cancellation path for removing a course assignment (without removing academy membership).
+- Added the new test and screen to the standalone demo workflow's targeted Flutter test/analyze commands.
+- Authored widget-test inventory is now 154 tests across 42 test files (152 previously documented plus the two new cases). These tests have not run successfully because the latest Actions jobs were not assigned runners.
+
 ## Role catalogue audit — 2026-12-15
 
 - Audited all 19 role definitions and their non-dashboard navigation sections against the preview renderer.
@@ -10,14 +17,14 @@
 - Added dedicated preview records for platform/academy listings, course catalogue, settings, certificates and issuance, messaging, student orders and payments, role permissions, partnership beneficiaries and budgets, academic visits, staff development, and review approvals.
 - Fixed guest navigation so the exact `الدورات` section opens the demo course list; academy lists also surface the course cards.
 - Added regression tests for guest course discovery/opening and the student's certificate/payment sections.
-- Authored widget-test inventory is now 152 tests across 41 test files. This is a source inventory count, not a claim that CI has executed successfully.
+- Authored widget-test inventory is now 154 tests across 42 test files. This is a source inventory count, not a claim that CI has executed successfully.
 
 ## Role-specific demo workspace records — 2026-12-15
 
 - Replaced several generic sample lists with role/section-specific demo records for admissions, subscriptions and commissions, pricing offers, assignments, exams, appointments, creator channels, parent communication, academic quality, student documents, finance, support, question banks, certificates, and partner programs.
 - Added a widget regression test that opens the global-admin admissions queue and exam-supervisor question bank and verifies their distinct sample records.
 - All entries remain synthetic and local to the no-login preview; no backend writes or real financial transactions are performed.
-- Authored widget-test inventory is now 152 tests across 41 test files; CI execution is still required.
+- Authored widget-test inventory is now 154 tests across 42 test files; CI execution is still required.
 
 ## Demo lesson detail content coverage — 2026-12-15
 
