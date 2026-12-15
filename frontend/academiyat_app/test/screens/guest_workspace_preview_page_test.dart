@@ -561,4 +561,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('mobile role picker scrolls and opens a workspace without overflow', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
+
+    expect(find.text('مرحباً بك في MY ACADEMY'), findsOneWidget);
+    final studentRole = find.text('الدخول كـ الطالب');
+    await tester.ensureVisible(studentRole);
+    await tester.tap(studentRole);
+    await tester.pumpAndSettle();
+
+    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
