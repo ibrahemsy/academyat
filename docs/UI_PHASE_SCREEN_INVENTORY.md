@@ -632,4 +632,9 @@ Only after this gate should the integration phase map each screen action to an A
 - Added a widget regression test asserting exactly one `متابعة التعلم` heading and no general `الدورات والبرامج التجريبية` heading in the learner's `دوراتي` section.
 - Guest-preview test source now contains 23 widget tests. This is source-level coverage only; no test pass is claimed because the latest Actions jobs failed before runner allocation (`runner_id=0`, `steps=[]`).
 - Fix commit: `483e3d2e1cd497aab0a0d89d483d38826ffa222b`; regression test commit: `125b5bab34311be9fa144cf9ab4c9b5c13701bf4`.
+## Follow-up verification after learner progress fix — 2026-12-15 02:46 UTC
+- New code commits: `483e3d2e1cd497aab0a0d89d483d38826ffa222b` (remove duplicate learner course list) and `125b5bab34311be9fa144cf9ab4c9b5c13701bf4` (regression test); documentation commit `a13992a240f1974ffe3347aa6196009a4aefe74c`.
+- The guest preview suite now contains 23 widget tests. The new test checks that the learner's `دوراتي` section displays one progress list and does not display the generic course-list heading. Source was inspected; test execution remains unverified.
+- Fresh Actions runs for this commit: `49449435035` (Academiyat CI) and `49449435054` (MY ACADEMY Demo Builds). Both failed; their job records have no step summaries and both runs produced zero artifacts. Earlier direct job records on this repository show `runner_id=0`; current failure evidence still contains no compiler/test output, so no code-level failure or specific infrastructure cause is inferred.
+- No APK, EXE, Web bundle, API publish, or iOS package was generated. PR #272 remains open and unmerged.
 
