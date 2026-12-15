@@ -602,3 +602,11 @@ Only after this gate should the integration phase map each screen action to an A
 - Pull-request runs 49443753430 (Academiyat CI) and 49443753437 (MY ACADEMY Demo Builds) failed across all jobs. Raw GitHub job records show runner_id=0 and steps=[] for every job, with jobs ending within seconds.
 - The repeated failure is upstream of the workflow commands. The available records do not identify whether this is an account, repository, or GitHub-hosted runner service restriction; no root cause is asserted.
 - The branch remains unmerged. No release artifacts exist, and the 20 guest-workspace widget tests remain unexecuted.
+
+## Mobile guest role-picker regression coverage — 2026-12-15
+
+- Added a 390×844 viewport widget test that scrolls the no-login role selector, opens the student workspace, and asserts no Flutter framework exception/overflow is reported by the test binding.
+- The guest workspace test file now contains 21 widget tests. This is authored source coverage only; the test has not been executed because the latest GitHub Actions jobs failed before runner steps were reported.
+- Latest observed Actions runs for the current branch: 49443839356 (Academiyat CI) and 49443838271 (MY ACADEMY Demo Builds). Their jobs completed as failures with no step summaries/logs available; no successful build/test or release artifact is claimed.
+- Latest code commit: 7046ca192a7679261521ab9564a6fc94c0113ea5.
+
