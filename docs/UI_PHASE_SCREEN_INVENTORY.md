@@ -1,3 +1,11 @@
+## Build-script and test-inventory audit — 2026-12-15
+
+- Corrected the README heading so its line breaks render as actual Markdown lines instead of literal backslash-n text.
+- Updated both PowerShell demo builders to run the complete Flutter package suite (`flutter test`) and package-wide static analysis (`flutter analyze`) before producing Windows or Android builds.
+- Updated the build guide to match those commands and the `-SkipTests` behavior.
+- Audited the repository tree: the Flutter package currently contains 54 Dart test files (41 under `test/screens` and 13 at the package root or service-level paths). The previously recorded 155 cases across 42 UI-focused test files are a separate widget-test inventory, not the total number of all package test cases.
+- The newest Actions runs were triggered, but every job again failed before any steps were reported; no artifacts were produced. Local Flutter, Dart, and .NET SDKs are not installed in this execution environment, so no local build or test pass is claimed.
+
 ## Parent teacher-contact navigation fix — 2026-12-15
 
 - Fixed a routing gap in the no-login parent workspace: the `التواصل مع المدرسين` section was excluded from generic records because its label contains `مدرس`, but it did not match the narrower `مدرسون` people-list condition. It now displays the synthetic teacher/contact list.
