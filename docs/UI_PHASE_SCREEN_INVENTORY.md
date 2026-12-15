@@ -1,5 +1,12 @@
 # MY ACADEMY — UI-first delivery inventory
 
+## Academy payment review queue — 2026-12-15
+
+- Added three widget tests for rendering learner/course/payment evidence, empty queue and disabled pagination, and retry after a temporary failure.
+- Included the payment review screen test in the standalone demo Flutter test and analysis commands.
+- Corrected the workflow test command to keep its screen-test list unique.
+- Authored widget-test inventory is now 124 tests across 36 test files. This is authored coverage only; no passing result is claimed until CI executes successfully.
+
 ## PDF viewer launch and recovery states — 2026-12-15
 
 - Added an injectable PDF-opening action while retaining the platform external-application launcher as the production default.
