@@ -90,6 +90,7 @@ void main() {
     // The second field is the raw JSON editor.
     await tester.enterText(find.byType(TextField).at(1), '{invalid json');
     await tester.ensureVisible(find.text('حفظ التعديلات'));
+    await tester.ensureVisible(find.text('حفظ التعديلات'));
     await tester.tap(find.text('حفظ التعديلات'));
     await tester.pumpAndSettle();
 
@@ -118,6 +119,7 @@ void main() {
       },
     );
     await tester.enterText(find.byType(TextField).at(0), 'عنوان جديد');
+    await tester.ensureVisible(find.text('حفظ التعديلات'));
     await tester.tap(find.text('حفظ التعديلات'));
     await tester.pumpAndSettle();
 
@@ -158,10 +160,12 @@ void main() {
     ));
     await tester.tap(find.text('open-editor'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('حفظ التعديلات'));
     await tester.tap(find.text('حفظ التعديلات'));
     await tester.pumpAndSettle();
 
     expect(find.text('فشل الحفظ مؤقتاً.'), findsOneWidget);
+    await tester.ensureVisible(find.text('حفظ التعديلات'));
     await tester.tap(find.text('حفظ التعديلات'));
     await tester.pumpAndSettle();
 
