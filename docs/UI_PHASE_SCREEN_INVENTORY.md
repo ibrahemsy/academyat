@@ -1,9 +1,15 @@
+## Demo lesson detail content coverage — 2026-12-15
+
+- Added a learner widget test for the demo lesson detail's learning objectives, explanatory lesson text, quiz heading, and explicitly labelled non-streaming video placeholder.
+- The test checks that the lesson content is visible without a Flutter exception; it does not claim that video playback or remote learning services are implemented.
+- Authored widget-test inventory is now 149 tests across 41 test files; successful CI execution is still required.
+
 ## Lesson-specific quiz state reset — 2026-12-15
 
 - Fixed the demo lesson quiz retaining its selected answer/feedback when the learner navigates from one lesson to another.
 - The quiz widget now receives a lesson-specific key, so its local answer and checked state are recreated for each lesson.
 - Added a widget regression test that submits an incorrect answer in one course, opens another course, and verifies the prior selection and feedback are cleared.
-- Authored widget-test inventory is now 148 tests across 41 test files; CI execution is still required to verify the change.
+- Authored widget-test inventory is now 149 tests across 41 test files; CI execution is still required to verify the change.
 
 ## Learner course-to-lesson return flow — 2026-12-15
 
