@@ -570,3 +570,11 @@ Only after this gate should the integration phase map each screen action to an A
 - Repaired a malformed course-ID validation expression in the academy course administration screen that prevented Dart parsing.
 - Course creation now validates the identifier format and requires Arabic and English course titles before allowing submission.
 - Added the academy course administration screen to the standalone demo's targeted Flutter analysis list so this class of syntax issue is checked by CI.
+
+
+## Guest workspace full role-section navigation audit — 2026-12-15
+
+- Added a comprehensive widget test that enters all 19 guest-preview roles and opens every declared navigation section (approximately 110 role/section combinations).
+- Each section is checked for successful rendering and absence of Flutter framework exceptions; the existing dedicated parent teacher-contact regression test remains in place.
+- This expands navigation coverage beyond checking role entry buttons alone. It does not imply that every preview is a production workflow: demo records remain synthetic and local.
+- The test is committed as 2c0c3a026847e4ab2ca2be93cc3766e8b9a25406. GitHub Actions runs 49437936861 (demo builds) and 49437936804 (CI) failed before any job steps were reported; no artifacts were produced. Flutter tests and analysis therefore remain unexecuted.
