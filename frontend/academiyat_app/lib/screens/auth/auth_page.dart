@@ -174,7 +174,7 @@ class _AuthPageState extends State<AuthPage> {
                         ),
                         validator: (value) {
                           final email = value?.trim() ?? '';
-                          final match = RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+').firstMatch(email);
+                          final match = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+').firstMatch(email);
                           if (email.isEmpty || match == null || match.end != email.length) {
                             return 'أدخل بريداً إلكترونياً صحيحاً.';
                           }
@@ -226,9 +226,14 @@ class _AuthPageState extends State<AuthPage> {
                             icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                           ),
                         ),
-                        validator: (value) => (value ?? '').length < 12
-                            ? 'كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل.'
-                            : null,
+                        validator: (value) {
+                          final password = value ?? '';
+                          if (password.isEmpty) return 'أدخل كلمة المرور.';
+                          if (_registerMode && password.length < 12) {
+                            return 'كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل.';
+                          }
+                          return null;
+                        },
                       ),
                     ],
                   ),
