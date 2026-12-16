@@ -409,13 +409,13 @@ public sealed class SqlMigrationIntegrationTests
 
             var first = await institutions.CreateAsync(
                 slug, "Institution Test One", """{"ar":"المؤسسة الأولى","en":"Institution One"}""",
-                "GB", ownerId, actorId, CancellationToken.None);
+                "GB", emails[1], actorId, CancellationToken.None);
             Assert.Null(first.Error);
             Assert.NotNull(first.Id);
 
             var second = await institutions.CreateAsync(
                 otherSlug, "Institution Test Two", """{"ar":"المؤسسة الثانية","en":"Institution Two"}""",
-                "US", otherOwnerId, actorId, CancellationToken.None);
+                "US", emails[2], actorId, CancellationToken.None);
             Assert.Null(second.Error);
             Assert.NotNull(second.Id);
 
