@@ -334,9 +334,26 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/invitations/accept", asyn
         {
             "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
             "invitation_not_found" => Results.NotFound(new { code = error }),
+            "invitation_expired" => Results.Conflict(new { code = error }),
             _ => Results.BadRequest(new { code = error })
         };
     return Results.Ok(new { institutionId, status = "active" });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/invitations/decline", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.DeclineInvitationAsync(userId.Value, institutionId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "invitation_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, status = "declined" });
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/institutions/{institutionId:guid}/members", async (
