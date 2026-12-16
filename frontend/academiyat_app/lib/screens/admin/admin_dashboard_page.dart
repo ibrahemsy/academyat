@@ -9,6 +9,7 @@ import 'course_review_queue_page.dart';
 import 'subscription_plans_page.dart';
 import 'creator_payout_requests_page.dart';
 import 'educator_affiliation_review_page.dart';
+import 'institution_directory_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -288,6 +289,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 trailing: const Icon(Icons.chevron_left),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => const CreatorPayoutRequestsPage(),
+                )),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.account_balance_outlined),
+                title: const Text('إدارة المؤسسات التعليمية'),
+                subtitle: const Text('عرض المؤسسات وتعليقها وإعادة تفعيلها وأرشفتها'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const InstitutionDirectoryPage(),
                 )),
               ),
             ),
