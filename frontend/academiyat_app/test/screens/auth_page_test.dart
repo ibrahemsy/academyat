@@ -133,4 +133,55 @@ void main() {
     expect(find.text('open-auth'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('login validates email and required password and exposes visibility control',
+      (tester) async {
+    final service = _FakeAuthService();
+    await _openAuthPage(tester, service);
+
+    await tester.enterText(find.byType(TextField).at(0), 'invalid-email');
+    await tester.tap(find.text('دخول'));
+    await tester.pumpAndSettle();
+    expect(find.text('أدخل بريداً إلكترونياً صحيحاً.'), findsOneWidget);
+    expect(service.loggedInEmail, isNull);
+
+    await tester.enterText(find.byType(TextField).at(0), 'learner@example.com');
+    await tester.tap(find.text('دخول'));
+    await tester.pumpAndSettle();
+    expect(find.text('أدخل كلمة المرور.'), findsOneWidget);
+
+    expect(tester.widget<TextField>(find.byType(TextField).at(1)).obscureText, isTrue);
+    await tester.tap(find.byTooltip('إظهار كلمة المرور'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField).at(1)).obscureText, isFalse);
+    await tester.enterText(find.byType(TextField).at(1), 'legacy-password');
+    await tester.tap(find.text('دخول'));
+    await tester.pumpAndSettle();
+    expect(service.loggedInEmail, 'learner@example.com');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('registration enforces the new password minimum length',
+      (tester) async {
+    final service = _FakeAuthService();
+    await _openAuthPage(tester, service);
+
+    await tester.tap(find.text('إنشاء حساب أو الانضمام لأكاديمية'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'new@example.com');
+    await tester.enterText(find.byType(TextField).at(1), 'متعلم جديد');
+    await tester.enterText(find.byType(TextField).at(2), 'academy-1');
+    await tester.enterText(find.byType(TextField).at(3), 'short');
+    await tester.tap(find.text('إنشاء الحساب'));
+    await tester.pumpAndSettle();
+    expect(find.text('كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل.'), findsOneWidget);
+    expect(service.registeredEmail, isNull);
+
+    await tester.enterText(find.byType(TextField).at(3), 'StrongPassword123!');
+    await tester.tap(find.text('إنشاء الحساب'));
+    await tester.pumpAndSettle();
+    expect(service.registeredEmail, 'new@example.com');
+    expect(service.registeredAcademy, 'academy-1');
+    expect(tester.takeException(), isNull);
+  });
+
 }
