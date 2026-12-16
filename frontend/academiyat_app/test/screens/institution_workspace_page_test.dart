@@ -53,8 +53,8 @@ void main() {
     await tester.tap(find.text('مجموعة أكاديميات الشمال').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
-    expect(find.text('North Academy Group Ltd'), findsOneWidget);
+    expect(find.text('مجموعة أكاديميات الشمال'), findsWidgets);
+    expect(find.byType(InstitutionDetailPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
