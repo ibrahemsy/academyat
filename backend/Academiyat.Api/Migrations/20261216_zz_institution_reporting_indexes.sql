@@ -12,4 +12,8 @@ CREATE INDEX IF NOT EXISTS ix_course_enrollments_academy_enrolled_at
     INCLUDE (course_id, user_id)
     WHERE status IN ('active', 'completed');
 
+CREATE INDEX IF NOT EXISTS ix_lesson_progress_enrollment_state
+    ON public.lesson_progress(enrollment_id, state)
+    INCLUDE (progress_percent, updated_at);
+
 COMMIT;
