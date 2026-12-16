@@ -30,6 +30,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('opening a listed institution passes its required profile fields', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionWorkspacePage(
+        loadInstitutions: () async => [
+          {
+            'institutionId': '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+            'legalName': 'North Academy Group Ltd',
+            'displayName': {'ar': 'مجموعة أكاديميات الشمال', 'en': 'North Academies Group'},
+            'countryCode': 'GB',
+            'role': 'institution_owner',
+            'institutionStatus': 'active',
+            'membershipStatus': 'active',
+          },
+        ],
+        loadInvitations: () async => <Map<String, dynamic>>[],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('مجموعة أكاديميات الشمال').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
+    expect(find.text('North Academy Group Ltd'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('empty institution memberships have a clear explanation', (tester) async {
     await tester.pumpWidget(buildPage(() async => <Map<String, dynamic>>[]));
     await tester.pumpAndSettle();
