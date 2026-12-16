@@ -631,11 +631,14 @@ public sealed class InstitutionStore : IAsyncDisposable
 
         await using (var invitation = new NpgsqlCommand("""
             INSERT INTO public.institution_memberships
-                (institution_id, user_id, role, status, invited_by, joined_at)
-            VALUES (@institution_id, @user_id, @role, 'pending', @actor_id, NULL)
+                (institution_id, user_id, role, status, invited_by, joined_at,
+                 invitation_expires_at)
+            VALUES (@institution_id, @user_id, @role, 'pending', @actor_id, NULL,
+                    now() + interval '30 days')
             ON CONFLICT (institution_id, user_id) DO UPDATE
             SET role = EXCLUDED.role, status = 'pending',
-                invited_by = EXCLUDED.invited_by, joined_at = NULL;
+                invited_by = EXCLUDED.invited_by, joined_at = NULL,
+                invitation_expires_at = EXCLUDED.invitation_expires_at;
             """, connection, transaction))
         {
             invitation.Parameters.AddWithValue("institution_id", institutionId);
@@ -657,13 +660,31 @@ public sealed class InstitutionStore : IAsyncDisposable
         if (_dataSource is null) return [];
         var invitations = new List<object>();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using (var expire = new NpgsqlCommand("""
+            WITH expired AS (
+                UPDATE public.institution_memberships
+                SET status = 'expired'
+                WHERE status = 'pending' AND invitation_expires_at <= now()
+                RETURNING institution_id, user_id
+            )
+            INSERT INTO public.institution_audit_events
+                (id, institution_id, actor_user_id, action, resource_type, resource_id, metadata)
+            SELECT gen_random_uuid(), institution_id, NULL,
+                   'institution.invitation_expired', 'membership', user_id::text,
+                   '{}'::jsonb
+            FROM expired;
+            """, connection))
+        {
+            await expire.ExecuteNonQueryAsync(cancellationToken);
+        }
         await using var command = new NpgsqlCommand("""
             SELECT i.id, i.slug, i.legal_name, i.display_name::text,
-                   m.role, m.created_at, inviter.email
+                   m.role, m.created_at, m.invitation_expires_at, inviter.email
             FROM public.institution_memberships m
             JOIN public.institutions i ON i.id = m.institution_id
             LEFT JOIN public.academy_users inviter ON inviter.id = m.invited_by
             WHERE m.user_id = @user_id AND m.status = 'pending'
+              AND m.invitation_expires_at > now()
               AND i.status = 'active'
             ORDER BY m.created_at DESC, i.id;
             """, connection);
@@ -680,7 +701,8 @@ public sealed class InstitutionStore : IAsyncDisposable
                 displayName = displayName.RootElement.Clone(),
                 role = reader.GetString(4),
                 invitedAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
-                invitedByEmail = reader.IsDBNull(6) ? null : reader.GetString(6)
+                expiresAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                invitedByEmail = reader.IsDBNull(7) ? null : reader.GetString(7)
             });
         }
         return invitations;
@@ -699,6 +721,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             WHERE m.institution_id = @institution_id
               AND m.user_id = @user_id
               AND m.status = 'pending'
+              AND m.invitation_expires_at > now()
               AND i.id = m.institution_id
               AND i.status = 'active'
             RETURNING m.role;
@@ -709,6 +732,24 @@ public sealed class InstitutionStore : IAsyncDisposable
             var role = await accept.ExecuteScalarAsync(cancellationToken);
             if (role is null || role is DBNull)
             {
+                await using var expire = new NpgsqlCommand("""
+                    UPDATE public.institution_memberships
+                    SET status = 'expired'
+                    WHERE institution_id = @institution_id AND user_id = @user_id
+                      AND status = 'pending' AND invitation_expires_at <= now()
+                    RETURNING user_id;
+                    """, connection, transaction);
+                expire.Parameters.AddWithValue("institution_id", institutionId);
+                expire.Parameters.AddWithValue("user_id", userId);
+                var expiredUser = await expire.ExecuteScalarAsync(cancellationToken);
+                if (expiredUser is Guid)
+                {
+                    await RecordAuditAsync(connection, transaction, institutionId, userId,
+                        "institution.invitation_expired", "membership",
+                        userId.ToString("D"), cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+                    return "invitation_expired";
+                }
                 await transaction.RollbackAsync(cancellationToken);
                 return "invitation_not_found";
             }
@@ -716,6 +757,36 @@ public sealed class InstitutionStore : IAsyncDisposable
 
         await RecordAuditAsync(connection, transaction, institutionId, userId,
             "institution.invitation_accepted", "membership", userId.ToString("D"), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
+    }
+
+    public async Task<string?> DeclineInvitationAsync(
+        Guid userId, Guid institutionId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var decline = new NpgsqlCommand("""
+            UPDATE public.institution_memberships
+            SET status = 'revoked'
+            WHERE institution_id = @institution_id
+              AND user_id = @user_id
+              AND status = 'pending'
+              AND invitation_expires_at > now()
+            RETURNING user_id;
+            """, connection, transaction);
+        decline.Parameters.AddWithValue("institution_id", institutionId);
+        decline.Parameters.AddWithValue("user_id", userId);
+        var declined = await decline.ExecuteScalarAsync(cancellationToken);
+        if (declined is not Guid)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return "invitation_not_found";
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, userId,
+            "institution.invitation_declined", "membership", userId.ToString("D"), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return null;
     }
