@@ -63,7 +63,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           : jsonDecode(utf8.decode(response.bodyBytes));
       final code = body is Map ? body['code']?.toString() : null;
       throw Exception(switch (code) {
-        'invalid_credentials' => 'كلمة المرور الحالية غير صحيحة.',
+        'current_password_incorrect' => 'كلمة المرور الحالية غير صحيحة.',
         'weak_password' => 'كلمة المرور الجديدة ضعيفة.',
         'password_policy' => 'يجب أن تكون كلمة المرور بين 12 و256 محرفاً.',
         _ => (body is Map ? body['message'] ?? body['title'] : null)?.toString() ??
