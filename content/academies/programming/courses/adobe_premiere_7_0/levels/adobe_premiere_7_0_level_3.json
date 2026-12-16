@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_premiere_7_0_level_3",
+  "courseId": "adobe_premiere_7_0",
+  "title": {
+    "ar": "المتوسط",
+    "en": "Intermediate"
+  },
+  "description": {
+    "ar": "مستوى المتوسط في تحرير الفيديو باستخدام أدوبي بريمير 7.0.",
+    "en": "Intermediate video editing level for Adobe Premiere 7.0."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_premiere_7_0_level_3_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_premiere_7_0_l3_d1",
+          "title": {
+            "ar": "المونتاج متعدد المسارات",
+            "en": "Multitrack editing"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم مسارات فيديو وصوت متعددة لتركيب اللقطات والعناوين والموسيقى والتعليق الصوتي. اقفل المسارات غير المطلوبة وسمّها لتقليل أخطاء التحرير.",
+                  "en": "Use multiple video and audio tracks to combine footage, titles, music and narration. Lock unused tracks and label tracks to prevent editing mistakes."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l3_d2",
+          "title": {
+            "ar": "التحكم بالسرعة والحركة",
+            "en": "Speed and motion control"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "غيّر سرعة المقطع أو اعكس اتجاهه عند الحاجة، وافهم أثر ذلك على الصوت والإطارات. استخدم الحركة البطيئة باعتدال وتحقق من سلاسة الإطارات الناتجة.",
+                  "en": "Change clip speed or reverse playback when needed. Understand effects on audio and frames, and check slow-motion smoothness."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l3_d3",
+          "title": {
+            "ar": "تصحيح اللون الأساسي",
+            "en": "Basic color correction"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "وازن السطوع والتباين وتوازن اللون الأبيض باستخدام أدوات التصحيح المتاحة في الإصدار. طابق اللقطات المتجاورة حتى لا يظهر اختلاف لوني مشتت.",
+                  "en": "Balance exposure, contrast and white balance with the correction tools available in the version. Match adjacent shots to avoid distracting color shifts."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l3_d4",
+          "title": {
+            "ar": "المؤثرات والفلاتر",
+            "en": "Effects and filters"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "طبّق المؤثرات على المقاطع أو المسارات، وعدّل خصائصها تدريجياً. احتفظ بنسخة من المقطع قبل المعالجة، وتجنب تكديس المؤثرات التي تبطئ المعاينة.",
+                  "en": "Apply effects to clips or tracks and adjust parameters gradually. Keep an untreated source and avoid stacking effects that slow preview."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l3_d5",
+          "title": {
+            "ar": "المزامنة والعمل مع الصوت الخارجي",
+            "en": "Synchronizing external audio"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "زامن الصوت المسجل خارج الكاميرا مع الصورة باستخدام شكل الموجة أو علامة مرجعية. تحقق من تزامن الحوار في بداية المشهد ونهايته قبل اعتماد المقطع.",
+                  "en": "Synchronize externally recorded audio with video using waveforms or a reference cue. Check dialogue sync at both the beginning and end."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_premiere_7_0_level_3_quiz",
+      "title": {
+        "ar": "اختبار المستوى 3",
+        "en": "Level 3 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_premiere_7_0_level_3_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا تستخدم مسارات متعددة؟",
+            "en": "Why use multiple tracks?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تركيب الصورة والعناوين والصوت بصورة مستقلة",
+                "en": "To layer picture, titles and audio independently"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة حجم الشاشة",
+                "en": "To enlarge the screen"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تغيير نظام الملفات",
+                "en": "To change the file system"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "حذف التسلسل",
+                "en": "To delete the sequence"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_3_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي قد يحدث عند تغيير سرعة المقطع؟",
+            "en": "What may happen when clip speed changes?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "يتغير زمنه وقد يتأثر الصوت والإطارات",
+                "en": "Duration changes and audio or frames may be affected"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تتغير أسماء الملفات فقط",
+                "en": "Only file names change"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تختفي كل المسارات",
+                "en": "All tracks disappear"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "يتغير لون المشروع",
+                "en": "The project color changes"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_3_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما هدف تصحيح اللون الأساسي؟",
+            "en": "What is the goal of basic color correction?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "موازنة التعريض والتباين وتوازن الأبيض",
+                "en": "Balance exposure, contrast and white balance"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إضافة ترجمة",
+                "en": "Add subtitles"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ضغط الملف",
+                "en": "Compress the file"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير معدل الإطارات فقط",
+                "en": "Change frame rate only"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_3_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا لا تكدس المؤثرات بلا حاجة؟",
+            "en": "Why avoid stacking unnecessary effects?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "لتجنب بطء المعاينة والمعالجة غير الضرورية",
+                "en": "To prevent slow previews and needless processing"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لزيادة عدد اللقطات",
+                "en": "To increase the number of shots"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لإخفاء الصوت",
+                "en": "To hide audio"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لمنع الحفظ",
+                "en": "To prevent saving"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_3_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما طريقة شائعة لمزامنة الصوت الخارجي؟",
+            "en": "How can external audio commonly be synchronized?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "مقارنة شكل الموجة أو علامة مرجعية",
+                "en": "Compare waveforms or a reference cue"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تغيير حجم الخط",
+                "en": "Change font size"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إضافة انتقال بصري",
+                "en": "Add a visual transition"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير اسم الملف",
+                "en": "Rename the file"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
+    "levelNumber": 3
+  }
+}

@@ -414,23 +414,10 @@ public sealed class ContentAuthoringStore(
             // fields in the submitted JSON document.
             updatedCourse["status"] = originalCourse["status"]?.DeepClone();
             updatedCourse["visibility"] = originalCourse["visibility"]?.DeepClone();
-            if (originalCourse["provenance"] is JsonObject originalProvenance
-                && originalProvenance.ContainsKey("reviewStatus"))
-            {
-                if (updatedCourse["provenance"] is not JsonObject updatedProvenance)
-                {
-                    updatedProvenance = new JsonObject();
-                    updatedCourse["provenance"] = updatedProvenance;
-                }
-                foreach (var serverField in new[]
-                {
-                    "createdByUserId", "reviewStatus", "reviewedByUserId", "reviewedAt", "reviewNotes"
-                })
-                {
-                    if (originalProvenance.ContainsKey(serverField))
-                        updatedProvenance[serverField] = originalProvenance[serverField]?.DeepClone();
-                }
-            }
+            if (originalCourse["provenance"] is JsonObject originalProvenance)
+                updatedCourse["provenance"] = originalProvenance.DeepClone();
+            else
+                updatedCourse.Remove("provenance");
             // Level references are server-managed: a course edit must not be able to
             // detach existing level documents by submitting a shortened or empty array.
             updatedCourse["levelRefs"] = originalCourse["levelRefs"]?.DeepClone() ?? new JsonArray();
@@ -722,6 +709,7 @@ public sealed class ContentAuthoringStore(
             expectedVersion, root =>
             {
                 var updated = (JsonObject)replacement.DeepClone();
+                PreserveEditorialMetadata(updated, root);
                 root.Clear();
                 foreach (var property in updated)
                     root[property.Key] = property.Value?.DeepClone();
@@ -981,6 +969,7 @@ public sealed class ContentAuthoringStore(
                 if (lessonVersion < 1) return "invalid_lesson_version";
                 if (lessonVersion == int.MaxValue) return "version_exhausted";
                 var updated = (JsonObject)replacement.DeepClone();
+                PreserveEditorialMetadata(updated, old);
                 updated["order"] = old["order"]?.DeepClone();
                 updated["contentVersion"] = lessonVersion + 1;
                 lessons[index] = updated;
@@ -988,6 +977,86 @@ public sealed class ContentAuthoringStore(
             }
             return "lesson_not_found";
         }, cancellationToken);
+    }
+
+    public async Task<ContentWriteResult> ReviewLevelContentAsync(
+        string academyId, string courseId, string levelId, string documentType, string documentId,
+        string decision, string reviewerId, string? notes, int expectedVersion,
+        CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId) || !Safe(documentId)
+            || !Guid.TryParse(reviewerId, out _))
+            return Fail("invalid_identifier");
+        if (documentType is not ("level" or "lesson" or "assessment"))
+            return Fail("invalid_review_document_type");
+        if (documentType == "level" && documentId != levelId)
+            return Fail("document_identity_mismatch");
+        if (decision is not ("approve" or "reject"))
+            return Fail("invalid_review_decision");
+        var normalizedNotes = notes?.Trim();
+        if (decision == "reject" && string.IsNullOrWhiteSpace(normalizedNotes))
+            return Fail("review_rejection_reason_required");
+        if (normalizedNotes is { Length: > 2000 }) return Fail("review_notes_too_long");
+
+        return await MutateLevelAsync(
+            LevelPath(academyId, courseId, levelId), academyId, courseId, levelId,
+            expectedVersion, root =>
+            {
+                JsonObject? target = null;
+                if (documentType == "level")
+                {
+                    target = root;
+                }
+                else if (documentType == "lesson")
+                {
+                    target = (root["units"] as JsonArray ?? new JsonArray())
+                        .OfType<JsonObject>()
+                        .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                        .FirstOrDefault(item => ReadString(item["id"]) == documentId);
+                }
+                else
+                {
+                    target = (root["assessments"] as JsonArray ?? new JsonArray())
+                        .OfType<JsonObject>()
+                        .FirstOrDefault(item => ReadString(item["id"]) == documentId);
+                }
+
+                if (target is null) return "review_document_not_found";
+                var creatorId = ReadString(target["provenance"]?["createdByUserId"])
+                    ?? ReadString(target["createdByUserId"]);
+                if (Guid.TryParse(creatorId, out var creatorGuid)
+                    && Guid.TryParse(reviewerId, out var reviewerGuid)
+                    && creatorGuid == reviewerGuid)
+                    return "creator_cannot_review_own_content";
+                var status = ReadString(target["status"]);
+                var reviewStatus = documentType == "level"
+                    ? ReadString(target["provenance"]?["reviewStatus"]) ?? ReadString(target["reviewStatus"])
+                    : ReadString(target["reviewStatus"]);
+                if (status is not ("draft" or "review")
+                    || reviewStatus is not ("needs_review" or "in_review" or "rejected"))
+                    return "document_not_awaiting_review";
+
+                var approved = decision == "approve";
+                target["status"] = approved ? "published" : "draft";
+                target["reviewStatus"] = approved ? "approved" : "rejected";
+                target["reviewedByUserId"] = reviewerId;
+                target["reviewedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                target["reviewNotes"] = normalizedNotes;
+                if (documentType == "level")
+                {
+                    var provenance = target["provenance"] as JsonObject;
+                    if (provenance is null)
+                    {
+                        provenance = new JsonObject();
+                        target["provenance"] = provenance;
+                    }
+                    provenance["reviewStatus"] = approved ? "approved" : "rejected";
+                    provenance["reviewedByUserId"] = reviewerId;
+                    provenance["reviewedAt"] = target["reviewedAt"]?.DeepClone();
+                    provenance["reviewNotes"] = normalizedNotes;
+                }
+                return null;
+            }, cancellationToken);
     }
 
     public async Task<ContentWriteResult> AddAssessmentAsync(
@@ -1064,10 +1133,30 @@ public sealed class ContentAuthoringStore(
             if (assessmentVersion < 1) return "invalid_assessment_version";
             if (assessmentVersion == int.MaxValue) return "version_exhausted";
             var updated = (JsonObject)replacement.DeepClone();
+            PreserveEditorialMetadata(updated, old);
             updated["version"] = assessmentVersion + 1;
             assessments[index] = updated;
             return null;
         }, cancellationToken);
+    }
+
+    // Moderation state and provenance are server-owned. Content replacement
+    // requests may edit the learning material, but cannot publish, approve,
+    // reject, or rewrite who created/reviewed an existing document.
+    private static void PreserveEditorialMetadata(JsonObject updated, JsonObject original)
+    {
+        foreach (var field in new[] { "status", "reviewStatus" })
+        {
+            if (original.ContainsKey(field))
+                updated[field] = original[field]?.DeepClone();
+            else
+                updated.Remove(field);
+        }
+
+        if (original["provenance"] is JsonObject provenance)
+            updated["provenance"] = provenance.DeepClone();
+        else
+            updated.Remove("provenance");
     }
 
     private async Task<ContentWriteResult> UpdateDocumentAsync(

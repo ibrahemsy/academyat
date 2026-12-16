@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_photoshop_level_2",
+  "courseId": "adobe_photoshop",
+  "title": {
+    "en": "Beginner",
+    "ar": "المبتدئ"
+  },
+  "description": {
+    "ar": "مستوى المبتدئ في Adobe Photoshop.",
+    "en": "Beginner Adobe Photoshop level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_photoshop_level_2_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_photoshop_l2_d1",
+          "title": {
+            "ar": "القص والاستقامة وتكوين الصورة",
+            "en": "القص والاستقامة وتكوين الصورة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Crop لتحديد إطار الصورة وتسوية الأفق. حافظ على النسب عند تغيير الأبعاد، وراجع نقاط الاهتمام والحواف قبل اعتماد القص. ميّز بين قص الصورة وقص مساحة اللوحة.",
+                  "en": "Use Crop to reframe and straighten an image. Preserve aspect ratio and review focal points and edges before committing."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l2_d2",
+          "title": {
+            "ar": "السطوع والتباين والمستويات",
+            "en": "السطوع والتباين والمستويات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط Exposure وBrightness/Contrast وLevels عبر Adjustment Layers. راقب تفاصيل الظلال والإضاءات وتجنب قص القيم إلى الأسود أو الأبيض. قارن قبل وبعد باستخدام إظهار طبقة التعديل وإخفائها.",
+                  "en": "Adjust exposure, brightness, contrast and levels with adjustment layers. Preserve shadow and highlight detail and avoid clipping."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l2_d3",
+          "title": {
+            "ar": "الألوان وHue/Saturation وColor Balance",
+            "en": "الألوان وHue/Saturation وColor Balance"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "عدّل درجة اللون والتشبع والتوازن اللوني بصورة تدريجية. استخدم قناع طبقة التعديل لتطبيق اللون على منطقة محددة، وراقب لون البشرة والعناصر المحايدة كي لا تنحرف بصورة غير طبيعية.",
+                  "en": "Use Hue/Saturation and Color Balance gradually. Mask adjustments to selected regions and keep skin tones and neutral objects natural."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l2_d4",
+          "title": {
+            "ar": "إزالة العيوب البسيطة",
+            "en": "إزالة العيوب البسيطة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Spot Healing Brush وHealing Brush وClone Stamp لإزالة الغبار أو العيوب الصغيرة. اختر عينة مناسبة، وغيّر حجم الفرشاة، واعمل على طبقة فارغة عند استخدام Sample All Layers متى أمكن.",
+                  "en": "Use Spot Healing, Healing Brush and Clone Stamp for small blemishes. Sample carefully and work on a separate layer when practical."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l2_d5",
+          "title": {
+            "ar": "النصوص والأشكال",
+            "en": "النصوص والأشكال"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف نصاً نقطياً أو فقرياً، واضبط الخط والحجم والمحاذاة والتباعد. استخدم Shape Layers للأشكال المتجهية، وحافظ على التباين والهرمية البصرية عند إعداد ملصق بسيط.",
+                  "en": "Add point or paragraph text and control typography. Create vector shape layers and use contrast and visual hierarchy in a simple poster."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 2
+  }
+}

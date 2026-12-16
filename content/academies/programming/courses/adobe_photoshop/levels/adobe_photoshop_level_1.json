@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_photoshop_level_1",
+  "courseId": "adobe_photoshop",
+  "title": {
+    "en": "Foundation",
+    "ar": "التأسيسي"
+  },
+  "description": {
+    "ar": "مستوى التأسيسي في Adobe Photoshop.",
+    "en": "Foundation Adobe Photoshop level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_photoshop_level_1_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_photoshop_l1_d1",
+          "title": {
+            "ar": "التعرف إلى واجهة Photoshop",
+            "en": "التعرف إلى واجهة Photoshop"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "التعرف إلى مساحة العمل وشريط الأدوات واللوحات وشريط الخيارات وشريط الحالة. افهم الفرق بين فتح صورة وإنشاء مستند جديد، وتعلم تكبير العرض وتحريك مساحة العمل وإعادة ترتيب اللوحات. احفظ نسخة عمل بصيغة PSD قبل التصدير حتى تبقى الطبقات قابلة للتحرير.",
+                  "en": "Explore the workspace, toolbar, panels, options bar and status bar. Learn to create or open a document, zoom, pan, arrange panels and save an editable PSD."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l1_d2",
+          "title": {
+            "ar": "إنشاء المستندات وحجم الصورة",
+            "en": "إنشاء المستندات وحجم الصورة"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اختر أبعاد المستند بالبكسل للأعمال الرقمية، واضبط الدقة ووحدة القياس بحسب وسيط الإخراج. ميّز بين أبعاد الصورة وحجم الملف، وبين تغيير حجم الصورة وتغيير حجم مساحة اللوحة. لا ترفع الدقة وحدها على أنها وسيلة لاستعادة تفاصيل غير موجودة.",
+                  "en": "Choose pixel dimensions for digital work and set resolution and units for the output medium. Distinguish image size from canvas size and understand that increasing resolution cannot recreate missing detail."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l1_d3",
+          "title": {
+            "ar": "فتح الصور وحفظها وتصديرها",
+            "en": "فتح الصور وحفظها وتصديرها"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "تعرف إلى صيغ PSD وJPEG وPNG وTIFF واستخدام كل منها. استخدم Save As أو Save a Copy بحسب إصدار البرنامج، وصدّر نسخة مناسبة للويب مع فحص الأبعاد والملف اللوني وحجم الملف. احتفظ بالأصل دون تعديل مباشر.",
+                  "en": "Compare PSD, JPEG, PNG and TIFF. Save an editable master, export a delivery copy and verify dimensions, color profile and file size."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l1_d4",
+          "title": {
+            "ar": "أدوات التحديد الأساسية",
+            "en": "أدوات التحديد الأساسية"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Marquee وLasso وObject/Quick Selection لتحديد أجزاء الصورة. تعلم إضافة التحديد وطرحه وتقاطع التحديد، وتحسين الحواف عند الحاجة. التحديد يحدد أين سيطبق التعديل ولا يغير الصورة بذاته.",
+                  "en": "Use Marquee, Lasso and Quick/Object Selection tools. Add, subtract and intersect selections, then refine edges when needed."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l1_d5",
+          "title": {
+            "ar": "الطبقات ومبدأ التحرير غير الإتلافي",
+            "en": "الطبقات ومبدأ التحرير غير الإتلافي"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "افهم ترتيب الطبقات وإظهارها وإخفاءها وتسميتها وتجميعها. استخدم الأقنعة بدلاً من الحذف الدائم، واحتفظ بطبقة الأصل. أنشئ نسخة عمل منظمة وسمّ الطبقات بأسماء تصف وظيفتها.",
+                  "en": "Understand layer order, visibility, naming and groups. Prefer masks over permanent deletion and preserve the original layer for non-destructive editing."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 1
+  }
+}

@@ -30,6 +30,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
+builder.Services.AddSingleton<PlatformBillingStore>();
 builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
@@ -158,6 +159,17 @@ builder.Services.AddRateLimiter(options =>
                 AutoReplenishment = true
             }));
     options.AddPolicy("media-access", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.AddPolicy("course-orders", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirstValue(ClaimTypes.NameIdentifier)
                 ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -586,11 +598,15 @@ app.MapPost("/api/v1/auth/register", async (
             "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
         };
-    await store.RecordAuditEventAsync(user!.Id, request.AcademyId, "student.registered", "membership",
+    var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
+    if (refreshToken is null)
+        return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
+    await store.RecordAuditEventAsync(user.Id, request.AcademyId, "student.registered", "membership",
         user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
     return Results.Ok(new
     {
         accessToken = tokens.Create(user),
+        refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
         membershipStatus,
@@ -617,13 +633,48 @@ app.MapPost("/api/v1/auth/login", async (
             // Invalid password, unknown account, disabled account and lockout intentionally share one response.
             _ => Results.Unauthorized()
         };
+    var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
+    if (refreshToken is null)
+        return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
     return Results.Ok(new
     {
-        accessToken = tokens.Create(user!),
+        accessToken = tokens.Create(user),
+        refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
-        user = new { id = user!.Id, email = user.Email, role = user.Role }
+        user = new { id = user.Id, email = user.Email, role = user.Role }
     });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/refresh", async (
+    RefreshTokenRequest request,
+    IdentityStore store,
+    AuthTokenService tokens,
+    CancellationToken ct) =>
+{
+    var (user, refreshToken, error) =
+        await store.RotateRefreshSessionAsync(request.RefreshToken ?? string.Empty, ct);
+    if (error == "database_unavailable")
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (error is not null || user is null || refreshToken is null)
+        return Results.Unauthorized();
+    return Results.Ok(new
+    {
+        accessToken = tokens.Create(user),
+        refreshToken,
+        tokenType = "Bearer",
+        expiresIn = 1800,
+        user = new { id = user.Id, email = user.Email, role = user.Role }
+    });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/logout", async (
+    RefreshTokenRequest request,
+    IdentityStore store,
+    CancellationToken ct) =>
+{
+    await store.RevokeRefreshSessionAsync(request.RefreshToken, ct);
+    return Results.NoContent();
 }).RequireRateLimiting("auth");
 
 
@@ -680,6 +731,153 @@ app.MapGet("/api/v1/creator/channels", async (
     if (!creators.IsAvailable)
         return Results.Problem(title: "Creator database is not configured", statusCode: 503);
     return Results.Ok(await creators.ListChannelsAsync(userId.Value, ct));
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/subscription-plans", async (
+    PlatformBillingStore billing, CancellationToken ct) =>
+{
+    if (!billing.IsAvailable)
+        return Results.Problem(title: "Billing database is not configured", statusCode: 503);
+    return Results.Ok(await billing.ListPlansAsync(ct));
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/subscription-plans", async (
+    CreatePlatformSubscriptionPlanRequest request, PlatformBillingStore billing,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!billing.IsAvailable)
+        return Results.Problem(title: "Billing database is not configured", statusCode: 503);
+    var created = await billing.CreatePlanAsync(
+        request.PlanKey, request.DisplayName, request.BillingInterval,
+        request.CurrencyCode, request.Provider, request.CountryCode,
+        request.ProviderProductId, request.AmountMinor, actorId.Value, ct);
+    if (created.Error is not null)
+        return created.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Billing database is not configured", statusCode: 503),
+            "plan_key_already_exists" => Results.Conflict(new { code = created.Error }),
+            _ => Results.BadRequest(new { code = created.Error })
+        };
+    await identity.RecordAuditEventAsync(actorId, null, "billing.subscription_plan_created",
+        "subscription_plan", created.Id!.Value.ToString("D"),
+        new JsonObject { ["planKey"] = request.PlanKey, ["billingInterval"] = request.BillingInterval,
+            ["currencyCode"] = request.CurrencyCode, ["provider"] = request.Provider,
+            ["amountMinor"] = request.AmountMinor }, ct);
+    return Results.Created("/api/v1/admin/subscription-plans/" + created.Id,
+        new { id = created.Id, planKey = request.PlanKey });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/subscription-plans/{planId:guid}/prices", async (
+    Guid planId, AddPlatformPriceRequest request, PlatformBillingStore billing,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!billing.IsAvailable)
+        return Results.Problem(title: "Billing database is not configured", statusCode: 503);
+    var error = await billing.AddPriceAsync(
+        planId, request.CurrencyCode, request.Provider, request.CountryCode,
+        request.ProviderProductId, request.AmountMinor, request.Reason, actorId.Value, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Billing database is not configured", statusCode: 503),
+            "subscription_plan_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    await identity.RecordAuditEventAsync(actorId, null, "billing.subscription_price_changed",
+        "subscription_plan", planId.ToString("D"),
+        new JsonObject { ["currencyCode"] = request.CurrencyCode, ["provider"] = request.Provider,
+            ["countryCode"] = request.CountryCode, ["amountMinor"] = request.AmountMinor,
+            ["reason"] = request.Reason }, ct);
+    return Results.NoContent();
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/creator/payout-requests", async (
+    CreateCreatorPayoutRequest request, CreatorWorkspaceStore creators,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var created = await creators.CreatePayoutRequestAsync(
+        userId.Value, request.CurrencyCode, request.AmountMinor,
+        request.PayoutProvider, request.DestinationReference, ct);
+    if (created.Error is not null)
+        return created.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Creator database is not configured", statusCode: 503),
+            "active_creator_workspace_required" => Results.Conflict(new { code = created.Error }),
+            "insufficient_available_balance" => Results.Conflict(new { code = created.Error }),
+            _ => Results.BadRequest(new { code = created.Error })
+        };
+    await identity.RecordAuditEventAsync(userId, null, "creator.payout_requested",
+        "creator_payout_request", created.RequestId!.Value.ToString("D"),
+        new JsonObject { ["currencyCode"] = request.CurrencyCode,
+            ["amountMinor"] = request.AmountMinor, ["payoutProvider"] = request.PayoutProvider }, ct);
+    return Results.Created("/api/v1/creator/payout-requests/" + created.RequestId,
+        new { id = created.RequestId, status = "requested" });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/creator-payout-requests", async (
+    string? status, int? limit, int? offset, CreatorWorkspaceStore creators,
+    CancellationToken ct) =>
+{
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var allowed = new[] { "requested", "under_review", "approved", "processing", "paid", "rejected", "failed", "cancelled" };
+    if (!string.IsNullOrWhiteSpace(status) && !allowed.Contains(status, StringComparer.Ordinal))
+        return Results.BadRequest(new { code = "invalid_payout_status_filter" });
+    if (!CourseOrderListPaginationPolicy.TryResolvePage(limit, offset, out var pageLimit, out var pageOffset))
+        return Results.BadRequest(new { code = "invalid_payout_pagination" });
+    var requests = await creators.ListAdminPayoutRequestsAsync(status, pageLimit, pageOffset, ct);
+    return Results.Ok(new { requests, limit = pageLimit, offset = pageOffset });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/creator-payout-requests/{requestId:guid}/review", async (
+    Guid requestId, ReviewCreatorPayoutRequest request, CreatorWorkspaceStore creators,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(reviewerId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var error = await creators.ReviewPayoutRequestAsync(
+        requestId, reviewerId.Value, request.Status, request.ProviderPayoutReference, ct);
+    if (error is not null)
+        return error switch
+        {
+            "payout_request_not_found" => Results.NotFound(new { code = error }),
+            "invalid_payout_transition" or "payout_balance_no_longer_available" =>
+                Results.Conflict(new { code = error }),
+            "database_unavailable" => Results.Problem(title: "Creator database is not configured", statusCode: 503),
+            _ => Results.BadRequest(new { code = error })
+        };
+    await identity.RecordAuditEventAsync(reviewerId, null, "creator.payout_reviewed",
+        "creator_payout_request", requestId.ToString("D"),
+        new JsonObject { ["status"] = request.Status,
+            ["providerPayoutReference"] = request.ProviderPayoutReference }, ct);
+    return Results.NoContent();
+}).RequireAuthorization("SuperAdmin");
+
+app.MapGet("/api/v1/creator/finance", async (
+    CreatorWorkspaceStore creators, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(userId.Value, ct)) return Results.Forbid();
+    if (!creators.IsAvailable)
+        return Results.Problem(title: "Creator database is not configured", statusCode: 503);
+    var snapshot = await creators.GetFinanceSnapshotAsync(userId.Value, ct);
+    return snapshot is null
+        ? Results.NotFound(new { code = "creator_workspace_not_found" })
+        : Results.Ok(snapshot);
 }).RequireAuthorization();
 
 app.MapPost("/api/v1/creator/channels/youtube", async (
@@ -905,6 +1103,180 @@ app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyI
         : Results.Content(sessions, "application/json; charset=utf-8");
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/learning/orders", async (
+    int? limit, int? offset, ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var learnerId = ActorId(principal);
+    if (learnerId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (!CourseOrderListPaginationPolicy.TryResolvePage(limit, offset, out var pageSize, out var pageOffset))
+        return Results.BadRequest(new
+        {
+            code = "invalid_order_pagination",
+            minimumLimit = 1,
+            maximumLimit = CourseOrderListPaginationPolicy.MaximumLimit,
+            minimumOffset = 0,
+            maximumOffset = CourseOrderListPaginationPolicy.MaximumOffset
+        });
+    // Fetch one extra row even at the maximum page size so hasMore remains
+    // accurate for clients requesting 100 rows per page.
+    var page = await identity.ListLearnerCourseOrdersAsync(
+        learnerId.Value, pageSize + 1, pageOffset, ct);
+    var hasMore = page.Count > pageSize;
+    var orders = hasMore ? page.Take(pageSize).ToArray() : page;
+    return Results.Ok(new { count = orders.Length, limit = pageSize, offset = pageOffset, hasMore, orders });
+}).RequireAuthorization().RequireRateLimiting("course-orders");
+
+app.MapGet("/api/v1/learning/orders/{orderId:guid}", async (
+    Guid orderId, ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var learnerId = ActorId(principal);
+    if (learnerId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    var order = await identity.GetCourseOrderAsync(learnerId.Value, orderId, ct);
+    return order is null ? Results.NotFound(new { code = "course_order_not_found" }) : Results.Ok(order);
+}).RequireAuthorization().RequireRateLimiting("course-orders");
+
+app.MapGet("/api/v1/admin/academies/{academyId}/orders", async (
+    string academyId, string? status, int? limit, int? offset,
+    ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (!CourseOrderListPaginationPolicy.TryResolvePage(limit, offset, out var pageSize, out var pageOffset))
+        return Results.BadRequest(new
+        {
+            code = "invalid_order_pagination",
+            minimumLimit = 1,
+            maximumLimit = CourseOrderListPaginationPolicy.MaximumLimit,
+            minimumOffset = 0,
+            maximumOffset = CourseOrderListPaginationPolicy.MaximumOffset
+        });
+    var allowedStatuses = new[]
+    {
+        "pending_payment", "pending_manual_review", "paid", "failed",
+        "cancelled", "partially_refunded", "refunded"
+    };
+    if (status is not null && !allowedStatuses.Contains(status, StringComparer.Ordinal))
+        return Results.BadRequest(new { code = "invalid_order_status" });
+    if (!await identity.HasAcademyRoleAsync(
+            reviewerId.Value, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var page = await identity.ListAcademyCourseOrdersAsync(
+        reviewerId.Value, academyId, status, pageSize + 1, pageOffset, ct);
+    var hasMore = page.Count > pageSize;
+    var orders = hasMore ? page.Take(pageSize).ToArray() : page;
+    return Results.Ok(new { academyId, count = orders.Count, limit = pageSize, offset = pageOffset, hasMore, orders });
+}).RequireAuthorization().RequireRateLimiting("course-orders");
+
+app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-review", async (
+    string academyId, Guid orderId, ReviewManualCheckoutRequest request,
+    ClaimsPrincipal principal, IdentityStore identity, CancellationToken ct) =>
+{
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+    if (!ManualCourseOrderReviewPolicy.IsValid(request.Decision, request.Note))
+        return Results.BadRequest(new { code = "invalid_manual_review" });
+    if (!await identity.HasAcademyRoleAsync(
+            reviewerId.Value, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+
+    var error = await identity.ReviewManualCourseOrderAsync(
+        orderId, academyId, reviewerId.Value, request.Decision, request.Note?.Trim(), ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "order_not_reviewable_or_reviewer_forbidden" or "learner_membership_not_active" => Results.Conflict(new { code = error }),
+            "manual_review_conflict" or "enrollment_payment_link_conflict" or "enrollment_state_conflict" or "order_items_invalid" => Results.Conflict(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+
+    return Results.Ok(new
+    {
+        orderId,
+        status = request.Decision == "approve" ? "paid" : "failed",
+        enrollmentCreated = request.Decision == "approve"
+    });
+}).RequireAuthorization().RequireRateLimiting("course-orders");
+
+app.MapPost("/api/v1/learning/checkout/manual", async (
+    CreateManualCheckoutRequest request, HttpRequest httpRequest, ClaimsPrincipal principal,
+    IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (string.IsNullOrWhiteSpace(request.AcademyId) || request.AcademyId.Length > 128
+        || string.IsNullOrWhiteSpace(request.CourseId) || request.CourseId.Length > 128
+        || !ManualCheckoutEvidencePolicy.IsValid(request.PaymentMethod, request.EvidenceReference))
+        return Results.BadRequest(new { code = "invalid_checkout_request" });
+
+    var idempotencyKey = httpRequest.Headers["Idempotency-Key"].ToString().Trim();
+    if (idempotencyKey.Length is < 8 or > 128)
+        return Results.BadRequest(new { code = "idempotency_key_required" });
+
+    var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
+    if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
+
+    // Paid checkout fails closed until the deployment explicitly configures the
+    // ISO 4217 currencies it supports for manual collection and reconciliation.
+    var allowedCurrencies = builder.Configuration.GetSection("Payments:AllowedCurrencies")
+        .GetChildren()
+        .Select(entry => entry.Value?.Trim().ToUpperInvariant())
+        .OfType<string>()
+        .Where(code => code.Length > 0)
+        .ToHashSet(StringComparer.Ordinal);
+    if (allowedCurrencies.Count == 0)
+        return Results.Problem(
+            title: "Payment currency allowlist is not configured",
+            detail: "Configure Payments:AllowedCurrencies before accepting paid checkout requests.",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    if (!CourseCheckoutPricingPolicy.TryResolve(
+            course, request.CourseId, out var resolvedPrice, out var pricingError, allowedCurrencies))
+        return Results.Json(new { code = pricingError }, statusCode: 422);
+
+    var currencyCode = resolvedPrice!.CurrencyCode;
+    var amountMinor = resolvedPrice.AmountMinor;
+    var discountMinor = resolvedPrice.DiscountMinor;
+    var titleJson = resolvedPrice.TitleJson;
+    var snapshotJson = resolvedPrice.SnapshotJson;
+
+    var result = await identity.CreateManualCourseOrderAsync(
+        userId.Value, request.AcademyId, request.CourseId, request.PaymentMethod,
+        idempotencyKey, currencyCode, amountMinor, discountMinor,
+        titleJson, snapshotJson, request.EvidenceReference?.Trim(), ct);
+
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "active_student_membership_required" => Results.Forbid(),
+            "course_enrollment_exists" or "enrollment_state_conflict" or "idempotency_key_conflict" or "checkout_order_pending" => Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+
+    var response = new
+    {
+        orderId = result.OrderId,
+        status = result.Status,
+        paymentMethod = request.PaymentMethod,
+        currencyCode,
+        subtotalMinor = amountMinor,
+        discountMinor,
+        totalMinor = amountMinor - discountMinor,
+        replayed = result.Replayed,
+        enrollmentCreated = false
+    };
+    return result.Replayed
+        ? Results.Ok(response)
+        : Results.Created($"/api/v1/learning/orders/{result.OrderId}", response);
+}).RequireAuthorization().RequireRateLimiting("course-orders");
+
 app.MapPost("/api/v1/learning/enrollments", async (
     CreateEnrollmentRequest request, ClaimsPrincipal principal, IdentityStore identity,
     CourseContentStore content, CancellationToken ct) =>
@@ -913,12 +1285,42 @@ app.MapPost("/api/v1/learning/enrollments", async (
     if (userId is null) return Results.Unauthorized();
     var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
     if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
+
+    // Never create an enrollment for a paid or ambiguously priced course.
+    // Checkout/settlement must release paid enrollment through a trusted server path.
+    using (var courseDocument = JsonDocument.Parse(course))
+    {
+        var root = courseDocument.RootElement;
+        if (!root.TryGetProperty("pricing", out var pricing)
+            || pricing.ValueKind != JsonValueKind.Object
+            || !pricing.TryGetProperty("isFree", out var isFree)
+            || isFree.ValueKind != JsonValueKind.True
+            || !pricing.TryGetProperty("amountMinor", out var amount)
+            || amount.ValueKind != JsonValueKind.Number
+            || !amount.TryGetInt64(out var amountMinor)
+            || amountMinor != 0
+            || (pricing.TryGetProperty("discountMinor", out var discount)
+                && (discount.ValueKind != JsonValueKind.Number
+                    || !discount.TryGetInt64(out var discountMinor)
+                    || discountMinor != 0))
+            || !pricing.TryGetProperty("currencyCode", out var currency)
+            || currency.ValueKind != JsonValueKind.String
+            || currency.GetString() is not { Length: 3 } currencyCode
+            || currencyCode.Any(character => character is < 'A' or > 'Z'))
+        {
+            return Results.Json(
+                new { code = "course_checkout_required" },
+                statusCode: StatusCodes.Status402PaymentRequired);
+        }
+    }
+
     var (enrollmentId, error) = await identity.CreateEnrollmentAsync(
         userId.Value, request.AcademyId, request.CourseId, ct);
     if (error is not null)
         return error switch
         {
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "enrollment_state_conflict" => Results.Conflict(new { code = error }),
             _ => Results.Forbid()
         };
     await identity.RecordAuditEventAsync(userId, request.AcademyId, "course.enrolled", "enrollment",
@@ -1210,11 +1612,18 @@ app.MapPost("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academy
 
 // Public documents contain catalogue metadata only. Private lesson assets and all
 // authoring, learner and institution operations must be protected by authorization.
+app.MapGet("/api/v1/catalog/academies", async (IdentityStore identity, CancellationToken ct) =>
+{
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Academy database is not configured", statusCode: 503);
+    return Results.Ok(await identity.ListActiveAcademiesAsync(ct));
+});
+
 app.MapGet("/api/v1/catalog/courses", async (CourseContentStore store, CancellationToken ct) =>
 {
     try
     {
-        var json = await store.ReadCatalogAsync(ct, includeDrafts: isDevelopment);
+        var json = await store.ReadCatalogAsync(ct);
         return json is null
             ? Results.NotFound(new { code = "catalog_not_seeded" })
             : Results.Content(json, "application/json; charset=utf-8");
@@ -1230,7 +1639,7 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}", async (
 {
     try
     {
-        var json = await store.ReadCourseAsync(academyId, courseId, ct, includeDrafts: isDevelopment);
+        var json = await store.ReadCourseAsync(academyId, courseId, ct);
         return json is null
             ? Results.NotFound(new { code = "course_not_found" })
             : Results.Content(json, "application/json; charset=utf-8");
@@ -1246,7 +1655,7 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 {
     try
     {
-        var json = await store.ReadLevelAsync(academyId, courseId, levelId, ct, includeDrafts: isDevelopment);
+        var json = await store.ReadLevelAsync(academyId, courseId, levelId, ct);
         return json is null
             ? Results.NotFound(new { code = "level_not_found" })
             : Results.Content(json, "application/json; charset=utf-8");
@@ -1342,6 +1751,114 @@ app.MapGet("/api/v1/admin/academies/{academyId}/members", async (
     return Results.Ok(await store.ListMembershipsAsync(academyId, ct));
 }).RequireAuthorization();
 
+
+app.MapPost("/api/v1/admin/academies/{academyId}/invitations", async (
+    string academyId, CreateAcademyInvitationRequest request, IdentityStore store,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var lifetimeDays = request.LifetimeDays ?? 7;
+    var created = await store.CreateAcademyInvitationAsync(
+        academyId, request.Email, request.Role, actorId.Value,
+        TimeSpan.FromDays(lifetimeDays), ct);
+    if (created.Error is not null)
+        return created.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "invalid_email" => Results.BadRequest(new { code = created.Error }),
+            "invalid_membership_role" => Results.BadRequest(new { code = created.Error }),
+            "invalid_invitation_lifetime" => Results.BadRequest(new { code = created.Error }),
+            "pending_invitation_exists" => Results.Conflict(new { code = created.Error }),
+            "academy_not_found" => Results.NotFound(new { code = created.Error }),
+            _ => Results.BadRequest(new { code = created.Error })
+        };
+    await store.RecordAuditEventAsync(actorId, academyId, "academy.invitation_created",
+        "academy_invitation", created.Id!.Value.ToString("D"),
+        new JsonObject { ["email"] = request.Email, ["role"] = request.Role, ["lifetimeDays"] = lifetimeDays }, ct);
+    // The raw secret is returned only once. Share it with the intended recipient
+    // through an approved channel; only its hash is persisted.
+    return Results.Created($"/api/v1/admin/academies/{academyId}/invitations/{created.Id}",
+        new { id = created.Id, email = request.Email, role = request.Role,
+            token = created.Token, expiresInDays = lifetimeDays });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/academies/{academyId}/invitations", async (
+    string academyId, IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    return Results.Ok(await store.ListAcademyInvitationsAsync(academyId, ct));
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/invitations/{invitationId:guid}/revoke", async (
+    string academyId, Guid invitationId, IdentityStore store,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var error = await store.RevokeAcademyInvitationAsync(academyId, invitationId, ct);
+    if (error is not null)
+        return error == "database_unavailable"
+            ? Results.Problem(title: "Identity database is not configured", statusCode: 503)
+            : Results.Conflict(new { code = error });
+    await store.RecordAuditEventAsync(ActorId(principal), academyId, "academy.invitation_revoked",
+        "academy_invitation", invitationId.ToString("D"), null, ct);
+    return Results.NoContent();
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/invitations/{invitationId:guid}/resend", async (
+    string academyId, Guid invitationId, ResendAcademyInvitationRequest request,
+    IdentityStore store, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, store, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var lifetimeDays = request.LifetimeDays ?? 7;
+    var resent = await store.ResendAcademyInvitationAsync(
+        academyId, invitationId, TimeSpan.FromDays(lifetimeDays), ct);
+    if (resent.Error is not null)
+        return resent.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "invalid_invitation_lifetime" => Results.BadRequest(new { code = resent.Error }),
+            "pending_invitation_exists" => Results.Conflict(new { code = resent.Error }),
+            "invitation_not_resendable" => Results.Conflict(new { code = resent.Error }),
+            _ => Results.BadRequest(new { code = resent.Error })
+        };
+    await store.RecordAuditEventAsync(actorId, academyId, "academy.invitation_resent",
+        "academy_invitation", invitationId.ToString("D"),
+        new JsonObject { ["email"] = resent.Email, ["lifetimeDays"] = lifetimeDays }, ct);
+    return Results.Ok(new {
+        id = invitationId, email = resent.Email, role = resent.Role,
+        token = resent.Token, expiresInDays = lifetimeDays
+    });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/academy-invitations/accept", async (
+    AcceptAcademyInvitationRequest request, IdentityStore store,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var accepted = await store.AcceptAcademyInvitationAsync(userId.Value, request.Token, ct);
+    if (accepted.Error is not null)
+        return accepted.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+            "invitation_or_account_not_found" => Results.NotFound(new { code = accepted.Error }),
+            "verified_matching_account_required" => Results.Forbid(),
+            "membership_already_exists" or "invitation_not_usable" or "invitation_expired" =>
+                Results.Conflict(new { code = accepted.Error }),
+            _ => Results.BadRequest(new { code = accepted.Error })
+        };
+    await store.RecordAuditEventAsync(userId, accepted.AcademyId, "academy.invitation_accepted",
+        "membership", userId.Value.ToString("D"), null, ct);
+    return Results.Ok(new { academyId = accepted.AcademyId, status = "active" });
+}).RequireAuthorization().RequireRateLimiting("auth");
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
     string academyId, JsonObject course, ContentAuthoringStore content,
@@ -1464,8 +1981,17 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels", asy
     string academyId, string courseId, CreateLevelRequest request, ContentAuthoringStore content,
     IdentityStore identity, EducatorStore educators, ClaimsPrincipal principal, CancellationToken ct) =>
 {
-    if (!await CanAccessCourseAsync(principal, identity, educators, content, academyId, courseId, ct))
+    // Creating the course structure is an academy-admin operation. Assigned
+    // instructors can edit permitted lesson content, but cannot add levels.
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var levelProvenance = request.Level["provenance"] as JsonObject ?? new JsonObject();
+    request.Level["provenance"] = levelProvenance;
+    levelProvenance["createdByUserId"] = actorId.Value.ToString("D");
+    levelProvenance["reviewStatus"] = "needs_review";
+
     var result = await content.CreateLevelAsync(
         academyId, courseId, request.Level, request.ExpectedCourseVersion, ct);
     if (!result.Success) return ToWriteResult(result);
@@ -1565,6 +2091,37 @@ app.MapGet("/api/v1/instructor/academies/{academyId}/courses/{courseId}/learners
     }));
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/learners", async (
+    string academyId, string courseId, IdentityStore identity,
+    ContentAuthoringStore content, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is unavailable", statusCode: 503);
+    var adminId = ActorId(principal);
+    if (adminId is null) return Results.Unauthorized();
+    if (!await identity.IsActiveUserAsync(adminId.Value, ct)
+        || !await identity.HasAcademyRoleAsync(adminId.Value, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    if (await content.ReadCourseForEditingAsync(academyId, courseId, ct) is null)
+        return Results.NotFound(new { code = "course_not_found" });
+    var learners = await identity.ListAcademyCourseLearnerProgressAsync(academyId, courseId, ct);
+    return Results.Ok(learners.Select(learner => new
+    {
+        enrollmentId = learner.EnrollmentId,
+        studentId = learner.UserId,
+        email = learner.Email,
+        enrollmentStatus = learner.EnrollmentStatus,
+        enrolledAt = learner.EnrolledAt,
+        trackedLessons = learner.TrackedLessons,
+        completedLessons = learner.CompletedLessons,
+        averageProgressPercent = learner.AverageProgressPercent,
+        lastActivityAt = learner.LastActivityAt,
+        assessmentAttempts = learner.AssessmentAttempts,
+        averageAssessmentScore = learner.AverageAssessmentScore,
+        hasIssuedCertificate = learner.HasIssuedCertificate
+    }));
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructors", async (
     string academyId, string courseId, ContentAuthoringStore content,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
@@ -1631,34 +2188,21 @@ app.MapDelete("/api/v1/admin/academies/{academyId}/courses/{courseId}/instructor
 
 app.MapPost("/api/v1/academies/{academyId}/courses/{courseId}/submit-review", async (
     string academyId, string courseId, SubmitCourseForReviewRequest request,
-    ContentAuthoringStore content, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore content, IdentityStore identity, EducatorStore educators,
+    ClaimsPrincipal principal, CancellationToken ct) =>
 {
     var actorId = ActorId(principal);
     if (actorId is null) return Results.Unauthorized();
-    if (principal.IsInRole("super_admin")
-        || !await identity.IsActiveUserAsync(actorId.Value, ct)
-        || !await identity.IsAcademyActiveAsync(academyId, ct))
+    if (principal.IsInRole("super_admin"))
         return Results.Forbid();
 
+    // Reuse the same persisted-identity authorization as course editing:
+    // active account + active academy + academy-admin membership, active
+    // course assignment, or course ownership with an active teaching affiliation.
     var courseJson = await content.ReadCourseForEditingAsync(academyId, courseId, ct);
     if (courseJson is null) return Results.NotFound(new { code = "course_not_found" });
-    var isAcademyAdmin = await identity.HasAcademyRoleAsync(
-        actorId.Value, academyId, ["academy_admin"], ct);
-    var isAssignedInstructor = await identity.IsInstructorAssignedAsync(
-        actorId.Value, academyId, courseId, ct);
-    var isCreator = false;
-    try
-    {
-        var document = JsonNode.Parse(courseJson)?.AsObject();
-        var creatorId = document?["provenance"]?["createdByUserId"]?.ToString();
-        isCreator = Guid.TryParse(creatorId, out var creatorGuid)
-            && creatorGuid == actorId.Value;
-    }
-    catch (JsonException)
-    {
-        return Results.Problem(title: "Course document is invalid", statusCode: 500);
-    }
-    if (!isAcademyAdmin && !isAssignedInstructor && !isCreator)
+    if (!await CanAccessCourseAsync(
+            principal, identity, educators, content, academyId, courseId, ct))
         return Results.Forbid();
 
     var result = await content.SubmitCourseForReviewAsync(
@@ -1680,6 +2224,12 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
         return Results.Forbid();
     var reviewerId = ActorId(principal);
     if (reviewerId is null) return Results.Unauthorized();
+    if (!identity.IsAvailable)
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+    if (!await identity.IsActiveUserAsync(reviewerId.Value, ct)
+        || !await identity.IsAcademyActiveAsync(academyId, ct))
+        return Results.Forbid();
+
     var result = await store.ReviewCourseAsync(
         academyId, courseId, request.Decision, reviewerId.Value.ToString("D"),
         request.Notes, request.ExpectedVersion, ct);
@@ -1694,6 +2244,33 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
             }, ct);
     return ToWriteResult(result);
 }).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/content/{documentType}/{documentId}/review", async (
+    string academyId, string courseId, string levelId, string documentType, string documentId,
+    ReviewLevelContentRequest request, ContentAuthoringStore store, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var reviewerId = ActorId(principal);
+    if (reviewerId is null) return Results.Unauthorized();
+
+    var result = await store.ReviewLevelContentAsync(
+        academyId, courseId, levelId, documentType, documentId,
+        request.Decision, reviewerId.Value.ToString("D"), request.Notes,
+        request.ExpectedVersion, ct);
+    if (result.Success)
+        await identity.RecordAuditEventAsync(reviewerId, academyId,
+            $"content.{documentType}_{request.Decision}", documentType, documentId,
+            new JsonObject
+            {
+                ["courseId"] = courseId,
+                ["levelId"] = levelId,
+                ["reviewNotes"] = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(),
+                ["contentVersion"] = result.Document?["version"]?.DeepClone()
+            }, ct);
+    return ToWriteResult(result);
+}).RequireAuthorization();
 
 app.MapPut("/api/v1/admin/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, UpdateDocumentRequest request,
@@ -1746,6 +2323,10 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
             return Results.Problem(title: "Level content is invalid", statusCode: 500);
         }
     }
+    var lessonProvenance = request.Lesson["provenance"] as JsonObject ?? new JsonObject();
+    request.Lesson["provenance"] = lessonProvenance;
+    lessonProvenance["createdByUserId"] = actorId.Value.ToString("D");
+    lessonProvenance["reviewStatus"] = "needs_review";
     var result = await store.AddLessonAsync(academyId, courseId, levelId, request, ct);
     if (result.Success)
         await identity.RecordAuditEventAsync(ActorId(principal), academyId, "lesson.created", "lesson",
@@ -1793,6 +2374,10 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
             return Results.Problem(title: "Level content is invalid", statusCode: 500);
         }
     }
+    var assessmentProvenance = request.Assessment["provenance"] as JsonObject ?? new JsonObject();
+    request.Assessment["provenance"] = assessmentProvenance;
+    assessmentProvenance["createdByUserId"] = actorId.Value.ToString("D");
+    assessmentProvenance["reviewStatus"] = "needs_review";
     var result = await store.AddAssessmentAsync(
         academyId, courseId, levelId, request.Assessment, request.ExpectedVersion, ct);
     if (result.Success)
@@ -1975,6 +2560,12 @@ static IResult ToWriteResult(ContentWriteResult result)
         "creator_cannot_review_own_course" => Results.Json(
             new { code = result.Error, message = "لا يمكن لمنشئ الدورة اعتماد محتواه بنفسه." },
             statusCode: StatusCodes.Status403Forbidden),
+        "creator_cannot_review_own_content" => Results.Json(
+            new { code = result.Error, message = "لا يمكن لمنشئ المحتوى اعتماد محتواه بنفسه." },
+            statusCode: StatusCodes.Status403Forbidden),
+        "document_not_awaiting_review" => Results.Conflict(
+            new { code = result.Error, message = "هذا المحتوى ليس ضمن قائمة انتظار المراجعة." }),
+        "review_document_not_found" => Results.NotFound(new { code = result.Error }),
         "review_rejection_reason_required" => Results.BadRequest(
             new { code = result.Error, message = "يجب إدخال سبب واضح لرفض الدورة." }),
         "review_notes_too_long" => Results.BadRequest(
@@ -1994,6 +2585,7 @@ app.Run();
 
 public sealed record UpdateDocumentRequest(JsonObject Document, int ExpectedVersion);
 public sealed record ReviewCourseRequest(string Decision, string? Notes, int ExpectedVersion);
+public sealed record ReviewLevelContentRequest(string Decision, string? Notes, int ExpectedVersion);
 public sealed record SubmitCourseForReviewRequest(int ExpectedVersion);
 
 
@@ -2002,9 +2594,17 @@ public sealed record CreateCreatorWorkspaceRequest(string PublicSlug, string[]? 
 public sealed record LinkCreatorYouTubeChannelRequest(string ExternalChannelId, string ChannelTitle, string ChannelUrl);
 public sealed record ReviewCreatorWorkspaceRequest(string Decision, string? Notes);
 public sealed record LoginRequest(string Email, string Password);
+public sealed record RefreshTokenRequest(string? RefreshToken);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
+public sealed record CreateAcademyInvitationRequest(string Email, string Role, int? LifetimeDays);
+public sealed record ResendAcademyInvitationRequest(int? LifetimeDays);
+public sealed record CreatePlatformSubscriptionPlanRequest(string PlanKey, JsonObject DisplayName, string BillingInterval, string CurrencyCode, string Provider, string? CountryCode, string? ProviderProductId, long AmountMinor);
+public sealed record AddPlatformPriceRequest(string CurrencyCode, string Provider, string? CountryCode, string? ProviderProductId, long AmountMinor, string Reason);
+public sealed record CreateCreatorPayoutRequest(string CurrencyCode, long AmountMinor, string PayoutProvider, string DestinationReference);
+public sealed record ReviewCreatorPayoutRequest(string Status, string? ProviderPayoutReference);
+public sealed record AcceptAcademyInvitationRequest(string Token);
 
 public sealed record CreateLevelRequest(JsonObject Level, int ExpectedCourseVersion);
 public sealed record CreateAssessmentRequest(JsonObject Assessment, int ExpectedVersion);
@@ -2014,6 +2614,8 @@ public sealed record CreateAcademyUserRequest(string Email, string Password, str
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public sealed record CreateEnrollmentRequest(string AcademyId, string CourseId);
+public sealed record CreateManualCheckoutRequest(string AcademyId, string CourseId, string PaymentMethod, string? EvidenceReference);
+public sealed record ReviewManualCheckoutRequest(string Decision, string? Note);
 public sealed record LearningRecommendationInput(string Goal, string[]? Interests, string? LearnerLevel, string? Locale);
 public sealed record SaveProgressRequest(
     string AcademyId, string CourseId, string LevelId, string LessonId,

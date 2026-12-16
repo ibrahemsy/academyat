@@ -1,0 +1,334 @@
+import 'package:flutter/material.dart';
+import '../../models/pricing.dart';
+import '../../services/auth_service.dart';
+import '../../services/checkout_service.dart';
+import '../../services/guest_mode.dart';
+import '../auth/auth_page.dart';
+import 'course_levels_page.dart';
+
+class CourseDetailPage extends StatefulWidget {
+  const CourseDetailPage({
+    super.key,
+    required this.academyId,
+    required this.courseId,
+    this.courseSummary,
+    this.initialEnrollmentId,
+  });
+
+  final String academyId;
+  final String courseId;
+  final Map<String, dynamic>? courseSummary;
+  final String? initialEnrollmentId;
+
+  @override
+  State<CourseDetailPage> createState() => _CourseDetailPageState();
+}
+
+class _CourseDetailPageState extends State<CourseDetailPage> {
+  final _auth = AuthService();
+  final _checkout = CheckoutService();
+
+  bool _busy = false;
+  String? _message;
+  bool _messageIsError = false;
+  String? _enrollmentId;
+
+  @override
+  void initState() {
+    super.initState();
+    _enrollmentId = widget.initialEnrollmentId;
+  }
+
+  Map<String, dynamic> get _course => widget.courseSummary ?? {};
+
+  String _localizedValue(dynamic value) {
+    if (value is Map) {
+      final localized = value['ar'] ?? value['en'];
+      return localized?.toString().trim() ?? '';
+    }
+    return value?.toString().trim() ?? '';
+  }
+
+  String get _title {
+    final title = _localizedValue(_course['title']);
+    return title.isEmpty ? widget.courseId : title;
+  }
+
+  String get _description {
+    for (final key in const ['description', 'summary', 'shortDescription']) {
+      final value = _localizedValue(_course[key]);
+      if (value.isNotEmpty) return value;
+    }
+    return '';
+  }
+
+  String? _metadataLabel(String key, String label) {
+    final value = _localizedValue(_course[key]);
+    return value.isEmpty ? null : '$label: $value';
+  }
+
+  Future<void> _ensureLoggedIn() async {
+    if (await _auth.isLoggedIn) return;
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+    );
+  }
+
+  Future<void> _startFlow() async {
+    if (_busy || _enrollmentId != null) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      if (GuestMode.isEnabled) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+        );
+        if (!mounted) return;
+        if (GuestMode.isEnabled) {
+          setState(() {
+            _message = 'أنت في وضع الزائر. سجّل الدخول للمتابعة بالتسجيل أو الشراء.';
+            _messageIsError = true;
+          });
+          return;
+        }
+      }
+      await _ensureLoggedIn();
+      if (!mounted) return;
+      final loggedIn = await _auth.isLoggedIn;
+      if (!mounted) return;
+      if (!loggedIn) {
+        setState(() {
+          _message = 'يجب تسجيل الدخول أولاً.';
+          _messageIsError = true;
+        });
+        return;
+      }
+
+      if (isExplicitlyFreeCoursePricing(_course)) {
+        final id = await _checkout.enroll(
+          academyId: widget.academyId,
+          courseId: widget.courseId,
+        );
+        if (!mounted) return;
+        setState(() {
+          _enrollmentId = id;
+          _message = 'تم تسجيلك في الدورة بنجاح.';
+          _messageIsError = false;
+        });
+        return;
+      }
+
+      if (!hasValidPaidCoursePricing(_course)) {
+        setState(() {
+          _message = 'تسعير هذه الدورة غير مكتمل أو غير صالح.';
+          _messageIsError = true;
+        });
+        return;
+      }
+
+      final payment = await _showPaymentDialog();
+      if (payment == null || !mounted) return;
+
+      final result = await _checkout.requestManualPayment(
+        academyId: widget.academyId,
+        courseId: widget.courseId,
+        method: payment['method']!,
+        evidence: payment['evidence']!,
+      );
+
+      if (!mounted) return;
+      setState(() {
+        _message =
+            'تم إرسال طلب الدفع بنجاح. رقم الطلب: ${result['orderId'] ?? result['id'] ?? '—'}. انتظر مراجعة الأكاديمية.';
+        _messageIsError = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() {
+        _message = e.toString().replaceFirst('Exception: ', '');
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<Map<String, String>?> _showPaymentDialog() async {
+    final methodCtrl = TextEditingController(text: 'sham_cash');
+    final evidenceCtrl = TextEditingController();
+
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('طلب دفع يدوي'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: methodCtrl.text,
+                decoration: const InputDecoration(
+                  labelText: 'طريقة الدفع',
+                  border: OutlineInputBorder(),
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'sham_cash', child: Text('شام كاش')),
+                  DropdownMenuItem(value: 'in_person', child: Text('الدفع الحضوري في الأكاديمية')),
+                ],
+                onChanged: (value) {
+                  if (value != null) methodCtrl.text = value;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: evidenceCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'مرجع التحويل / رقم العملية (إلزامي لشام كاش)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final method = methodCtrl.text.trim();
+                final evidence = evidenceCtrl.text.trim();
+                if (method.isEmpty || (method == 'sham_cash' && evidence.isEmpty)) return;
+                Navigator.pop(ctx, {'method': method, 'evidence': evidence});
+              },
+              child: const Text('إرسال الطلب'),
+            ),
+          ],
+        ),
+      ),
+    );
+    methodCtrl.dispose();
+    evidenceCtrl.dispose();
+    return result;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isFree = isExplicitlyFreeCoursePricing(_course);
+    final isPaid = hasValidPaidCoursePricing(_course);
+    final net = netPayableMinor(_course);
+    final currency = (_course['pricing'] is Map)
+        ? (_course['pricing']['currencyCode']?.toString() ?? '')
+        : '';
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text(_title)),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(_title, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            Text('الأكاديمية: ${widget.academyId}'),
+            Text('رمز الدورة: ${widget.courseId}'),
+            if (_metadataLabel('category', 'التصنيف') case final category?) ...[
+              const SizedBox(height: 6),
+              Text(category),
+            ],
+            if (_metadataLabel('language', 'لغة الدورة') case final language?) ...[
+              const SizedBox(height: 6),
+              Text(language),
+            ],
+            if (_description.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text('نبذة عن الدورة', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 6),
+              Text(_description, style: Theme.of(context).textTheme.bodyMedium),
+            ],
+            const SizedBox(height: 16),
+            if (isFree)
+              const Chip(label: Text('دورة مجانية'), avatar: Icon(Icons.money_off)),
+            if (isPaid && net != null)
+              Chip(
+                label: Text('السعر: ${formatMinorAmount(net, currency)}'),
+                avatar: const Icon(Icons.payments_outlined),
+              ),
+            if (!isFree && !isPaid)
+              const Chip(
+                label: Text('التسعير غير مكتمل'),
+                avatar: Icon(Icons.warning_amber_outlined),
+              ),
+            const SizedBox(height: 24),
+            if (_enrollmentId != null)
+              Card(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                child: ListTile(
+                  leading: const Icon(Icons.check_circle),
+                  title: const Text('أنت مسجل في هذه الدورة'),
+                  subtitle: Text('رقم التسجيل: $_enrollmentId'),
+                ),
+              ),
+            if (_message != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _message!,
+                style: TextStyle(
+                  color: _messageIsError
+                      ? Theme.of(context).colorScheme.error
+                      : Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
+            OutlinedButton.icon(
+              // A manual-payment request is not an enrollment. Keep course
+              // content locked until the API confirms an active enrollment.
+              onPressed: _enrollmentId == null
+                  ? null
+                  : () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => CourseLevelsPage(
+                            academyId: widget.academyId,
+                            courseId: widget.courseId,
+                            enrollmentId: _enrollmentId,
+                            courseTitle: _title,
+                          ),
+                        ),
+                      );
+                    },
+              icon: const Icon(Icons.list_alt),
+              label: Text(
+                _enrollmentId == null
+                    ? 'تُفتح المستويات بعد اعتماد التسجيل'
+                    : 'عرض المستويات والدروس',
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: (_busy || _enrollmentId != null) ? null : _startFlow,
+              icon: _busy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(isFree ? Icons.school : Icons.shopping_cart_checkout),
+              label: Text(
+                _enrollmentId != null
+                    ? 'أنت مسجل بالفعل'
+                    : isFree
+                        ? 'التسجيل في الدورة'
+                        : 'طلب شراء / دفع',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

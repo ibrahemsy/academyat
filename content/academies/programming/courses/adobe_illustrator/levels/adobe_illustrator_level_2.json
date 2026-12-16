@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_illustrator_level_2",
+  "courseId": "adobe_illustrator",
+  "title": {
+    "en": "Beginner",
+    "ar": "المبتدئ"
+  },
+  "description": {
+    "ar": "مستوى المبتدئ في Adobe Illustrator.",
+    "en": "Beginner Adobe Illustrator level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_illustrator_level_2_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_illustrator_l2_d1",
+          "title": {
+            "ar": "أداة القلم Pen Tool",
+            "en": "The Pen Tool"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "ارسم مسارات مستقيمة ومنحنية باستخدام نقاط الارتكاز ومقابض الاتجاه. قلل عدد النقاط قدر الإمكان للحصول على منحنيات أنظف، وتدرب على إغلاق المسار وتعديله.",
+                  "en": "Draw straight and curved paths with anchor points and direction handles. Use fewer points for smoother curves and practice closing paths."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l2_d2",
+          "title": {
+            "ar": "تعديل المسارات ونقاط الارتكاز",
+            "en": "Editing paths and anchor points"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف نقاطاً واحذفها وحول النقاط بين الزاوية والمنحنى. عدّل المقابض دون تشويه بقية المسار، واستخدم أدوات Anchor Point لتصحيح الانحناءات.",
+                  "en": "Add, remove and convert anchor points. Adjust handles and refine curves without introducing unnecessary distortions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l2_d3",
+          "title": {
+            "ar": "أدوات Pathfinder وShape Builder",
+            "en": "Pathfinder and Shape Builder"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "ادمج الأشكال أو اطرحها أو قاطع بينها باستخدام Pathfinder. استخدم Shape Builder لتجميع المناطق وحذفها بصرياً، واحتفظ بنسخة من الأشكال الأصلية عند الحاجة.",
+                  "en": "Combine, subtract and intersect shapes with Pathfinder. Use Shape Builder to merge or remove regions while preserving source shapes when needed."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l2_d4",
+          "title": {
+            "ar": "النصوص والطباعة",
+            "en": "Typography and text objects"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف نصاً نقطياً أو فقرياً، واضبط الخط والحجم والتباعد والمحاذاة. حوّل النص إلى مسارات فقط عند الضرورة النهائية، واحتفظ بنسخة نصية قابلة للتحرير.",
+                  "en": "Create point and area text, control typography and spacing, and outline text only when required for final delivery."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l2_d5",
+          "title": {
+            "ar": "التدرجات والشفافية",
+            "en": "Gradients and transparency"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ تدرجات خطية وشعاعية واضبط نقاط اللون والاتجاه. تحكم بالشفافية وأوضاع المزج، وراجع وضوح العناصر وتباينها فوق الخلفيات المختلفة.",
+                  "en": "Build linear and radial gradients, control opacity and blending, and check contrast against different backgrounds."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_illustrator_level_2_quiz",
+      "title": {
+        "ar": "اختبار المستوى 2",
+        "en": "Level 2 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment to check understanding of the core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_illustrator_level_2_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يتحكم بانحناء المسار في Pen Tool؟",
+            "en": "What controls the curve of a path in the Pen Tool?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "مقابض الاتجاه",
+                "en": "مقابض الاتجاه"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لوحة Layers فقط",
+                "en": "لوحة Layers فقط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حجم Artboard",
+                "en": "حجم Artboard"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "نمط التصدير",
+                "en": "نمط التصدير"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_2_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "أي أداة تختار نقاط المسار مباشرة؟",
+            "en": "Which tool selects individual path points?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "Selection",
+                "en": "Selection"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "Direct Selection",
+                "en": "Direct Selection"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "Hand",
+                "en": "Hand"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "Zoom",
+                "en": "Zoom"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_2_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Pathfinder Unite؟",
+            "en": "What does Pathfinder Unite do?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تقسيم الشكل",
+                "en": "تقسيم الشكل"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "دمج الأشكال المحددة",
+                "en": "دمج الأشكال المحددة"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تغيير لون الحدود",
+                "en": "تغيير لون الحدود"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إخفاء الطبقات",
+                "en": "إخفاء الطبقات"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_2_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "متى يفضل تحويل النص إلى Outlines؟",
+            "en": "When should text be converted to outlines?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "أثناء كل تعديل",
+                "en": "أثناء كل تعديل"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عند التسليم النهائي إذا تطلب الأمر ضمان شكل الخط",
+                "en": "عند التسليم النهائي إذا تطلب الأمر ضمان شكل الخط"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "قبل كتابة النص",
+                "en": "قبل كتابة النص"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لزيادة دقة الصورة",
+                "en": "لزيادة دقة الصورة"
+              }
+            }
+          ],
+          "correctOptionId": "option_2",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_2_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يحدد شفافية الكائن؟",
+            "en": "Which property controls an object's transparency?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "Opacity",
+                "en": "Opacity"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "Stroke Weight",
+                "en": "Stroke Weight"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "Artboard Count",
+                "en": "Artboard Count"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "Ruler Units",
+                "en": "Ruler Units"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 2
+  }
+}

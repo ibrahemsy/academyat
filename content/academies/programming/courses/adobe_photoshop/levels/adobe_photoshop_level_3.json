@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_photoshop_level_3",
+  "courseId": "adobe_photoshop",
+  "title": {
+    "en": "Intermediate",
+    "ar": "المتوسط"
+  },
+  "description": {
+    "ar": "مستوى المتوسط في Adobe Photoshop.",
+    "en": "Intermediate Adobe Photoshop level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_photoshop_level_3_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_photoshop_l3_d1",
+          "title": {
+            "ar": "الأقنعة المتقدمة وتحديد الشعر",
+            "en": "الأقنعة المتقدمة وتحديد الشعر"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ Layer Mask وعدّلها بالفرشاة والتدرج، واستعمل Select and Mask لتحسين الحواف المعقدة مثل الشعر. افحص النتيجة على خلفيات فاتحة وداكنة لاكتشاف الهالات.",
+                  "en": "Create and refine layer masks. Use Select and Mask for complex edges such as hair and inspect against light and dark backgrounds."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l3_d2",
+          "title": {
+            "ar": "الدمج بين الصور",
+            "en": "الدمج بين الصور"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "ادمج صورتين باستخدام الأقنعة والتحويل الحر ومحاذاة العناصر. طابق اتجاه الإضاءة والمنظور ودرجة اللون حتى يبدو التركيب منسجماً. لا تعتمد على وضع المزج وحده لإخفاء اختلافات الإضاءة.",
+                  "en": "Combine images with masks, transforms and alignment. Match lighting direction, perspective and color so the composite feels coherent."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l3_d3",
+          "title": {
+            "ar": "أوضاع المزج والشفافية",
+            "en": "أوضاع المزج والشفافية"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اختبر Multiply وScreen وOverlay وSoft Light لفهم تأثيرها على الطبقات. اضبط Opacity وFill كلّاً بحسب الحاجة، وراقب أثر وضع المزج على الظلال والإضاءات والألوان.",
+                  "en": "Explore Multiply, Screen, Overlay and Soft Light. Control opacity and fill while checking their effect on shadows, highlights and color."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l3_d4",
+          "title": {
+            "ar": "Camera Raw والمعالجة الأولية",
+            "en": "Camera Raw والمعالجة الأولية"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Camera Raw لضبط التعريض وتوازن الأبيض والتفاصيل والعدسة قبل التحرير التفصيلي. احتفظ بإعدادات قابلة للتعديل، وتجنب زيادة الوضوح أو تقليل الضجيج بما يخلق آثاراً مصطنعة.",
+                  "en": "Use Camera Raw for exposure, white balance, detail and lens corrections before detailed editing. Avoid excessive sharpening or noise reduction."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l3_d5",
+          "title": {
+            "ar": "الكائنات الذكية والتحويل",
+            "en": "الكائنات الذكية والتحويل"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حوّل العناصر إلى Smart Objects قبل التحجيم المتكرر أو تطبيق المرشحات. استخدم التحويل المنظوري والاعوجاج بحذر، وافهم متى يكون التعديل داخل الكائن الذكي مطلوباً.",
+                  "en": "Convert assets to Smart Objects before repeated scaling or filters. Apply perspective and warp transforms carefully."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 3
+  }
+}

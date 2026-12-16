@@ -1,0 +1,251 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import '../../core/api_config.dart';
+import '../../services/auth_service.dart';
+import '../auth/auth_page.dart';
+import 'memberships_page.dart';
+import 'payment_orders_page.dart';
+import 'academy_courses_page.dart';
+import 'academy_course_instructors_page.dart';
+import 'academy_learners_page.dart';
+
+typedef AcademyMembershipsLoader = Future<List<Map<String, dynamic>>> Function();
+
+class AcademyWorkspacePage extends StatefulWidget {
+  const AcademyWorkspacePage({super.key, this.loadMemberships});
+
+  final AcademyMembershipsLoader? loadMemberships;
+
+  @override
+  State<AcademyWorkspacePage> createState() => _AcademyWorkspacePageState();
+}
+
+class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
+  final _auth = AuthService();
+  late Future<List<Map<String, dynamic>>> _memberships;
+
+  @override
+  void initState() {
+    super.initState();
+    _memberships = _load();
+  }
+
+  Future<List<Map<String, dynamic>>> _load() =>
+      widget.loadMemberships?.call() ?? _loadFromApi();
+
+  Future<List<Map<String, dynamic>>> _loadFromApi() async {
+    final token = await _auth.ensureAccessToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('سجّل الدخول أولاً.');
+    }
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/auth/me'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل العضويات (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map || decoded['memberships'] is! List) {
+      throw const FormatException('صيغة عضويات الحساب غير صحيحة');
+    }
+    return (decoded['memberships'] as List)
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .where((m) => m['status'] == 'active')
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('مساحة عمل الأكاديميات'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () => setState(() => _memberships = _load()),
+            ),
+          ],
+        ),
+        body: FutureBuilder<List<Map<String, dynamic>>>(
+          future: _memberships,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              final msg = snapshot.error.toString().replaceFirst('Exception: ', '');
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(msg),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                        );
+                        setState(() => _memberships = _load());
+                      },
+                      child: const Text('تسجيل الدخول'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            final list = snapshot.data ?? [];
+            if (list.isEmpty) {
+              return const Center(child: Text('لا توجد عضويات أكاديمية نشطة.'));
+            }
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (final m in list)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.apartment_outlined),
+                      title: Text(m['academyId']?.toString() ?? '—'),
+                      subtitle: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
+                      trailing: const Icon(Icons.chevron_left),
+                      onTap: m['status'] != 'active'
+                          ? null
+                          : () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => AcademyToolsPage(
+                                    academyId: m['academyId']?.toString() ?? '',
+                                    role: m['role']?.toString() ?? '',
+                                  ),
+                                ),
+                              );
+                            },
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class AcademyToolsPage extends StatelessWidget {
+  const AcademyToolsPage({
+    required this.academyId,
+    required this.role,
+    super.key,
+  });
+
+  final String academyId;
+  final String role;
+
+  @override
+  Widget build(BuildContext context) {
+    final canManage = role == 'academy_admin' ||
+        role == 'institution_admin' ||
+        role == 'admin' ||
+        role == 'owner' ||
+        role == 'super_admin';
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text('أدوات الأكاديمية — $academyId')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text('الدور: $role'),
+              subtitle: Text('الأكاديمية: $academyId'),
+            ),
+            const Divider(),
+            if (canManage) ...[
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: const Text('مراجعة طلبات الدفع'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => AcademyPaymentOrdersPage(academyId: academyId),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.school_outlined),
+                  title: const Text('إسناد المدرّسين إلى الدورات'),
+                  subtitle: const Text('اختر دورة ثم أضف المدرّسين أو ألغِ إسنادهم'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => AcademyCourseInstructorsPage(
+                          academyId: academyId,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.menu_book_outlined),
+                  title: const Text('البرامج والدورات والمستويات'),
+                  subtitle: const Text('إنشاء البرامج وإدارة المستويات والدروس والاختبارات'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => AcademyCoursesPage(academyId: academyId),
+                    ));
+                  },
+                ),
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.groups_2_outlined),
+                  title: const Text('طلاب الأكاديمية وتقدمهم'),
+                  subtitle: const Text('المسجلون في الدورات ونسب الإنجاز ونتائج الاختبارات والشهادات'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => AcademyLearnersPage(academyId: academyId),
+                    ));
+                  },
+                ),
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.group_outlined),
+                  title: const Text('الأعضاء والعضويات'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => AcademyMembershipsPage(academyId: academyId),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "documentType": "course_catalog",
-  "updatedAt": "2026-12-05T00:00:00Z",
+  "updatedAt": "2026-12-14T13:30:00Z",
   "academies": [
     {
       "id": "programming",
@@ -349,23 +349,6 @@
         "ar": ""
       },
       "path": "academies/programming/courses/django/course.json",
-      "status": "draft",
-      "visibility": "private",
-      "stage": "professional",
-      "reviewStatus": "needs_review"
-    },
-    {
-      "id": "dotnet",
-      "academyId": "programming",
-      "title": {
-        "en": ".NET",
-        "ar": ".NET"
-      },
-      "description": {
-        "en": "منصة مايكروسوفت للتطوير",
-        "ar": ""
-      },
-      "path": "academies/programming/courses/dotnet/course.json",
       "status": "draft",
       "visibility": "private",
       "stage": "professional",
@@ -1165,6 +1148,168 @@
         "ar": ""
       },
       "path": "academies/programming/courses/windows/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_photoshop",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي فوتوشوب",
+        "en": "Adobe Photoshop"
+      },
+      "description": {
+        "ar": "تحرير الصور والتصميم باستخدام Adobe Photoshop",
+        "en": "تحرير الصور والتصميم باستخدام Adobe Photoshop"
+      },
+      "path": "academies/programming/courses/adobe_photoshop/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_illustrator",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي إليستريتور",
+        "en": "Adobe Illustrator"
+      },
+      "description": {
+        "ar": "الرسم والتصميم المتجهي باستخدام Adobe Illustrator",
+        "en": "الرسم والتصميم المتجهي باستخدام Adobe Illustrator"
+      },
+      "path": "academies/programming/courses/adobe_illustrator/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_after_effects",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي أفتر إفكتس",
+        "en": "Adobe After Effects"
+      },
+      "description": {
+        "ar": "المؤثرات البصرية والرسوم المتحركة باستخدام Adobe After Effects",
+        "en": "المؤثرات البصرية والرسوم المتحركة باستخدام Adobe After Effects"
+      },
+      "path": "academies/programming/courses/adobe_after_effects/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_indesign",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي إنديزاين",
+        "en": "Adobe InDesign"
+      },
+      "description": {
+        "ar": "تصميم الصفحات والمنشورات باستخدام Adobe InDesign",
+        "en": "تصميم الصفحات والمنشورات باستخدام Adobe InDesign"
+      },
+      "path": "academies/programming/courses/adobe_indesign/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "microsoft_access",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "مايكروسوفت أكسس",
+        "en": "Microsoft Access"
+      },
+      "description": {
+        "ar": "إدارة قواعد البيانات باستخدام Microsoft Access",
+        "en": "إدارة قواعد البيانات باستخدام Microsoft Access"
+      },
+      "path": "academies/programming/courses/microsoft_access/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "autodesk_3ds_max",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أوتوديسك ثري دي ماكس",
+        "en": "Autodesk 3ds Max"
+      },
+      "description": {
+        "ar": "النمذجة والتصميم ثلاثي الأبعاد باستخدام Autodesk 3ds Max",
+        "en": "النمذجة والتصميم ثلاثي الأبعاد باستخدام Autodesk 3ds Max"
+      },
+      "path": "academies/programming/courses/autodesk_3ds_max/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_premiere_5_0",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي بريمير 5.0",
+        "en": "Adobe Premiere 5.0"
+      },
+      "description": {
+        "ar": "تحرير الفيديو باستخدام Adobe Premiere 5.0",
+        "en": "تحرير الفيديو باستخدام Adobe Premiere 5.0"
+      },
+      "path": "academies/programming/courses/adobe_premiere_5_0/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "adobe_premiere_7_0",
+      "academyId": "programming",
+      "departmentId": "information_technology_engineering",
+      "title": {
+        "ar": "أدوبي بريمير 7.0",
+        "en": "Adobe Premiere 7.0"
+      },
+      "description": {
+        "ar": "تحرير الفيديو باستخدام Adobe Premiere 7.0",
+        "en": "تحرير الفيديو باستخدام Adobe Premiere 7.0"
+      },
+      "path": "academies/programming/courses/adobe_premiere_7_0/course.json",
+      "status": "draft",
+      "visibility": "private",
+      "stage": "professional",
+      "reviewStatus": "needs_review"
+    },
+    {
+      "id": "english_outcomes_4",
+      "academyId": "programming",
+      "departmentId": "languages",
+      "title": {
+        "ar": "اللغة الإنكليزية – Outcomes 4",
+        "en": "English Language – Outcomes 4"
+      },
+      "description": {
+        "ar": "دورة اللغة الإنكليزية وفق عنوان Outcomes 4 الوارد في الإعلان.",
+        "en": "English language course identified by the Outcomes 4 title in the supplied flyer."
+      },
+      "path": "academies/programming/courses/english_outcomes_4/course.json",
       "status": "draft",
       "visibility": "private",
       "stage": "professional",

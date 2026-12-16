@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_premiere_7_0_level_5",
+  "courseId": "adobe_premiere_7_0",
+  "title": {
+    "ar": "الاحترافي",
+    "en": "Professional"
+  },
+  "description": {
+    "ar": "مستوى 5 في تحرير الفيديو باستخدام أدوبي بريمير 7.0.",
+    "en": "Level 5 in video editing with Adobe Premiere 7.0."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_premiere_7_0_level_5_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_premiere_7_0_l5_d1",
+          "title": {
+            "ar": "إدارة سير عمل إنتاج متكامل",
+            "en": "End-to-end production workflow"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حدد مراحل الاستلام والنسخ الاحتياطي والتحرير والمراجعة والتصدير والتسليم. استخدم أسماء وإصدارات موحدة، ووثق الملاحظات والتعديلات المطلوبة.",
+                  "en": "Define intake, backup, editing, review, export and delivery stages. Standardize names and versions and document requested revisions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l5_d2",
+          "title": {
+            "ar": "إعداد نسخة المونتاج والمراجعات",
+            "en": "Edit versions and review cycles"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ نسخ مراجعة منخفضة الحجم عند الحاجة، وسجل الملاحظات حسب التوقيت والمشهد. طبق التعديلات على نسخة عمل واضحة مع الحفاظ على النسخة السابقة.",
+                  "en": "Create lightweight review copies when useful and log feedback by timecode and scene. Apply revisions to a clearly named working version while retaining prior versions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l5_d3",
+          "title": {
+            "ar": "معالجة الصوت والتسليم",
+            "en": "Audio finishing and delivery"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "وازن الحوار والموسيقى والمؤثرات، وراقب الذروة ومستوى الصوت النهائي وفق متطلبات الجهة المستلمة. صدّر مساراً صوتياً منفصلاً إذا طلبت المواصفات ذلك.",
+                  "en": "Balance dialogue, music and effects. Check peaks and final loudness against delivery requirements and export separate audio when requested."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l5_d4",
+          "title": {
+            "ar": "تجهيز نسخ متعددة للتوزيع",
+            "en": "Preparing multiple distribution versions"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ نسخاً بأبعاد ومعدلات بيانات مختلفة للتلفزيون أو العرض المحلي أو الويب وفق إمكانات الإصدار. تحقق من توافق الترميز مع جهاز التشغيل المستهدف.",
+                  "en": "Create versions with different dimensions and bitrates for broadcast, local playback or web as supported by the version. Verify codec compatibility with the target player."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_l5_d5",
+          "title": {
+            "ar": "مشروع تطبيقي نهائي لفيلم قصير",
+            "en": "Final short-film project"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "نفذ مشروعاً من دقيقة إلى ثلاث دقائق يشمل تنظيم المواد وبناء التسلسل والعناوين والصوت وتصحيحاً لونياً أساسياً. سلّم ملف الفيديو النهائي وملف المشروع وأرشيف الوسائط.",
+                  "en": "Produce a one-to-three-minute short film with organized media, an edited sequence, titles, audio and basic color correction. Deliver the final video, project and media archive."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_premiere_7_0_level_5_quiz",
+      "title": {
+        "ar": "اختبار المستوى 5",
+        "en": "Level 5 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_premiere_7_0_level_5_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة توثيق مراحل سير العمل؟",
+            "en": "Why document the workflow stages?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "توحيد التنفيذ وتتبع المسؤوليات والتعديلات",
+                "en": "To standardize work and track responsibilities and revisions"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة المؤثرات",
+                "en": "To add more effects"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تقليل جودة الصورة",
+                "en": "To lower image quality"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إلغاء النسخ الاحتياطية",
+                "en": "To remove backups"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_5_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "كيف تسجل ملاحظات المراجعة بفاعلية؟",
+            "en": "How should review notes be recorded?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "ربطها بالتوقيت والمشهد",
+                "en": "Link them to timecode and scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "كتابة ملاحظة عامة بلا سياق",
+                "en": "Write a context-free general note"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حذف النسخة السابقة",
+                "en": "Delete the previous version"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير اسم الملف عشوائياً",
+                "en": "Rename files randomly"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_5_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب مراقبته في تسليم الصوت؟",
+            "en": "What should audio delivery monitor?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "توازن الحوار والموسيقى والذروة والمستوى النهائي",
+                "en": "Dialogue, music, peaks and final level balance"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الصور",
+                "en": "Image count"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ألوان العناوين فقط",
+                "en": "Title colors only"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "حجم لوحة المشروع",
+                "en": "Project panel size"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_5_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا تنشئ نسخ توزيع مختلفة؟",
+            "en": "Why create multiple distribution versions?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "لتناسب أجهزة ومنصات ومتطلبات تشغيل مختلفة",
+                "en": "To suit different devices, platforms and playback requirements"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لتغيير محتوى القصة",
+                "en": "To change the story"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لإزالة الصوت",
+                "en": "To remove audio"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لزيادة عدد اللقطات",
+                "en": "To increase shot count"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_7_0_level_5_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب تسليمه في المشروع النهائي؟",
+            "en": "What should the final project handoff include?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الفيديو وملف المشروع وأرشيف الوسائط",
+                "en": "The video, project file and media archive"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "الفيديو فقط دائماً",
+                "en": "Video only in every case"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لقطة شاشة واحدة",
+                "en": "One screenshot"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم المشروع فقط",
+                "en": "Project name only"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
+    "levelNumber": 5
+  }
+}

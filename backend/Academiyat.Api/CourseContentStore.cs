@@ -158,7 +158,7 @@ public sealed class CourseContentStore(
             throw new JsonException("Catalogue root must be a JSON object.");
         if (!document.RootElement.TryGetProperty("courses", out var courses)
             || courses.ValueKind != JsonValueKind.Array)
-            return json;
+            throw new JsonException("Catalogue courses must be an array.");
 
         var publishedCourses = courses.EnumerateArray()
             .Where(course =>
@@ -296,7 +296,9 @@ public sealed class CourseContentStore(
     {
         var visible = assessments
             .OfType<System.Text.Json.Nodes.JsonObject>()
-            .Where(assessment => assessment["status"]?.GetValue<string>() == "published")
+            .Where(assessment =>
+                assessment["status"]?.GetValue<string>() == "published"
+                && assessment["reviewStatus"]?.GetValue<string>() == "approved")
             .Select(assessment => (System.Text.Json.Nodes.JsonObject)assessment.DeepClone())
             .ToArray();
         foreach (var assessment in visible)

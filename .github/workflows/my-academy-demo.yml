@@ -1,0 +1,121 @@
+name: MY ACADEMY Demo Builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/course-checkout-payment-foundation]
+    paths:
+      - 'frontend/academiyat_app/**'
+      - '.github/workflows/my-academy-demo.yml'
+  pull_request:
+    branches: [feature/platform-multitenant-foundation]
+    paths:
+      - 'frontend/academiyat_app/**'
+      - '.github/workflows/my-academy-demo.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  runner-allocation-probe:
+    name: Runner allocation control probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm hosted runner allocation
+        run: echo "MY_ACADEMY_RUNNER_ALLOCATED"
+
+  build-web-and-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Run complete Flutter package tests
+        working-directory: frontend/academiyat_app
+        run: flutter test
+      - name: Analyze complete Flutter package
+        working-directory: frontend/academiyat_app
+        run: flutter analyze
+      - name: Build standalone demo for Web
+        working-directory: frontend/academiyat_app
+        run: flutter build web --release --base-href ./ -t lib/main_demo.dart
+      - name: Upload Web demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-academy-demo-web
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Generate Android platform scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=android --project-name academiyat_app --org com.myacademy .
+      - name: Build standalone Android demo APK
+        working-directory: frontend/academiyat_app
+        run: flutter build apk --release -t lib/main_demo.dart
+      - name: Upload Android demo APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-academy-demo-android-apk
+          path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Generate iOS platform scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=ios --project-name academiyat_app --org com.myacademy .
+      - name: Build standalone iOS demo (unsigned)
+        working-directory: frontend/academiyat_app
+        run: flutter build ios --release --no-codesign -t lib/main_demo.dart
+      - name: Package unsigned iOS app
+        working-directory: frontend/academiyat_app
+        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app "$RUNNER_TEMP/my-academy-demo-ios-unsigned.zip"
+      - name: Upload unsigned iOS demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-academy-demo-ios-unsigned
+          path: ${{ runner.temp }}/my-academy-demo-ios-unsigned.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Generate Windows desktop scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=windows --project-name academiyat_app --org com.myacademy .
+      - name: Build standalone Windows demo
+        working-directory: frontend/academiyat_app
+        run: flutter build windows --release -t lib/main_demo.dart
+      - name: Package Windows demo
+        shell: pwsh
+        working-directory: frontend/academiyat_app/build/windows/x64/runner
+        run: Compress-Archive -Path Release/* -DestinationPath $env:GITHUB_WORKSPACE/my-academy-demo-windows-x64.zip
+      - name: Upload Windows demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-academy-demo-windows-x64
+          path: my-academy-demo-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30

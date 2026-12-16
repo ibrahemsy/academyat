@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_indesign_level_1",
+  "courseId": "adobe_indesign",
+  "title": {
+    "en": "Foundation",
+    "ar": "التأسيسي"
+  },
+  "description": {
+    "ar": "مستوى التأسيسي في Adobe InDesign.",
+    "en": "Foundation Adobe InDesign level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_1_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l1_d1",
+          "title": {
+            "ar": "التعرف إلى واجهة InDesign",
+            "en": "Explore the InDesign workspace"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "تعرف إلى مساحة العمل واللوحات وأشرطة التحكم وأدوات الإطار. أنشئ مستنداً جديداً وحدد حجم الصفحة والاتجاه وعدد الصفحات والوحدات. احفظ ملف INDD للعمل المستمر.",
+                  "en": "Explore the workspace, panels, control bar and frame tools. Create a document with page size, orientation, page count and units, then save an editable INDD file."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l1_d2",
+          "title": {
+            "ar": "الصفحات الرئيسية وترتيب الصفحات",
+            "en": "Parent pages and page organization"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Pages panel لإضافة الصفحات وحذفها وإعادة ترتيبها. أنشئ Parent Pages للعناصر المتكررة مثل أرقام الصفحات والرؤوس والتذييلات، وطبقها على نطاقات محددة.",
+                  "en": "Use the Pages panel to add, remove and reorder pages. Create Parent Pages for recurring elements such as page numbers, headers and footers."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l1_d3",
+          "title": {
+            "ar": "إطارات النص والصور",
+            "en": "Text and graphic frames"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ Text Frames وGraphic Frames، وميّز بين الإطار ومحتواه. ضع الصور داخل الإطارات، وعدّل الملاءمة Fit Content وFit Frame دون تشويه النسب.",
+                  "en": "Create text and graphic frames and distinguish a frame from its contents. Place images and fit them without distorting proportions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l1_d4",
+          "title": {
+            "ar": "الأعمدة والهوامش والشبكات",
+            "en": "Columns, margins and grids"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط الهوامش والأعمدة والـGutter، واستخدم Guides وBaseline Grid لتنظيم النصوص. حافظ على شبكة ثابتة تسهّل محاذاة العناوين والفقرات والصور.",
+                  "en": "Set margins, columns and gutters. Use guides and baseline grids to align headings, paragraphs and images consistently."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l1_d5",
+          "title": {
+            "ar": "الحفظ والتصدير الأساسي",
+            "en": "Saving and basic export"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "احفظ ملف العمل بصيغة INDD، واستخدم Package لجمع الخطوط والروابط عند التسليم. صدّر PDF تجريبياً وافحص الصفحات والخطوط والصور قبل مشاركة الملف.",
+                  "en": "Save the INDD master and use Package to collect fonts and links for handoff. Export a test PDF and inspect pages, fonts and images."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_1_quiz",
+      "title": {
+        "ar": "اختبار المستوى 1",
+        "en": "Level 1 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_1_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الغرض من ملف INDD؟",
+            "en": "What is an INDD file used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "حفظ مشروع InDesign قابلاً للتحرير",
+                "en": "To save an editable InDesign project"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ضغط الصور فقط",
+                "en": "To compress images only"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تشغيل الفيديو",
+                "en": "To play video"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إنشاء قاعدة بيانات",
+                "en": "To create a database"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_1_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي توفره Parent Pages؟",
+            "en": "What do Parent Pages provide?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "عناصر متكررة عبر صفحات متعددة",
+                "en": "Reusable elements across multiple pages"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "حذف الصفحات تلقائياً",
+                "en": "Automatic page deletion"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تغيير لغة البرنامج",
+                "en": "Changing the app language"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تحويل النص إلى صورة",
+                "en": "Converting text to images"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_1_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الفرق بين Text Frame ومحتواه؟",
+            "en": "What is the difference between a text frame and its content?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الإطار حاوية والمحتوى نص بداخله",
+                "en": "The frame is a container and the content is the text inside it"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لا يوجد فرق",
+                "en": "There is no difference"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "الإطار هو ملف PDF",
+                "en": "The frame is a PDF file"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "المحتوى هو لون الصفحة",
+                "en": "The content is the page color"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_1_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Baseline Grid؟",
+            "en": "What is the Baseline Grid used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تنظيم محاذاة أسطر النص",
+                "en": "Aligning lines of text consistently"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ضغط الصور",
+                "en": "Compressing images"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء الروابط",
+                "en": "Creating hyperlinks"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير حجم الورق",
+                "en": "Changing paper size"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_1_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Package؟",
+            "en": "What does Package do?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "جمع المستند والموارد المرتبطة للتسليم",
+                "en": "Collecting the document and linked resources for handoff"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "نشر الموقع",
+                "en": "Publishing a website"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حذف الخطوط",
+                "en": "Deleting fonts"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تحويل PDF إلى فيديو",
+                "en": "Converting PDF to video"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 1
+  }
+}

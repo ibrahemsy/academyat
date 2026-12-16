@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_premiere_5_0_level_2",
+  "courseId": "adobe_premiere_5_0",
+  "title": {
+    "ar": "المبتدئ",
+    "en": "Beginner"
+  },
+  "description": {
+    "ar": "مستوى المبتدئ في تحرير الفيديو باستخدام أدوبي بريمير 5.0.",
+    "en": "Beginner video editing level for Adobe Premiere 5.0."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_premiere_5_0_level_2_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_premiere_5_0_l2_d1",
+          "title": {
+            "ar": "أدوات القص والتحرير",
+            "en": "Cutting and editing tools"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "تدرب على أدوات Selection وRazor وأوامر القص والتمديد. استخدم نقاط In وOut لتحديد الجزء المطلوب، وراجع الانتقالات بين اللقطات بعد كل تعديل.",
+                  "en": "Practice selection, razor and trim tools. Set In and Out points to define useful ranges and review edits after each change."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_l2_d2",
+          "title": {
+            "ar": "التحرير ثلاثي النقاط",
+            "en": "Three-point editing"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حدد نقطة دخول وخروج للمصدر ونقطة إدراج على التسلسل، ثم نفذ الإدراج أو الاستبدال. استخدم هذه الطريقة لبناء مشهد من لقطات متعددة بدقة.",
+                  "en": "Set source In and Out points and a sequence insertion point, then perform insert or overwrite edits to assemble scenes precisely."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_l2_d3",
+          "title": {
+            "ar": "الانتقالات بين اللقطات",
+            "en": "Transitions between clips"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف انتقالات مثل Dissolve عند الحاجة، واضبط مدتها ونقطة تمركزها. استخدم القطع المباشر عندما يخدم إيقاع المشهد، ولا تكثر الانتقالات الزخرفية.",
+                  "en": "Apply transitions such as dissolves when they support the scene. Adjust duration and alignment, and prefer clean cuts when appropriate."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_l2_d4",
+          "title": {
+            "ar": "العناوين والكتابة على الفيديو",
+            "en": "Titles and on-screen text"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ عناوين افتتاحية وأسماء وتعليقات توضيحية باستخدام أدوات Title المتاحة في الإصدار. راعِ التباين والمدة ومناطق الأمان، وتحقق من ظهور الخطوط على جهاز آخر.",
+                  "en": "Create opening titles, names and captions with the title tools available in the version. Check contrast, duration, safe areas and font availability."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_l2_d5",
+          "title": {
+            "ar": "مبادئ معالجة الصوت",
+            "en": "Audio processing fundamentals"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط مستوى صوت المقاطع، ونظف بداياتها ونهاياتها، واستخدم انتقالات صوتية ناعمة. راقب مؤشرات الذروة لتجنب التشويه وحافظ على وضوح الحوار.",
+                  "en": "Set clip audio levels, trim starts and ends, and use smooth audio fades. Watch peaks to avoid clipping and keep dialogue intelligible."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_premiere_5_0_level_2_quiz",
+      "title": {
+        "ar": "اختبار المستوى 2",
+        "en": "Level 2 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_premiere_5_0_level_2_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة أداة Razor؟",
+            "en": "What does the Razor tool do?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تقسيم المقطع عند نقطة محددة",
+                "en": "Splits a clip at a chosen point"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تغيير لون النص",
+                "en": "Changes text color"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تسجيل التعليق",
+                "en": "Records narration"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تصدير الفيديو",
+                "en": "Exports video"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_level_2_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما المقصود بنقطتي In وOut؟",
+            "en": "What do In and Out points define?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تحديد بداية ونهاية الجزء المستخدم",
+                "en": "The start and end of a selected source range"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تحديد حجم الشاشة",
+                "en": "Screen dimensions"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تحديد مستوى الصوت",
+                "en": "Audio level"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تحديد لون الخلفية",
+                "en": "Background color"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_level_2_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "متى تستخدم Dissolve؟",
+            "en": "When might you use a dissolve?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "لانتقال تدريجي بين لقطتين",
+                "en": "For a gradual transition between shots"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لإصلاح ملف مفقود",
+                "en": "To repair missing media"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لرفع الصوت",
+                "en": "To raise volume"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لتغيير اسم المشروع",
+                "en": "To rename a project"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_level_2_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب مراعاته عند تصميم عنوان؟",
+            "en": "What should be considered when designing a title?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "التباين والمدة ومناطق الأمان",
+                "en": "Contrast, duration and safe areas"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الملفات فقط",
+                "en": "File count only"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "سرعة الإنترنت",
+                "en": "Internet speed"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم الكاميرا",
+                "en": "Camera name"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_premiere_5_0_level_2_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يساعد على تجنب تشويه الصوت؟",
+            "en": "What helps prevent audio distortion?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "مراقبة الذروة ومستوى الصوت",
+                "en": "Monitoring peaks and audio levels"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة كل المستويات لأقصى حد",
+                "en": "Setting every level to maximum"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إلغاء المسارات",
+                "en": "Removing tracks"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير لون المقطع",
+                "en": "Changing clip color"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
+    "levelNumber": 2
+  }
+}

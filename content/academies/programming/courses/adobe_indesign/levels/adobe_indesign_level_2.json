@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_indesign_level_2",
+  "courseId": "adobe_indesign",
+  "title": {
+    "en": "Beginner",
+    "ar": "المبتدئ"
+  },
+  "description": {
+    "ar": "مستوى المبتدئ في Adobe InDesign.",
+    "en": "Beginner Adobe InDesign level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_2_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l2_d1",
+          "title": {
+            "ar": "تنسيق النصوص والفقرات",
+            "en": "Formatting text and paragraphs"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط الخط والحجم والوزن واللون والمحاذاة والتباعد. استخدم Paragraph panel للتحكم بالمسافات والبادئات والفواصل، وتجنب التنسيق اليدوي المتكرر.",
+                  "en": "Control font, size, weight, color, alignment and spacing. Use paragraph settings for indents and spacing instead of repeated manual formatting."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l2_d2",
+          "title": {
+            "ar": "أنماط الفقرات والمحارف",
+            "en": "Paragraph and character styles"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ Paragraph Styles للعناوين والنصوص والتعليقات وCharacter Styles للتأكيدات الموضعية. عدّل النمط مرة واحدة لتحديث جميع المواضع المرتبطة به.",
+                  "en": "Create paragraph styles for headings and body text, and character styles for inline emphasis. Update a style once to refresh all linked text."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l2_d3",
+          "title": {
+            "ar": "تدفق النص بين الإطارات",
+            "en": "Threading text between frames"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اربط إطارات النص لتدفق المحتوى عبر الصفحات، واكتشف النص الزائد Overset Text. افحص سلاسل الإطارات بعد تعديل حجم الخط أو أبعاد الصفحة.",
+                  "en": "Thread text frames across pages and detect overset text. Recheck text threads after changing type size or page dimensions."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l2_d4",
+          "title": {
+            "ar": "التفاف النص حول الصور",
+            "en": "Text wrap around images"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Text Wrap لإبعاد النص عن الصور والأشكال، واضبط حدود الالتفاف والمسافة. راجع المساحات الضيقة وتأكد من بقاء القراءة واضحة.",
+                  "en": "Use text wrap around images and shapes. Adjust wrap boundaries and spacing while preserving readable text flow."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l2_d5",
+          "title": {
+            "ar": "الألوان والعينات",
+            "en": "Colors and swatches"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ Swatches بأسماء واضحة، واستخدم ألوان CMYK للمطبوعات وفق مواصفات المطبعة وRGB للمخرجات الرقمية عند الحاجة. تجنب تكرار عينات متقاربة بلا داع.",
+                  "en": "Create named swatches. Use CMYK for print according to printer specifications and RGB for digital outputs when appropriate."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_2_quiz",
+      "title": {
+        "ar": "اختبار المستوى 2",
+        "en": "Level 2 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_2_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نستخدم Paragraph Styles؟",
+            "en": "Why use Paragraph Styles?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "توحيد تنسيق الفقرات وتحديثه مركزياً",
+                "en": "To standardize and centrally update paragraph formatting"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تغيير أسماء الملفات",
+                "en": "To rename files"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "قص الصور",
+                "en": "To crop images"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إنشاء صفحات رئيسية فقط",
+                "en": "To create parent pages only"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_2_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما معنى Overset Text؟",
+            "en": "What does Overset Text mean?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "وجود نص لا يظهر داخل الإطار",
+                "en": "Text exists but does not fit visibly in its frame"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "صورة منخفضة الدقة",
+                "en": "An image has low resolution"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "خط مفقود",
+                "en": "A font is missing"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "صفحة فارغة",
+                "en": "A page is blank"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_2_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Threading Text Frames؟",
+            "en": "What is the purpose of threading text frames?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تدفق النص بين إطارات وصفحات",
+                "en": "To flow text between frames and pages"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تكرار الصور",
+                "en": "To duplicate images"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "دمج الألوان",
+                "en": "To merge colors"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إغلاق المستند",
+                "en": "To close a document"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_2_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يفعله Text Wrap؟",
+            "en": "What does Text Wrap do?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "ينظم التفاف النص حول عنصر",
+                "en": "Controls how text flows around an object"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "يحذف النص",
+                "en": "Deletes text"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "يقسم الصفحة",
+                "en": "Splits a page"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "يضغط الملف",
+                "en": "Compresses a file"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_2_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "أي نظام ألوان يرتبط غالباً بالطباعة؟",
+            "en": "Which color model is commonly associated with print?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "CMYK",
+                "en": "CMYK"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "RGB فقط",
+                "en": "RGB only"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "HSL فقط",
+                "en": "HSL only"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "Grayscale دائماً",
+                "en": "Always grayscale"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 2
+  }
+}

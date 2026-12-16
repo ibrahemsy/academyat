@@ -98,6 +98,53 @@ public sealed class AssessmentGradingServiceTests : IDisposable
         Assert.Equal("invalid_answers", result.Error);
     }
 
+    [Fact]
+    public async Task Grades_true_false_questions_using_the_selected_boolean_option()
+    {
+        var coursePath = Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "course.json");
+        File.WriteAllText(coursePath, """
+        {
+          "documentType": "course",
+          "id": "course-one",
+          "status": "published",
+          "visibility": "public",
+          "provenance": { "reviewStatus": "approved" },
+          "assessments": [{
+            "id": "assessment-one",
+            "status": "published",
+            "version": 1,
+            "passThresholdPercent": 70,
+            "questions": [{
+              "id": "question-one",
+              "type": "true_false",
+              "points": 1,
+              "options": [
+                { "id": "true", "text": "صح" },
+                { "id": "false", "text": "خطأ" }
+              ],
+              "correctOptionId": "true"
+            }]
+          }]
+        }
+        """);
+
+        var correct = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one",
+            new Dictionary<string, string[]> { ["question-one"] = ["true"] },
+            CancellationToken.None);
+        Assert.NotNull(correct.Grade);
+        Assert.True(correct.Grade!.Passed);
+        Assert.Equal(1m, correct.Grade.Score);
+
+        var incorrect = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one",
+            new Dictionary<string, string[]> { ["question-one"] = ["false"] },
+            CancellationToken.None);
+        Assert.NotNull(incorrect.Grade);
+        Assert.False(incorrect.Grade!.Passed);
+        Assert.Equal(0m, incorrect.Grade.Score);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);

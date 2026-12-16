@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_indesign_level_3",
+  "courseId": "adobe_indesign",
+  "title": {
+    "en": "Intermediate",
+    "ar": "المتوسط"
+  },
+  "description": {
+    "ar": "مستوى المتوسط في Adobe InDesign.",
+    "en": "Intermediate Adobe InDesign level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_3_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l3_d1",
+          "title": {
+            "ar": "الجداول وتنسيق البيانات",
+            "en": "Tables and data formatting"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ الجداول داخل إطارات النص، واضبط الصفوف والأعمدة والحدود والتعبئة. استخدم أنماط الخلايا والجداول لتوحيد التقارير والقوائم الطويلة.",
+                  "en": "Create tables in text frames and format rows, columns, strokes and fills. Use table and cell styles for consistent reports."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l3_d2",
+          "title": {
+            "ar": "الصور المرتبطة وإدارة الروابط",
+            "en": "Linked images and link management"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "راقب Links panel لتحديث الصور ومعالجة الروابط المفقودة. تحقق من الدقة الفعلية Effective PPI، وقرر متى تستخدم الصور المرتبطة أو المضمنة.",
+                  "en": "Use the Links panel to update images and resolve missing links. Check effective PPI and choose linked or embedded assets deliberately."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l3_d3",
+          "title": {
+            "ar": "القوائم والترقيم والفهارس",
+            "en": "Lists, numbering and indexes"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ قوائم نقطية ورقمية، واستخدم ترقيم الأقسام والمستويات. تعرف إلى إعدادات الفهرس وجدول المحتويات المبني على أنماط الفقرات.",
+                  "en": "Create bulleted and numbered lists and configure multilevel numbering. Build tables of contents from paragraph styles."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l3_d4",
+          "title": {
+            "ar": "المستندات الطويلة وBook",
+            "en": "Long documents and Book files"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "قسّم المنشورات الكبيرة إلى مستندات ضمن Book، ووحّد ترقيم الصفحات والأنماط والألوان. حدّث الفهارس وجدول المحتويات بعد اكتمال التحرير.",
+                  "en": "Organize long publications with Book files and synchronize numbering, styles and swatches. Update indexes and contents after editing."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l3_d5",
+          "title": {
+            "ar": "النماذج التفاعلية والروابط",
+            "en": "Interactive forms and hyperlinks"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ أزراراً وحقولاً وروابط داخلية وخارجية عند إعداد PDF تفاعلي. اختبر ترتيب التنقل وأسماء الحقول وسلوك الملف في قارئ PDF المستهدف.",
+                  "en": "Create buttons, form fields and hyperlinks for interactive PDFs. Test navigation order, field names and behavior in the target PDF reader."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_3_quiz",
+      "title": {
+        "ar": "اختبار المستوى 3",
+        "en": "Level 3 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_3_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Links Panel؟",
+            "en": "What is the Links panel used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إدارة الصور والملفات المرتبطة",
+                "en": "Managing linked images and files"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إدارة كلمات المرور",
+                "en": "Managing passwords"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء الجداول فقط",
+                "en": "Creating tables only"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إدارة الصفحات الرئيسية",
+                "en": "Managing parent pages"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_3_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "من أين يمكن بناء Table of Contents؟",
+            "en": "What can a table of contents be generated from?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "أنماط الفقرات",
+                "en": "Paragraph styles"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "أسماء الصور",
+                "en": "Image names"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ألوان الخلفية",
+                "en": "Background colors"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "أرقام الملفات",
+                "en": "File numbers"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_3_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Book في InDesign؟",
+            "en": "What is an InDesign Book useful for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تنظيم عدة مستندات ضمن منشور طويل",
+                "en": "Organizing multiple documents in a long publication"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ضغط مستند واحد",
+                "en": "Compressing one document"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تحويل النص إلى مسارات",
+                "en": "Converting text to outlines"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إدارة حسابات المستخدمين",
+                "en": "Managing user accounts"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_3_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي ينبغي اختباره في PDF تفاعلي؟",
+            "en": "What should be tested in an interactive PDF?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الروابط وترتيب التنقل والحقول",
+                "en": "Links, navigation order and form fields"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "سرعة الإنترنت فقط",
+                "en": "Internet speed only"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "دقة الشاشة فقط",
+                "en": "Screen resolution only"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم الطابعة",
+                "en": "Printer name"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_3_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يساعد على تقييم جودة الصورة الموضوعة؟",
+            "en": "What helps evaluate the quality of a placed image?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "Effective PPI",
+                "en": "Effective PPI"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الصفحات",
+                "en": "Page count"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لون الإطار",
+                "en": "Frame color"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم الطبقة",
+                "en": "Layer name"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 3
+  }
+}
