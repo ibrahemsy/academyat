@@ -113,7 +113,7 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
       if (!mounted) return;
       setState(() {
         _workspace = workspace;
-        _slug.text = workspace['publicSlug']?.toString() ?? '';
+        _slug.text = workspace?['publicSlug']?.toString() ?? '';
         _channels = channels;
         _loading = false;
       });
