@@ -1,0 +1,20 @@
+import 'package:academiyat_app/screens/instructor/educator_credentials_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('authenticated user without educator profile can start profile onboarding', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: EducatorCredentialsPage(
+        loadProfile: () async => null,
+        loadCredentials: () async => <Map<String, dynamic>>[],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('إنشاء ملف المدرّس'), findsOneWidget);
+    expect(find.text('الاسم المهني'), findsOneWidget);
+    expect(find.text('إنشاء ملف المدرّس'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+}
