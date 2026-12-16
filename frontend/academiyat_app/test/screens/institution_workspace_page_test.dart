@@ -374,4 +374,87 @@ void main() {
     expect(find.text('مؤسسة رقم 1'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('institution detail actions follow the complete institution role matrix',
+      (tester) async {
+    Widget pageFor(String role) => MaterialApp(
+      home: InstitutionDetailPage(
+        institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        institutionName: 'مجموعة أكاديميات الشمال',
+        role: role,
+        legalName: 'North Academy Group Ltd',
+        displayName: {'ar': 'مجموعة أكاديميات الشمال'},
+        loadOverviewReport: () async => {
+          'academyCount': 1,
+          'activeLearnerCount': 3,
+          'activeInstructorCount': 1,
+          'activeEnrollmentCount': 2,
+          'completedEnrollmentCount': 1,
+        },
+        loadCourseReport: () async => <Map<String, dynamic>>[],
+        loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+        loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+        loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
+        loadMembers: () async => [
+          {
+            'userId': 'member-1',
+            'email': 'member@example.invalid',
+            'role': 'institution_viewer',
+            'status': 'active',
+          },
+        ],
+        loadAcademies: () async => [
+          {
+            'academyId': 'academy-1',
+            'displayName': {'ar': 'أكاديمية الشمال'},
+            'stage': 'active',
+            'status': 'active',
+          },
+        ],
+      ),
+    );
+
+    for (final role in ['institution_owner', 'institution_admin']) {
+      await tester.pumpWidget(pageFor(role));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('تعديل بيانات المؤسسة'), findsOneWidget,
+          reason: 'role=$role');
+      expect(find.byTooltip('دعوة عضو'), findsOneWidget, reason: 'role=$role');
+      expect(find.byTooltip('ربط أكاديمية'), findsOneWidget, reason: 'role=$role');
+      expect(find.byTooltip('فك ارتباط الأكاديمية'), findsOneWidget,
+          reason: 'role=$role');
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.pumpWidget(pageFor('institution_owner'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('نقل الملكية إلى هذا العضو'), findsOneWidget);
+
+    await tester.pumpWidget(pageFor('institution_admin'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('نقل الملكية إلى هذا العضو'), findsNothing);
+
+    await tester.pumpWidget(pageFor('institution_academic_manager'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('تعديل بيانات المؤسسة'), findsNothing);
+    expect(find.byTooltip('دعوة عضو'), findsNothing);
+    expect(find.byTooltip('ربط أكاديمية'), findsOneWidget);
+    expect(find.byTooltip('فك ارتباط الأكاديمية'), findsOneWidget);
+    expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    for (final role in ['institution_finance', 'institution_viewer']) {
+      await tester.pumpWidget(pageFor(role));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('تعديل بيانات المؤسسة'), findsNothing,
+          reason: 'role=$role');
+      expect(find.byTooltip('دعوة عضو'), findsNothing, reason: 'role=$role');
+      expect(find.byTooltip('ربط أكاديمية'), findsNothing, reason: 'role=$role');
+      expect(find.byTooltip('فك ارتباط الأكاديمية'), findsNothing,
+          reason: 'role=$role');
+      expect(find.text('مؤشرات المؤسسة'), findsOneWidget, reason: 'role=$role');
+      expect(tester.takeException(), isNull);
+    }
+  });
+
 }
