@@ -2,9 +2,9 @@ name: Academiyat CI
 
 on:
   pull_request:
-    branches: [main, feature/platform-multitenant-foundation, 'feature/**', 'fix/**']
+    branches: [main, feature/platform-multitenant-foundation, 'feature/**', 'fix/**', 'test/**']
   push:
-    branches: [feature/platform-multitenant-foundation, 'feature/**', 'fix/**']
+    branches: [feature/platform-multitenant-foundation, 'feature/**', 'fix/**', 'test/**']
   workflow_dispatch:
 
 permissions:
