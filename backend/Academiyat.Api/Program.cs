@@ -515,6 +515,7 @@ app.MapPost("/api/v1/admin/institutions/{institutionId:guid}/ownership/recover",
             "institution_not_active" => Results.Conflict(new { code = error }),
             "recovery_target_must_be_active_member" => Results.Conflict(new { code = error }),
             "recovery_target_already_owner" => Results.Conflict(new { code = error }),
+            "owner_recovery_not_eligible" => Results.Conflict(new { code = error }),
             "multiple_active_owners_detected" => Results.Conflict(new { code = error }),
             _ => Results.BadRequest(new { code = error })
         };
