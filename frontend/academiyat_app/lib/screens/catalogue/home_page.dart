@@ -411,16 +411,19 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                           selected: _selectedAcademyId == a.id,
                                           onSelected: (_) => setState(() => _selectedAcademyId = a.id),
                                         ),
-                                        IconButton(
-                                          tooltip: 'طلبات الدفع للأكاديمية ' + a.arabicTitle,
-                                          visualDensity: VisualDensity.compact,
-                                          icon: const Icon(Icons.payments_outlined, size: 20),
-                                          onPressed: () {
-                                            Navigator.of(context).push(MaterialPageRoute<void>(
-                                              builder: (_) => AcademyPaymentOrdersPage(academyId: a.id),
-                                            ));
-                                          },
-                                        ),
+                                        if (!GuestMode.isEnabled &&
+                                            _currentUser != null &&
+                                            _roleAccess.canManageAcademyPayments(a.id))
+                                          IconButton(
+                                            tooltip: 'طلبات الدفع للأكاديمية ' + a.arabicTitle,
+                                            visualDensity: VisualDensity.compact,
+                                            icon: const Icon(Icons.payments_outlined, size: 20),
+                                            onPressed: () {
+                                              Navigator.of(context).push(MaterialPageRoute<void>(
+                                                builder: (_) => AcademyPaymentOrdersPage(academyId: a.id),
+                                              ));
+                                            },
+                                          ),
                                       ],
                                     )),
                               ],
