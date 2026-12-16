@@ -629,11 +629,12 @@ public sealed class InstitutionStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
+            using var courseTitle = JsonDocument.Parse(reader.GetString(2));
             results.Add(new
             {
                 academyId = reader.GetString(0),
                 courseId = reader.GetString(1),
-                courseTitle = reader.GetFieldValue<JsonElement>(2),
+                courseTitle = courseTitle.RootElement.Clone(),
                 activeEnrollmentCount = reader.GetInt32(3),
                 completedEnrollmentCount = reader.GetInt32(4),
                 enrolledLearnerCount = reader.GetInt32(5),
