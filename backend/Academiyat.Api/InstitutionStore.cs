@@ -576,6 +576,8 @@ public sealed class InstitutionStore : IAsyncDisposable
         Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return null;
+        if (await GetOverviewReportAsync(actorUserId, institutionId, cancellationToken) is null)
+            return null;
         const string sql = """
             WITH access AS (
                 SELECT 1
