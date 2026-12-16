@@ -136,12 +136,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_checkout_snapshot_order_totals',
                 '20261213_academy_invitations',
                 '20261213_auth_refresh_sessions',
-                '20261214_educator_evidence_assets'
+                '20261214_educator_evidence_assets',
+                '20261216_institution_tenant_foundation'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(18L, appliedCount);
+            Assert.Equal(19L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -150,6 +151,29 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var institutionFoundation = new NpgsqlCommand("""
+            SELECT to_regclass('public.institutions') IS NOT NULL
+               AND to_regclass('public.institution_memberships') IS NOT NULL
+               AND to_regclass('public.institution_academies') IS NOT NULL
+               AND to_regclass('public.institution_audit_events') IS NOT NULL
+               AND to_regclass('public.ix_institution_memberships_user_status') IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM pg_constraint
+                   WHERE conrelid = 'public.institution_memberships'::regclass
+                     AND conname = 'institution_memberships_role_check'
+                     AND contype = 'c'
+               )
+               AND EXISTS (
+                   SELECT 1 FROM pg_constraint
+                   WHERE conrelid = 'public.institution_academies'::regclass
+                     AND contype = 'p'
+                     AND pg_get_constraintdef(oid) LIKE 'PRIMARY KEY (academy_id)%'
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await institutionFoundation.ExecuteScalarAsync() ?? false));
         }
 
         await using (var educatorEvidence = new NpgsqlCommand("""
