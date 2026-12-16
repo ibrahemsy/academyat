@@ -423,6 +423,19 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Contains(ownerInstitutions, item => item.InstitutionId == first.Id);
             Assert.DoesNotContain(ownerInstitutions, item => item.InstitutionId == second.Id);
 
+            Assert.Equal("institution_forbidden", await institutions.UpdateProfileAsync(
+                actorId, first.Id!.Value, "Unauthorized edit",
+                """{"ar":"تعديل غير مصرح"}""", "GB", CancellationToken.None));
+            Assert.Null(await institutions.UpdateProfileAsync(
+                ownerId, first.Id.Value, "North Academy Group Ltd",
+                """{"ar":"مجموعة أكاديميات الشمال","en":"North Academies Group"}""",
+                "GB", CancellationToken.None));
+            var renamedInstitution = await institutions.ListForUserAsync(ownerId, CancellationToken.None);
+            Assert.Contains(renamedInstitution, item =>
+                item.InstitutionId == first.Id.Value &&
+                item.LegalName == "North Academy Group Ltd" &&
+                item.DisplayName.GetProperty("ar").GetString() == "مجموعة أكاديميات الشمال");
+
             Assert.Equal("invalid_institution_role", await institutions.AddMemberAsync(
                 ownerId, first.Id!.Value, emails[0], "institution_owner", CancellationToken.None));
             Assert.Null(await institutions.AddMemberAsync(
@@ -485,6 +498,21 @@ public sealed class SqlMigrationIntegrationTests
                 ownerId, CancellationToken.None);
             Assert.Contains(previousOwnerInstitutions,
                 item => item.InstitutionId == first.Id.Value && item.Role == "institution_admin");
+
+            Assert.Equal("invalid_institution_status", await institutions.SetStatusAsync(
+                actorId, first.Id.Value, "deleted", CancellationToken.None));
+            Assert.Null(await institutions.SetStatusAsync(
+                actorId, first.Id.Value, "suspended", CancellationToken.None));
+            Assert.Empty(await institutions.ListForUserAsync(ownerId, CancellationToken.None));
+            Assert.Null(await institutions.SetStatusAsync(
+                actorId, first.Id.Value, "active", CancellationToken.None));
+            Assert.Contains(await institutions.ListForUserAsync(ownerId, CancellationToken.None),
+                item => item.InstitutionId == first.Id.Value);
+
+            Assert.Null(await institutions.SetStatusAsync(
+                actorId, second.Id!.Value, "archived", CancellationToken.None));
+            Assert.Equal("institution_not_found_or_archived", await institutions.SetStatusAsync(
+                actorId, second.Id.Value, "active", CancellationToken.None));
         }
         finally
         {
