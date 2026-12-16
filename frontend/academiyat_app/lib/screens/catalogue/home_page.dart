@@ -15,7 +15,7 @@ import '../admin/admin_dashboard_page.dart';
 import '../admin/reports_page.dart';
 import '../instructor/instructor_workspace_page.dart';
 import '../creator/creator_workspace_page.dart';
-import '../creator/earnings_page.dart';
+import '../creator/creator_finance_page.dart';
 import '../institution/institution_workspace_page.dart';
 import 'course_detail_page.dart';
 import 'guest_workspace_preview_page.dart';
@@ -174,7 +174,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       }
       if (_creatorWorkspaceAvailable) {
         links.add(_navTile(Icons.video_camera_front_outlined, 'مساحة المنشئ', () => go(const CreatorWorkspacePage())));
-        links.add(_navTile(Icons.account_balance_wallet_outlined, 'أرباح المنشئ', () => go(const CreatorEarningsPage())));
+        links.add(_navTile(Icons.account_balance_wallet_outlined, 'الأرباح والعمولات والتسويات', () => go(const CreatorFinancePage())));
       }
       if (access.isSuperAdmin) {
         links.add(_navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())));
