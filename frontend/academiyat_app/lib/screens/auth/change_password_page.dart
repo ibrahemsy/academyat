@@ -10,16 +10,17 @@ typedef ChangePasswordAction = Future<void> Function(
 );
 
 class ChangePasswordPage extends StatefulWidget {
-  const ChangePasswordPage({this.changePassword, super.key});
+  const ChangePasswordPage({this.changePassword, this.authService, super.key});
 
   final ChangePasswordAction? changePassword;
+  final AuthService? authService;
 
   @override
   State<ChangePasswordPage> createState() => _ChangePasswordPageState();
 }
 
 class _ChangePasswordPageState extends State<ChangePasswordPage> {
-  final _auth = AuthService();
+  late final AuthService _auth = widget.authService ?? AuthService();
   final _current = TextEditingController();
   final _next = TextEditingController();
   final _confirm = TextEditingController();
@@ -56,14 +57,15 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         'newPassword': newPassword,
       }),
     ).timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) {
+    if (response.statusCode < 200 || response.statusCode >= 300) {
       final body = response.body.isEmpty
           ? <String, dynamic>{}
           : jsonDecode(utf8.decode(response.bodyBytes));
       final code = body is Map ? body['code']?.toString() : null;
       throw Exception(switch (code) {
-        'invalid_credentials' => 'كلمة المرور الحالية غير صحيحة.',
+        'current_password_incorrect' => 'كلمة المرور الحالية غير صحيحة.',
         'weak_password' => 'كلمة المرور الجديدة ضعيفة.',
+        'password_policy' => 'يجب أن تكون كلمة المرور بين 12 و256 محرفاً.',
         _ => (body is Map ? body['message'] ?? body['title'] : null)?.toString() ??
             'تعذر تغيير كلمة المرور (HTTP ${response.statusCode})',
       });
@@ -86,9 +88,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       });
       return;
     }
-    if (_next.text.length < 8) {
+    if (_next.text.length < 12 || _next.text.length > 256) {
       setState(() {
-        _message = 'كلمة المرور الجديدة قصيرة جداً.';
+        _message = 'يجب أن تكون كلمة المرور بين 12 و256 محرفاً.';
         _error = true;
       });
       return;
@@ -99,9 +101,13 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     });
     try {
       await _changePassword(_current.text, _next.text);
+      // The API revokes every refresh session after a password change.
+      // Clear this device's local token pair as well, so the UI cannot keep
+      // presenting a locally authenticated session that can no longer refresh.
+      await _auth.clearToken();
       if (!mounted) return;
       setState(() {
-        _message = 'تم تغيير كلمة المرور بنجاح.';
+        _message = 'تم تغيير كلمة المرور بنجاح. سجّل الدخول مجدداً.';
         _error = false;
         _current.clear();
         _next.clear();

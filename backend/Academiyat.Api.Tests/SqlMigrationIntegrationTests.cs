@@ -97,6 +97,67 @@ public sealed class SqlMigrationIntegrationTests
     }
 
     [PostgresFact]
+    public async Task Password_change_revokes_all_existing_refresh_sessions()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        await using var store = new IdentityStore(configuration, NullLogger<IdentityStore>.Instance);
+        await store.InitializeAsync(configuration);
+
+        var userId = Guid.NewGuid();
+        var email = $"password-change-{userId:N}@example.invalid";
+        var user = new AcademyUser(userId, email, "student", true, DateTimeOffset.UtcNow);
+        var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<AcademyUser>();
+        var passwordHash = passwordHasher.HashPassword(user, "CurrentStrongPassword123!");
+
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+        await using (var connection = await dataSource.OpenConnectionAsync())
+        await using (var createUser = new NpgsqlCommand("""
+            INSERT INTO academy_users
+                (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+            VALUES (@id, @email, @normalized, @hash, 'student', true, true);
+            """, connection))
+        {
+            createUser.Parameters.AddWithValue("id", userId);
+            createUser.Parameters.AddWithValue("email", email);
+            createUser.Parameters.AddWithValue("normalized", email.ToUpperInvariant());
+            createUser.Parameters.AddWithValue("hash", passwordHash);
+            await createUser.ExecuteNonQueryAsync();
+        }
+
+        try
+        {
+            var refreshToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
+            Assert.False(string.IsNullOrWhiteSpace(refreshToken));
+
+            var changed = await store.ChangePasswordAsync(
+                userId, "CurrentStrongPassword123!", "ReplacementStrongPassword456!",
+                CancellationToken.None);
+            Assert.Null(changed);
+
+            var replay = await store.RotateRefreshSessionAsync(refreshToken!, CancellationToken.None);
+            Assert.Equal("invalid_refresh_token", replay.Error);
+
+            var login = await store.ValidateCredentialsAsync(
+                email, "ReplacementStrongPassword456!", CancellationToken.None);
+            Assert.NotNull(login.User);
+            Assert.Null(login.Error);
+        }
+        finally
+        {
+            await using var connection = await dataSource.OpenConnectionAsync();
+            await using var deleteUser = new NpgsqlCommand(
+                "DELETE FROM academy_users WHERE id = @id;", connection);
+            deleteUser.Parameters.AddWithValue("id", userId);
+            await deleteUser.ExecuteNonQueryAsync();
+        }
+    }
+
+    [PostgresFact]
     public async Task InitializeAsync_AppliesVersionedMigrationsExactlyOnce()
     {
         var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
@@ -839,4 +900,87 @@ public sealed class PostgresFactAttribute : FactAttribute
             Skip = "Set ACADEMIYAT_TEST_CONNECTION_STRING to run PostgreSQL integration tests.";
         }
     }
+    [PostgresFact]
+    public async Task Registration_backfills_display_name_for_legacy_account_without_overwriting_existing_name()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        await using var store = new IdentityStore(configuration, NullLogger<IdentityStore>.Instance);
+        await store.InitializeAsync(configuration);
+
+        var userId = Guid.NewGuid();
+        var academyId = $"legacy-name-{userId:N}";
+        var email = $"legacy-name-{userId:N}@example.invalid";
+        var originalPassword = "CurrentStrongPassword123!";
+        var legacyUser = new AcademyUser(userId, email, "student", false, DateTimeOffset.UtcNow);
+        var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<AcademyUser>();
+        var passwordHash = hasher.HashPassword(legacyUser, originalPassword);
+
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+        await using (var connection = await dataSource.OpenConnectionAsync())
+        {
+            await using var createAcademy = new NpgsqlCommand("""
+                INSERT INTO academies (id, display_name, stage, registration_mode, status)
+                VALUES (@id, '"Legacy academy"'::jsonb, 'professional', 'open', 'active');
+                """, connection);
+            createAcademy.Parameters.AddWithValue("id", academyId);
+            await createAcademy.ExecuteNonQueryAsync();
+
+            await using var createUser = new NpgsqlCommand("""
+                INSERT INTO academy_users
+                    (id, email, display_name, normalized_email, password_hash, global_role)
+                VALUES (@id, @email, '', @normalized, @hash, 'student');
+                """, connection);
+            createUser.Parameters.AddWithValue("id", userId);
+            createUser.Parameters.AddWithValue("email", email);
+            createUser.Parameters.AddWithValue("normalized", email.ToUpperInvariant());
+            createUser.Parameters.AddWithValue("hash", passwordHash);
+            await createUser.ExecuteNonQueryAsync();
+        }
+
+        try
+        {
+            var (updatedUser, _, error) = await store.RegisterForAcademyAsync(
+                email, originalPassword, academyId, "Legacy learner", CancellationToken.None);
+            Assert.Null(error);
+            Assert.NotNull(updatedUser);
+            Assert.Equal("Legacy learner", updatedUser.DisplayName);
+
+            var secondAcademyId = $"{academyId}-second";
+            await using (var connection = await dataSource.OpenConnectionAsync())
+            await using (var createAcademy = new NpgsqlCommand("""
+                INSERT INTO academies (id, display_name, stage, registration_mode, status)
+                VALUES (@id, '"Second academy"'::jsonb, 'professional', 'open', 'active');
+                """, connection))
+            {
+                createAcademy.Parameters.AddWithValue("id", secondAcademyId);
+                await createAcademy.ExecuteNonQueryAsync();
+            }
+
+            var (sameUser, _, secondError) = await store.RegisterForAcademyAsync(
+                email, originalPassword, secondAcademyId, "A different submitted name", CancellationToken.None);
+            Assert.Null(secondError);
+            Assert.NotNull(sameUser);
+            Assert.Equal("Legacy learner", sameUser.DisplayName);
+        }
+        finally
+        {
+            await using var connection = await dataSource.OpenConnectionAsync();
+            await using var deleteAcademies = new NpgsqlCommand(
+                "DELETE FROM academies WHERE id = @id OR id = @second_id;", connection);
+            deleteAcademies.Parameters.AddWithValue("id", academyId);
+            deleteAcademies.Parameters.AddWithValue("second_id", $"{academyId}-second");
+            await deleteAcademies.ExecuteNonQueryAsync();
+
+            await using var deleteUser = new NpgsqlCommand(
+                "DELETE FROM academy_users WHERE id = @id;", connection);
+            deleteUser.Parameters.AddWithValue("id", userId);
+            await deleteUser.ExecuteNonQueryAsync();
+        }
+    }
+
 }

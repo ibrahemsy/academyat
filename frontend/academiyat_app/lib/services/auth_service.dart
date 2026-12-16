@@ -174,7 +174,9 @@ class AuthService {
 
     if (response.statusCode != 200) {
       final code = body is Map ? body['code']?.toString() : null;
-      final message = switch (code) {
+      final message = response.statusCode == 401
+          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب غير متاح.'
+          : switch (code) {
         'invalid_credentials' => 'البريد أو كلمة المرور غير صحيحة.',
         'account_disabled' => 'تم تعطيل هذا الحساب.',
         'email_not_verified' => 'يجب تفعيل البريد الإلكتروني أولاً.',
@@ -234,6 +236,7 @@ class AuthService {
         'password_policy' => 'كلمة المرور لا تحقق شروط الأمان؛ استخدم 12 محرفاً على الأقل.',
         'weak_password' => 'كلمة المرور ضعيفة.',
         'invalid_email' => 'صيغة البريد الإلكتروني غير صحيحة.',
+        'invalid_display_name' => 'الاسم المعروض مطلوب ويجب ألا يتجاوز 100 محرف.',
         _ => response.statusCode == 403
             ? 'التسجيل العام معطل أو يتطلب موافقة/دعوة من الأكاديمية.'
             : (body is Map ? (body['message'] ?? body['title'] ?? body['detail']) : null)
