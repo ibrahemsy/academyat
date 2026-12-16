@@ -5,42 +5,44 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   Widget buildPage(Future<List<Map<String, dynamic>>> Function() loader) {
     return MaterialApp(
-      home: InstitutionWorkspacePage(loadMemberships: loader),
+      home: InstitutionWorkspacePage(loadInstitutions: loader),
     );
   }
 
-  testWidgets('shows active institution memberships', (tester) async {
+  testWidgets('shows real institution memberships and localized names', (tester) async {
     await tester.pumpWidget(buildPage(() async => [
       {
-        'academyId': 'north-campus',
-        'academyName': 'أكاديمية الشمال',
-        'role': 'academy_admin',
-        'status': 'active',
+        'institutionId': '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        'slug': 'north-academy-group',
+        'legalName': 'North Academy Group Ltd',
+        'displayName': {'ar': 'مجموعة أكاديميات الشمال', 'en': 'North Academies Group'},
+        'role': 'institution_owner',
+        'institutionStatus': 'active',
+        'membershipStatus': 'active',
       },
     ]));
     await tester.pumpAndSettle();
 
-    expect(find.text('الأكاديميات التي تديرها'), findsOneWidget);
-    expect(find.text('أكاديمية الشمال'), findsOneWidget);
-    expect(find.text('north-campus • academy_admin • active'), findsOneWidget);
-    
-    expect(find.text('فتح مساحة الأكاديميات'), findsOneWidget);
+    expect(find.text('مساحة إدارة المؤسسات'), findsOneWidget);
+    expect(find.text('المؤسسات التي تنتمي إليها'), findsOneWidget);
+    expect(find.text('مجموعة أكاديميات الشمال'), findsOneWidget);
+    expect(find.text('North Academy Group Ltd • institution_owner • active'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('empty memberships have a useful next action', (tester) async {
+  testWidgets('empty institution memberships have a clear explanation', (tester) async {
     await tester.pumpWidget(buildPage(() async => <Map<String, dynamic>>[]));
     await tester.pumpAndSettle();
 
-    expect(find.text('لا توجد عضويات إدارة أكاديمية لهذا الحساب.'), findsOneWidget);
-    expect(find.text('فتح مساحة الأكاديميات'), findsOneWidget);
+    expect(find.text('لا توجد عضويات مؤسسات لهذا الحساب.'), findsOneWidget);
+    expect(find.textContaining('مالك المؤسسة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('server failures offer retry but do not force login', (tester) async {
     await tester.pumpWidget(buildPage(
       () => Future<List<Map<String, dynamic>>>.error(
-        Exception('تعذر تحميل عضويات المؤسسة (HTTP 503)'),
+        Exception('تعذر تحميل المؤسسات (HTTP 503)'),
       ),
     ));
     await tester.pumpAndSettle();
@@ -63,23 +65,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('membership list can be refreshed', (tester) async {
+  testWidgets('institution list can be refreshed', (tester) async {
     var loads = 0;
     await tester.pumpWidget(buildPage(() async {
       loads++;
       return [
-        {'academyId': 'campus-$loads', 'role': 'academy_admin', 'status': 'active'},
+        {
+          'institutionId': '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+          'legalName': 'مؤسسة رقم $loads',
+          'displayName': {'ar': 'مؤسسة رقم $loads'},
+          'role': 'institution_owner',
+          'institutionStatus': 'active',
+        },
       ];
     }));
     await tester.pumpAndSettle();
 
-    expect(find.text('campus-1'), findsOneWidget);
-    await tester.tap(find.byTooltip('تحديث العضويات'));
+    expect(find.text('مؤسسة رقم 1'), findsOneWidget);
+    await tester.tap(find.byTooltip('تحديث المؤسسات'));
     await tester.pumpAndSettle();
 
     expect(loads, 2);
-    expect(find.text('campus-2'), findsOneWidget);
-    expect(find.text('campus-1'), findsNothing);
+    expect(find.text('مؤسسة رقم 2'), findsOneWidget);
+    expect(find.text('مؤسسة رقم 1'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
