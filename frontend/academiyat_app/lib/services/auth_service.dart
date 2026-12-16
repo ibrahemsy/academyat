@@ -234,6 +234,7 @@ class AuthService {
         'password_policy' => 'كلمة المرور لا تحقق شروط الأمان؛ استخدم 12 محرفاً على الأقل.',
         'weak_password' => 'كلمة المرور ضعيفة.',
         'invalid_email' => 'صيغة البريد الإلكتروني غير صحيحة.',
+        'invalid_display_name' => 'الاسم المعروض مطلوب ويجب ألا يتجاوز 100 محرف.',
         _ => response.statusCode == 403
             ? 'التسجيل العام معطل أو يتطلب موافقة/دعوة من الأكاديمية.'
             : (body is Map ? (body['message'] ?? body['title'] ?? body['detail']) : null)
