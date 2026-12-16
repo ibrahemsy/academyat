@@ -609,7 +609,11 @@ public sealed class InstitutionStore : IAsyncDisposable
         }
 
         await using (var existing = new NpgsqlCommand("""
-            SELECT status FROM public.institution_memberships
+            SELECT CASE
+                WHEN status = 'pending' AND invitation_expires_at <= now() THEN 'expired'
+                ELSE status
+            END
+            FROM public.institution_memberships
             WHERE institution_id = @institution_id AND user_id = @user_id
             FOR UPDATE;
             """, connection, transaction))
