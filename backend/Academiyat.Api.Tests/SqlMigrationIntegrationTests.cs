@@ -680,6 +680,18 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Equal("recovery_target_must_be_active_member", await institutions.RecoverOwnershipAsync(
                 actorId, first.Id.Value, Guid.NewGuid(),
                 "Verified owner recovery after account access failure", CancellationToken.None));
+            Assert.Equal("owner_recovery_not_eligible", await institutions.RecoverOwnershipAsync(
+                actorId, first.Id.Value, ownerId,
+                "Verified by platform support after documented owner access loss.",
+                CancellationToken.None));
+            await using (var disableOwnerConnection = await dataSource.OpenConnectionAsync())
+            await using (var disableOwner = new NpgsqlCommand("""
+                UPDATE public.academy_users SET is_active = false WHERE id = @owner_id;
+                """, disableOwnerConnection))
+            {
+                disableOwner.Parameters.AddWithValue("owner_id", otherOwnerId);
+                Assert.Equal(1, await disableOwner.ExecuteNonQueryAsync());
+            }
             Assert.Null(await institutions.RecoverOwnershipAsync(
                 actorId, first.Id.Value, ownerId,
                 "Verified by platform support after documented owner access loss.",
@@ -688,10 +700,20 @@ public sealed class SqlMigrationIntegrationTests
                 ownerId, CancellationToken.None);
             Assert.Contains(recoveredOwnerInstitutions,
                 item => item.InstitutionId == first.Id.Value && item.Role == "institution_owner");
-            var demotedOwnerInstitutions = await institutions.ListForUserAsync(
-                otherOwnerId, CancellationToken.None);
-            Assert.Contains(demotedOwnerInstitutions,
-                item => item.InstitutionId == first.Id.Value && item.Role == "institution_admin");
+            await using (var demotedOwnerConnection = await dataSource.OpenConnectionAsync())
+            await using (var demotedOwner = new NpgsqlCommand("""
+                SELECT role, status
+                FROM public.institution_memberships
+                WHERE institution_id = @institution_id AND user_id = @owner_id;
+                """, demotedOwnerConnection))
+            {
+                demotedOwner.Parameters.AddWithValue("institution_id", first.Id.Value);
+                demotedOwner.Parameters.AddWithValue("owner_id", otherOwnerId);
+                await using var reader = await demotedOwner.ExecuteReaderAsync();
+                Assert.True(await reader.ReadAsync());
+                Assert.Equal("institution_admin", reader.GetString(0));
+                Assert.Equal("active", reader.GetString(1));
+            }
             await using (var recoveryAuditConnection = await dataSource.OpenConnectionAsync())
             await using (var recoveryAudit = new NpgsqlCommand("""
                 SELECT action, metadata->>'reason'
