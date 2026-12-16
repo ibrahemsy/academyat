@@ -638,6 +638,41 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Contains(previousOwnerInstitutions,
                 item => item.InstitutionId == first.Id.Value && item.Role == "institution_admin");
 
+            Assert.Equal("invalid_recovery_reason", await institutions.RecoverOwnershipAsync(
+                actorId, first.Id.Value, ownerId, "owner unreachable", CancellationToken.None));
+            Assert.Equal("recovery_target_must_be_active_member", await institutions.RecoverOwnershipAsync(
+                actorId, first.Id.Value, actorId, "Verified owner recovery after account access failure", CancellationToken.None));
+            Assert.Null(await institutions.RecoverOwnershipAsync(
+                actorId, first.Id.Value, ownerId,
+                "Verified by platform support after documented owner access loss.",
+                CancellationToken.None));
+            var recoveredOwnerInstitutions = await institutions.ListForUserAsync(
+                ownerId, CancellationToken.None);
+            Assert.Contains(recoveredOwnerInstitutions,
+                item => item.InstitutionId == first.Id.Value && item.Role == "institution_owner");
+            var demotedOwnerInstitutions = await institutions.ListForUserAsync(
+                otherOwnerId, CancellationToken.None);
+            Assert.Contains(demotedOwnerInstitutions,
+                item => item.InstitutionId == first.Id.Value && item.Role == "institution_admin");
+            await using (var recoveryAuditConnection = await dataSource.OpenConnectionAsync())
+            await using (var recoveryAudit = new NpgsqlCommand("""
+                SELECT action, metadata->>'reason'
+                FROM public.institution_audit_events
+                WHERE institution_id = @institution_id
+                  AND action = 'institution.ownership_recovered'
+                ORDER BY created_at DESC
+                LIMIT 1;
+                """, recoveryAuditConnection))
+            {
+                recoveryAudit.Parameters.AddWithValue("institution_id", first.Id.Value);
+                await using var reader = await recoveryAudit.ExecuteReaderAsync();
+                Assert.True(await reader.ReadAsync());
+                Assert.Equal("institution.ownership_recovered", reader.GetString(0));
+                Assert.Equal(
+                    "Verified by platform support after documented owner access loss.",
+                    reader.GetString(1));
+            }
+
             Assert.Equal("invalid_institution_status", await institutions.SetStatusAsync(
                 actorId, first.Id.Value, "deleted", CancellationToken.None));
             Assert.Null(await institutions.SetStatusAsync(
