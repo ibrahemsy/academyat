@@ -140,6 +140,20 @@ void main() {
           'activeEnrollmentCount': 95,
           'completedEnrollmentCount': 42,
         },
+        loadCourseReport: () async => [
+          {
+            'academyId': 'academy-north',
+            'courseId': 'accounting-1',
+            'courseTitle': {'ar': 'المحاسبة المالية الأولى'},
+            'activeEnrollmentCount': 20,
+            'completedEnrollmentCount': 7,
+            'enrolledLearnerCount': 24,
+          },
+        ],
+        loadEnrollmentTrendReport: () async => [
+          {'month': '2026-11', 'enrollmentCount': 8, 'learnerCount': 8},
+          {'month': '2026-12', 'enrollmentCount': 12, 'learnerCount': 11},
+        ],
         loadMembers: () async => <Map<String, dynamic>>[],
         loadAcademies: () async => <Map<String, dynamic>>[],
       ),
@@ -154,6 +168,11 @@ void main() {
     expect(find.text('الدورات المكتملة'), findsOneWidget);
     expect(find.text('120'), findsOneWidget);
     expect(find.textContaining('لا تتضمن الإيرادات'), findsOneWidget);
+    expect(find.text('التسجيلات حسب الدورة'), findsOneWidget);
+    expect(find.text('المحاسبة المالية الأولى'), findsOneWidget);
+    expect(find.text('اتجاه التسجيلات خلال 12 شهراً'), findsOneWidget);
+    expect(find.text('2026-12'), findsOneWidget);
+    expect(find.textContaining('12 تسجيل'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
