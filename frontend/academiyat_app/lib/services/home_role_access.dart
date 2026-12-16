@@ -27,17 +27,21 @@ class HomeRoleAccess {
       }
     }
 
-    const institutionManagementRoles = {
+    // All active institution roles can open the institution workspace.
+    // The page itself gates member/academy mutations to owner/admin roles.
+    const institutionWorkspaceRoles = {
       'institution_owner',
       'institution_admin',
       'institution_academic_manager',
+      'institution_finance',
+      'institution_viewer',
     };
     final institutions = profile?['institutions'];
-    final hasInstitutionManagementMembership = institutions is List && institutions.any((item) {
+    final hasInstitutionWorkspaceMembership = institutions is List && institutions.any((item) {
       if (item is! Map) return false;
       return item['institutionStatus']?.toString() == 'active' &&
           item['membershipStatus']?.toString() == 'active' &&
-          institutionManagementRoles.contains(item['role']?.toString());
+          institutionWorkspaceRoles.contains(item['role']?.toString());
     });
 
     final invitations = profile?['institutionInvitations'];
@@ -46,7 +50,7 @@ class HomeRoleAccess {
       roles,
       academyRoles,
       globalRole,
-      hasInstitutionManagementMembership || hasPendingInstitutionInvitations,
+      hasInstitutionWorkspaceMembership || hasPendingInstitutionInvitations,
     );
   }
 
