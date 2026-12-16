@@ -569,6 +569,39 @@ public sealed class InstitutionStore : IAsyncDisposable
         };
     }
 
+    public async Task<string?> ResendInvitationAsync(
+        Guid actorUserId, Guid institutionId, Guid memberUserId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        string? email = null;
+        string? role = null;
+        await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
+        await using (var command = new NpgsqlCommand("""
+            SELECT u.email, m.role
+            FROM public.institution_memberships m
+            JOIN public.institutions i ON i.id = m.institution_id
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
+            WHERE m.institution_id = @institution_id
+              AND m.user_id = @member_id
+              AND m.status = 'pending'
+              AND i.status = 'active';
+            """, connection))
+        {
+            command.Parameters.AddWithValue("institution_id", institutionId);
+            command.Parameters.AddWithValue("member_id", memberUserId);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                email = reader.GetString(0);
+                role = reader.GetString(1);
+            }
+        }
+        if (email is null || role is null) return "invitation_not_resendable";
+        return await AddMemberAsync(actorUserId, institutionId, email, role,
+            cancellationToken, resendPendingInvitation: true);
+    }
+
     public async Task<IReadOnlyList<object>?> ListMembersAsync(
         Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
     {
@@ -620,7 +653,7 @@ public sealed class InstitutionStore : IAsyncDisposable
 
     public async Task<string?> AddMemberAsync(
         Guid actorUserId, Guid institutionId, string email, string role,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool resendPendingInvitation = false)
     {
         if (_dataSource is null) return "database_unavailable";
         if (!MembershipEmailPolicy.IsValid(email)) return "invalid_email";
@@ -703,7 +736,8 @@ public sealed class InstitutionStore : IAsyncDisposable
                 await transaction.RollbackAsync(cancellationToken);
                 return "user_already_member";
             }
-            if (status is string pendingStatus && pendingStatus == "pending")
+            if (status is string pendingStatus && pendingStatus == "pending"
+                && !resendPendingInvitation)
             {
                 await transaction.RollbackAsync(cancellationToken);
                 return "invitation_already_pending";
@@ -730,7 +764,8 @@ public sealed class InstitutionStore : IAsyncDisposable
         }
 
         await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
-            "institution.invitation_created", "membership", targetUserId.ToString("D"), cancellationToken);
+            resendPendingInvitation ? "institution.invitation_resent" : "institution.invitation_created",
+            "membership", targetUserId.ToString("D"), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return null;
     }
