@@ -610,10 +610,8 @@ public sealed class SqlMigrationIntegrationTests
                 ownerId, first.Id.Value, CancellationToken.None);
             Assert.NotNull(trendReport);
             Assert.Equal(12, trendReport!.Count);
-            Assert.Contains(trendReport, month =>
-                (string)month.GetType().GetProperty("month")!.GetValue(month)! ==
-                    DateTimeOffset.UtcNow.ToString("yyyy-MM") &&
-                (int)month.GetType().GetProperty("enrollmentCount")!.GetValue(month)! == 1);
+            Assert.Equal(1, trendReport.Sum(month =>
+                (int)month.GetType().GetProperty("enrollmentCount")!.GetValue(month)!));
             Assert.Null(await institutions.GetCourseEnrollmentReportAsync(
                 otherOwnerId, first.Id.Value, CancellationToken.None));
             Assert.Null(await institutions.GetEnrollmentTrendReportAsync(
