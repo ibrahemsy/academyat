@@ -33,14 +33,21 @@ class HomeRoleAccess {
       'institution_academic_manager',
     };
     final institutions = profile?['institutions'];
-    final hasInstitutionWorkspace = institutions is List && institutions.any((item) {
+    final hasInstitutionManagementMembership = institutions is List && institutions.any((item) {
       if (item is! Map) return false;
       return item['institutionStatus']?.toString() == 'active' &&
           item['membershipStatus']?.toString() == 'active' &&
           institutionManagementRoles.contains(item['role']?.toString());
     });
 
-    return HomeRoleAccess._(roles, academyRoles, globalRole, hasInstitutionWorkspace);
+    final invitations = profile?['institutionInvitations'];
+    final hasPendingInstitutionInvitations = invitations is List && invitations.isNotEmpty;
+    return HomeRoleAccess._(
+      roles,
+      academyRoles,
+      globalRole,
+      hasInstitutionManagementMembership || hasPendingInstitutionInvitations,
+    );
   }
 
   bool get isStudent => roles.contains('student');
