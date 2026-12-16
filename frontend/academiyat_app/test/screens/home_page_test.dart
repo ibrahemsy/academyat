@@ -39,7 +39,10 @@ void main() {
     await tester.view.setPhysicalSize(const Size(1280, 900));
     await tester.view.setDevicePixelRatio(1);
     await tester.pumpWidget(MaterialApp(
-      home: AcademiyatHomePage(loadCatalogue: () async => _catalogue()),
+      home: AcademiyatHomePage(
+        loadCatalogue: () async => _catalogue(),
+        enableAccountCapabilityLookup: false,
+      ),
     ));
     await tester.pumpAndSettle();
 
@@ -58,7 +61,10 @@ void main() {
     await tester.view.setPhysicalSize(const Size(1280, 900));
     await tester.view.setDevicePixelRatio(1);
     await tester.pumpWidget(MaterialApp(
-      home: AcademiyatHomePage(loadCatalogue: () async => _catalogue()),
+      home: AcademiyatHomePage(
+        loadCatalogue: () async => _catalogue(),
+        enableAccountCapabilityLookup: false,
+      ),
     ));
     await tester.pumpAndSettle();
 
@@ -98,7 +104,9 @@ void main() {
     await tester.view.setPhysicalSize(const Size(1280, 900));
     await tester.view.setDevicePixelRatio(1);
     await tester.pumpWidget(MaterialApp(
-      home: AcademiyatHomePage(loadCatalogue: () async {
+      home: AcademiyatHomePage(
+        enableAccountCapabilityLookup: false,
+        loadCatalogue: () async {
         attempts++;
         if (attempts == 1) throw Exception('فشل مؤقت في تحميل الفهرس.');
         return _catalogue();
