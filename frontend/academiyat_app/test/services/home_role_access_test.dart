@@ -39,6 +39,21 @@ void main() {
     expect(activeOwner.hasInstitutionWorkspace, isTrue);
   });
 
+  test('finance and viewer institution roles can open read-only workspace reports', () {
+    for (final role in ['institution_finance', 'institution_viewer']) {
+      final access = HomeRoleAccess.fromProfile({
+        'institutions': [
+          {
+            'role': role,
+            'institutionStatus': 'active',
+            'membershipStatus': 'active',
+          },
+        ],
+      });
+      expect(access.hasInstitutionWorkspace, isTrue, reason: 'role=$role');
+    }
+  });
+
   test('pending institution invitation exposes invitation acceptance screen', () {
     final access = HomeRoleAccess.fromProfile({
       'institutionInvitations': [
