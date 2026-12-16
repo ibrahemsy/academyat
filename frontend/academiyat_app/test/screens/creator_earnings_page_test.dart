@@ -3,6 +3,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('legacy earnings route delegates to the current finance screen', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: CreatorEarningsPage(loadFinance: () async => {
+        'balances': [],
+        'recentCommissions': [],
+        'payoutRequests': [],
+      }),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ملخص العمولات حسب العملة والحالة'), findsOneWidget);
+    expect(find.text('طلب سحب الأرباح'), findsOneWidget);
+    expect(find.text('لا توجد طلبات سحب مسجلة.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('earnings screen displays commissions and payout requests',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
