@@ -31,6 +31,9 @@ public sealed record InstitutionAcademyView(
     string Status,
     DateTimeOffset LinkedAt);
 
+public sealed record InstitutionRecoveryCandidate(
+    Guid UserId, string Email, string Role, DateTimeOffset JoinedAt);
+
 public sealed class InstitutionStore : IAsyncDisposable
 {
     private readonly NpgsqlDataSource? _dataSource;
@@ -1103,6 +1106,35 @@ public sealed class InstitutionStore : IAsyncDisposable
             newOwnerUserId.ToString("D"), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return null;
+    }
+
+    public async Task<IReadOnlyList<InstitutionRecoveryCandidate>?> ListRecoveryCandidatesAsync(
+        Guid institutionId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        const string sql = """
+            SELECT m.user_id, u.email, m.role, m.joined_at
+            FROM public.institution_memberships m
+            JOIN public.institutions i ON i.id = m.institution_id
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
+            WHERE m.institution_id = @institution_id
+              AND m.status = 'active'
+              AND m.role <> 'institution_owner'
+              AND i.status = 'active'
+            ORDER BY m.joined_at, u.email;
+            """;
+        var results = new List<InstitutionRecoveryCandidate>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            results.Add(new InstitutionRecoveryCandidate(
+                reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(3), DateTimeKind.Utc))));
+        }
+        return results;
     }
 
     public async Task<string?> RecoverOwnershipAsync(
