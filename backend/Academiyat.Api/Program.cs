@@ -389,6 +389,19 @@ app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/courses", async (
         : Results.Ok(report);
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/course-progress", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (await institutions.GetOverviewReportAsync(userId.Value, institutionId, ct) is null)
+        return Results.NotFound();
+    var report = await institutions.GetCourseProgressReportAsync(userId.Value, institutionId, ct);
+    return report is null
+        ? Results.Problem(title: "Institution database is unavailable", statusCode: 503)
+        : Results.Ok(report);
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/enrollment-trend", async (
     Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
 {
