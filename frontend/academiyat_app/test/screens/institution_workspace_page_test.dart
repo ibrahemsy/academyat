@@ -225,6 +225,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('finance and viewer roles have read-only institution screens', (tester) async {
+    for (final role in ['institution_finance', 'institution_viewer']) {
+      await tester.pumpWidget(MaterialApp(
+        home: InstitutionDetailPage(
+          institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+          institutionName: 'مجموعة أكاديميات الشمال',
+          role: role,
+          loadOverviewReport: () async => {
+            'academyCount': 0,
+            'activeLearnerCount': 0,
+            'activeInstructorCount': 0,
+            'activeEnrollmentCount': 0,
+            'completedEnrollmentCount': 0,
+          },
+          loadCourseReport: () async => <Map<String, dynamic>>[],
+          loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+          loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+          loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
+          loadMembers: () async => <Map<String, dynamic>>[],
+          loadAcademies: () async => <Map<String, dynamic>>[],
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('تعديل بيانات المؤسسة'), findsNothing, reason: 'role=$role');
+      expect(find.byTooltip('دعوة عضو'), findsNothing, reason: 'role=$role');
+      expect(find.byTooltip('ربط أكاديمية'), findsNothing, reason: 'role=$role');
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('academic manager can link academies but cannot manage members', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionDetailPage(
+        institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        institutionName: 'مجموعة أكاديميات الشمال',
+        role: 'institution_academic_manager',
+        loadOverviewReport: () async => {
+          'academyCount': 0,
+          'activeLearnerCount': 0,
+          'activeInstructorCount': 0,
+          'activeEnrollmentCount': 0,
+          'completedEnrollmentCount': 0,
+        },
+        loadCourseReport: () async => <Map<String, dynamic>>[],
+        loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+        loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+        loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
+        loadMembers: () async => <Map<String, dynamic>>[],
+        loadAcademies: () async => <Map<String, dynamic>>[],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('ربط أكاديمية'), findsOneWidget);
+    expect(find.byTooltip('فك ارتباط الأكاديمية'), findsNothing);
+    expect(find.byTooltip('تعديل بيانات المؤسسة'), findsNothing);
+    expect(find.byTooltip('دعوة عضو'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('institution admin can resend a pending invitation', (tester) async {
     var loads = 0;
     String? resentMemberId;
