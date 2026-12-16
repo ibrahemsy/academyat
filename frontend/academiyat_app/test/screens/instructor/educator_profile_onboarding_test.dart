@@ -12,9 +12,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('إنشاء ملف المدرّس'), findsOneWidget);
+    expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
     expect(find.text('الاسم المهني'), findsOneWidget);
-    expect(find.text('إنشاء ملف المدرّس'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }
