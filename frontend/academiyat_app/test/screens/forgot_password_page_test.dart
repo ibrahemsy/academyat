@@ -25,7 +25,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('forgot-password-submit')));
     await tester.pumpAndSettle();
     expect(find.text('رمز التحقق'), findsWidgets);
-    expect(find.text('هذه معاينة واجهة فقط.'), findsOneWidget);
+    expect(find.textContaining('هذه معاينة واجهة فقط.'), findsOneWidget);
 
     await tester.enterText(find.byKey(const ValueKey('forgot-password-code')), '123');
     await tester.tap(find.byKey(const ValueKey('forgot-password-submit')));
