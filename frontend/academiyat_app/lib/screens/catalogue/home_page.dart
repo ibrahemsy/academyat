@@ -172,8 +172,11 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       if (access.hasInstitutionWorkspace) {
         links.add(_navTile(Icons.business_outlined, 'مساحة المؤسسة', () => go(const InstitutionWorkspacePage())));
       }
+      // CreatorWorkspacePage also owns the first-time onboarding flow. The API
+      // allows workspace creation only when the account has an eligible educator
+      // profile; an existing workspace is required before showing finance tools.
+      links.add(_navTile(Icons.video_camera_front_outlined, 'إنشاء مساحة منشئ أو إدارتها', () => go(const CreatorWorkspacePage())));
       if (_creatorWorkspaceAvailable) {
-        links.add(_navTile(Icons.video_camera_front_outlined, 'مساحة المنشئ', () => go(const CreatorWorkspacePage())));
         links.add(_navTile(Icons.account_balance_wallet_outlined, 'الأرباح والعمولات والتسويات', () => go(const CreatorFinancePage())));
       }
       if (access.isSuperAdmin) {
