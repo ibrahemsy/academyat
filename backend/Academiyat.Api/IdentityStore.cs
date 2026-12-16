@@ -491,6 +491,21 @@ public sealed class IdentityStore : IAsyncDisposable
                 if (_passwordHasher.VerifyHashedPassword(user, existingPasswordHash, password)
                     == PasswordVerificationResult.Failed)
                     return (null, null, "invalid_credentials");
+
+                // Existing accounts upgraded from the pre-display-name schema receive
+                // the submitted name once, but an established name is never overwritten.
+                if (string.IsNullOrWhiteSpace(user.DisplayName))
+                {
+                    await using var updateDisplayName = new NpgsqlCommand("""
+                        UPDATE academy_users
+                        SET display_name = @display_name
+                        WHERE id = @id AND display_name = '';
+                        """, connection, transaction);
+                    updateDisplayName.Parameters.AddWithValue("display_name", normalizedDisplayName);
+                    updateDisplayName.Parameters.AddWithValue("id", user.Id);
+                    if (await updateDisplayName.ExecuteNonQueryAsync(cancellationToken) == 1)
+                        user = user with { DisplayName = normalizedDisplayName };
+                }
             }
             else
             {
