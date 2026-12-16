@@ -163,6 +163,19 @@ void main() {
             'averageRecordedProgress': 62.5,
           },
         ],
+        loadAssessmentPerformanceReport: () async => [
+          {
+            'academyId': 'academy-north',
+            'courseId': 'accounting-1',
+            'totalAttempts': 12,
+            'submittedAttempts': 10,
+            'evaluatedAttempts': 8,
+            'passedAttempts': 6,
+            'learnersWithSubmissions': 7,
+            'passRatePercent': 75.0,
+            'averageScorePercent': 81.5,
+          },
+        ],
         loadEnrollmentTrendReport: () async => [
           {'month': '2026-11', 'enrollmentCount': 8, 'learnerCount': 8},
           {'month': '2026-12', 'enrollmentCount': 12, 'learnerCount': 11},
@@ -194,6 +207,13 @@ void main() {
     expect(find.text('تقدم الدروس المسجل حسب الدورة'), findsOneWidget);
     expect(find.textContaining('62.5%'), findsOneWidget);
     expect(find.textContaining('المتوسط محسوب من سجلات الدروس الموجودة فقط'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('أداء الاختبارات حسب الدورة'), 250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('أداء الاختبارات حسب الدورة'), findsOneWidget);
+    expect(find.textContaining('نجاح 75.0%'), findsOneWidget);
+    expect(find.textContaining('متوسط الدرجات 81.5%'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('2026-12'), 250,
       scrollable: find.byType(Scrollable).first,
