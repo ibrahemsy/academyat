@@ -136,12 +136,14 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_checkout_snapshot_order_totals',
                 '20261213_academy_invitations',
                 '20261213_auth_refresh_sessions',
-                '20261214_educator_evidence_assets'
+                '20261214_educator_evidence_assets',
+                '20261216_institution_tenant_foundation',
+                '20261216_z_institution_invitation_lifecycle'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(18L, appliedCount);
+            Assert.Equal(20L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -150,6 +152,30 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var institutionFoundation = new NpgsqlCommand("""
+            SELECT to_regclass('public.institutions') IS NOT NULL
+               AND to_regclass('public.institution_memberships') IS NOT NULL
+               AND to_regclass('public.institution_academies') IS NOT NULL
+               AND to_regclass('public.institution_audit_events') IS NOT NULL
+               AND to_regclass('public.ix_institution_memberships_user_status') IS NOT NULL
+               AND to_regclass('public.ux_institution_memberships_single_active_owner') IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM pg_constraint
+                   WHERE conrelid = 'public.institution_memberships'::regclass
+                     AND conname = 'institution_memberships_role_check'
+                     AND contype = 'c'
+               )
+               AND EXISTS (
+                   SELECT 1 FROM pg_constraint
+                   WHERE conrelid = 'public.institution_academies'::regclass
+                     AND contype = 'p'
+                     AND pg_get_constraintdef(oid) LIKE 'PRIMARY KEY (academy_id)%'
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await institutionFoundation.ExecuteScalarAsync() ?? false));
         }
 
         await using (var educatorEvidence = new NpgsqlCommand("""
@@ -324,6 +350,476 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await checkoutConstraints.ExecuteScalarAsync() ?? false));
+        }
+    }
+
+    [PostgresFact]
+    public async Task Institution_store_keeps_academy_links_and_permissions_tenant_scoped()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        await using var identity = new IdentityStore(configuration, NullLogger<IdentityStore>.Instance);
+        await identity.InitializeAsync(configuration);
+        await using var institutions = new InstitutionStore(configuration);
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+        var actorId = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        var otherOwnerId = Guid.NewGuid();
+        var academyId = $"institution-test-{Guid.NewGuid():N}";
+        var slug = $"institution-test-{Guid.NewGuid():N}";
+        var otherSlug = $"institution-test-{Guid.NewGuid():N}";
+        var emails = new[]
+        {
+            $"institution-actor-{actorId:N}@example.invalid",
+            $"institution-owner-{ownerId:N}@example.invalid",
+            $"institution-owner-{otherOwnerId:N}@example.invalid"
+        };
+
+        try
+        {
+            await using (var connection = await dataSource.OpenConnectionAsync())
+            {
+                for (var index = 0; index < emails.Length; index++)
+                {
+                    var userId = index switch { 0 => actorId, 1 => ownerId, _ => otherOwnerId };
+                    await using var createUser = new NpgsqlCommand("""
+                        INSERT INTO public.academy_users
+                            (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+                        VALUES (@id, @email, @normalized, 'integration-test-only',
+                                @role, true, true);
+                        """, connection);
+                    createUser.Parameters.AddWithValue("id", userId);
+                    createUser.Parameters.AddWithValue("email", emails[index]);
+                    createUser.Parameters.AddWithValue("normalized", emails[index].ToUpperInvariant());
+                    createUser.Parameters.AddWithValue("role", index == 0 ? "super_admin" : "student");
+                    await createUser.ExecuteNonQueryAsync();
+                }
+
+                await using var createAcademy = new NpgsqlCommand("""
+                    INSERT INTO public.academies (id, display_name, stage, registration_mode, status)
+                    VALUES (@id, '{"ar":"اختبار المؤسسة","en":"Institution test"}'::jsonb,
+                            'professional', 'approval', 'active');
+                    """, connection);
+                createAcademy.Parameters.AddWithValue("id", academyId);
+                await createAcademy.ExecuteNonQueryAsync();
+            }
+
+            var first = await institutions.CreateAsync(
+                slug, "Institution Test One", """{"ar":"المؤسسة الأولى","en":"Institution One"}""",
+                "GB", emails[1], actorId, CancellationToken.None);
+            Assert.Null(first.Error);
+            Assert.NotNull(first.Id);
+
+            var second = await institutions.CreateAsync(
+                otherSlug, "Institution Test Two", """{"ar":"المؤسسة الثانية","en":"Institution Two"}""",
+                "US", emails[2], actorId, CancellationToken.None);
+            Assert.Null(second.Error);
+            Assert.NotNull(second.Id);
+
+            var ownerInstitutions = await institutions.ListForUserAsync(ownerId, CancellationToken.None);
+            Assert.Contains(ownerInstitutions, item => item.InstitutionId == first.Id);
+            Assert.DoesNotContain(ownerInstitutions, item => item.InstitutionId == second.Id);
+
+            Assert.Equal("institution_forbidden", await institutions.UpdateProfileAsync(
+                actorId, first.Id!.Value, "Unauthorized edit",
+                """{"ar":"تعديل غير مصرح"}""", "GB", CancellationToken.None));
+            Assert.Null(await institutions.UpdateProfileAsync(
+                ownerId, first.Id.Value, "North Academy Group Ltd",
+                """{"ar":"مجموعة أكاديميات الشمال","en":"North Academies Group"}""",
+                "GB", CancellationToken.None));
+            var renamedInstitution = await institutions.ListForUserAsync(ownerId, CancellationToken.None);
+            Assert.Contains(renamedInstitution, item =>
+                item.InstitutionId == first.Id.Value &&
+                item.LegalName == "North Academy Group Ltd" &&
+                item.DisplayName.GetProperty("ar").GetString() == "مجموعة أكاديميات الشمال");
+
+            // A suspended institution must immediately disappear from member
+            // workspaces and reject tenant-scoped profile changes.
+            Assert.Null(await institutions.SetStatusAsync(
+                actorId, first.Id.Value, "suspended", CancellationToken.None));
+            Assert.DoesNotContain(
+                await institutions.ListForUserAsync(ownerId, CancellationToken.None),
+                item => item.InstitutionId == first.Id.Value);
+            Assert.Equal("institution_forbidden", await institutions.UpdateProfileAsync(
+                ownerId, first.Id.Value, "Suspended edit",
+                """{"ar":"تعديل أثناء التعليق"}""", "GB", CancellationToken.None));
+            Assert.Null(await institutions.SetStatusAsync(
+                actorId, first.Id.Value, "active", CancellationToken.None));
+            Assert.Contains(
+                await institutions.ListForUserAsync(ownerId, CancellationToken.None),
+                item => item.InstitutionId == first.Id.Value);
+
+            Assert.Equal("invalid_institution_role", await institutions.AddMemberAsync(
+                ownerId, first.Id!.Value, emails[0], "institution_owner", CancellationToken.None));
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            Assert.Single(await institutions.ListInvitationsForUserAsync(actorId, CancellationToken.None));
+            Assert.DoesNotContain(
+                await institutions.ListForUserAsync(actorId, CancellationToken.None),
+                item => item.InstitutionId == first.Id.Value);
+            Assert.Equal("invitation_already_pending", await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.ResendInvitationAsync(
+                otherOwnerId, first.Id.Value, actorId, CancellationToken.None));
+            DateTime beforeResend;
+            await using (var expiryConnection = await dataSource.OpenConnectionAsync())
+            await using (var expiryQuery = new NpgsqlCommand("""
+                SELECT invitation_expires_at
+                FROM public.institution_memberships
+                WHERE institution_id = @institution_id AND user_id = @user_id;
+                """, expiryConnection))
+            {
+                expiryQuery.Parameters.AddWithValue("institution_id", first.Id.Value);
+                expiryQuery.Parameters.AddWithValue("user_id", actorId);
+                beforeResend = (DateTime)(await expiryQuery.ExecuteScalarAsync())!;
+            }
+            Assert.Null(await institutions.ResendInvitationAsync(
+                ownerId, first.Id.Value, actorId, CancellationToken.None));
+            await using (var expiryConnection = await dataSource.OpenConnectionAsync())
+            await using (var expiryQuery = new NpgsqlCommand("""
+                SELECT invitation_expires_at > @previous_expiry
+                   AND invitation_expires_at > now() + interval '29 days'
+                FROM public.institution_memberships
+                WHERE institution_id = @institution_id AND user_id = @user_id
+                  AND status = 'pending';
+                """, expiryConnection))
+            {
+                expiryQuery.Parameters.AddWithValue("previous_expiry", beforeResend);
+                expiryQuery.Parameters.AddWithValue("institution_id", first.Id.Value);
+                expiryQuery.Parameters.AddWithValue("user_id", actorId);
+                Assert.True((bool)(await expiryQuery.ExecuteScalarAsync() ?? false));
+            }
+            Assert.Null(await institutions.AcceptInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
+            Assert.Contains(
+                await institutions.ListForUserAsync(actorId, CancellationToken.None),
+                item => item.InstitutionId == first.Id.Value && item.Role == "institution_admin");
+            Assert.Equal("institution_owner_protected", await institutions.RevokeMemberAsync(
+                actorId, first.Id.Value, ownerId, CancellationToken.None));
+            Assert.Null(await institutions.RevokeMemberAsync(
+                ownerId, first.Id.Value, actorId, CancellationToken.None));
+
+            // Re-invitation resets the expiry window. Expired invitations cannot
+            // be accepted and are transitioned to the terminal expired state.
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            await using (var expireConnection = await dataSource.OpenConnectionAsync())
+            await using (var expireInvitation = new NpgsqlCommand("""
+                UPDATE public.institution_memberships
+                SET invitation_expires_at = now() - interval '1 minute'
+                WHERE institution_id = @institution_id AND user_id = @user_id;
+                """, expireConnection))
+            {
+                expireInvitation.Parameters.AddWithValue("institution_id", first.Id.Value);
+                expireInvitation.Parameters.AddWithValue("user_id", actorId);
+                Assert.Equal(1, await expireInvitation.ExecuteNonQueryAsync());
+            }
+            Assert.Equal("invitation_expired", await institutions.AcceptInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
+            Assert.Empty(await institutions.ListInvitationsForUserAsync(
+                actorId, CancellationToken.None));
+
+            // A fresh invitation can be explicitly declined by its recipient.
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            Assert.Null(await institutions.DeclineInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
+            Assert.Empty(await institutions.ListInvitationsForUserAsync(
+                actorId, CancellationToken.None));
+            Assert.Equal("invitation_not_found", await institutions.AcceptInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
+
+            // Institution administrators can cancel a pending invitation before
+            // it is accepted; the revoked invitation cannot subsequently be used.
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            Assert.Null(await institutions.RevokeMemberAsync(
+                ownerId, first.Id.Value, actorId, CancellationToken.None));
+            Assert.Equal("invitation_not_found", await institutions.AcceptInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
+
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
+            Assert.Null(await institutions.AcceptInvitationAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.LinkAcademyAsync(
+                otherOwnerId, first.Id.Value, academyId, CancellationToken.None));
+            Assert.Null(await institutions.RevokeMemberAsync(
+                ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
+
+            Assert.Null(await institutions.LinkAcademyAsync(
+                ownerId, first.Id!.Value, academyId, CancellationToken.None));
+            var linkedAcademies = await institutions.ListAcademiesAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(linkedAcademies);
+            Assert.Contains(linkedAcademies, item => item.AcademyId == academyId);
+
+            // Institution reports aggregate only academies explicitly linked to
+            // this institution and require an active institution membership.
+            Assert.Null(await institutions.GetOverviewReportAsync(
+                ownerId, second.Id!.Value, CancellationToken.None));
+            Assert.Null(await institutions.GetOverviewReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            await using (var reportConnection = await dataSource.OpenConnectionAsync())
+            {
+                await using (var academyMembership = new NpgsqlCommand("""
+                    INSERT INTO public.academy_memberships (academy_id, user_id, role, status)
+                    VALUES (@academy_id, @user_id, 'student', 'active');
+                    """, reportConnection))
+                {
+                    academyMembership.Parameters.AddWithValue("academy_id", academyId);
+                    academyMembership.Parameters.AddWithValue("user_id", actorId);
+                    await academyMembership.ExecuteNonQueryAsync();
+                }
+                var reportEnrollmentId = Guid.NewGuid();
+                await using (var enrollment = new NpgsqlCommand("""
+                    INSERT INTO public.course_enrollments
+                        (id, academy_id, course_id, user_id, status)
+                    VALUES (@id, @academy_id, 'institution-report-course', @user_id, 'active');
+                    """, reportConnection))
+                {
+                    enrollment.Parameters.AddWithValue("id", reportEnrollmentId);
+                    enrollment.Parameters.AddWithValue("academy_id", academyId);
+                    enrollment.Parameters.AddWithValue("user_id", actorId);
+                    await enrollment.ExecuteNonQueryAsync();
+                }
+                await using (var progress = new NpgsqlCommand("""
+                    INSERT INTO public.lesson_progress
+                        (id, enrollment_id, level_id, lesson_id, state, progress_percent)
+                    VALUES
+                        (@completed_id, @enrollment_id, 'level-1', 'lesson-1', 'completed', 100),
+                        (@active_id, @enrollment_id, 'level-1', 'lesson-2', 'in_progress', 50);
+                    """, reportConnection))
+                {
+                    progress.Parameters.AddWithValue("completed_id", Guid.NewGuid());
+                    progress.Parameters.AddWithValue("active_id", Guid.NewGuid());
+                    progress.Parameters.AddWithValue("enrollment_id", reportEnrollmentId);
+                    await progress.ExecuteNonQueryAsync();
+                }
+                await using (var attempt = new NpgsqlCommand("""
+                    INSERT INTO public.assessment_attempts
+                        (id, enrollment_id, assessment_id, assessment_version, answers,
+                         score, max_score, passed, submitted_at)
+                    VALUES
+                        (@id, @enrollment_id, 'final-quiz', 1, '{}'::jsonb,
+                         8, 10, true, now());
+                    """, reportConnection))
+                {
+                    attempt.Parameters.AddWithValue("id", Guid.NewGuid());
+                    attempt.Parameters.AddWithValue("enrollment_id", reportEnrollmentId);
+                    await attempt.ExecuteNonQueryAsync();
+                }
+            }
+            var overview = await institutions.GetOverviewReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(overview);
+            Assert.Equal(1, (int)overview!.GetType().GetProperty("academyCount")!.GetValue(overview)!);
+            Assert.Equal(1, (int)overview.GetType().GetProperty("activeLearnerCount")!.GetValue(overview)!);
+            Assert.Equal(1, (int)overview.GetType().GetProperty("activeEnrollmentCount")!.GetValue(overview)!);
+            var courseReport = await institutions.GetCourseEnrollmentReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(courseReport);
+            Assert.Single(courseReport!);
+            var courseMetrics = courseReport[0];
+            Assert.Equal(academyId, (string)courseMetrics.GetType()
+                .GetProperty("academyId")!.GetValue(courseMetrics)!);
+            Assert.Equal("institution-report-course", (string)courseMetrics.GetType()
+                .GetProperty("courseId")!.GetValue(courseMetrics)!);
+            Assert.Equal(1, (int)courseMetrics.GetType()
+                .GetProperty("activeEnrollmentCount")!.GetValue(courseMetrics)!);
+            Assert.Equal(1, (int)courseMetrics.GetType()
+                .GetProperty("enrolledLearnerCount")!.GetValue(courseMetrics)!);
+            var progressReport = await institutions.GetCourseProgressReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(progressReport);
+            var progressMetrics = Assert.Single(progressReport!);
+            Assert.Equal(2, (int)progressMetrics.GetType()
+                .GetProperty("trackedLessonRecords")!.GetValue(progressMetrics)!);
+            Assert.Equal(1, (int)progressMetrics.GetType()
+                .GetProperty("completedLessonRecords")!.GetValue(progressMetrics)!);
+            Assert.Equal(1, (int)progressMetrics.GetType()
+                .GetProperty("inProgressLessonRecords")!.GetValue(progressMetrics)!);
+            Assert.Equal(75m, (decimal)progressMetrics.GetType()
+                .GetProperty("averageRecordedProgress")!.GetValue(progressMetrics)!);
+            Assert.Null(await institutions.GetCourseProgressReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            var assessmentReport = await institutions.GetAssessmentPerformanceReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            var assessmentMetrics = Assert.Single(assessmentReport!);
+            Assert.Equal(1, (int)assessmentMetrics.GetType()
+                .GetProperty("totalAttempts")!.GetValue(assessmentMetrics)!);
+            Assert.Equal(1, (int)assessmentMetrics.GetType()
+                .GetProperty("passedAttempts")!.GetValue(assessmentMetrics)!);
+            Assert.Equal(100m, (decimal)assessmentMetrics.GetType()
+                .GetProperty("passRatePercent")!.GetValue(assessmentMetrics)!);
+            Assert.Equal(80m, (decimal)assessmentMetrics.GetType()
+                .GetProperty("averageScorePercent")!.GetValue(assessmentMetrics)!);
+            Assert.Null(await institutions.GetAssessmentPerformanceReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            var trendReport = await institutions.GetEnrollmentTrendReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(trendReport);
+            Assert.Equal(12, trendReport!.Count);
+            Assert.Equal(1, trendReport.Sum(month =>
+                (int)month.GetType().GetProperty("enrollmentCount")!.GetValue(month)!));
+            Assert.Null(await institutions.GetCourseEnrollmentReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            Assert.Null(await institutions.GetEnrollmentTrendReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            await using (var completeConnection = await dataSource.OpenConnectionAsync())
+            await using (var completeEnrollment = new NpgsqlCommand("""
+                UPDATE public.course_enrollments
+                SET status = 'completed', completed_at = now()
+                WHERE academy_id = @academy_id AND user_id = @user_id
+                  AND course_id = 'institution-report-course';
+                """, completeConnection))
+            {
+                completeEnrollment.Parameters.AddWithValue("academy_id", academyId);
+                completeEnrollment.Parameters.AddWithValue("user_id", actorId);
+                Assert.Equal(1, await completeEnrollment.ExecuteNonQueryAsync());
+            }
+            var completedOverview = await institutions.GetOverviewReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.Equal(1, (int)completedOverview!.GetType()
+                .GetProperty("completedEnrollmentCount")!.GetValue(completedOverview)!);
+            var completedCourseReport = await institutions.GetCourseEnrollmentReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.Equal(1, (int)completedCourseReport![0].GetType()
+                .GetProperty("completedEnrollmentCount")!.GetValue(completedCourseReport[0])!);
+            Assert.Equal(0, (int)completedCourseReport[0].GetType()
+                .GetProperty("activeEnrollmentCount")!.GetValue(completedCourseReport[0])!);
+
+            Assert.Equal("academy_already_linked", await institutions.LinkAcademyAsync(
+                otherOwnerId, second.Id!.Value, academyId, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.UnlinkAcademyAsync(
+                otherOwnerId, first.Id.Value, academyId, CancellationToken.None));
+
+            Assert.Null(await institutions.UnlinkAcademyAsync(
+                ownerId, first.Id.Value, academyId, CancellationToken.None));
+            Assert.Empty(await institutions.ListAcademiesAsync(
+                ownerId, first.Id.Value, CancellationToken.None) ?? []);
+
+            Assert.Equal("new_owner_must_be_active_member",
+                await institutions.TransferOwnershipAsync(
+                    ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
+            Assert.Null(await institutions.AcceptInvitationAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            Assert.Null(await institutions.TransferOwnershipAsync(
+                ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
+            var newOwnerInstitutions = await institutions.ListForUserAsync(
+                otherOwnerId, CancellationToken.None);
+            Assert.Contains(newOwnerInstitutions,
+                item => item.InstitutionId == first.Id.Value && item.Role == "institution_owner");
+            var previousOwnerInstitutions = await institutions.ListForUserAsync(
+                ownerId, CancellationToken.None);
+            Assert.Contains(previousOwnerInstitutions,
+                item => item.InstitutionId == first.Id.Value && item.Role == "institution_admin");
+            var recoveryCandidates = await institutions.ListRecoveryCandidatesAsync(
+                first.Id.Value, CancellationToken.None);
+            Assert.Contains(recoveryCandidates!,
+                item => item.UserId == ownerId && item.Role == "institution_admin");
+            Assert.DoesNotContain(recoveryCandidates!,
+                item => item.UserId == otherOwnerId);
+
+            Assert.Equal("invalid_recovery_reason", await institutions.RecoverOwnershipAsync(
+                actorId, first.Id.Value, ownerId, "lost access", CancellationToken.None));
+            Assert.Equal("recovery_target_must_be_active_member", await institutions.RecoverOwnershipAsync(
+                actorId, first.Id.Value, Guid.NewGuid(),
+                "Verified owner recovery after account access failure", CancellationToken.None));
+            Assert.Equal("owner_recovery_not_eligible", await institutions.RecoverOwnershipAsync(
+                actorId, first.Id.Value, ownerId,
+                "Verified by platform support after documented owner access loss.",
+                CancellationToken.None));
+            await using (var disableOwnerConnection = await dataSource.OpenConnectionAsync())
+            await using (var disableOwner = new NpgsqlCommand("""
+                UPDATE public.academy_users SET is_active = false WHERE id = @owner_id;
+                """, disableOwnerConnection))
+            {
+                disableOwner.Parameters.AddWithValue("owner_id", otherOwnerId);
+                Assert.Equal(1, await disableOwner.ExecuteNonQueryAsync());
+            }
+            Assert.Null(await institutions.RecoverOwnershipAsync(
+                actorId, first.Id.Value, ownerId,
+                "Verified by platform support after documented owner access loss.",
+                CancellationToken.None));
+            var recoveredOwnerInstitutions = await institutions.ListForUserAsync(
+                ownerId, CancellationToken.None);
+            Assert.Contains(recoveredOwnerInstitutions,
+                item => item.InstitutionId == first.Id.Value && item.Role == "institution_owner");
+            await using (var demotedOwnerConnection = await dataSource.OpenConnectionAsync())
+            await using (var demotedOwner = new NpgsqlCommand("""
+                SELECT role, status
+                FROM public.institution_memberships
+                WHERE institution_id = @institution_id AND user_id = @owner_id;
+                """, demotedOwnerConnection))
+            {
+                demotedOwner.Parameters.AddWithValue("institution_id", first.Id.Value);
+                demotedOwner.Parameters.AddWithValue("owner_id", otherOwnerId);
+                await using var reader = await demotedOwner.ExecuteReaderAsync();
+                Assert.True(await reader.ReadAsync());
+                Assert.Equal("institution_admin", reader.GetString(0));
+                Assert.Equal("active", reader.GetString(1));
+            }
+            await using (var recoveryAuditConnection = await dataSource.OpenConnectionAsync())
+            await using (var recoveryAudit = new NpgsqlCommand("""
+                SELECT action, metadata->>'reason'
+                FROM public.institution_audit_events
+                WHERE institution_id = @institution_id
+                  AND action = 'institution.ownership_recovered'
+                ORDER BY created_at DESC
+                LIMIT 1;
+                """, recoveryAuditConnection))
+            {
+                recoveryAudit.Parameters.AddWithValue("institution_id", first.Id.Value);
+                await using var reader = await recoveryAudit.ExecuteReaderAsync();
+                Assert.True(await reader.ReadAsync());
+                Assert.Equal("institution.ownership_recovered", reader.GetString(0));
+                Assert.Equal(
+                    "Verified by platform support after documented owner access loss.",
+                    reader.GetString(1));
+            }
+
+            Assert.Equal("invalid_institution_status", await institutions.SetStatusAsync(
+                actorId, first.Id.Value, "deleted", CancellationToken.None));
+            Assert.Null(await institutions.SetStatusAsync(
+                actorId, first.Id.Value, "suspended", CancellationToken.None));
+            Assert.Empty(await institutions.ListForUserAsync(ownerId, CancellationToken.None));
+            Assert.Null(await institutions.SetStatusAsync(
+                actorId, first.Id.Value, "active", CancellationToken.None));
+            Assert.Contains(await institutions.ListForUserAsync(ownerId, CancellationToken.None),
+                item => item.InstitutionId == first.Id.Value);
+
+            Assert.Null(await institutions.SetStatusAsync(
+                actorId, second.Id!.Value, "archived", CancellationToken.None));
+            Assert.Equal("institution_not_found_or_archived", await institutions.SetStatusAsync(
+                actorId, second.Id.Value, "active", CancellationToken.None));
+        }
+        finally
+        {
+            await using var connection = await dataSource.OpenConnectionAsync();
+            await using (var deleteInstitutions = new NpgsqlCommand(
+                "DELETE FROM public.institutions WHERE slug = @slug OR slug = @other_slug;", connection))
+            {
+                deleteInstitutions.Parameters.AddWithValue("slug", slug);
+                deleteInstitutions.Parameters.AddWithValue("other_slug", otherSlug);
+                await deleteInstitutions.ExecuteNonQueryAsync();
+            }
+            await using (var deleteAcademy = new NpgsqlCommand(
+                "DELETE FROM public.academies WHERE id = @academy_id;", connection))
+            {
+                deleteAcademy.Parameters.AddWithValue("academy_id", academyId);
+                await deleteAcademy.ExecuteNonQueryAsync();
+            }
+            await using var deleteUsers = new NpgsqlCommand(
+                "DELETE FROM public.academy_users WHERE id = ANY(@user_ids);", connection);
+            deleteUsers.Parameters.AddWithValue("user_ids", new[] { actorId, ownerId, otherOwnerId });
+            await deleteUsers.ExecuteNonQueryAsync();
         }
     }
 }

@@ -29,6 +29,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<IdentityStore>();
+builder.Services.AddSingleton<InstitutionStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
 builder.Services.AddSingleton<PlatformBillingStore>();
 builder.Services.AddSingleton<EducatorStore>();
@@ -235,6 +236,371 @@ await identityStore.InitializeAsync(app.Configuration);
 
 app.MapHealthChecks("/health/live");
 app.MapEducatorProfileEndpoints();
+app.MapPost("/api/v1/admin/institutions", async (
+    CreateInstitutionRequest request, InstitutionStore institutions,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var created = await institutions.CreateAsync(
+        request.Slug, request.LegalName, request.DisplayName?.ToJsonString() ?? "{}",
+        request.CountryCode, request.OwnerEmail, actorId.Value, ct);
+    if (created.Error is not null)
+        return created.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Identity database is unavailable", statusCode: 503),
+            "institution_slug_or_owner_conflict" => Results.Conflict(new { code = created.Error }),
+            "owner_account_not_found" => Results.NotFound(new { code = created.Error }),
+            _ => Results.BadRequest(new { code = created.Error })
+        };
+    return Results.Created($"/api/v1/institutions/{created.Id:D}",
+        new { institutionId = created.Id, slug = request.Slug.Trim().ToLowerInvariant(), status = "active" });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPut("/api/v1/institutions/{institutionId:guid}/profile", async (
+    Guid institutionId, UpdateInstitutionProfileRequest request,
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.UpdateProfileAsync(
+        userId.Value, institutionId, request.LegalName,
+        request.DisplayName?.ToJsonString() ?? "{}", request.CountryCode, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_forbidden" => Results.Forbid(),
+            "institution_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, status = "updated" });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/institutions", async (
+    InstitutionStore institutions, CancellationToken ct) =>
+{
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    return Results.Ok(await institutions.ListAllForAdminAsync(ct));
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPatch("/api/v1/admin/institutions/{institutionId:guid}/status", async (
+    Guid institutionId, UpdateInstitutionStatusRequest request,
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var error = await institutions.SetStatusAsync(actorId.Value, institutionId, request.Status, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_not_found_or_archived" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, status = request.Status });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapGet("/api/v1/institutions/me", async (
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    return Results.Ok(await institutions.ListForUserAsync(userId.Value, ct));
+}).RequireAuthorization();
+
+
+app.MapGet("/api/v1/institutions/invitations/me", async (
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    return Results.Ok(await institutions.ListInvitationsForUserAsync(userId.Value, ct));
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/invitations/accept", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.AcceptInvitationAsync(userId.Value, institutionId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "invitation_not_found" => Results.NotFound(new { code = error }),
+            "invitation_expired" => Results.Conflict(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, status = "active" });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/invitations/decline", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.DeclineInvitationAsync(userId.Value, institutionId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "invitation_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, status = "declined" });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/members/{memberUserId:guid}/resend-invitation", async (
+    Guid institutionId, Guid memberUserId, ClaimsPrincipal principal,
+    InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.ResendInvitationAsync(
+        userId.Value, institutionId, memberUserId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_forbidden" => Results.Forbid(),
+            "invitation_not_resendable" => Results.NotFound(new { code = error }),
+            "active_user_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, memberUserId, status = "pending", expiresInDays = 30 });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/courses", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (await institutions.GetOverviewReportAsync(userId.Value, institutionId, ct) is null)
+        return Results.NotFound();
+    var report = await institutions.GetCourseEnrollmentReportAsync(userId.Value, institutionId, ct);
+    return report is null
+        ? Results.Problem(title: "Institution database is unavailable", statusCode: 503)
+        : Results.Ok(report);
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/course-progress", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (await institutions.GetOverviewReportAsync(userId.Value, institutionId, ct) is null)
+        return Results.NotFound();
+    var report = await institutions.GetCourseProgressReportAsync(userId.Value, institutionId, ct);
+    return report is null
+        ? Results.Problem(title: "Institution database is unavailable", statusCode: 503)
+        : Results.Ok(report);
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/assessment-performance", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (await institutions.GetOverviewReportAsync(userId.Value, institutionId, ct) is null)
+        return Results.NotFound();
+    var report = await institutions.GetAssessmentPerformanceReportAsync(
+        userId.Value, institutionId, ct);
+    return report is null
+        ? Results.Problem(title: "Institution database is unavailable", statusCode: 503)
+        : Results.Ok(report);
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/enrollment-trend", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (await institutions.GetOverviewReportAsync(userId.Value, institutionId, ct) is null)
+        return Results.NotFound();
+    var report = await institutions.GetEnrollmentTrendReportAsync(userId.Value, institutionId, ct);
+    return report is null
+        ? Results.Problem(title: "Institution database is unavailable", statusCode: 503)
+        : Results.Ok(report);
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/overview", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    var report = await institutions.GetOverviewReportAsync(userId.Value, institutionId, ct);
+    return report is null ? Results.Forbid() : Results.Ok(report);
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/members", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    var members = await institutions.ListMembersAsync(userId.Value, institutionId, ct);
+    return members is null ? Results.Forbid() : Results.Ok(members);
+}).RequireAuthorization();
+
+app.MapPut("/api/v1/institutions/{institutionId:guid}/members", async (
+    Guid institutionId, InstitutionMemberRequest request, ClaimsPrincipal principal,
+    InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.AddMemberAsync(
+        userId.Value, institutionId, request.Email, request.Role, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_forbidden" => Results.Forbid(),
+            "active_user_not_found" => Results.NotFound(new { code = error }),
+            "user_already_member" or "invitation_already_pending" => Results.Conflict(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Accepted($"/api/v1/institutions/{institutionId:D}/members",
+        new { institutionId, email = request.Email, role = request.Role, status = "pending" });
+}).RequireAuthorization();
+
+app.MapDelete("/api/v1/institutions/{institutionId:guid}/members/{memberUserId:guid}", async (
+    Guid institutionId, Guid memberUserId, ClaimsPrincipal principal,
+    InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.RevokeMemberAsync(
+        userId.Value, institutionId, memberUserId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_forbidden" => Results.Forbid(),
+            "institution_member_not_found" => Results.NotFound(new { code = error }),
+            "cannot_revoke_self" or "institution_owner_protected" => Results.Conflict(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, memberUserId, status = "revoked" });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/ownership/transfer", async (
+    Guid institutionId, InstitutionOwnershipTransferRequest request,
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.TransferOwnershipAsync(
+        userId.Value, institutionId, request.NewOwnerUserId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_owner_required" => Results.Forbid(),
+            "new_owner_must_be_active_member" => Results.Conflict(new { code = error }),
+            "same_owner" => Results.BadRequest(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new {
+        institutionId,
+        previousOwnerUserId = userId.Value,
+        newOwnerUserId = request.NewOwnerUserId,
+        status = "transferred"
+    });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/institutions/{institutionId:guid}/ownership/recovery-candidates", async (
+    Guid institutionId, InstitutionStore institutions, CancellationToken ct) =>
+{
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    var candidates = await institutions.ListRecoveryCandidatesAsync(institutionId, ct);
+    return candidates is null ? Results.NotFound() : Results.Ok(candidates);
+}).RequireAuthorization("SuperAdmin");
+
+app.MapPost("/api/v1/admin/institutions/{institutionId:guid}/ownership/recover", async (
+    Guid institutionId, InstitutionOwnershipRecoveryRequest request,
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.RecoverOwnershipAsync(
+        userId.Value, institutionId, request.NewOwnerUserId, request.Reason, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "invalid_recovery_reason" => Results.BadRequest(new { code = error, minimumLength = 12 }),
+            "institution_not_active" => Results.Conflict(new { code = error }),
+            "recovery_target_must_be_active_member" => Results.Conflict(new { code = error }),
+            "recovery_target_already_owner" => Results.Conflict(new { code = error }),
+            "owner_recovery_not_eligible" => Results.Conflict(new { code = error }),
+            "multiple_active_owners_detected" => Results.Conflict(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new {
+        institutionId,
+        newOwnerUserId = request.NewOwnerUserId,
+        status = "recovered"
+    });
+}).RequireAuthorization("SuperAdmin");
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/academies", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    var academies = await institutions.ListAcademiesAsync(userId.Value, institutionId, ct);
+    return academies is null ? Results.Forbid() : Results.Ok(academies);
+}).RequireAuthorization();
+
+app.MapPut("/api/v1/institutions/{institutionId:guid}/academies/{academyId}", async (
+    Guid institutionId, string academyId, ClaimsPrincipal principal,
+    InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.LinkAcademyAsync(userId.Value, institutionId, academyId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_forbidden" => Results.Forbid(),
+            "academy_not_found" => Results.NotFound(new { code = error }),
+            "academy_already_linked" => Results.Conflict(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, academyId, linked = true });
+}).RequireAuthorization();
+
+app.MapDelete("/api/v1/institutions/{institutionId:guid}/academies/{academyId}", async (
+    Guid institutionId, string academyId, ClaimsPrincipal principal,
+    InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.UnlinkAcademyAsync(userId.Value, institutionId, academyId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_forbidden" => Results.Forbid(),
+            "academy_link_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, academyId, linked = false });
+}).RequireAuthorization();
+
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", async (
     string academyId, string courseId, HttpRequest request,
@@ -986,7 +1352,7 @@ app.MapPost("/api/v1/auth/change-password", async (
     return Results.NoContent();
 }).RequireAuthorization().RequireRateLimiting("sensitive-account");
 
-app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore store, CancellationToken ct) =>
+app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore store, InstitutionStore institutions, CancellationToken ct) =>
 {
     var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier);
     if (!Guid.TryParse(subject, out var id)) return Results.Unauthorized();
@@ -998,7 +1364,9 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
             email = user.Email,
             role = user.Role,
             emailConfirmed = user.EmailConfirmed,
-            memberships = await store.GetUserMembershipsAsync(id, ct)
+            memberships = await store.GetUserMembershipsAsync(id, ct),
+            institutions = await institutions.ListForUserAsync(id, ct),
+            institutionInvitations = await institutions.ListInvitationsForUserAsync(id, ct)
         });
 }).RequireAuthorization();
 
@@ -2597,6 +2965,12 @@ public sealed record LoginRequest(string Email, string Password);
 public sealed record RefreshTokenRequest(string? RefreshToken);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
+public sealed record CreateInstitutionRequest(string Slug, string LegalName, JsonObject? DisplayName, string? CountryCode, string OwnerEmail);
+public sealed record InstitutionMemberRequest(string Email, string Role);
+public sealed record InstitutionOwnershipTransferRequest(Guid NewOwnerUserId);
+public sealed record InstitutionOwnershipRecoveryRequest(Guid NewOwnerUserId, string Reason);
+public sealed record UpdateInstitutionProfileRequest(string LegalName, JsonObject? DisplayName, string? CountryCode);
+public sealed record UpdateInstitutionStatusRequest(string Status);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
 public sealed record CreateAcademyInvitationRequest(string Email, string Role, int? LifetimeDays);
 public sealed record ResendAcademyInvitationRequest(int? LifetimeDays);

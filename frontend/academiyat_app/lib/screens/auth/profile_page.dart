@@ -5,6 +5,7 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import 'auth_page.dart';
 import 'change_password_page.dart';
+import '../institution/institution_workspace_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({this.loadProfile, super.key});
@@ -157,6 +158,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 .whereType<Map>()
                 .map((e) => Map<String, dynamic>.from(e))
                 .toList();
+            final institutions = (data['institutions'] as List? ?? const [])
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
 
             return ListView(
               padding: const EdgeInsets.all(16),
@@ -186,6 +191,36 @@ class _ProfilePageState extends State<ProfilePage> {
                           subtitle: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
                         ),
                       )),
+                if (institutions.isNotEmpty) ...[
+                  const Divider(height: 32),
+                  Text('عضويات المؤسسات', style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  ...institutions.map((institution) {
+                    final displayName = institution['displayName'];
+                    final localizedName = displayName is Map
+                        ? (displayName['ar'] ?? displayName['en'] ?? '').toString()
+                        : '';
+                    return Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.account_balance_outlined),
+                        title: Text(localizedName.trim().isNotEmpty
+                            ? localizedName
+                            : institution['legalName']?.toString() ?? 'مؤسسة تعليمية'),
+                        subtitle: Text('${institution['role'] ?? ''} • ${institution['institutionStatus'] ?? ''}'),
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 8),
+                  FilledButton.tonalIcon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const InstitutionWorkspacePage(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.account_balance_outlined),
+                    label: const Text('فتح مساحة إدارة المؤسسات'),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 OutlinedButton.icon(
                   onPressed: () {
