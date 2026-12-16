@@ -232,18 +232,19 @@ public sealed class InstitutionStore : IAsyncDisposable
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         await using (var access = new NpgsqlCommand("""
-            SELECT EXISTS (
-                SELECT 1 FROM public.institution_memberships m
-                JOIN public.institutions i ON i.id = m.institution_id
-                WHERE m.user_id = @user_id AND m.institution_id = @institution_id
-                  AND m.status = 'active' AND i.status = 'active'
-                  AND m.role IN ('institution_owner', 'institution_admin', 'institution_academic_manager')
-            );
+            SELECT i.status
+            FROM public.institutions i
+            JOIN public.institution_memberships m ON m.institution_id = i.id
+            WHERE m.user_id = @user_id AND m.institution_id = @institution_id
+              AND m.status = 'active'
+              AND m.role IN ('institution_owner', 'institution_admin', 'institution_academic_manager')
+            FOR UPDATE OF i, m;
             """, connection, transaction))
         {
             access.Parameters.AddWithValue("user_id", userId);
             access.Parameters.AddWithValue("institution_id", institutionId);
-            if (!(bool)(await access.ExecuteScalarAsync(cancellationToken) ?? false))
+            var status = await access.ExecuteScalarAsync(cancellationToken);
+            if (status is null || status is DBNull || (string)status != "active")
             {
                 await transaction.RollbackAsync(cancellationToken);
                 return "institution_forbidden";
@@ -291,18 +292,19 @@ public sealed class InstitutionStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         await using (var access = new NpgsqlCommand("""
-            SELECT EXISTS (
-                SELECT 1 FROM public.institution_memberships m
-                JOIN public.institutions i ON i.id = m.institution_id
-                WHERE m.user_id = @user_id AND m.institution_id = @institution_id
-                  AND m.status = 'active' AND i.status = 'active'
-                  AND m.role IN ('institution_owner', 'institution_admin', 'institution_academic_manager')
-            );
+            SELECT i.status
+            FROM public.institutions i
+            JOIN public.institution_memberships m ON m.institution_id = i.id
+            WHERE m.user_id = @user_id AND m.institution_id = @institution_id
+              AND m.status = 'active'
+              AND m.role IN ('institution_owner', 'institution_admin', 'institution_academic_manager')
+            FOR UPDATE OF i, m;
             """, connection, transaction))
         {
             access.Parameters.AddWithValue("user_id", userId);
             access.Parameters.AddWithValue("institution_id", institutionId);
-            if (!(bool)(await access.ExecuteScalarAsync(cancellationToken) ?? false))
+            var status = await access.ExecuteScalarAsync(cancellationToken);
+            if (status is null || status is DBNull || (string)status != "active")
             {
                 await transaction.RollbackAsync(cancellationToken);
                 return "institution_forbidden";
