@@ -376,6 +376,32 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/members/{memberUserId:gui
     return Results.Ok(new { institutionId, memberUserId, status = "pending", expiresInDays = 30 });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/courses", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (await institutions.GetOverviewReportAsync(userId.Value, institutionId, ct) is null)
+        return Results.NotFound();
+    var report = await institutions.GetCourseEnrollmentReportAsync(userId.Value, institutionId, ct);
+    return report is null
+        ? Results.Problem(title: "Institution database is unavailable", statusCode: 503)
+        : Results.Ok(report);
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/enrollment-trend", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (await institutions.GetOverviewReportAsync(userId.Value, institutionId, ct) is null)
+        return Results.NotFound();
+    var report = await institutions.GetEnrollmentTrendReportAsync(userId.Value, institutionId, ct);
+    return report is null
+        ? Results.Problem(title: "Institution database is unavailable", statusCode: 503)
+        : Results.Ok(report);
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/overview", async (
     Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
 {
