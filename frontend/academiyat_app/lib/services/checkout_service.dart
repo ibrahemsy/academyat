@@ -128,6 +128,9 @@ class CheckoutService {
         'invalid_checkout_request' => 'بيانات طلب الدفع غير مكتملة أو غير صالحة.',
         'course_not_purchasable' => 'هذه الدورة غير متاحة للشراء حالياً.',
         'already_enrolled' => 'أنت مسجل بالفعل في هذه الدورة.',
+        'course_enrollment_exists' => 'أنت مسجل بالفعل في هذه الدورة.',
+        'idempotency_key_conflict' =>
+          'تعارض مفتاح طلب الدفع مع طلب سابق. لا تنشئ طلباً جديداً؛ تواصل مع الدعم مع الاحتفاظ برقم الطلب إن توفر.',
         'active_student_membership_required' =>
           'يجب أن يكون حسابك عضواً فعالاً في الأكاديمية قبل طلب الشراء.',
         'published_course_not_found' => 'الدورة غير منشورة أو لم تعد متاحة.',
