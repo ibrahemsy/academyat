@@ -69,6 +69,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('resets learner search and status filter when changing course', (tester) async {
+    await tester.pumpWidget(page(
+      courses: () async => [
+        {'id': 'course-one', 'title': 'الدورة الأولى'},
+        {'id': 'course-two', 'title': 'الدورة الثانية'},
+      ],
+      learners: (id) async => id == 'course-one'
+          ? [
+              {'userId': 'one', 'email': 'first@example.test', 'enrollmentStatus': 'active'},
+              {'userId': 'two', 'email': 'second@example.test', 'enrollmentStatus': 'completed'},
+            ]
+          : [
+              {'userId': 'three', 'email': 'third@example.test', 'enrollmentStatus': 'active'},
+            ],
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'second@');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مكتمل').last);
+    await tester.pumpAndSettle();
+    expect(find.text('second@example.test'), findsOneWidget);
+    expect(find.text('first@example.test'), findsNothing);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الدورة الثانية').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('third@example.test'), findsOneWidget);
+    expect(find.text('النتائج المعروضة: 1 من 1'), findsOneWidget);
+    expect(find.text('لا توجد نتائج مطابقة للبحث أو حالة التسجيل.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('retries learner loading after a temporary failure', (tester) async {
     var calls = 0;
     await tester.pumpWidget(page(
