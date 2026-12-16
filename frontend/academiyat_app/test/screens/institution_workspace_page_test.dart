@@ -46,6 +46,27 @@ void main() {
           },
         ],
         loadInvitations: () async => <Map<String, dynamic>>[],
+        buildInstitutionDetail: (institution) => InstitutionDetailPage(
+          institutionId: institution['institutionId'] as String,
+          institutionName: 'مجموعة أكاديميات الشمال',
+          role: institution['role'] as String,
+          legalName: institution['legalName'] as String,
+          displayName: Map<String, dynamic>.from(institution['displayName'] as Map),
+          countryCode: institution['countryCode'] as String,
+          loadOverviewReport: () async => {
+            'academyCount': 1,
+            'activeLearnerCount': 0,
+            'activeInstructorCount': 0,
+            'activeEnrollmentCount': 0,
+            'completedEnrollmentCount': 0,
+          },
+          loadCourseReport: () async => <Map<String, dynamic>>[],
+          loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+          loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+          loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
+          loadMembers: () async => <Map<String, dynamic>>[],
+          loadAcademies: () async => <Map<String, dynamic>>[],
+        ),
       ),
     ));
     await tester.pumpAndSettle();
@@ -53,8 +74,9 @@ void main() {
     await tester.tap(find.text('مجموعة أكاديميات الشمال').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('مجموعة أكاديميات الشمال'), findsWidgets);
     expect(find.byType(InstitutionDetailPage), findsOneWidget);
+    expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
