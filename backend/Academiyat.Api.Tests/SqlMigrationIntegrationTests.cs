@@ -522,7 +522,7 @@ public sealed class SqlMigrationIntegrationTests
             // Institution reports aggregate only academies explicitly linked to
             // this institution and require an active institution membership.
             Assert.Null(await institutions.GetOverviewReportAsync(
-                ownerId, second.Id!.Value, CancellationToken.None) is null ? null : "unexpected_report");
+                ownerId, second.Id!.Value, CancellationToken.None));
             Assert.Null(await institutions.GetOverviewReportAsync(
                 otherOwnerId, first.Id.Value, CancellationToken.None));
             await using (var reportConnection = await dataSource.OpenConnectionAsync())
@@ -551,9 +551,9 @@ public sealed class SqlMigrationIntegrationTests
             var overview = await institutions.GetOverviewReportAsync(
                 ownerId, first.Id.Value, CancellationToken.None);
             Assert.NotNull(overview);
-            Assert.Equal(1, overview!.GetType().GetProperty("academyCount")!.GetValue(overview));
-            Assert.Equal(1, overview.GetType().GetProperty("activeLearnerCount")!.GetValue(overview));
-            Assert.Equal(1, overview.GetType().GetProperty("activeEnrollmentCount")!.GetValue(overview));
+            Assert.Equal(1, (int)overview!.GetType().GetProperty("academyCount")!.GetValue(overview)!);
+            Assert.Equal(1, (int)overview.GetType().GetProperty("activeLearnerCount")!.GetValue(overview)!);
+            Assert.Equal(1, (int)overview.GetType().GetProperty("activeEnrollmentCount")!.GetValue(overview)!);
             await using (var completeConnection = await dataSource.OpenConnectionAsync())
             await using (var completeEnrollment = new NpgsqlCommand("""
                 UPDATE public.course_enrollments
@@ -568,8 +568,8 @@ public sealed class SqlMigrationIntegrationTests
             }
             var completedOverview = await institutions.GetOverviewReportAsync(
                 ownerId, first.Id.Value, CancellationToken.None);
-            Assert.Equal(1, completedOverview!.GetType()
-                .GetProperty("completedEnrollmentCount")!.GetValue(completedOverview));
+            Assert.Equal(1, (int)completedOverview!.GetType()
+                .GetProperty("completedEnrollmentCount")!.GetValue(completedOverview)!);
 
             Assert.Equal("academy_already_linked", await institutions.LinkAcademyAsync(
                 otherOwnerId, second.Id!.Value, academyId, CancellationToken.None));
