@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'creator_finance_page.dart';
+import '../auth/auth_page.dart';
 
 typedef CreatorEarningsLoader = Future<Map<String, dynamic>> Function();
 
