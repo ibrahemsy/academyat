@@ -9,12 +9,17 @@ class StudentProgressPage extends StatefulWidget {
   const StudentProgressPage({
     required this.academyId,
     required this.courseId,
+    this.academyAdminAccess = false,
     this.loadLearners,
     super.key,
   });
 
   final String academyId;
   final String courseId;
+
+  /// Academy administrators must use the academy-scoped admin endpoint;
+  /// instructor assignments use the instructor-scoped endpoint.
+  final bool academyAdminAccess;
 
   /// Optional data source for deterministic widget tests and embedded previews.
   final Future<List<Map<String, dynamic>>> Function()? loadLearners;
@@ -37,7 +42,8 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
   void didUpdateWidget(covariant StudentProgressPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.academyId != widget.academyId ||
-        oldWidget.courseId != widget.courseId) {
+        oldWidget.courseId != widget.courseId ||
+        oldWidget.academyAdminAccess != widget.academyAdminAccess) {
       // A parent may reuse this page for another course. Never keep showing
       // the previous course's learner data under the new course identity.
       _future = _load();
@@ -52,9 +58,14 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول.');
 
-    // The instructor API exposes /learners (not /enrollments).
+    // Keep role-specific endpoints aligned with the server authorization:
+    // academy admins can inspect all academy-course learners, while instructors
+    // can inspect only courses assigned to them.
+    final endpoint = widget.academyAdminAccess
+        ? '/api/v1/admin/academies'
+        : '/api/v1/instructor/academies';
     final uri = Uri.parse(
-      '$apiBaseUrl/api/v1/instructor/academies/${Uri.encodeComponent(widget.academyId)}'
+      '$apiBaseUrl$endpoint/${Uri.encodeComponent(widget.academyId)}'
       '/courses/${Uri.encodeComponent(widget.courseId)}/learners',
     );
     final response = await http.get(
@@ -67,7 +78,9 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
       throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
     }
     if (response.statusCode == 403) {
-      throw Exception('لا تملك صلاحية عرض تقدم هذه الدورة. يجب أن تكون مدرّساً معيّناً عليها.');
+      throw Exception(widget.academyAdminAccess
+          ? 'لا تملك صلاحية عرض طلاب هذه الأكاديمية.'
+          : 'لا تملك صلاحية عرض تقدم هذه الدورة. يجب أن تكون مدرّساً معيّناً عليها.');
     }
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل تقدم الطلاب (HTTP ${response.statusCode}).');
