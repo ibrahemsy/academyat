@@ -284,8 +284,10 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     switch (method) {
       case 'PUT':
         response = await http.put(uri, headers: headers, body: jsonEncode(body));
+        break;
       case 'DELETE':
         response = await http.delete(uri, headers: headers);
+        break;
       default:
         throw StateError('Unsupported institution request method');
     }
