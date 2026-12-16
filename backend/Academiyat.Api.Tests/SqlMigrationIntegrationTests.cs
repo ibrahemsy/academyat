@@ -138,7 +138,7 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_auth_refresh_sessions',
                 '20261214_educator_evidence_assets',
                 '20261216_institution_tenant_foundation',
-                '20261216_institution_invitation_lifecycle'
+                '20261216_z_institution_invitation_lifecycle'
             );
             """, connection))
         {
