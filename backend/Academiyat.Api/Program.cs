@@ -344,6 +344,31 @@ app.MapDelete("/api/v1/institutions/{institutionId:guid}/members/{memberUserId:g
     return Results.Ok(new { institutionId, memberUserId, status = "revoked" });
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/institutions/{institutionId:guid}/ownership/transfer", async (
+    Guid institutionId, InstitutionOwnershipTransferRequest request,
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.TransferOwnershipAsync(
+        userId.Value, institutionId, request.NewOwnerUserId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_owner_required" => Results.Forbid(),
+            "new_owner_must_be_active_member" => Results.Conflict(new { code = error }),
+            "same_owner" => Results.BadRequest(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new {
+        institutionId,
+        previousOwnerUserId = userId.Value,
+        newOwnerUserId = request.NewOwnerUserId,
+        status = "transferred"
+    });
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/institutions/{institutionId:guid}/academies", async (
     Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
 {
@@ -2758,6 +2783,7 @@ public sealed record RefreshTokenRequest(string? RefreshToken);
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record CreateInstitutionRequest(string Slug, string LegalName, JsonObject? DisplayName, string? CountryCode, string OwnerEmail);
 public sealed record InstitutionMemberRequest(string Email, string Role);
+public sealed record InstitutionOwnershipTransferRequest(Guid NewOwnerUserId);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
 public sealed record CreateAcademyInvitationRequest(string Email, string Role, int? LifetimeDays);
 public sealed record ResendAcademyInvitationRequest(int? LifetimeDays);
