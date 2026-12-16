@@ -166,6 +166,7 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
                     builder: (_) => StudentProgressPage(
                       academyId: academyId,
                       courseId: courseId,
+                      courseTitle: title,
                       academyAdminAccess: course['canCreateLevel'] == true,
                     ),
                   ));
