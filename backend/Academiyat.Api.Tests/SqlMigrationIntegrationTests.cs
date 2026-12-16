@@ -519,6 +519,58 @@ public sealed class SqlMigrationIntegrationTests
             Assert.NotNull(linkedAcademies);
             Assert.Contains(linkedAcademies, item => item.AcademyId == academyId);
 
+            // Institution reports aggregate only academies explicitly linked to
+            // this institution and require an active institution membership.
+            Assert.Null(await institutions.GetOverviewReportAsync(
+                ownerId, second.Id!.Value, CancellationToken.None) is null ? null : "unexpected_report");
+            Assert.Null(await institutions.GetOverviewReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            await using (var reportConnection = await dataSource.OpenConnectionAsync())
+            {
+                await using (var academyMembership = new NpgsqlCommand("""
+                    INSERT INTO public.academy_memberships (academy_id, user_id, role, status)
+                    VALUES (@academy_id, @user_id, 'student', 'active');
+                    """, reportConnection))
+                {
+                    academyMembership.Parameters.AddWithValue("academy_id", academyId);
+                    academyMembership.Parameters.AddWithValue("user_id", actorId);
+                    await academyMembership.ExecuteNonQueryAsync();
+                }
+                await using (var enrollment = new NpgsqlCommand("""
+                    INSERT INTO public.course_enrollments
+                        (id, academy_id, course_id, user_id, status)
+                    VALUES (@id, @academy_id, 'institution-report-course', @user_id, 'active');
+                    """, reportConnection))
+                {
+                    enrollment.Parameters.AddWithValue("id", Guid.NewGuid());
+                    enrollment.Parameters.AddWithValue("academy_id", academyId);
+                    enrollment.Parameters.AddWithValue("user_id", actorId);
+                    await enrollment.ExecuteNonQueryAsync();
+                }
+            }
+            var overview = await institutions.GetOverviewReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(overview);
+            Assert.Equal(1, overview!.GetType().GetProperty("academyCount")!.GetValue(overview));
+            Assert.Equal(1, overview.GetType().GetProperty("activeLearnerCount")!.GetValue(overview));
+            Assert.Equal(1, overview.GetType().GetProperty("activeEnrollmentCount")!.GetValue(overview));
+            await using (var completeConnection = await dataSource.OpenConnectionAsync())
+            await using (var completeEnrollment = new NpgsqlCommand("""
+                UPDATE public.course_enrollments
+                SET status = 'completed', completed_at = now()
+                WHERE academy_id = @academy_id AND user_id = @user_id
+                  AND course_id = 'institution-report-course';
+                """, completeConnection))
+            {
+                completeEnrollment.Parameters.AddWithValue("academy_id", academyId);
+                completeEnrollment.Parameters.AddWithValue("user_id", actorId);
+                Assert.Equal(1, await completeEnrollment.ExecuteNonQueryAsync());
+            }
+            var completedOverview = await institutions.GetOverviewReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.Equal(1, completedOverview!.GetType()
+                .GetProperty("completedEnrollmentCount")!.GetValue(completedOverview));
+
             Assert.Equal("academy_already_linked", await institutions.LinkAcademyAsync(
                 otherOwnerId, second.Id!.Value, academyId, CancellationToken.None));
             Assert.Equal("institution_forbidden", await institutions.UnlinkAcademyAsync(
