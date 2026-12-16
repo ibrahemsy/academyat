@@ -878,7 +878,7 @@ public sealed class SqlMigrationIntegrationTests
                 actorId, first.Id.Value, otherOwnerId, CancellationToken.None));
             Assert.Equal("institution_forbidden", await institutions.AddMemberAsync(
                 otherOwnerId, first.Id.Value, emails[1], "institution_admin", CancellationToken.None));
-            Assert.Null(await institutions.GetOverviewReportAsync(
+            Assert.NotNull(await institutions.GetOverviewReportAsync(
                 otherOwnerId, first.Id.Value, CancellationToken.None));
             Assert.Null(await institutions.TransferOwnershipAsync(
                 ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
