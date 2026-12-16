@@ -427,12 +427,19 @@ public sealed class SqlMigrationIntegrationTests
                 ownerId, first.Id!.Value, emails[0], "institution_owner", CancellationToken.None));
             Assert.Null(await institutions.AddMemberAsync(
                 ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            Assert.Contains(
+                await institutions.ListInvitationsForUserAsync(actorId, CancellationToken.None),
+                item => item.ToString()!.Contains(first.Id.Value.ToString(), StringComparison.OrdinalIgnoreCase));
+            Assert.Null(await institutions.AcceptInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
             Assert.Equal("institution_owner_protected", await institutions.RevokeMemberAsync(
                 actorId, first.Id.Value, ownerId, CancellationToken.None));
             Assert.Null(await institutions.RevokeMemberAsync(
                 ownerId, first.Id.Value, actorId, CancellationToken.None));
             Assert.Null(await institutions.AddMemberAsync(
                 ownerId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
+            Assert.Null(await institutions.AcceptInvitationAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
             Assert.Equal("institution_forbidden", await institutions.LinkAcademyAsync(
                 otherOwnerId, first.Id.Value, academyId, CancellationToken.None));
             Assert.Null(await institutions.RevokeMemberAsync(
@@ -454,6 +461,24 @@ public sealed class SqlMigrationIntegrationTests
                 ownerId, first.Id.Value, academyId, CancellationToken.None));
             Assert.Empty(await institutions.ListAcademiesAsync(
                 ownerId, first.Id.Value, CancellationToken.None) ?? []);
+
+            Assert.Equal("new_owner_must_be_active_member",
+                await institutions.TransferOwnershipAsync(
+                    ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
+            Assert.Null(await institutions.AcceptInvitationAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            Assert.Null(await institutions.TransferOwnershipAsync(
+                ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
+            var newOwnerInstitutions = await institutions.ListForUserAsync(
+                otherOwnerId, CancellationToken.None);
+            Assert.Contains(newOwnerInstitutions,
+                item => item.InstitutionId == first.Id.Value && item.Role == "institution_owner");
+            var previousOwnerInstitutions = await institutions.ListForUserAsync(
+                ownerId, CancellationToken.None);
+            Assert.Contains(previousOwnerInstitutions,
+                item => item.InstitutionId == first.Id.Value && item.Role == "institution_admin");
         }
         finally
         {
