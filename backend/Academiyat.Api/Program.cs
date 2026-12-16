@@ -277,6 +277,14 @@ app.MapPut("/api/v1/institutions/{institutionId:guid}/profile", async (
     return Results.Ok(new { institutionId, status = "updated" });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/admin/institutions", async (
+    InstitutionStore institutions, CancellationToken ct) =>
+{
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    return Results.Ok(await institutions.ListAllForAdminAsync(ct));
+}).RequireAuthorization("SuperAdmin");
+
 app.MapPatch("/api/v1/admin/institutions/{institutionId:guid}/status", async (
     Guid institutionId, UpdateInstitutionStatusRequest request,
     ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
