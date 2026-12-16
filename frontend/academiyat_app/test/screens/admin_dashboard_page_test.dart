@@ -10,6 +10,9 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
     await tester.pumpAndSettle();
 
+    expect(find.text('إدارة المؤسسات التعليمية'), findsOneWidget);
+    expect(find.text('عرض المؤسسات وتعليقها وإعادة تفعيلها وأرشفتها'), findsOneWidget);
+
     final button = find.text('إنشاء المؤسسة وتعيين المالك');
     await tester.ensureVisible(button);
     await tester.tap(button);
