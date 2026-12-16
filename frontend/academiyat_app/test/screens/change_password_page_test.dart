@@ -35,7 +35,7 @@ void main() {
     await tester.tap(find.text('حفظ'));
     await tester.pump();
 
-    expect(find.text('كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل.'), findsOneWidget);
+    expect(find.text('يجب أن تكون كلمة المرور بين 12 و256 محرفاً.'), findsOneWidget);
   });
 
   testWidgets('submits valid values and clears fields on success', (tester) async {
