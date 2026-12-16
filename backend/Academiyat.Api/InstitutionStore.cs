@@ -468,24 +468,114 @@ public sealed class InstitutionStore : IAsyncDisposable
             }
         }
 
-        await using (var upsert = new NpgsqlCommand("""
-            INSERT INTO public.institution_memberships
-                (institution_id, user_id, role, status, invited_by, joined_at)
-            VALUES (@institution_id, @user_id, @role, 'active', @actor_id, now())
-            ON CONFLICT (institution_id, user_id) DO UPDATE
-            SET role = EXCLUDED.role, status = 'active',
-                invited_by = EXCLUDED.invited_by, joined_at = now();
+        await using (var existing = new NpgsqlCommand("""
+            SELECT status FROM public.institution_memberships
+            WHERE institution_id = @institution_id AND user_id = @user_id
+            FOR UPDATE;
             """, connection, transaction))
         {
-            upsert.Parameters.AddWithValue("institution_id", institutionId);
-            upsert.Parameters.AddWithValue("user_id", targetUserId);
-            upsert.Parameters.AddWithValue("role", role);
-            upsert.Parameters.AddWithValue("actor_id", actorUserId);
-            await upsert.ExecuteNonQueryAsync(cancellationToken);
+            existing.Parameters.AddWithValue("institution_id", institutionId);
+            existing.Parameters.AddWithValue("user_id", targetUserId);
+            var status = await existing.ExecuteScalarAsync(cancellationToken);
+            if (status is string currentStatus && currentStatus == "active")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "user_already_member";
+            }
+            if (status is string pendingStatus && pendingStatus == "pending")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "invitation_already_pending";
+            }
+        }
+
+        await using (var invitation = new NpgsqlCommand("""
+            INSERT INTO public.institution_memberships
+                (institution_id, user_id, role, status, invited_by, joined_at)
+            VALUES (@institution_id, @user_id, @role, 'pending', @actor_id, NULL)
+            ON CONFLICT (institution_id, user_id) DO UPDATE
+            SET role = EXCLUDED.role, status = 'pending',
+                invited_by = EXCLUDED.invited_by, joined_at = NULL;
+            """, connection, transaction))
+        {
+            invitation.Parameters.AddWithValue("institution_id", institutionId);
+            invitation.Parameters.AddWithValue("user_id", targetUserId);
+            invitation.Parameters.AddWithValue("role", role);
+            invitation.Parameters.AddWithValue("actor_id", actorUserId);
+            await invitation.ExecuteNonQueryAsync(cancellationToken);
         }
 
         await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
-            "institution.member_added", "membership", targetUserId.ToString("D"), cancellationToken);
+            "institution.invitation_created", "membership", targetUserId.ToString("D"), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
+    }
+
+    public async Task<IReadOnlyList<object>> ListInvitationsForUserAsync(
+        Guid userId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return [];
+        var invitations = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT i.id, i.slug, i.legal_name, i.display_name::text,
+                   m.role, m.created_at, inviter.email
+            FROM public.institution_memberships m
+            JOIN public.institutions i ON i.id = m.institution_id
+            LEFT JOIN public.academy_users inviter ON inviter.id = m.invited_by
+            WHERE m.user_id = @user_id AND m.status = 'pending'
+              AND i.status = 'active'
+            ORDER BY m.created_at DESC, i.id;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", userId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            using var displayName = JsonDocument.Parse(reader.GetString(3));
+            invitations.Add(new
+            {
+                institutionId = reader.GetGuid(0),
+                slug = reader.GetString(1),
+                legalName = reader.GetString(2),
+                displayName = displayName.RootElement.Clone(),
+                role = reader.GetString(4),
+                invitedAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
+                invitedByEmail = reader.IsDBNull(6) ? null : reader.GetString(6)
+            });
+        }
+        return invitations;
+    }
+
+    public async Task<string?> AcceptInvitationAsync(
+        Guid userId, Guid institutionId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var accept = new NpgsqlCommand("""
+            UPDATE public.institution_memberships m
+            SET status = 'active', joined_at = now()
+            FROM public.institutions i
+            WHERE m.institution_id = @institution_id
+              AND m.user_id = @user_id
+              AND m.status = 'pending'
+              AND i.id = m.institution_id
+              AND i.status = 'active'
+            RETURNING m.role;
+            """, connection, transaction))
+        {
+            accept.Parameters.AddWithValue("institution_id", institutionId);
+            accept.Parameters.AddWithValue("user_id", userId);
+            var role = await accept.ExecuteScalarAsync(cancellationToken);
+            if (role is null || role is DBNull)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "invitation_not_found";
+            }
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, userId,
+            "institution.invitation_accepted", "membership", userId.ToString("D"), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return null;
     }
