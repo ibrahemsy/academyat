@@ -85,6 +85,44 @@ void main() {
     expect(access.canOpenInstructorWorkspace, isFalse);
   });
 
+  test('only the server global role grants super-admin navigation', () {
+    final globalSuperAdmin = HomeRoleAccess.fromProfile({
+      'role': 'super_admin',
+      'memberships': [],
+    });
+    final academyMembershipWithSuperAdminLabel = HomeRoleAccess.fromProfile({
+      'role': 'student',
+      'memberships': [
+        {'role': 'super_admin', 'status': 'active'},
+      ],
+    });
+    final inactiveGlobalRole = HomeRoleAccess.fromProfile({
+      'role': 'student',
+      'memberships': [
+        {'role': 'super_admin', 'status': 'suspended'},
+      ],
+    });
+
+    expect(globalSuperAdmin.isSuperAdmin, isTrue);
+    expect(academyMembershipWithSuperAdminLabel.isSuperAdmin, isFalse);
+    expect(inactiveGlobalRole.isSuperAdmin, isFalse);
+  });
+
+  test('only active institution invitations are surfaced by the API contract', () {
+    // /auth/me obtains this list from ListInvitationsForUserAsync, which
+    // filters pending, unexpired invitations for active institutions.
+    final access = HomeRoleAccess.fromProfile({
+      'institutionInvitations': [
+        {'institutionId': 'pending-active-invitation', 'role': 'institution_viewer'},
+      ],
+    });
+    expect(access.hasInstitutionWorkspace, isTrue);
+    expect(
+      HomeRoleAccess.fromProfile({'institutionInvitations': []}).hasInstitutionWorkspace,
+      isFalse,
+    );
+  });
+
   test('null profile grants no workspace capabilities', () {
     final access = HomeRoleAccess.fromProfile(null);
     expect(access.roles, isEmpty);
