@@ -9,6 +9,7 @@ class StudentProgressPage extends StatefulWidget {
   const StudentProgressPage({
     required this.academyId,
     required this.courseId,
+    this.courseTitle,
     this.academyAdminAccess = false,
     this.loadLearners,
     super.key,
@@ -16,6 +17,7 @@ class StudentProgressPage extends StatefulWidget {
 
   final String academyId;
   final String courseId;
+  final String? courseTitle;
 
   /// Academy administrators must use the academy-scoped admin endpoint;
   /// instructor assignments use the instructor-scoped endpoint.
@@ -146,7 +148,11 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('تقدم الطلاب — ${widget.courseId}'),
+          title: Text(
+            widget.courseTitle?.trim().isNotEmpty == true
+                ? 'تقدم الطلاب — ${widget.courseTitle}'
+                : 'تقدم الطلاب — ${widget.courseId}',
+          ),
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
