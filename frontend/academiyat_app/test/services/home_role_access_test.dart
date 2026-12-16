@@ -1,0 +1,57 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:academiyat_app/services/home_role_access.dart';
+
+void main() {
+  test('reads global role and only active academy memberships', () {
+    final access = HomeRoleAccess.fromProfile({
+      'role': 'student',
+      'memberships': [
+        {'role': 'instructor', 'status': 'active'},
+        {'role': 'academy_admin', 'status': 'suspended'},
+      ],
+    });
+
+    expect(access.isStudent, isTrue);
+    expect(access.isInstructor, isTrue);
+    expect(access.isAcademyAdmin, isFalse);
+    expect(access.isSuperAdmin, isFalse);
+  });
+
+  test('institution workspace requires active management membership', () {
+    final ordinaryMember = HomeRoleAccess.fromProfile({
+      'institutions': [
+        {'role': 'institution_member', 'institutionStatus': 'active', 'membershipStatus': 'active'},
+      ],
+    });
+    final suspendedAdmin = HomeRoleAccess.fromProfile({
+      'institutions': [
+        {'role': 'institution_admin', 'institutionStatus': 'active', 'membershipStatus': 'suspended'},
+      ],
+    });
+    final activeOwner = HomeRoleAccess.fromProfile({
+      'institutions': [
+        {'role': 'institution_owner', 'institutionStatus': 'active', 'membershipStatus': 'active'},
+      ],
+    });
+
+    expect(ordinaryMember.hasInstitutionWorkspace, isFalse);
+    expect(suspendedAdmin.hasInstitutionWorkspace, isFalse);
+    expect(activeOwner.hasInstitutionWorkspace, isTrue);
+  });
+
+  test('academy administrators can open instructor workspace too', () {
+    final access = HomeRoleAccess.fromProfile({
+      'memberships': [
+        {'role': 'academy_admin', 'status': 'active'},
+      ],
+    });
+    expect(access.canOpenInstructorWorkspace, isTrue);
+  });
+
+  test('null profile grants no workspace capabilities', () {
+    final access = HomeRoleAccess.fromProfile(null);
+    expect(access.roles, isEmpty);
+    expect(access.hasInstitutionWorkspace, isFalse);
+    expect(access.canOpenInstructorWorkspace, isFalse);
+  });
+}
