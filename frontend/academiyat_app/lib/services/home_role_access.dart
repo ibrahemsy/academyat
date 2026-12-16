@@ -1,13 +1,16 @@
 /// Resolves navigation capabilities from the server-authoritative /auth/me payload.
 /// This is a presentation filter only; API endpoints must enforce every permission.
 class HomeRoleAccess {
-  HomeRoleAccess._(this.roles, this.hasInstitutionWorkspace);
+  HomeRoleAccess._(this.roles, this.academyRoles, this.globalRole, this.hasInstitutionWorkspace);
 
   final Set<String> roles;
+  final Set<String> academyRoles;
+  final String? globalRole;
   final bool hasInstitutionWorkspace;
 
   factory HomeRoleAccess.fromProfile(Map<String, dynamic>? profile) {
     final roles = <String>{};
+    final academyRoles = <String>{};
     final globalRole = profile?['role']?.toString();
     if (globalRole != null && globalRole.isNotEmpty) roles.add(globalRole);
 
@@ -16,7 +19,10 @@ class HomeRoleAccess {
       for (final item in memberships) {
         if (item is Map && item['status']?.toString() == 'active') {
           final role = item['role']?.toString();
-          if (role != null && role.isNotEmpty) roles.add(role);
+          if (role != null && role.isNotEmpty) {
+            roles.add(role);
+            academyRoles.add(role);
+          }
         }
       }
     }
@@ -34,12 +40,12 @@ class HomeRoleAccess {
           institutionManagementRoles.contains(item['role']?.toString());
     });
 
-    return HomeRoleAccess._(roles, hasInstitutionWorkspace);
+    return HomeRoleAccess._(roles, academyRoles, globalRole, hasInstitutionWorkspace);
   }
 
   bool get isStudent => roles.contains('student');
   bool get isInstructor => roles.contains('instructor');
-  bool get isAcademyAdmin => roles.contains('academy_admin');
-  bool get isSuperAdmin => roles.contains('super_admin');
+  bool get isAcademyAdmin => academyRoles.contains('academy_admin');
+  bool get isSuperAdmin => globalRole == 'super_admin';
   bool get canOpenInstructorWorkspace => isInstructor || isAcademyAdmin;
 }
