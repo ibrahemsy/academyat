@@ -19,6 +19,7 @@ class InstitutionWorkspacePage extends StatefulWidget {
   final Future<List<Map<String, dynamic>>> Function()? loadInvitations;
   final Future<void> Function(String institutionId)? acceptInvitation;
   final Future<void> Function(String institutionId)? declineInvitation;
+  final Widget Function(Map<String, dynamic> institution)? buildInstitutionDetail;
 
   @override
   State<InstitutionWorkspacePage> createState() => _InstitutionWorkspacePageState();
@@ -350,18 +351,20 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                         Navigator.of(context)
                             .push(
                               MaterialPageRoute<void>(
-                                builder: (_) => InstitutionDetailPage(
-                                  institutionId: id,
-                                  institutionName: _displayName(institution),
-                                  role: institution['role']?.toString() ?? '',
-                                  legalName: institution['legalName']?.toString() ?? '',
-                                  displayName: institution['displayName'] is Map
-                                      ? Map<String, dynamic>.from(
-                                          institution['displayName'] as Map,
-                                        )
-                                      : <String, dynamic>{'ar': _displayName(institution)},
-                                  countryCode: institution['countryCode']?.toString(),
-                                ),
+                                builder: (_) =>
+                                    widget.buildInstitutionDetail?.call(institution) ??
+                                    InstitutionDetailPage(
+                                      institutionId: id,
+                                      institutionName: _displayName(institution),
+                                      role: institution['role']?.toString() ?? '',
+                                      legalName: institution['legalName']?.toString() ?? '',
+                                      displayName: institution['displayName'] is Map
+                                          ? Map<String, dynamic>.from(
+                                              institution['displayName'] as Map,
+                                            )
+                                          : <String, dynamic>{'ar': _displayName(institution)},
+                                      countryCode: institution['countryCode']?.toString(),
+                                    ),
                               ),
                             )
                             .then((_) {
