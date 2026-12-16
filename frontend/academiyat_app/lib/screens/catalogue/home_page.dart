@@ -3,6 +3,7 @@ import '../../models/catalogue.dart';
 import '../../services/catalogue_service.dart';
 import '../../services/guest_mode.dart';
 import '../../services/auth_service.dart';
+import '../../services/home_role_access.dart';
 import '../auth/auth_page.dart';
 import '../auth/change_password_page.dart';
 import '../auth/profile_page.dart';
@@ -42,6 +43,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   Map<String, dynamic>? _currentUser;
   bool _creatorWorkspaceAvailable = false;
   bool _roleLoadFailed = false;
+  HomeRoleAccess get _roleAccess => HomeRoleAccess.fromProfile(_currentUser);
   late Future<Catalogue> _catalogueFuture;
   String _searchQuery = '';
   String? _selectedAcademyId;
@@ -106,27 +108,6 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     }
   }
 
-  Set<String> get _activeRoles {
-    final roles = <String>{};
-    final globalRole = _currentUser?['role']?.toString();
-    if (globalRole != null && globalRole.isNotEmpty) roles.add(globalRole);
-    final memberships = _currentUser?['memberships'];
-    if (memberships is List) {
-      for (final item in memberships) {
-        if (item is Map && item['status']?.toString() == 'active') {
-          final role = item['role']?.toString();
-          if (role != null && role.isNotEmpty) roles.add(role);
-        }
-      }
-    }
-    return roles;
-  }
-
-  bool get _hasInstitutionAccess {
-    final institutions = _currentUser?['institutions'];
-    return institutions is List && institutions.isNotEmpty;
-  }
-
   Future<Catalogue> _loadCatalogue() =>
       widget.loadCatalogue?.call() ?? _catalogueService.load();
 
@@ -171,35 +152,31 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(const AuthPage())),
       ];
     }
-    final roles = _activeRoles;
-    final isStudent = roles.contains('student');
-    final isInstructor = roles.contains('instructor');
-    final isAcademyAdmin = roles.contains('academy_admin');
-    final isSuperAdmin = roles.contains('super_admin');
+    final access = _roleAccess;
     final links = <Widget>[
       _navTile(Icons.dashboard_customize_outlined, 'استعراض النسخة التجريبية كاملة', () => go(const GuestWorkspacePreviewPage())),
       _navTile(Icons.view_quilt_outlined, 'دليل جميع وحدات الواجهات', () => go(const PlatformUiCatalogPage())),
     ];
     // Fail closed: role workspaces remain hidden until the server profile loads.
     if (_currentUser != null) {
-      if (isStudent) {
+      if (access.isStudent) {
         links.add(_navTile(Icons.school_outlined, 'لوحة التعلم', () => go(const StudentLearningPage())));
         links.add(_navTile(Icons.receipt_long_outlined, 'طلباتي / المدفوعات', () => go(const StudentOrdersPage())));
       }
-      if (isAcademyAdmin || isSuperAdmin) {
+      if (access.isAcademyAdmin || access.isSuperAdmin) {
         links.add(_navTile(Icons.apartment_outlined, 'مساحة الأكاديمية', () => go(const AcademyWorkspacePage())));
       }
-      if (isInstructor) {
+      if (access.canOpenInstructorWorkspace) {
         links.add(_navTile(Icons.edit_note, 'مساحة المدرّس', () => go(const InstructorWorkspacePage())));
       }
-      if (_hasInstitutionAccess) {
+      if (access.hasInstitutionWorkspace) {
         links.add(_navTile(Icons.business_outlined, 'مساحة المؤسسة', () => go(const InstitutionWorkspacePage())));
       }
       if (_creatorWorkspaceAvailable) {
         links.add(_navTile(Icons.video_camera_front_outlined, 'مساحة المنشئ', () => go(const CreatorWorkspacePage())));
         links.add(_navTile(Icons.account_balance_wallet_outlined, 'أرباح المنشئ', () => go(const CreatorEarningsPage())));
       }
-      if (isSuperAdmin) {
+      if (access.isSuperAdmin) {
         links.add(_navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())));
         links.add(_navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())));
         links.add(_navTile(Icons.receipt_long_outlined, 'طلبات الدفع', () => go(const PaymentOrdersPage())));
@@ -241,7 +218,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 onPressed: () => setState(GuestMode.enter),
                 icon: const Icon(Icons.visibility_outlined),
               ),
-            if (!GuestMode.isEnabled && _activeRoles.contains('student'))
+            if (!GuestMode.isEnabled && _roleAccess.isStudent)
               IconButton(
                 tooltip: 'لوحة التعلم',
                 onPressed: () => Navigator.of(context).push(
