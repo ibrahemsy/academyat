@@ -2145,14 +2145,9 @@ public sealed class IdentityStore : IAsyncDisposable
                    (SELECT min(i.course_id) FROM marketplace_course_order_items i WHERE i.order_id = o.id)
             FROM marketplace_course_orders o
             JOIN marketplace_course_manual_reviews r ON r.order_id = o.id
-            JOIN academy_memberships reviewer_membership
-              ON reviewer_membership.academy_id = o.academy_id
-             AND reviewer_membership.user_id = @reviewer
-             AND reviewer_membership.role = 'academy_admin'
-             AND reviewer_membership.status = 'active'
-             AND reviewer_membership.user_id <> o.learner_user_id
-            JOIN academy_users reviewer ON reviewer.id = reviewer_membership.user_id
-                                      AND reviewer.is_active = true
+            JOIN academy_users reviewer
+              ON reviewer.id = @reviewer AND reviewer.is_active = true
+             AND reviewer.id <> o.learner_user_id
             JOIN academy_memberships learner_membership
               ON learner_membership.academy_id = o.academy_id
              AND learner_membership.user_id = o.learner_user_id
@@ -2163,7 +2158,17 @@ public sealed class IdentityStore : IAsyncDisposable
             JOIN academies a ON a.id = o.academy_id AND a.status = 'active'
             WHERE o.id = @order AND o.academy_id = @academy
               AND r.status = 'pending' AND o.status = 'pending_manual_review'
-            FOR UPDATE OF o, r, reviewer_membership, reviewer, learner_membership, learner, a;
+              AND (
+                  reviewer.global_role = 'super_admin'
+                  OR EXISTS (
+                      SELECT 1 FROM academy_memberships reviewer_membership
+                      WHERE reviewer_membership.academy_id = o.academy_id
+                        AND reviewer_membership.user_id = reviewer.id
+                        AND reviewer_membership.role = 'academy_admin'
+                        AND reviewer_membership.status = 'active'
+                  )
+              )
+            FOR UPDATE OF o, r, reviewer, learner_membership, learner, a;
             """, connection, transaction))
         {
             read.Parameters.AddWithValue("reviewer", reviewerId);
@@ -2474,13 +2479,21 @@ public sealed class IdentityStore : IAsyncDisposable
             WHERE o.academy_id = @academy
               AND o.learner_user_id <> @reviewer
               AND (@status IS NULL OR o.status = @status)
-              AND EXISTS (
-                  SELECT 1
-                  FROM academy_memberships m
-                  JOIN academy_users reviewer ON reviewer.id = m.user_id AND reviewer.is_active = true
-                  JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
-                  WHERE m.academy_id = o.academy_id AND m.user_id = @reviewer
-                    AND m.role = 'academy_admin' AND m.status = 'active'
+              AND (
+                  EXISTS (
+                      SELECT 1
+                      FROM academy_memberships m
+                      JOIN academy_users reviewer ON reviewer.id = m.user_id AND reviewer.is_active = true
+                      JOIN academies a ON a.id = m.academy_id AND a.status = 'active'
+                      WHERE m.academy_id = o.academy_id AND m.user_id = @reviewer
+                        AND m.role = 'academy_admin' AND m.status = 'active'
+                  )
+                  OR EXISTS (
+                      SELECT 1 FROM academy_users global_reviewer
+                      WHERE global_reviewer.id = @reviewer
+                        AND global_reviewer.is_active = true
+                        AND global_reviewer.global_role = 'super_admin'
+                  )
               )
             ORDER BY o.created_at DESC, o.id DESC
             LIMIT @limit OFFSET @offset;
