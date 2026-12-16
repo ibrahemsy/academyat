@@ -1367,6 +1367,7 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
         : Results.Ok(new {
             id = user.Id,
             email = user.Email,
+            displayName = user.DisplayName,
             role = user.Role,
             emailConfirmed = user.EmailConfirmed,
             memberships = await store.GetUserMembershipsAsync(id, ct),
