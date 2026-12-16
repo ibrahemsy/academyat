@@ -257,6 +257,43 @@ app.MapPost("/api/v1/admin/institutions", async (
         new { institutionId = created.Id, slug = request.Slug.Trim().ToLowerInvariant(), status = "active" });
 }).RequireAuthorization("SuperAdmin");
 
+app.MapPut("/api/v1/institutions/{institutionId:guid}/profile", async (
+    Guid institutionId, UpdateInstitutionProfileRequest request,
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.UpdateProfileAsync(
+        userId.Value, institutionId, request.LegalName,
+        request.DisplayName?.ToJsonString() ?? "{}", request.CountryCode, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_forbidden" => Results.Forbid(),
+            "institution_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, status = "updated" });
+}).RequireAuthorization();
+
+app.MapPatch("/api/v1/admin/institutions/{institutionId:guid}/status", async (
+    Guid institutionId, UpdateInstitutionStatusRequest request,
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    var error = await institutions.SetStatusAsync(actorId.Value, institutionId, request.Status, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_not_found_or_archived" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, status = request.Status });
+}).RequireAuthorization("SuperAdmin");
+
 app.MapGet("/api/v1/institutions/me", async (
     ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
 {
@@ -2786,6 +2823,8 @@ public sealed record CreateAcademyRequest(string Id, JsonObject Title, string St
 public sealed record CreateInstitutionRequest(string Slug, string LegalName, JsonObject? DisplayName, string? CountryCode, string OwnerEmail);
 public sealed record InstitutionMemberRequest(string Email, string Role);
 public sealed record InstitutionOwnershipTransferRequest(Guid NewOwnerUserId);
+public sealed record UpdateInstitutionProfileRequest(string LegalName, JsonObject? DisplayName, string? CountryCode);
+public sealed record UpdateInstitutionStatusRequest(string Status);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
 public sealed record CreateAcademyInvitationRequest(string Email, string Role, int? LifetimeDays);
 public sealed record ResendAcademyInvitationRequest(int? LifetimeDays);
