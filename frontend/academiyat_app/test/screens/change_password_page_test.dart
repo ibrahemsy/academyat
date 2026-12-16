@@ -19,7 +19,7 @@ void main() {
   testWidgets('rejects a confirmation that does not match', (tester) async {
     await tester.pumpWidget(buildPage(action: (_, __) async {}));
     await tester.enterText(find.byType(TextField).at(0), 'old-password');
-    await tester.enterText(find.byType(TextField).at(1), 'new-password-123');
+    await tester.enterText(find.byType(TextField).at(1), 'NewPassword123!');
     await tester.enterText(find.byType(TextField).at(2), 'different-password');
     await tester.tap(find.text('حفظ'));
     await tester.pump();
@@ -27,7 +27,7 @@ void main() {
     expect(find.text('تأكيد كلمة المرور غير مطابق.'), findsOneWidget);
   });
 
-  testWidgets('rejects a new password shorter than eight characters', (tester) async {
+  testWidgets('rejects a new password shorter than twelve characters', (tester) async {
     await tester.pumpWidget(buildPage(action: (_, __) async {}));
     await tester.enterText(find.byType(TextField).at(0), 'old-password');
     await tester.enterText(find.byType(TextField).at(1), 'short');
@@ -35,7 +35,7 @@ void main() {
     await tester.tap(find.text('حفظ'));
     await tester.pump();
 
-    expect(find.text('كلمة المرور الجديدة قصيرة جداً.'), findsOneWidget);
+    expect(find.text('كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل.'), findsOneWidget);
   });
 
   testWidgets('submits valid values and clears fields on success', (tester) async {
