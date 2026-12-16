@@ -624,7 +624,8 @@ public sealed class InstitutionStore : IAsyncDisposable
 
         var members = new List<object>();
         await using var command = new NpgsqlCommand("""
-            SELECT m.user_id, u.email, m.role, m.status, m.joined_at, m.created_at
+            SELECT m.user_id, u.email, m.role, m.status, m.joined_at, m.created_at,
+                   m.invitation_expires_at
             FROM public.institution_memberships m
             JOIN public.academy_users u ON u.id = m.user_id
             WHERE m.institution_id = @institution_id
@@ -645,7 +646,9 @@ public sealed class InstitutionStore : IAsyncDisposable
                 status = reader.GetString(3),
                 joinedAt = reader.IsDBNull(4) ? (DateTimeOffset?)null :
                     new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc)),
-                createdAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc))
+                createdAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)),
+                expiresAt = reader.IsDBNull(6) ? (DateTimeOffset?)null :
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc))
             });
         }
         return members;
