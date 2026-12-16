@@ -34,8 +34,58 @@ void main() {
     await tester.pumpWidget(buildPage(() async => <Map<String, dynamic>>[]));
     await tester.pumpAndSettle();
 
-    expect(find.text('لا توجد عضويات مؤسسات لهذا الحساب.'), findsOneWidget);
-    expect(find.textContaining('مالك المؤسسة'), findsOneWidget);
+    expect(find.text('لا توجد عضويات مؤسسات نشطة لهذا الحساب.'), findsOneWidget);
+    expect(find.textContaining('بعد قبول الدعوة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows pending invitations and accepts one before refreshing', (tester) async {
+    var institutionLoads = 0;
+    var invitationLoads = 0;
+    String? acceptedId;
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionWorkspacePage(
+        loadInstitutions: () async {
+          institutionLoads++;
+          return institutionLoads == 1
+              ? <Map<String, dynamic>>[]
+              : [
+                  {
+                    'institutionId': '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+                    'legalName': 'North Academy Group Ltd',
+                    'displayName': {'ar': 'مجموعة أكاديميات الشمال'},
+                    'role': 'institution_admin',
+                    'institutionStatus': 'active',
+                  },
+                ];
+        },
+        loadInvitations: () async {
+          invitationLoads++;
+          return invitationLoads == 1
+              ? [
+                  {
+                    'institutionId': '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+                    'legalName': 'North Academy Group Ltd',
+                    'displayName': {'ar': 'مجموعة أكاديميات الشمال'},
+                    'role': 'institution_admin',
+                    'invitedByEmail': 'owner@example.invalid',
+                  },
+                ]
+              : <Map<String, dynamic>>[];
+        },
+        acceptInvitation: (id) async { acceptedId = id; },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دعوات المؤسسات'), findsOneWidget);
+    expect(find.text('قبول الدعوة'), findsOneWidget);
+    await tester.tap(find.text('قبول الدعوة'));
+    await tester.pumpAndSettle();
+
+    expect(acceptedId, '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4');
+    expect(find.text('مجموعة أكاديميات الشمال'), findsOneWidget);
+    expect(find.text('دعوات المؤسسات'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
