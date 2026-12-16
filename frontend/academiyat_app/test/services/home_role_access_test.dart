@@ -85,6 +85,33 @@ void main() {
     expect(access.canOpenInstructorWorkspace, isFalse);
   });
 
+
+  test('academy payment actions are scoped to the active academy admin membership', () {
+    final access = HomeRoleAccess.fromProfile({
+      'role': 'student',
+      'memberships': [
+        {'academyId': 'academy-owned', 'role': 'academy_admin', 'status': 'active'},
+        {'academyId': 'academy-paused', 'role': 'academy_admin', 'status': 'suspended'},
+        {'academyId': 'academy-teaching', 'role': 'instructor', 'status': 'active'},
+      ],
+    });
+
+    expect(access.canManageAcademyPayments('academy-owned'), isTrue);
+    expect(access.canManageAcademyPayments('academy-paused'), isFalse);
+    expect(access.canManageAcademyPayments('academy-teaching'), isFalse);
+    expect(access.canManageAcademyPayments('unrelated-academy'), isFalse);
+  });
+
+  test('global super admin can manage academy payment queues across academies', () {
+    final access = HomeRoleAccess.fromProfile({
+      'role': 'super_admin',
+      'memberships': [],
+    });
+
+    expect(access.canManageAcademyPayments('any-active-academy'), isTrue);
+  });
+
+
   test('null profile grants no workspace capabilities', () {
     final access = HomeRoleAccess.fromProfile(null);
     expect(access.roles, isEmpty);
