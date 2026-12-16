@@ -262,7 +262,10 @@ class AuthService {
       Uri.parse('$_base/api/v1/auth/me'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
-    if (response.statusCode == 401 || response.statusCode == 403) return null;
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      await clearToken();
+      return null;
+    }
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل صلاحيات الحساب (HTTP ${response.statusCode}).');
     }
