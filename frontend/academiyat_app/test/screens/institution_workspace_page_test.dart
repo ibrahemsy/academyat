@@ -168,8 +168,16 @@ void main() {
     expect(find.text('الدورات المكتملة'), findsOneWidget);
     expect(find.text('120'), findsOneWidget);
     expect(find.textContaining('لا تتضمن الإيرادات'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('المحاسبة المالية الأولى'), 250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('التسجيلات حسب الدورة'), findsOneWidget);
     expect(find.text('المحاسبة المالية الأولى'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('2026-12'), 250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('اتجاه التسجيلات خلال 12 شهراً'), findsOneWidget);
     expect(find.text('2026-12'), findsOneWidget);
     expect(find.textContaining('12 تسجيل'), findsOneWidget);
