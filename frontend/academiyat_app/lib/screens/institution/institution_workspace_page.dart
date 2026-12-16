@@ -574,8 +574,8 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       final options = decoded
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
+          // The active-academy catalogue endpoint already filters suspended and draft rows.
           .where((academy) =>
-              academy['status'] == 'active' &&
               (academy['id']?.toString().isNotEmpty ?? false) &&
               !linked.contains(academy['id'].toString()))
           .toList();
