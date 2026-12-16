@@ -234,7 +234,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                     builder: (_) => GuestMode.isEnabled ? const AuthPage() : const ProfilePage(),
                   ),
                 );
-                if (mounted) setState(() {});
+                if (mounted) {
+                  setState(() {});
+                  if (!GuestMode.isEnabled) _loadAccountCapabilities();
+                }
               },
               icon: Icon(GuestMode.isEnabled ? Icons.login : Icons.account_circle_outlined),
             ),
@@ -326,7 +329,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                       await Navigator.of(context).push(
                                         MaterialPageRoute<void>(builder: (_) => const AuthPage()),
                                       );
-                                      if (mounted) setState(() {});
+                                      if (mounted) {
+                  setState(() {});
+                  if (!GuestMode.isEnabled) _loadAccountCapabilities();
+                }
                                     },
                                     icon: const Icon(Icons.login),
                                     label: const Text('تسجيل الدخول أو إنشاء حساب'),
