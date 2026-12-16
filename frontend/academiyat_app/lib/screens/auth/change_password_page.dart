@@ -10,16 +10,17 @@ typedef ChangePasswordAction = Future<void> Function(
 );
 
 class ChangePasswordPage extends StatefulWidget {
-  const ChangePasswordPage({this.changePassword, super.key});
+  const ChangePasswordPage({this.changePassword, this.authService, super.key});
 
   final ChangePasswordAction? changePassword;
+  final AuthService? authService;
 
   @override
   State<ChangePasswordPage> createState() => _ChangePasswordPageState();
 }
 
 class _ChangePasswordPageState extends State<ChangePasswordPage> {
-  final _auth = AuthService();
+  late final AuthService _auth = widget.authService ?? AuthService();
   final _current = TextEditingController();
   final _next = TextEditingController();
   final _confirm = TextEditingController();
@@ -100,9 +101,13 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     });
     try {
       await _changePassword(_current.text, _next.text);
+      // The API revokes every refresh session after a password change.
+      // Clear this device's local token pair as well, so the UI cannot keep
+      // presenting a locally authenticated session that can no longer refresh.
+      await _auth.clearToken();
       if (!mounted) return;
       setState(() {
-        _message = 'تم تغيير كلمة المرور بنجاح.';
+        _message = 'تم تغيير كلمة المرور بنجاح. سجّل الدخول مجدداً.';
         _error = false;
         _current.clear();
         _next.clear();
