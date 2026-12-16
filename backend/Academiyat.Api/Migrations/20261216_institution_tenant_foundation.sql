@@ -63,6 +63,12 @@ CREATE INDEX IF NOT EXISTS ix_institution_memberships_user_status
 CREATE INDEX IF NOT EXISTS ix_institution_memberships_scope_status
     ON public.institution_memberships(institution_id, status, role);
 
+-- Keep a single active owner per institution. Ownership changes must be
+-- performed transactionally by the future institution-management API.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_institution_memberships_single_active_owner
+    ON public.institution_memberships(institution_id)
+    WHERE role = 'institution_owner' AND status = 'active';
+
 CREATE INDEX IF NOT EXISTS ix_institution_academies_institution
     ON public.institution_academies(institution_id, academy_id);
 
