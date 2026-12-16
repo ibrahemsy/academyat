@@ -751,6 +751,18 @@ public sealed class InstitutionStore : IAsyncDisposable
             SELECT
                 e.academy_id,
                 e.course_id,
+                COALESCE(
+                    (SELECT oi.course_title
+                     FROM public.marketplace_course_order_items oi
+                     JOIN public.marketplace_course_orders o ON o.id = oi.order_id
+                     WHERE o.academy_id = e.academy_id
+                       AND oi.course_id = e.course_id
+                       AND o.status IN ('paid','partially_refunded','refunded')
+                       AND oi.course_title <> '{}'::jsonb
+                     ORDER BY o.paid_at DESC NULLS LAST, o.created_at DESC
+                     LIMIT 1),
+                    jsonb_build_object('en', e.course_id)
+                ) AS course_title,
                 count(a.id)::integer AS total_attempts,
                 count(a.id) FILTER (WHERE a.submitted_at IS NOT NULL)::integer AS submitted_attempts,
                 count(a.id) FILTER (WHERE a.submitted_at IS NOT NULL AND a.passed IS NOT NULL)::integer AS evaluated_attempts,
@@ -788,21 +800,23 @@ public sealed class InstitutionStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
+            using var courseTitle = JsonDocument.Parse(reader.GetString(2));
             results.Add(new
             {
                 academyId = reader.GetString(0),
                 courseId = reader.GetString(1),
-                totalAttempts = reader.GetInt32(2),
-                submittedAttempts = reader.GetInt32(3),
-                evaluatedAttempts = reader.GetInt32(4),
-                passedAttempts = reader.GetInt32(5),
-                learnersWithSubmissions = reader.GetInt32(6),
-                passRatePercent = reader.GetDecimal(7),
-                averageScorePercent = reader.GetDecimal(8),
-                latestSubmissionAt = reader.IsDBNull(9)
+                courseTitle = courseTitle.RootElement.Clone(),
+                totalAttempts = reader.GetInt32(3),
+                submittedAttempts = reader.GetInt32(4),
+                evaluatedAttempts = reader.GetInt32(5),
+                passedAttempts = reader.GetInt32(6),
+                learnersWithSubmissions = reader.GetInt32(7),
+                passRatePercent = reader.GetDecimal(8),
+                averageScorePercent = reader.GetDecimal(9),
+                latestSubmissionAt = reader.IsDBNull(10)
                     ? (DateTimeOffset?)null
                     : new DateTimeOffset(DateTime.SpecifyKind(
-                        reader.GetDateTime(9), DateTimeKind.Utc))
+                        reader.GetDateTime(10), DateTimeKind.Utc))
             });
         }
         return results;
