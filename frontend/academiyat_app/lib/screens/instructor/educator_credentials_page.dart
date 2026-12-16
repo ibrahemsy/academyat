@@ -30,6 +30,9 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   final _auth = AuthService();
   final _profileName = TextEditingController();
   final _profileBio = TextEditingController();
+  final _countryCode = TextEditingController();
+  final _timeZone = TextEditingController();
+  final _experienceYears = TextEditingController();
   final _title = TextEditingController();
   final _organization = TextEditingController();
   final _country = TextEditingController();
@@ -37,6 +40,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   String? _storageKey;
   String? _fileName;
   bool _profileReady = false;
+  bool _publicProfile = false;
   bool _checkingProfile = true;
   bool _creatingProfile = false;
   bool _uploading = false;
@@ -79,6 +83,9 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   void dispose() {
     _profileName.dispose();
     _profileBio.dispose();
+    _countryCode.dispose();
+    _timeZone.dispose();
+    _experienceYears.dispose();
     _title.dispose();
     _organization.dispose();
     _country.dispose();
@@ -131,7 +138,45 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        TextField(
+          enabled: enabled,
+          controller: _countryCode,
+          maxLength: 2,
+          textCapitalization: TextCapitalization.characters,
+          decoration: const InputDecoration(
+            labelText: 'رمز الدولة (اختياري، حرفان)',
+            border: OutlineInputBorder(),
+            counterText: '',
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          enabled: enabled,
+          controller: _timeZone,
+          decoration: const InputDecoration(
+            labelText: 'المنطقة الزمنية (اختياري)',
+            hintText: 'Europe/London',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          enabled: enabled,
+          controller: _experienceYears,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'سنوات الخبرة (اختياري، 0–80)',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('إظهار الملف المهني للعامة'),
+          value: _publicProfile,
+          onChanged: !enabled ? null : (value) => setState(() => _publicProfile = value),
+        ),
+        const SizedBox(height: 8),
         Text('لغات التدريس', style: Theme.of(context).textTheme.titleSmall),
         Wrap(
           spacing: 8,
@@ -204,9 +249,12 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   Map<String, dynamic> _profileRequestBody() => {
     'displayName': _profileName.text.trim(),
     'biography': _profileBio.text.trim(),
+    'countryCode': _countryCode.text.trim().isEmpty ? null : _countryCode.text.trim().toUpperCase(),
+    'timeZone': _timeZone.text.trim().isEmpty ? null : _timeZone.text.trim(),
+    'experienceYears': _experienceYears.text.trim().isEmpty ? null : int.tryParse(_experienceYears.text.trim()),
     'languages': _selectedLanguages.toList()..sort(),
     'teachingModes': _selectedTeachingModes.toList()..sort(),
-    'publicProfile': false,
+    'publicProfile': _publicProfile,
     'categoryCodes': _selectedCategoryCodes.toList()..sort(),
   };
 
@@ -288,6 +336,10 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
           _profileReady = true;
           _profileName.text = body['displayName']?.toString() ?? '';
           _profileBio.text = body['biography']?.toString() ?? '';
+          _countryCode.text = body['countryCode']?.toString() ?? '';
+          _timeZone.text = body['timeZone']?.toString() ?? '';
+          _experienceYears.text = body['experienceYears']?.toString() ?? '';
+          _publicProfile = body['publicProfile'] == true;
           _selectedLanguages
             ..clear()
             ..addAll((body['languages'] is List ? (body['languages'] as List) : const []).whereType<String>());
@@ -315,6 +367,10 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
           _profileReady = true;
           _profileName.text = body['displayName']?.toString() ?? '';
           _profileBio.text = body['biography']?.toString() ?? '';
+          _countryCode.text = body['countryCode']?.toString() ?? '';
+          _timeZone.text = body['timeZone']?.toString() ?? '';
+          _experienceYears.text = body['experienceYears']?.toString() ?? '';
+          _publicProfile = body['publicProfile'] == true;
           _selectedLanguages
             ..clear()
             ..addAll((body['languages'] is List ? (body['languages'] as List) : const []).whereType<String>());
