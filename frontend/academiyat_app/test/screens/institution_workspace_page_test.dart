@@ -167,6 +167,7 @@ void main() {
           {
             'academyId': 'academy-north',
             'courseId': 'accounting-1',
+            'courseTitle': {'ar': 'المحاسبة المالية الأولى'},
             'totalAttempts': 12,
             'submittedAttempts': 10,
             'evaluatedAttempts': 8,
