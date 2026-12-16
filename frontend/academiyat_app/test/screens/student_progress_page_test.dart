@@ -7,12 +7,14 @@ void main() {
     Future<List<Map<String, dynamic>>> Function() loader, {
     String academyId = 'academy-demo',
     String courseId = 'course-demo',
+    String? courseTitle,
     bool academyAdminAccess = false,
   }) {
     return MaterialApp(
       home: StudentProgressPage(
         academyId: academyId,
         courseId: courseId,
+        courseTitle: courseTitle,
         academyAdminAccess: academyAdminAccess,
         loadLearners: loader,
       ),
@@ -75,6 +77,19 @@ void main() {
     expect(find.text('admin-view@example.test'), findsOneWidget);
     expect(find.text('instructor-view@example.test'), findsNothing);
     expect(loads, 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the course title instead of its internal ID', (tester) async {
+    await tester.pumpWidget(buildPage(
+      () async => <Map<String, dynamic>>[],
+      courseId: 'course-uuid-123',
+      courseTitle: 'أساسيات البرمجة',
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تقدم الطلاب — أساسيات البرمجة'), findsOneWidget);
+    expect(find.text('تقدم الطلاب — course-uuid-123'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
