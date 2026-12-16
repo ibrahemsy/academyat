@@ -229,7 +229,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 onPressed: () => setState(GuestMode.enter),
                 icon: const Icon(Icons.visibility_outlined),
               ),
-            if (!GuestMode.isEnabled)
+            if (!GuestMode.isEnabled && _activeRoles.contains('student'))
               IconButton(
                 tooltip: 'لوحة التعلم',
                 onPressed: () => Navigator.of(context).push(
