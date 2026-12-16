@@ -88,7 +88,12 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         });
         return;
       }
-      final creator = await _authService.hasCreatorWorkspace();
+      var creator = false;
+      try {
+        creator = await _authService.hasCreatorWorkspace();
+      } catch (_) {
+        // A creator-store outage must not hide unrelated student/teacher/admin workspaces.
+      }
       if (!mounted) return;
       setState(() {
         _currentUser = user;
