@@ -1013,7 +1013,7 @@ app.MapPost("/api/v1/auth/login", async (
         refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
-        user = new { id = user.Id, email = user.Email, role = user.Role }
+        user = new { id = user.Id, email = user.Email, displayName = user.DisplayName, role = user.Role }
     });
 }).RequireRateLimiting("auth");
 
@@ -1035,7 +1035,7 @@ app.MapPost("/api/v1/auth/refresh", async (
         refreshToken,
         tokenType = "Bearer",
         expiresIn = 1800,
-        user = new { id = user.Id, email = user.Email, role = user.Role }
+        user = new { id = user.Id, email = user.Email, displayName = user.DisplayName, role = user.Role }
     });
 }).RequireRateLimiting("auth");
 
