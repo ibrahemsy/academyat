@@ -423,6 +423,19 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Contains(ownerInstitutions, item => item.InstitutionId == first.Id);
             Assert.DoesNotContain(ownerInstitutions, item => item.InstitutionId == second.Id);
 
+            Assert.Equal("invalid_institution_role", await institutions.AddMemberAsync(
+                ownerId, first.Id!.Value, emails[0], "institution_owner", CancellationToken.None));
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            Assert.Equal("institution_owner_protected", await institutions.RevokeMemberAsync(
+                actorId, first.Id.Value, ownerId, CancellationToken.None));
+            Assert.Null(await institutions.RevokeMemberAsync(
+                ownerId, first.Id.Value, actorId, CancellationToken.None));
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
+            Assert.Null(await institutions.RevokeMemberAsync(
+                ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
+
             Assert.Null(await institutions.LinkAcademyAsync(
                 ownerId, first.Id!.Value, academyId, CancellationToken.None));
             var linkedAcademies = await institutions.ListAcademiesAsync(
