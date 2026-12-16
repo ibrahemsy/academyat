@@ -1,6 +1,9 @@
 name: Academiyat CI
 
 on:
+  concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref }}
+    cancel-in-progress: true
   pull_request:
     branches: [main, feature/platform-multitenant-foundation, 'feature/**', 'fix/**', 'test/**']
   push:
