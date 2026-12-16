@@ -157,6 +157,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('institution admin can resend a pending invitation', (tester) async {
+    var loads = 0;
+    String? resentMemberId;
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionDetailPage(
+        institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        institutionName: 'مجموعة أكاديميات الشمال',
+        role: 'institution_admin',
+        legalName: 'North Academy Group Ltd',
+        displayName: {'ar': 'مجموعة أكاديميات الشمال'},
+        loadOverviewReport: () async => {
+          'academyCount': 1,
+          'activeLearnerCount': 0,
+          'activeInstructorCount': 0,
+          'activeEnrollmentCount': 0,
+          'completedEnrollmentCount': 0,
+        },
+        loadMembers: () async {
+          loads++;
+          return [
+            {
+              'userId': 'c30b87f8-15e9-4f9a-a3de-6d43f3e5c77e',
+              'email': 'invited@example.invalid',
+              'role': 'institution_viewer',
+              'status': 'pending',
+              'expiresAt': '2027-01-15T12:00:00Z',
+            },
+          ];
+        },
+        loadAcademies: () async => <Map<String, dynamic>>[],
+        resendInvitation: (id) async { resentMemberId = id; },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('تنتهي:'), findsOneWidget);
+    await tester.tap(find.byTooltip('إعادة إرسال الدعوة'));
+    await tester.pumpAndSettle();
+    expect(find.text('إعادة إرسال الدعوة'), findsWidgets);
+    await tester.tap(find.text('إعادة الإرسال'));
+    await tester.pumpAndSettle();
+
+    expect(resentMemberId, 'c30b87f8-15e9-4f9a-a3de-6d43f3e5c77e');
+    expect(loads, greaterThanOrEqualTo(2));
+    expect(find.text('تم إصدار دعوة جديدة بصلاحية 30 يوماً.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('server failures offer retry but do not force login', (tester) async {
     await tester.pumpWidget(buildPage(
       () => Future<List<Map<String, dynamic>>>.error(
