@@ -319,9 +319,11 @@ app.MapPut("/api/v1/institutions/{institutionId:guid}/members", async (
             "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
             "institution_forbidden" => Results.Forbid(),
             "active_user_not_found" => Results.NotFound(new { code = error }),
+            "user_already_member" or "invitation_already_pending" => Results.Conflict(new { code = error }),
             _ => Results.BadRequest(new { code = error })
         };
-    return Results.Ok(new { institutionId, email = request.Email, role = request.Role, status = "active" });
+    return Results.Accepted($"/api/v1/institutions/{institutionId:D}/members",
+        new { institutionId, email = request.Email, role = request.Role, status = "pending" });
 }).RequireAuthorization();
 
 app.MapDelete("/api/v1/institutions/{institutionId:guid}/members/{memberUserId:guid}", async (
