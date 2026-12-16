@@ -428,8 +428,16 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Null(await institutions.AddMemberAsync(
                 ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
             Assert.Single(await institutions.ListInvitationsForUserAsync(actorId, CancellationToken.None));
+            Assert.DoesNotContain(
+                await institutions.ListForUserAsync(actorId, CancellationToken.None),
+                item => item.InstitutionId == first.Id.Value);
+            Assert.Equal("invitation_already_pending", await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
             Assert.Null(await institutions.AcceptInvitationAsync(
                 actorId, first.Id.Value, CancellationToken.None));
+            Assert.Contains(
+                await institutions.ListForUserAsync(actorId, CancellationToken.None),
+                item => item.InstitutionId == first.Id.Value && item.Role == "institution_admin");
             Assert.Equal("institution_owner_protected", await institutions.RevokeMemberAsync(
                 actorId, first.Id.Value, ownerId, CancellationToken.None));
             Assert.Null(await institutions.RevokeMemberAsync(
