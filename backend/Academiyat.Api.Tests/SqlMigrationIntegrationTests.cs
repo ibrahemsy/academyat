@@ -440,14 +440,19 @@ public sealed class SqlMigrationIntegrationTests
         var actorId = Guid.NewGuid();
         var ownerId = Guid.NewGuid();
         var otherOwnerId = Guid.NewGuid();
+        var academicManagerId = Guid.NewGuid();
+        var financeId = Guid.NewGuid();
         var academyId = $"institution-test-{Guid.NewGuid():N}";
+        var managerAcademyId = $"institution-manager-test-{Guid.NewGuid():N}";
         var slug = $"institution-test-{Guid.NewGuid():N}";
         var otherSlug = $"institution-test-{Guid.NewGuid():N}";
         var emails = new[]
         {
             $"institution-actor-{actorId:N}@example.invalid",
             $"institution-owner-{ownerId:N}@example.invalid",
-            $"institution-owner-{otherOwnerId:N}@example.invalid"
+            $"institution-owner-{otherOwnerId:N}@example.invalid",
+            $"institution-manager-{academicManagerId:N}@example.invalid",
+            $"institution-finance-{financeId:N}@example.invalid"
         };
 
         try
@@ -456,7 +461,14 @@ public sealed class SqlMigrationIntegrationTests
             {
                 for (var index = 0; index < emails.Length; index++)
                 {
-                    var userId = index switch { 0 => actorId, 1 => ownerId, _ => otherOwnerId };
+                    var userId = index switch
+                    {
+                        0 => actorId,
+                        1 => ownerId,
+                        2 => otherOwnerId,
+                        3 => academicManagerId,
+                        _ => financeId
+                    };
                     await using var createUser = new NpgsqlCommand("""
                         INSERT INTO public.academy_users
                             (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
@@ -477,6 +489,14 @@ public sealed class SqlMigrationIntegrationTests
                     """, connection);
                 createAcademy.Parameters.AddWithValue("id", academyId);
                 await createAcademy.ExecuteNonQueryAsync();
+
+                await using var createManagerAcademy = new NpgsqlCommand("""
+                    INSERT INTO public.academies (id, display_name, stage, registration_mode, status)
+                    VALUES (@id, '{"ar":"أكاديمية المدير الأكاديمي","en":"Manager academy"}'::jsonb,
+                            'professional', 'approval', 'active');
+                    """, connection);
+                createManagerAcademy.Parameters.AddWithValue("id", managerAcademyId);
+                await createManagerAcademy.ExecuteNonQueryAsync();
             }
 
             var first = await institutions.CreateAsync(
@@ -621,6 +641,28 @@ public sealed class SqlMigrationIntegrationTests
                 otherOwnerId, first.Id.Value, academyId, CancellationToken.None));
             Assert.Null(await institutions.RevokeMemberAsync(
                 ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
+
+            // Academic managers may link academies, while finance members are
+            // read-only: they can inspect scoped reports but cannot mutate setup.
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[3], "institution_academic_manager", CancellationToken.None));
+            Assert.Null(await institutions.AcceptInvitationAsync(
+                academicManagerId, first.Id.Value, CancellationToken.None));
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[4], "institution_finance", CancellationToken.None));
+            Assert.Null(await institutions.AcceptInvitationAsync(
+                financeId, first.Id.Value, CancellationToken.None));
+            Assert.Null(await institutions.LinkAcademyAsync(
+                academicManagerId, first.Id.Value, managerAcademyId, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.LinkAcademyAsync(
+                financeId, first.Id.Value, managerAcademyId, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.UpdateProfileAsync(
+                financeId, first.Id.Value, "Finance must not edit profile",
+                """{"ar":"صلاحية مالية للقراءة فقط"}""", "GB", CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.AddMemberAsync(
+                financeId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
+            Assert.NotNull(await institutions.GetOverviewReportAsync(
+                financeId, first.Id.Value, CancellationToken.None));
 
             Assert.Null(await institutions.LinkAcademyAsync(
                 ownerId, first.Id!.Value, academyId, CancellationToken.None));
@@ -882,14 +924,15 @@ public sealed class SqlMigrationIntegrationTests
                 await deleteInstitutions.ExecuteNonQueryAsync();
             }
             await using (var deleteAcademy = new NpgsqlCommand(
-                "DELETE FROM public.academies WHERE id = @academy_id;", connection))
+                "DELETE FROM public.academies WHERE id = ANY(@academy_ids);", connection))
             {
-                deleteAcademy.Parameters.AddWithValue("academy_id", academyId);
+                deleteAcademy.Parameters.AddWithValue("academy_ids", new[] { academyId, managerAcademyId });
                 await deleteAcademy.ExecuteNonQueryAsync();
             }
             await using var deleteUsers = new NpgsqlCommand(
                 "DELETE FROM public.academy_users WHERE id = ANY(@user_ids);", connection);
-            deleteUsers.Parameters.AddWithValue("user_ids", new[] { actorId, ownerId, otherOwnerId });
+            deleteUsers.Parameters.AddWithValue("user_ids", new[]
+                { actorId, ownerId, otherOwnerId, academicManagerId, financeId });
             await deleteUsers.ExecuteNonQueryAsync();
         }
     }
