@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/catalogue.dart';
 import '../../services/catalogue_service.dart';
 import '../../services/guest_mode.dart';
+import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import '../auth/change_password_page.dart';
 import '../auth/profile_page.dart';
@@ -32,6 +33,10 @@ class AcademiyatHomePage extends StatefulWidget {
 
 class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   final _catalogueService = CatalogueService();
+  final _authService = AuthService();
+  Map<String, dynamic>? _currentUser;
+  bool _creatorWorkspaceAvailable = false;
+  bool _roleLoadFailed = false;
   late Future<Catalogue> _catalogueFuture;
   String _searchQuery = '';
   String? _selectedAcademyId;
@@ -61,6 +66,53 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   void initState() {
     super.initState();
     _catalogueFuture = _loadCatalogue();
+    if (!GuestMode.isEnabled) _loadAccountCapabilities();
+  }
+
+  Future<void> _loadAccountCapabilities() async {
+    try {
+      final user = await _authService.fetchCurrentUser();
+      if (!mounted) return;
+      if (user == null) {
+        setState(() {
+          _currentUser = null;
+          _creatorWorkspaceAvailable = false;
+          _roleLoadFailed = true;
+        });
+        return;
+      }
+      final creator = await _authService.hasCreatorWorkspace();
+      if (!mounted) return;
+      setState(() {
+        _currentUser = user;
+        _creatorWorkspaceAvailable = creator;
+        _roleLoadFailed = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _roleLoadFailed = true);
+    }
+  }
+
+  Set<String> get _activeRoles {
+    final roles = <String>{};
+    final globalRole = _currentUser?['role']?.toString();
+    if (globalRole != null && globalRole.isNotEmpty) roles.add(globalRole);
+    final memberships = _currentUser?['memberships'];
+    if (memberships is List) {
+      for (final item in memberships) {
+        if (item is Map && item['status']?.toString() == 'active') {
+          final role = item['role']?.toString();
+          if (role != null && role.isNotEmpty) roles.add(role);
+        }
+      }
+    }
+    return roles;
+  }
+
+  bool get _hasInstitutionAccess {
+    final institutions = _currentUser?['institutions'];
+    return institutions is List && institutions.isNotEmpty;
   }
 
   Future<Catalogue> _loadCatalogue() =>
@@ -107,22 +159,46 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(const AuthPage())),
       ];
     }
-    return [
+    final roles = _activeRoles;
+    final isStudent = roles.contains('student');
+    final isInstructor = roles.contains('instructor');
+    final isAcademyAdmin = roles.contains('academy_admin');
+    final isSuperAdmin = roles.contains('super_admin');
+    final links = <Widget>[
       _navTile(Icons.dashboard_customize_outlined, 'استعراض النسخة التجريبية كاملة', () => go(const GuestWorkspacePreviewPage())),
       _navTile(Icons.view_quilt_outlined, 'دليل جميع وحدات الواجهات', () => go(const PlatformUiCatalogPage())),
-      _navTile(Icons.school_outlined, 'لوحة التعلم', () => go(const StudentLearningPage())),
-      _navTile(Icons.receipt_long_outlined, 'طلباتي / المدفوعات', () => go(const StudentOrdersPage())),
-      _navTile(Icons.apartment_outlined, 'مساحة الأكاديميات', () => go(const AcademyWorkspacePage())),
-      _navTile(Icons.business_outlined, 'مساحة المؤسسة', () => go(const InstitutionWorkspacePage())),
-      _navTile(Icons.edit_note, 'مساحة المدرّس', () => go(const InstructorWorkspacePage())),
-      _navTile(Icons.video_camera_front_outlined, 'مساحة المنشئ', () => go(const CreatorWorkspacePage())),
-      _navTile(Icons.account_balance_wallet_outlined, 'أرباح المنشئ', () => go(const CreatorEarningsPage())),
-      _navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())),
-      _navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())),
-      _navTile(Icons.person_outline, 'الملف الشخصي', () => go(const ProfilePage())),
-      _navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())),
-      _navTile(Icons.account_circle_outlined, 'تسجيل الدخول', () => go(const AuthPage())),
     ];
+    // Fail closed: role workspaces remain hidden until the server profile loads.
+    if (_currentUser != null) {
+      if (isStudent) {
+        links.add(_navTile(Icons.school_outlined, 'لوحة التعلم', () => go(const StudentLearningPage())));
+        links.add(_navTile(Icons.receipt_long_outlined, 'طلباتي / المدفوعات', () => go(const StudentOrdersPage())));
+      }
+      if (isAcademyAdmin || isSuperAdmin) {
+        links.add(_navTile(Icons.apartment_outlined, 'مساحة الأكاديمية', () => go(const AcademyWorkspacePage())));
+      }
+      if (isInstructor) {
+        links.add(_navTile(Icons.edit_note, 'مساحة المدرّس', () => go(const InstructorWorkspacePage())));
+      }
+      if (_hasInstitutionAccess) {
+        links.add(_navTile(Icons.business_outlined, 'مساحة المؤسسة', () => go(const InstitutionWorkspacePage())));
+      }
+      if (_creatorWorkspaceAvailable) {
+        links.add(_navTile(Icons.video_camera_front_outlined, 'مساحة المنشئ', () => go(const CreatorWorkspacePage())));
+        links.add(_navTile(Icons.account_balance_wallet_outlined, 'أرباح المنشئ', () => go(const CreatorEarningsPage())));
+      }
+      if (isSuperAdmin) {
+        links.add(_navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())));
+        links.add(_navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())));
+        links.add(_navTile(Icons.receipt_long_outlined, 'طلبات الدفع', () => go(const PaymentOrdersPage())));
+      }
+      links.add(_navTile(Icons.person_outline, 'الملف الشخصي', () => go(const ProfilePage())));
+      links.add(_navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())));
+    } else if (_roleLoadFailed) {
+      links.add(_navTile(Icons.refresh, 'إعادة التحقق من الحساب والصلاحيات', _loadAccountCapabilities));
+    }
+    links.add(_navTile(Icons.account_circle_outlined, 'تسجيل الدخول', () => go(const AuthPage())));
+    return links;
   }
 
   @override
