@@ -2,10 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../lib/screens/auth/change_password_page.dart';
+import '../../lib/services/auth_service.dart';
+
+class _FakeAuthService extends AuthService {
+  int clearCalls = 0;
+
+  @override
+  Future<void> clearToken() async {
+    clearCalls++;
+  }
+}
 
 void main() {
-  Widget buildPage({ChangePasswordAction? action}) {
-    return MaterialApp(home: ChangePasswordPage(changePassword: action));
+  Widget buildPage({ChangePasswordAction? action, AuthService? authService}) {
+    return MaterialApp(
+      home: ChangePasswordPage(changePassword: action, authService: authService),
+    );
   }
 
   testWidgets('requires the current password before submitting', (tester) async {
@@ -41,7 +53,8 @@ void main() {
   testWidgets('submits valid values and clears fields on success', (tester) async {
     String? submittedCurrent;
     String? submittedNew;
-    await tester.pumpWidget(buildPage(action: (current, next) async {
+    final auth = _FakeAuthService();
+    await tester.pumpWidget(buildPage(authService: auth, action: (current, next) async {
       submittedCurrent = current;
       submittedNew = next;
     }));
@@ -53,7 +66,8 @@ void main() {
 
     expect(submittedCurrent, 'old-password');
     expect(submittedNew, 'NewPassword123!');
-    expect(find.text('تم تغيير كلمة المرور بنجاح.'), findsOneWidget);
+    expect(find.text('تم تغيير كلمة المرور بنجاح. سجّل الدخول مجدداً.'), findsOneWidget);
+    expect(auth.clearCalls, 1);
     for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
       expect(field.controller!.text, isEmpty);
     }
