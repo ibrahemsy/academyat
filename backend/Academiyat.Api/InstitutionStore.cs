@@ -492,6 +492,79 @@ public sealed class InstitutionStore : IAsyncDisposable
     }
 
 
+    public async Task<object?> GetOverviewReportAsync(
+        Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            WITH access AS (
+                SELECT 1
+                FROM public.institution_memberships m
+                JOIN public.institutions i ON i.id = m.institution_id
+                WHERE m.user_id = @user_id
+                  AND m.institution_id = @institution_id
+                  AND m.status = 'active'
+                  AND i.status = 'active'
+            ),
+            linked AS (
+                SELECT ia.academy_id
+                FROM public.institution_academies ia
+                WHERE ia.institution_id = @institution_id
+            ),
+            academy_totals AS (
+                SELECT count(*)::integer AS academy_count
+                FROM linked
+            ),
+            learner_totals AS (
+                SELECT count(DISTINCT am.user_id)::integer AS active_learner_count
+                FROM linked l
+                JOIN public.academy_memberships am ON am.academy_id = l.academy_id
+                WHERE am.role = 'student' AND am.status = 'active'
+            ),
+            instructor_totals AS (
+                SELECT count(DISTINCT am.user_id)::integer AS active_instructor_count
+                FROM linked l
+                JOIN public.academy_memberships am ON am.academy_id = l.academy_id
+                WHERE am.role = 'instructor' AND am.status = 'active'
+            ),
+            enrollment_totals AS (
+                SELECT
+                    count(*) FILTER (WHERE ce.status = 'active')::integer AS active_enrollment_count,
+                    count(*) FILTER (WHERE ce.status = 'completed')::integer AS completed_enrollment_count
+                FROM linked l
+                JOIN public.course_enrollments ce ON ce.academy_id = l.academy_id
+            )
+            SELECT
+                (SELECT count(*) FROM access) > 0,
+                at.academy_count,
+                lt.active_learner_count,
+                it.active_instructor_count,
+                et.active_enrollment_count,
+                et.completed_enrollment_count,
+                now()
+            FROM academy_totals at
+            CROSS JOIN learner_totals lt
+            CROSS JOIN instructor_totals it
+            CROSS JOIN enrollment_totals et;
+            """, connection);
+        command.Parameters.AddWithValue("user_id", actorUserId);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken) || !reader.GetBoolean(0))
+            return null;
+        return new
+        {
+            institutionId,
+            academyCount = reader.GetInt32(1),
+            activeLearnerCount = reader.GetInt32(2),
+            activeInstructorCount = reader.GetInt32(3),
+            activeEnrollmentCount = reader.GetInt32(4),
+            completedEnrollmentCount = reader.GetInt32(5),
+            generatedAt = new DateTimeOffset(reader.GetDateTime(6))
+        };
+    }
+
     public async Task<IReadOnlyList<object>?> ListMembersAsync(
         Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
     {
