@@ -15,6 +15,15 @@ public sealed record InstitutionMembershipView(
     string MembershipStatus,
     DateTimeOffset? JoinedAt);
 
+public sealed record InstitutionAdminView(
+    Guid InstitutionId,
+    string Slug,
+    string LegalName,
+    JsonElement DisplayName,
+    string? CountryCode,
+    string Status,
+    DateTimeOffset CreatedAt);
+
 public sealed record InstitutionAcademyView(
     string AcademyId,
     JsonElement DisplayName,
@@ -142,6 +151,32 @@ public sealed class InstitutionStore : IAsyncDisposable
             await transaction.RollbackAsync(cancellationToken);
             throw;
         }
+    }
+
+    public async Task<IReadOnlyList<InstitutionAdminView>> ListAllForAdminAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return [];
+        const string sql = """
+            SELECT id, slug, legal_name, display_name::text, country_code, status, created_at
+            FROM public.institutions
+            ORDER BY created_at DESC, id;
+            """;
+        var results = new List<InstitutionAdminView>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            using var displayName = JsonDocument.Parse(reader.GetString(3));
+            results.Add(new InstitutionAdminView(
+                reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+                displayName.RootElement.Clone(),
+                reader.IsDBNull(4) ? null : reader.GetString(4).Trim(),
+                reader.GetString(5),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc))));
+        }
+        return results;
     }
 
     public async Task<string?> UpdateProfileAsync(
