@@ -46,8 +46,8 @@ void main() {
       submittedNew = next;
     }));
     await tester.enterText(find.byType(TextField).at(0), 'old-password');
-    await tester.enterText(find.byType(TextField).at(1), 'new-password-123');
-    await tester.enterText(find.byType(TextField).at(2), 'new-password-123');
+    await tester.enterText(find.byType(TextField).at(1), 'NewPassword123!');
+    await tester.enterText(find.byType(TextField).at(2), 'NewPassword123!');
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
