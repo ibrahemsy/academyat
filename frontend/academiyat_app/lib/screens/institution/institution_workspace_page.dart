@@ -1468,7 +1468,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                         onPressed: () => _resendInvitation(member),
                       ),
                     if (widget.role == 'institution_owner' &&
-                        member['role'] != 'institution_owner' &&
+                        member['role'] == 'institution_admin' &&
                         member['status'] == 'active')
                       IconButton(
                         tooltip: 'نقل الملكية إلى هذا العضو',
