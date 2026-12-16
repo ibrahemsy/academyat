@@ -154,6 +154,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             FROM public.institution_memberships m
             JOIN public.institutions i ON i.id = m.institution_id
             WHERE m.user_id = @user_id AND m.status = 'active'
+              AND i.status = 'active'
             ORDER BY i.legal_name, i.id;
             """;
         var results = new List<InstitutionMembershipView>();
