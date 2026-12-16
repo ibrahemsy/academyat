@@ -7,11 +7,13 @@ void main() {
     Future<List<Map<String, dynamic>>> Function() loader, {
     String academyId = 'academy-demo',
     String courseId = 'course-demo',
+    bool academyAdminAccess = false,
   }) {
     return MaterialApp(
       home: StudentProgressPage(
         academyId: academyId,
         courseId: courseId,
+        academyAdminAccess: academyAdminAccess,
         loadLearners: loader,
       ),
     );
@@ -48,6 +50,31 @@ void main() {
     expect(find.text('second-course@example.test'), findsOneWidget);
     expect(find.text('first-course@example.test'), findsNothing);
     expect(find.text('85%'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('reloads progress when the access role changes for the same course', (tester) async {
+    var loads = 0;
+    Widget pageFor(bool adminAccess) => buildPage(
+          () async {
+            loads++;
+            return [
+              {'email': adminAccess ? 'admin-view@example.test' : 'instructor-view@example.test'},
+            ];
+          },
+          academyAdminAccess: adminAccess,
+        );
+
+    await tester.pumpWidget(pageFor(false));
+    await tester.pumpAndSettle();
+    expect(find.text('instructor-view@example.test'), findsOneWidget);
+    expect(loads, 1);
+
+    await tester.pumpWidget(pageFor(true));
+    await tester.pumpAndSettle();
+    expect(find.text('admin-view@example.test'), findsOneWidget);
+    expect(find.text('instructor-view@example.test'), findsNothing);
+    expect(loads, 2);
     expect(tester.takeException(), isNull);
   });
 
