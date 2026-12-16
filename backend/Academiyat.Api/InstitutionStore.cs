@@ -685,6 +685,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                    COALESCE(t.enrollment_count, 0)::integer,
                    COALESCE(t.learner_count, 0)::integer
             FROM months m
+            CROSS JOIN access
             LEFT JOIN totals t USING (month_start)
             ORDER BY m.month_start;
             """;
