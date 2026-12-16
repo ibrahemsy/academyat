@@ -426,7 +426,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('إضافة عضو للمؤسسة'),
+          title: const Text('دعوة عضو إلى المؤسسة'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -455,7 +455,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, {'email': email.text.trim(), 'role': role}),
-              child: const Text('إضافة'),
+              child: const Text('إرسال الدعوة'),
             ),
           ],
         ),
@@ -466,7 +466,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     try {
       await _send('PUT', 'members', body: result);
       if (mounted) setState(() => _members = _loadCollection('members'));
-      await _showMessage('أُرسلت الدعوة إلى الحساب. لن تصبح العضوية فعالة حتى يقبلها صاحب الحساب.');
+      await _showMessage('أُرسلت الدعوة. ستصبح العضوية فعالة بعد قبول صاحب الحساب لها.');
     } catch (error) {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
     }
@@ -684,7 +684,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
               future: _members,
               action: _canManageMembers
                   ? IconButton(
-                      tooltip: 'إضافة عضو',
+                      tooltip: 'دعوة عضو',
                       onPressed: _addMember,
                       icon: const Icon(Icons.person_add_alt_1),
                     )
