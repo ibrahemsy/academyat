@@ -62,7 +62,15 @@ class HomeRoleAccess {
 
     final invitations = profile?['institutionInvitations'];
     final hasPendingInstitutionInvitations =
-        invitations is List && invitations.isNotEmpty;
+        invitations is List &&
+        invitations.any((item) {
+          if (item is! Map) return false;
+          final institutionId = item['institutionId']?.toString();
+          final role = item['role']?.toString();
+          return institutionId != null &&
+              institutionId.isNotEmpty &&
+              institutionWorkspaceRoles.contains(role);
+        });
     return HomeRoleAccess._(
       roles,
       academyRoles,
