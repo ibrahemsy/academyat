@@ -600,6 +600,19 @@ public sealed class SqlMigrationIntegrationTests
                     progress.Parameters.AddWithValue("enrollment_id", reportEnrollmentId);
                     await progress.ExecuteNonQueryAsync();
                 }
+                await using (var attempt = new NpgsqlCommand("""
+                    INSERT INTO public.assessment_attempts
+                        (id, enrollment_id, assessment_id, assessment_version, answers,
+                         score, max_score, passed, submitted_at)
+                    VALUES
+                        (@id, @enrollment_id, 'final-quiz', 1, '{}'::jsonb,
+                         8, 10, true, now());
+                    """, reportConnection))
+                {
+                    attempt.Parameters.AddWithValue("id", Guid.NewGuid());
+                    attempt.Parameters.AddWithValue("enrollment_id", reportEnrollmentId);
+                    await attempt.ExecuteNonQueryAsync();
+                }
             }
             var overview = await institutions.GetOverviewReportAsync(
                 ownerId, first.Id.Value, CancellationToken.None);
@@ -633,6 +646,19 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Equal(75m, (decimal)progressMetrics.GetType()
                 .GetProperty("averageRecordedProgress")!.GetValue(progressMetrics)!);
             Assert.Null(await institutions.GetCourseProgressReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            var assessmentReport = await institutions.GetAssessmentPerformanceReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            var assessmentMetrics = Assert.Single(assessmentReport!);
+            Assert.Equal(1, (int)assessmentMetrics.GetType()
+                .GetProperty("totalAttempts")!.GetValue(assessmentMetrics)!);
+            Assert.Equal(1, (int)assessmentMetrics.GetType()
+                .GetProperty("passedAttempts")!.GetValue(assessmentMetrics)!);
+            Assert.Equal(100m, (decimal)assessmentMetrics.GetType()
+                .GetProperty("passRatePercent")!.GetValue(assessmentMetrics)!);
+            Assert.Equal(80m, (decimal)assessmentMetrics.GetType()
+                .GetProperty("averageScorePercent")!.GetValue(assessmentMetrics)!);
+            Assert.Null(await institutions.GetAssessmentPerformanceReportAsync(
                 otherOwnerId, first.Id.Value, CancellationToken.None));
             var trendReport = await institutions.GetEnrollmentTrendReportAsync(
                 ownerId, first.Id.Value, CancellationToken.None);
