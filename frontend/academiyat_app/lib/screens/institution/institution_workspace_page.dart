@@ -552,28 +552,101 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
   }
 
   Future<void> _linkAcademy() async {
-    final academyId = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('ربط أكاديمية بالمؤسسة'),
-        content: TextField(
-          controller: academyId,
-          decoration: const InputDecoration(labelText: 'معرّف الأكاديمية'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, academyId.text.trim()),
-            child: const Text('ربط'),
-          ),
-        ],
-      ),
-    );
-    academyId.dispose();
-    if (result == null || result.isEmpty) return;
     try {
-      await _send('PUT', 'academies/${Uri.encodeComponent(result)}');
+      final token = await _token();
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/catalog/academies'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل قائمة الأكاديميات (HTTP ${response.statusCode})');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! List) throw const FormatException('صيغة فهرس الأكاديميات غير صحيحة');
+      final linked = (await _academies)
+          .map((academy) => academy['academyId']?.toString() ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet();
+      final options = decoded
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .where((academy) =>
+              academy['status'] == 'active' &&
+              (academy['id']?.toString().isNotEmpty ?? false) &&
+              !linked.contains(academy['id'].toString()))
+          .toList();
+      if (!mounted) return;
+      if (options.isEmpty) {
+        await _showMessage('لا توجد أكاديميات نشطة متاحة للربط حالياً.');
+        return;
+      }
+
+      final search = TextEditingController();
+      final selectedId = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) {
+            final query = search.text.trim().toLowerCase();
+            final filtered = options.where((academy) {
+              final name = _name(academy['displayName'], academy['id'].toString());
+              return name.toLowerCase().contains(query) ||
+                  academy['id'].toString().toLowerCase().contains(query);
+            }).toList();
+            return AlertDialog(
+              title: const Text('اختيار أكاديمية للربط'),
+              content: SizedBox(
+                width: 520,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: search,
+                      autofocus: true,
+                      decoration: const InputDecoration(
+                        labelText: 'ابحث باسم الأكاديمية أو معرّفها',
+                        prefixIcon: Icon(Icons.search),
+                      ),
+                      onChanged: (_) => setDialogState(() {}),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 320,
+                      child: filtered.isEmpty
+                          ? const Center(child: Text('لا توجد نتائج مطابقة.'))
+                          : ListView.builder(
+                              itemCount: filtered.length,
+                              itemBuilder: (context, index) {
+                                final academy = filtered[index];
+                                final id = academy['id'].toString();
+                                return ListTile(
+                                  leading: const Icon(Icons.school_outlined),
+                                  title: Text(_name(academy['displayName'], id)),
+                                  subtitle: Text('$id • ${academy['stage']}'),
+                                  onTap: () => Navigator.pop(dialogContext, id),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('إلغاء'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+      search.dispose();
+      if (selectedId == null || selectedId.isEmpty) return;
+      await _send('PUT', 'academies/${Uri.encodeComponent(selectedId)}');
       if (mounted) setState(() => _academies = _loadCollection('academies'));
       await _showMessage('تم ربط الأكاديمية بالمؤسسة.');
     } catch (error) {
