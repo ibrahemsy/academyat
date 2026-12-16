@@ -253,6 +253,46 @@ class AuthService {
     return {};
   }
 
+  /// Loads the authenticated account profile and active role memberships.
+  /// The server remains authoritative for all permission checks.
+  Future<Map<String, dynamic>?> fetchCurrentUser() async {
+    final token = await ensureAccessToken();
+    if (token == null || token.isEmpty) return null;
+    final response = await http.get(
+      Uri.parse('$_base/api/v1/auth/me'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      await clearToken();
+      return null;
+    }
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل صلاحيات الحساب (HTTP ${response.statusCode}).');
+    }
+    final body = jsonDecode(utf8.decode(response.bodyBytes));
+    if (body is! Map) throw Exception('استجابة ملف المستخدم غير صالحة.');
+    return Map<String, dynamic>.from(body);
+  }
+
+  /// A creator workspace is a separate capability, not a global account role.
+  Future<bool> hasCreatorWorkspace() async {
+    final token = await ensureAccessToken();
+    if (token == null || token.isEmpty) return false;
+    final response = await http.get(
+      Uri.parse('$_base/api/v1/creator/workspace'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 404) return false;
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      await clearToken();
+      return false;
+    }
+    if (response.statusCode != 200) {
+      throw Exception('تعذر التحقق من مساحة المنشئ (HTTP ${response.statusCode}).');
+    }
+    return true;
+  }
+
   Future<void> logout() async {
     _isLoggingOut = true;
     try {

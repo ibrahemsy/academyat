@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../models/catalogue.dart';
 import '../../services/catalogue_service.dart';
 import '../../services/guest_mode.dart';
+import '../../services/auth_service.dart';
+import '../../services/home_role_access.dart';
 import '../auth/auth_page.dart';
 import '../auth/change_password_page.dart';
 import '../auth/profile_page.dart';
@@ -13,7 +15,7 @@ import '../admin/admin_dashboard_page.dart';
 import '../admin/reports_page.dart';
 import '../instructor/instructor_workspace_page.dart';
 import '../creator/creator_workspace_page.dart';
-import '../creator/earnings_page.dart';
+import '../creator/creator_finance_page.dart';
 import '../institution/institution_workspace_page.dart';
 import 'course_detail_page.dart';
 import 'guest_workspace_preview_page.dart';
@@ -22,9 +24,14 @@ import 'platform_ui_catalog_page.dart';
 typedef HomeCatalogueLoader = Future<Catalogue> Function();
 
 class AcademiyatHomePage extends StatefulWidget {
-  const AcademiyatHomePage({super.key, this.loadCatalogue});
+  const AcademiyatHomePage({
+    super.key,
+    this.loadCatalogue,
+    this.enableAccountCapabilityLookup = true,
+  });
 
   final HomeCatalogueLoader? loadCatalogue;
+  final bool enableAccountCapabilityLookup;
 
   @override
   State<AcademiyatHomePage> createState() => _AcademiyatHomePageState();
@@ -32,6 +39,11 @@ class AcademiyatHomePage extends StatefulWidget {
 
 class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   final _catalogueService = CatalogueService();
+  final _authService = AuthService();
+  Map<String, dynamic>? _currentUser;
+  bool _creatorWorkspaceAvailable = false;
+  bool _roleLoadFailed = false;
+  HomeRoleAccess get _roleAccess => HomeRoleAccess.fromProfile(_currentUser);
   late Future<Catalogue> _catalogueFuture;
   String _searchQuery = '';
   String? _selectedAcademyId;
@@ -61,6 +73,39 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   void initState() {
     super.initState();
     _catalogueFuture = _loadCatalogue();
+    if (!GuestMode.isEnabled && widget.enableAccountCapabilityLookup) {
+      _loadAccountCapabilities();
+    }
+  }
+
+  Future<void> _loadAccountCapabilities() async {
+    try {
+      final user = await _authService.fetchCurrentUser();
+      if (!mounted) return;
+      if (user == null) {
+        setState(() {
+          _currentUser = null;
+          _creatorWorkspaceAvailable = false;
+          _roleLoadFailed = true;
+        });
+        return;
+      }
+      var creator = false;
+      try {
+        creator = await _authService.hasCreatorWorkspace();
+      } catch (_) {
+        // A creator-store outage must not hide unrelated student/teacher/admin workspaces.
+      }
+      if (!mounted) return;
+      setState(() {
+        _currentUser = user;
+        _creatorWorkspaceAvailable = creator;
+        _roleLoadFailed = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _roleLoadFailed = true);
+    }
   }
 
   Future<Catalogue> _loadCatalogue() =>
@@ -107,22 +152,42 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(const AuthPage())),
       ];
     }
-    return [
+    final access = _roleAccess;
+    final links = <Widget>[
       _navTile(Icons.dashboard_customize_outlined, 'استعراض النسخة التجريبية كاملة', () => go(const GuestWorkspacePreviewPage())),
       _navTile(Icons.view_quilt_outlined, 'دليل جميع وحدات الواجهات', () => go(const PlatformUiCatalogPage())),
-      _navTile(Icons.school_outlined, 'لوحة التعلم', () => go(const StudentLearningPage())),
-      _navTile(Icons.receipt_long_outlined, 'طلباتي / المدفوعات', () => go(const StudentOrdersPage())),
-      _navTile(Icons.apartment_outlined, 'مساحة الأكاديميات', () => go(const AcademyWorkspacePage())),
-      _navTile(Icons.business_outlined, 'مساحة المؤسسة', () => go(const InstitutionWorkspacePage())),
-      _navTile(Icons.edit_note, 'مساحة المدرّس', () => go(const InstructorWorkspacePage())),
-      _navTile(Icons.video_camera_front_outlined, 'مساحة المنشئ', () => go(const CreatorWorkspacePage())),
-      _navTile(Icons.account_balance_wallet_outlined, 'أرباح المنشئ', () => go(const CreatorEarningsPage())),
-      _navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())),
-      _navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())),
-      _navTile(Icons.person_outline, 'الملف الشخصي', () => go(const ProfilePage())),
-      _navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())),
-      _navTile(Icons.account_circle_outlined, 'تسجيل الدخول', () => go(const AuthPage())),
     ];
+    // Fail closed: role workspaces remain hidden until the server profile loads.
+    if (_currentUser != null) {
+      if (access.isStudent) {
+        links.add(_navTile(Icons.school_outlined, 'لوحة التعلم', () => go(const StudentLearningPage())));
+        links.add(_navTile(Icons.receipt_long_outlined, 'طلباتي / المدفوعات', () => go(const StudentOrdersPage())));
+      }
+      if (access.isAcademyAdmin || access.isSuperAdmin) {
+        links.add(_navTile(Icons.apartment_outlined, 'مساحة الأكاديمية', () => go(const AcademyWorkspacePage())));
+      }
+      if (access.canOpenInstructorWorkspace) {
+        links.add(_navTile(Icons.edit_note, 'مساحة المدرّس', () => go(const InstructorWorkspacePage())));
+      }
+      if (access.hasInstitutionWorkspace) {
+        links.add(_navTile(Icons.business_outlined, 'مساحة المؤسسة', () => go(const InstitutionWorkspacePage())));
+      }
+      if (_creatorWorkspaceAvailable) {
+        links.add(_navTile(Icons.video_camera_front_outlined, 'مساحة المنشئ', () => go(const CreatorWorkspacePage())));
+        links.add(_navTile(Icons.account_balance_wallet_outlined, 'الأرباح والعمولات والتسويات', () => go(const CreatorFinancePage())));
+      }
+      if (access.isSuperAdmin) {
+        links.add(_navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())));
+        links.add(_navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())));
+        links.add(_navTile(Icons.receipt_long_outlined, 'طلبات الدفع', () => go(const PaymentOrdersPage())));
+      }
+      links.add(_navTile(Icons.person_outline, 'الملف الشخصي', () => go(const ProfilePage())));
+      links.add(_navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())));
+    } else if (_roleLoadFailed) {
+      links.add(_navTile(Icons.refresh, 'إعادة التحقق من الحساب والصلاحيات', _loadAccountCapabilities));
+    }
+    links.add(_navTile(Icons.account_circle_outlined, 'تسجيل الدخول', () => go(const AuthPage())));
+    return links;
   }
 
   @override
@@ -153,7 +218,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                 onPressed: () => setState(GuestMode.enter),
                 icon: const Icon(Icons.visibility_outlined),
               ),
-            if (!GuestMode.isEnabled)
+            if (!GuestMode.isEnabled && _roleAccess.isStudent)
               IconButton(
                 tooltip: 'لوحة التعلم',
                 onPressed: () => Navigator.of(context).push(
@@ -169,7 +234,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                     builder: (_) => GuestMode.isEnabled ? const AuthPage() : const ProfilePage(),
                   ),
                 );
-                if (mounted) setState(() {});
+                if (mounted) {
+                  setState(() {});
+                  if (!GuestMode.isEnabled) _loadAccountCapabilities();
+                }
               },
               icon: Icon(GuestMode.isEnabled ? Icons.login : Icons.account_circle_outlined),
             ),
@@ -261,7 +329,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                       await Navigator.of(context).push(
                                         MaterialPageRoute<void>(builder: (_) => const AuthPage()),
                                       );
-                                      if (mounted) setState(() {});
+                                      if (mounted) {
+                  setState(() {});
+                  if (!GuestMode.isEnabled) _loadAccountCapabilities();
+                }
                                     },
                                     icon: const Icon(Icons.login),
                                     label: const Text('تسجيل الدخول أو إنشاء حساب'),

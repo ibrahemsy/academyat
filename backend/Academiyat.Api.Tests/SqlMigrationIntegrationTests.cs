@@ -199,12 +199,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_auth_refresh_sessions',
                 '20261214_educator_evidence_assets',
                 '20261216_institution_tenant_foundation',
-                '20261216_z_institution_invitation_lifecycle'
+                '20261216_z_institution_invitation_lifecycle',
+                '20261216_zz_institution_reporting_indexes'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(20L, appliedCount);
+            Assert.Equal(21L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -213,6 +214,15 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var institutionReportingIndexes = new NpgsqlCommand("""
+            SELECT to_regclass('public.ix_course_enrollments_academy_course_status') IS NOT NULL
+               AND to_regclass('public.ix_course_enrollments_academy_enrolled_at') IS NOT NULL
+               AND to_regclass('public.ix_lesson_progress_enrollment_state') IS NOT NULL;
+            """, connection))
+        {
+            Assert.True((bool)(await institutionReportingIndexes.ExecuteScalarAsync() ?? false));
         }
 
         await using (var institutionFoundation = new NpgsqlCommand("""
