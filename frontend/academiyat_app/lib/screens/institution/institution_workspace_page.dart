@@ -1179,7 +1179,8 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(course['courseId']?.toString() ?? 'دورة',
+                          Text(_name(course['courseTitle'],
+                              course['courseId']?.toString() ?? 'دورة'),
                               style: Theme.of(context).textTheme.titleSmall),
                           Text('نجاح ${passRate.toStringAsFixed(1)}% • '
                               'متوسط الدرجات ${average.toStringAsFixed(1)}%'),
