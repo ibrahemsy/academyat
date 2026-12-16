@@ -510,6 +510,8 @@ public sealed class InstitutionStore : IAsyncDisposable
             linked AS (
                 SELECT ia.academy_id
                 FROM public.institution_academies ia
+                JOIN public.academies a
+                  ON a.id = ia.academy_id AND a.status = 'active'
                 WHERE ia.institution_id = @institution_id
             ),
             academy_totals AS (
@@ -520,12 +522,14 @@ public sealed class InstitutionStore : IAsyncDisposable
                 SELECT count(DISTINCT am.user_id)::integer AS active_learner_count
                 FROM linked l
                 JOIN public.academy_memberships am ON am.academy_id = l.academy_id
+                JOIN public.academy_users u ON u.id = am.user_id AND u.is_active = true
                 WHERE am.role = 'student' AND am.status = 'active'
             ),
             instructor_totals AS (
                 SELECT count(DISTINCT am.user_id)::integer AS active_instructor_count
                 FROM linked l
                 JOIN public.academy_memberships am ON am.academy_id = l.academy_id
+                JOIN public.academy_users u ON u.id = am.user_id AND u.is_active = true
                 WHERE am.role = 'instructor' AND am.status = 'active'
             ),
             enrollment_totals AS (
