@@ -593,6 +593,31 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Equal(1, (int)overview!.GetType().GetProperty("academyCount")!.GetValue(overview)!);
             Assert.Equal(1, (int)overview.GetType().GetProperty("activeLearnerCount")!.GetValue(overview)!);
             Assert.Equal(1, (int)overview.GetType().GetProperty("activeEnrollmentCount")!.GetValue(overview)!);
+            var courseReport = await institutions.GetCourseEnrollmentReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(courseReport);
+            Assert.Single(courseReport!);
+            var courseMetrics = courseReport[0];
+            Assert.Equal(academyId, (string)courseMetrics.GetType()
+                .GetProperty("academyId")!.GetValue(courseMetrics)!);
+            Assert.Equal("institution-report-course", (string)courseMetrics.GetType()
+                .GetProperty("courseId")!.GetValue(courseMetrics)!);
+            Assert.Equal(1, (int)courseMetrics.GetType()
+                .GetProperty("activeEnrollmentCount")!.GetValue(courseMetrics)!);
+            Assert.Equal(1, (int)courseMetrics.GetType()
+                .GetProperty("enrolledLearnerCount")!.GetValue(courseMetrics)!);
+            var trendReport = await institutions.GetEnrollmentTrendReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(trendReport);
+            Assert.Equal(12, trendReport!.Count);
+            Assert.Contains(trendReport, month =>
+                (string)month.GetType().GetProperty("month")!.GetValue(month)! ==
+                    DateTimeOffset.UtcNow.ToString("yyyy-MM") &&
+                (int)month.GetType().GetProperty("enrollmentCount")!.GetValue(month)! == 1);
+            Assert.Null(await institutions.GetCourseEnrollmentReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            Assert.Null(await institutions.GetEnrollmentTrendReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
             await using (var completeConnection = await dataSource.OpenConnectionAsync())
             await using (var completeEnrollment = new NpgsqlCommand("""
                 UPDATE public.course_enrollments
@@ -609,6 +634,12 @@ public sealed class SqlMigrationIntegrationTests
                 ownerId, first.Id.Value, CancellationToken.None);
             Assert.Equal(1, (int)completedOverview!.GetType()
                 .GetProperty("completedEnrollmentCount")!.GetValue(completedOverview)!);
+            var completedCourseReport = await institutions.GetCourseEnrollmentReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.Equal(1, (int)completedCourseReport![0].GetType()
+                .GetProperty("completedEnrollmentCount")!.GetValue(completedCourseReport[0])!);
+            Assert.Equal(0, (int)completedCourseReport[0].GetType()
+                .GetProperty("activeEnrollmentCount")!.GetValue(completedCourseReport[0])!);
 
             Assert.Equal("academy_already_linked", await institutions.LinkAcademyAsync(
                 otherOwnerId, second.Id!.Value, academyId, CancellationToken.None));
