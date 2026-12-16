@@ -42,7 +42,8 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
   void didUpdateWidget(covariant StudentProgressPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.academyId != widget.academyId ||
-        oldWidget.courseId != widget.courseId) {
+        oldWidget.courseId != widget.courseId ||
+        oldWidget.academyAdminAccess != widget.academyAdminAccess) {
       // A parent may reuse this page for another course. Never keep showing
       // the previous course's learner data under the new course identity.
       _future = _load();
