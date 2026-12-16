@@ -120,7 +120,32 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
   @override
   void dispose() { for (final controller in _controllers) { controller.dispose(); } super.dispose(); }
 
-  Future<void> _addRecord() async {
+  TextInputType _keyboardTypeFor(String field) {
+    final normalized = field.toLowerCase();
+    if (normalized.contains('بريد') || normalized.contains('email')) return TextInputType.emailAddress;
+    if (normalized.contains('رابط') || normalized.contains('url') || normalized.contains('link')) return TextInputType.url;
+    if (normalized.contains('هاتف') || normalized.contains('جوال') || normalized.contains('phone')) return TextInputType.phone;
+    if (normalized.contains('تاريخ') || normalized.contains('date')) return TextInputType.datetime;
+    if (normalized.contains('مبلغ') || normalized.contains('عدد') || normalized.contains('نسبة') ||
+        normalized.contains('درجة') || normalized.contains('سعر') || normalized.contains('رصيد') ||
+        normalized.contains('amount') || normalized.contains('number') || normalized.contains('percent') ||
+        normalized.contains('price')) {
+      return const TextInputType.numberWithOptions(decimal: true, signed: false);
+    }
+    return TextInputType.text;
+  }
+
+  bool _isSecretField(String field) {
+    final normalized = field.toLowerCase();
+    return normalized.contains('كلمة المرور') || normalized.contains('password');
+  }
+
+  String? _validateField(String field, String? rawValue) {
+    final value = rawValue?.trim() ?? '';
+    if (value.isEmpty) return 'هذا الحقل مطلوب';
+    final normalized = field.toLowerCase();
+    if (normalized.contains('بريد') || normalized.contains('email')) {
+      if (!RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+  Future<void> _addRecord() async {
     final controllers = List.generate(widget.module.fields.length, (_) => TextEditingController());
     final formKey = GlobalKey<FormState>();
     final record = await showDialog<Map<String, String>>(
@@ -140,10 +165,11 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
                     for (var i = 0; i < widget.module.fields.length; i++) ...[
                       TextFormField(
                         controller: controllers[i],
-                        decoration: InputDecoration(labelText: widget.module.fields[i]),
-                        validator: (value) => value == null || value.trim().isEmpty
-                            ? 'هذا الحقل مطلوب'
-                            : null,
+                        keyboardType: _keyboardTypeFor(widget.module.fields[i]),
+                        obscureText: _isSecretField(widget.module.fields[i]),
+                        textInputAction: i == widget.module.fields.length - 1 ? TextInputAction.done : TextInputAction.next,
+                        decoration: InputDecoration(labelText: widget.module.fields[i], border: const OutlineInputBorder()),
+                        validator: (value) => _validateField(widget.module.fields[i], value),
                       ),
                       const SizedBox(height: 10),
                     ],
@@ -200,10 +226,284 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
                     for (var i = 0; i < widget.module.fields.length; i++) ...[
                       TextFormField(
                         controller: controllers[i],
-                        decoration: InputDecoration(labelText: widget.module.fields[i]),
-                        validator: (value) => value == null || value.trim().isEmpty
-                            ? 'هذا الحقل مطلوب'
-                            : null,
+                        keyboardType: _keyboardTypeFor(widget.module.fields[i]),
+                        obscureText: _isSecretField(widget.module.fields[i]),
+                        textInputAction: i == widget.module.fields.length - 1 ? TextInputAction.done : TextInputAction.next,
+                        decoration: InputDecoration(labelText: widget.module.fields[i], border: const OutlineInputBorder()),
+                        validator: (value) => _validateField(widget.module.fields[i], value),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () {
+                if (!formKey.currentState!.validate()) return;
+                Navigator.pop(dialogContext, {
+                  for (var i = 0; i < widget.module.fields.length; i++)
+                    widget.module.fields[i]: controllers[i].text.trim(),
+                });
+              },
+              child: const Text('حفظ التعديل'),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final controller in controllers) { controller.dispose(); }
+    if (updated != null && mounted) {
+      setState(() {
+        final index = _records.indexOf(existing);
+        if (index >= 0) _records[index] = updated;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تحديث السجل في بيانات المعاينة المحلية فقط.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final module = widget.module;
+    return Directionality(textDirection: TextDirection.rtl, child: Scaffold(appBar: AppBar(title: Text(module.title)),
+      body: LayoutBuilder(builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 900;
+        final form = Card(child: Padding(padding: const EdgeInsets.all(18), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('نموذج الواجهة', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 6), const Text('تفاعل محلي للمعاينة فقط؛ لن يتم حفظ البيانات في حساب أو قاعدة بيانات.'),
+          const SizedBox(height: 14),
+          for (var i = 0; i < module.fields.length; i++) ...[
+            TextFormField(
+              controller: _controllers[i],
+              keyboardType: _keyboardTypeFor(module.fields[i]),
+              obscureText: _isSecretField(module.fields[i]),
+              textInputAction: i == module.fields.length - 1 ? TextInputAction.done : TextInputAction.next,
+              decoration: InputDecoration(labelText: module.fields[i], border: const OutlineInputBorder()),
+              validator: (value) => _validateField(module.fields[i], value),
+            ),
+            const SizedBox(height: 12),
+          ],
+          SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () { if (!_formKey.currentState!.validate()) return; setState(() => _saved = true); },
+            icon: const Icon(Icons.check_circle_outline), label: const Text('حفظ تجريبي محلي'))),
+          if (_saved) ...[const SizedBox(height: 12), const Text('تم حفظ البيانات في حالة الشاشة الحالية فقط. لم يتم إرسال أي شيء إلى الخادم.', style: TextStyle(color: Colors.green))],
+        ]))));
+        final overview = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Card(color: Theme.of(context).colorScheme.secondaryContainer, child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(module.icon, size: 34), const SizedBox(height: 8), Text(module.title, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 6), Text(module.description), const SizedBox(height: 8), const Chip(avatar: Icon(Icons.science_outlined), label: Text('واجهة تجريبية')),
+          ]))),
+          const SizedBox(height: 12), Text('أقسام الواجهة', style: Theme.of(context).textTheme.titleMedium),
+          for (final field in module.fields) Card(child: ListTile(leading: const Icon(Icons.view_list_outlined), title: Text(field), subtitle: const Text('قسم جاهز للربط في المرحلة التالية.'))),
+        ]);
+        final filteredRecords = _records.where((record) => record.values.any(
+          (value) => value.toLowerCase().contains(_recordQuery.trim().toLowerCase()),
+        )).toList();
+        final recordsPanel = Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Expanded(child: Text('سجلات تجريبية', style: Theme.of(context).textTheme.titleLarge)),
+                Text('${_records.length} سجل'),
+                const SizedBox(width: 8),
+                FilledButton.tonalIcon(
+                  key: const ValueKey('module-add-record'),
+                  onPressed: _addRecord,
+                  icon: const Icon(Icons.add),
+                  label: const Text('إضافة سجل'),
+                ),
+              ]),
+              const SizedBox(height: 10),
+              TextField(
+                key: const ValueKey('module-record-search'),
+                onChanged: (value) => setState(() => _recordQuery = value),
+                decoration: const InputDecoration(
+                  labelText: 'ابحث في السجلات',
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              if (filteredRecords.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(18),
+                  child: Text('لا توجد سجلات مطابقة. جرّب عبارة أخرى أو أضف سجلاً جديداً.'),
+                )
+              else
+                for (final record in filteredRecords)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.description_outlined),
+                      title: Text(record.values.first),
+                      subtitle: Text(record.entries.skip(1).map((e) => '${e.key}: ${e.value}').join(' • ')),
+                      trailing: Wrap(
+                        spacing: 0,
+                        children: [
+                          IconButton(
+                            tooltip: 'تعديل في المعاينة',
+                            onPressed: () => _editRecord(record),
+                            icon: const Icon(Icons.edit_outlined),
+                          ),
+                          IconButton(
+                            tooltip: 'حذف من المعاينة',
+                            onPressed: () {
+                              setState(() => _records.remove(record));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('تم الحذف من بيانات المعاينة المحلية فقط.')),
+                              );
+                            },
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: 4),
+              const Text('هذه السجلات افتراضية ومؤقتة داخل الشاشة؛ لا تُحفظ في الخادم أو قاعدة بيانات.',
+                style: TextStyle(color: Colors.grey)),
+            ]),
+          ),
+        );
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(18),
+          child: Column(children: [
+            wide
+              ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: overview),
+                  const SizedBox(width: 16),
+                  Expanded(child: form),
+                ])
+              : Column(children: [overview, const SizedBox(height: 14), form]),
+            const SizedBox(height: 16),
+            recordsPanel,
+          ]),
+        );
+      }),
+    ));
+  }
+}
+
+class _UiModule {
+  const _UiModule(this.category, this.title, this.description, this.icon, this.fields);
+  final String category;
+  final String title;
+  final String description;
+  final IconData icon;
+  final List<String> fields;
+}
+).hasMatch(value)) return 'أدخل بريداً إلكترونياً صحيحاً';
+    }
+    if (normalized.contains('رابط') || normalized.contains('url') || normalized.contains('link')) {
+      final uri = Uri.tryParse(value);
+      if (uri == null || !uri.hasScheme || uri.host.isEmpty ||
+          !{'http', 'https'}.contains(uri.scheme.toLowerCase())) {
+        return 'أدخل رابطاً صحيحاً يبدأ بـ http أو https';
+      }
+    }
+    if (normalized.contains('نسبة') || normalized.contains('percent')) {
+      final number = double.tryParse(value.replaceAll(',', '.'));
+      if (number == null || number < 0 || number > 100) return 'أدخل نسبة بين 0 و100';
+    }
+    if (normalized.contains('مبلغ') || normalized.contains('عدد') || normalized.contains('درجة') ||
+        normalized.contains('سعر') || normalized.contains('رصيد') || normalized.contains('amount') ||
+        normalized.contains('number') || normalized.contains('price')) {
+      final number = double.tryParse(value.replaceAll(',', '.'));
+      if (number == null || number < 0) return 'أدخل قيمة رقمية صحيحة غير سالبة';
+    }
+    return null;
+  }
+
+  Future<void> _addRecord() async {
+    final controllers = List.generate(widget.module.fields.length, (_) => TextEditingController());
+    final formKey = GlobalKey<FormState>();
+    final record = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text('إضافة سجل — ${widget.module.title}'),
+          content: SizedBox(
+            width: 440,
+            child: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < widget.module.fields.length; i++) ...[
+                      TextFormField(
+                        controller: controllers[i],
+                        keyboardType: _keyboardTypeFor(widget.module.fields[i]),
+                        obscureText: _isSecretField(widget.module.fields[i]),
+                        textInputAction: i == widget.module.fields.length - 1 ? TextInputAction.done : TextInputAction.next,
+                        decoration: InputDecoration(labelText: widget.module.fields[i], border: const OutlineInputBorder()),
+                        validator: (value) => _validateField(widget.module.fields[i], value),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () {
+                if (!formKey.currentState!.validate()) return;
+                Navigator.pop(dialogContext, {
+                  for (var i = 0; i < widget.module.fields.length; i++)
+                    widget.module.fields[i]: controllers[i].text.trim(),
+                });
+              },
+              child: const Text('إضافة محلية'),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final controller in controllers) { controller.dispose(); }
+    if (record != null && mounted) {
+      setState(() { _records.insert(0, record); _saved = false; });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('أضيف السجل إلى بيانات المعاينة المحلية فقط.')),
+      );
+    }
+  }
+
+  Future<void> _editRecord(Map<String, String> existing) async {
+    final controllers = [
+      for (final field in widget.module.fields)
+        TextEditingController(text: existing[field] ?? ''),
+    ];
+    final formKey = GlobalKey<FormState>();
+    final updated = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text('تعديل سجل — ${widget.module.title}'),
+          content: SizedBox(
+            width: 440,
+            child: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < widget.module.fields.length; i++) ...[
+                      TextFormField(
+                        controller: controllers[i],
+                        keyboardType: _keyboardTypeFor(widget.module.fields[i]),
+                        obscureText: _isSecretField(widget.module.fields[i]),
+                        textInputAction: i == widget.module.fields.length - 1 ? TextInputAction.done : TextInputAction.next,
+                        decoration: InputDecoration(labelText: widget.module.fields[i], border: const OutlineInputBorder()),
+                        validator: (value) => _validateField(widget.module.fields[i], value),
                       ),
                       const SizedBox(height: 10),
                     ],
