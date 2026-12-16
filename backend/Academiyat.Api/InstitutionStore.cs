@@ -1048,12 +1048,13 @@ public sealed class InstitutionStore : IAsyncDisposable
         }
 
         await using (var target = new NpgsqlCommand("""
-            SELECT role
-            FROM public.institution_memberships
-            WHERE institution_id = @institution_id
-              AND user_id = @new_owner_id
-              AND status = 'active'
-            FOR UPDATE;
+            SELECT m.role
+            FROM public.institution_memberships m
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
+            WHERE m.institution_id = @institution_id
+              AND m.user_id = @new_owner_id
+              AND m.status = 'active'
+            FOR UPDATE OF m, u;
             """, connection, transaction))
         {
             target.Parameters.AddWithValue("institution_id", institutionId);
