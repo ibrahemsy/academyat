@@ -354,6 +354,13 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                                   institutionId: id,
                                   institutionName: _displayName(institution),
                                   role: institution['role']?.toString() ?? '',
+                                  legalName: institution['legalName']?.toString() ?? '',
+                                  displayName: institution['displayName'] is Map
+                                      ? Map<String, dynamic>.from(
+                                          institution['displayName'] as Map,
+                                        )
+                                      : <String, dynamic>{'ar': _displayName(institution)},
+                                  countryCode: institution['countryCode']?.toString(),
                                 ),
                               ),
                             )
