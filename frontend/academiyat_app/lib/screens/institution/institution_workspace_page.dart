@@ -1006,7 +1006,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(title),
-                      subtitle: Text('${course['academyId'] ?? ''} • $learners طالباً'),
+                      subtitle: Text('$learners طالباً'),
                       trailing: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -1078,7 +1078,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                         children: [
                           Text(title, style: Theme.of(context).textTheme.titleSmall),
                           const SizedBox(height: 6),
-                          LinearProgressIndicator(value: (average / 100).clamp(0.0, 1.0)),
+                          LinearProgressIndicator(value: (average / 100).clamp(0.0, 1.0).toDouble()),
                           const SizedBox(height: 4),
                           Text(
                             'متوسط السجلات: ${average.toStringAsFixed(1)}% • '
