@@ -1,6 +1,8 @@
 import 'package:academiyat_app/screens/institution/institution_workspace_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 void main() {
   Widget buildPage(Future<List<Map<String, dynamic>>> Function() loader) {
@@ -277,7 +279,11 @@ void main() {
 
   testWidgets('institution admin can resend a pending invitation', (tester) async {
     var loads = 0;
-    String? resentMemberId;
+    http.Request? resentRequest;
+    final client = MockClient((request) async {
+      resentRequest = request;
+      return http.Response('{}', 200);
+    });
     await tester.pumpWidget(MaterialApp(
       home: InstitutionDetailPage(
         institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
@@ -305,7 +311,8 @@ void main() {
           ];
         },
         loadAcademies: () async => <Map<String, dynamic>>[],
-        resendInvitation: (id) async { resentMemberId = id; },
+        httpClient: client,
+        loadAccessToken: () async => 'test-access-token',
       ),
     ));
     await tester.pumpAndSettle();
@@ -317,10 +324,16 @@ void main() {
     await tester.tap(find.text('إعادة الإرسال'));
     await tester.pumpAndSettle();
 
-    expect(resentMemberId, 'c30b87f8-15e9-4f9a-a3de-6d43f3e5c77e');
+    expect(resentRequest?.method, 'POST');
+    expect(
+      resentRequest?.url.path,
+      '/api/v1/institutions/7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4/members/c30b87f8-15e9-4f9a-a3de-6d43f3e5c77e/resend-invitation',
+    );
+    expect(resentRequest?.headers['authorization'], 'Bearer test-access-token');
     expect(loads, greaterThanOrEqualTo(2));
     expect(find.text('تم إصدار دعوة جديدة بصلاحية 30 يوماً.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    client.close();
   });
 
   testWidgets('server failures offer retry but do not force login', (tester) async {
