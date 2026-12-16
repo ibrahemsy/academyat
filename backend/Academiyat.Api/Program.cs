@@ -244,7 +244,7 @@ app.MapPost("/api/v1/admin/institutions", async (
     if (actorId is null) return Results.Unauthorized();
     var created = await institutions.CreateAsync(
         request.Slug, request.LegalName, request.DisplayName?.ToJsonString() ?? "{}",
-        request.CountryCode, request.OwnerUserId, actorId.Value, ct);
+        request.CountryCode, request.OwnerEmail, actorId.Value, ct);
     if (created.Error is not null)
         return created.Error switch
         {
@@ -2729,7 +2729,7 @@ public sealed record LoginRequest(string Email, string Password);
 public sealed record RefreshTokenRequest(string? RefreshToken);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
-public sealed record CreateInstitutionRequest(string Slug, string LegalName, JsonObject? DisplayName, string? CountryCode, Guid OwnerUserId);
+public sealed record CreateInstitutionRequest(string Slug, string LegalName, JsonObject? DisplayName, string? CountryCode, string OwnerEmail);
 public sealed record InstitutionMemberRequest(string Email, string Role);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
 public sealed record CreateAcademyInvitationRequest(string Email, string Role, int? LifetimeDays);
