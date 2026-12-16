@@ -170,4 +170,18 @@ void main() {
     expect(access.isInstructor, isFalse);
     expect(access.canOpenInstructorWorkspace, isFalse);
   });
+
+  test('malformed institution invitation payload does not expose workspace', () {
+    for (final invitations in [
+      ['not-a-map'],
+      [{}],
+      [{'institutionId': '', 'role': 'institution_admin'}],
+      [{'institutionId': 'institution-1', 'role': 'student'}],
+    ]) {
+      final access = HomeRoleAccess.fromProfile({
+        'institutionInvitations': invitations,
+      });
+      expect(access.hasInstitutionWorkspace, isFalse, reason: '$invitations');
+    }
+  });
 }
