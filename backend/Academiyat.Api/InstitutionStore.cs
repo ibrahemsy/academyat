@@ -41,7 +41,7 @@ public sealed class InstitutionStore : IAsyncDisposable
         string legalName,
         string displayNameJson,
         string? countryCode,
-        Guid ownerUserId,
+        string ownerEmail,
         Guid actorUserId,
         CancellationToken cancellationToken)
     {
@@ -57,6 +57,9 @@ public sealed class InstitutionStore : IAsyncDisposable
             return (null, "invalid_institution_name");
         if (countryCode is not null && !Regex.IsMatch(countryCode, "^[A-Z]{2}$"))
             return (null, "invalid_country_code");
+        if (!MembershipEmailPolicy.IsValid(ownerEmail))
+            return (null, "invalid_owner_email");
+        var normalizedOwnerEmail = ownerEmail.Trim().ToUpperInvariant();
         try
         {
             using var displayName = JsonDocument.Parse(displayNameJson);
@@ -73,6 +76,24 @@ public sealed class InstitutionStore : IAsyncDisposable
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         try
         {
+            Guid ownerUserId;
+            await using (var ownerLookup = new NpgsqlCommand("""
+                SELECT id FROM public.academy_users
+                WHERE normalized_email = @email AND is_active = true
+                LIMIT 1
+                FOR SHARE;
+                """, connection, transaction))
+            {
+                ownerLookup.Parameters.AddWithValue("email", normalizedOwnerEmail);
+                var ownerResult = await ownerLookup.ExecuteScalarAsync(cancellationToken);
+                if (ownerResult is not Guid id)
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return (null, "owner_account_not_found");
+                }
+                ownerUserId = id;
+            }
+
             await using (var create = new NpgsqlCommand("""
                 INSERT INTO public.institutions
                     (id, slug, legal_name, display_name, country_code, status, created_by)
