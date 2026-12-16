@@ -13,15 +13,17 @@ void main() {
     await tester.pumpWidget(buildPage(() async => [
       {
         'academyId': 'north-campus',
-        'role': 'institution_admin',
+        'academyName': 'أكاديمية الشمال',
+        'role': 'academy_admin',
         'status': 'active',
       },
     ]));
     await tester.pumpAndSettle();
 
-    expect(find.text('المؤسسات التي تديرها'), findsOneWidget);
-    expect(find.text('north-campus'), findsOneWidget);
-    expect(find.text('institution_admin • active'), findsOneWidget);
+    expect(find.text('الأكاديميات التي تديرها'), findsOneWidget);
+    expect(find.text('أكاديمية الشمال'), findsOneWidget);
+    expect(find.text('north-campus • academy_admin • active'), findsOneWidget);
+    
     expect(find.text('فتح مساحة الأكاديميات'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -30,7 +32,7 @@ void main() {
     await tester.pumpWidget(buildPage(() async => <Map<String, dynamic>>[]));
     await tester.pumpAndSettle();
 
-    expect(find.text('لا توجد عضويات إدارية لمؤسسة.'), findsOneWidget);
+    expect(find.text('لا توجد عضويات إدارة أكاديمية لهذا الحساب.'), findsOneWidget);
     expect(find.text('فتح مساحة الأكاديميات'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -66,7 +68,7 @@ void main() {
     await tester.pumpWidget(buildPage(() async {
       loads++;
       return [
-        {'academyId': 'campus-$loads', 'role': 'institution_admin', 'status': 'active'},
+        {'academyId': 'campus-$loads', 'role': 'academy_admin', 'status': 'active'},
       ];
     }));
     await tester.pumpAndSettle();
