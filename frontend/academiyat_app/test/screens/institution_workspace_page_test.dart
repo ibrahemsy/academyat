@@ -434,6 +434,7 @@ void main() {
 
     await tester.pumpWidget(pageFor('institution_owner'));
     await tester.pumpAndSettle();
+    // The active institution_admin is eligible; the active institution_viewer is not.
     expect(find.byTooltip('نقل الملكية إلى هذا العضو'), findsOneWidget);
 
     await tester.pumpWidget(pageFor('institution_admin'));
