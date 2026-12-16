@@ -381,6 +381,7 @@ class InstitutionDetailPage extends StatefulWidget {
     required this.legalName,
     required this.displayName,
     this.countryCode,
+    this.loadOverviewReport,
     super.key,
   });
 
@@ -390,6 +391,7 @@ class InstitutionDetailPage extends StatefulWidget {
   final String legalName;
   final Map<String, dynamic> displayName;
   final String? countryCode;
+  final Future<Map<String, dynamic>> Function()? loadOverviewReport;
 
   @override
   State<InstitutionDetailPage> createState() => _InstitutionDetailPageState();
@@ -399,6 +401,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
   final _auth = AuthService();
   late Future<List<Map<String, dynamic>>> _members;
   late Future<List<Map<String, dynamic>>> _academies;
+  late Future<Map<String, dynamic>> _report;
 
   bool get _canManageMembers =>
       widget.role == 'institution_owner' || widget.role == 'institution_admin';
@@ -415,6 +418,27 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
   void _reload() {
     _members = _loadCollection('members');
     _academies = _loadCollection('academies');
+    _report = _loadOverviewReport();
+  }
+
+  Future<Map<String, dynamic>> _loadOverviewReport() async {
+    if (widget.loadOverviewReport != null) return widget.loadOverviewReport!.call();
+    final token = await _token();
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/reports/overview'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode == 403) throw Exception('ليس لديك صلاحية لعرض التقرير.');
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل التقرير (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map) throw const FormatException('صيغة التقرير غير صحيحة');
+    return Map<String, dynamic>.from(decoded);
   }
 
   Future<String> _token() async {
@@ -813,6 +837,78 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     return fallback;
   }
 
+  Widget _overviewReport() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('مؤشرات المؤسسة', style: Theme.of(context).textTheme.titleMedium),
+                ),
+                IconButton(
+                  tooltip: 'تحديث التقرير',
+                  onPressed: () => setState(() => _report = _loadOverviewReport()),
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+            FutureBuilder<Map<String, dynamic>>(
+              future: _report,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return Text(
+                    snapshot.error.toString().replaceFirst('Exception: ', ''),
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  );
+                }
+                final data = snapshot.data ?? const <String, dynamic>{};
+                int value(String key) => (data[key] as num?)?.toInt() ?? 0;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    _reportMetric('الأكاديميات', value('academyCount'), Icons.school_outlined),
+                    _reportMetric('الطلاب النشطون', value('activeLearnerCount'), Icons.people_outline),
+                    _reportMetric('المدرسون النشطون', value('activeInstructorCount'), Icons.co_present_outlined),
+                    _reportMetric('التسجيلات النشطة', value('activeEnrollmentCount'), Icons.menu_book_outlined),
+                    _reportMetric('الدورات المكتملة', value('completedEnrollmentCount'), Icons.task_alt),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'إحصاءات أكاديمية للأكاديميات المرتبطة فقط؛ لا تتضمن الإيرادات أو التسويات المالية.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _reportMetric(String label, int count, IconData icon) {
+    return SizedBox(
+      width: 150,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon),
+        title: Text('$count', style: Theme.of(context).textTheme.titleLarge),
+        subtitle: Text(label),
+      ),
+    );
+  }
+
   Widget _section({
     required String title,
     required Future<List<Map<String, dynamic>>> future,
@@ -889,6 +985,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                 subtitle: Text('الصلاحية: ${widget.role}'),
               ),
             ),
+            _overviewReport(),
             _section(
               title: 'أعضاء المؤسسة',
               future: _members,
