@@ -89,6 +89,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('recipient can decline an invitation and the inbox refreshes', (tester) async {
+    var invitationLoads = 0;
+    String? declinedId;
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionWorkspacePage(
+        loadInstitutions: () async => <Map<String, dynamic>>[],
+        loadInvitations: () async {
+          invitationLoads++;
+          return invitationLoads == 1
+              ? [
+                  {
+                    'institutionId': '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+                    'legalName': 'North Academy Group Ltd',
+                    'displayName': {'ar': 'مجموعة أكاديميات الشمال'},
+                    'role': 'institution_admin',
+                    'invitedByEmail': 'owner@example.invalid',
+                    'expiresAt': '2027-01-15T12:00:00Z',
+                  },
+                ]
+              : <Map<String, dynamic>>[];
+        },
+        declineInvitation: (id) async { declinedId = id; },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('رفض'), findsOneWidget);
+    expect(find.textContaining('تنتهي:'), findsOneWidget);
+    await tester.tap(find.text('رفض'));
+    await tester.pumpAndSettle();
+
+    expect(declinedId, '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4');
+    expect(find.text('دعوات المؤسسات'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('server failures offer retry but do not force login', (tester) async {
     await tester.pumpWidget(buildPage(
       () => Future<List<Map<String, dynamic>>>.error(
