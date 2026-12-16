@@ -384,6 +384,7 @@ class InstitutionDetailPage extends StatefulWidget {
     this.loadOverviewReport,
     this.loadMembers,
     this.loadAcademies,
+    this.resendInvitation,
     super.key,
   });
 
@@ -396,6 +397,7 @@ class InstitutionDetailPage extends StatefulWidget {
   final Future<Map<String, dynamic>> Function()? loadOverviewReport;
   final Future<List<Map<String, dynamic>>> Function()? loadMembers;
   final Future<List<Map<String, dynamic>>> Function()? loadAcademies;
+  final Future<void> Function(String memberUserId)? resendInvitation;
 
   @override
   State<InstitutionDetailPage> createState() => _InstitutionDetailPageState();
@@ -682,6 +684,34 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       if (!mounted) return;
       await _showMessage('تم نقل الملكية. أصبحت صلاحيتك مدير مؤسسة.');
       Navigator.of(context).pop();
+    } catch (error) {
+      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
+    }
+  }
+
+  Future<void> _resendInvitation(Map<String, dynamic> member) async {
+    final memberId = member['userId']?.toString() ?? '';
+    if (memberId.isEmpty) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إعادة إرسال الدعوة'),
+        content: Text('إعادة إصدار دعوة جديدة إلى ${member['email']}؟ ستبدأ مهلة 30 يوماً من جديد.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('إعادة الإرسال')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      if (widget.resendInvitation != null) {
+        await widget.resendInvitation!(memberId);
+      } else {
+        await _send('POST', 'members/${Uri.encodeComponent(memberId)}/resend-invitation');
+      }
+      if (mounted) setState(() => _members = _loadCollection('members'));
+      await _showMessage('تم إصدار دعوة جديدة بصلاحية 30 يوماً.');
     } catch (error) {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
     }
@@ -1014,6 +1044,12 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                 trailing: Wrap(
                   spacing: 0,
                   children: [
+                    if (_canManageMembers && member['status'] == 'pending')
+                      IconButton(
+                        tooltip: 'إعادة إرسال الدعوة',
+                        icon: const Icon(Icons.mark_email_unread_outlined),
+                        onPressed: () => _resendInvitation(member),
+                      ),
                     if (widget.role == 'institution_owner' &&
                         member['role'] != 'institution_owner' &&
                         member['status'] == 'active')
@@ -1022,7 +1058,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                         icon: const Icon(Icons.workspace_premium_outlined),
                         onPressed: () => _transferOwnership(member),
                       ),
-                    if (_canManageMembers && member['role'] != 'institution_owner')
+                    if (_canManageMembers && member['role'] != 'institution_owner' && member['status'] != 'pending')
                       IconButton(
                         tooltip: 'سحب العضوية',
                         icon: const Icon(Icons.person_remove_alt_1),
