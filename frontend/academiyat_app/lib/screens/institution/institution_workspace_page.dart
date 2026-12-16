@@ -384,6 +384,7 @@ class InstitutionDetailPage extends StatefulWidget {
     this.loadOverviewReport,
     this.loadCourseReport,
     this.loadCourseProgressReport,
+    this.loadAssessmentPerformanceReport,
     this.loadEnrollmentTrendReport,
     this.loadMembers,
     this.loadAcademies,
@@ -400,6 +401,7 @@ class InstitutionDetailPage extends StatefulWidget {
   final Future<Map<String, dynamic>> Function()? loadOverviewReport;
   final Future<List<Map<String, dynamic>>> Function()? loadCourseReport;
   final Future<List<Map<String, dynamic>>> Function()? loadCourseProgressReport;
+  final Future<List<Map<String, dynamic>>> Function()? loadAssessmentPerformanceReport;
   final Future<List<Map<String, dynamic>>> Function()? loadEnrollmentTrendReport;
   final Future<List<Map<String, dynamic>>> Function()? loadMembers;
   final Future<List<Map<String, dynamic>>> Function()? loadAcademies;
@@ -416,6 +418,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
   late Future<Map<String, dynamic>> _report;
   late Future<List<Map<String, dynamic>>> _courseReport;
   late Future<List<Map<String, dynamic>>> _courseProgressReport;
+  late Future<List<Map<String, dynamic>>> _assessmentPerformanceReport;
   late Future<List<Map<String, dynamic>>> _enrollmentTrendReport;
 
   bool get _canManageMembers =>
@@ -436,6 +439,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     _report = _loadOverviewReport();
     _courseReport = _loadCourseReport();
     _courseProgressReport = _loadCourseProgressReport();
+    _assessmentPerformanceReport = _loadAssessmentPerformanceReport();
     _enrollmentTrendReport = _loadEnrollmentTrendReport();
   }
 
@@ -479,6 +483,29 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! List) throw const FormatException('صيغة تقرير تقدم الدروس غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((value) => Map<String, dynamic>.from(value)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadAssessmentPerformanceReport() async {
+    if (widget.loadAssessmentPerformanceReport != null) {
+      return widget.loadAssessmentPerformanceReport!.call();
+    }
+    final token = await _token();
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/reports/assessment-performance'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode == 403) throw Exception('ليس لديك صلاحية لعرض التقرير.');
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل تقرير أداء الاختبارات (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة تقرير أداء الاختبارات غير صحيحة');
     return decoded.whereType<Map>()
         .map((value) => Map<String, dynamic>.from(value)).toList();
   }
@@ -1104,6 +1131,83 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 
+  Widget _assessmentPerformanceReport() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('أداء الاختبارات حسب الدورة',
+                    style: Theme.of(context).textTheme.titleMedium)),
+                IconButton(
+                  tooltip: 'تحديث تقرير الاختبارات',
+                  onPressed: () => setState(() => _assessmentPerformanceReport =
+                      _loadAssessmentPerformanceReport()),
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: _assessmentPerformanceReport,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: Padding(
+                    padding: EdgeInsets.all(12), child: CircularProgressIndicator(),
+                  ));
+                }
+                if (snapshot.hasError) {
+                  return Text(snapshot.error.toString().replaceFirst('Exception: ', ''),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error));
+                }
+                final courses = snapshot.data ?? const <Map<String, dynamic>>[];
+                if (courses.isEmpty) {
+                  return const Text('لا توجد محاولات اختبارات مقدمة ضمن الدورات المرتبطة.');
+                }
+                return Column(
+                  children: courses.map((course) {
+                    final total = (course['totalAttempts'] as num?)?.toInt() ?? 0;
+                    final submitted = (course['submittedAttempts'] as num?)?.toInt() ?? 0;
+                    final evaluated = (course['evaluatedAttempts'] as num?)?.toInt() ?? 0;
+                    final passed = (course['passedAttempts'] as num?)?.toInt() ?? 0;
+                    final passRate = (course['passRatePercent'] as num?)?.toDouble() ?? 0;
+                    final average = (course['averageScorePercent'] as num?)?.toDouble() ?? 0;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(course['courseId']?.toString() ?? 'دورة',
+                              style: Theme.of(context).textTheme.titleSmall),
+                          Text('نجاح ${passRate.toStringAsFixed(1)}% • '
+                              'متوسط الدرجات ${average.toStringAsFixed(1)}%'),
+                          const SizedBox(height: 4),
+                          LinearProgressIndicator(
+                            value: (passRate / 100).clamp(0.0, 1.0).toDouble(),
+                          ),
+                          const SizedBox(height: 4),
+                          Text('$passed ناجح من $evaluated محاولة مقيمة • '
+                              '$submitted محاولة مقدمة • $total إجمالي المحاولات',
+                              style: Theme.of(context).textTheme.bodySmall),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+            const SizedBox(height: 6),
+            Text('نسبة النجاح محسوبة من المحاولات المقدمة والمقيمة فقط؛ '
+                'المحاولات غير المصححة لا تدخل في المقام.',
+                style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _enrollmentTrendReport() {
     return Card(
       child: Padding(
@@ -1322,6 +1426,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
             _overviewReport(),
             _courseEnrollmentReport(),
             _courseProgressReport(),
+            _assessmentPerformanceReport(),
             _enrollmentTrendReport(),
             _section(
               title: 'أعضاء المؤسسة',
