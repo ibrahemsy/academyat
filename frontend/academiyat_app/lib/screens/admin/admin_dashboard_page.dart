@@ -20,6 +20,12 @@ class AdminDashboardPage extends StatefulWidget {
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _auth = AuthService();
   final _academyId = TextEditingController();
+  final _institutionSlug = TextEditingController();
+  final _institutionLegalName = TextEditingController();
+  final _institutionNameAr = TextEditingController();
+  final _institutionNameEn = TextEditingController();
+  final _institutionOwnerEmail = TextEditingController();
+  final _institutionCountryCode = TextEditingController();
   final _academyAr = TextEditingController();
   final _academyEn = TextEditingController();
   final _courseAcademy = TextEditingController();
@@ -38,6 +44,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   @override
   void dispose() {
     _academyId.dispose();
+    _institutionSlug.dispose();
+    _institutionLegalName.dispose();
+    _institutionNameAr.dispose();
+    _institutionNameEn.dispose();
+    _institutionOwnerEmail.dispose();
+    _institutionCountryCode.dispose();
     _academyAr.dispose();
     _academyEn.dispose();
     _courseAcademy.dispose();
@@ -86,6 +98,69 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       setState(() {
         _message = 'تم إنشاء الأكاديمية ${_academyId.text.trim()}';
         _messageIsError = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _message = e.toString().replaceFirst('Exception: ', '');
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+
+  Future<void> _createInstitution() async {
+    if (_busy || !mounted) return;
+    if (_institutionSlug.text.trim().isEmpty ||
+        _institutionLegalName.text.trim().isEmpty ||
+        _institutionNameAr.text.trim().isEmpty ||
+        _institutionNameEn.text.trim().isEmpty ||
+        _institutionOwnerEmail.text.trim().isEmpty) {
+      setState(() {
+        _message = 'أدخل رمز المؤسسة واسمها باللغتين وبريد مالك المؤسسة.';
+        _messageIsError = true;
+      });
+      return;
+    }
+    setState(() { _busy = true; _message = null; });
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/institutions'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'slug': _institutionSlug.text.trim().toLowerCase(),
+          'legalName': _institutionLegalName.text.trim(),
+          'displayName': {
+            'ar': _institutionNameAr.text.trim(),
+            'en': _institutionNameEn.text.trim(),
+          },
+          'countryCode': _institutionCountryCode.text.trim().isEmpty
+              ? null
+              : _institutionCountryCode.text.trim().toUpperCase(),
+          'ownerEmail': _institutionOwnerEmail.text.trim(),
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 201) {
+        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+        throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??
+            'تعذر إنشاء المؤسسة (HTTP ${response.statusCode})');
+      }
+      if (!mounted) return;
+      setState(() {
+        _message = 'تم إنشاء المؤسسة وتعيين مالكها الأول.';
+        _messageIsError = false;
+        _institutionSlug.clear();
+        _institutionLegalName.clear();
+        _institutionNameAr.clear();
+        _institutionNameEn.clear();
+        _institutionOwnerEmail.clear();
+        _institutionCountryCode.clear();
       });
     } catch (e) {
       if (!mounted) return;
@@ -227,7 +302,54 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 )),
               ),
             ),
+
             const SizedBox(height: 16),
+            Text('إنشاء مؤسسة تعليمية', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            const Text('يُنشئ هذا الإجراء مؤسسة مستقلة ويمنح حساباً موجوداً صلاحية المالك الأول.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _institutionSlug,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'رمز المؤسسة (slug)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _institutionLegalName,
+              decoration: const InputDecoration(labelText: 'الاسم القانوني', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _institutionNameAr,
+              decoration: const InputDecoration(labelText: 'الاسم المعروض بالعربية', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _institutionNameEn,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'Display name (English)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _institutionCountryCode,
+              textDirection: TextDirection.ltr,
+              maxLength: 2,
+              decoration: const InputDecoration(labelText: 'رمز الدولة (اختياري، مثل GB)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _institutionOwnerEmail,
+              textDirection: TextDirection.ltr,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'بريد مالك المؤسسة (حساب مسجّل)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: _busy ? null : _createInstitution,
+              icon: const Icon(Icons.add_business_outlined),
+              label: const Text('إنشاء المؤسسة وتعيين المالك'),
+            ),
+            const Divider(height: 40),
             Text('إنشاء أكاديمية', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             TextField(
