@@ -383,6 +383,7 @@ class InstitutionDetailPage extends StatefulWidget {
     this.countryCode,
     this.loadOverviewReport,
     this.loadCourseReport,
+    this.loadCourseProgressReport,
     this.loadEnrollmentTrendReport,
     this.loadMembers,
     this.loadAcademies,
@@ -398,6 +399,7 @@ class InstitutionDetailPage extends StatefulWidget {
   final String? countryCode;
   final Future<Map<String, dynamic>> Function()? loadOverviewReport;
   final Future<List<Map<String, dynamic>>> Function()? loadCourseReport;
+  final Future<List<Map<String, dynamic>>> Function()? loadCourseProgressReport;
   final Future<List<Map<String, dynamic>>> Function()? loadEnrollmentTrendReport;
   final Future<List<Map<String, dynamic>>> Function()? loadMembers;
   final Future<List<Map<String, dynamic>>> Function()? loadAcademies;
@@ -413,6 +415,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
   late Future<List<Map<String, dynamic>>> _academies;
   late Future<Map<String, dynamic>> _report;
   late Future<List<Map<String, dynamic>>> _courseReport;
+  late Future<List<Map<String, dynamic>>> _courseProgressReport;
   late Future<List<Map<String, dynamic>>> _enrollmentTrendReport;
 
   bool get _canManageMembers =>
@@ -432,6 +435,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     _academies = _loadCollection('academies');
     _report = _loadOverviewReport();
     _courseReport = _loadCourseReport();
+    _courseProgressReport = _loadCourseProgressReport();
     _enrollmentTrendReport = _loadEnrollmentTrendReport();
   }
 
@@ -452,6 +456,29 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! List) throw const FormatException('صيغة تقرير الدورات غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((value) => Map<String, dynamic>.from(value)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadCourseProgressReport() async {
+    if (widget.loadCourseProgressReport != null) {
+      return widget.loadCourseProgressReport!.call();
+    }
+    final token = await _token();
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/reports/course-progress'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode == 403) throw Exception('ليس لديك صلاحية لعرض التقرير.');
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل تقرير تقدم الدروس (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة تقرير تقدم الدروس غير صحيحة');
     return decoded.whereType<Map>()
         .map((value) => Map<String, dynamic>.from(value)).toList();
   }
@@ -1000,6 +1027,83 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 
+  Widget _courseProgressReport() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('تقدم الدروس المسجل حسب الدورة',
+                    style: Theme.of(context).textTheme.titleMedium)),
+                IconButton(
+                  tooltip: 'تحديث تقرير تقدم الدروس',
+                  onPressed: () => setState(
+                      () => _courseProgressReport = _loadCourseProgressReport()),
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: _courseProgressReport,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: Padding(
+                    padding: EdgeInsets.all(12), child: CircularProgressIndicator(),
+                  ));
+                }
+                if (snapshot.hasError) {
+                  return Text(snapshot.error.toString().replaceFirst('Exception: ', ''),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error));
+                }
+                final courses = snapshot.data ?? const <Map<String, dynamic>>[];
+                if (courses.isEmpty) {
+                  return const Text('لا توجد سجلات تقدم دروس لهذه الدورات حتى الآن.');
+                }
+                return Column(
+                  children: courses.map((course) {
+                    final title = _name(course['courseTitle'],
+                        course['courseId']?.toString() ?? 'دورة');
+                    final average = (course['averageRecordedProgress'] as num?)?.toDouble() ?? 0;
+                    final tracked = (course['trackedLessonRecords'] as num?)?.toInt() ?? 0;
+                    final completed = (course['completedLessonRecords'] as num?)?.toInt() ?? 0;
+                    final inProgress = (course['inProgressLessonRecords'] as num?)?.toInt() ?? 0;
+                    final notStarted = (course['notStartedLessonRecords'] as num?)?.toInt() ?? 0;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(title, style: Theme.of(context).textTheme.titleSmall),
+                          const SizedBox(height: 6),
+                          LinearProgressIndicator(value: (average / 100).clamp(0.0, 1.0)),
+                          const SizedBox(height: 4),
+                          Text(
+                            'متوسط السجلات: ${average.toStringAsFixed(1)}% • '
+                            '$completed مكتمل • $inProgress قيد التنفيذ • '
+                            '$notStarted لم يبدأ • $tracked سجل',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'المتوسط محسوب من سجلات الدروس الموجودة فقط، وليس نسبة إكمال المنهج الكامل.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _enrollmentTrendReport() {
     return Card(
       child: Padding(
@@ -1217,6 +1321,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
             ),
             _overviewReport(),
             _courseEnrollmentReport(),
+            _courseProgressReport(),
             _enrollmentTrendReport(),
             _section(
               title: 'أعضاء المؤسسة',
