@@ -703,8 +703,17 @@ public sealed class SqlMigrationIntegrationTests
                 """{"ar":"صلاحية مالية للقراءة فقط"}""", "GB", CancellationToken.None));
             Assert.Equal("institution_forbidden", await institutions.AddMemberAsync(
                 financeId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.UnlinkAcademyAsync(
+                financeId, first.Id.Value, managerAcademyId, CancellationToken.None));
             Assert.NotNull(await institutions.GetOverviewReportAsync(
                 financeId, first.Id.Value, CancellationToken.None));
+            Assert.NotNull(await institutions.GetOverviewReportAsync(
+                academicManagerId, first.Id.Value, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.AddMemberAsync(
+                academicManagerId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.UpdateProfileAsync(
+                academicManagerId, first.Id.Value, "Manager must not edit profile",
+                """{"ar":"مدير أكاديمي"}""", "GB", CancellationToken.None));
 
             Assert.Null(await institutions.LinkAcademyAsync(
                 ownerId, first.Id!.Value, academyId, CancellationToken.None));
@@ -864,6 +873,12 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Null(await institutions.AddMemberAsync(
                 ownerId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
             Assert.Null(await institutions.AcceptInvitationAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.TransferOwnershipAsync(
+                actorId, first.Id.Value, otherOwnerId, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.AddMemberAsync(
+                otherOwnerId, first.Id.Value, emails[1], "institution_admin", CancellationToken.None));
+            Assert.Null(await institutions.GetOverviewReportAsync(
                 otherOwnerId, first.Id.Value, CancellationToken.None));
             Assert.Null(await institutions.TransferOwnershipAsync(
                 ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
