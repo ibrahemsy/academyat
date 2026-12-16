@@ -7,7 +7,16 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 class InstitutionDirectoryPage extends StatefulWidget {
-  const InstitutionDirectoryPage({super.key});
+  const InstitutionDirectoryPage({
+    this.loadInstitutions,
+    this.loadRecoveryCandidates,
+    this.recoverOwnership,
+    super.key,
+  });
+
+  final Future<List<Map<String, dynamic>>> Function()? loadInstitutions;
+  final Future<List<Map<String, dynamic>>> Function(String institutionId)? loadRecoveryCandidates;
+  final Future<void> Function(String institutionId, String newOwnerUserId, String reason)? recoverOwnership;
 
   @override
   State<InstitutionDirectoryPage> createState() => _InstitutionDirectoryPageState();
@@ -30,6 +39,7 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
+    if (widget.loadInstitutions != null) return widget.loadInstitutions!.call();
     final token = await _token();
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/admin/institutions'),
@@ -64,22 +74,29 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
     final id = item['institutionId']?.toString() ?? '';
     if (id.isEmpty) return;
     try {
-      final token = await _token();
-      final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/ownership/recovery-candidates'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      final String? token;
+      final List<Map<String, dynamic>> candidates;
+      if (widget.loadRecoveryCandidates != null && widget.recoverOwnership != null) {
+        token = null;
+        candidates = await widget.loadRecoveryCandidates!(id);
+      } else {
+        token = await _token();
+        final response = await http.get(
+          Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/ownership/recovery-candidates'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 20));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (response.statusCode != 200) {
+          throw Exception('تعذر تحميل أعضاء المؤسسة (HTTP ${response.statusCode})');
+        }
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is! List) throw const FormatException('صيغة قائمة الأعضاء غير صحيحة.');
+        candidates = decoded.whereType<Map>()
+            .map((value) => Map<String, dynamic>.from(value)).toList();
       }
-      if (response.statusCode != 200) {
-        throw Exception('تعذر تحميل أعضاء المؤسسة (HTTP ${response.statusCode})');
-      }
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is! List) throw const FormatException('صيغة قائمة الأعضاء غير صحيحة.');
-      final candidates = decoded.whereType<Map>()
-          .map((value) => Map<String, dynamic>.from(value)).toList();
       if (candidates.isEmpty) {
         throw Exception('لا يوجد عضو نشط مؤهل لتولي الملكية. أضف عضواً وفعّل عضويته أولاً.');
       }
@@ -151,20 +168,24 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
       reasonController.dispose();
       if (confirmed != true || selectedUserId == null) return;
 
-      final recovery = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/ownership/recover'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({'newOwnerUserId': selectedUserId, 'reason': reason}),
-      ).timeout(const Duration(seconds: 20));
-      if (recovery.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (recovery.statusCode < 200 || recovery.statusCode >= 300) {
-        throw Exception('تعذرت استعادة الملكية (HTTP ${recovery.statusCode})');
+      if (widget.recoverOwnership != null && widget.loadRecoveryCandidates != null) {
+        await widget.recoverOwnership!(id, selectedUserId, reason);
+      } else {
+        final recovery = await http.post(
+          Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/ownership/recover'),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'newOwnerUserId': selectedUserId, 'reason': reason}),
+        ).timeout(const Duration(seconds: 20));
+        if (recovery.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (recovery.statusCode < 200 || recovery.statusCode >= 300) {
+          throw Exception('تعذرت استعادة الملكية (HTTP ${recovery.statusCode})');
+        }
       }
       if (!mounted) return;
       setState(() => _institutions = _load());
