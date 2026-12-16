@@ -14,6 +14,7 @@ import '../admin/academy_workspace_page.dart';
 import '../admin/admin_dashboard_page.dart';
 import '../admin/reports_page.dart';
 import '../instructor/instructor_workspace_page.dart';
+import '../instructor/educator_credentials_page.dart';
 import '../creator/creator_workspace_page.dart';
 import '../creator/creator_finance_page.dart';
 import '../institution/institution_workspace_page.dart';
@@ -172,9 +173,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       if (access.hasInstitutionWorkspace) {
         links.add(_navTile(Icons.business_outlined, 'مساحة المؤسسة', () => go(const InstitutionWorkspacePage())));
       }
-      // CreatorWorkspacePage also owns the first-time onboarding flow. The API
-      // allows workspace creation only when the account has an eligible educator
-      // profile; an existing workspace is required before showing finance tools.
+      // Independent educators can create their educator profile without first
+      // joining an academy; the creator workspace API requires that profile.
+      links.add(_navTile(Icons.workspace_premium_outlined, 'ملف المدرّس والاعتمادات المهنية', () => go(const EducatorCredentialsPage())));
+      // CreatorWorkspacePage owns first-time onboarding; finance requires an existing workspace.
       links.add(_navTile(Icons.video_camera_front_outlined, 'إنشاء مساحة منشئ أو إدارتها', () => go(const CreatorWorkspacePage())));
       if (_creatorWorkspaceAvailable) {
         links.add(_navTile(Icons.account_balance_wallet_outlined, 'الأرباح والعمولات والتسويات', () => go(const CreatorFinancePage())));
