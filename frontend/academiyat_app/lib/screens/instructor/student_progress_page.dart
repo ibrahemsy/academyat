@@ -33,6 +33,17 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
     _future = _load();
   }
 
+  @override
+  void didUpdateWidget(covariant StudentProgressPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.academyId != widget.academyId ||
+        oldWidget.courseId != widget.courseId) {
+      // A parent may reuse this page for another course. Never keep showing
+      // the previous course's learner data under the new course identity.
+      _future = _load();
+    }
+  }
+
   Future<List<Map<String, dynamic>>> _load() {
     return widget.loadLearners?.call() ?? _loadFromApi();
   }
