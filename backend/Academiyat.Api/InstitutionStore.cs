@@ -572,6 +572,159 @@ public sealed class InstitutionStore : IAsyncDisposable
         };
     }
 
+    public async Task<IReadOnlyList<object>?> GetCourseEnrollmentReportAsync(
+        Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        const string sql = """
+            WITH access AS (
+                SELECT 1
+                FROM public.institution_memberships m
+                JOIN public.institutions i ON i.id = m.institution_id
+                WHERE m.user_id = @user_id
+                  AND m.institution_id = @institution_id
+                  AND m.status = 'active'
+                  AND i.status = 'active'
+            ),
+            linked AS (
+                SELECT ia.academy_id
+                FROM public.institution_academies ia
+                JOIN public.academies a ON a.id = ia.academy_id AND a.status = 'active'
+                WHERE ia.institution_id = @institution_id
+            )
+            SELECT
+                e.academy_id,
+                e.course_id,
+                COALESCE(
+                    (SELECT oi.course_title
+                     FROM public.marketplace_course_order_items oi
+                     JOIN public.marketplace_course_orders o ON o.id = oi.order_id
+                     WHERE o.academy_id = e.academy_id
+                       AND oi.course_id = e.course_id
+                       AND o.status IN ('paid','partially_refunded','refunded')
+                       AND oi.course_title <> '{}'::jsonb
+                     ORDER BY o.paid_at DESC NULLS LAST, o.created_at DESC
+                     LIMIT 1),
+                    jsonb_build_object('en', e.course_id)
+                ) AS course_title,
+                count(*) FILTER (WHERE e.status = 'active')::integer AS active_enrollment_count,
+                count(*) FILTER (WHERE e.status = 'completed')::integer AS completed_enrollment_count,
+                count(DISTINCT e.user_id)::integer AS enrolled_learner_count,
+                max(e.enrolled_at) AS latest_enrollment_at
+            FROM linked l
+            JOIN public.course_enrollments e ON e.academy_id = l.academy_id
+            WHERE e.status IN ('active','completed')
+              AND EXISTS (SELECT 1 FROM access)
+            GROUP BY e.academy_id, e.course_id
+            ORDER BY active_enrollment_count DESC, completed_enrollment_count DESC,
+                     e.academy_id, e.course_id;
+            """;
+        var results = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("user_id", actorUserId);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            results.Add(new
+            {
+                academyId = reader.GetString(0),
+                courseId = reader.GetString(1),
+                courseTitle = reader.GetFieldValue<JsonElement>(2),
+                activeEnrollmentCount = reader.GetInt32(3),
+                completedEnrollmentCount = reader.GetInt32(4),
+                enrolledLearnerCount = reader.GetInt32(5),
+                latestEnrollmentAt = new DateTimeOffset(DateTime.SpecifyKind(
+                    reader.GetDateTime(6), DateTimeKind.Utc))
+            });
+        }
+        return results;
+    }
+
+    public async Task<IReadOnlyList<object>?> GetEnrollmentTrendReportAsync(
+        Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        const string sql = """
+            WITH access AS (
+                SELECT 1
+                FROM public.institution_memberships m
+                JOIN public.institutions i ON i.id = m.institution_id
+                WHERE m.user_id = @user_id
+                  AND m.institution_id = @institution_id
+                  AND m.status = 'active'
+                  AND i.status = 'active'
+            ),
+            linked AS (
+                SELECT ia.academy_id
+                FROM public.institution_academies ia
+                JOIN public.academies a ON a.id = ia.academy_id AND a.status = 'active'
+                WHERE ia.institution_id = @institution_id
+            ),
+            months AS (
+                SELECT generate_series(
+                    date_trunc('month', now()) - interval '11 months',
+                    date_trunc('month', now()),
+                    interval '1 month'
+                ) AS month_start
+            ),
+            totals AS (
+                SELECT date_trunc('month', e.enrolled_at) AS month_start,
+                       count(*)::integer AS enrollment_count,
+                       count(DISTINCT e.user_id)::integer AS learner_count
+                FROM linked l
+                JOIN public.course_enrollments e ON e.academy_id = l.academy_id
+                WHERE e.status IN ('active','completed')
+                  AND e.enrolled_at >= date_trunc('month', now()) - interval '11 months'
+                  AND e.enrolled_at < date_trunc('month', now()) + interval '1 month'
+                  AND EXISTS (SELECT 1 FROM access)
+                GROUP BY date_trunc('month', e.enrolled_at)
+            )
+            SELECT m.month_start,
+                   COALESCE(t.enrollment_count, 0)::integer,
+                   COALESCE(t.learner_count, 0)::integer
+            FROM months m
+            LEFT JOIN totals t USING (month_start)
+            ORDER BY m.month_start;
+            """;
+        var results = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("user_id", actorUserId);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var authorized = false;
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            authorized = true;
+            results.Add(new
+            {
+                month = new DateTimeOffset(DateTime.SpecifyKind(
+                    reader.GetDateTime(0), DateTimeKind.Utc)).ToString("yyyy-MM"),
+                enrollmentCount = reader.GetInt32(1),
+                learnerCount = reader.GetInt32(2)
+            });
+        }
+        if (!authorized)
+        {
+            await reader.DisposeAsync();
+            await using var access = new NpgsqlCommand("""
+                SELECT EXISTS (
+                    SELECT 1 FROM public.institution_memberships m
+                    JOIN public.institutions i ON i.id = m.institution_id
+                    WHERE m.user_id = @user_id AND m.institution_id = @institution_id
+                      AND m.status = 'active' AND i.status = 'active'
+                );
+                """, connection);
+            access.Parameters.AddWithValue("user_id", actorUserId);
+            access.Parameters.AddWithValue("institution_id", institutionId);
+            if (!((bool)(await access.ExecuteScalarAsync(cancellationToken) ?? false)))
+                return null;
+        }
+        return results;
+    }
+
     public async Task<string?> ResendInvitationAsync(
         Guid actorUserId, Guid institutionId, Guid memberUserId,
         CancellationToken cancellationToken)
