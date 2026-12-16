@@ -125,6 +125,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('institution detail displays scoped academic overview metrics', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionDetailPage(
+        institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        institutionName: 'مجموعة أكاديميات الشمال',
+        role: 'institution_admin',
+        legalName: 'North Academy Group Ltd',
+        displayName: {'ar': 'مجموعة أكاديميات الشمال'},
+        loadOverviewReport: () async => {
+          'academyCount': 3,
+          'activeLearnerCount': 120,
+          'activeInstructorCount': 8,
+          'activeEnrollmentCount': 95,
+          'completedEnrollmentCount': 42,
+        },
+        loadMembers: () async => <Map<String, dynamic>>[],
+        loadAcademies: () async => <Map<String, dynamic>>[],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
+    expect(find.text('الأكاديميات'), findsOneWidget);
+    expect(find.text('الطلاب النشطون'), findsOneWidget);
+    expect(find.text('المدرسون النشطون'), findsOneWidget);
+    expect(find.text('التسجيلات النشطة'), findsOneWidget);
+    expect(find.text('الدورات المكتملة'), findsOneWidget);
+    expect(find.text('120'), findsOneWidget);
+    expect(find.textContaining('لا تتضمن الإيرادات'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('server failures offer retry but do not force login', (tester) async {
     await tester.pumpWidget(buildPage(
       () => Future<List<Map<String, dynamic>>>.error(
