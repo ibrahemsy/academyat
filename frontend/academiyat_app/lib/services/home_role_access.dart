@@ -57,7 +57,7 @@ class HomeRoleAccess {
           if (item is! Map) return false;
           final institutionId = item['institutionId']?.toString();
           return institutionId != null &&
-              institutionId.isNotEmpty &&
+              institutionId.trim().isNotEmpty &&
               item['institutionStatus']?.toString() == 'active' &&
               item['membershipStatus']?.toString() == 'active' &&
               institutionWorkspaceRoles.contains(item['role']?.toString());
