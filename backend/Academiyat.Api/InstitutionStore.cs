@@ -415,7 +415,8 @@ public sealed class InstitutionStore : IAsyncDisposable
         await using (var target = new NpgsqlCommand("""
             SELECT id FROM public.academy_users
             WHERE normalized_email = @email AND is_active = true
-            LIMIT 1;
+            LIMIT 1
+            FOR SHARE;
             """, connection, transaction))
         {
             target.Parameters.AddWithValue("email", normalizedEmail);
