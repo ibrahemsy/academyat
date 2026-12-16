@@ -1137,7 +1137,9 @@ public sealed class InstitutionStore : IAsyncDisposable
             WITH expired AS (
                 UPDATE public.institution_memberships
                 SET status = 'expired'
-                WHERE status = 'pending' AND invitation_expires_at <= now()
+                WHERE user_id = @user_id
+                  AND status = 'pending'
+                  AND invitation_expires_at <= now()
                 RETURNING institution_id, user_id
             )
             INSERT INTO public.institution_audit_events
@@ -1148,6 +1150,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             FROM expired;
             """, connection))
         {
+            expire.Parameters.AddWithValue("user_id", userId);
             await expire.ExecuteNonQueryAsync(cancellationToken);
         }
         await using var command = new NpgsqlCommand("""
