@@ -18,11 +18,13 @@ class InstitutionWorkspacePage extends StatefulWidget {
 class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
   final _auth = AuthService();
   late Future<List<Map<String, dynamic>>> _institutions;
+  late Future<List<Map<String, dynamic>>> _invitations;
 
   @override
   void initState() {
     super.initState();
     _institutions = _load();
+    _invitations = _loadInvitations();
   }
 
   Future<List<Map<String, dynamic>>> _load() {
@@ -53,6 +55,62 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
         .toList();
   }
 
+  Future<List<Map<String, dynamic>>> _loadInvitations() async {
+    final token = await _auth.ensureAccessToken();
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/institutions/invitations/me'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل دعوات المؤسسات (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة الدعوات غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  Future<void> _acceptInvitation(Map<String, dynamic> invitation) async {
+    final id = invitation['institutionId']?.toString() ?? '';
+    if (id.isEmpty) return;
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/institutions/$id/invitations/accept'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception('تعذر قبول الدعوة (HTTP ${response.statusCode})');
+      }
+      if (!mounted) return;
+      setState(() {
+        _institutions = _load();
+        _invitations = _loadInvitations();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم قبول الدعوة وإضافة المؤسسة إلى عضوياتك.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
   String _displayName(Map<String, dynamic> institution) {
     final value = institution['displayName'];
     if (value is Map) {
@@ -71,7 +129,10 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const AuthPage()),
     );
-    if (mounted) setState(() => _institutions = _load());
+    if (mounted) setState(() {
+      _institutions = _load();
+      _invitations = _loadInvitations();
+    });
   }
 
   @override
@@ -85,7 +146,10 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
             IconButton(
               tooltip: 'تحديث المؤسسات',
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _institutions = _load()),
+              onPressed: () => setState(() {
+                _institutions = _load();
+                _invitations = _loadInvitations();
+              }),
             ),
           ],
         ),
@@ -139,34 +203,57 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
             }
 
             final list = snapshot.data ?? [];
-            if (list.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.account_balance_outlined, size: 48),
-                      const SizedBox(height: 12),
-                      Text(
-                        'لا توجد عضويات مؤسسات لهذا الحساب.',
-                        style: Theme.of(context).textTheme.titleMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'ستظهر هنا المؤسسات التي تمت إضافتك إليها من المدير العام أو مالك المؤسسة.',
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                FutureBuilder<List<Map<String, dynamic>>>(
+                  future: _invitations,
+                  builder: (context, invitationSnapshot) {
+                    final invitations = invitationSnapshot.data ?? [];
+                    if (invitationSnapshot.connectionState == ConnectionState.waiting) {
+                      return const LinearProgressIndicator();
+                    }
+                    if (invitationSnapshot.hasError) {
+                      return Text(
+                        'تعذر تحميل الدعوات: ${invitationSnapshot.error}',
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      );
+                    }
+                    if (invitations.isEmpty) return const SizedBox.shrink();
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text('دعوات المؤسسات', style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 8),
+                            for (final invitation in invitations)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.mark_email_unread_outlined),
+                                title: Text(_displayName(invitation)),
+                                subtitle: Text(
+                                  'الصلاحية: ${invitation['role'] ?? ''} • '
+                                  'من: ${invitation['invitedByEmail'] ?? 'إدارة المؤسسة'}',
+                                ),
+                                trailing: FilledButton(
+                                  onPressed: () => _acceptInvitation(invitation),
+                                  child: const Text('قبول الدعوة'),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                if (list.isEmpty) ...[
+                  const SizedBox(height: 20),
+                  const Center(child: Text('لا توجد عضويات مؤسسات نشطة لهذا الحساب.')),
+                  const SizedBox(height: 8),
+                  const Center(child: Text('ستظهر المؤسسات هنا بعد قبول الدعوة أو تعيينك مالكاً لها.')),
+                ],
                 Text(
                   'المؤسسات التي تنتمي إليها',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -359,7 +446,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     try {
       await _send('PUT', 'members', body: result);
       if (mounted) setState(() => _members = _loadCollection('members'));
-      await _showMessage('تمت إضافة العضو.');
+      await _showMessage('أُرسلت الدعوة إلى الحساب. لن تصبح العضوية فعالة حتى يقبلها صاحب الحساب.');
     } catch (error) {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
     }
