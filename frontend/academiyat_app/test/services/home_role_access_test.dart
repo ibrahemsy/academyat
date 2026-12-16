@@ -194,6 +194,7 @@ void main() {
       ['not-a-map'],
       [{}],
       [{'institutionId': '', 'role': 'institution_admin'}],
+      [{'institutionId': '   ', 'role': 'institution_admin'}],
       [{'institutionId': 'institution-1', 'role': 'student'}],
     ]) {
       final access = HomeRoleAccess.fromProfile({
