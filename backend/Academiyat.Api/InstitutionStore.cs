@@ -1208,6 +1208,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             WHERE m.institution_id = @institution_id
               AND m.user_id = @new_owner_id
               AND m.status = 'active'
+              AND m.role = 'institution_admin'
             FOR UPDATE OF m, u;
             """, connection, transaction))
         {
@@ -1274,7 +1275,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             WHERE m.institution_id = @institution_id
               AND m.status = 'active'
-              AND m.role <> 'institution_owner'
+              AND m.role = 'institution_admin'
               AND i.status = 'active'
             ORDER BY m.joined_at, u.email;
             """;
@@ -1341,6 +1342,37 @@ public sealed class InstitutionStore : IAsyncDisposable
                 await transaction.RollbackAsync(cancellationToken);
                 return "recovery_target_already_owner";
             }
+        }
+
+        var activeOwnerCount = 0;
+        var reachableOwnerExists = false;
+        await using (var currentOwner = new NpgsqlCommand("""
+            SELECT u.is_active
+            FROM public.institution_memberships m
+            JOIN public.academy_users u ON u.id = m.user_id
+            WHERE m.institution_id = @institution_id
+              AND m.role = 'institution_owner'
+              AND m.status = 'active'
+            FOR UPDATE OF m, u;
+            """, connection, transaction))
+        {
+            currentOwner.Parameters.AddWithValue("institution_id", institutionId);
+            await using var reader = await currentOwner.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                activeOwnerCount++;
+                reachableOwnerExists |= reader.GetBoolean(0);
+            }
+        }
+        if (activeOwnerCount > 1)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return "multiple_active_owners_detected";
+        }
+        if (reachableOwnerExists)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return "owner_recovery_not_eligible";
         }
 
         await using (var demote = new NpgsqlCommand("""
