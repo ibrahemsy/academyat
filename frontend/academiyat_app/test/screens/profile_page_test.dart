@@ -12,6 +12,15 @@ void main() {
         'memberships': [
           {'academyId': 'technology', 'role': 'student', 'status': 'active'},
         ],
+        'institutions': [
+          {
+            'institutionId': '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+            'legalName': 'North Academy Group Ltd',
+            'displayName': {'ar': 'مجموعة أكاديميات الشمال'},
+            'role': 'institution_owner',
+            'institutionStatus': 'active',
+          },
+        ],
       }),
     ));
     await tester.pumpAndSettle();
@@ -21,6 +30,9 @@ void main() {
     expect(find.text('student'), findsOneWidget);
     expect(find.text('technology'), findsOneWidget);
     expect(find.text('student • active'), findsOneWidget);
+    expect(find.text('عضويات المؤسسات'), findsOneWidget);
+    expect(find.text('مجموعة أكاديميات الشمال'), findsOneWidget);
+    expect(find.text('فتح مساحة إدارة المؤسسات'), findsOneWidget);
     expect(find.text('تغيير كلمة المرور'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
