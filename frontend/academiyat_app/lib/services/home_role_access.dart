@@ -71,7 +71,7 @@ class HomeRoleAccess {
           final institutionId = item['institutionId']?.toString();
           final role = item['role']?.toString();
           return institutionId != null &&
-              institutionId.isNotEmpty &&
+              institutionId.trim().isNotEmpty &&
               institutionWorkspaceRoles.contains(role);
         });
     return HomeRoleAccess._(
