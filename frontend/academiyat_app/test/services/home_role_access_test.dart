@@ -55,6 +55,12 @@ void main() {
     expect(access.canOpenInstructorWorkspace, isFalse);
   });
 
+  test('global instructor role without active academy membership has no instructor workspace', () {
+    final access = HomeRoleAccess.fromProfile({'role': 'instructor', 'memberships': []});
+    expect(access.isInstructor, isFalse);
+    expect(access.canOpenInstructorWorkspace, isFalse);
+  });
+
   test('null profile grants no workspace capabilities', () {
     final access = HomeRoleAccess.fromProfile(null);
     expect(access.roles, isEmpty);
