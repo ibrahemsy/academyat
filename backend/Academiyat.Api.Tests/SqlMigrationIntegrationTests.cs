@@ -137,12 +137,13 @@ public sealed class SqlMigrationIntegrationTests
                 '20261213_academy_invitations',
                 '20261213_auth_refresh_sessions',
                 '20261214_educator_evidence_assets',
-                '20261216_institution_tenant_foundation'
+                '20261216_institution_tenant_foundation',
+                '20261216_institution_invitation_lifecycle'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(19L, appliedCount);
+            Assert.Equal(20L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -471,6 +472,37 @@ public sealed class SqlMigrationIntegrationTests
                 actorId, first.Id.Value, ownerId, CancellationToken.None));
             Assert.Null(await institutions.RevokeMemberAsync(
                 ownerId, first.Id.Value, actorId, CancellationToken.None));
+
+            // Re-invitation resets the expiry window. Expired invitations cannot
+            // be accepted and are transitioned to the terminal expired state.
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            await using (var expireConnection = await dataSource.OpenConnectionAsync())
+            await using (var expireInvitation = new NpgsqlCommand("""
+                UPDATE public.institution_memberships
+                SET invitation_expires_at = now() - interval '1 minute'
+                WHERE institution_id = @institution_id AND user_id = @user_id;
+                """, expireConnection))
+            {
+                expireInvitation.Parameters.AddWithValue("institution_id", first.Id.Value);
+                expireInvitation.Parameters.AddWithValue("user_id", actorId);
+                Assert.Equal(1, await expireInvitation.ExecuteNonQueryAsync());
+            }
+            Assert.Equal("invitation_expired", await institutions.AcceptInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
+            Assert.Empty(await institutions.ListInvitationsForUserAsync(
+                actorId, CancellationToken.None));
+
+            // A fresh invitation can be explicitly declined by its recipient.
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            Assert.Null(await institutions.DeclineInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
+            Assert.Empty(await institutions.ListInvitationsForUserAsync(
+                actorId, CancellationToken.None));
+            Assert.Equal("invitation_not_found", await institutions.AcceptInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
+
             Assert.Null(await institutions.AddMemberAsync(
                 ownerId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
             Assert.Null(await institutions.AcceptInvitationAsync(
