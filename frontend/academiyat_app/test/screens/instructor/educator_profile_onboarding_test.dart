@@ -8,12 +8,19 @@ void main() {
       home: EducatorCredentialsPage(
         loadProfile: () async => null,
         loadCredentials: () async => <Map<String, dynamic>>[],
+        loadCategories: () async => [
+          {'code': 'school_teacher', 'displayName': {'ar': 'مدرس مدرسي'}},
+        ],
       ),
     ));
     await tester.pumpAndSettle();
 
     expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
     expect(find.text('الاسم المهني'), findsOneWidget);
+    expect(find.text('لغات التدريس'), findsOneWidget);
+    expect(find.text('أنماط التدريس'), findsOneWidget);
+    expect(find.text('مجالات الاختصاص'), findsOneWidget);
+    expect(find.text('مدرس مدرسي'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -6,12 +6,20 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 
+typedef EducatorCategoriesLoader = Future<List<Map<String, dynamic>>> Function();
+
 class EducatorCredentialsPage extends StatefulWidget {
-  const EducatorCredentialsPage({this.loadProfile, this.loadCredentials, super.key});
+  const EducatorCredentialsPage({
+    this.loadProfile,
+    this.loadCredentials,
+    this.loadCategories,
+    super.key,
+  });
 
   /// Optional sources make profile and credential states testable without an API.
   final Future<Map<String, dynamic>?> Function()? loadProfile;
   final Future<List<Map<String, dynamic>>> Function()? loadCredentials;
+  final EducatorCategoriesLoader? loadCategories;
 
   @override
   State<EducatorCredentialsPage> createState() => _EducatorCredentialsPageState();
@@ -22,6 +30,9 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   final _auth = AuthService();
   final _profileName = TextEditingController();
   final _profileBio = TextEditingController();
+  final _countryCode = TextEditingController();
+  final _timeZone = TextEditingController();
+  final _experienceYears = TextEditingController();
   final _title = TextEditingController();
   final _organization = TextEditingController();
   final _country = TextEditingController();
@@ -29,14 +40,38 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   String? _storageKey;
   String? _fileName;
   bool _profileReady = false;
+  bool _publicProfile = false;
   bool _checkingProfile = true;
   bool _creatingProfile = false;
   bool _uploading = false;
   bool _saving = false;
   bool _loadingCredentials = false;
   List<Map<String, dynamic>> _credentials = [];
+  List<Map<String, dynamic>> _categories = [];
+  final Set<String> _selectedCategoryCodes = {};
+  final Set<String> _selectedLanguages = {};
+  final Set<String> _selectedTeachingModes = {};
   String? _message;
   bool _isError = false;
+
+  static const _languageLabels = <String, String>{
+    'ar': 'العربية',
+    'en': 'الإنجليزية',
+    'fr': 'الفرنسية',
+    'tr': 'التركية',
+    'de': 'الألمانية',
+    'es': 'الإسبانية',
+    'ru': 'الروسية',
+    'zh': 'الصينية',
+    'it': 'الإيطالية',
+    'pt': 'البرتغالية',
+  };
+
+  static const _teachingModeLabels = <String, String>{
+    'online': 'عن بُعد',
+    'in_person': 'حضوري',
+    'hybrid': 'مدمج',
+  };
 
   @override
   void initState() {
@@ -48,10 +83,255 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   void dispose() {
     _profileName.dispose();
     _profileBio.dispose();
+    _countryCode.dispose();
+    _timeZone.dispose();
+    _experienceYears.dispose();
     _title.dispose();
     _organization.dispose();
     _country.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadCategories() async {
+    final rows = widget.loadCategories != null
+        ? await widget.loadCategories!()
+        : await _fetchCategories();
+    if (!mounted) return;
+    setState(() => _categories = rows);
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchCategories() async {
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/educator/categories'),
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل مجالات التدريس (HTTP ${response.statusCode}).');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('قائمة مجالات التدريس غير صحيحة.');
+    return decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .where((item) => item['code'] is String && (item['code'] as String).isNotEmpty)
+        .toList(growable: false);
+  }
+
+  Widget _profileFields() {
+    final enabled = !_creatingProfile && !_saving;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          enabled: enabled,
+          controller: _profileName,
+          decoration: const InputDecoration(
+            labelText: 'الاسم المهني',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          enabled: enabled,
+          controller: _profileBio,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            labelText: 'نبذة مهنية (اختياري)',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          enabled: enabled,
+          controller: _countryCode,
+          maxLength: 2,
+          textCapitalization: TextCapitalization.characters,
+          decoration: const InputDecoration(
+            labelText: 'رمز الدولة (اختياري، حرفان)',
+            border: OutlineInputBorder(),
+            counterText: '',
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          enabled: enabled,
+          controller: _timeZone,
+          decoration: const InputDecoration(
+            labelText: 'المنطقة الزمنية (اختياري)',
+            hintText: 'Europe/London',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          enabled: enabled,
+          controller: _experienceYears,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'سنوات الخبرة (اختياري، 0–80)',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('إظهار الملف المهني للعامة'),
+          value: _publicProfile,
+          onChanged: !enabled ? null : (value) => setState(() => _publicProfile = value),
+        ),
+        const SizedBox(height: 8),
+        Text('لغات التدريس', style: Theme.of(context).textTheme.titleSmall),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: _languageLabels.entries.map((entry) => FilterChip(
+            label: Text(entry.value),
+            selected: _selectedLanguages.contains(entry.key),
+            onSelected: !enabled ? null : (selected) => setState(() {
+              if (selected) {
+                _selectedLanguages.add(entry.key);
+              } else {
+                _selectedLanguages.remove(entry.key);
+              }
+            }),
+          )).toList(),
+        ),
+        const SizedBox(height: 12),
+        Text('أنماط التدريس', style: Theme.of(context).textTheme.titleSmall),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: _teachingModeLabels.entries.map((entry) => FilterChip(
+            label: Text(entry.value),
+            selected: _selectedTeachingModes.contains(entry.key),
+            onSelected: !enabled ? null : (selected) => setState(() {
+              if (selected) {
+                _selectedTeachingModes.add(entry.key);
+              } else {
+                _selectedTeachingModes.remove(entry.key);
+              }
+            }),
+          )).toList(),
+        ),
+        const SizedBox(height: 12),
+        Text('مجالات الاختصاص', style: Theme.of(context).textTheme.titleSmall),
+        if (_categories.isEmpty)
+          const Text('لا توجد مجالات تدريس متاحة حالياً.')
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: _categories.map((category) {
+              final code = category['code'] as String;
+              final rawName = category['displayName'];
+              final label = rawName is Map
+                  ? (rawName['ar'] ?? rawName['en'] ?? code).toString()
+                  : code;
+              return FilterChip(
+                label: Text(label),
+                selected: _selectedCategoryCodes.contains(code),
+                onSelected: !enabled ? null : (selected) => setState(() {
+                  if (selected) {
+                    _selectedCategoryCodes.add(code);
+                  } else {
+                    _selectedCategoryCodes.remove(code);
+                  }
+                }),
+              );
+            }).toList(),
+          ),
+      ],
+    );
+  }
+
+  bool _profileSelectionsAreValid() =>
+      _selectedLanguages.isNotEmpty &&
+      _selectedTeachingModes.isNotEmpty &&
+      _selectedCategoryCodes.isNotEmpty;
+
+  bool _profileMetadataIsValid() {
+    final country = _countryCode.text.trim();
+    if (country.isNotEmpty && !RegExp("^[A-Za-z]{2}$").hasMatch(country)) {
+      return false;
+    }
+    final years = _experienceYears.text.trim();
+    if (years.isEmpty) return true;
+    final parsed = int.tryParse(years);
+    return parsed != null && parsed >= 0 && parsed <= 80;
+  }
+
+  Map<String, dynamic> _profileRequestBody() => {
+    'displayName': _profileName.text.trim(),
+    'biography': _profileBio.text.trim(),
+    'countryCode': _countryCode.text.trim().isEmpty ? null : _countryCode.text.trim().toUpperCase(),
+    'timeZone': _timeZone.text.trim().isEmpty ? null : _timeZone.text.trim(),
+    'experienceYears': _experienceYears.text.trim().isEmpty ? null : int.tryParse(_experienceYears.text.trim()),
+    'languages': _selectedLanguages.toList()..sort(),
+    'teachingModes': _selectedTeachingModes.toList()..sort(),
+    'publicProfile': _publicProfile,
+    'categoryCodes': _selectedCategoryCodes.toList()..sort(),
+  };
+
+  Future<void> _saveAndSubmitProfile() async {
+    if (_saving) return;
+    if (_profileName.text.trim().isEmpty) {
+      setState(() { _message = 'أدخل الاسم المهني.'; _isError = true; });
+      return;
+    }
+    if (!_profileSelectionsAreValid()) {
+      setState(() {
+        _message = 'اختر لغة تدريس واحدة ونمط تدريس واحداً ومجال اختصاص واحداً على الأقل.';
+        _isError = true;
+      });
+      return;
+    }
+    if (!_profileMetadataIsValid()) {
+      setState(() {
+        _message = 'تحقق من رمز الدولة (حرفان) وعدد سنوات الخبرة (0–80).';
+        _isError = true;
+      });
+      return;
+    }
+    setState(() { _saving = true; _message = null; });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      final headers = {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      };
+      final saveResponse = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/educator/profile'),
+        headers: headers,
+        body: jsonEncode(_profileRequestBody()),
+      ).timeout(const Duration(seconds: 20));
+      if (saveResponse.statusCode != 200) {
+        final body = saveResponse.body.isEmpty ? {} : jsonDecode(utf8.decode(saveResponse.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        throw Exception(code ?? 'تعذر حفظ ملف المدرّس (HTTP ${saveResponse.statusCode}).');
+      }
+      final submitResponse = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/educator/profile/submit'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (submitResponse.statusCode != 200) {
+        final body = submitResponse.body.isEmpty ? {} : jsonDecode(utf8.decode(submitResponse.bodyBytes));
+        final code = body is Map ? body['code']?.toString() : null;
+        final message = code == 'profile_incomplete'
+            ? 'أكمل الاسم ولغات التدريس وأنماط التدريس ومجال الاختصاص.'
+            : 'تعذر إرسال الملف للمراجعة (HTTP ${submitResponse.statusCode}).';
+        throw Exception(message);
+      }
+      if (!mounted) return;
+      setState(() {
+        _message = 'تم حفظ ملف المدرّس وإرساله إلى إدارة المنصة للمراجعة.';
+        _isError = false;
+      });
+    } catch (error) {
+      if (mounted) setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
+        _isError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _checkProfile() async {
@@ -61,6 +341,8 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
       _isError = false;
     });
     try {
+      await _loadCategories();
+      if (!mounted) return;
       if (widget.loadProfile != null) {
         final body = await widget.loadProfile!();
         if (!mounted) return;
@@ -72,6 +354,19 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
           _profileReady = true;
           _profileName.text = body['displayName']?.toString() ?? '';
           _profileBio.text = body['biography']?.toString() ?? '';
+          _countryCode.text = body['countryCode']?.toString() ?? '';
+          _timeZone.text = body['timeZone']?.toString() ?? '';
+          _experienceYears.text = body['experienceYears']?.toString() ?? '';
+          _publicProfile = body['publicProfile'] == true;
+          _selectedLanguages
+            ..clear()
+            ..addAll((body['languages'] is List ? (body['languages'] as List) : const []).whereType<String>());
+          _selectedTeachingModes
+            ..clear()
+            ..addAll((body['teachingModes'] is List ? (body['teachingModes'] as List) : const []).whereType<String>());
+          _selectedCategoryCodes
+            ..clear()
+            ..addAll((body['categories'] is List ? (body['categories'] as List) : const []).whereType<String>());
           _checkingProfile = false;
         });
         await _loadCredentials();
@@ -90,6 +385,19 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
           _profileReady = true;
           _profileName.text = body['displayName']?.toString() ?? '';
           _profileBio.text = body['biography']?.toString() ?? '';
+          _countryCode.text = body['countryCode']?.toString() ?? '';
+          _timeZone.text = body['timeZone']?.toString() ?? '';
+          _experienceYears.text = body['experienceYears']?.toString() ?? '';
+          _publicProfile = body['publicProfile'] == true;
+          _selectedLanguages
+            ..clear()
+            ..addAll((body['languages'] is List ? (body['languages'] as List) : const []).whereType<String>());
+          _selectedTeachingModes
+            ..clear()
+            ..addAll((body['teachingModes'] is List ? (body['teachingModes'] as List) : const []).whereType<String>());
+          _selectedCategoryCodes
+            ..clear()
+            ..addAll((body['categories'] is List ? (body['categories'] as List) : const []).whereType<String>());
           _checkingProfile = false;
         });
         await _loadCredentials();
@@ -113,6 +421,20 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
       setState(() { _message = 'أدخل اسم المدرّس أولاً.'; _isError = true; });
       return;
     }
+    if (!_profileSelectionsAreValid()) {
+      setState(() {
+        _message = 'اختر لغة تدريس واحدة ونمط تدريس واحداً ومجال اختصاص واحداً على الأقل.';
+        _isError = true;
+      });
+      return;
+    }
+    if (!_profileMetadataIsValid()) {
+      setState(() {
+        _message = 'تحقق من رمز الدولة (حرفان) وعدد سنوات الخبرة (0–80).';
+        _isError = true;
+      });
+      return;
+    }
     setState(() { _creatingProfile = true; _message = null; });
     try {
       final token = await _auth.ensureAccessToken();
@@ -123,14 +445,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
         },
-        body: jsonEncode({
-          'displayName': _profileName.text.trim(),
-          'biography': _profileBio.text.trim(),
-          'languages': <String>[],
-          'teachingModes': <String>[],
-          'publicProfile': false,
-          'categoryCodes': <String>[],
-        }),
+        body: jsonEncode(_profileRequestBody()),
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode != 200) {
         final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
@@ -383,22 +698,25 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
             ] else if (!_profileReady) ...[
               Text('إنشاء ملف المدرّس', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
-              TextField(
-                controller: _profileName,
-                decoration: const InputDecoration(labelText: 'الاسم المهني', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _profileBio,
-                maxLines: 3,
-                decoration: const InputDecoration(labelText: 'نبذة مهنية (اختياري)', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 8),
+              _profileFields(),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: _creatingProfile ? null : _createProfile,
                 child: Text(_creatingProfile ? 'جارٍ إنشاء الملف...' : 'إنشاء ملف المدرّس'),
               ),
             ] else ...[
+              Text('بيانات ملف المدرّس', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              _profileFields(),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _saving ? null : _saveAndSubmitProfile,
+                icon: _saving
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.send_outlined),
+                label: Text(_saving ? 'جارٍ الحفظ والإرسال...' : 'حفظ الملف وإرساله للمراجعة'),
+              ),
+              const SizedBox(height: 20),
               Text('إضافة اعتماد مهني', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
             DropdownButtonFormField<String>(
