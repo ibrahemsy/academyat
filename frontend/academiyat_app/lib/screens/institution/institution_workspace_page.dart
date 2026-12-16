@@ -11,6 +11,7 @@ class InstitutionWorkspacePage extends StatefulWidget {
     this.loadInvitations,
     this.acceptInvitation,
     this.declineInvitation,
+    this.buildInstitutionDetail,
     super.key,
   });
 
