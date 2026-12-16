@@ -399,6 +399,12 @@ void main() {
           {
             'userId': 'member-1',
             'email': 'member@example.invalid',
+            'role': 'institution_admin',
+            'status': 'active',
+          },
+          {
+            'userId': 'member-2',
+            'email': 'viewer@example.invalid',
             'role': 'institution_viewer',
             'status': 'active',
           },
