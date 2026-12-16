@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(submittedCurrent, 'old-password');
-    expect(submittedNew, 'new-password-123');
+    expect(submittedNew, 'NewPassword123!');
     expect(find.text('تم تغيير كلمة المرور بنجاح.'), findsOneWidget);
     for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
       expect(field.controller!.text, isEmpty);
