@@ -463,6 +463,34 @@ public sealed class SqlMigrationIntegrationTests
                 item => item.InstitutionId == first.Id.Value);
             Assert.Equal("invitation_already_pending", await institutions.AddMemberAsync(
                 ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            DateTime beforeResend;
+            await using (var expiryConnection = await dataSource.OpenConnectionAsync())
+            await using (var expiryQuery = new NpgsqlCommand("""
+                SELECT invitation_expires_at
+                FROM public.institution_memberships
+                WHERE institution_id = @institution_id AND user_id = @user_id;
+                """, expiryConnection))
+            {
+                expiryQuery.Parameters.AddWithValue("institution_id", first.Id.Value);
+                expiryQuery.Parameters.AddWithValue("user_id", actorId);
+                beforeResend = (DateTime)(await expiryQuery.ExecuteScalarAsync())!;
+            }
+            Assert.Null(await institutions.ResendInvitationAsync(
+                ownerId, first.Id.Value, actorId, CancellationToken.None));
+            await using (var expiryConnection = await dataSource.OpenConnectionAsync())
+            await using (var expiryQuery = new NpgsqlCommand("""
+                SELECT invitation_expires_at > @previous_expiry
+                   AND invitation_expires_at > now() + interval '29 days'
+                FROM public.institution_memberships
+                WHERE institution_id = @institution_id AND user_id = @user_id
+                  AND status = 'pending';
+                """, expiryConnection))
+            {
+                expiryQuery.Parameters.AddWithValue("previous_expiry", beforeResend);
+                expiryQuery.Parameters.AddWithValue("institution_id", first.Id.Value);
+                expiryQuery.Parameters.AddWithValue("user_id", actorId);
+                Assert.True((bool)(await expiryQuery.ExecuteScalarAsync() ?? false));
+            }
             Assert.Null(await institutions.AcceptInvitationAsync(
                 actorId, first.Id.Value, CancellationToken.None));
             Assert.Contains(
