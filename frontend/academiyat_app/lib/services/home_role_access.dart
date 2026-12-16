@@ -50,7 +50,7 @@ class HomeRoleAccess {
       roles,
       academyRoles,
       globalRole,
-      hasInstitutionManagementMembership || hasPendingInstitutionInvitations,
+      hasInstitutionWorkspaceMembership || hasPendingInstitutionInvitations,
     );
   }
 
