@@ -30,8 +30,8 @@ void main() {
   testWidgets('rejects a new password shorter than twelve characters', (tester) async {
     await tester.pumpWidget(buildPage(action: (_, __) async {}));
     await tester.enterText(find.byType(TextField).at(0), 'old-password');
-    await tester.enterText(find.byType(TextField).at(1), 'short');
-    await tester.enterText(find.byType(TextField).at(2), 'short');
+    await tester.enterText(find.byType(TextField).at(1), '12345678901');
+    await tester.enterText(find.byType(TextField).at(2), '12345678901');
     await tester.tap(find.text('حفظ'));
     await tester.pump();
 
