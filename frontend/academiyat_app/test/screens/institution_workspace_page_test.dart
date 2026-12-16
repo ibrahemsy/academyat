@@ -249,6 +249,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      expect(find.text('مؤشرات المؤسسة'), findsOneWidget, reason: 'role=$role');
       expect(find.byTooltip('تعديل بيانات المؤسسة'), findsNothing, reason: 'role=$role');
       expect(find.byTooltip('دعوة عضو'), findsNothing, reason: 'role=$role');
       expect(find.byTooltip('ربط أكاديمية'), findsNothing, reason: 'role=$role');
