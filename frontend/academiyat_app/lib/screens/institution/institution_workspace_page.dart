@@ -382,6 +382,8 @@ class InstitutionDetailPage extends StatefulWidget {
     required this.displayName,
     this.countryCode,
     this.loadOverviewReport,
+    this.loadMembers,
+    this.loadAcademies,
     super.key,
   });
 
@@ -392,6 +394,8 @@ class InstitutionDetailPage extends StatefulWidget {
   final Map<String, dynamic> displayName;
   final String? countryCode;
   final Future<Map<String, dynamic>> Function()? loadOverviewReport;
+  final Future<List<Map<String, dynamic>>> Function()? loadMembers;
+  final Future<List<Map<String, dynamic>>> Function()? loadAcademies;
 
   @override
   State<InstitutionDetailPage> createState() => _InstitutionDetailPageState();
@@ -448,6 +452,12 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
   }
 
   Future<List<Map<String, dynamic>>> _loadCollection(String collection) async {
+    if (collection == 'members' && widget.loadMembers != null) {
+      return widget.loadMembers!.call();
+    }
+    if (collection == 'academies' && widget.loadAcademies != null) {
+      return widget.loadAcademies!.call();
+    }
     final token = await _token();
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/$collection'),
