@@ -48,6 +48,13 @@ void main() {
     expect(access.canOpenInstructorWorkspace, isTrue);
   });
 
+  test('global academy admin role without active membership grants no academy workspace', () {
+    final access = HomeRoleAccess.fromProfile({'role': 'academy_admin', 'memberships': []});
+    expect(access.isAcademyAdmin, isFalse);
+    expect(access.isSuperAdmin, isFalse);
+    expect(access.canOpenInstructorWorkspace, isFalse);
+  });
+
   test('null profile grants no workspace capabilities', () {
     final access = HomeRoleAccess.fromProfile(null);
     expect(access.roles, isEmpty);
