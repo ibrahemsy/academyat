@@ -30,7 +30,7 @@ void main() {
     });
     final activeOwner = HomeRoleAccess.fromProfile({
       'institutions': [
-        {'role': 'institution_owner', 'institutionStatus': 'active', 'membershipStatus': 'active'},
+        {'institutionId': 'institution-owner', 'role': 'institution_owner', 'institutionStatus': 'active', 'membershipStatus': 'active'},
       ],
     });
 
@@ -39,11 +39,29 @@ void main() {
     expect(activeOwner.hasInstitutionWorkspace, isTrue);
   });
 
+  test('institution membership without a valid institution id fails closed', () {
+    for (final institutionId in [null, '', '   ']) {
+      final access = HomeRoleAccess.fromProfile({
+        'institutions': [
+          {
+            'institutionId': institutionId,
+            'role': 'institution_owner',
+            'institutionStatus': 'active',
+            'membershipStatus': 'active',
+          },
+        ],
+      });
+      expect(access.hasInstitutionWorkspace, isFalse,
+          reason: 'institutionId=$institutionId');
+    }
+  });
+
   test('finance and viewer institution roles can open read-only workspace reports', () {
     for (final role in ['institution_finance', 'institution_viewer']) {
       final access = HomeRoleAccess.fromProfile({
         'institutions': [
           {
+            'institutionId': 'institution-$role',
             'role': role,
             'institutionStatus': 'active',
             'membershipStatus': 'active',
