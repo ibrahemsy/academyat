@@ -6,10 +6,17 @@ import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 
 class InstitutionWorkspacePage extends StatefulWidget {
-  const InstitutionWorkspacePage({this.loadInstitutions, super.key});
+  const InstitutionWorkspacePage({
+    this.loadInstitutions,
+    this.loadInvitations,
+    this.acceptInvitation,
+    super.key,
+  });
 
-  /// Optional data source for deterministic previews and widget tests.
+  /// Optional data sources for deterministic previews and widget tests.
   final Future<List<Map<String, dynamic>>> Function()? loadInstitutions;
+  final Future<List<Map<String, dynamic>>> Function()? loadInvitations;
+  final Future<void> Function(String institutionId)? acceptInvitation;
 
   @override
   State<InstitutionWorkspacePage> createState() => _InstitutionWorkspacePageState();
@@ -56,6 +63,7 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
   }
 
   Future<List<Map<String, dynamic>>> _loadInvitations() async {
+    if (widget.loadInvitations != null) return widget.loadInvitations!.call();
     final token = await _auth.ensureAccessToken();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     final response = await http.get(
@@ -79,6 +87,18 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
     final id = invitation['institutionId']?.toString() ?? '';
     if (id.isEmpty) return;
     try {
+      if (widget.acceptInvitation != null) {
+        await widget.acceptInvitation!(id);
+        if (!mounted) return;
+        setState(() {
+          _institutions = _load();
+          _invitations = _loadInvitations();
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم قبول الدعوة وإضافة المؤسسة إلى عضوياتك.')),
+        );
+        return;
+      }
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
       final response = await http.post(
