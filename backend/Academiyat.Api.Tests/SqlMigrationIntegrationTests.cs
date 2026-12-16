@@ -159,6 +159,7 @@ public sealed class SqlMigrationIntegrationTests
                AND to_regclass('public.institution_academies') IS NOT NULL
                AND to_regclass('public.institution_audit_events') IS NOT NULL
                AND to_regclass('public.ix_institution_memberships_user_status') IS NOT NULL
+               AND to_regclass('public.ux_institution_memberships_single_active_owner') IS NOT NULL
                AND EXISTS (
                    SELECT 1 FROM pg_constraint
                    WHERE conrelid = 'public.institution_memberships'::regclass
