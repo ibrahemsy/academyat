@@ -150,6 +150,19 @@ void main() {
             'enrolledLearnerCount': 24,
           },
         ],
+        loadCourseProgressReport: () async => [
+          {
+            'academyId': 'academy-north',
+            'courseId': 'accounting-1',
+            'courseTitle': {'ar': 'المحاسبة المالية الأولى'},
+            'enrolledLearnerCount': 24,
+            'trackedLessonRecords': 40,
+            'completedLessonRecords': 20,
+            'inProgressLessonRecords': 10,
+            'notStartedLessonRecords': 10,
+            'averageRecordedProgress': 62.5,
+          },
+        ],
         loadEnrollmentTrendReport: () async => [
           {'month': '2026-11', 'enrollmentCount': 8, 'learnerCount': 8},
           {'month': '2026-12', 'enrollmentCount': 12, 'learnerCount': 11},
@@ -174,6 +187,13 @@ void main() {
     );
     expect(find.text('التسجيلات حسب الدورة'), findsOneWidget);
     expect(find.text('المحاسبة المالية الأولى'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('تقدم الدروس المسجل حسب الدورة'), 250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('تقدم الدروس المسجل حسب الدورة'), findsOneWidget);
+    expect(find.textContaining('62.5%'), findsOneWidget);
+    expect(find.textContaining('المتوسط محسوب من سجلات الدروس الموجودة فقط'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('2026-12'), 250,
       scrollable: find.byType(Scrollable).first,
