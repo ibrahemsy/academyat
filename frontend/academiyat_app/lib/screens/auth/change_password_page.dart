@@ -86,9 +86,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       });
       return;
     }
-    if (_next.text.length < 8) {
+    if (_next.text.length < 12) {
       setState(() {
-        _message = 'كلمة المرور الجديدة قصيرة جداً.';
+        _message = 'كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل.';
         _error = true;
       });
       return;
