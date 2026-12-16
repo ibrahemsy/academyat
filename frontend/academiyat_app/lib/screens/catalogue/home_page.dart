@@ -23,9 +23,14 @@ import 'platform_ui_catalog_page.dart';
 typedef HomeCatalogueLoader = Future<Catalogue> Function();
 
 class AcademiyatHomePage extends StatefulWidget {
-  const AcademiyatHomePage({super.key, this.loadCatalogue});
+  const AcademiyatHomePage({
+    super.key,
+    this.loadCatalogue,
+    this.enableAccountCapabilityLookup = true,
+  });
 
   final HomeCatalogueLoader? loadCatalogue;
+  final bool enableAccountCapabilityLookup;
 
   @override
   State<AcademiyatHomePage> createState() => _AcademiyatHomePageState();
@@ -66,7 +71,9 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   void initState() {
     super.initState();
     _catalogueFuture = _loadCatalogue();
-    if (!GuestMode.isEnabled) _loadAccountCapabilities();
+    if (!GuestMode.isEnabled && widget.enableAccountCapabilityLookup) {
+      _loadAccountCapabilities();
+    }
   }
 
   Future<void> _loadAccountCapabilities() async {
