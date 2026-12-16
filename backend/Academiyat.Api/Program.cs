@@ -464,6 +464,32 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/ownership/transfer", asyn
     });
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/admin/institutions/{institutionId:guid}/ownership/recover", async (
+    Guid institutionId, InstitutionOwnershipRecoveryRequest request,
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.RecoverOwnershipAsync(
+        userId.Value, institutionId, request.NewOwnerUserId, request.Reason, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "invalid_recovery_reason" => Results.BadRequest(new { code = error, minimumLength = 12 }),
+            "institution_not_active" => Results.Conflict(new { code = error }),
+            "recovery_target_must_be_active_member" => Results.Conflict(new { code = error }),
+            "recovery_target_already_owner" => Results.Conflict(new { code = error }),
+            "multiple_active_owners_detected" => Results.Conflict(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new {
+        institutionId,
+        newOwnerUserId = request.NewOwnerUserId,
+        status = "recovered"
+    });
+}).RequireAuthorization("SuperAdmin");
+
 app.MapGet("/api/v1/institutions/{institutionId:guid}/academies", async (
     Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
 {
@@ -2879,6 +2905,7 @@ public sealed record CreateAcademyRequest(string Id, JsonObject Title, string St
 public sealed record CreateInstitutionRequest(string Slug, string LegalName, JsonObject? DisplayName, string? CountryCode, string OwnerEmail);
 public sealed record InstitutionMemberRequest(string Email, string Role);
 public sealed record InstitutionOwnershipTransferRequest(Guid NewOwnerUserId);
+public sealed record InstitutionOwnershipRecoveryRequest(Guid NewOwnerUserId, string Reason);
 public sealed record UpdateInstitutionProfileRequest(string LegalName, JsonObject? DisplayName, string? CountryCode);
 public sealed record UpdateInstitutionStatusRequest(string Status);
 public sealed record AcademyMembershipRequest(string Email, string Role, string? Status);
