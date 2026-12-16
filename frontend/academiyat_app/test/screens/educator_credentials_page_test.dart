@@ -23,6 +23,10 @@ void main() {
       profile: () async => {
         'displayName': 'مدرس تجريبي',
         'biography': 'خبرة في البرمجة',
+        'countryCode': 'GB',
+        'timeZone': 'Europe/London',
+        'experienceYears': 8,
+        'publicProfile': true,
         'languages': ['ar', 'en'],
         'teachingModes': ['online'],
         'categories': ['school_teacher'],
@@ -42,6 +46,13 @@ void main() {
     expect(find.text('لغات التدريس'), findsOneWidget);
     expect(find.text('أنماط التدريس'), findsOneWidget);
     expect(find.text('مجالات الاختصاص'), findsOneWidget);
+    expect(find.byWidgetPredicate((widget) =>
+        widget is TextField && widget.controller?.text == 'GB'), findsOneWidget);
+    expect(find.byWidgetPredicate((widget) =>
+        widget is TextField && widget.controller?.text == 'Europe/London'), findsOneWidget);
+    expect(find.byWidgetPredicate((widget) =>
+        widget is TextField && widget.controller?.text == '8'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
     expect(find.text('حفظ الملف وإرساله للمراجعة'), findsOneWidget);
     expect(find.text('إضافة اعتماد مهني'), findsOneWidget);
     expect(find.text('اعتماداتي المسجلة'), findsOneWidget);
