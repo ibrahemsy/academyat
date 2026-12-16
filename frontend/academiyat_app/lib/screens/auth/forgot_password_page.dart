@@ -123,7 +123,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 counterText: '',
               ),
               validator: (value) {
-                if (!RegExp(r'^\d{6}).hasMatch(value?.trim() ?? '')) {
+                final code = value?.trim() ?? '';
+                final match = RegExp(r'^\d{6}').firstMatch(code);
+                if (match == null || match.end != code.length) {
                   return 'أدخل رمزاً مكوّناً من 6 أرقام.';
                 }
                 return null;
