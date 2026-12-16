@@ -272,7 +272,7 @@ public sealed class IdentityStore : IAsyncDisposable
         if (_dataSource is null) return (null, "database_unavailable");
         const string sql = """
             SELECT id, email, password_hash, global_role, email_confirmed, is_active,
-                   failed_login_count, lockout_until, created_at
+                   failed_login_count, lockout_until, created_at, display_name
             FROM academy_users
             WHERE normalized_email = @email
             LIMIT 1
@@ -301,11 +301,12 @@ public sealed class IdentityStore : IAsyncDisposable
         var active = reader.GetBoolean(5);
         var lockout = reader.IsDBNull(7) ? (DateTime?)null : reader.GetDateTime(7);
         var createdAt = reader.GetDateTime(8);
+        var displayName = reader.GetString(9);
         await reader.CloseAsync();
 
         var user = new AcademyUser(
             id, storedEmail, role, confirmed,
-            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)));
+            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)), displayName);
         var verification = _passwordHasher.VerifyHashedPassword(user, hash, password);
         // Do not disclose whether an account is disabled or currently locked.
         if (!active || (lockout.HasValue && lockout.Value > DateTime.UtcNow))
@@ -393,7 +394,7 @@ public sealed class IdentityStore : IAsyncDisposable
         if (_dataSource is null) return null;
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            SELECT id, email, global_role, email_confirmed, created_at
+            SELECT id, email, global_role, email_confirmed, created_at, display_name
             FROM academy_users
             WHERE id = @id AND is_active = true;
             """, connection);
@@ -403,7 +404,7 @@ public sealed class IdentityStore : IAsyncDisposable
         var created = reader.GetDateTime(4);
         return new AcademyUser(
             reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetBoolean(3),
-            new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)));
+            new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)), reader.GetString(5));
     }
 
     public async Task<(AcademyUser? User, string? MembershipStatus, string? Error)> RegisterForAcademyAsync(
@@ -1044,7 +1045,7 @@ public sealed class IdentityStore : IAsyncDisposable
         await using var find = new NpgsqlCommand("""
             SELECT s.id, s.user_id, s.family_id, s.expires_at, s.used_at,
                    s.revoked_at, u.email, u.global_role, u.email_confirmed,
-                   u.created_at, u.is_active
+                   u.created_at, u.is_active, u.display_name
             FROM auth_refresh_sessions s
             JOIN academy_users u ON u.id = s.user_id
             WHERE s.token_hash = @hash
@@ -1072,6 +1073,7 @@ public sealed class IdentityStore : IAsyncDisposable
         var confirmed = reader.GetBoolean(8);
         var createdAt = reader.GetDateTime(9);
         var active = reader.GetBoolean(10);
+        var displayName = reader.GetString(11);
         await reader.CloseAsync();
 
         if (alreadyUsed)
@@ -1138,7 +1140,7 @@ public sealed class IdentityStore : IAsyncDisposable
 
         await transaction.CommitAsync(cancellationToken);
         var user = new AcademyUser(userId, email, role, confirmed,
-            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)));
+            new DateTimeOffset(DateTime.SpecifyKind(createdAt, DateTimeKind.Utc)), displayName);
         return (user, replacement.RawToken, null);
     }
 
