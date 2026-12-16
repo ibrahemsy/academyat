@@ -10,6 +10,7 @@ class InstitutionWorkspacePage extends StatefulWidget {
     this.loadInstitutions,
     this.loadInvitations,
     this.acceptInvitation,
+    this.declineInvitation,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class InstitutionWorkspacePage extends StatefulWidget {
   final Future<List<Map<String, dynamic>>> Function()? loadInstitutions;
   final Future<List<Map<String, dynamic>>> Function()? loadInvitations;
   final Future<void> Function(String institutionId)? acceptInvitation;
+  final Future<void> Function(String institutionId)? declineInvitation;
 
   @override
   State<InstitutionWorkspacePage> createState() => _InstitutionWorkspacePageState();
@@ -119,6 +121,46 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم قبول الدعوة وإضافة المؤسسة إلى عضوياتك.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
+  Future<void> _declineInvitation(Map<String, dynamic> invitation) async {
+    final id = invitation['institutionId']?.toString() ?? '';
+    if (id.isEmpty) return;
+    try {
+      if (widget.declineInvitation != null) {
+        await widget.declineInvitation!(id);
+      } else {
+        final token = await _auth.ensureAccessToken();
+        if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+        final response = await http.post(
+          Uri.parse('$apiBaseUrl/api/v1/institutions/$id/invitations/decline'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 15));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          throw Exception('تعذر رفض الدعوة (HTTP ${response.statusCode})');
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _institutions = _load();
+        _invitations = _loadInvitations();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم رفض الدعوة.')),
       );
     } catch (error) {
       if (!mounted) return;
@@ -255,11 +297,21 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                                 title: Text(_displayName(invitation)),
                                 subtitle: Text(
                                   'الصلاحية: ${invitation['role'] ?? ''} • '
-                                  'من: ${invitation['invitedByEmail'] ?? 'إدارة المؤسسة'}',
+                                  'من: ${invitation['invitedByEmail'] ?? 'إدارة المؤسسة'}'
+                                  '${invitation['expiresAt'] == null ? '' : ' • تنتهي: ${invitation['expiresAt']}'}',
                                 ),
-                                trailing: FilledButton(
-                                  onPressed: () => _acceptInvitation(invitation),
-                                  child: const Text('قبول الدعوة'),
+                                trailing: Wrap(
+                                  spacing: 8,
+                                  children: [
+                                    OutlinedButton(
+                                      onPressed: () => _declineInvitation(invitation),
+                                      child: const Text('رفض'),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () => _acceptInvitation(invitation),
+                                      child: const Text('قبول'),
+                                    ),
+                                  ],
                                 ),
                               ),
                           ],
