@@ -283,7 +283,10 @@ class AuthService {
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
     if (response.statusCode == 404) return false;
-    if (response.statusCode == 401 || response.statusCode == 403) return false;
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      await clearToken();
+      return false;
+    }
     if (response.statusCode != 200) {
       throw Exception('تعذر التحقق من مساحة المنشئ (HTTP ${response.statusCode}).');
     }
