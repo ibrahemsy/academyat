@@ -637,6 +637,12 @@ public sealed class SqlMigrationIntegrationTests
                 ownerId, CancellationToken.None);
             Assert.Contains(previousOwnerInstitutions,
                 item => item.InstitutionId == first.Id.Value && item.Role == "institution_admin");
+            var recoveryCandidates = await institutions.ListRecoveryCandidatesAsync(
+                first.Id.Value, CancellationToken.None);
+            Assert.Contains(recoveryCandidates!,
+                item => item.UserId == ownerId && item.Role == "institution_admin");
+            Assert.DoesNotContain(recoveryCandidates!,
+                item => item.UserId == otherOwnerId);
 
             Assert.Equal("invalid_recovery_reason", await institutions.RecoverOwnershipAsync(
                 actorId, first.Id.Value, ownerId, "owner unreachable", CancellationToken.None));
