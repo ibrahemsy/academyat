@@ -39,6 +39,15 @@ void main() {
     expect(activeOwner.hasInstitutionWorkspace, isTrue);
   });
 
+  test('pending institution invitation exposes invitation acceptance screen', () {
+    final access = HomeRoleAccess.fromProfile({
+      'institutionInvitations': [
+        {'institutionId': 'pending-invitation', 'role': 'institution_academic_manager'},
+      ],
+    });
+    expect(access.hasInstitutionWorkspace, isTrue);
+  });
+
   test('academy administrators can open instructor workspace too', () {
     final access = HomeRoleAccess.fromProfile({
       'memberships': [
