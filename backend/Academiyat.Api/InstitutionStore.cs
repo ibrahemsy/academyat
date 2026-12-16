@@ -858,6 +858,24 @@ public sealed class InstitutionStore : IAsyncDisposable
         var declined = await decline.ExecuteScalarAsync(cancellationToken);
         if (declined is not Guid)
         {
+            await using var expire = new NpgsqlCommand("""
+                UPDATE public.institution_memberships
+                SET status = 'expired'
+                WHERE institution_id = @institution_id AND user_id = @user_id
+                  AND status = 'pending' AND invitation_expires_at <= now()
+                RETURNING user_id;
+                """, connection, transaction);
+            expire.Parameters.AddWithValue("institution_id", institutionId);
+            expire.Parameters.AddWithValue("user_id", userId);
+            var expired = await expire.ExecuteScalarAsync(cancellationToken);
+            if (expired is Guid)
+            {
+                await RecordAuditAsync(connection, transaction, institutionId, userId,
+                    "institution.invitation_expired", "membership",
+                    userId.ToString("D"), cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return "invitation_expired";
+            }
             await transaction.RollbackAsync(cancellationToken);
             return "invitation_not_found";
         }
