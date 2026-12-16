@@ -64,6 +64,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       throw Exception(switch (code) {
         'invalid_credentials' => 'كلمة المرور الحالية غير صحيحة.',
         'weak_password' => 'كلمة المرور الجديدة ضعيفة.',
+        'password_policy' => 'يجب أن تكون كلمة المرور بين 12 و256 محرفاً.',
         _ => (body is Map ? body['message'] ?? body['title'] : null)?.toString() ??
             'تعذر تغيير كلمة المرور (HTTP ${response.statusCode})',
       });
@@ -86,9 +87,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       });
       return;
     }
-    if (_next.text.length < 12) {
+    if (_next.text.length < 12 || _next.text.length > 256) {
       setState(() {
-        _message = 'كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل.';
+        _message = 'يجب أن تكون كلمة المرور بين 12 و256 محرفاً.';
         _error = true;
       });
       return;
