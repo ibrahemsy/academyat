@@ -94,7 +94,7 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
                         await Navigator.of(context).push(
                           MaterialPageRoute<void>(builder: (_) => const AuthPage()),
                         );
-                        setState(() => _memberships = _load());
+                        if (mounted) setState(() => _memberships = _load());
                       },
                       child: const Text('تسجيل الدخول'),
                     ),
@@ -151,11 +151,10 @@ class AcademyToolsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canManage = role == 'academy_admin' ||
-        role == 'institution_admin' ||
-        role == 'admin' ||
-        role == 'owner' ||
-        role == 'super_admin';
+    // The persisted academy-membership contract currently grants academy
+    // management to academy_admin only. Institution roles and generic labels
+    // must not be promoted to academy permissions in the Flutter UI.
+    final canManage = role == 'academy_admin';
 
     return Directionality(
       textDirection: TextDirection.rtl,
