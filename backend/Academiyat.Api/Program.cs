@@ -949,13 +949,18 @@ app.MapPost("/api/v1/auth/register", async (
 
     if (string.IsNullOrWhiteSpace(request.AcademyId))
         return Results.BadRequest(new { code = "academy_id_required" });
+    if (string.IsNullOrWhiteSpace(request.DisplayName)
+        || request.DisplayName.Trim().Length > 100
+        || request.DisplayName.Any(char.IsControl))
+        return Results.BadRequest(new { code = "invalid_display_name" });
     var (user, membershipStatus, error) = await store.RegisterForAcademyAsync(
-        request.Email, request.Password, request.AcademyId, ct);
+        request.Email, request.Password, request.AcademyId, request.DisplayName, ct);
     if (error is not null)
         return error switch
         {
             "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
             "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
+            "invalid_display_name" => Results.BadRequest(new { code = error }),
             "invalid_email" => Results.BadRequest(new { code = error }),
             "email_already_registered" => Results.Conflict(new { code = error }),
             "membership_already_exists" => Results.Conflict(new { code = error }),
@@ -976,7 +981,7 @@ app.MapPost("/api/v1/auth/register", async (
         tokenType = "Bearer",
         expiresIn = 1800,
         membershipStatus,
-        user = new { id = user.Id, email = user.Email, role = user.Role }
+        user = new { id = user.Id, email = user.Email, displayName = user.DisplayName, role = user.Role }
     });
 }).RequireRateLimiting("auth");
 
@@ -2957,7 +2962,7 @@ public sealed record ReviewLevelContentRequest(string Decision, string? Notes, i
 public sealed record SubmitCourseForReviewRequest(int ExpectedVersion);
 
 
-public sealed record RegisterRequest(string Email, string Password, string AcademyId);
+public sealed record RegisterRequest(string Email, string Password, string AcademyId, string DisplayName);
 public sealed record CreateCreatorWorkspaceRequest(string PublicSlug, string[]? CreatorTypes);
 public sealed record LinkCreatorYouTubeChannelRequest(string ExternalChannelId, string ChannelTitle, string ChannelUrl);
 public sealed record ReviewCreatorWorkspaceRequest(string Decision, string? Notes);
