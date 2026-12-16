@@ -442,6 +442,7 @@ public sealed class SqlMigrationIntegrationTests
         var otherOwnerId = Guid.NewGuid();
         var academicManagerId = Guid.NewGuid();
         var financeId = Guid.NewGuid();
+        var invitationObserverId = Guid.NewGuid();
         var academyId = $"institution-test-{Guid.NewGuid():N}";
         var managerAcademyId = $"institution-manager-test-{Guid.NewGuid():N}";
         var slug = $"institution-test-{Guid.NewGuid():N}";
@@ -452,7 +453,8 @@ public sealed class SqlMigrationIntegrationTests
             $"institution-owner-{ownerId:N}@example.invalid",
             $"institution-owner-{otherOwnerId:N}@example.invalid",
             $"institution-manager-{academicManagerId:N}@example.invalid",
-            $"institution-finance-{financeId:N}@example.invalid"
+            $"institution-finance-{financeId:N}@example.invalid",
+            $"institution-invitation-observer-{invitationObserverId:N}@example.invalid"
         };
 
         try
@@ -467,7 +469,8 @@ public sealed class SqlMigrationIntegrationTests
                         1 => ownerId,
                         2 => otherOwnerId,
                         3 => academicManagerId,
-                        _ => financeId
+                        4 => financeId,
+                        _ => invitationObserverId
                     };
                     await using var createUser = new NpgsqlCommand("""
                         INSERT INTO public.academy_users
@@ -613,6 +616,45 @@ public sealed class SqlMigrationIntegrationTests
                 actorId, first.Id.Value, CancellationToken.None));
             Assert.Empty(await institutions.ListInvitationsForUserAsync(
                 actorId, CancellationToken.None));
+
+            // Reading one user's invitation inbox must not expire another
+            // user's pending invitations as a side effect.
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[5], "institution_viewer", CancellationToken.None));
+            await using (var expireOtherConnection = await dataSource.OpenConnectionAsync())
+            await using (var expireOtherInvitation = new NpgsqlCommand("""
+                UPDATE public.institution_memberships
+                SET invitation_expires_at = now() - interval '1 minute'
+                WHERE institution_id = @institution_id AND user_id = @user_id;
+                """, expireOtherConnection))
+            {
+                expireOtherInvitation.Parameters.AddWithValue("institution_id", first.Id.Value);
+                expireOtherInvitation.Parameters.AddWithValue("user_id", invitationObserverId);
+                Assert.Equal(1, await expireOtherInvitation.ExecuteNonQueryAsync());
+            }
+            Assert.Empty(await institutions.ListInvitationsForUserAsync(actorId, CancellationToken.None));
+            await using (var verifyOtherConnection = await dataSource.OpenConnectionAsync())
+            await using (var verifyOtherInvitation = new NpgsqlCommand("""
+                SELECT status FROM public.institution_memberships
+                WHERE institution_id = @institution_id AND user_id = @user_id;
+                """, verifyOtherConnection))
+            {
+                verifyOtherInvitation.Parameters.AddWithValue("institution_id", first.Id.Value);
+                verifyOtherInvitation.Parameters.AddWithValue("user_id", invitationObserverId);
+                Assert.Equal("pending", (string?)await verifyOtherInvitation.ExecuteScalarAsync());
+            }
+            Assert.Empty(await institutions.ListInvitationsForUserAsync(
+                invitationObserverId, CancellationToken.None));
+            await using (var verifyExpiredConnection = await dataSource.OpenConnectionAsync())
+            await using (var verifyExpiredInvitation = new NpgsqlCommand("""
+                SELECT status FROM public.institution_memberships
+                WHERE institution_id = @institution_id AND user_id = @user_id;
+                """, verifyExpiredConnection))
+            {
+                verifyExpiredInvitation.Parameters.AddWithValue("institution_id", first.Id.Value);
+                verifyExpiredInvitation.Parameters.AddWithValue("user_id", invitationObserverId);
+                Assert.Equal("expired", (string?)await verifyExpiredInvitation.ExecuteScalarAsync());
+            }
 
             // A fresh invitation can be explicitly declined by its recipient.
             Assert.Null(await institutions.AddMemberAsync(
@@ -932,7 +974,7 @@ public sealed class SqlMigrationIntegrationTests
             await using var deleteUsers = new NpgsqlCommand(
                 "DELETE FROM public.academy_users WHERE id = ANY(@user_ids);", connection);
             deleteUsers.Parameters.AddWithValue("user_ids", new[]
-                { actorId, ownerId, otherOwnerId, academicManagerId, financeId });
+                { actorId, ownerId, otherOwnerId, academicManagerId, financeId, invitationObserverId });
             await deleteUsers.ExecuteNonQueryAsync();
         }
     }
