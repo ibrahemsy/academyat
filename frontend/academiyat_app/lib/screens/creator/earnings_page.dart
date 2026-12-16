@@ -1,23 +1,19 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import '../../core/api_config.dart';
-import '../../services/auth_service.dart';
-import '../auth/auth_page.dart';
+import 'creator_finance_page.dart';
 
 typedef CreatorEarningsLoader = Future<Map<String, dynamic>> Function();
 
 class CreatorEarningsPage extends StatefulWidget {
-  const CreatorEarningsPage({super.key, this.loadEarnings});
+  const CreatorEarningsPage({super.key, this.loadEarnings, this.loadFinance});
 
   final CreatorEarningsLoader? loadEarnings;
+  final CreatorFinanceLoader? loadFinance;
 
   @override
   State<CreatorEarningsPage> createState() => _CreatorEarningsPageState();
 }
 
 class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
-  final _auth = AuthService();
   bool _loading = true;
   String? _message;
   List<Map<String, dynamic>> _commissions = [];
@@ -26,7 +22,7 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (widget.loadEarnings != null) _load();
   }
 
   List<Map<String, dynamic>> _records(dynamic value) => value is List
@@ -34,63 +30,24 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
       : <Map<String, dynamic>>[];
 
   Future<void> _load() async {
-    if (!mounted) return;
+    final injected = widget.loadEarnings;
+    if (injected == null || !mounted) return;
     setState(() {
       _loading = true;
       _message = null;
     });
     try {
-      final injected = widget.loadEarnings;
-      if (injected != null) {
-        final data = await injected();
-        if (!mounted) return;
-        setState(() {
-          _commissions = _records(data['commissions']);
-          _payouts = _records(data['payouts']);
-          _loading = false;
-        });
-        return;
-      }
-      final token = await _auth.readToken();
-      if (token == null) throw Exception('سجّل الدخول أولاً.');
-
-      final commissionsResp = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/creator/commissions'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-
-      final payoutsResp = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/creator/payouts'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-
-      if (commissionsResp.statusCode == 401 || payoutsResp.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة.');
-      }
-
-      List<Map<String, dynamic>> parseList(http.Response r) {
-        if (r.statusCode == 404) return const [];
-        if (r.statusCode != 200) return const [];
-        final d = jsonDecode(utf8.decode(r.bodyBytes));
-        final list = d is List ? d : (d is Map ? d['items'] ?? d['commissions'] ?? d['payouts'] : null);
-        if (list is! List) return const [];
-        return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-      }
-
-      setState(() {
-        _commissions = parseList(commissionsResp);
-        _payouts = parseList(payoutsResp);
-        if (commissionsResp.statusCode == 404 && payoutsResp.statusCode == 404) {
-          _message =
-              'واجهات العمولات والتسويات غير مفعّلة على الخادم بعد (جداول marketplace جاهزة في قاعدة البيانات).';
-        }
-        _loading = false;
-      });
-    } catch (e) {
+      final data = await injected();
       if (!mounted) return;
       setState(() {
-        _message = e.toString().replaceFirst('Exception: ', '');
+        _commissions = _records(data['commissions']);
+        _payouts = _records(data['payouts']);
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
         _loading = false;
       });
     }
@@ -98,13 +55,20 @@ class _CreatorEarningsPageState extends State<CreatorEarningsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.loadEarnings == null) {
+      return CreatorFinancePage(loadFinance: widget.loadFinance);
+    }
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('الأرباح والتسويات'),
           actions: [
-            IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load),
+            IconButton(
+              tooltip: 'تحديث',
+              icon: const Icon(Icons.refresh),
+              onPressed: _loading ? null : _load,
+            ),
           ],
         ),
         body: _loading
