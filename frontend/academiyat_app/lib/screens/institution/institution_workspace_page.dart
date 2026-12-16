@@ -720,14 +720,20 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
   Future<void> _revokeMember(Map<String, dynamic> member) async {
     final memberId = member['userId']?.toString() ?? '';
     if (memberId.isEmpty) return;
+    final isPendingInvitation = member['status'] == 'pending';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('سحب عضوية العضو'),
-        content: Text('هل تريد سحب عضوية ${member['email']}؟'),
+        title: Text(isPendingInvitation ? 'إلغاء الدعوة' : 'سحب عضوية العضو'),
+        content: Text(isPendingInvitation
+            ? 'هل تريد إلغاء الدعوة المرسلة إلى ${member['email']}؟'
+            : 'هل تريد سحب عضوية ${member['email']}؟'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('سحب العضوية')),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(isPendingInvitation ? 'إلغاء الدعوة' : 'سحب العضوية'),
+          ),
         ],
       ),
     );
@@ -735,7 +741,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     try {
       await _send('DELETE', 'members/${Uri.encodeComponent(memberId)}');
       if (mounted) setState(() => _members = _loadCollection('members'));
-      await _showMessage('تم سحب العضوية.');
+      await _showMessage(isPendingInvitation ? 'تم إلغاء الدعوة.' : 'تم سحب العضوية.');
     } catch (error) {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
     }
@@ -1040,7 +1046,10 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.person_outline),
                 title: Text(member['email']?.toString() ?? '—'),
-                subtitle: Text('${member['role']} • ${member['status']}'),
+                subtitle: Text(
+                  '${member['role']} • ${member['status']}'
+                  '${member['status'] == 'pending' && member['expiresAt'] != null ? ' • تنتهي: ${member['expiresAt']}' : ''}',
+                ),
                 trailing: Wrap(
                   spacing: 0,
                   children: [
@@ -1058,10 +1067,12 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                         icon: const Icon(Icons.workspace_premium_outlined),
                         onPressed: () => _transferOwnership(member),
                       ),
-                    if (_canManageMembers && member['role'] != 'institution_owner' && member['status'] != 'pending')
+                    if (_canManageMembers && member['role'] != 'institution_owner')
                       IconButton(
-                        tooltip: 'سحب العضوية',
-                        icon: const Icon(Icons.person_remove_alt_1),
+                        tooltip: member['status'] == 'pending' ? 'إلغاء الدعوة' : 'سحب العضوية',
+                        icon: Icon(member['status'] == 'pending'
+                            ? Icons.cancel_outlined
+                            : Icons.person_remove_alt_1),
                         onPressed: () => _revokeMember(member),
                       ),
                   ],
