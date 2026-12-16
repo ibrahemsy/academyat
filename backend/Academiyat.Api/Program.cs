@@ -464,6 +464,15 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/ownership/transfer", asyn
     });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/admin/institutions/{institutionId:guid}/ownership/recovery-candidates", async (
+    Guid institutionId, InstitutionStore institutions, CancellationToken ct) =>
+{
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    var candidates = await institutions.ListRecoveryCandidatesAsync(institutionId, ct);
+    return candidates is null ? Results.NotFound() : Results.Ok(candidates);
+}).RequireAuthorization("SuperAdmin");
+
 app.MapPost("/api/v1/admin/institutions/{institutionId:guid}/ownership/recover", async (
     Guid institutionId, InstitutionOwnershipRecoveryRequest request,
     ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
