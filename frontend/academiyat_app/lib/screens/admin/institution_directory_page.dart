@@ -1,0 +1,226 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+import '../../core/api_config.dart';
+import '../../services/auth_service.dart';
+
+class InstitutionDirectoryPage extends StatefulWidget {
+  const InstitutionDirectoryPage({super.key});
+
+  @override
+  State<InstitutionDirectoryPage> createState() => _InstitutionDirectoryPageState();
+}
+
+class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
+  final _auth = AuthService();
+  late Future<List<Map<String, dynamic>>> _institutions;
+
+  @override
+  void initState() {
+    super.initState();
+    _institutions = _load();
+  }
+
+  Future<String> _token() async {
+    final token = await _auth.ensureAccessToken();
+    if (token == null || token.isEmpty) throw Exception('سجّل الدخول بصلاحية المدير العام.');
+    return token;
+  }
+
+  Future<List<Map<String, dynamic>>> _load() async {
+    final token = await _token();
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/admin/institutions'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 20));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode == 403) throw Exception('هذه الصفحة متاحة للمدير العام فقط.');
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل المؤسسات (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة قائمة المؤسسات غير صحيحة.');
+    return decoded.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  String _name(Map<String, dynamic> item) {
+    final names = item['displayName'];
+    if (names is Map) {
+      final ar = names['ar']?.toString().trim() ?? '';
+      final en = names['en']?.toString().trim() ?? '';
+      if (ar.isNotEmpty) return ar;
+      if (en.isNotEmpty) return en;
+    }
+    return item['legalName']?.toString() ?? item['slug']?.toString() ?? 'مؤسسة';
+  }
+
+  Future<void> _changeStatus(Map<String, dynamic> item, String status) async {
+    final id = item['institutionId']?.toString() ?? '';
+    if (id.isEmpty) return;
+    final isArchive = status == 'archived';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(isArchive ? 'أرشفة المؤسسة' : status == 'suspended'
+            ? 'تعليق المؤسسة' : 'إعادة تفعيل المؤسسة'),
+        content: Text(isArchive
+            ? 'الأرشفة نهائية ولا يمكن إعادة تفعيل المؤسسة بعد ذلك. هل تريد المتابعة؟'
+            : status == 'suspended'
+                ? 'سيُمنع أعضاء المؤسسة من الوصول إلى مساحة المؤسسة والأكاديميات التابعة حتى إعادة التفعيل.'
+                : 'ستُعاد إتاحة المؤسسة لأعضائها النشطين.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('تأكيد'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final token = await _token();
+      final response = await http.patch(
+        Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/status'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'status': status}),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception('تعذر تحديث حالة المؤسسة (HTTP ${response.statusCode})');
+      }
+      if (!mounted) return;
+      setState(() => _institutions = _load());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(status == 'active' ? 'تمت إعادة تفعيل المؤسسة.'
+            : status == 'suspended' ? 'تم تعليق المؤسسة.' : 'تمت أرشفة المؤسسة.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('إدارة المؤسسات التعليمية'),
+          actions: [
+            IconButton(
+              tooltip: 'تحديث القائمة',
+              onPressed: () => setState(() => _institutions = _load()),
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        body: FutureBuilder<List<Map<String, dynamic>>>(
+          future: _institutions,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: () => setState(() => _institutions = _load()),
+                        child: const Text('إعادة المحاولة'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            final institutions = snapshot.data ?? [];
+            if (institutions.isEmpty) {
+              return const Center(child: Text('لا توجد مؤسسات مسجلة حالياً.'));
+            }
+            return ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: institutions.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final item = institutions[index];
+                final status = item['status']?.toString() ?? 'unknown';
+                final id = item['institutionId']?.toString() ?? '';
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.account_balance_outlined, size: 32),
+                          title: Text(_name(item)),
+                          subtitle: Text(
+                            '${item['legalName']}\n${item['slug']} • ${item['countryCode'] ?? '—'}',
+                          ),
+                          isThreeLine: true,
+                        ),
+                        Row(
+                          children: [
+                            Chip(label: Text(status)),
+                            const Spacer(),
+                            if (status == 'active')
+                              TextButton.icon(
+                                onPressed: () => _changeStatus(item, 'suspended'),
+                                icon: const Icon(Icons.pause_circle_outline),
+                                label: const Text('تعليق'),
+                              ),
+                            if (status == 'suspended')
+                              FilledButton.tonalIcon(
+                                onPressed: () => _changeStatus(item, 'active'),
+                                icon: const Icon(Icons.play_circle_outline),
+                                label: const Text('إعادة التفعيل'),
+                              ),
+                            if (status != 'archived')
+                              IconButton(
+                                tooltip: 'أرشفة نهائية',
+                                onPressed: () => _changeStatus(item, 'archived'),
+                                icon: const Icon(Icons.archive_outlined),
+                              ),
+                          ],
+                        ),
+                        SelectableText(id, style: Theme.of(context).textTheme.bodySmall),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
