@@ -1105,15 +1105,115 @@ public sealed class InstitutionStore : IAsyncDisposable
         return null;
     }
 
+    public async Task<string?> RecoverOwnershipAsync(
+        Guid superAdminUserId, Guid institutionId, Guid newOwnerUserId,
+        string reason, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        reason = (reason ?? string.Empty).Trim();
+        if (reason.Length is < 12 or > 1000) return "invalid_recovery_reason";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        await using (var institutionLock = new NpgsqlCommand("""
+            SELECT status
+            FROM public.institutions
+            WHERE id = @institution_id
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            institutionLock.Parameters.AddWithValue("institution_id", institutionId);
+            var status = await institutionLock.ExecuteScalarAsync(cancellationToken);
+            if (status is null || status is DBNull || (string)status != "active")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_not_active";
+            }
+        }
+
+        await using (var target = new NpgsqlCommand("""
+            SELECT role
+            FROM public.institution_memberships
+            WHERE institution_id = @institution_id
+              AND user_id = @new_owner_id
+              AND status = 'active'
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            target.Parameters.AddWithValue("institution_id", institutionId);
+            target.Parameters.AddWithValue("new_owner_id", newOwnerUserId);
+            var role = await target.ExecuteScalarAsync(cancellationToken);
+            if (role is null || role is DBNull)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "recovery_target_must_be_active_member";
+            }
+            if ((string)role == "institution_owner")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "recovery_target_already_owner";
+            }
+        }
+
+        await using (var demote = new NpgsqlCommand("""
+            UPDATE public.institution_memberships
+            SET role = 'institution_admin'
+            WHERE institution_id = @institution_id
+              AND role = 'institution_owner'
+              AND status = 'active';
+            """, connection, transaction))
+        {
+            demote.Parameters.AddWithValue("institution_id", institutionId);
+            var affected = await demote.ExecuteNonQueryAsync(cancellationToken);
+            if (affected > 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "multiple_active_owners_detected";
+            }
+        }
+
+        await using (var promote = new NpgsqlCommand("""
+            UPDATE public.institution_memberships
+            SET role = 'institution_owner'
+            WHERE institution_id = @institution_id
+              AND user_id = @new_owner_id
+              AND status = 'active';
+            """, connection, transaction))
+        {
+            promote.Parameters.AddWithValue("institution_id", institutionId);
+            promote.Parameters.AddWithValue("new_owner_id", newOwnerUserId);
+            if (await promote.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "recovery_target_must_be_active_member";
+            }
+        }
+
+        var metadata = JsonSerializer.Serialize(new
+        {
+            reason,
+            recoveryMethod = "super_admin",
+            previousOwnerRole = "institution_admin"
+        });
+        await RecordAuditAsync(connection, transaction, institutionId, superAdminUserId,
+            "institution.ownership_recovered", "membership",
+            newOwnerUserId.ToString("D"), cancellationToken, metadata);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
+    }
+
     private static async Task RecordAuditAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction,
         Guid institutionId, Guid actorUserId, string action,
-        string resourceType, string resourceId, CancellationToken cancellationToken)
+        string resourceType, string resourceId, CancellationToken cancellationToken,
+        string? metadataJson = null)
     {
         await using var audit = new NpgsqlCommand("""
             INSERT INTO public.institution_audit_events
-                (id, institution_id, actor_user_id, action, resource_type, resource_id)
-            VALUES (@id, @institution_id, @actor_id, @action, @resource_type, @resource_id);
+                (id, institution_id, actor_user_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @institution_id, @actor_id, @action, @resource_type, @resource_id,
+                    @metadata::jsonb);
             """, connection, transaction);
         audit.Parameters.AddWithValue("id", Guid.NewGuid());
         audit.Parameters.AddWithValue("institution_id", institutionId);
@@ -1121,6 +1221,7 @@ public sealed class InstitutionStore : IAsyncDisposable
         audit.Parameters.AddWithValue("action", action);
         audit.Parameters.AddWithValue("resource_type", resourceType);
         audit.Parameters.AddWithValue("resource_id", resourceId);
+        audit.Parameters.AddWithValue("metadata", metadataJson ?? "{}");
         await audit.ExecuteNonQueryAsync(cancellationToken);
     }
 
