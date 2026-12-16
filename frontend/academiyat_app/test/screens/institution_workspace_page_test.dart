@@ -441,6 +441,8 @@ void main() {
     expect(find.byTooltip('ربط أكاديمية'), findsOneWidget);
     expect(find.byTooltip('فك ارتباط الأكاديمية'), findsOneWidget);
     expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
+    expect(find.text('member@example.invalid'), findsOneWidget);
+    expect(find.text('أكاديمية الشمال'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     for (final role in ['institution_finance', 'institution_viewer']) {
@@ -453,6 +455,10 @@ void main() {
       expect(find.byTooltip('فك ارتباط الأكاديمية'), findsNothing,
           reason: 'role=$role');
       expect(find.text('مؤشرات المؤسسة'), findsOneWidget, reason: 'role=$role');
+      expect(find.text('member@example.invalid'), findsOneWidget,
+          reason: 'read-only member directory for role=$role');
+      expect(find.text('أكاديمية الشمال'), findsOneWidget,
+          reason: 'read-only academy directory for role=$role');
       expect(tester.takeException(), isNull);
     }
   });
