@@ -3,15 +3,53 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget buildPage(Future<List<Map<String, dynamic>>> Function() loader) {
+  Widget buildPage(
+    Future<List<Map<String, dynamic>>> Function() loader, {
+    String academyId = 'academy-demo',
+    String courseId = 'course-demo',
+  }) {
     return MaterialApp(
       home: StudentProgressPage(
-        academyId: 'academy-demo',
-        courseId: 'course-demo',
+        academyId: academyId,
+        courseId: courseId,
         loadLearners: loader,
       ),
     );
   }
+
+  testWidgets('reloads learner progress when the same page is reused for another course', (tester) async {
+    var firstCourseLoads = 0;
+    var secondCourseLoads = 0;
+
+    Widget pageFor(String courseId) => buildPage(
+          () async {
+            if (courseId == 'course-one') {
+              firstCourseLoads++;
+              return [
+                {'email': 'first-course@example.test', 'averageProgressPercent': 40},
+              ];
+            }
+            secondCourseLoads++;
+            return [
+              {'email': 'second-course@example.test', 'averageProgressPercent': 85},
+            ];
+          },
+          courseId: courseId,
+        );
+
+    await tester.pumpWidget(pageFor('course-one'));
+    await tester.pumpAndSettle();
+    expect(find.text('first-course@example.test'), findsOneWidget);
+    expect(firstCourseLoads, 1);
+
+    await tester.pumpWidget(pageFor('course-two'));
+    await tester.pumpAndSettle();
+    expect(secondCourseLoads, 1);
+    expect(find.text('second-course@example.test'), findsOneWidget);
+    expect(find.text('first-course@example.test'), findsNothing);
+    expect(find.text('85%'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('empty learner list has a clear empty state and refresh action', (tester) async {
     var loads = 0;
