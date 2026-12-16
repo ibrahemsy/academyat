@@ -351,6 +351,117 @@ public sealed class SqlMigrationIntegrationTests
             Assert.True((bool)(await checkoutConstraints.ExecuteScalarAsync() ?? false));
         }
     }
+
+    [PostgresFact]
+    public async Task Institution_store_keeps_academy_links_and_permissions_tenant_scoped()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        await using var identity = new IdentityStore(configuration, NullLogger<IdentityStore>.Instance);
+        await identity.InitializeAsync(configuration);
+        await using var institutions = new InstitutionStore(configuration);
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+        var actorId = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        var otherOwnerId = Guid.NewGuid();
+        var academyId = $"institution-test-{Guid.NewGuid():N}";
+        var slug = $"institution-test-{Guid.NewGuid():N}";
+        var otherSlug = $"institution-test-{Guid.NewGuid():N}";
+        var emails = new[]
+        {
+            $"institution-actor-{actorId:N}@example.invalid",
+            $"institution-owner-{ownerId:N}@example.invalid",
+            $"institution-owner-{otherOwnerId:N}@example.invalid"
+        };
+
+        try
+        {
+            await using (var connection = await dataSource.OpenConnectionAsync())
+            {
+                for (var index = 0; index < emails.Length; index++)
+                {
+                    var userId = index switch { 0 => actorId, 1 => ownerId, _ => otherOwnerId };
+                    await using var createUser = new NpgsqlCommand("""
+                        INSERT INTO public.academy_users
+                            (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+                        VALUES (@id, @email, @normalized, 'integration-test-only',
+                                @role, true, true);
+                        """, connection);
+                    createUser.Parameters.AddWithValue("id", userId);
+                    createUser.Parameters.AddWithValue("email", emails[index]);
+                    createUser.Parameters.AddWithValue("normalized", emails[index].ToUpperInvariant());
+                    createUser.Parameters.AddWithValue("role", index == 0 ? "super_admin" : "student");
+                    await createUser.ExecuteNonQueryAsync();
+                }
+
+                await using var createAcademy = new NpgsqlCommand("""
+                    INSERT INTO public.academies (id, display_name, stage, registration_mode, status)
+                    VALUES (@id, '{"ar":"اختبار المؤسسة","en":"Institution test"}'::jsonb,
+                            'professional', 'approval', 'active');
+                    """, connection);
+                createAcademy.Parameters.AddWithValue("id", academyId);
+                await createAcademy.ExecuteNonQueryAsync();
+            }
+
+            var first = await institutions.CreateAsync(
+                slug, "Institution Test One", """{"ar":"المؤسسة الأولى","en":"Institution One"}""",
+                "GB", ownerId, actorId, CancellationToken.None);
+            Assert.Null(first.Error);
+            Assert.NotNull(first.Id);
+
+            var second = await institutions.CreateAsync(
+                otherSlug, "Institution Test Two", """{"ar":"المؤسسة الثانية","en":"Institution Two"}""",
+                "US", otherOwnerId, actorId, CancellationToken.None);
+            Assert.Null(second.Error);
+            Assert.NotNull(second.Id);
+
+            var ownerInstitutions = await institutions.ListForUserAsync(ownerId, CancellationToken.None);
+            Assert.Contains(ownerInstitutions, item => item.InstitutionId == first.Id);
+            Assert.DoesNotContain(ownerInstitutions, item => item.InstitutionId == second.Id);
+
+            Assert.Null(await institutions.LinkAcademyAsync(
+                ownerId, first.Id!.Value, academyId, CancellationToken.None));
+            var linkedAcademies = await institutions.ListAcademiesAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(linkedAcademies);
+            Assert.Contains(linkedAcademies, item => item.AcademyId == academyId);
+
+            Assert.Equal("academy_already_linked", await institutions.LinkAcademyAsync(
+                otherOwnerId, second.Id!.Value, academyId, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.UnlinkAcademyAsync(
+                otherOwnerId, first.Id.Value, academyId, CancellationToken.None));
+
+            Assert.Null(await institutions.UnlinkAcademyAsync(
+                ownerId, first.Id.Value, academyId, CancellationToken.None));
+            Assert.Empty(await institutions.ListAcademiesAsync(
+                ownerId, first.Id.Value, CancellationToken.None) ?? []);
+        }
+        finally
+        {
+            await using var connection = await dataSource.OpenConnectionAsync();
+            await using (var deleteInstitutions = new NpgsqlCommand(
+                "DELETE FROM public.institutions WHERE slug = @slug OR slug = @other_slug;", connection))
+            {
+                deleteInstitutions.Parameters.AddWithValue("slug", slug);
+                deleteInstitutions.Parameters.AddWithValue("other_slug", otherSlug);
+                await deleteInstitutions.ExecuteNonQueryAsync();
+            }
+            await using (var deleteAcademy = new NpgsqlCommand(
+                "DELETE FROM public.academies WHERE id = @academy_id;", connection))
+            {
+                deleteAcademy.Parameters.AddWithValue("academy_id", academyId);
+                await deleteAcademy.ExecuteNonQueryAsync();
+            }
+            await using var deleteUsers = new NpgsqlCommand(
+                "DELETE FROM public.academy_users WHERE id = ANY(@user_ids);", connection);
+            deleteUsers.Parameters.AddWithValue("user_ids", new[] { actorId, ownerId, otherOwnerId });
+            await deleteUsers.ExecuteNonQueryAsync();
+        }
+    }
 }
 
 
