@@ -400,6 +400,8 @@ class InstitutionDetailPage extends StatefulWidget {
     this.loadMembers,
     this.loadAcademies,
     this.resendInvitation,
+    this.httpClient,
+    this.loadAccessToken,
     super.key,
   });
 
@@ -417,6 +419,9 @@ class InstitutionDetailPage extends StatefulWidget {
   final Future<List<Map<String, dynamic>>> Function()? loadMembers;
   final Future<List<Map<String, dynamic>>> Function()? loadAcademies;
   final Future<void> Function(String memberUserId)? resendInvitation;
+  /// Optional HTTP transport and token source for deterministic request tests.
+  final http.Client? httpClient;
+  final Future<String?> Function()? loadAccessToken;
 
   @override
   State<InstitutionDetailPage> createState() => _InstitutionDetailPageState();
@@ -564,8 +569,18 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     return Map<String, dynamic>.from(decoded);
   }
 
+  final http.Client _defaultHttpClient = http.Client();
+
+  @override
+  void dispose() {
+    _defaultHttpClient.close();
+    super.dispose();
+  }
+
   Future<String> _token() async {
-    final token = await _auth.ensureAccessToken();
+    final token = widget.loadAccessToken == null
+        ? await _auth.ensureAccessToken()
+        : await widget.loadAccessToken!();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     return token;
   }
@@ -603,13 +618,21 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       'Authorization': 'Bearer $token',
       if (body != null) 'Content-Type': 'application/json',
     };
+    final client = widget.httpClient ?? _defaultHttpClient;
     late http.Response response;
     switch (method) {
+      case 'POST':
+        response = await client.post(
+          uri,
+          headers: headers,
+          body: body == null ? null : jsonEncode(body),
+        );
+        break;
       case 'PUT':
-        response = await http.put(uri, headers: headers, body: jsonEncode(body));
+        response = await client.put(uri, headers: headers, body: jsonEncode(body));
         break;
       case 'DELETE':
-        response = await http.delete(uri, headers: headers);
+        response = await client.delete(uri, headers: headers);
         break;
       default:
         throw StateError('Unsupported institution request method');
