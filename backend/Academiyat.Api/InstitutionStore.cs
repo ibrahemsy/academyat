@@ -647,6 +647,99 @@ public sealed class InstitutionStore : IAsyncDisposable
         return null;
     }
 
+    public async Task<string?> TransferOwnershipAsync(
+        Guid actorUserId, Guid institutionId, Guid newOwnerUserId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (actorUserId == newOwnerUserId) return "same_owner";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        await using (var institutionLock = new NpgsqlCommand("""
+            SELECT i.status
+            FROM public.institutions i
+            JOIN public.institution_memberships current_owner
+              ON current_owner.institution_id = i.id
+            WHERE i.id = @institution_id
+              AND current_owner.user_id = @actor_id
+              AND current_owner.role = 'institution_owner'
+              AND current_owner.status = 'active'
+            FOR UPDATE OF i, current_owner;
+            """, connection, transaction))
+        {
+            institutionLock.Parameters.AddWithValue("institution_id", institutionId);
+            institutionLock.Parameters.AddWithValue("actor_id", actorUserId);
+            var status = await institutionLock.ExecuteScalarAsync(cancellationToken);
+            if (status is null || status is DBNull || (string)status != "active")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_owner_required";
+            }
+        }
+
+        await using (var target = new NpgsqlCommand("""
+            SELECT role
+            FROM public.institution_memberships
+            WHERE institution_id = @institution_id
+              AND user_id = @new_owner_id
+              AND status = 'active'
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            target.Parameters.AddWithValue("institution_id", institutionId);
+            target.Parameters.AddWithValue("new_owner_id", newOwnerUserId);
+            var role = await target.ExecuteScalarAsync(cancellationToken);
+            if (role is null || role is DBNull)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "new_owner_must_be_active_member";
+            }
+        }
+
+        await using (var demote = new NpgsqlCommand("""
+            UPDATE public.institution_memberships
+            SET role = 'institution_admin'
+            WHERE institution_id = @institution_id
+              AND user_id = @actor_id
+              AND role = 'institution_owner'
+              AND status = 'active';
+            """, connection, transaction))
+        {
+            demote.Parameters.AddWithValue("institution_id", institutionId);
+            demote.Parameters.AddWithValue("actor_id", actorUserId);
+            if (await demote.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_owner_required";
+            }
+        }
+
+        await using (var promote = new NpgsqlCommand("""
+            UPDATE public.institution_memberships
+            SET role = 'institution_owner'
+            WHERE institution_id = @institution_id
+              AND user_id = @new_owner_id
+              AND status = 'active';
+            """, connection, transaction))
+        {
+            promote.Parameters.AddWithValue("institution_id", institutionId);
+            promote.Parameters.AddWithValue("new_owner_id", newOwnerUserId);
+            if (await promote.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "new_owner_must_be_active_member";
+            }
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
+            "institution.ownership_transferred", "membership",
+            newOwnerUserId.ToString("D"), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
+    }
+
     private static async Task RecordAuditAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction,
         Guid institutionId, Guid actorUserId, string action,
