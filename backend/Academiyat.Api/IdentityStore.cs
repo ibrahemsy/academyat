@@ -353,10 +353,12 @@ public sealed class IdentityStore : IAsyncDisposable
             return "password_policy";
         if (_dataSource is null) return "database_unavailable";
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
             SELECT email, password_hash, global_role, email_confirmed, created_at
-            FROM academy_users WHERE id = @id AND is_active = true;
-            """, connection);
+            FROM academy_users WHERE id = @id AND is_active = true
+            FOR UPDATE;
+            """, connection, transaction);
         command.Parameters.AddWithValue("id", userId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken)) return "account_not_found";
@@ -381,12 +383,27 @@ public sealed class IdentityStore : IAsyncDisposable
             UPDATE academy_users
             SET password_hash = @hash, failed_login_count = 0, lockout_until = NULL
             WHERE id = @id AND is_active = true AND password_hash = @current_hash;
-            """, connection);
+            """, connection, transaction);
         update.Parameters.AddWithValue("hash", replacement);
         update.Parameters.AddWithValue("id", userId);
         update.Parameters.AddWithValue("current_hash", hash);
         var updated = await update.ExecuteNonQueryAsync(cancellationToken);
-        return updated == 1 ? null : "current_password_incorrect";
+        if (updated != 1)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return "current_password_incorrect";
+        }
+
+        // A password change invalidates every refresh-token family for this account.
+        await using var revoke = new NpgsqlCommand("""
+            UPDATE auth_refresh_sessions
+            SET revoked_at = COALESCE(revoked_at, now())
+            WHERE user_id = @id AND revoked_at IS NULL;
+            """, connection, transaction);
+        revoke.Parameters.AddWithValue("id", userId);
+        await revoke.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
     }
 
     public async Task<AcademyUser?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
