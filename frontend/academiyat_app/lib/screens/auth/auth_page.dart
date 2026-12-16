@@ -19,8 +19,10 @@ class _AuthPageState extends State<AuthPage> {
   final _password = TextEditingController();
   final _displayName = TextEditingController();
   final _academyId = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   bool _registerMode = false;
+  bool _obscurePassword = true;
   bool _busy = false;
   bool _checkingSession = true;
   String? _error;
@@ -59,6 +61,7 @@ class _AuthPageState extends State<AuthPage> {
 
   Future<void> _login() async {
     if (_busy || _checkingSession) return;
+    if (_formKey.currentState?.validate() != true) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -92,6 +95,7 @@ class _AuthPageState extends State<AuthPage> {
       setState(() => _error = 'رمز الأكاديمية مطلوب لإرسال طلب الانضمام.');
       return;
     }
+    if (_formKey.currentState?.validate() != true) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -154,46 +158,79 @@ class _AuthPageState extends State<AuthPage> {
                   const Text('جارٍ التحقق من الجلسة السابقة…'),
                   const SizedBox(height: 24),
                 ],
-                TextField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(
-                    labelText: 'البريد الإلكتروني',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.email_outlined),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (_registerMode) ...[
-                  TextField(
-                    controller: _displayName,
-                    decoration: const InputDecoration(
-                      labelText: 'الاسم المعروض',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.person_outline),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _academyId,
-                    decoration: const InputDecoration(
-                      labelText: 'رمز الأكاديمية',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.school_outlined),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                TextField(
-                  controller: _password,
-                  obscureText: true,
-                  autofillHints: const [AutofillHints.password],
-                  onSubmitted: (_) => _registerMode ? _register() : _login(),
-                  decoration: const InputDecoration(
-                    labelText: 'كلمة المرور',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.lock_outline),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          labelText: 'البريد الإلكتروني',
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.email_outlined),
+                        ),
+                        validator: (value) {
+                          final email = value?.trim() ?? '';
+                          final match = RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+').firstMatch(email);
+                          if (email.isEmpty || match == null || match.end != email.length) {
+                            return 'أدخل بريداً إلكترونياً صحيحاً.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      if (_registerMode) ...[
+                        TextFormField(
+                          controller: _displayName,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'الاسم المعروض',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.person_outline),
+                          ),
+                          validator: (value) => (value?.trim().length ?? 0) < 2
+                              ? 'أدخل الاسم المعروض.'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _academyId,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'رمز الأكاديمية',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.school_outlined),
+                          ),
+                          validator: (value) => value == null || value.trim().isEmpty
+                              ? 'رمز الأكاديمية مطلوب لإرسال طلب الانضمام.'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      TextFormField(
+                        controller: _password,
+                        obscureText: _obscurePassword,
+                        autofillHints: const [AutofillHints.password],
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _registerMode ? _register() : _login(),
+                        decoration: InputDecoration(
+                          labelText: 'كلمة المرور',
+                          border: const OutlineInputBorder(),
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            tooltip: _obscurePassword ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
+                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                          ),
+                        ),
+                        validator: (value) => (value ?? '').length < 12
+                            ? 'كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل.'
+                            : null,
+                      ),
+                    ],
                   ),
                 ),
                 if (_notice != null) ...[
