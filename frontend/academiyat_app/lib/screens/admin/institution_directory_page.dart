@@ -60,6 +60,128 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
     return item['legalName']?.toString() ?? item['slug']?.toString() ?? 'مؤسسة';
   }
 
+  Future<void> _recoverOwnership(Map<String, dynamic> item) async {
+    final id = item['institutionId']?.toString() ?? '';
+    if (id.isEmpty) return;
+    try {
+      final token = await _token();
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/ownership/recovery-candidates'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode != 200) {
+        throw Exception('تعذر تحميل أعضاء المؤسسة (HTTP ${response.statusCode})');
+      }
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! List) throw const FormatException('صيغة قائمة الأعضاء غير صحيحة.');
+      final candidates = decoded.whereType<Map>()
+          .map((value) => Map<String, dynamic>.from(value)).toList();
+      if (candidates.isEmpty) {
+        throw Exception('لا يوجد عضو نشط مؤهل لتولي الملكية. أضف عضواً وفعّل عضويته أولاً.');
+      }
+
+      final reasonController = TextEditingController();
+      String? selectedUserId = candidates.first['userId']?.toString();
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('استعادة ملكية المؤسسة'),
+            content: SizedBox(
+              width: 480,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('المؤسسة: ${_name(item)}'),
+                  const SizedBox(height: 12),
+                  const Text('اختر عضواً نشطاً ليصبح المالك الجديد. سيصبح المالك السابق مديراً للمؤسسة.'),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: selectedUserId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'المالك الجديد'),
+                    items: candidates.map((candidate) {
+                      final userId = candidate['userId']?.toString() ?? '';
+                      final email = candidate['email']?.toString() ?? userId;
+                      final role = candidate['role']?.toString() ?? '';
+                      return DropdownMenuItem(
+                        value: userId,
+                        child: Text('$email • $role', overflow: TextOverflow.ellipsis),
+                      );
+                    }).toList(),
+                    onChanged: (value) => setDialogState(() => selectedUserId = value),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: reasonController,
+                    minLines: 2,
+                    maxLines: 4,
+                    maxLength: 1000,
+                    decoration: const InputDecoration(
+                      labelText: 'سبب الاستعادة (12 حرفاً على الأقل)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const Text('سيُسجّل السبب وهوية المدير العام في سجل تدقيق المؤسسة.'),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  if ((selectedUserId ?? '').isEmpty || reasonController.text.trim().length < 12) return;
+                  Navigator.pop(dialogContext, true);
+                },
+                child: const Text('تأكيد استعادة الملكية'),
+              ),
+            ],
+          ),
+        ),
+      );
+      final reason = reasonController.text.trim();
+      reasonController.dispose();
+      if (confirmed != true || selectedUserId == null) return;
+
+      final recovery = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/ownership/recover'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'newOwnerUserId': selectedUserId, 'reason': reason}),
+      ).timeout(const Duration(seconds: 20));
+      if (recovery.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (recovery.statusCode < 200 || recovery.statusCode >= 300) {
+        throw Exception('تعذرت استعادة الملكية (HTTP ${recovery.statusCode})');
+      }
+      if (!mounted) return;
+      setState(() => _institutions = _load());
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تمت استعادة ملكية المؤسسة وتسجيل العملية في سجل التدقيق.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
   Future<void> _changeStatus(Map<String, dynamic> item, String status) async {
     final id = item['institutionId']?.toString() ?? '';
     if (id.isEmpty) return;
@@ -191,6 +313,12 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
                           children: [
                             Chip(label: Text(status)),
                             const Spacer(),
+                            if (status == 'active')
+                              TextButton.icon(
+                                onPressed: () => _recoverOwnership(item),
+                                icon: const Icon(Icons.admin_panel_settings_outlined),
+                                label: const Text('استعادة الملكية'),
+                              ),
                             if (status == 'active')
                               TextButton.icon(
                                 onPressed: () => _changeStatus(item, 'suspended'),
