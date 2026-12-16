@@ -645,7 +645,7 @@ public sealed class SqlMigrationIntegrationTests
                 item => item.UserId == otherOwnerId);
 
             Assert.Equal("invalid_recovery_reason", await institutions.RecoverOwnershipAsync(
-                actorId, first.Id.Value, ownerId, "owner unreachable", CancellationToken.None));
+                actorId, first.Id.Value, ownerId, "lost access", CancellationToken.None));
             Assert.Equal("recovery_target_must_be_active_member", await institutions.RecoverOwnershipAsync(
                 actorId, first.Id.Value, actorId, "Verified owner recovery after account access failure", CancellationToken.None));
             Assert.Null(await institutions.RecoverOwnershipAsync(
