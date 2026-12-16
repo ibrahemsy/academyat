@@ -652,7 +652,16 @@ public sealed class InstitutionStore : IAsyncDisposable
         if (await GetOverviewReportAsync(actorUserId, institutionId, cancellationToken) is null)
             return null;
         const string sql = """
-            WITH linked AS (
+            WITH access AS (
+                SELECT 1
+                FROM public.institution_memberships m
+                JOIN public.institutions i ON i.id = m.institution_id
+                WHERE m.user_id = @user_id
+                  AND m.institution_id = @institution_id
+                  AND m.status = 'active'
+                  AND i.status = 'active'
+            ),
+            linked AS (
                 SELECT ia.academy_id
                 FROM public.institution_academies ia
                 JOIN public.academies a ON a.id = ia.academy_id AND a.status = 'active'
@@ -684,12 +693,14 @@ public sealed class InstitutionStore : IAsyncDisposable
             JOIN public.course_enrollments e ON e.academy_id = l.academy_id
             LEFT JOIN public.lesson_progress lp ON lp.enrollment_id = e.id
             WHERE e.status IN ('active','completed')
+              AND EXISTS (SELECT 1 FROM access)
             GROUP BY e.academy_id, e.course_id
             ORDER BY average_recorded_progress DESC, e.academy_id, e.course_id;
             """;
         var results = new List<object>();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("user_id", actorUserId);
         command.Parameters.AddWithValue("institution_id", institutionId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
