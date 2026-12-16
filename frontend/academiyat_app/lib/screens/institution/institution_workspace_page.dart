@@ -450,7 +450,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     return fallback;
   }
 
-  Widget _section<T>({
+  Widget _section({
     required String title,
     required Future<List<Map<String, dynamic>>> future,
     required Widget Function(Map<String, dynamic>) itemBuilder,
