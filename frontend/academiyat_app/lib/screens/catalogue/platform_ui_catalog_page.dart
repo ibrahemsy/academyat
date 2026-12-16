@@ -145,7 +145,30 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
     if (value.isEmpty) return 'هذا الحقل مطلوب';
     final normalized = field.toLowerCase();
     if (normalized.contains('بريد') || normalized.contains('email')) {
-      if (!RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+  Future<void> _addRecord() async {
+      final match = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+').firstMatch(value);
+      if (match == null || match.end != value.length) return 'أدخل بريداً إلكترونياً صحيحاً';
+    }
+    if (normalized.contains('رابط') || normalized.contains('url') || normalized.contains('link')) {
+      final uri = Uri.tryParse(value);
+      if (uri == null || !uri.hasScheme || uri.host.isEmpty ||
+          !{'http', 'https'}.contains(uri.scheme.toLowerCase())) {
+        return 'أدخل رابطاً صحيحاً يبدأ بـ http أو https';
+      }
+    }
+    if (normalized.contains('نسبة') || normalized.contains('percent')) {
+      final number = double.tryParse(value.replaceAll(',', '.'));
+      if (number == null || number < 0 || number > 100) return 'أدخل نسبة بين 0 و100';
+    }
+    if (normalized.contains('مبلغ') || normalized.contains('عدد') || normalized.contains('درجة') ||
+        normalized.contains('سعر') || normalized.contains('رصيد') || normalized.contains('amount') ||
+        normalized.contains('number') || normalized.contains('price')) {
+      final number = double.tryParse(value.replaceAll(',', '.'));
+      if (number == null || number < 0) return 'أدخل قيمة رقمية صحيحة غير سالبة';
+    }
+    return null;
+  }
+
+  Future<void> _addRecord() async {
     final controllers = List.generate(widget.module.fields.length, (_) => TextEditingController());
     final formKey = GlobalKey<FormState>();
     final record = await showDialog<Map<String, String>>(
