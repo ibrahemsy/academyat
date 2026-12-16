@@ -382,6 +382,8 @@ class InstitutionDetailPage extends StatefulWidget {
     required this.displayName,
     this.countryCode,
     this.loadOverviewReport,
+    this.loadCourseReport,
+    this.loadEnrollmentTrendReport,
     this.loadMembers,
     this.loadAcademies,
     this.resendInvitation,
@@ -395,6 +397,8 @@ class InstitutionDetailPage extends StatefulWidget {
   final Map<String, dynamic> displayName;
   final String? countryCode;
   final Future<Map<String, dynamic>> Function()? loadOverviewReport;
+  final Future<List<Map<String, dynamic>>> Function()? loadCourseReport;
+  final Future<List<Map<String, dynamic>>> Function()? loadEnrollmentTrendReport;
   final Future<List<Map<String, dynamic>>> Function()? loadMembers;
   final Future<List<Map<String, dynamic>>> Function()? loadAcademies;
   final Future<void> Function(String memberUserId)? resendInvitation;
@@ -408,6 +412,8 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
   late Future<List<Map<String, dynamic>>> _members;
   late Future<List<Map<String, dynamic>>> _academies;
   late Future<Map<String, dynamic>> _report;
+  late Future<List<Map<String, dynamic>>> _courseReport;
+  late Future<List<Map<String, dynamic>>> _enrollmentTrendReport;
 
   bool get _canManageMembers =>
       widget.role == 'institution_owner' || widget.role == 'institution_admin';
@@ -425,6 +431,52 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     _members = _loadCollection('members');
     _academies = _loadCollection('academies');
     _report = _loadOverviewReport();
+    _courseReport = _loadCourseReport();
+    _enrollmentTrendReport = _loadEnrollmentTrendReport();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadCourseReport() async {
+    if (widget.loadCourseReport != null) return widget.loadCourseReport!.call();
+    final token = await _token();
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/reports/courses'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode == 403) throw Exception('ليس لديك صلاحية لعرض التقرير.');
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل تقرير الدورات (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة تقرير الدورات غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((value) => Map<String, dynamic>.from(value)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadEnrollmentTrendReport() async {
+    if (widget.loadEnrollmentTrendReport != null) {
+      return widget.loadEnrollmentTrendReport!.call();
+    }
+    final token = await _token();
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/reports/enrollment-trend'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode == 403) throw Exception('ليس لديك صلاحية لعرض التقرير.');
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل الاتجاه الشهري (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) throw const FormatException('صيغة الاتجاه الشهري غير صحيحة');
+    return decoded.whereType<Map>()
+        .map((value) => Map<String, dynamic>.from(value)).toList();
   }
 
   Future<Map<String, dynamic>> _loadOverviewReport() async {
@@ -883,6 +935,138 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     return fallback;
   }
 
+  Widget _courseEnrollmentReport() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('التسجيلات حسب الدورة',
+                    style: Theme.of(context).textTheme.titleMedium)),
+                IconButton(
+                  tooltip: 'تحديث تقرير الدورات',
+                  onPressed: () => setState(() => _courseReport = _loadCourseReport()),
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: _courseReport,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: Padding(
+                    padding: EdgeInsets.all(12), child: CircularProgressIndicator(),
+                  ));
+                }
+                if (snapshot.hasError) {
+                  return Text(snapshot.error.toString().replaceFirst('Exception: ', ''),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error));
+                }
+                final courses = snapshot.data ?? const <Map<String, dynamic>>[];
+                if (courses.isEmpty) {
+                  return const Text('لا توجد تسجيلات نشطة أو مكتملة ضمن الأكاديميات المرتبطة.');
+                }
+                return Column(
+                  children: courses.map((course) {
+                    final title = _name(course['courseTitle'],
+                        course['courseId']?.toString() ?? 'دورة');
+                    final active = (course['activeEnrollmentCount'] as num?)?.toInt() ?? 0;
+                    final completed = (course['completedEnrollmentCount'] as num?)?.toInt() ?? 0;
+                    final learners = (course['enrolledLearnerCount'] as num?)?.toInt() ?? 0;
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(title),
+                      subtitle: Text('${course['academyId'] ?? ''} • $learners طالباً'),
+                      trailing: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('$active نشط'),
+                          Text('$completed مكتمل',
+                              style: Theme.of(context).textTheme.bodySmall),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _enrollmentTrendReport() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('اتجاه التسجيلات خلال 12 شهراً',
+                    style: Theme.of(context).textTheme.titleMedium)),
+                IconButton(
+                  tooltip: 'تحديث الاتجاه الشهري',
+                  onPressed: () => setState(
+                      () => _enrollmentTrendReport = _loadEnrollmentTrendReport()),
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: _enrollmentTrendReport,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: Padding(
+                    padding: EdgeInsets.all(12), child: CircularProgressIndicator(),
+                  ));
+                }
+                if (snapshot.hasError) {
+                  return Text(snapshot.error.toString().replaceFirst('Exception: ', ''),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error));
+                }
+                final months = snapshot.data ?? const <Map<String, dynamic>>[];
+                if (months.isEmpty) return const Text('لا تتوفر بيانات شهرية لهذا النطاق.');
+                final maximum = months.fold<int>(0, (current, month) {
+                  final count = (month['enrollmentCount'] as num?)?.toInt() ?? 0;
+                  return count > current ? count : current;
+                });
+                return Column(
+                  children: months.map((month) {
+                    final count = (month['enrollmentCount'] as num?)?.toInt() ?? 0;
+                    final learners = (month['learnerCount'] as num?)?.toInt() ?? 0;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Row(
+                        children: [
+                          SizedBox(width: 76,
+                              child: Text(month['month']?.toString() ?? '')),
+                          Expanded(child: LinearProgressIndicator(
+                            value: maximum == 0 ? 0.0 : count / maximum,
+                          )),
+                          const SizedBox(width: 10),
+                          SizedBox(width: 78, child: Text('$count تسجيل • $learners طالب',
+                              textAlign: TextAlign.end,
+                              style: Theme.of(context).textTheme.bodySmall)),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _overviewReport() {
     return Card(
       child: Padding(
@@ -1032,6 +1216,8 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
               ),
             ),
             _overviewReport(),
+            _courseEnrollmentReport(),
+            _enrollmentTrendReport(),
             _section(
               title: 'أعضاء المؤسسة',
               future: _members,
