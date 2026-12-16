@@ -48,15 +48,45 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
     if (decoded is! Map || decoded['memberships'] is! List) {
       throw const FormatException('صيغة عضويات الحساب غير صحيحة');
     }
-    return (decoded['memberships'] as List)
+    final memberships = (decoded['memberships'] as List)
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
-        .where((m) {
-          final role = m['role']?.toString() ?? '';
-          return m['status'] == 'active' &&
-              (role == 'academy_admin' || role == 'institution_admin');
-        })
+        .where((m) => m['status'] == 'active' && m['role'] == 'academy_admin')
         .toList();
+
+    // /auth/me returns academy IDs. Resolve readable names from the public
+    // academy catalogue; keep IDs as a fallback if that catalogue is offline.
+    try {
+      final catalogueResponse = await http.get(
+        Uri.parse('$apiBaseUrl/api/v1/catalog/academies'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+      if (catalogueResponse.statusCode == 200) {
+        final catalogue = jsonDecode(utf8.decode(catalogueResponse.bodyBytes));
+        if (catalogue is List) {
+          final names = <String, String>{};
+          for (final item in catalogue.whereType<Map>()) {
+            final id = item['id']?.toString() ?? '';
+            final displayName = item['displayName'];
+            final name = displayName is Map
+                ? (displayName['ar'] ?? displayName['en'] ?? '').toString()
+                : displayName is String
+                    ? displayName
+                    : '';
+            if (id.isNotEmpty && name.trim().isNotEmpty) {
+              names[id] = name.trim();
+            }
+          }
+          for (final membership in memberships) {
+            final id = membership['academyId']?.toString() ?? '';
+            membership['academyName'] = names[id] ?? id;
+          }
+        }
+      }
+    } catch (_) {
+      // The workspace remains usable with the academy ID fallback.
+    }
+    return memberships;
   }
 
   Future<void> _openLogin() async {
@@ -72,7 +102,7 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('مساحة المؤسسة'),
+          title: const Text('مساحة إدارة الأكاديميات'),
           actions: [
             IconButton(
               tooltip: 'تحديث العضويات',
@@ -140,13 +170,13 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                       const Icon(Icons.business_center_outlined, size: 48),
                       const SizedBox(height: 12),
                       Text(
-                        'لا توجد عضويات إدارية لمؤسسة.',
+                        'لا توجد عضويات إدارة أكاديمية لهذا الحساب.',
                         style: Theme.of(context).textTheme.titleMedium,
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'إذا كنت مديراً لأكاديمية، يمكنك فتح مساحة الأكاديميات بدلاً من مساحة المؤسسة.',
+                        'ستظهر هنا الأكاديميات التي تملك فيها صلاحية الإدارة.',
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
@@ -169,7 +199,7 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  'المؤسسات التي تديرها',
+                  'الأكاديميات التي تديرها',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
@@ -177,8 +207,12 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.business_outlined),
-                      title: Text(m['academyId']?.toString() ?? '—'),
-                      subtitle: Text('${m['role']} • ${m['status']}'),
+                      title: Text(
+                        m['academyName']?.toString().trim().isNotEmpty == true
+                            ? m['academyName'].toString()
+                            : m['academyId']?.toString() ?? '—',
+                      ),
+                      subtitle: Text('${m['academyId']} • ${m['role']} • ${m['status']}'),
                       trailing: const Icon(Icons.chevron_left),
                       onTap: () {
                         Navigator.of(context).push(
