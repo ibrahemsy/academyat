@@ -158,4 +158,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('module preview applies email, password and percentage field rules', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
+    await tester.tap(find.text('استعادة كلمة المرور'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('module-add-record')));
+    await tester.pumpAndSettle();
+
+    var fields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    expect(tester.widget<TextFormField>(fields.at(0)).keyboardType, TextInputType.emailAddress);
+    expect(tester.widget<TextFormField>(fields.at(2)).obscureText, isTrue);
+
+    await tester.enterText(fields.at(0), 'not-an-email');
+    await tester.enterText(fields.at(1), '123456');
+    await tester.enterText(fields.at(2), 'StrongPass123!');
+    await tester.tap(find.text('إضافة محلية'));
+    await tester.pumpAndSettle();
+    expect(find.text('أدخل بريداً إلكترونياً صحيحاً'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('العروض والخصومات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('module-add-record')));
+    await tester.pumpAndSettle();
+    fields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    expect(tester.widget<TextFormField>(fields.at(1)).keyboardType, const TextInputType.numberWithOptions(decimal: true, signed: false));
+    await tester.enterText(fields.at(0), 'عرض تجريبي');
+    await tester.enterText(fields.at(1), '120');
+    await tester.enterText(fields.at(2), '31/12/2026');
+    await tester.tap(find.text('إضافة محلية'));
+    await tester.pumpAndSettle();
+    expect(find.text('أدخل نسبة بين 0 و100'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
