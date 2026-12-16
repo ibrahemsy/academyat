@@ -44,7 +44,7 @@ class HomeRoleAccess {
   }
 
   bool get isStudent => roles.contains('student');
-  bool get isInstructor => roles.contains('instructor');
+  bool get isInstructor => academyRoles.contains('instructor');
   bool get isAcademyAdmin => academyRoles.contains('academy_admin');
   bool get isSuperAdmin => globalRole == 'super_admin';
   bool get canOpenInstructorWorkspace => isInstructor || isAcademyAdmin;
