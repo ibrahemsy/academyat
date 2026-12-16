@@ -268,6 +268,32 @@ app.MapGet("/api/v1/institutions/me", async (
 }).RequireAuthorization();
 
 
+app.MapGet("/api/v1/institutions/invitations/me", async (
+    ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    return Results.Ok(await institutions.ListInvitationsForUserAsync(userId.Value, ct));
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/invitations/accept", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.AcceptInvitationAsync(userId.Value, institutionId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "invitation_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, status = "active" });
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/institutions/{institutionId:guid}/members", async (
     Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
 {
@@ -1130,7 +1156,8 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, IdentityStore st
             role = user.Role,
             emailConfirmed = user.EmailConfirmed,
             memberships = await store.GetUserMembershipsAsync(id, ct),
-            institutions = await institutions.ListForUserAsync(id, ct)
+            institutions = await institutions.ListForUserAsync(id, ct),
+            institutionInvitations = await institutions.ListInvitationsForUserAsync(id, ct)
         });
 }).RequireAuthorization();
 
