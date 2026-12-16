@@ -1537,7 +1537,9 @@ app.MapGet("/api/v1/admin/academies/{academyId}/orders", async (
     };
     if (status is not null && !allowedStatuses.Contains(status, StringComparer.Ordinal))
         return Results.BadRequest(new { code = "invalid_order_status" });
-    if (!await identity.HasAcademyRoleAsync(
+    var globalRole = await identity.GetActiveUserRoleAsync(reviewerId.Value, ct);
+    if (globalRole != "super_admin" &&
+        !await identity.HasAcademyRoleAsync(
             reviewerId.Value, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var page = await identity.ListAcademyCourseOrdersAsync(
@@ -1555,7 +1557,9 @@ app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-re
     if (reviewerId is null) return Results.Unauthorized();
     if (!ManualCourseOrderReviewPolicy.IsValid(request.Decision, request.Note))
         return Results.BadRequest(new { code = "invalid_manual_review" });
-    if (!await identity.HasAcademyRoleAsync(
+    var globalRole = await identity.GetActiveUserRoleAsync(reviewerId.Value, ct);
+    if (globalRole != "super_admin" &&
+        !await identity.HasAcademyRoleAsync(
             reviewerId.Value, academyId, ["academy_admin"], ct))
         return Results.Forbid();
 
