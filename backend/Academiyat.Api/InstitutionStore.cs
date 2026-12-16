@@ -328,6 +328,211 @@ public sealed class InstitutionStore : IAsyncDisposable
         return null;
     }
 
+
+    public async Task<IReadOnlyList<object>?> ListMembersAsync(
+        Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using (var access = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM public.institution_memberships m
+                JOIN public.institutions i ON i.id = m.institution_id
+                WHERE m.user_id = @user_id AND m.institution_id = @institution_id
+                  AND m.status = 'active' AND i.status = 'active'
+            );
+            """, connection))
+        {
+            access.Parameters.AddWithValue("user_id", actorUserId);
+            access.Parameters.AddWithValue("institution_id", institutionId);
+            if (!(bool)(await access.ExecuteScalarAsync(cancellationToken) ?? false))
+                return null;
+        }
+
+        var members = new List<object>();
+        await using var command = new NpgsqlCommand("""
+            SELECT m.user_id, u.email, m.role, m.status, m.joined_at, m.created_at
+            FROM public.institution_memberships m
+            JOIN public.academy_users u ON u.id = m.user_id
+            WHERE m.institution_id = @institution_id
+            ORDER BY CASE m.role
+                WHEN 'institution_owner' THEN 0
+                WHEN 'institution_admin' THEN 1
+                ELSE 2 END, u.email;
+            """, connection);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            members.Add(new
+            {
+                userId = reader.GetGuid(0),
+                email = reader.GetString(1),
+                role = reader.GetString(2),
+                status = reader.GetString(3),
+                joinedAt = reader.IsDBNull(4) ? (DateTimeOffset?)null :
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc)),
+                createdAt = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc))
+            });
+        }
+        return members;
+    }
+
+    public async Task<string?> AddMemberAsync(
+        Guid actorUserId, Guid institutionId, string email, string role,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (!MembershipEmailPolicy.IsValid(email)) return "invalid_email";
+        var normalizedEmail = email.Trim().ToUpperInvariant();
+        if (role is not ("institution_admin" or "institution_academic_manager"
+            or "institution_finance" or "institution_viewer"))
+            return "invalid_institution_role";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var access = new NpgsqlCommand("""
+            SELECT i.status
+            FROM public.institutions i
+            JOIN public.institution_memberships m ON m.institution_id = i.id
+            WHERE i.id = @institution_id AND m.user_id = @actor_id
+              AND m.status = 'active'
+              AND m.role IN ('institution_owner', 'institution_admin')
+            FOR UPDATE OF i;
+            """, connection, transaction))
+        {
+            access.Parameters.AddWithValue("institution_id", institutionId);
+            access.Parameters.AddWithValue("actor_id", actorUserId);
+            var status = await access.ExecuteScalarAsync(cancellationToken);
+            if (status is null || status is DBNull || (string)status != "active")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_forbidden";
+            }
+        }
+
+        Guid targetUserId;
+        await using (var target = new NpgsqlCommand("""
+            SELECT id FROM public.academy_users
+            WHERE normalized_email = @email AND is_active = true
+            LIMIT 1;
+            """, connection, transaction))
+        {
+            target.Parameters.AddWithValue("email", normalizedEmail);
+            var result = await target.ExecuteScalarAsync(cancellationToken);
+            if (result is not Guid id)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "active_user_not_found";
+            }
+            targetUserId = id;
+        }
+
+        await using (var existing = new NpgsqlCommand("""
+            SELECT role FROM public.institution_memberships
+            WHERE institution_id = @institution_id AND user_id = @user_id
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            existing.Parameters.AddWithValue("institution_id", institutionId);
+            existing.Parameters.AddWithValue("user_id", targetUserId);
+            var existingRole = await existing.ExecuteScalarAsync(cancellationToken);
+            if (existingRole is string currentRole && currentRole == "institution_owner")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_owner_protected";
+            }
+        }
+
+        await using (var upsert = new NpgsqlCommand("""
+            INSERT INTO public.institution_memberships
+                (institution_id, user_id, role, status, invited_by, joined_at)
+            VALUES (@institution_id, @user_id, @role, 'active', @actor_id, now())
+            ON CONFLICT (institution_id, user_id) DO UPDATE
+            SET role = EXCLUDED.role, status = 'active',
+                invited_by = EXCLUDED.invited_by, joined_at = now();
+            """, connection, transaction))
+        {
+            upsert.Parameters.AddWithValue("institution_id", institutionId);
+            upsert.Parameters.AddWithValue("user_id", targetUserId);
+            upsert.Parameters.AddWithValue("role", role);
+            upsert.Parameters.AddWithValue("actor_id", actorUserId);
+            await upsert.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
+            "institution.member_added", "membership", targetUserId.ToString("D"), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
+    }
+
+    public async Task<string?> RevokeMemberAsync(
+        Guid actorUserId, Guid institutionId, Guid memberUserId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (actorUserId == memberUserId) return "cannot_revoke_self";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var access = new NpgsqlCommand("""
+            SELECT i.status
+            FROM public.institutions i
+            JOIN public.institution_memberships m ON m.institution_id = i.id
+            WHERE i.id = @institution_id AND m.user_id = @actor_id
+              AND m.status = 'active'
+              AND m.role IN ('institution_owner', 'institution_admin')
+            FOR UPDATE OF i;
+            """, connection, transaction))
+        {
+            access.Parameters.AddWithValue("institution_id", institutionId);
+            access.Parameters.AddWithValue("actor_id", actorUserId);
+            var status = await access.ExecuteScalarAsync(cancellationToken);
+            if (status is null || status is DBNull || (string)status != "active")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_forbidden";
+            }
+        }
+
+        await using (var target = new NpgsqlCommand("""
+            SELECT role FROM public.institution_memberships
+            WHERE institution_id = @institution_id AND user_id = @member_id
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            target.Parameters.AddWithValue("institution_id", institutionId);
+            target.Parameters.AddWithValue("member_id", memberUserId);
+            var role = await target.ExecuteScalarAsync(cancellationToken);
+            if (role is null || role is DBNull)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_member_not_found";
+            }
+            if ((string)role == "institution_owner")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_owner_protected";
+            }
+        }
+
+        await using (var revoke = new NpgsqlCommand("""
+            UPDATE public.institution_memberships
+            SET status = 'revoked'
+            WHERE institution_id = @institution_id AND user_id = @member_id;
+            """, connection, transaction))
+        {
+            revoke.Parameters.AddWithValue("institution_id", institutionId);
+            revoke.Parameters.AddWithValue("member_id", memberUserId);
+            await revoke.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
+            "institution.member_revoked", "membership", memberUserId.ToString("D"), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
+    }
+
     private static async Task RecordAuditAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction,
         Guid institutionId, Guid actorUserId, string action,
