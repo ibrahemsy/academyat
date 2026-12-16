@@ -10,7 +10,8 @@ public sealed record AcademyUser(
     string Email,
     string Role,
     bool EmailConfirmed,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string DisplayName = "");
 
 public sealed record CourseLearnerProgressRecord(
     Guid EnrollmentId,
@@ -63,6 +64,7 @@ public sealed class IdentityStore : IAsyncDisposable
             CREATE TABLE IF NOT EXISTS academy_users (
                 id uuid PRIMARY KEY,
                 email text NOT NULL,
+                display_name text NOT NULL DEFAULT '',
                 normalized_email text NOT NULL UNIQUE,
                 password_hash text NOT NULL,
                 global_role text NOT NULL DEFAULT 'student'
@@ -74,6 +76,7 @@ public sealed class IdentityStore : IAsyncDisposable
                 created_at timestamptz NOT NULL DEFAULT now(),
                 last_login_at timestamptz NULL
             );
+            ALTER TABLE academy_users ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT '';
             CREATE TABLE IF NOT EXISTS academies (
                 id text PRIMARY KEY,
                 display_name jsonb NOT NULL,
@@ -404,8 +407,11 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<(AcademyUser? User, string? MembershipStatus, string? Error)> RegisterForAcademyAsync(
-        string email, string password, string academyId, CancellationToken cancellationToken)
+        string email, string password, string academyId, string displayName, CancellationToken cancellationToken)
     {
+        var normalizedDisplayName = displayName?.Trim() ?? string.Empty;
+        if (normalizedDisplayName.Length is < 1 or > 100 || normalizedDisplayName.Any(char.IsControl))
+            return (null, null, "invalid_display_name");
         if (!MembershipEmailPolicy.IsValid(email)) return (null, null, "invalid_email");
         if (string.IsNullOrEmpty(password) || password.Length < 12 || password.Length > 256)
             return (null, null, "password_policy");
@@ -436,7 +442,7 @@ public sealed class IdentityStore : IAsyncDisposable
             // One identity is shared across all academies. Re-registration with the
             // same verified credentials adds a membership instead of creating a duplicate account.
             await using (var existing = new NpgsqlCommand("""
-                SELECT id, email, password_hash, global_role, email_confirmed, created_at
+                SELECT id, email, password_hash, global_role, email_confirmed, created_at, display_name
                 FROM academy_users
                 WHERE normalized_email = @normalized AND is_active = true
                 FOR UPDATE;
@@ -452,12 +458,13 @@ public sealed class IdentityStore : IAsyncDisposable
                         reader.GetString(1),
                         reader.GetString(3),
                         reader.GetBoolean(4),
-                        new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)));
+                        new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)),
+                        reader.GetString(6));
                     existingPasswordHash = reader.GetString(2);
                 }
                 else
                 {
-                    user = new AcademyUser(Guid.NewGuid(), email.Trim(), "student", false, DateTimeOffset.UtcNow);
+                    user = new AcademyUser(Guid.NewGuid(), email.Trim(), "student", false, DateTimeOffset.UtcNow, normalizedDisplayName);
                 }
             }
 
@@ -471,11 +478,12 @@ public sealed class IdentityStore : IAsyncDisposable
             {
                 var hash = _passwordHasher.HashPassword(user, password);
                 await using var insertUser = new NpgsqlCommand("""
-                    INSERT INTO academy_users (id, email, normalized_email, password_hash, global_role)
-                    VALUES (@id, @email, @normalized, @hash, 'student');
+                    INSERT INTO academy_users (id, email, display_name, normalized_email, password_hash, global_role)
+                    VALUES (@id, @email, @display_name, @normalized, @hash, 'student');
                     """, connection, transaction);
                 insertUser.Parameters.AddWithValue("id", user.Id);
                 insertUser.Parameters.AddWithValue("email", user.Email);
+                insertUser.Parameters.AddWithValue("display_name", normalizedDisplayName);
                 insertUser.Parameters.AddWithValue("normalized", normalized);
                 insertUser.Parameters.AddWithValue("hash", hash);
                 await insertUser.ExecuteNonQueryAsync(cancellationToken);
