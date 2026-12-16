@@ -726,6 +726,88 @@ public sealed class InstitutionStore : IAsyncDisposable
         return results;
     }
 
+    public async Task<IReadOnlyList<object>?> GetAssessmentPerformanceReportAsync(
+        Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        if (await GetOverviewReportAsync(actorUserId, institutionId, cancellationToken) is null)
+            return null;
+        const string sql = """
+            WITH access AS (
+                SELECT 1
+                FROM public.institution_memberships m
+                JOIN public.institutions i ON i.id = m.institution_id
+                WHERE m.user_id = @user_id
+                  AND m.institution_id = @institution_id
+                  AND m.status = 'active'
+                  AND i.status = 'active'
+            ),
+            linked AS (
+                SELECT ia.academy_id
+                FROM public.institution_academies ia
+                JOIN public.academies a ON a.id = ia.academy_id AND a.status = 'active'
+                WHERE ia.institution_id = @institution_id
+            )
+            SELECT
+                e.academy_id,
+                e.course_id,
+                count(a.id)::integer AS total_attempts,
+                count(a.id) FILTER (WHERE a.submitted_at IS NOT NULL)::integer AS submitted_attempts,
+                count(a.id) FILTER (WHERE a.submitted_at IS NOT NULL AND a.passed IS NOT NULL)::integer AS evaluated_attempts,
+                count(a.id) FILTER (WHERE a.submitted_at IS NOT NULL AND a.passed = true)::integer AS passed_attempts,
+                count(DISTINCT e.user_id) FILTER (WHERE a.submitted_at IS NOT NULL)::integer AS learners_with_submissions,
+                COALESCE(
+                    round(
+                        100.0 * count(a.id) FILTER (WHERE a.submitted_at IS NOT NULL AND a.passed = true)
+                        / NULLIF(count(a.id) FILTER (WHERE a.submitted_at IS NOT NULL AND a.passed IS NOT NULL), 0),
+                        2
+                    ),
+                    0
+                )::numeric(5,2) AS pass_rate_percent,
+                COALESCE(
+                    round(avg(100.0 * a.score / NULLIF(a.max_score, 0))
+                        FILTER (WHERE a.submitted_at IS NOT NULL AND a.score IS NOT NULL
+                                AND a.max_score IS NOT NULL AND a.max_score > 0), 2),
+                    0
+                )::numeric(5,2) AS average_score_percent,
+                max(a.submitted_at) AS latest_submission_at
+            FROM linked l
+            JOIN public.course_enrollments e ON e.academy_id = l.academy_id
+            LEFT JOIN public.assessment_attempts a ON a.enrollment_id = e.id
+            WHERE e.status IN ('active','completed')
+              AND EXISTS (SELECT 1 FROM access)
+            GROUP BY e.academy_id, e.course_id
+            HAVING count(a.id) > 0
+            ORDER BY pass_rate_percent DESC, e.academy_id, e.course_id;
+            """;
+        var results = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("user_id", actorUserId);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            results.Add(new
+            {
+                academyId = reader.GetString(0),
+                courseId = reader.GetString(1),
+                totalAttempts = reader.GetInt32(2),
+                submittedAttempts = reader.GetInt32(3),
+                evaluatedAttempts = reader.GetInt32(4),
+                passedAttempts = reader.GetInt32(5),
+                learnersWithSubmissions = reader.GetInt32(6),
+                passRatePercent = reader.GetDecimal(7),
+                averageScorePercent = reader.GetDecimal(8),
+                latestSubmissionAt = reader.IsDBNull(9)
+                    ? (DateTimeOffset?)null
+                    : new DateTimeOffset(DateTime.SpecifyKind(
+                        reader.GetDateTime(9), DateTimeKind.Utc))
+            });
+        }
+        return results;
+    }
+
     public async Task<IReadOnlyList<object>?> GetEnrollmentTrendReportAsync(
         Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
     {
