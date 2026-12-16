@@ -180,6 +180,7 @@ void main() {
     await tester.tap(find.text('إنشاء الحساب'));
     await tester.pumpAndSettle();
     expect(service.registeredEmail, 'new@example.com');
+    expect(service.registeredName, 'متعلم جديد');
     expect(service.registeredAcademy, 'academy-1');
     expect(tester.takeException(), isNull);
   });
