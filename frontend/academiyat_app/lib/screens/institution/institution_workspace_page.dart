@@ -295,15 +295,20 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                       onTap: () {
                         final id = institution['institutionId']?.toString() ?? '';
                         if (id.isEmpty) return;
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => InstitutionDetailPage(
-                              institutionId: id,
-                              institutionName: _displayName(institution),
-                              role: institution['role']?.toString() ?? '',
-                            ),
-                          ),
-                        );
+                        Navigator.of(context)
+                            .push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => InstitutionDetailPage(
+                                  institutionId: id,
+                                  institutionName: _displayName(institution),
+                                  role: institution['role']?.toString() ?? '',
+                                ),
+                              ),
+                            )
+                            .then((_) {
+                              if (!mounted) return;
+                              setState(() => _institutions = _load());
+                            });
                       },
                     ),
                   ),
