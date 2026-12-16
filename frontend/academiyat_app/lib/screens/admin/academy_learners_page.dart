@@ -171,7 +171,16 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
                         child: Text(_courseTitle(course), overflow: TextOverflow.ellipsis),
                       )).toList(),
                       onChanged: _loadingLearners ? null : (value) {
-                        setState(() { _selectedCourseId = value; _learners = []; });
+                        if (value == null || value == _selectedCourseId) return;
+                        // Search and status filters belong to the selected course.
+                        // Clear them when switching courses so a previous filter
+                        // cannot make the next course appear to have no learners.
+                        _learnerSearchController.clear();
+                        setState(() {
+                          _selectedCourseId = value;
+                          _learners = [];
+                          _enrollmentFilter = 'all';
+                        });
                         _loadLearners();
                       },
                     ),
