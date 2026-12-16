@@ -356,6 +356,26 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/invitations/decline", asy
     return Results.Ok(new { institutionId, status = "declined" });
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/institutions/{institutionId:guid}/members/{memberUserId:guid}/resend-invitation", async (
+    Guid institutionId, Guid memberUserId, ClaimsPrincipal principal,
+    InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var error = await institutions.ResendInvitationAsync(
+        userId.Value, institutionId, memberUserId, ct);
+    if (error is not null)
+        return error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution database is unavailable", statusCode: 503),
+            "institution_forbidden" => Results.Forbid(),
+            "invitation_not_resendable" => Results.NotFound(new { code = error }),
+            "active_user_not_found" => Results.NotFound(new { code = error }),
+            _ => Results.BadRequest(new { code = error })
+        };
+    return Results.Ok(new { institutionId, memberUserId, status = "pending", expiresInDays = 30 });
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/overview", async (
     Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
 {
