@@ -577,17 +577,34 @@ public sealed class InstitutionStore : IAsyncDisposable
         string? email = null;
         string? role = null;
         await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
-        await using (var command = new NpgsqlCommand("""
-            SELECT u.email, m.role
-            FROM public.institution_memberships m
-            JOIN public.institutions i ON i.id = m.institution_id
-            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
-            WHERE m.institution_id = @institution_id
-              AND m.user_id = @member_id
-              AND m.status = 'pending'
-              AND i.status = 'active';
-            """, connection))
         {
+            await using (var access = new NpgsqlCommand("""
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM public.institution_memberships actor
+                    JOIN public.institutions i ON i.id = actor.institution_id
+                    WHERE actor.institution_id = @institution_id
+                      AND actor.user_id = @actor_id
+                      AND actor.status = 'active'
+                      AND actor.role IN ('institution_owner', 'institution_admin')
+                      AND i.status = 'active'
+                );
+                """, connection))
+            {
+                access.Parameters.AddWithValue("institution_id", institutionId);
+                access.Parameters.AddWithValue("actor_id", actorUserId);
+                if (!(bool)(await access.ExecuteScalarAsync(cancellationToken) ?? false))
+                    return "institution_forbidden";
+            }
+
+            await using var command = new NpgsqlCommand("""
+                SELECT u.email, m.role
+                FROM public.institution_memberships m
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
+                WHERE m.institution_id = @institution_id
+                  AND m.user_id = @member_id
+                  AND m.status = 'pending';
+                """, connection);
             command.Parameters.AddWithValue("institution_id", institutionId);
             command.Parameters.AddWithValue("member_id", memberUserId);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
