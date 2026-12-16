@@ -575,16 +575,30 @@ public sealed class SqlMigrationIntegrationTests
                     academyMembership.Parameters.AddWithValue("user_id", actorId);
                     await academyMembership.ExecuteNonQueryAsync();
                 }
+                var reportEnrollmentId = Guid.NewGuid();
                 await using (var enrollment = new NpgsqlCommand("""
                     INSERT INTO public.course_enrollments
                         (id, academy_id, course_id, user_id, status)
                     VALUES (@id, @academy_id, 'institution-report-course', @user_id, 'active');
                     """, reportConnection))
                 {
-                    enrollment.Parameters.AddWithValue("id", Guid.NewGuid());
+                    enrollment.Parameters.AddWithValue("id", reportEnrollmentId);
                     enrollment.Parameters.AddWithValue("academy_id", academyId);
                     enrollment.Parameters.AddWithValue("user_id", actorId);
                     await enrollment.ExecuteNonQueryAsync();
+                }
+                await using (var progress = new NpgsqlCommand("""
+                    INSERT INTO public.lesson_progress
+                        (id, enrollment_id, level_id, lesson_id, state, progress_percent)
+                    VALUES
+                        (@completed_id, @enrollment_id, 'level-1', 'lesson-1', 'completed', 100),
+                        (@active_id, @enrollment_id, 'level-1', 'lesson-2', 'in_progress', 50);
+                    """, reportConnection))
+                {
+                    progress.Parameters.AddWithValue("completed_id", Guid.NewGuid());
+                    progress.Parameters.AddWithValue("active_id", Guid.NewGuid());
+                    progress.Parameters.AddWithValue("enrollment_id", reportEnrollmentId);
+                    await progress.ExecuteNonQueryAsync();
                 }
             }
             var overview = await institutions.GetOverviewReportAsync(
@@ -606,6 +620,20 @@ public sealed class SqlMigrationIntegrationTests
                 .GetProperty("activeEnrollmentCount")!.GetValue(courseMetrics)!);
             Assert.Equal(1, (int)courseMetrics.GetType()
                 .GetProperty("enrolledLearnerCount")!.GetValue(courseMetrics)!);
+            var progressReport = await institutions.GetCourseProgressReportAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(progressReport);
+            var progressMetrics = Assert.Single(progressReport!);
+            Assert.Equal(2, (int)progressMetrics.GetType()
+                .GetProperty("trackedLessonRecords")!.GetValue(progressMetrics)!);
+            Assert.Equal(1, (int)progressMetrics.GetType()
+                .GetProperty("completedLessonRecords")!.GetValue(progressMetrics)!);
+            Assert.Equal(1, (int)progressMetrics.GetType()
+                .GetProperty("inProgressLessonRecords")!.GetValue(progressMetrics)!);
+            Assert.Equal(75m, (decimal)progressMetrics.GetType()
+                .GetProperty("averageRecordedProgress")!.GetValue(progressMetrics)!);
+            Assert.Null(await institutions.GetCourseProgressReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
             var trendReport = await institutions.GetEnrollmentTrendReportAsync(
                 ownerId, first.Id.Value, CancellationToken.None);
             Assert.NotNull(trendReport);
