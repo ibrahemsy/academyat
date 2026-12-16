@@ -144,6 +144,110 @@ public sealed class InstitutionStore : IAsyncDisposable
         }
     }
 
+    public async Task<string?> UpdateProfileAsync(
+        Guid actorUserId, Guid institutionId, string legalName,
+        string displayNameJson, string? countryCode,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        legalName = (legalName ?? string.Empty).Trim();
+        countryCode = string.IsNullOrWhiteSpace(countryCode)
+            ? null : countryCode.Trim().ToUpperInvariant();
+        if (legalName.Length is < 2 or > 200) return "invalid_institution_name";
+        if (countryCode is not null && !Regex.IsMatch(countryCode, "^[A-Z]{2}$"))
+            return "invalid_country_code";
+        try
+        {
+            using var displayName = JsonDocument.Parse(displayNameJson);
+            if (displayName.RootElement.ValueKind != JsonValueKind.Object)
+                return "invalid_display_name";
+        }
+        catch (JsonException)
+        {
+            return "invalid_display_name";
+        }
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var access = new NpgsqlCommand("""
+            SELECT i.status
+            FROM public.institutions i
+            JOIN public.institution_memberships m ON m.institution_id = i.id
+            WHERE i.id = @institution_id AND m.user_id = @actor_id
+              AND m.status = 'active'
+              AND m.role IN ('institution_owner', 'institution_admin')
+            FOR UPDATE OF i, m;
+            """, connection, transaction))
+        {
+            access.Parameters.AddWithValue("institution_id", institutionId);
+            access.Parameters.AddWithValue("actor_id", actorUserId);
+            var status = await access.ExecuteScalarAsync(cancellationToken);
+            if (status is null || status is DBNull || (string)status != "active")
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_forbidden";
+            }
+        }
+
+        await using (var update = new NpgsqlCommand("""
+            UPDATE public.institutions
+            SET legal_name = @legal_name,
+                display_name = @display_name::jsonb,
+                country_code = @country_code,
+                updated_at = now()
+            WHERE id = @institution_id AND status = 'active';
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("institution_id", institutionId);
+            update.Parameters.AddWithValue("legal_name", legalName);
+            update.Parameters.AddWithValue("display_name", displayNameJson);
+            update.Parameters.AddWithValue("country_code", (object?)countryCode ?? DBNull.Value);
+            if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_not_found";
+            }
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
+            "institution.profile_updated", "institution", institutionId.ToString("D"), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
+    }
+
+    public async Task<string?> SetStatusAsync(
+        Guid actorUserId, Guid institutionId, string status,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return "database_unavailable";
+        if (status is not ("active" or "suspended" or "archived"))
+            return "invalid_institution_status";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var update = new NpgsqlCommand("""
+            UPDATE public.institutions
+            SET status = @status, updated_at = now()
+            WHERE id = @institution_id AND status <> 'archived'
+            RETURNING status;
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("institution_id", institutionId);
+            update.Parameters.AddWithValue("status", status);
+            var updatedStatus = await update.ExecuteScalarAsync(cancellationToken);
+            if (updatedStatus is null || updatedStatus is DBNull)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "institution_not_found_or_archived";
+            }
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
+            $"institution.status_{status}", "institution", institutionId.ToString("D"), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return null;
+    }
+
     public async Task<IReadOnlyList<InstitutionMembershipView>> ListForUserAsync(
         Guid userId, CancellationToken cancellationToken)
     {
