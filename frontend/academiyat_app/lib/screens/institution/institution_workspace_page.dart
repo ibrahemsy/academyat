@@ -452,6 +452,56 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     }
   }
 
+  Future<void> _transferOwnership(Map<String, dynamic> member) async {
+    final memberId = member['userId']?.toString() ?? '';
+    final email = member['email']?.toString() ?? '';
+    if (memberId.isEmpty || widget.role != 'institution_owner') return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('نقل ملكية المؤسسة'),
+        content: Text(
+          'سيصبح $email مالك المؤسسة الجديد، وستتحول صلاحيتك إلى مدير مؤسسة. '
+          'لن تكون مالكاً بعد إتمام العملية. هل تريد المتابعة؟',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('تأكيد نقل الملكية'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final token = await _token();
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/ownership/transfer'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'newOwnerUserId': memberId}),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception('تعذر نقل الملكية (HTTP ${response.statusCode})');
+      }
+      if (!mounted) return;
+      await _showMessage('تم نقل الملكية. أصبحت صلاحيتك مدير مؤسسة.');
+      Navigator.of(context).pop();
+    } catch (error) {
+      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
+    }
+  }
+
   Future<void> _revokeMember(Map<String, dynamic> member) async {
     final memberId = member['userId']?.toString() ?? '';
     if (memberId.isEmpty) return;
@@ -624,13 +674,25 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                 leading: const Icon(Icons.person_outline),
                 title: Text(member['email']?.toString() ?? '—'),
                 subtitle: Text('${member['role']} • ${member['status']}'),
-                trailing: _canManageMembers && member['role'] != 'institution_owner'
-                    ? IconButton(
+                trailing: Wrap(
+                  spacing: 0,
+                  children: [
+                    if (widget.role == 'institution_owner' &&
+                        member['role'] != 'institution_owner' &&
+                        member['status'] == 'active')
+                      IconButton(
+                        tooltip: 'نقل الملكية إلى هذا العضو',
+                        icon: const Icon(Icons.workspace_premium_outlined),
+                        onPressed: () => _transferOwnership(member),
+                      ),
+                    if (_canManageMembers && member['role'] != 'institution_owner')
+                      IconButton(
                         tooltip: 'سحب العضوية',
                         icon: const Icon(Icons.person_remove_alt_1),
                         onPressed: () => _revokeMember(member),
-                      )
-                    : null,
+                      ),
+                  ],
+                ),
               ),
             ),
             _section(
