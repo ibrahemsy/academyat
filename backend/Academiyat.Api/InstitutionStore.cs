@@ -644,6 +644,75 @@ public sealed class InstitutionStore : IAsyncDisposable
         return results;
     }
 
+    public async Task<IReadOnlyList<object>?> GetCourseProgressReportAsync(
+        Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        if (await GetOverviewReportAsync(actorUserId, institutionId, cancellationToken) is null)
+            return null;
+        const string sql = """
+            WITH linked AS (
+                SELECT ia.academy_id
+                FROM public.institution_academies ia
+                JOIN public.academies a ON a.id = ia.academy_id AND a.status = 'active'
+                WHERE ia.institution_id = @institution_id
+            )
+            SELECT
+                e.academy_id,
+                e.course_id,
+                COALESCE(
+                    (SELECT oi.course_title
+                     FROM public.marketplace_course_order_items oi
+                     JOIN public.marketplace_course_orders o ON o.id = oi.order_id
+                     WHERE o.academy_id = e.academy_id
+                       AND oi.course_id = e.course_id
+                       AND o.status IN ('paid','partially_refunded','refunded')
+                       AND oi.course_title <> '{}'::jsonb
+                     ORDER BY o.paid_at DESC NULLS LAST, o.created_at DESC
+                     LIMIT 1),
+                    jsonb_build_object('en', e.course_id)
+                ) AS course_title,
+                count(DISTINCT e.user_id)::integer AS enrolled_learner_count,
+                count(lp.id)::integer AS tracked_lesson_records,
+                count(lp.id) FILTER (WHERE lp.state = 'completed')::integer AS completed_lesson_records,
+                count(lp.id) FILTER (WHERE lp.state = 'in_progress')::integer AS in_progress_lesson_records,
+                count(lp.id) FILTER (WHERE lp.state = 'not_started')::integer AS not_started_lesson_records,
+                COALESCE(round(avg(lp.progress_percent), 2), 0)::numeric(5,2) AS average_recorded_progress,
+                max(lp.updated_at) AS latest_progress_update
+            FROM linked l
+            JOIN public.course_enrollments e ON e.academy_id = l.academy_id
+            LEFT JOIN public.lesson_progress lp ON lp.enrollment_id = e.id
+            WHERE e.status IN ('active','completed')
+            GROUP BY e.academy_id, e.course_id
+            ORDER BY average_recorded_progress DESC, e.academy_id, e.course_id;
+            """;
+        var results = new List<object>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            results.Add(new
+            {
+                academyId = reader.GetString(0),
+                courseId = reader.GetString(1),
+                courseTitle = reader.GetFieldValue<JsonElement>(2),
+                enrolledLearnerCount = reader.GetInt32(3),
+                trackedLessonRecords = reader.GetInt32(4),
+                completedLessonRecords = reader.GetInt32(5),
+                inProgressLessonRecords = reader.GetInt32(6),
+                notStartedLessonRecords = reader.GetInt32(7),
+                averageRecordedProgress = reader.GetDecimal(8),
+                latestProgressUpdate = reader.IsDBNull(9)
+                    ? (DateTimeOffset?)null
+                    : new DateTimeOffset(DateTime.SpecifyKind(
+                        reader.GetDateTime(9), DateTimeKind.Utc))
+            });
+        }
+        return results;
+    }
+
     public async Task<IReadOnlyList<object>?> GetEnrollmentTrendReportAsync(
         Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
     {
