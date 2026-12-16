@@ -356,6 +356,17 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/invitations/decline", asy
     return Results.Ok(new { institutionId, status = "declined" });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/overview", async (
+    Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!institutions.IsAvailable)
+        return Results.Problem(title: "Institution database is unavailable", statusCode: 503);
+    var report = await institutions.GetOverviewReportAsync(userId.Value, institutionId, ct);
+    return report is null ? Results.Forbid() : Results.Ok(report);
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/institutions/{institutionId:guid}/members", async (
     Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
 {
