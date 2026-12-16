@@ -51,18 +51,22 @@ class HomeRoleAccess {
       'institution_viewer',
     };
     final institutions = profile?['institutions'];
-    final hasInstitutionWorkspaceMembership = institutions is List && institutions.any((item) {
-      if (item is! Map) return false;
-      return item['institutionStatus']?.toString() == 'active' &&
-          item['membershipStatus']?.toString() == 'active' &&
-          institutionWorkspaceRoles.contains(item['role']?.toString());
-    });
+    final hasInstitutionWorkspaceMembership =
+        institutions is List &&
+        institutions.any((item) {
+          if (item is! Map) return false;
+          return item['institutionStatus']?.toString() == 'active' &&
+              item['membershipStatus']?.toString() == 'active' &&
+              institutionWorkspaceRoles.contains(item['role']?.toString());
+        });
 
     final invitations = profile?['institutionInvitations'];
-    final hasPendingInstitutionInvitations = invitations is List && invitations.isNotEmpty;
+    final hasPendingInstitutionInvitations =
+        invitations is List && invitations.isNotEmpty;
     return HomeRoleAccess._(
       roles,
       academyRoles,
+      academyAdminIds,
       globalRole,
       hasInstitutionWorkspaceMembership || hasPendingInstitutionInvitations,
     );
