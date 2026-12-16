@@ -463,6 +463,8 @@ public sealed class SqlMigrationIntegrationTests
                 item => item.InstitutionId == first.Id.Value);
             Assert.Equal("invitation_already_pending", await institutions.AddMemberAsync(
                 ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.ResendInvitationAsync(
+                otherOwnerId, first.Id.Value, actorId, CancellationToken.None));
             DateTime beforeResend;
             await using (var expiryConnection = await dataSource.OpenConnectionAsync())
             await using (var expiryQuery = new NpgsqlCommand("""
@@ -528,6 +530,15 @@ public sealed class SqlMigrationIntegrationTests
                 actorId, first.Id.Value, CancellationToken.None));
             Assert.Empty(await institutions.ListInvitationsForUserAsync(
                 actorId, CancellationToken.None));
+            Assert.Equal("invitation_not_found", await institutions.AcceptInvitationAsync(
+                actorId, first.Id.Value, CancellationToken.None));
+
+            // Institution administrators can cancel a pending invitation before
+            // it is accepted; the revoked invitation cannot subsequently be used.
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[0], "institution_admin", CancellationToken.None));
+            Assert.Null(await institutions.RevokeMemberAsync(
+                ownerId, first.Id.Value, actorId, CancellationToken.None));
             Assert.Equal("invitation_not_found", await institutions.AcceptInvitationAsync(
                 actorId, first.Id.Value, CancellationToken.None));
 
