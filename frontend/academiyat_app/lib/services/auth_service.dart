@@ -174,7 +174,9 @@ class AuthService {
 
     if (response.statusCode != 200) {
       final code = body is Map ? body['code']?.toString() : null;
-      final message = switch (code) {
+      final message = response.statusCode == 401
+          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب غير متاح.'
+          : switch (code) {
         'invalid_credentials' => 'البريد أو كلمة المرور غير صحيحة.',
         'account_disabled' => 'تم تعطيل هذا الحساب.',
         'email_not_verified' => 'يجب تفعيل البريد الإلكتروني أولاً.',
