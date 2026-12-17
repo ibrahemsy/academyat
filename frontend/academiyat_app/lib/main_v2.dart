@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'screens/catalogue/home_page.dart';
+import 'screens/auth/forgot_password_page.dart';
 
 void main() {
   runApp(const AcademiyatAppV2());
@@ -22,7 +23,10 @@ class AcademiyatAppV2 extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2457A7)),
         useMaterial3: true,
       ),
-      home: const AcademiyatHomePage(),
+      // Email reset links open the same Flutter web app with ?token=... .
+      home: Uri.base.queryParameters['token'] case final String token when token.isNotEmpty
+          => ForgotPasswordPage(initialToken: token),
+          _ => const AcademiyatHomePage(),
     );
   }
 }
