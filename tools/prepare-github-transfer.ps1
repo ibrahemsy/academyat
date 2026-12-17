@@ -24,9 +24,9 @@ try {
         throw "Working tree is not clean. Commit or stash changes before preparing a source snapshot."
     }
 
-    $trackedEnv = Invoke-Git @("ls-files", ".env", "**/.env", ".env.*", "**/.env.*")
+    $trackedEnv = Invoke-Git @("ls-files") | Where-Object { $_ -match '(^|/)\.env($|\.(?!example$).+)' }
     if ($trackedEnv) {
-        throw "A .env file appears tracked by Git. Review and remove secrets before creating a transfer archive."
+        throw "A private .env file appears tracked by Git: $($trackedEnv -join ', '). Review and remove secrets before creating a transfer archive."
     }
 
     $required = @(
