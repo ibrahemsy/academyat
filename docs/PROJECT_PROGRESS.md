@@ -5,7 +5,7 @@ Repository: `ibrahemsy/academyat`
 Working PR: [#303](https://github.com/ibrahemsy/academyat/pull/303)  
 Branch: `test/flutter-institution-role-access-matrix`  
 Base: `fix/ci-dedupe-branch-runs`  
-Reviewed head: `20a4ec60b380b1bffadefbdb85644c7a2412fadc`
+Reviewed head: `7473349048ef29198b960b658fac9969122c9e40`
 
 > Update this document at the beginning and end of each substantial project continuation. A source inspection is not a substitute for a successful build, automated test, database execution, or end-to-end test.
 
@@ -222,3 +222,6 @@ Reviewed source and SQL migration inventory for Issue #304 at PR head `20a4ec60b
 - No database, API, Flutter, or integration tests were executed during this source-only audit.
 
 PR #303 remains open/draft/unmerged. Current source review head: `20a4ec60b380b1bffadefbdb85644c7a2412fadc`.
+
+
+Documentation synchronization: this audit is recorded in continuity commit `d635d3db41bcc0036cbef34d17a62377a383c531` and progress commit `7473349048ef29198b960b658fac9969122c9e40`. The current branch head after these commits is `7473349048ef29198b960b658fac9969122c9e40`.
