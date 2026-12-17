@@ -23,15 +23,21 @@ import 'guest_workspace_preview_page.dart';
 import 'platform_ui_catalog_page.dart';
 
 typedef HomeCatalogueLoader = Future<Catalogue> Function();
+typedef HomeCurrentUserLoader = Future<Map<String, dynamic>?> Function();
+typedef HomeCreatorWorkspaceLoader = Future<bool> Function();
 
 class AcademiyatHomePage extends StatefulWidget {
   const AcademiyatHomePage({
     super.key,
     this.loadCatalogue,
+    this.loadCurrentUser,
+    this.loadCreatorWorkspace,
     this.enableAccountCapabilityLookup = true,
   });
 
   final HomeCatalogueLoader? loadCatalogue;
+  final HomeCurrentUserLoader? loadCurrentUser;
+  final HomeCreatorWorkspaceLoader? loadCreatorWorkspace;
   final bool enableAccountCapabilityLookup;
 
   @override
@@ -81,7 +87,8 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
 
   Future<void> _loadAccountCapabilities() async {
     try {
-      final user = await _authService.fetchCurrentUser();
+      final user = await (widget.loadCurrentUser?.call() ??
+          _authService.fetchCurrentUser());
       if (!mounted) return;
       if (user == null) {
         setState(() {
@@ -101,7 +108,8 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
 
       var creator = false;
       try {
-        creator = await _authService.hasCreatorWorkspace();
+        creator = await (widget.loadCreatorWorkspace?.call() ??
+            _authService.hasCreatorWorkspace());
       } catch (_) {
         // A creator-store outage must not hide unrelated student/teacher/admin workspaces.
       }
