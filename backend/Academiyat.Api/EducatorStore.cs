@@ -102,13 +102,27 @@ public sealed class EducatorStore : IAsyncDisposable
         if (string.IsNullOrWhiteSpace(displayName) || displayName.Length > 200)
             return (null, "invalid_display_name");
         if (biography.Length > 4000) return (null, "biography_too_long");
-        if (countryCode is not null && (countryCode.Length != 2 || !countryCode.All(char.IsLetter)))
+        if (!EducatorProfileInputPolicy.IsValidCountryCode(countryCode))
             return (null, "invalid_country_code");
+        if (timeZone?.Length > 100) return (null, "invalid_time_zone");
+        if (!EducatorProfileInputPolicy.IsValidSelectionList(languages, 20, 16))
+            return (null, "invalid_languages");
+        if (!EducatorProfileInputPolicy.IsValidSelectionList(teachingModes, 10, 32))
+            return (null, "invalid_teaching_modes");
+        if (!EducatorProfileInputPolicy.IsValidSelectionList(categoryCodes, 25, 64))
+            return (null, "invalid_categories");
         if (experienceYears is < 0 or > 80) return (null, "invalid_experience_years");
 
-        var safeLanguages = languages.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim().ToLowerInvariant()).Distinct().Take(20).ToArray();
-        var safeModes = teachingModes.Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m.Trim().ToLowerInvariant()).Distinct().Take(10).ToArray();
-        var safeCategories = categoryCodes.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c.Trim()).Distinct().ToArray();
+        var normalizedCountryCode = string.IsNullOrWhiteSpace(countryCode)
+            ? null
+            : countryCode.Trim().ToUpperInvariant();
+        var normalizedTimeZone = string.IsNullOrWhiteSpace(timeZone) ? null : timeZone.Trim();
+        var safeLanguages = languages.Where(l => !string.IsNullOrWhiteSpace(l))
+            .Select(l => l.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToArray();
+        var safeModes = teachingModes.Where(m => !string.IsNullOrWhiteSpace(m))
+            .Select(m => m.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToArray();
+        var safeCategories = categoryCodes.Where(c => !string.IsNullOrWhiteSpace(c))
+            .Select(c => c.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToArray();
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -166,8 +180,8 @@ public sealed class EducatorStore : IAsyncDisposable
                 upsert.Parameters.AddWithValue("user_id", userId);
                 upsert.Parameters.AddWithValue("display_name", displayName.Trim());
                 upsert.Parameters.AddWithValue("biography", biography ?? "");
-                upsert.Parameters.AddWithValue("country_code", (object?)countryCode?.ToUpperInvariant() ?? DBNull.Value);
-                upsert.Parameters.AddWithValue("time_zone", (object?)timeZone ?? DBNull.Value);
+                upsert.Parameters.AddWithValue("country_code", (object?)normalizedCountryCode ?? DBNull.Value);
+                upsert.Parameters.AddWithValue("time_zone", (object?)normalizedTimeZone ?? DBNull.Value);
                 upsert.Parameters.AddWithValue("languages", safeLanguages);
                 upsert.Parameters.AddWithValue("teaching_modes", safeModes);
                 upsert.Parameters.AddWithValue("experience_years", (object?)experienceYears ?? DBNull.Value);
@@ -207,8 +221,8 @@ public sealed class EducatorStore : IAsyncDisposable
                     userId,
                     displayName.Trim(),
                     biography ?? "",
-                    countryCode?.ToUpperInvariant(),
-                    timeZone,
+                    normalizedCountryCode,
+                    normalizedTimeZone,
                     safeLanguages,
                     safeModes,
                     experienceYears,
