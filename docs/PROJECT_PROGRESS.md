@@ -1,0 +1,83 @@
+# Academiyat — Project Progress and Release Gate
+
+Last reviewed: 2026-12-18  
+Repository: `ibrahemsy/academyat`  
+Working PR: [#303](https://github.com/ibrahemsy/academyat/pull/303)  
+Branch: `test/flutter-institution-role-access-matrix`  
+Base: `fix/ci-dedupe-branch-runs`  
+Reviewed head: `8d4072dbbdce572137ebc56e941d8fecbeabdf39`
+
+> Update this document at the beginning and end of each substantial project continuation. A source inspection is not a substitute for a successful build, automated test, database execution, or end-to-end test.
+
+## 1. Current release decision
+
+**Not ready for final release.** PR #303 is open and draft; it has not been merged. No release exists and no downloadable build artifact is available. Do not describe the application as fully tested or production-ready.
+
+## 2. Current technical direction
+
+- Client: Flutter application under `frontend/academiyat_app`; the app entry point delegates to `main_v2.dart`. This is the Flutter client, not an Angular application.
+- API: ASP.NET Core / C# under `backend/Academiyat.Api`.
+- Database: PostgreSQL migrations and integration tests; live database execution must be demonstrated.
+- CI: `.github/workflows/academiyat-ci.yml`, workflow name `Academiyat CI`.
+
+## 3. Work represented by PR #303
+
+The current branch contains source and test changes for:
+- Institution role access and navigation, including owner, admin, academic manager, finance, and viewer.
+- Fail-closed handling of inactive memberships and malformed/empty institution invitation identifiers.
+- Institution invitation expiry cleanup scoped to the requesting user.
+- Institution permission boundaries, ownership transfer, and tenant-scoped academic reports.
+- Academy payment-review authorization for global super-admin and academy-scoped admin.
+- Flutter resend-invitation transport support for HTTP POST and a test using an injectable HTTP client.
+
+Important recent commits:
+- `ddba478ba1110f0ddcfc348e44c46b58414ac71f` — add POST support to the institution invitation transport.
+- `8d4072dbbdce572137ebc56e941d8fecbeabdf39` — add a transport-level resend-invitation test.
+
+These are committed source changes. They are **not yet confirmed by successful CI execution**.
+
+## 4. CI and artifact status
+
+Latest checked PR run:
+- Run ID: `49927215035` (run number 6075), commit `8d4072dbbdce572137ebc56e941d8fecbeabdf39`.
+- Result: completed / failure.
+- All six jobs failed: `validate-json`, `build-api`, `analyze-flutter`, `test-learning-ai`, `build-windows`, and `build-ios`.
+- Each job reported no recorded execution steps (`steps` empty/null); the available job log download returned `BlobNotFound`.
+- No workflow artifacts were listed for the latest run. Repository-wide Actions artifact listing also returned zero artifacts.
+- Repository Releases listing returned no releases.
+
+This is a workflow startup/runner diagnostic blocker. Available metadata does not identify its exact root cause. Do not infer a billing, quota, source-code, or platform-specific cause without GitHub job annotations or runner/system logs.
+
+The workflow requires the repository Actions variable `ACADEMIYAT_API_URL` to be a real HTTPS API origin for release builds. Its configured value has not been verified.
+
+## 5. Confirmed outstanding product gaps
+
+- [Issue #289](https://github.com/ibrahemsy/academyat/issues/289) — secure end-to-end password recovery and email verification are not implemented. The Flutter forgot-password page was changed to an honest unavailable state; there is no secure reset challenge/email flow in the API.
+- [Issue #304](https://github.com/ibrahemsy/academyat/issues/304) — institution finance has no dedicated ledger, transaction history, reconciliation, invoices/receipts, or settlement workflow. Creator payouts do not satisfy institution accounting.
+
+Both issues were still open at this review.
+
+## 6. Verification boundary
+
+Source review has covered selected Flutter role navigation, institution authorization paths, API route/store logic, SQL migration definitions, and a subset of Flutter/PostgreSQL tests. It has **not** established:
+- successful `flutter pub get`, `flutter test`, or `flutter analyze`;
+- successful .NET build or API test execution;
+- successful PostgreSQL migration and tenant-isolation integration tests against a running database;
+- successful Web, Android, Windows, or iOS builds;
+- complete role-by-role end-to-end verification of every screen, action, HTTP contract, and database query;
+- production API configuration, deployment, signing, or release packaging.
+
+## 7. Required release gates (in order)
+
+1. Restore GitHub Actions job execution and obtain a run with actual steps/logs.
+2. Verify `ACADEMIYAT_API_URL` in repository Actions variables without exposing credentials.
+3. Run all six CI jobs; resolve actual compiler, analyzer, test, migration, and build failures from logs.
+4. Add and execute focused PostgreSQL tests for global super-admin payment-order access and cross-academy denial.
+5. Complete and test issue #289 (password reset/email verification).
+6. Complete and test issue #304 (institution finance ledger/reconciliation).
+7. Execute the full role and tenant-isolation matrix, then build and inspect platform artifacts.
+8. Only after all gates pass, prepare release notes and downloadable artifacts. Merge/release only with explicit authorization.
+
+## 8. Change log
+
+- 2026-12-18: Rechecked PR #303 metadata, current workflow definition, run #6075, repository Actions artifacts, releases, and open issues #289/#304. Confirmed no artifacts/releases and no recorded workflow steps. Created this persistent progress record so subsequent project reviews can resume from verified state.
