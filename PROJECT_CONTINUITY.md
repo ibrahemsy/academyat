@@ -240,3 +240,13 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أُضيف اختبار widget في `frontend/academiyat_app/test/screens/home_page_test.dart` يحجز نتيجة فحص مساحة المنشئ باستخدام `Completer` ويتحقق من ظهور لوحة الطالب والطلبات قبل اكتمال الفحص، ثم ظهور رابط المالية بعد إرجاع وجود مساحة منشئ.
 - commits: حقن الاعتمادات `ef134049edad39f9dad5fceba6d3f096ac8288ea`؛ اختبار الانحدار `584ce7d375b1890b8ca452ca7feeb7a354598b53`.
 - الاختبار أُضيف إلى المصدر ولم يُنفذ محلياً بعد.
+
+
+## 18. تشديد التحقق من معرّف الأكاديمية في صلاحيات الواجهة — 2026-12-18
+
+- أثناء تدقيق `HomeRoleAccess` وُجد أن عضوية `academy_admin` النشطة تُضيف `academyId` إلى مجموعة صلاحيات الدفع بمجرد أن تكون القيمة غير فارغة؛ لذلك كانت القيمة المكوّنة من مسافات فقط تُعامل كمعرّف صالح.
+- تم تعديل `frontend/academiyat_app/lib/services/home_role_access.dart` لرفض المعرّفات الفارغة بعد `trim()`، وتخزين المعرّف بعد تطبيعه.
+- أضيف اختبار انحدار في `frontend/academiyat_app/test/services/home_role_access_test.dart` يغطي null والسلسلة الفارغة والمسافات فقط، ويتحقق أيضاً من تطبيع المعرّف المحاط بمسافات.
+- commits: إصلاح المصدر `9b87f3cd1e8a6c78a3b79b1e9df581d3d9dd9d85`؛ اختبار الانحدار `3584c4fb63bf335889cf7ed6e7054987013310d3`.
+- هذا المرشح للواجهة ليس حد التفويض الأمني؛ يجب أن تستمر API وقاعدة البيانات في فرض صلاحيات الأكاديمية على كل طلب.
+- لم يتم تشغيل Flutter test أو analyze أو build؛ التغيير والاختبار أُضيفا إلى GitHub ولم يُثبت نجاح التنفيذ.
