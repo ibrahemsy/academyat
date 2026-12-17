@@ -318,5 +318,5 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - إصلاح ملف شاشة مالية المنشئ الذي كان يحتوي على Regex غير مكتمل وكتلة واجهة مكررة بعد إغلاق الصنف، وإزالة الجزء اليتيم لاستعادة بنية Dart سليمة.
 - توحيد تطبيع رموز العملات إلى أحرف كبيرة مع قبول ثلاثة أحرف فقط؛ خيارات نافذة السحب تستبعد الرموز غير الصالحة وتزيل التكرار وترتب العملات.
 - إضافة widget test يغطي رمزاً صغير الأحرف ورمزاً صحيحاً ورمزاً غير صالح.
-- commits: اختبار `564f5a267bb7fd11ac8f3e9619d1a46abba0c204`؛ إصلاح المصدر النهائي `87acffc2ea8bd4bc4cdf3edfc92e3f19b9b6bb60`؛ تحديث الاستمرارية `c1f52ce76fe1846bc3b72eee0e4fd6d6c9fda916`.
+- commits: اختبار `564f5a267bb7fd11ac8f3e9619d1a46abba0c204`؛ إصلاح المصدر `87acffc2ea8bd4bc4cdf3edfc92e3f19b9b6bb60`؛ استعادة `return ListView` وتنظيف المتغير غير المستخدم `255a94997101e50cea0e467a7f42b798dfa2300d` و`ddb6f4b9c741d4ebc43cfc87dd6ab1c53d6274b7`؛ تحديث الاستمرارية `c1f52ce76fe1846bc3b72eee0e4fd6d6c9fda916`.
 - لم يتم تشغيل `flutter test` أو `flutter analyze` أو build؛ لا توجد نتيجة تنفيذ مؤكدة حتى الآن.
