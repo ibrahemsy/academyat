@@ -19,6 +19,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _auth = AuthService();
   bool _busy = false;
   bool _requestSent = false;
+  bool _resetComplete = false;
   bool _showPassword = false;
   String? _error;
 
@@ -68,10 +69,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         newPassword: _password.text,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.')),
-      );
-      Navigator.of(context).maybePop();
+      setState(() => _resetComplete = true);
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -116,7 +114,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 24),
-                      if (hasToken) ...[
+                      if (_resetComplete) ...[\n                        const Card(\n                          child: Padding(\n                            padding: EdgeInsets.all(16),\n                            child: Text(\n                              'تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة. تم إنهاء الجلسات السابقة.',\n                              textAlign: TextAlign.center,\n                            ),\n                          ),\n                        ),\n                      ] else if (hasToken) ...[
                         TextFormField(
                           controller: _token,
                           decoration: const InputDecoration(
@@ -202,7 +200,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                           ),
                         ],
                       ],
-                      if (_error != null) ...[
+                      if (!_resetComplete && _error != null) ...[
                         const SizedBox(height: 16),
                         Text(
                           _error!,
