@@ -464,6 +464,8 @@ public sealed class EducatorStore : IAsyncDisposable
             return (null, "invalid_title");
         if (string.IsNullOrWhiteSpace(issuingOrganization) || issuingOrganization.Length > 300)
             return (null, "invalid_issuing_organization");
+        if (!EducatorProfileInputPolicy.IsValidCountryCode(issuingCountry))
+            return (null, "invalid_issuing_country");
         if (expiresOn.HasValue && issuedOn.HasValue && expiresOn < issuedOn)
             return (null, "invalid_date_range");
         if (!string.IsNullOrWhiteSpace(evidenceStorageKey))
@@ -524,7 +526,7 @@ public sealed class EducatorStore : IAsyncDisposable
         command.Parameters.AddWithValue("credential_type", credentialType);
         command.Parameters.AddWithValue("title", title.Trim());
         command.Parameters.AddWithValue("issuing_organization", issuingOrganization.Trim());
-        command.Parameters.AddWithValue("issuing_country", (object?)issuingCountry?.ToUpperInvariant() ?? DBNull.Value);
+        command.Parameters.AddWithValue("issuing_country", (object?)issuingCountry?.Trim().ToUpperInvariant() ?? DBNull.Value);
         command.Parameters.AddWithValue("issued_on", (object?)issuedOn ?? DBNull.Value);
         command.Parameters.AddWithValue("expires_on", (object?)expiresOn ?? DBNull.Value);
         command.Parameters.AddWithValue("evidence", (object?)evidenceStorageKey ?? DBNull.Value);
