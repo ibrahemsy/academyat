@@ -321,7 +321,11 @@ class AuthService {
       body: jsonEncode({'token': token.trim(), 'newPassword': newPassword}),
     ).timeout(const Duration(seconds: 20));
 
-    if (response.statusCode == 200) return;
+    if (response.statusCode == 200) {
+      // A successful reset revokes refresh sessions server-side; clear this device too.
+      await clearToken();
+      return;
+    }
     final body = response.body.isEmpty
         ? <String, dynamic>{}
         : jsonDecode(utf8.decode(response.bodyBytes));
