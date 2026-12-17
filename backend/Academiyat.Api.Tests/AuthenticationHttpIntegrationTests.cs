@@ -100,8 +100,22 @@ public sealed class AuthenticationHttpIntegrationTests : IAsyncLifetime
             // A correctly signed old student token is rejected after the database role changes.
             _client.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", _tokens.Create(user));
-            using var staleRoleResponse = await _client.GetAsync("/api/v1/auth/me");
-            Assert.Equal(HttpStatusCode.Unauthorized, staleRoleResponse.StatusCode);
+            using (var staleRoleResponse = await _client.GetAsync("/api/v1/auth/me"))
+                Assert.Equal(HttpStatusCode.Unauthorized, staleRoleResponse.StatusCode);
+
+            await using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                await using var deactivate = new NpgsqlCommand(
+                    "UPDATE academy_users SET is_active = false WHERE id = @id;", connection);
+                deactivate.Parameters.AddWithValue("id", user.Id);
+                Assert.Equal(1, await deactivate.ExecuteNonQueryAsync());
+            }
+
+            _client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", _tokens.Create(promotedUser));
+            using var inactiveResponse = await _client.GetAsync("/api/v1/auth/me");
+            Assert.Equal(HttpStatusCode.Unauthorized, inactiveResponse.StatusCode);
         }
         finally
         {
