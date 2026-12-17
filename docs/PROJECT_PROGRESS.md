@@ -337,3 +337,12 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - إضافة اختبارات وحدات لرموز الدول، القيم Unicode غير المقبولة، والقوائم التي تتجاوز الحدود.
 - commits: `88953b53f9f210000eb99b1f6b1c4f3d4521f5c5` (policy)، `f119e2b02cd3f1cf7cca3a4fab382f1f5bc26efc` (store)، `5b9bfa5236c40901e5ad39864bbf45ac511c6353` (tests)، `c7659cd68a9519cc0be5f96c511975186d45cfe3` (continuity).
 - لم يتم تشغيل `dotnet test` أو `dotnet build`؛ لا توجد نتيجة تنفيذ مؤكدة.
+
+
+## 30. إعادة تقديم طلب انتساب المدرّس — 2026-12-18
+
+- السماح بإعادة تقديم طلب الانتساب بعد حالتي `rejected` و`ended` فقط، مع تصفير حقول الموافقة والتواريخ وإرجاع الحالة إلى `pending`.
+- الطلبات المعلقة والنشطة والموقوفة لا تُفتح تلقائياً؛ عند التعارض لا يُرجع API نجاحاً بلا سجل.
+- إضافة سياسة واختبارات حالات الانتساب.
+- commits: `c6d798b72c856debdd557f923c988ba007bbdc82` (policy)، `d35bae0fe1aa5465d5597e3070bf92c607eee0c2` (store)، `e8321e70fb6dcbcc28c54f89fd77c263e8877da4` (tests)، `8e2fe536353c2e0c003c45f2b1fc27aec6eabea2` (continuity).
+- لم يتم تشغيل `dotnet test` أو اختبارات PostgreSQL؛ يلزم التحقق التنفيذي.
