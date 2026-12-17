@@ -126,3 +126,17 @@ Added `.github/workflows/smoke-test.yml` on the PR branch in commit `bccaabe2654
 - The repository/account Billing and Actions settings remain inaccessible through the available GitHub integration. No spending limit, payment state, or Actions permission was read or changed.
 
 Next diagnostic evidence required: whether this workflow appears under Actions and whether its single job reaches the first step. A successful run proves runner allocation works for this minimal workflow; a failure before steps confirms the issue is broader than the application build steps, but does not alone identify billing versus policy/service restrictions.
+
+
+## 12. Runner smoke-test result — 2026-12-18
+
+A subsequent GitHub Actions lookup for commit `bccaabe26549fef8850a634beef7ffd37601665e` found two runs:
+
+- Runner Smoke Test, run #1, run ID `50168080794`: completed with conclusion `failure`.
+- Academiyat CI, run #6088, run ID `50168080549`: completed with conclusion `failure`; all six jobs failed.
+- The job metadata returned no step list (`steps: null`) for the smoke job or the six CI jobs.
+- A request for the smoke job log (job ID `154708500887`) returned GitHub storage error `404 BlobNotFound`; no diagnostic log text was available.
+- Therefore the smoke workflow did run, but it did not provide evidence that the runner reached its shell step. The failure is consistent with a pre-step job/runner failure, but the exact cause (account policy, billing/spending controls, runner availability, or another GitHub-side restriction) is **not established**.
+- No source-code change, Actions setting, billing setting, merge, or release was made as part of this diagnosis.
+
+Next required action: inspect the failed Runner Smoke Test run in the GitHub Actions UI and its run-level annotations/details, then inspect repository Actions permissions and account billing/spending controls in the owner's GitHub interface. Do not infer a specific billing cause without visible evidence. Once the runner issue is resolved, rerun the smoke test first, then the full CI.
