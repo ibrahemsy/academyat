@@ -5,7 +5,7 @@ Repository: `ibrahemsy/academyat`
 Working PR: [#303](https://github.com/ibrahemsy/academyat/pull/303)  
 Branch: `test/flutter-institution-role-access-matrix`  
 Base: `fix/ci-dedupe-branch-runs`  
-Reviewed head: `e3d15c22060190229e0ddb62b2334e66864fb0a1`
+Reviewed head: `fe1698018e3c22566bf9b8d7bc666336fecd5e7a`
 
 > Update this document at the beginning and end of each substantial project continuation. A source inspection is not a substitute for a successful build, automated test, database execution, or end-to-end test.
 
@@ -201,3 +201,11 @@ Findings:
 - The progress record's previous reviewed-head value was stale; this entry records the actual PR head at review time: `${head}`.
 
 PR #303 remains open, draft, and unmerged. GitHub Actions execution remains blocked by the exact account billing/spending annotation already recorded above; therefore source inspection must not be represented as successful CI.
+
+
+## 17. Documentation synchronization — 2026-12-18
+
+- Updated `PROJECT_CONTINUITY.md` in commit `b61f3b17acbb9bf8309801ed839b4bf3484e1e6e` with the identity/account-recovery source audit.
+- Updated this progress record in commit `fe1698018e3c22566bf9b8d7bc666336fecd5e7a` with the same findings and corrected the previously stale reviewed-head field.
+- Current PR head after these documentation commits: `fe1698018e3c22566bf9b8d7bc666336fecd5e7a`.
+- PR remains open/draft/unmerged. No code tests or builds were run by these documentation-only commits.
