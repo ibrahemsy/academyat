@@ -115,3 +115,22 @@
 - المطلوب: فتح Actions → Runner Smoke Test → run #1 → الوظيفة الفاشلة، ثم نسخ نص الخطأ الأحمر أو تفاصيل annotations. ومراجعة Settings → Actions → General وإعدادات Billing/spending من حساب مالك المستودع دون مشاركة أي معلومات دفع أو أسرار.
 
 الحالة: PR #303 مفتوح كمسودة وغير مدمج؛ لا توجد حزمة Windows أو artifacts مثبتة؛ النسخة النهائية غير جاهزة.
+
+
+## 10. السبب الجذري المؤكد لتعطل GitHub Actions — 2026-12-18
+
+أرسل مالك المستودع نص Annotation الفعلي من GitHub:
+
+`The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings`
+
+إذن السبب المؤكد هو قيد متعلق بمدفوعات حساب GitHub أو حد الإنفاق الخاص به. GitHub لم يبدأ الوظائف؛ لذلك لا يجوز تفسير فشل CI على أنه خطأ في كود Flutter أو Backend، ولا توجد نتيجة تثبت نجاح البناء أو الاختبارات.
+
+**إجراء مالك الحساب:**
+1. GitHub Settings → Billing & plans.
+2. مراجعة حالة المدفوعات ومعالجة أي دفعة مرفوضة/مستحقة من واجهة GitHub الرسمية، أو مراجعة حد إنفاق Actions وتعديله عند الحاجة.
+3. التأكد من الحساب أو المؤسسة المالكة للمستودع ومن ميزانية Actions.
+4. بعد إزالة القيد، تشغيل Runner Smoke Test أولاً والتأكد من ظهور `RUNNER_SMOKE_TEST_OK`، ثم تشغيل Academiyat CI كاملاً.
+
+لم أطلع على إعدادات الفوترة ولم أغيرها. لم يتغير كود التطبيق في هذا التشخيص. PR #303 ما زال مفتوحاً كمسودة وغير مدمج. لا توجد بعد حزمة Windows أو artifacts أو إصدار نهائي مثبت.
+
+**بوابة الاستئناف:** لا نعيد محاولات البناء قبل أن يزيل مالك الحساب قيد الدفع/الإنفاق. بعد ذلك نتحقق من Runner ثم ننفذ اختبارات المشروع الفعلية ونصلح أي أخطاء برمجية تظهر.
