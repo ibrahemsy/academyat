@@ -140,3 +140,17 @@ A subsequent GitHub Actions lookup for commit `bccaabe26549fef8850a634beef7ffd37
 - No source-code change, Actions setting, billing setting, merge, or release was made as part of this diagnosis.
 
 Next required action: inspect the failed Runner Smoke Test run in the GitHub Actions UI and its run-level annotations/details, then inspect repository Actions permissions and account billing/spending controls in the owner's GitHub interface. Do not infer a specific billing cause without visible evidence. Once the runner issue is resolved, rerun the smoke test first, then the full CI.
+
+
+## 13. Follow-up from repository Actions page — 2026-12-18
+
+The repository owner supplied the Actions page listing showing the smoke workflow and repeated Academiyat CI failures. GitHub API follow-up confirms:
+
+- Academiyat CI run #6090, run ID `50168122302`, associated with commit `fdc0f93c2118ae2c8ac299b3a06034b94e50c1ff`, completed with failure.
+- Run #6090 contains six failed jobs: `build-ios`, `build-api`, `build-windows`, `analyze-flutter`, `validate-json`, and `test-learning-ai`. Every job returned `steps: null`.
+- The Actions page supplied by the owner also shows PR-triggered run #6091 failed. The PR remains open and draft; no merge was performed.
+- Log downloads for all six jobs in #6090 and for the smoke job again returned storage `404 BlobNotFound`. No actionable failure message is available through the current integration.
+- Correction to section 11: the smoke workflow was subsequently observed as run #1 and failed; it is not merely pending. See section 12 for the result.
+- Repeated CI runs have not reached observable build/test steps. Further code changes or repeated reruns are not a rational next diagnostic step until the GitHub-side startup error is exposed and resolved.
+
+Owner action: open run #1, select the failed job, and provide the exact red error text shown in the job summary/run annotations (not just the overall red “failed” status). Also inspect repository Settings → Actions → General and account/org billing/spending controls. Do not share payment credentials or secrets.
