@@ -31,6 +31,12 @@ if (-not $dotnetVersion.StartsWith("10.")) { throw "Backend targets .NET 10; det
 Invoke-Step "Import legacy curriculum" { python tools/content/import_legacy_curriculum.py }
 Invoke-Step "Test curriculum conversion" { python -m unittest discover -s tools/content -p "test_*.py" }
 Invoke-Step "Validate split curriculum" { python tools/content/validate_curriculum.py --expected-programming-courses 68 --expected-programming-levels 340 }
+Invoke-Step "Ensure generated curriculum files are committed" {
+    git diff --exit-code -- content/academies/programming/courses content/catalog/courses-index.json
+    if ($LASTEXITCODE -ne 0) { throw "Curriculum generation changed tracked files; commit the generated output before validation." }
+    $untracked = git ls-files --others --exclude-standard -- content/academies/programming/courses content/catalog/courses-index.json
+    if ($untracked) { throw "Generated curriculum files are missing from version control:`n$untracked" }
+}
 Invoke-Step "Validate JSON and generated document counts" {
 @'
 import json
@@ -53,7 +59,7 @@ $postgresName = "academiyat-local-ci-postgres"
 $existing = docker ps -a --filter "name=^/$postgresName$" --format "{{.Names}}"
 if ($existing) { throw "Container $postgresName already exists; inspect/remove it before retrying." }
 Invoke-Step "Start disposable PostgreSQL 16" {
-    docker run --detach --name $postgresName --env POSTGRES_DB=academiyat_test --env POSTGRES_USER=postgres --env POSTGRES_PASSWORD=postgres --publish 5432:5432 postgres:16
+    docker run --detach --name $postgresName --env POSTGRES_DB=academiyat_test --env POSTGRES_USER=postgres --env POSTGRES_PASSWORD=postgres --publish 127.0.0.1::5432 postgres:16
 }
 try {
     $ready = $false
@@ -62,8 +68,12 @@ try {
         if ($LASTEXITCODE -eq 0) { $ready = $true; break }
         Start-Sleep -Seconds 2
     }
-    if (-not $ready) { throw "PostgreSQL did not become ready on localhost:5432." }
-    $env:ACADEMIYAT_TEST_CONNECTION_STRING = "Host=localhost;Port=5432;Database=academiyat_test;Username=postgres;Password=postgres"
+    if (-not $ready) { throw "PostgreSQL did not become ready in its container." }
+    $published = docker port $postgresName 5432/tcp
+    if ($LASTEXITCODE -ne 0 -or -not $published) { throw "Could not determine the published PostgreSQL port." }
+    $hostPort = [int](($published | Select-Object -First 1) -split ":")[-1]
+    Write-Host "PostgreSQL test port: 127.0.0.1:$hostPort"
+    $env:ACADEMIYAT_TEST_CONNECTION_STRING = "Host=127.0.0.1;Port=$hostPort;Database=academiyat_test;Username=postgres;Password=postgres"
     Invoke-Step "Build ASP.NET Core API (.NET 10)" { dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release }
     Invoke-Step "Run API security and integration tests" { dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release }
 }
