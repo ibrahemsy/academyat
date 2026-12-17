@@ -3,17 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:academiyat_app/screens/auth/forgot_password_page.dart';
 
 void main() {
-  testWidgets('password recovery does not simulate an unavailable reset flow',
+  testWidgets('password reset token opens the secure new-password form',
       (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: const ForgotPasswordPage(),
+      const MaterialApp(
+        home: ForgotPasswordPage(initialToken: 'test-reset-token'),
       ),
     );
 
-    expect(find.text('استعادة كلمة المرور غير متاحة حالياً'), findsOneWidget);
-    expect(find.textContaining('لن نطلب منك رمزاً غير صالح'), findsOneWidget);
-    expect(find.byType(TextFormField), findsNothing);
-    expect(find.text('العودة إلى تسجيل الدخول'), findsOneWidget);
+    expect(find.text('تعيين كلمة مرور جديدة'), findsOneWidget);
+    expect(find.text('رمز الاستعادة'), findsOneWidget);
+    expect(find.text('كلمة المرور الجديدة'), findsOneWidget);
+    expect(find.text('تأكيد كلمة المرور الجديدة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
