@@ -101,6 +101,15 @@ try {
 
     Write-Section "4. Flutter desktop client"
     $flutterDir = Join-Path $repoRoot "frontend\academiyat_app"
+    if (-not $SkipWindowsRelease -and -not [string]::IsNullOrWhiteSpace($ApiBaseUrl)) {
+        if (-not $ApiBaseUrl.StartsWith("https://", [System.StringComparison]::OrdinalIgnoreCase)) {
+            $script:Failures.Add("Windows Release build requires an HTTPS ACADEMIYAT_API_URL")
+            Write-Host "FAILED: ACADEMIYAT_API_URL must start with https://." -ForegroundColor Red
+        } else {
+            # Match the repository's Windows CI order: create platform files before resolving packages.
+            Invoke-Checked "Generate Windows desktop scaffolding" "flutter" @("create", "--platforms=windows", "--project-name", "academiyat_app", "--org", "com.academiyat", ".") $flutterDir | Out-Null
+        }
+    }
     Invoke-Checked "Resolve Flutter packages" "flutter" @("pub", "get") $flutterDir | Out-Null
     Invoke-Checked "Built-in runtime dependency audit" "python" @("tools/mobile/verify_builtin_runtime.py") | Out-Null
     Invoke-Checked "Flutter unit/widget tests" "flutter" @("test") $flutterDir | Out-Null
@@ -111,10 +120,8 @@ try {
             $script:Skipped.Add("Windows Release build (set ACADEMIYAT_API_URL to the real HTTPS API origin)")
             Write-Warning "Windows Release build skipped: the project requires a real HTTPS ACADEMIYAT_API_URL. No placeholder URL will be embedded."
         } elseif (-not $ApiBaseUrl.StartsWith("https://", [System.StringComparison]::OrdinalIgnoreCase)) {
-            $script:Failures.Add("Windows Release build requires an HTTPS ACADEMIYAT_API_URL")
-            Write-Host "FAILED: ACADEMIYAT_API_URL must start with https://." -ForegroundColor Red
+            # The invalid value was already recorded above; do not attempt a release build.
         } else {
-            Invoke-Checked "Generate Windows desktop scaffolding" "flutter" @("create", "--platforms=windows", "--project-name", "academiyat_app", "--org", "com.academiyat", ".") $flutterDir | Out-Null
             Invoke-Checked "Build Windows Release" "flutter" @("build", "windows", "--release", "--dart-define=ACADEMIYAT_API_URL=$ApiBaseUrl") $flutterDir | Out-Null
         }
     } else {
