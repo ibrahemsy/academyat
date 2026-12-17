@@ -5,7 +5,7 @@ Repository: `ibrahemsy/academyat`
 Working PR: [#303](https://github.com/ibrahemsy/academyat/pull/303)  
 Branch: `test/flutter-institution-role-access-matrix`  
 Base: `fix/ci-dedupe-branch-runs`  
-Reviewed head: `fe1698018e3c22566bf9b8d7bc666336fecd5e7a`
+Reviewed head: `20a4ec60b380b1bffadefbdb85644c7a2412fadc`
 
 > Update this document at the beginning and end of each substantial project continuation. A source inspection is not a substitute for a successful build, automated test, database execution, or end-to-end test.
 
@@ -209,3 +209,16 @@ PR #303 remains open, draft, and unmerged. GitHub Actions execution remains bloc
 - Updated this progress record in commit `fe1698018e3c22566bf9b8d7bc666336fecd5e7a` with the same findings and corrected the previously stale reviewed-head field.
 - Current PR head after these documentation commits: `fe1698018e3c22566bf9b8d7bc666336fecd5e7a`.
 - PR remains open/draft/unmerged. No code tests or builds were run by these documentation-only commits.
+
+
+## 18. Institution finance gap verification — 2026-12-18
+
+Reviewed source and SQL migration inventory for Issue #304 at PR head `20a4ec60b380b1bffadefbdb85644c7a2412fadc`:
+- Institution API routes cover institution profile, invitation lifecycle, membership administration, ownership transfer/recovery, academy linking, and academic reports. No institution-scoped finance route was found.
+- The institution foundation, invitation lifecycle, and reporting-index migrations create tenant membership/link/audit structures only; no institution ledger, financial account, invoice, settlement, or reconciliation schema is present.
+- The Flutter institution workspace exposes `institution_finance` as an invitation role but has no institution finance ledger/transaction/invoice/reconciliation workspace in the reviewed page.
+- Platform/creator billing is a separate domain and does not satisfy institution-level accounting or tenant-scoped access.
+- Issue #304 remains open and unimplemented. No partial finance schema/API was added because attribution, currency/minor-unit semantics, manual-payment/refund linkage, idempotency, and authorization must be designed as one transactional domain.
+- No database, API, Flutter, or integration tests were executed during this source-only audit.
+
+PR #303 remains open/draft/unmerged. Current source review head: `20a4ec60b380b1bffadefbdb85644c7a2412fadc`.
