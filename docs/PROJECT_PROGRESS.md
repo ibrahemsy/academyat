@@ -5,7 +5,7 @@ Repository: `ibrahemsy/academyat`
 Working PR: [#303](https://github.com/ibrahemsy/academyat/pull/303)  
 Branch: `test/flutter-institution-role-access-matrix`  
 Base: `fix/ci-dedupe-branch-runs`  
-Reviewed head: `8d4072dbbdce572137ebc56e941d8fecbeabdf39`
+Reviewed head: `07b8e34501435e24d0972856fd8423f2d52daa15`
 
 > Update this document at the beginning and end of each substantial project continuation. A source inspection is not a substitute for a successful build, automated test, database execution, or end-to-end test.
 
@@ -99,3 +99,17 @@ The PR remains open, draft, and unmerged. The current workflow still targets sta
 A separate repository-root file `PROJECT_CONTINUITY.md` also exists and contains a continuity summary. This `docs/PROJECT_PROGRESS.md` remains the detailed release-gate record; keep both records aligned when updating project status.
 
 No application source code was changed in this continuation. No merge, deployment, or release was performed.
+
+
+## 10. Latest continuation check — 2026-12-18 (run #6083)
+
+The current PR #303 head was rechecked as `07b8e34501435e24d0972856fd8423f2d52daa15`. The associated pull-request workflow run is #6083, ID `50167401110`.
+
+- Run #6083 completed with failure.
+- All six jobs (`build-ios`, `build-windows`, `build-api`, `validate-json`, `analyze-flutter`, and `test-learning-ai`) report an empty `steps` array.
+- The jobs show runner ID `0` and no runner name; this is consistent with the earlier pre-step startup failure pattern, but does not establish the underlying cause.
+- No build/test command can be considered executed from this run. No artifact or release can be claimed from it.
+- Issues #289 (password recovery/email verification) and #304 (institution finance ledger/reconciliation) remain open and represent unfinished product capabilities.
+- PR #303 remains open, draft, and unmerged.
+
+This entry updates the evidence only; no application source code, Actions settings, merge state, or release was changed.
