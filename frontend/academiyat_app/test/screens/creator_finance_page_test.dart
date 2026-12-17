@@ -67,6 +67,14 @@ void main() {
     expect(find.textContaining('لا توجد قيود عمولات مسجلة حتى الآن.'), findsOneWidget);
     expect(find.text('لا توجد قيود عمولات.'), findsOneWidget);
     expect(find.text('لا توجد طلبات سحب مسجلة.'), findsOneWidget);
+    expect(
+      find.text('لا يوجد رصيد متاح للسحب حالياً. يظهر طلب السحب عند توفر رصيد متاح بعملة صالحة.'),
+      findsOneWidget,
+    );
+    final payoutButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'طلب سحب الأرباح'),
+    );
+    expect(payoutButton.onPressed, isNull);
     expect(tester.takeException(), isNull);
   });
 
