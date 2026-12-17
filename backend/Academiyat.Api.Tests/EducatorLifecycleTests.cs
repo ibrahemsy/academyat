@@ -108,4 +108,27 @@ public sealed class EducatorLifecycleTests
             Array.Empty<string>(), 20, 16));
     }
 
+
+    [Theory]
+    [InlineData("rejected", true)]
+    [InlineData("ended", true)]
+    [InlineData("pending", false)]
+    [InlineData("active", false)]
+    [InlineData("suspended", false)]
+    [InlineData("unknown", false)]
+    [InlineData(null, false)]
+    public void EducatorAffiliationResubmissionPolicy_OnlyReopensRejectedOrEnded(
+        string? status, bool expected)
+    {
+        Assert.Equal(expected, EducatorAffiliationResubmissionPolicy.CanResubmit(status));
+    }
+
+    [Fact]
+    public void EducatorAffiliationResubmissionPolicy_UsesOnlyTerminalResubmittableStates()
+    {
+        Assert.Equal(
+            new[] { "rejected", "ended" },
+            EducatorAffiliationResubmissionPolicy.ResubmittableStatuses);
+    }
+
 }
