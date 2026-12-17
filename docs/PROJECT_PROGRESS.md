@@ -259,3 +259,13 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - اختبارات الدور مكتوبة لتغطية حالات الوصول والرفض، لكن لم يتم تشغيلها في هذه الجلسة. لا يوجد ادعاء نجاح Flutter/.NET/PostgreSQL build أو tests.
 - تم توثيق النتائج في `PROJECT_CONTINUITY.md` في commit `5e2eb2ca3bc1c4f814d0cccc0792e50dd93a9569`.
 - رأس الفرع بعد إضافة سجل التدقيق: `5e2eb2ca3bc1c4f814d0cccc0792e50dd93a9569`.
+
+
+## 21. تدقيق تنقل الأدوار وإصلاح تحميل الصلاحيات — 2026-12-18
+
+- راجعت `AcademiyatHomePage`, `AuthService.fetchCurrentUser()`, `/api/v1/auth/me`, `HomeRoleAccess` واختبارات صلاحيات الدور.
+- وثّقت روابط المساحات بحسب أدوار الطالب والمدرس ومدير الأكاديمية والمؤسسة والمنشئ والمشرف العام في `PROJECT_CONTINUITY.md`.
+- أصلحت تأخر ظهور روابط مساحات الأدوار: ملف الحساب والصلاحيات يُنشر الآن فور وصول `/auth/me`، بينما فحص مساحة المنشئ الاختياري يحدث لاحقاً ولا يحجب المساحات الأخرى.
+- ملف التعديل: `frontend/academiyat_app/lib/screens/catalogue/home_page.dart`؛ commit الإصلاح `e9ca38adc29049c2c0d29573434f529bccfdb513`.
+- توثيق المراجعة والإصلاح في `PROJECT_CONTINUITY.md` commit `e3b7d7def55004c74d7af28a64e78f32b5329f70`.
+- لم تُشغّل اختبارات Flutter أو analyze أو build في هذه الجلسة؛ لا يُسجل نجاح تشغيل غير منفذ.
