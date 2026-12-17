@@ -33,8 +33,8 @@ class HomeRoleAccess {
             final academyId = item['academyId']?.toString();
             if (role == 'academy_admin' &&
                 academyId != null &&
-                academyId.isNotEmpty) {
-              academyAdminIds.add(academyId);
+                academyId.trim().isNotEmpty) {
+              academyAdminIds.add(academyId.trim());
             }
           }
         }
