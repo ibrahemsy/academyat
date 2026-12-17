@@ -111,4 +111,38 @@ void main() {
     expect(find.text('متاح • EUR'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('payout currency choices exclude invalid codes and normalize valid codes',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: CreatorFinancePage(loadFinance: () async => {
+        'balances': [
+          {'status': 'available', 'currencyCode': 'usd'},
+          {'status': 'available', 'currencyCode': 'invalid-code'},
+          {'status': 'available', 'currencyCode': 'EUR'},
+        ],
+        'recentCommissions': [],
+        'payoutRequests': [],
+      }),
+    ));
+    await tester.pumpAndSettle();
+
+    final payoutButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'طلب سحب الأرباح'),
+    );
+    expect(payoutButton.onPressed, isNotNull);
+
+    await tester.tap(find.text('طلب سحب الأرباح'));
+    await tester.pumpAndSettle();
+
+    final currencyDropdown = tester.widget<DropdownButton<String>>(
+      find.byType(DropdownButton<String>).first,
+    );
+    expect(
+      currencyDropdown.items!.map((item) => item.value).toList(),
+      ['EUR', 'USD'],
+    );
+    expect(tester.takeException(), isNull);
+  });
+
 }
