@@ -354,3 +354,11 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - التغيير في `EducatorCreatorEndpoints.cs` عبر الدالة `ToEducatorStoreError`.
 - commit: `6a5ad1a65b565cb5a433a8c6965c85a259b59a37`.
 - لم يتم تشغيل `dotnet test` أو `dotnet build`.
+
+## 32. توحيد رمز بلد إصدار الشهادة — 2026-12-18
+
+- التحقق من `issuingCountry` في بيانات الشهادة المهنية باستخدام سياسة رمز الدولة ASCII ذات الحرفين.
+- تطبيع القيمة بإزالة المسافات وتحويلها إلى uppercase قبل التخزين؛ القيم غير الصالحة تُرفض.
+- إضافة اختبارات للقيم الصحيحة والاختيارية وUnicode والرموز غير المكتملة/الزائدة.
+- commits: `9e8096f568180235d405eda0e9da24deac238e09` (المصدر)، `3632b4a2e2e595e42ce9d15a79e722e06628eecc` (الاختبارات).
+- لم يتم تشغيل `dotnet test` أو `dotnet build`.
