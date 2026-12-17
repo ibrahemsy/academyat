@@ -269,3 +269,12 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيف تأكيد widget test في حالة السجل المالي الفارغ بأن الزر معطل وأن الرسالة تظهر.
 - commits: تعديل الشاشة 373e25db297d732f2f0888c9f91293237fe06f59؛ اختبار الواجهة eb50c160cc2e16ce1a090edbd5b67a5fc2caa1d8.
 - المراجعة المصدرية لا تثبت تشغيل PostgreSQL integration tests أو Flutter tests؛ لم تُشغّل الاختبارات أو analyze أو build في هذه الجلسة.
+
+
+## 21. عزل سياسة انتقال حالات طلبات سحب المنشئ — 2026-12-18
+
+- راجعت قائمة طلبات السحب الإدارية وانتقالات الحالة في CreatorWorkspaceStore. الحالات المسموحة محددة: requested→under_review/rejected، under_review→approved/rejected، approved→processing/rejected، processing→paid/failed؛ والحالات النهائية لا تقبل إعادة فتحها.
+- أخرجت قواعد الانتقال من داخل مخزن البيانات إلى CreatorPayoutTransitionPolicy حتى تصبح مستقلة وقابلة للاختبار دون اتصال قاعدة البيانات. المخزن يستدعي السياسة نفسها قبل تنفيذ تحديث SQL، ولا تتغير قواعد الانتقال.
+- أضيفت اختبارات تغطي جميع الانتقالات المسموحة، والقفز فوق المراحل، وإعادة الحالة النهائية، والحالات المجهولة/null.
+- commits: `114d0dcf9736e29b644afe9a0346c477f178f3a5` (توصيل المخزن بالسياسة)، `9ceb75d2cd3d38aca9fa89b38f4f6d3595218568` (السياسة)، `6f90002daf6e664121677f219b5701ae6977c27c` (الاختبارات).
+- لم يتم تشغيل dotnet test أو build؛ لم تُنفذ اختبارات فعلية بعد.
