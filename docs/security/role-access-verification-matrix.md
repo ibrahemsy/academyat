@@ -74,7 +74,7 @@ An initial route-level test host has now been added:
 
 - `backend/Academiyat.Api.Tests/AuthenticationHttpIntegrationTests.cs` uses `WebApplicationFactory<Program>` and the production JWT bearer pipeline.
 - It uses the configured PostgreSQL test database and creates/deletes a unique test account.
-- Covered assertions: anonymous profile request → 401; authenticated student profile request → 200; student request to SuperAdmin institution listing → 403; persisted promotion to super_admin with a matching token → 200; stale student-role token after the database role change → 401.
+- Covered assertions: anonymous profile request → 401; authenticated student profile request → 200; student request to SuperAdmin institution listing → 403; persisted promotion to super_admin with a matching token → 200; stale student-role token after the database role change → 401. Marking the account inactive also causes a newly signed token to be rejected (401).
 - The test is PostgreSQL-gated and is included by the local Windows validation script, which sets `ACADEMIYAT_TEST_CONNECTION_STRING` before running `dotnet test`.
 
 This test source has **not yet been executed**. Do not count these cases as passed until a local Windows run completes successfully. It is a narrow proof of the HTTP/JWT/role-policy path, not completion of the full role matrix.
