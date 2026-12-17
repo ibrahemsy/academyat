@@ -269,3 +269,11 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - ملف التعديل: `frontend/academiyat_app/lib/screens/catalogue/home_page.dart`؛ commit الإصلاح `e9ca38adc29049c2c0d29573434f529bccfdb513`.
 - توثيق المراجعة والإصلاح في `PROJECT_CONTINUITY.md` commit `e3b7d7def55004c74d7af28a64e78f32b5329f70`.
 - لم تُشغّل اختبارات Flutter أو analyze أو build في هذه الجلسة؛ لا يُسجل نجاح تشغيل غير منفذ.
+
+
+## 22. اختبار انحدار لتحميل مساحات الأدوار — 2026-12-18
+
+- أضيف حقن اختياري لمحمّل ملف الحساب ومحمّل مساحة المنشئ في `AcademiyatHomePage` لتسهيل الاختبار الحتمي، مع الإبقاء على `AuthService` كمسار الإنتاج الافتراضي.
+- أضيف اختبار widget يستخدم `Completer` لإثبات أن روابط الطالب تظهر قبل اكتمال فحص مساحة المنشئ، وأن رابط مالية المنشئ يظهر بعد نجاح ذلك الفحص.
+- commits: `ef134049edad39f9dad5fceba6d3f096ac8288ea` (testability injection)، `584ce7d375b1890b8ca452ca7feeb7a354598b53` (regression test)، وتوثيق الاستمرارية `a1bdf966f1ccea031d60cd179d9f0e38b9357924`.
+- لم يتم تشغيل الاختبار أو `flutter analyze` بعد؛ تمت مراجعة التعديلات ومراجع الملفات عبر GitHub فقط.
