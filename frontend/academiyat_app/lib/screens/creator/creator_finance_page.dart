@@ -222,7 +222,6 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
             final commissions = (data['recentCommissions'] as List? ?? const []).whereType<Map>().toList();
             final payouts = (data['payoutRequests'] as List? ?? const []).whereType<Map>().toList();
             final hasWithdrawableBalance = balances.any((item) {
-              final currency = item['currencyCode']?.toString().trim() ?? '';
               return item['status'] == 'available' &&
                   _normalizedCurrencyCode(item['currencyCode']) != null;
             });
