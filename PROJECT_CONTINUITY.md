@@ -344,3 +344,17 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - فجوة رئيسية: لم يظهر في المراجعة الحالية اختبار HTTP متكامل يغطي مصفوفة السماح/الرفض لكل endpoint مع PostgreSQL؛ اختبارات Flutter لا تكفي لإثبات أمن API.
 - آخر commit على الفرع: `c3469f4d0414cadcfb49dc1bfe60fe5f1b0dcc37`.
 - PR #303 ما زال مفتوحاً كمسودة وغير مدمج. لم يتم تشغيل السكربت على Windows فعلياً، ولم يتم تشغيل dotnet/Flutter/pytest أو إنتاج مثبت نهائي. لا تعتبر هذه الفحوص ناجحة قبل تشغيلها وتسجيل النتائج.
+
+
+## 29. تدقيق بنية اختبارات HTTP لصلاحيات API — 2026-12-18
+
+- جرى فحص مشروع backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj ومحتويات مجلد الاختبارات على فرع ci/local-windows-validation-kit.
+- المشروع يستهدف net10.0 ويرتبط بمشروع API وASP.NET Core shared framework، لكنه لا يحتوي على مرجع Microsoft.AspNetCore.Mvc.Testing أو Microsoft.AspNetCore.TestHost.
+- جرد المجلد أكد وجود 34 ملف اختبار C#، دون وجود WebApplicationFactory أو TestServer أو fixture لعميل HTTP أو فئة اختبارات route authorization.
+- SqlMigrationIntegrationTests.cs اختبارات تكامل حقيقية مع PostgreSQL على مستوى IdentityStore والمخططات والترحيلات والجلسات؛ لكنها لا تمر عبر HTTP middleware أو JWT bearer أو endpoint routing.
+- CourseSecurityTests.cs تستدعي الخدمات مباشرةً وتختبر منطق التقييم ومحتوى الملفات، وليست اختبارات HTTP.
+- تمت مراجعة قيود بدء تشغيل API: Program.cs يهيئ قاعدة البيانات عند بدء التطبيق، كما يعيد JWT bearer التحقق من الدور النشط المحفوظ في قاعدة البيانات. لذلك يجب أن يستخدم مضيف الاختبار PostgreSQL حقيقياً وهوية وعضويات محفوظة وتحقق JWT الإنتاجي.
+- أضيفت وثيقة التنفيذ المرحلي docs/security/api-http-integration-test-plan.md، وتم تحديث docs/security/role-access-verification-matrix.md بنتائج التدقيق والتمييز بين اختبارات مخزن البيانات واختبارات HTTP.
+- لم يتم بعد إنشاء WebApplicationFactory أو إضافة اختبارات HTTP أو تشغيلها؛ لا تعتبر صلاحيات المسارات متحققة بالكامل حتى تنفيذ الخطة واجتيازها.
+- commits: وثيقة الخطة bf724c0b34fa8c0e41a1cee8161bf458ab68dba1؛ تحديث مصفوفة الصلاحيات b04938ec6f4a264f5fd47f3c82fc5a28136ee27c.
+- آخر commit بعد تحديث سجل الاستمرارية سيُثبت بعد الحفظ والتحقق.
