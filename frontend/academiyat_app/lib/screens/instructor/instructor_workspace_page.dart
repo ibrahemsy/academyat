@@ -70,10 +70,15 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
         })
         .toList();
 
+    final academyAdminIds = memberships
+        .where((membership) => membership['role'] == 'academy_admin')
+        .map((membership) => membership['academyId']?.toString().trim() ?? '')
+        .where((academyId) => academyId.isNotEmpty)
+        .toSet();
     final courses = <Map<String, dynamic>>[];
     final seen = <String>{};
     for (final membership in memberships) {
-      final academyId = membership['academyId']?.toString() ?? '';
+      final academyId = membership['academyId']?.toString().trim() ?? '';
       if (academyId.isEmpty) continue;
 
       final response = await http.get(
@@ -104,7 +109,7 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
         if (item is! Map) continue;
         final course = Map<String, dynamic>.from(item);
         course['academyId'] ??= academyId;
-        course['canCreateLevel'] = membership['role'] == 'academy_admin';
+        course['canCreateLevel'] = academyAdminIds.contains(academyId);
         final courseId = course['id']?.toString() ?? '';
         if (courseId.isEmpty) continue;
         final key = '$academyId/$courseId';
