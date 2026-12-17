@@ -358,3 +358,17 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - لم يتم بعد إنشاء WebApplicationFactory أو إضافة اختبارات HTTP أو تشغيلها؛ لا تعتبر صلاحيات المسارات متحققة بالكامل حتى تنفيذ الخطة واجتيازها.
 - commits: وثيقة الخطة bf724c0b34fa8c0e41a1cee8161bf458ab68dba1؛ تحديث مصفوفة الصلاحيات b04938ec6f4a264f5fd47f3c82fc5a28136ee27c.
 - آخر commit على الفرع بعد تحديث سجل الاستمرارية: c15bc9183cd61b4a2440d3037f00daf29394631a.
+
+
+## 30. إنشاء أول مضيف HTTP لاختبارات مصادقة وصلاحيات API — 2026-12-18
+
+- أضيفت حزمة Microsoft.AspNetCore.Mvc.Testing بإصدار 10.0.0 إلى مشروع اختبارات API.
+- أضيف public partial class Program في نهاية Program.cs لإتاحة WebApplicationFactory دون تغيير سلوك بدء تشغيل الإنتاج.
+- أضيف AuthenticationHttpIntegrationTests.cs: مضيف WebApplicationFactory حقيقي، واتصال PostgreSQL من ACADEMIYAT_TEST_CONNECTION_STRING، ومفتاح JWT تجريبي مستقل مع issuer/audience خاصين بالاختبار.
+- يغطي الاختبار الأول: طلب مجهول إلى /api/v1/auth/me يعيد 401؛ مستخدم student محفوظ في PostgreSQL يقرأ ملفه الشخصي عبر HTTP (200)؛ الطالب لا يصل إلى قائمة المؤسسات الإدارية المحمية بـ SuperAdmin (403)؛ بعد ترقية الدور المحفوظ إلى super_admin يقبل الخادم رمزاً مطابقاً (200)؛ الرمز القديم بدور student يُرفض بعد تغير الدور في قاعدة البيانات (401).
+- ينشئ الاختبار حساباً فريداً ويحذفه داخل finally. وعند غياب متغير الاتصال يُتخطى الاختبار برسالة صريحة. سكربت validate-windows.ps1 يضبط المتغير قبل dotnet test، وبالتالي يشمل الاختبار في تشغيل Windows المحلي.
+- تم تحديث docs/security/api-http-integration-test-plan.md وdocs/security/role-access-verification-matrix.md لتوثيق التنفيذ الأول وحدوده.
+- **حالة التحقق:** لم يتم تشغيل dotnet build أو dotnet test في هذه الجلسة. الكود مضاف لكنه غير متحقق تنفيذياً؛ يجب تشغيل سكربت Windows مع PostgreSQL قبل اعتبار الاختبار ناجحاً.
+- **الفجوات المتبقية:** عزل المؤسسات والأكاديميات، مصفوفة أدوار المؤسسة، ملكية الدورة وتعيين المدرس، ملكية موارد الطالب، إلغاء العضويات، وإثبات عدم تغير قاعدة البيانات وسجل التدقيق عند رفض الكتابة.
+- commits: إضافة حزمة الاختبار 7eca8b32d5f8ee547b722be6e00b13d0f82a311d؛ إتاحة Program 746f059cffd4c4d23c38d696d93b64a96962df21؛ اختبار HTTP الأول وتوسيع صلاحية الدور 1ae5868109365f80febf87c659c7b5592ef0de64 و1062214b8b5be7d5744407b63bd41dfdee003ece؛ خطة الاختبار d3689546b008db0dcba873f517feac4b0cfc41aa؛ مصفوفة الصلاحيات 26664b0d6e25e16db5622388c596995e0194d3dd.
+- آخر commit بعد تحديث سجل الاستمرارية سيُثبت بعد الحفظ والتحقق.
