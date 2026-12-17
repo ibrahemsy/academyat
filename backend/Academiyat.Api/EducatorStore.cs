@@ -623,14 +623,26 @@ public sealed class EducatorStore : IAsyncDisposable
                 INSERT INTO educator_affiliations (
                     id, user_id, academy_id, role, status, created_at)
                 VALUES (@id, @user_id, @academy_id, @role, 'pending', now())
+                ON CONFLICT (user_id, academy_id, role) DO UPDATE
+                SET status = 'pending',
+                    approved_by = NULL,
+                    approved_at = NULL,
+                    starts_at = NULL,
+                    ends_at = NULL,
+                    created_at = now()
+                WHERE educator_affiliations.status = ANY(@resubmittable_statuses)
                 RETURNING created_at;
                 """, connection);
             command.Parameters.AddWithValue("id", id);
             command.Parameters.AddWithValue("user_id", userId);
             command.Parameters.AddWithValue("academy_id", academyId);
             command.Parameters.AddWithValue("role", role);
+            command.Parameters.AddWithValue(
+                "resubmittable_statuses", EducatorAffiliationResubmissionPolicy.ResubmittableStatuses);
 
-            var created = (DateTime)(await command.ExecuteScalarAsync(cancellationToken) ?? DateTime.UtcNow);
+            var createdValue = await command.ExecuteScalarAsync(cancellationToken);
+            if (createdValue is not DateTime created)
+                return (null, "affiliation_already_exists");
             return (new EducatorAffiliationRecord(
                 id, userId, academyId, role, "pending",
                 null, null, null, null,
