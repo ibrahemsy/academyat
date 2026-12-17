@@ -66,3 +66,16 @@ A detailed phased implementation design, route shortlist, and exit criteria are 
 ## Important distinction
 
 The existing Flutter role helper explicitly describes itself as a presentation filter. Treat it only as navigation UX. The security boundary must remain in the API and persisted data store. Do not expand client-visible capabilities as a substitute for server authorization tests.
+
+
+## First real HTTP authorization test slice — 2026-12-18
+
+An initial route-level test host has now been added:
+
+- `backend/Academiyat.Api.Tests/AuthenticationHttpIntegrationTests.cs` uses `WebApplicationFactory<Program>` and the production JWT bearer pipeline.
+- It uses the configured PostgreSQL test database and creates/deletes a unique test account.
+- Covered assertions: anonymous profile request → 401; authenticated student profile request → 200; student request to SuperAdmin institution listing → 403; persisted promotion to super_admin with a matching token → 200; stale student-role token after the database role change → 401.
+- The test is PostgreSQL-gated and is included by the local Windows validation script, which sets `ACADEMIYAT_TEST_CONNECTION_STRING` before running `dotnet test`.
+
+This test source has **not yet been executed**. Do not count these cases as passed until a local Windows run completes successfully. It is a narrow proof of the HTTP/JWT/role-policy path, not completion of the full role matrix.
+
