@@ -5,7 +5,7 @@ Repository: `ibrahemsy/academyat`
 Working PR: [#303](https://github.com/ibrahemsy/academyat/pull/303)  
 Branch: `test/flutter-institution-role-access-matrix`  
 Base: `fix/ci-dedupe-branch-runs`  
-Reviewed head: `f9de67421031ec37aadddcad16b9e74f0f17d2d0`
+Reviewed head: `c68c83710a339f0a25bb55d059809f63d9244f32`
 
 > Update this document at the beginning and end of each substantial project continuation. A source inspection is not a substitute for a successful build, automated test, database execution, or end-to-end test.
 
@@ -237,3 +237,6 @@ Documentation synchronization: this audit is recorded in continuity commit `d635
 - Added `tools/prepare-github-transfer.ps1` to create a clean-branch source ZIP plus commit manifest. It requires a clean working tree, checks the expected branch and required files, and blocks tracked private `.env` files while allowing the committed `.env.example` template.
 - The archive helper was source-reviewed only; it has not been executed in PowerShell. No build/test result is claimed.
 - PR head at the start of this handover update: `f9de67421031ec37aadddcad16b9e74f0f17d2d0`.
+
+
+Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc2f7e016179955551020`; current PR head before this progress update `c68c83710a339f0a25bb55d059809f63d9244f32`. The transfer guide, UI inventory snapshot, and archive helper are now committed. Local PowerShell execution, builds, and tests remain unverified.
