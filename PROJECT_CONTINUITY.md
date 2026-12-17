@@ -167,7 +167,7 @@
 - جدول `academy_users` يتضمن `email_confirmed`، لكن المراجعة لم تجد مسار API لإصدار/استهلاك تحدي تحقق البريد أو إعادة تعيين كلمة المرور. لا توجد في `Program.cs` مسارات `forgot` أو `reset-password` في النسخة التي تمت مراجعتها.
 - **لم تتم إضافة endpoint شكلي أو إرسال بريد وهمي.** تنفيذ #289 يحتاج أولاً تحديات one-time آمنة ومخزنة كـ hash، expiry/attempt limits/throttling، استهلاكاً ذرياً للتحدي، وإبطال refresh sessions، إضافة إلى مزود بريد حقيقي مضبوط من البيئة واختبارات PostgreSQL.
 - ملفات المراجعة وقت الفحص: `Program.cs` blob `6ac05f3aad7b32e472ea2b4c59a7254ae2a49eaa`، `IdentityStore.cs` blob `0761e76b4d8d2deea1aab90d6beac29540bf442c`، `Academiyat.Api.csproj` blob `10d4d0595c89daa597e30e33dcb84f73246cd92d`.
-- رأس PR #303 الذي تمت مراجعته: `${head}`. لا توجد اختبارات أو build منفذة في هذه المراجعة؛ قيد GitHub Actions المرتبط بالفوترة ما زال يمنع تشغيل runners. PR يبقى مفتوحاً كمسودة وغير مدمج.
+- رأس PR #303 الذي تمت مراجعته: `4d496ea7e07b351a0f5a7d839cfde4a2650db2a0`. لا توجد اختبارات أو build منفذة في هذه المراجعة؛ قيد GitHub Actions المرتبط بالفوترة ما زال يمنع تشغيل runners. PR يبقى مفتوحاً كمسودة وغير مدمج.
 
 
 ## 14. تدقيق فجوة المالية المؤسسية #304 — 2026-12-18
@@ -194,3 +194,11 @@
 
 
 Transfer handover final synchronization: the reviewed PR head before this synchronization was `c68c83710a339f0a25bb55d059809f63d9244f32`. Transfer guide, inventory snapshot, and archive helper are committed on this branch. No local PowerShell execution or build was performed.
+
+
+## 15. تصحيح مراجع سجل التسليم — 2026-12-18
+
+- تمت قراءة Git ref مباشرةً؛ رأس الفرع قبل هذا التحديث هو `4d496ea7e07b351a0f5a7d839cfde4a2650db2a0`، وحالة PR #303 هي open/draft/unmerged.
+- صُححت حقول القالب الحرفية `${head}` في سجل تدقيق الهوية إلى SHA الفعلي الذي تمت مراجعته.
+- بعض سجلات المزامنة الأقدم تحتفظ عمداً بـ SHA التاريخي وقت كتابتها؛ لا ينبغي تفسيرها على أنها رأس الفرع الحالي.
+- لا تتضمن هذه الخطوة أي تعديل برمجي أو تشغيل اختبارات أو بناء.
