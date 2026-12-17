@@ -3,6 +3,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('academy admin capability is independent of membership ordering', () {
+    final memberships = [
+      {
+        'academyId': 'academy-1',
+        'role': 'instructor',
+        'status': 'active',
+      },
+      {
+        'academyId': ' academy-1 ',
+        'role': 'academy_admin',
+        'status': 'active',
+      },
+      {
+        'academyId': 'academy-2',
+        'role': 'academy_admin',
+        'status': 'suspended',
+      },
+      {
+        'academyId': '   ',
+        'role': 'academy_admin',
+        'status': 'active',
+      },
+    ];
+
+    expect(
+      activeInstructorWorkspaceAcademyAdminIds(memberships),
+      {'academy-1'},
+    );
+  });
+
   Widget buildPage(InstructorCoursesLoader loader) {
     return MaterialApp(home: InstructorWorkspacePage(loadCourses: loader));
   }
