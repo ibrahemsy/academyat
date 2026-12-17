@@ -346,3 +346,11 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - إضافة سياسة واختبارات حالات الانتساب.
 - commits: `c6d798b72c856debdd557f923c988ba007bbdc82` (policy)، `d35bae0fe1aa5465d5597e3070bf92c607eee0c2` (store)، `e8321e70fb6dcbcc28c54f89fd77c263e8877da4` (tests)، `8e2fe536353c2e0c003c45f2b1fc27aec6eabea2` (continuity).
 - لم يتم تشغيل `dotnet test` أو اختبارات PostgreSQL؛ يلزم التحقق التنفيذي.
+
+## 31. تصحيح HTTP status عند تعطل تخزين المدرّس — 2026-12-18
+
+- توحيد معالجة أخطاء واجهات الملف الشخصي، إرسال الملف للمراجعة، إضافة الشهادة، وطلب الانتساب.
+- خطأ `database_unavailable` أصبح يرجع HTTP 503 بدلاً من 400، بينما أخطاء المدخلات تبقى 400.
+- التغيير في `EducatorCreatorEndpoints.cs` عبر الدالة `ToEducatorStoreError`.
+- commit: `6a5ad1a65b565cb5a433a8c6965c85a259b59a37`.
+- لم يتم تشغيل `dotnet test` أو `dotnet build`.
