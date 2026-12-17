@@ -157,3 +157,14 @@
 - لم يتم تشغيل Flutter tests أو PowerShell على Windows في هذه الجلسة. لا توجد نتيجة نجاح مؤكدة؛ يلزم تشغيل CI بعد إزالة قيد GitHub Billing أو تنفيذ السكربت محلياً.
 - PR #303 يبقى مفتوحاً كمسودة وغير مدمج، ولا توجد حزمة إصدار جديدة.
 
+
+
+## 13. مراجعة تدفق الهوية واستعادة الحساب — 2026-12-18
+
+- تمت مراجعة `backend/Academiyat.Api/Program.cs` و`backend/Academiyat.Api/IdentityStore.cs` وملف مشروع API على فرع `test/flutter-institution-role-access-matrix`.
+- تأكد وجود تسجيل الدخول والتسجيل وتدوير refresh tokens وتغيير كلمة المرور للمستخدم المسجل دخوله. تخزين كلمة المرور يستخدم `Microsoft.AspNetCore.Identity.PasswordHasher<AcademyUser>`، وليس تخزيناً نصياً مباشراً.
+- تغيير كلمة المرور الحالي ينفذ تحديث كلمة المرور وإبطال جميع سجلات `auth_refresh_sessions` ضمن transaction واحدة؛ هذه آلية قائمة يمكن إعادة استخدامها عند تصميم إعادة التعيين.
+- جدول `academy_users` يتضمن `email_confirmed`، لكن المراجعة لم تجد مسار API لإصدار/استهلاك تحدي تحقق البريد أو إعادة تعيين كلمة المرور. لا توجد في `Program.cs` مسارات `forgot` أو `reset-password` في النسخة التي تمت مراجعتها.
+- **لم تتم إضافة endpoint شكلي أو إرسال بريد وهمي.** تنفيذ #289 يحتاج أولاً تحديات one-time آمنة ومخزنة كـ hash، expiry/attempt limits/throttling، استهلاكاً ذرياً للتحدي، وإبطال refresh sessions، إضافة إلى مزود بريد حقيقي مضبوط من البيئة واختبارات PostgreSQL.
+- ملفات المراجعة وقت الفحص: `Program.cs` blob `6ac05f3aad7b32e472ea2b4c59a7254ae2a49eaa`، `IdentityStore.cs` blob `0761e76b4d8d2deea1aab90d6beac29540bf442c`، `Academiyat.Api.csproj` blob `10d4d0595c89daa597e30e33dcb84f73246cd92d`.
+- رأس PR #303 الذي تمت مراجعته: `${head}`. لا توجد اختبارات أو build منفذة في هذه المراجعة؛ قيد GitHub Actions المرتبط بالفوترة ما زال يمنع تشغيل runners. PR يبقى مفتوحاً كمسودة وغير مدمج.
