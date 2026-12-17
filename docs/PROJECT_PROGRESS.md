@@ -5,7 +5,7 @@ Repository: `ibrahemsy/academyat`
 Working PR: [#303](https://github.com/ibrahemsy/academyat/pull/303)  
 Branch: `test/flutter-institution-role-access-matrix`  
 Base: `fix/ci-dedupe-branch-runs`  
-Reviewed head: `c68c83710a339f0a25bb55d059809f63d9244f32`
+Reviewed head: `dd69f44fe0401a0c4abbc2f7e016179955551020`
 
 > Update this document at the beginning and end of each substantial project continuation. A source inspection is not a substitute for a successful build, automated test, database execution, or end-to-end test.
 
@@ -239,4 +239,4 @@ Documentation synchronization: this audit is recorded in continuity commit `d635
 - PR head at the start of this handover update: `f9de67421031ec37aadddcad16b9e74f0f17d2d0`.
 
 
-Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc2f7e016179955551020`; current PR head before this progress update `c68c83710a339f0a25bb55d059809f63d9244f32`. The transfer guide, UI inventory snapshot, and archive helper are now committed. Local PowerShell execution, builds, and tests remain unverified.
+Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc2f7e016179955551020`; progress record updated to reference that reviewed head. The transfer guide, UI inventory snapshot, and archive helper are now committed. Local PowerShell execution, builds, and tests remain unverified.
