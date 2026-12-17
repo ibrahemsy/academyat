@@ -5,7 +5,7 @@ Repository: `ibrahemsy/academyat`
 Working PR: [#303](https://github.com/ibrahemsy/academyat/pull/303)  
 Branch: `test/flutter-institution-role-access-matrix`  
 Base: `fix/ci-dedupe-branch-runs`  
-Reviewed head: `07b8e34501435e24d0972856fd8423f2d52daa15`
+Reviewed head: `e3d15c22060190229e0ddb62b2334e66864fb0a1`
 
 > Update this document at the beginning and end of each substantial project continuation. A source inspection is not a substitute for a successful build, automated test, database execution, or end-to-end test.
 
@@ -183,3 +183,21 @@ No billing settings were accessed or changed by the assistant. No application so
 - **التحقق:** تغييرات المصدر والاختبار محفوظة في GitHub. لم تُشغّل الاختبارات بسبب منع Actions المتعلق بالفوترة، ولم تُنفذ على جهاز Windows. لا يوجد ادعاء نجاح build/test.
 - Issue #289 ما زال مفتوحاً؛ هذه الخطوة تصلح اختباراً متقادماً ولا تكمل وظيفة استعادة كلمة المرور.
 
+
+
+## 16. Identity and account-recovery source audit — 2026-12-18
+
+Reviewed current branch source at PR head `${head}`:
+- `backend/Academiyat.Api/Program.cs` blob `6ac05f3aad7b32e472ea2b4c59a7254ae2a49eaa`.
+- `backend/Academiyat.Api/IdentityStore.cs` blob `0761e76b4d8d2deea1aab90d6beac29540bf442c`.
+- `backend/Academiyat.Api/Academiyat.Api.csproj` blob `10d4d0595c89daa597e30e33dcb84f73246cd92d`.
+
+Findings:
+- API currently contains registration/login and refresh-session handling. Password hashing uses ASP.NET Core `PasswordHasher<AcademyUser>`.
+- `ChangePasswordAsync` verifies the current password, updates the password hash, and revokes all active `auth_refresh_sessions` inside the same database transaction.
+- `academy_users.email_confirmed` exists, but this review found no API endpoint for email verification challenge issuance/consumption or forgotten-password reset; no `forgot` or `reset-password` route was found in `Program.cs`.
+- Issue #289 remains a real functional gap. The existing password-change and refresh-revocation implementation is a useful foundation, but does not substitute for a one-time recovery challenge, expiry, attempt limits, resend throttling, generic anti-enumeration response, atomic challenge consumption, and a configured real email provider.
+- No placeholder reset endpoint or fake email delivery was added. No build, unit test, PostgreSQL integration test, or end-to-end test was executed during this source audit.
+- The progress record's previous reviewed-head value was stale; this entry records the actual PR head at review time: `${head}`.
+
+PR #303 remains open, draft, and unmerged. GitHub Actions execution remains blocked by the exact account billing/spending annotation already recorded above; therefore source inspection must not be represented as successful CI.
