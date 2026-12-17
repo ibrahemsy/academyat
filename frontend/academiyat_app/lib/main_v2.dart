@@ -24,9 +24,11 @@ class AcademiyatAppV2 extends StatelessWidget {
         useMaterial3: true,
       ),
       // Email reset links open the same Flutter web app with ?token=... .
-      home: Uri.base.queryParameters['token'] case final String token when token.isNotEmpty
-          => ForgotPasswordPage(initialToken: token),
-          _ => const AcademiyatHomePage(),
+      home: switch (Uri.base.queryParameters['token']) {
+        final String token when token.isNotEmpty =>
+          ForgotPasswordPage(initialToken: token),
+        _ => const AcademiyatHomePage(),
+      },
     );
   }
 }
