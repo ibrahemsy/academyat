@@ -226,6 +226,7 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
               return item['status'] == 'available' &&
                   _normalizedCurrencyCode(item['currencyCode']) != null;
             });
+            return ListView(padding: const EdgeInsets.all(16), children: [
               Text('ملخص العمولات حسب العملة والحالة', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
               if (balances.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('لا توجد قيود عمولات مسجلة حتى الآن. تظهر العمليات هنا بعد تسجيل معاملات السوق وتسوية عمولاتها.'))),
