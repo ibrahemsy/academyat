@@ -320,3 +320,11 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - إضافة widget test يغطي رمزاً صغير الأحرف ورمزاً صحيحاً ورمزاً غير صالح.
 - commits: اختبار `564f5a267bb7fd11ac8f3e9619d1a46abba0c204`؛ إصلاح المصدر `87acffc2ea8bd4bc4cdf3edfc92e3f19b9b6bb60`؛ استعادة `return ListView` وتنظيف المتغير غير المستخدم `255a94997101e50cea0e467a7f42b798dfa2300d` و`ddb6f4b9c741d4ebc43cfc87dd6ab1c53d6274b7`؛ تحديث الاستمرارية `c1f52ce76fe1846bc3b72eee0e4fd6d6c9fda916`.
 - لم يتم تشغيل `flutter test` أو `flutter analyze` أو build؛ لا توجد نتيجة تنفيذ مؤكدة حتى الآن.
+
+
+## 28. تشديد مسارات روابط قنوات YouTube — 2026-12-18
+
+- إصلاح التحقق من رابط قناة YouTube لرفض مسارات handle ذات اللواحق مثل `/@academy/videos`، مع الإبقاء على صيغ القنوات المعروفة ذات المسارين.
+- إضافة اختبارات انحدار للمسارات الفرعية والمتداخلة.
+- commits: `9e94255e426ec6bfd5613209bb3073c5c354a828` (المصدر)، `b02ae0f49f69123d1a239a993ccde76f67ad8f5c` (الاختبارات)، `333ff66e7b21e01c377910448a607b2eeb1d5421` (الاستمرارية).
+- لم يتم تشغيل `dotnet test` أو `dotnet build`؛ لا توجد نتيجة تنفيذ مؤكدة.
