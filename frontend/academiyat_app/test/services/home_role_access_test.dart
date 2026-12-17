@@ -104,6 +104,42 @@ void main() {
   });
 
 
+  test('blank academy ids never grant academy-scoped payment access', () {
+    for (final academyId in [null, '', '   ']) {
+      final access = HomeRoleAccess.fromProfile({
+        'memberships': [
+          {
+            'academyId': academyId,
+            'role': 'academy_admin',
+            'status': 'active',
+          },
+        ],
+      });
+      expect(
+        access.canManageAcademyPayments('   '),
+        isFalse,
+        reason: 'academyId=$academyId',
+      );
+      expect(
+        access.canManageAcademyPayments('academy-1'),
+        isFalse,
+        reason: 'academyId=$academyId',
+      );
+    }
+
+    final paddedId = HomeRoleAccess.fromProfile({
+      'memberships': [
+        {
+          'academyId': '  academy-1  ',
+          'role': 'academy_admin',
+          'status': 'active',
+        },
+      ],
+    });
+    expect(paddedId.canManageAcademyPayments('academy-1'), isTrue);
+    expect(paddedId.canManageAcademyPayments('  academy-1  '), isFalse);
+  });
+
   test('academy payment actions are scoped to the active academy admin membership', () {
     final access = HomeRoleAccess.fromProfile({
       'role': 'student',
