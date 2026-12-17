@@ -78,11 +78,28 @@ public sealed class AuthenticationHttpIntegrationTests : IAsyncLifetime
                 Assert.Contains("\"role\":\"student\"", body, StringComparison.Ordinal);
             }
 
-            // A correctly signed token is still rejected when its role no longer
-            // matches the persisted account role checked by JwtBearer OnTokenValidated.
-            var staleRoleToken = _tokens.Create(user with { Role = "super_admin" });
+            // A valid student identity must not pass the SuperAdmin endpoint policy.
+            using (var studentAdminResponse = await _client.GetAsync("/api/v1/admin/institutions"))
+                Assert.Equal(HttpStatusCode.Forbidden, studentAdminResponse.StatusCode);
+
+            await using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                await using var promote = new NpgsqlCommand(
+                    "UPDATE academy_users SET global_role = 'super_admin' WHERE id = @id;", connection);
+                promote.Parameters.AddWithValue("id", user.Id);
+                Assert.Equal(1, await promote.ExecuteNonQueryAsync());
+            }
+
+            var promotedUser = user with { Role = "super_admin" };
             _client.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", staleRoleToken);
+                new AuthenticationHeaderValue("Bearer", _tokens.Create(promotedUser));
+            using (var superAdminResponse = await _client.GetAsync("/api/v1/admin/institutions"))
+                Assert.Equal(HttpStatusCode.OK, superAdminResponse.StatusCode);
+
+            // A correctly signed old student token is rejected after the database role changes.
+            _client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", _tokens.Create(user));
             using var staleRoleResponse = await _client.GetAsync("/api/v1/auth/me");
             Assert.Equal(HttpStatusCode.Unauthorized, staleRoleResponse.StatusCode);
         }
