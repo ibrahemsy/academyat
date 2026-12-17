@@ -345,6 +345,168 @@ public sealed class IdentityStore : IAsyncDisposable
         return (user, null);
     }
 
+    public async Task<(string? RawToken, string? Email, string? Error)> CreatePasswordResetTokenAsync(
+        string email, CancellationToken cancellationToken)
+    {
+        if (!MembershipEmailPolicy.IsValid(email)) return (null, null, null);
+        if (_dataSource is null) return (null, null, "database_unavailable");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        Guid userId;
+        string storedEmail;
+        await using (var find = new NpgsqlCommand("""
+            SELECT id, email
+            FROM public.academy_users
+            WHERE normalized_email = @email AND is_active = true
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            find.Parameters.AddWithValue("email", NormalizeEmail(email));
+            await using var reader = await find.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                await reader.CloseAsync();
+                await transaction.CommitAsync(cancellationToken);
+                return (null, null, null);
+            }
+            userId = reader.GetGuid(0);
+            storedEmail = reader.GetString(1);
+        }
+
+        await using (var revoke = new NpgsqlCommand("""
+            UPDATE public.auth_password_reset_tokens
+            SET revoked_at = COALESCE(revoked_at, now())
+            WHERE user_id = @user AND used_at IS NULL AND revoked_at IS NULL;
+            """, connection, transaction))
+        {
+            revoke.Parameters.AddWithValue("user", userId);
+            await revoke.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        var credential = AuthRefreshToken.Create();
+        await using (var insert = new NpgsqlCommand("""
+            INSERT INTO public.auth_password_reset_tokens
+                (id, user_id, token_hash, expires_at)
+            VALUES (@id, @user, @hash, @expires);
+            """, connection, transaction))
+        {
+            insert.Parameters.AddWithValue("id", Guid.NewGuid());
+            insert.Parameters.AddWithValue("user", userId);
+            insert.Parameters.AddWithValue("hash", credential.Sha256Hash);
+            insert.Parameters.AddWithValue("expires", DateTimeOffset.UtcNow.AddMinutes(30));
+            await insert.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return (credential.RawToken, storedEmail, null);
+    }
+
+    public async Task RevokePasswordResetTokenAsync(
+        string rawToken, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || string.IsNullOrWhiteSpace(rawToken) || rawToken.Length > 256)
+            return;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            UPDATE public.auth_password_reset_tokens
+            SET revoked_at = COALESCE(revoked_at, now())
+            WHERE token_hash = @hash AND used_at IS NULL;
+            """, connection);
+        command.Parameters.AddWithValue("hash", AuthRefreshToken.Hash(rawToken));
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task<string?> ResetPasswordAsync(
+        string rawToken, string newPassword, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(rawToken) || rawToken.Length > 256)
+            return "invalid_reset_token";
+        if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 12 || newPassword.Length > 256)
+            return "password_policy";
+        if (_dataSource is null) return "database_unavailable";
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var find = new NpgsqlCommand("""
+            SELECT t.id, u.id, u.email, u.global_role, u.email_confirmed,
+                   u.created_at, u.display_name
+            FROM public.auth_password_reset_tokens t
+            JOIN public.academy_users u ON u.id = t.user_id
+            WHERE t.token_hash = @hash
+              AND t.used_at IS NULL
+              AND t.revoked_at IS NULL
+              AND t.expires_at > now()
+              AND u.is_active = true
+            FOR UPDATE OF t, u;
+            """, connection, transaction);
+        find.Parameters.AddWithValue("hash", AuthRefreshToken.Hash(rawToken));
+        await using var reader = await find.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+        {
+            await reader.CloseAsync();
+            await transaction.RollbackAsync(cancellationToken);
+            return "invalid_reset_token";
+        }
+
+        var tokenId = reader.GetGuid(0);
+        var userId = reader.GetGuid(1);
+        var email = reader.GetString(2);
+        var role = reader.GetString(3);
+        var confirmed = reader.GetBoolean(4);
+        var created = reader.GetDateTime(5);
+        var displayName = reader.GetString(6);
+        await reader.CloseAsync();
+
+        var user = new AcademyUser(
+            userId, email, role, confirmed,
+            new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)), displayName);
+        var replacement = _passwordHasher.HashPassword(user, newPassword);
+
+        await using (var update = new NpgsqlCommand("""
+            UPDATE public.academy_users
+            SET password_hash = @hash, failed_login_count = 0, lockout_until = NULL
+            WHERE id = @user AND is_active = true;
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("hash", replacement);
+            update.Parameters.AddWithValue("user", userId);
+            if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "account_not_found";
+            }
+        }
+
+        await using (var consume = new NpgsqlCommand("""
+            UPDATE public.auth_password_reset_tokens
+            SET used_at = now()
+            WHERE id = @id AND used_at IS NULL AND revoked_at IS NULL;
+            """, connection, transaction))
+        {
+            consume.Parameters.AddWithValue("id", tokenId);
+            if (await consume.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "invalid_reset_token";
+            }
+        }
+
+        // Resetting a password revokes every active session for the account.
+        await using (var revoke = new NpgsqlCommand("""
+            UPDATE public.auth_refresh_sessions
+            SET revoked_at = COALESCE(revoked_at, now())
+            WHERE user_id = @user AND revoked_at IS NULL;
+            """, connection, transaction))
+        {
+            revoke.Parameters.AddWithValue("user", userId);
+            await revoke.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return null;
+    }
+
     public async Task<string?> ChangePasswordAsync(
         Guid userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
