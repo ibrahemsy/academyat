@@ -41,6 +41,18 @@ The following checks are present in `backend/Academiyat.Api/Program.cs`:
 
 This is a source inspection summary, not an HTTP integration-test result.
 
+## HTTP test-host audit — 2026-12-18
+
+A focused inspection of the test project and its files confirmed the following:
+
+- `Academiyat.Api.Tests.csproj` targets `net10.0`, references the API project and ASP.NET Core shared framework, but has no `Microsoft.AspNetCore.Mvc.Testing` or `Microsoft.AspNetCore.TestHost` package reference.
+- The directory contains 34 C# test files. There is no test factory, HTTP client fixture, or route-level authorization test class in that directory.
+- `SqlMigrationIntegrationTests.cs` is a PostgreSQL-backed store/migration integration suite: it constructs `IdentityStore` directly and uses Npgsql to seed/query data. It does not exercise API middleware, JWT bearer authentication, endpoint routing, or HTTP status codes.
+- `CourseSecurityTests.cs` invokes services such as `AssessmentGradingService` and `ContentAuthoringStore` directly against temporary content files; it is not an HTTP test.
+- `Program.cs` performs database initialization during startup and JWT validation reloads the persisted active role. A realistic HTTP test host must therefore use PostgreSQL migrations, persisted identities, and production JWT validation rather than a test-only role-claim shortcut.
+
+A detailed phased implementation design, route shortlist, and exit criteria are recorded in [API HTTP Authorization Integration Test Plan](api-http-integration-test-plan.md). No HTTP test host has been implemented or executed yet.
+
 ## Priority gaps to close
 
 1. **Route-level authorization integration tests.** Add authenticated HTTP tests using a real test host and PostgreSQL fixtures. For each protected route, assert allowed and forbidden responses for super-admin, academy-admin, assigned instructor, unassigned instructor, student, institution roles, inactive user, and anonymous caller as applicable.
