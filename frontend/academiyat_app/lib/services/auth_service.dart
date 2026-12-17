@@ -293,6 +293,48 @@ class AuthService {
     return true;
   }
 
+  Future<void> requestPasswordReset({required String email}) async {
+    final response = await http.post(
+      Uri.parse('$_base/api/v1/auth/password-reset/request'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'email': email.trim()}),
+    ).timeout(const Duration(seconds: 20));
+
+    if (response.statusCode == 202) return;
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    final code = body is Map ? body['code']?.toString() : null;
+    if (response.statusCode == 503 && code == 'password_reset_delivery_unavailable') {
+      throw Exception('خدمة إرسال رسائل الاستعادة غير مهيأة حالياً. يرجى التواصل مع إدارة المنصة.');
+    }
+    throw Exception('تعذر طلب استعادة كلمة المرور (HTTP ${response.statusCode}).');
+  }
+
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$_base/api/v1/auth/password-reset/confirm'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'token': token.trim(), 'newPassword': newPassword}),
+    ).timeout(const Duration(seconds: 20));
+
+    if (response.statusCode == 200) return;
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    final code = body is Map ? body['code']?.toString() : null;
+    if (code == 'password_policy') {
+      throw Exception('كلمة المرور الجديدة يجب أن تتكون من 12 محرفاً على الأقل.');
+    }
+    if (code == 'invalid_or_expired_reset_token') {
+      throw Exception('رابط الاستعادة غير صالح أو انتهت صلاحيته أو سبق استخدامه.');
+    }
+    throw Exception('تعذر تغيير كلمة المرور (HTTP ${response.statusCode}).');
+  }
+
   Future<void> logout() async {
     _isLoggingOut = true;
     try {
