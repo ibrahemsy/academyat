@@ -172,3 +172,14 @@ Required owner action:
 5. Once GitHub confirms the restriction is cleared, rerun Runner Smoke Test first. Confirm the shell step prints `RUNNER_SMOKE_TEST_OK`; only then rerun Academiyat CI.
 
 No billing settings were accessed or changed by the assistant. No application source code was changed in this diagnostic update. PR #303 remains open/draft/unmerged; no successful build, test run, artifact, Windows installer, or release is available yet.
+
+
+## 15. إصلاح تعارض اختبار شاشة استعادة كلمة المرور — 2026-12-18
+
+- راجعت ملفي الاختبار المرتبطين بشاشة Forgot Password.
+- وجد اختبار قديم في `frontend/academiyat_app/test/screens/forgot_password_page_test.dart` يتوقع إكمال معاينة محلية من ثلاث خطوات، رغم أن الشاشة الحالية أزيل منها التدفق المحاكى وأصبحت تعرض حالة عدم توفر الاستعادة حتى تنفيذ API ومزود البريد.
+- تم تحديث الاختبار ليؤكد رسالة عدم التوفر، وعدم عرض حقول رمز/كلمة مرور وهمية، وسلامة زر العودة. commit: `e1bac574a74a7cf57d64b92c28902cc7bb8c3683`.
+- تم أيضاً تصحيح ترتيب Windows scaffolding وFlutter package resolution في سكربت التحقق المحلي ليطابق ترتيب CI. commit: `a1e83b558c1eb5fc00149fda543ef7d0fed0ba44`.
+- **التحقق:** تغييرات المصدر والاختبار محفوظة في GitHub. لم تُشغّل الاختبارات بسبب منع Actions المتعلق بالفوترة، ولم تُنفذ على جهاز Windows. لا يوجد ادعاء نجاح build/test.
+- Issue #289 ما زال مفتوحاً؛ هذه الخطوة تصلح اختباراً متقادماً ولا تكمل وظيفة استعادة كلمة المرور.
+
