@@ -187,7 +187,7 @@ No billing settings were accessed or changed by the assistant. No application so
 
 ## 16. Identity and account-recovery source audit — 2026-12-18
 
-Reviewed current branch source at PR head `${head}`:
+Reviewed current branch source at PR head `4d496ea7e07b351a0f5a7d839cfde4a2650db2a0`:
 - `backend/Academiyat.Api/Program.cs` blob `6ac05f3aad7b32e472ea2b4c59a7254ae2a49eaa`.
 - `backend/Academiyat.Api/IdentityStore.cs` blob `0761e76b4d8d2deea1aab90d6beac29540bf442c`.
 - `backend/Academiyat.Api/Academiyat.Api.csproj` blob `10d4d0595c89daa597e30e33dcb84f73246cd92d`.
@@ -198,7 +198,7 @@ Findings:
 - `academy_users.email_confirmed` exists, but this review found no API endpoint for email verification challenge issuance/consumption or forgotten-password reset; no `forgot` or `reset-password` route was found in `Program.cs`.
 - Issue #289 remains a real functional gap. The existing password-change and refresh-revocation implementation is a useful foundation, but does not substitute for a one-time recovery challenge, expiry, attempt limits, resend throttling, generic anti-enumeration response, atomic challenge consumption, and a configured real email provider.
 - No placeholder reset endpoint or fake email delivery was added. No build, unit test, PostgreSQL integration test, or end-to-end test was executed during this source audit.
-- The progress record's previous reviewed-head value was stale; this entry records the actual PR head at review time: `${head}`.
+- The progress record's previous reviewed-head value was stale; this entry records the actual PR head at review time: `4d496ea7e07b351a0f5a7d839cfde4a2650db2a0`.
 
 PR #303 remains open, draft, and unmerged. GitHub Actions execution remains blocked by the exact account billing/spending annotation already recorded above; therefore source inspection must not be represented as successful CI.
 
@@ -240,3 +240,11 @@ Documentation synchronization: this audit is recorded in continuity commit `d635
 
 
 Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc2f7e016179955551020`; progress record updated to reference that reviewed head. The transfer guide, UI inventory snapshot, and archive helper are now committed. Local PowerShell execution, builds, and tests remain unverified.
+
+
+## 19. تصحيح ومزامنة سجل الاستمرارية — 2026-12-18
+
+- تم تصحيح حقول `${head}` غير المستبدلة في سجل تدقيق الهوية إلى SHA الفعلي الذي تمت مراجعته: `4d496ea7e07b351a0f5a7d839cfde4a2650db2a0`.
+- أُضيف التصحيح إلى `PROJECT_CONTINUITY.md` في commit `49ad6e86e1882f98867f21b79beda888d62e62a3`.
+- رأس الفرع بعد تحديث سجل الاستمرارية: `49ad6e86e1882f98867f21b79beda888d62e62a3`.
+- هذه مزامنة توثيقية فقط؛ لم تتغير ملفات التطبيق ولم تُشغّل اختبارات أو عمليات بناء.
