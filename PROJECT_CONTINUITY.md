@@ -287,3 +287,12 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيف اختبار widget يغطي عملة صغيرة الأحرف `usd`، وعملة صحيحة `EUR`، ورمزاً غير صالح؛ ويتحقق من أن الخيارات المعروضة هي `EUR` و`USD` فقط.
 - commits: اختبار العملات `564f5a267bb7fd11ac8f3e9619d1a46abba0c204`؛ إصلاح الشاشة `87acffc2ea8bd4bc4cdf3edfc92e3f19b9b6bb60`؛ استعادة `return ListView` وإزالة متغير غير مستخدم `255a94997101e50cea0e467a7f42b798dfa2300d` و`ddb6f4b9c741d4ebc43cfc87dd6ab1c53d6274b7`.
 - لم يتم تشغيل Flutter tests أو `flutter analyze` أو build. تم التحقق من محتوى GitHub وبنية الملف فقط؛ يجب تنفيذ التحقق على بيئة Flutter قبل اعتبار الاختبار ناجحاً.
+
+
+## 23. تضييق التحقق من روابط قنوات YouTube — 2026-12-18
+
+- مراجعة `CreatorWorkspaceStore.IsValidYouTubeChannelUrl` كشفت أن أي مسار يبدأ بـ `@handle` كان يقبل لاحقات إضافية مثل `/@academy/videos`، رغم أن الوظيفة مخصصة لربط قناة لا مسار صفحة فرعية.
+- أصبح التحقق يشترط أن يكون رابط handle مقطع مسار واحداً فقط؛ وتبقى صيغ `/channel/{id}` و`/c/{name}` و`/user/{name}` مقيدة بمقطعين كما كانت.
+- أضيفت اختبارات رفض لـ `/@academy/videos` و`/@academy/about` والمسارات الأعمق.
+- commits: المصدر `9e94255e426ec6bfd5613209bb3073c5c354a828`؛ الاختبارات `b02ae0f49f69123d1a239a993ccde76f67ad8f5c`.
+- لم يتم تشغيل `dotnet test` أو `dotnet build`; التغيير والاختبارات محفوظة في GitHub فقط حتى تنفيذ التحقق.
