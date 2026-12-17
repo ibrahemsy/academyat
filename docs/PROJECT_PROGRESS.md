@@ -113,3 +113,16 @@ The current PR #303 head was rechecked as `07b8e34501435e24d0972856fd8423f2d52da
 - PR #303 remains open, draft, and unmerged.
 
 This entry updates the evidence only; no application source code, Actions settings, merge state, or release was changed.
+
+
+## 11. Runner diagnostic smoke test added — 2026-12-18
+
+Added `.github/workflows/smoke-test.yml` on the PR branch in commit `bccaabe26549fef8850a634beef7ffd37601665e`.
+
+- The workflow is intentionally minimal: one Ubuntu hosted-runner job, one shell step that prints `RUNNER_SMOKE_TEST_OK`, runner name/OS, and `uname -a`.
+- It is triggered by a push changing this workflow on `test/flutter-institution-role-access-matrix`, or manually by `workflow_dispatch`.
+- This isolates hosted-runner allocation from Flutter, .NET, PostgreSQL, Python, and release configuration.
+- Immediately after the commit, the GitHub workflow-runs lookup returned no run associated with this commit. Therefore the smoke test is **added but not yet observed running**; do not infer pass/fail from the absence of a run.
+- The repository/account Billing and Actions settings remain inaccessible through the available GitHub integration. No spending limit, payment state, or Actions permission was read or changed.
+
+Next diagnostic evidence required: whether this workflow appears under Actions and whether its single job reaches the first step. A successful run proves runner allocation works for this minimal workflow; a failure before steps confirms the issue is broader than the application build steps, but does not alone identify billing versus policy/service restrictions.
