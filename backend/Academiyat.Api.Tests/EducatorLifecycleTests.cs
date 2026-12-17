@@ -131,4 +131,17 @@ public sealed class EducatorLifecycleTests
             EducatorAffiliationResubmissionPolicy.ResubmittableStatuses);
     }
 
+    [Theory]
+    [InlineData("GB", true)]
+    [InlineData(" us ", true)]
+    [InlineData(null, true)]
+    [InlineData("", false)]
+    [InlineData("GBR", false)]
+    [InlineData("١٢", false)]
+    [InlineData("عA", false)]
+    public void CredentialIssuingCountry_UsesAsciiCountryCodePolicy(string? value, bool expected)
+    {
+        Assert.Equal(expected, EducatorProfileInputPolicy.IsValidCountryCode(value));
+    }
+
 }
