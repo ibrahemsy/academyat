@@ -81,3 +81,21 @@ Source review has covered selected Flutter role navigation, institution authoriz
 ## 8. Change log
 
 - 2026-12-18: Rechecked PR #303 metadata, current workflow definition, run #6075, repository Actions artifacts, releases, and open issues #289/#304. Confirmed no artifacts/releases and no recorded workflow steps. Created this persistent progress record so subsequent project reviews can resume from verified state.
+
+
+## 9. Latest continuation check — 2026-12-18 (new evidence)
+
+The branch advanced after the prior entry. Current PR #303 head observed during this check:
+`b0c4952009c40a96b6beb374d068c58acb256ac0`.
+
+Two new CI runs were observed:
+- Push run #6080, ID `50167242470`: completed / failure.
+- Pull-request run #6081, ID `50167247092`: completed / failure.
+
+For both runs, all six jobs failed. The job list exposes no execution steps; a direct step query for the `validate-json` job returned an empty list. The job-log download returned `BlobNotFound`. Both runs have zero artifacts. This again gives no evidence that application build/test commands executed.
+
+The PR remains open, draft, and unmerged. The current workflow still targets standard GitHub-hosted runners (Ubuntu, Windows, macOS). The exact runner/service rejection reason remains unknown because annotations and job logs are not available through the current access path.
+
+A separate repository-root file `PROJECT_CONTINUITY.md` also exists and contains a continuity summary. This `docs/PROJECT_PROGRESS.md` remains the detailed release-gate record; keep both records aligned when updating project status.
+
+No application source code was changed in this continuation. No merge, deployment, or release was performed.
