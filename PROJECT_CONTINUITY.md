@@ -233,3 +233,10 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - في `frontend/academiyat_app/lib/screens/catalogue/home_page.dart` تم نشر ملف الحساب والصلاحيات فور وصول `/auth/me`، ثم فحص مساحة المنشئ وتحديث رابط المالية بشكل مستقل. فشل خدمة المنشئ لم يعد يحجب المساحات الأخرى.
 - commit الإصلاح: `e9ca38adc29049c2c0d29573434f529bccfdb513`.
 - لم يتم تشغيل Flutter tests/analyze أو build في هذه البيئة؛ الإصلاح مراجَع من المصدر فقط حتى الآن.
+
+
+### اختبار انحدار لإصلاح تحميل المساحات
+- أُضيف حقنا اعتماد اختياريان إلى `AcademiyatHomePage`: `loadCurrentUser` و`loadCreatorWorkspace`، مع إبقاء `AuthService` الافتراضي دون تغيير للمستخدم النهائي.
+- أُضيف اختبار widget في `frontend/academiyat_app/test/screens/home_page_test.dart` يحجز نتيجة فحص مساحة المنشئ باستخدام `Completer` ويتحقق من ظهور لوحة الطالب والطلبات قبل اكتمال الفحص، ثم ظهور رابط المالية بعد إرجاع وجود مساحة منشئ.
+- commits: حقن الاعتمادات `ef134049edad39f9dad5fceba6d3f096ac8288ea`؛ اختبار الانحدار `584ce7d375b1890b8ca452ca7feeb7a354598b53`.
+- الاختبار أُضيف إلى المصدر ولم يُنفذ محلياً بعد.
