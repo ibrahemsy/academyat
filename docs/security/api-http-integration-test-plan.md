@@ -111,7 +111,8 @@ The first executable HTTP test slice is now present on the validation branch:
 - The API exposes its top-level entry point through a public partial `Program` declaration; production startup behavior is otherwise unchanged.
 - `AuthenticationHttpIntegrationTests` hosts the actual API with `WebApplicationFactory<Program>`, a PostgreSQL connection supplied by `ACADEMIYAT_TEST_CONNECTION_STRING`, and a dedicated test JWT signing key/issuer/audience.
 - The test sends real HTTP requests through production JWT bearer validation and checks: anonymous access to `/api/v1/auth/me` is 401; a persisted student can read their own profile; the student is forbidden from the SuperAdmin institutions list; after the persisted role is promoted, a correctly signed super-admin token can access that route; and the old student token is rejected after the database role changes.
-- Test-created users are removed in a `finally` block. The PostgreSQL-dependent fact is skipped with an explicit reason when the test connection string is not configured.
+- Test-created users are removed in a `finally` block.
+- The test also deactivates the persisted account and asserts that a newly signed token is rejected over HTTP (401). The PostgreSQL-dependent fact is skipped with an explicit reason when the test connection string is not configured.
 
 **Execution status:** the test host and test source have been committed, but no .NET build/test run has been performed in this environment. Treat the code as unverified until the Windows validation script executes it against its disposable PostgreSQL database. The existing script already sets `ACADEMIYAT_TEST_CONNECTION_STRING` before `dotnet test`, so the new test is included in that run.
 
