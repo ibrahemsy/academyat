@@ -746,14 +746,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             amount = reader.GetInt64(3);
         }
 
-        var permitted = current switch
-        {
-            "requested" => newStatus is "under_review" or "rejected",
-            "under_review" => newStatus is "approved" or "rejected",
-            "approved" => newStatus is "processing" or "rejected",
-            "processing" => newStatus is "paid" or "failed",
-            _ => false
-        };
+        var permitted = CreatorPayoutTransitionPolicy.CanTransition(current, newStatus);
         if (!permitted)
         {
             await transaction.RollbackAsync(CancellationToken.None);
