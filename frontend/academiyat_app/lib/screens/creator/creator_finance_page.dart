@@ -212,6 +212,71 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
             final balances = (data['balances'] as List? ?? const []).whereType<Map>().toList();
             final commissions = (data['recentCommissions'] as List? ?? const []).whereType<Map>().toList();
             final payouts = (data['payoutRequests'] as List? ?? const []).whereType<Map>().toList();
+            final hasWithdrawableBalance = balances.any((item) {
+              final currency = item['currencyCode']?.toString().trim() ?? '';
+              return item['status'] == 'available' && RegExp(r'^[A-Z]{3}
+              Text('ملخص العمولات حسب العملة والحالة', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              if (balances.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('لا توجد قيود عمولات مسجلة حتى الآن. تظهر العمليات هنا بعد تسجيل معاملات السوق وتسوية عمولاتها.'))),
+              for (final row in balances)
+                Card(child: ListTile(
+                  leading: const Icon(Icons.account_balance_wallet_outlined),
+                  title: Text(_status(row['status']?.toString()) + ' • ' + (row['currencyCode'] ?? '').toString()),
+                  subtitle: Text('عدد القيود: ' + (row['entryCount'] ?? 0).toString() +
+                      '\nإجمالي المبيعات: ' + _money(row['grossAmountMinor'], row['currencyCode']) +
+                      '\nحصة المنصة: ' + _money(row['platformAmountMinor'], row['currencyCode'])),
+                  isThreeLine: true,
+                  trailing: Text(_money(row['creatorAmountMinor'], row['currencyCode']), style: Theme.of(context).textTheme.titleSmall),
+                )),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.icon(
+                  onPressed: _busy || !hasWithdrawableBalance
+                      ? null
+                      : () => _requestPayout(data),
+                  icon: const Icon(Icons.payments_outlined),
+                  label: const Text('طلب سحب الأرباح'),
+                ),
+              ),
+              if (!hasWithdrawableBalance)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text('لا يوجد رصيد متاح للسحب حالياً. يظهر طلب السحب عند توفر رصيد متاح بعملة صالحة.'),
+                ),
+              const Divider(height: 32),
+              Text('آخر قيود العمولات', style: Theme.of(context).textTheme.titleLarge),
+              if (commissions.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد قيود عمولات.')),
+              for (final item in commissions)
+                Card(child: ListTile(
+                  leading: const Icon(Icons.receipt_long_outlined),
+                  title: Text(_money(item['creatorAmountMinor'], item['currencyCode']) + ' • ' + _status(item['status']?.toString())),
+                  subtitle: Text('إجمالي العملية: ' + _money(item['grossAmountMinor'], item['currencyCode']) +
+                      '\nعمولة المنصة: ' + _money(item['platformAmountMinor'], item['currencyCode']) +
+                      '\nالتاريخ: ' + (item['createdAt'] ?? '').toString()),
+                  isThreeLine: true,
+                )),
+              const Divider(height: 32),
+              Text('طلبات السحب', style: Theme.of(context).textTheme.titleLarge),
+              if (payouts.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد طلبات سحب مسجلة.')),
+              for (final item in payouts)
+                Card(child: ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: Text(_money(item['amountMinor'], item['currencyCode']) + ' • ' + _status(item['status']?.toString())),
+                  subtitle: Text((item['payoutProvider'] ?? '').toString() + ' • ' + (item['destinationReference'] ?? '').toString() +
+                      '\n' + (item['createdAt'] ?? '').toString()),
+                )),
+              const SizedBox(height: 16),
+              const Text('هذه الشاشة تعرض السجل المالي المسجل فقط. طلب السحب، اعتماد التسوية، وربط مزودي الدفع يحتاج إلى تفعيل عملياتها الإدارية ومزوديها قبل إتاحتها.'),
+            ]);
+          },
+        ),
+      ),
+    );
+  }
+}
+).hasMatch(currency);
+            });
             return ListView(padding: const EdgeInsets.all(16), children: [
               Text('ملخص العمولات حسب العملة والحالة', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
