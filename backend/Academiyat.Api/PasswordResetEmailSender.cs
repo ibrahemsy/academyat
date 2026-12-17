@@ -27,9 +27,11 @@ public sealed class PasswordResetEmailSender(HttpClient http, IConfiguration con
             return false;
 
         var resetUri = new UriBuilder(resetBase);
-        var query = System.Web.HttpUtility.ParseQueryString(resetUri.Query);
-        query["token"] = rawToken;
-        resetUri.Query = query.ToString() ?? string.Empty;
+        var existingQuery = resetUri.Query.TrimStart('?');
+        var tokenQuery = "token=" + Uri.EscapeDataString(rawToken);
+        resetUri.Query = string.IsNullOrEmpty(existingQuery)
+            ? tokenQuery
+            : existingQuery + "&" + tokenQuery;
         var link = HtmlEncoder.Default.Encode(resetUri.Uri.ToString());
         var safeRecipient = recipient.Trim();
 
