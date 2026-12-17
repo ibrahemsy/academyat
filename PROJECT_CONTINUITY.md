@@ -324,3 +324,11 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - رُبطت الدالة بمسارات الملف الشخصي، submit، credentials، affiliation. لم تتغير صلاحيات SuperAdmin أو نطاق ملكية بيانات المدرّس.
 - commit: `6a5ad1a65b565cb5a433a8c6965c85a259b59a37`.
 - لم يتم تشغيل اختبارات .NET أو بناء API؛ يلزم التحقق التنفيذي. كما تم تدقيق مسارات قراءة دورة المدرّس وتأكيد أنها تتحقق من تطابق `provenance.createdByUserId` مع المستخدم، لذلك لم يُجر تعديل على هذا التفويض.
+
+## 27. التحقق من بلد إصدار الشهادة المهنية — 2026-12-18
+
+- تدقيق `AddCredentialAsync` كشف أن `issuing_country` كان يُحوّل إلى أحرف كبيرة فقط دون التحقق من الصيغة، ما يسمح بتخزين قيم غير معيارية (مثل نص عربي أو رمز من ثلاثة أحرف).
+- أُعيد استخدام `EducatorProfileInputPolicy.IsValidCountryCode` لفرض رمز اختياري من حرفين لاتينيين ASCII، مع إزالة المسافات وتخزين القيمة بأحرف كبيرة.
+- أضيفت حالات اختبار تشمل GB و` us ` وnull والقيم الفارغة/ثلاثية الأحرف/Unicode.
+- commits: `9e8096f568180235d405eda0e9da24deac238e09` (المخزن)، `3632b4a2e2e595e42ce9d15a79e722e06628eecc` (الاختبارات).
+- لم يتم تشغيل `dotnet test` أو `dotnet build`؛ الاختبارات محفوظة ولم تُنفذ بعد.
