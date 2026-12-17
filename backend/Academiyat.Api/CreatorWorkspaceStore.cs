@@ -496,12 +496,11 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         if (host is not ("youtube.com" or "www.youtube.com" or "m.youtube.com"))
             return false;
 
-        // This endpoint links creator channels, not arbitrary YouTube videos.
-        var path = uri.AbsolutePath.Trim('/');
-        if (path.StartsWith("@", StringComparison.Ordinal))
-            return path.Length > 1;
+        // This endpoint links creator channels, not videos or nested channel pages.
+        var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 1 && segments[0].StartsWith("@", StringComparison.Ordinal))
+            return segments[0].Length > 1;
 
-        var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
         return segments.Length == 2
             && segments[1].Length > 0
             && segments[0] is "channel" or "c" or "user";
