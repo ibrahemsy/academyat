@@ -357,4 +357,4 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيفت وثيقة التنفيذ المرحلي docs/security/api-http-integration-test-plan.md، وتم تحديث docs/security/role-access-verification-matrix.md بنتائج التدقيق والتمييز بين اختبارات مخزن البيانات واختبارات HTTP.
 - لم يتم بعد إنشاء WebApplicationFactory أو إضافة اختبارات HTTP أو تشغيلها؛ لا تعتبر صلاحيات المسارات متحققة بالكامل حتى تنفيذ الخطة واجتيازها.
 - commits: وثيقة الخطة bf724c0b34fa8c0e41a1cee8161bf458ab68dba1؛ تحديث مصفوفة الصلاحيات b04938ec6f4a264f5fd47f3c82fc5a28136ee27c.
-- آخر commit بعد تحديث سجل الاستمرارية سيُثبت بعد الحفظ والتحقق.
+- آخر commit على الفرع بعد تحديث سجل الاستمرارية: c15bc9183cd61b4a2440d3037f00daf29394631a.
