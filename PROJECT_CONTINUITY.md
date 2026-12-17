@@ -316,3 +316,11 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيفت اختبارات سياسة الحالات المسموح بها والمرفوضة.
 - commits: `c6d798b72c856debdd557f923c988ba007bbdc82` (policy)، `d35bae0fe1aa5465d5597e3070bf92c607eee0c2` (store)، `e8321e70fb6dcbcc28c54f89fd77c263e8877da4` (tests).
 - لم يتم تشغيل اختبارات PostgreSQL أو `dotnet test`؛ يجب التحقق من سلوك `ON CONFLICT` على قاعدة اختبار قبل اعتماد التغيير إنتاجياً.
+
+## 26. توحيد استجابة تعذر قاعدة بيانات المدرّس — 2026-12-18
+
+- تدقيق واجهات `EducatorCreatorEndpoints` كشف أن مسارات حفظ الملف الشخصي وإرسال الملف للمراجعة وإضافة الشهادة وطلب الانتساب كانت تعيد `400 Bad Request` عند `database_unavailable`، رغم أن السبب عطل خدمة/قاعدة بيانات وليس خطأ إدخال من العميل.
+- أضيفت دالة مركزية `ToEducatorStoreError`؛ تحوّل `database_unavailable` إلى `503 Service Unavailable`، وتبقي أخطاء التحقق الأخرى `400 Bad Request`.
+- رُبطت الدالة بمسارات الملف الشخصي، submit، credentials، affiliation. لم تتغير صلاحيات SuperAdmin أو نطاق ملكية بيانات المدرّس.
+- commit: `6a5ad1a65b565cb5a433a8c6965c85a259b59a37`.
+- لم يتم تشغيل اختبارات .NET أو بناء API؛ يلزم التحقق التنفيذي. كما تم تدقيق مسارات قراءة دورة المدرّس وتأكيد أنها تتحقق من تطابق `provenance.createdByUserId` مع المستخدم، لذلك لم يُجر تعديل على هذا التفويض.
