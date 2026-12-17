@@ -3008,3 +3008,7 @@ public sealed record SubmitAssessmentRequest(Dictionary<string, string[]> Answer
 
 public sealed record CourseInstructorRequest(string Email);
 public sealed record AddLiveSessionRequest(JsonObject Session, int ExpectedVersion);
+
+
+// Public entry point for production-pipeline HTTP integration tests.
+public partial class Program { }
