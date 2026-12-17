@@ -154,3 +154,21 @@ The repository owner supplied the Actions page listing showing the smoke workflo
 - Repeated CI runs have not reached observable build/test steps. Further code changes or repeated reruns are not a rational next diagnostic step until the GitHub-side startup error is exposed and resolved.
 
 Owner action: open run #1, select the failed job, and provide the exact red error text shown in the job summary/run annotations (not just the overall red “failed” status). Also inspect repository Settings → Actions → General and account/org billing/spending controls. Do not share payment credentials or secrets.
+
+
+## 14. Confirmed GitHub Actions startup blocker — 2026-12-18
+
+The repository owner supplied the exact GitHub Actions annotation from the failed job:
+
+> The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings.
+
+This is the confirmed reason GitHub did not start the job. The block is account billing / spending-limit related, not an application compilation or test failure. The six CI jobs and Runner Smoke Test therefore provide no evidence about whether the source code builds or tests pass, because the runner jobs were not started.
+
+Required owner action:
+1. Open GitHub Settings → Billing & plans.
+2. Review payment status and resolve any failed/overdue payment using GitHub's own billing interface, or review/increase the Actions spending limit if appropriate.
+3. Check Actions usage/budget for the account or organization that owns the repository.
+4. Do not share card details or billing credentials in chat.
+5. Once GitHub confirms the restriction is cleared, rerun Runner Smoke Test first. Confirm the shell step prints `RUNNER_SMOKE_TEST_OK`; only then rerun Academiyat CI.
+
+No billing settings were accessed or changed by the assistant. No application source code was changed in this diagnostic update. PR #303 remains open/draft/unmerged; no successful build, test run, artifact, Windows installer, or release is available yet.
