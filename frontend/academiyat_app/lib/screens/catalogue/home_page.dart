@@ -91,6 +91,14 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         });
         return;
       }
+      // Publish the authoritative role profile immediately. Creator workspace
+      // discovery is optional and must never delay student/teacher/admin access.
+      setState(() {
+        _currentUser = user;
+        _creatorWorkspaceAvailable = false;
+        _roleLoadFailed = false;
+      });
+
       var creator = false;
       try {
         creator = await _authService.hasCreatorWorkspace();
@@ -98,11 +106,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         // A creator-store outage must not hide unrelated student/teacher/admin workspaces.
       }
       if (!mounted) return;
-      setState(() {
-        _currentUser = user;
-        _creatorWorkspaceAvailable = creator;
-        _roleLoadFailed = false;
-      });
+      setState(() => _creatorWorkspaceAvailable = creator);
     } catch (_) {
       if (!mounted) return;
       setState(() => _roleLoadFailed = true);
