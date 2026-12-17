@@ -306,3 +306,13 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيفت اختبارات لوحدات سياسة مدخلات الملف الشخصي تشمل رموز ASCII، رموز Unicode غير المقبولة، الحدود، والقيم الاختيارية.
 - commits: السياسة `88953b53f9f210000eb99b1f6b1c4f3d4521f5c5`؛ توصيل المخزن `f119e2b02cd3f1cf7cca3a4fab382f1f5bc26efc`؛ الاختبارات `5b9bfa5236c40901e5ad39864bbf45ac511c6353`.
 - لم يتم تشغيل `dotnet test` أو `dotnet build`؛ الاختبارات مكتوبة ومحفوظة فقط حتى التحقق التنفيذي.
+
+
+## 25. إعادة تقديم طلبات الانتساب المنتهية — 2026-12-18
+
+- مراجعة `educator_affiliations` كشفت أن القيد الفريد `(user_id, academy_id, role)` يمنع صاحب الطلب من إعادة التقديم بعد الرفض أو إنهاء الانتساب السابق.
+- أضيفت `EducatorAffiliationResubmissionPolicy`، وتسمح فقط بالحالتين النهائيتين `rejected` و`ended` لإعادة التقديم.
+- تم تعديل `RequestAffiliationAsync` إلى `INSERT .. ON CONFLICT`: يعيد فتح سجل مرفوض/منتهٍ كطلب `pending` جديد، ويمسح بيانات الموافقة والفترة السابقة؛ أما `pending` و`active` و`suspended` فتظل غير قابلة للتكرار. إذا لم تُرجع قاعدة البيانات صفاً، يعاد الخطأ `affiliation_already_exists` بدلاً من إنشاء استجابة نجاح وهمية.
+- أضيفت اختبارات سياسة الحالات المسموح بها والمرفوضة.
+- commits: `c6d798b72c856debdd557f923c988ba007bbdc82` (policy)، `d35bae0fe1aa5465d5597e3070bf92c607eee0c2` (store)، `e8321e70fb6dcbcc28c54f89fd77c263e8877da4` (tests).
+- لم يتم تشغيل اختبارات PostgreSQL أو `dotnet test`؛ يجب التحقق من سلوك `ON CONFLICT` على قاعدة اختبار قبل اعتماد التغيير إنتاجياً.
