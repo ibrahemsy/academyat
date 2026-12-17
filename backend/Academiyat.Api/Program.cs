@@ -28,6 +28,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
+builder.Services.AddHttpClient<PasswordResetEmailSender>();
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<InstitutionStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
@@ -1046,6 +1047,68 @@ app.MapPost("/api/v1/auth/logout", async (
 {
     await store.RevokeRefreshSessionAsync(request.RefreshToken, ct);
     return Results.NoContent();
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/password-reset/request", async (
+    PasswordResetRequest request,
+    IdentityStore store,
+    PasswordResetEmailSender emailSender,
+    ILogger<PasswordResetEmailSender> logger,
+    CancellationToken ct) =>
+{
+    // Fail closed when delivery is not configured; never create an undisclosed reset token.
+    if (!emailSender.IsConfigured)
+        return Results.Problem(
+            title: "Password reset email delivery is not configured",
+            statusCode: StatusCodes.Status503ServiceUnavailable,
+            extensions: new Dictionary<string, object?> { ["code"] = "password_reset_delivery_unavailable" });
+
+    var (rawToken, recipient, error) =
+        await store.CreatePasswordResetTokenAsync(request.Email ?? string.Empty, ct);
+    if (error == "database_unavailable")
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+
+    if (rawToken is not null && recipient is not null)
+    {
+        var sent = false;
+        try
+        {
+            sent = await emailSender.SendAsync(recipient, rawToken, ct);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            logger.LogError(exception, "Password reset email delivery failed");
+        }
+
+        if (!sent)
+        {
+            await store.RevokePasswordResetTokenAsync(rawToken, ct);
+            logger.LogError("Password reset email could not be delivered; the reset token was revoked.");
+        }
+    }
+
+    // The same response is returned whether or not the email belongs to an account.
+    return Results.Accepted(value: new
+    {
+        message = "إذا كان البريد مرتبطاً بحساب نشط، فستصلك رسالة تتضمن رابط استعادة صالحاً لمدة 30 دقيقة."
+    });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/password-reset/confirm", async (
+    PasswordResetConfirmRequest request,
+    IdentityStore store,
+    CancellationToken ct) =>
+{
+    var error = await store.ResetPasswordAsync(
+        request.Token ?? string.Empty, request.NewPassword ?? string.Empty, ct);
+    if (error is null)
+        return Results.Ok(new { message = "تم تغيير كلمة المرور. سجّل الدخول مجدداً." });
+    return error switch
+    {
+        "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+        "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
+        _ => Results.BadRequest(new { code = "invalid_or_expired_reset_token" })
+    };
 }).RequireRateLimiting("auth");
 
 
@@ -2973,6 +3036,8 @@ public sealed record LinkCreatorYouTubeChannelRequest(string ExternalChannelId, 
 public sealed record ReviewCreatorWorkspaceRequest(string Decision, string? Notes);
 public sealed record LoginRequest(string Email, string Password);
 public sealed record RefreshTokenRequest(string? RefreshToken);
+public sealed record PasswordResetRequest(string? Email);
+public sealed record PasswordResetConfirmRequest(string? Token, string? NewPassword);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record CreateInstitutionRequest(string Slug, string LegalName, JsonObject? DisplayName, string? CountryCode, string OwnerEmail);
