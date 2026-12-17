@@ -40,9 +40,10 @@ Do not put passwords, signing keys, tokens, or other secrets in source control o
 
 1. Legacy curriculum import, conversion tests, and validation of 68 courses / 340 levels.
 2. JSON parsing and expected document counts.
-3. ASP.NET Core API Release build and tests against a disposable PostgreSQL 16 container.
-4. Learning-AI tests in a temporary virtual environment.
-5. Flutter source/dependency-policy checks, package resolution, tests, static analysis, and optionally Windows Release build.
+3. Generated curriculum files are checked for uncommitted or missing version-control changes.
+4. ASP.NET Core API Release build and tests against a disposable PostgreSQL 16 container. Docker publishes PostgreSQL on an automatically selected localhost port to avoid conflicts with an existing local database.
+5. Learning-AI tests in a temporary virtual environment.
+6. Flutter source/dependency-policy checks, package resolution, tests, static analysis, and optionally Windows Release build.
 
 iOS is intentionally excluded because an iOS build requires macOS. This script does not validate deployment, signing, or production infrastructure.
 
