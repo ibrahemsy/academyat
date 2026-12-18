@@ -166,3 +166,10 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - The affiliation request action now returns immediately if a submission is already in progress or the widget has been disposed; it also checks `mounted` after asynchronously retrieving the access token before sending the POST. This prevents duplicate submissions and avoids starting a network write after the user has left the screen.
 - Added a widget regression that holds the first POST open, attempts a second tap while the submit button is disabled, and verifies that only one request is sent.
 - The source and regression are committed but **not executed**. Flutter formatter, analyzer, full widget tests, and platform builds remain outstanding.
+
+## Educator credential submission lifecycle
+
+- Added a per-credential in-flight guard so repeated taps cannot submit the same unsubmitted credential multiple times. The row action is disabled while its request is pending, and the guard is cleared when the operation completes.
+- Added an injectable credential-submission action and a widget regression that holds the first request pending, attempts a second submission, and verifies that only one request is dispatched.
+- Added `mounted` checks after asynchronous access-token retrieval and before starting profile-save, profile-create, credential-submit, and credential-save POST requests. This avoids beginning write requests after the user has navigated away.
+- These source changes and the widget regression are committed but **not executed**. Flutter formatter, analyzer, full widget tests, and platform builds remain outstanding.
