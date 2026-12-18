@@ -1167,7 +1167,7 @@ app.MapPost("/api/v1/auth/register", async (
         }
         if (!sent)
         {
-            await verificationStore.RevokeTokenAsync(rawToken, ct);
+            await verificationStore.RevokeTokenAsync(rawToken, CancellationToken.None);
             return Results.Problem(
                 title: "Email verification message could not be delivered",
                 statusCode: StatusCodes.Status503ServiceUnavailable,
@@ -1302,7 +1302,7 @@ app.MapPost("/api/v1/auth/email-verification/request", async (
         }
         if (!sent)
         {
-            await verificationStore.RevokeTokenAsync(rawToken, ct);
+            await verificationStore.RevokeTokenAsync(rawToken, CancellationToken.None);
             logger.LogError("Email verification delivery failed; the verification token was revoked.");
         }
     }
@@ -1361,7 +1361,7 @@ app.MapPost("/api/v1/auth/password-reset/request", async (
 
         if (!sent)
         {
-            await store.RevokePasswordResetTokenAsync(rawToken, ct);
+            await store.RevokePasswordResetTokenAsync(rawToken, CancellationToken.None);
             logger.LogError("Password reset email could not be delivered; the reset token was revoked.");
         }
     }
