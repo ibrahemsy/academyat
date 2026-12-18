@@ -29,6 +29,7 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
   String _role = 'teacher';
   List<Map<String, dynamic>> _academies = [];
   List<Map<String, dynamic>> _affiliations = [];
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -61,6 +62,7 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
       widget.clearAccessToken?.call() ?? _auth.clearToken();
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
     setState(() { _loading = true; _error = null; });
     try {
       final token = await _token();
@@ -71,6 +73,7 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
         _get(Uri.parse('$apiBaseUrl/api/v1/educator/affiliations'), headers)
             .timeout(const Duration(seconds: 15)),
       ]);
+      if (!mounted || generation != _loadGeneration) return;
       if (responses.any((r) => r.statusCode == 401)) {
         await _clearAccessToken();
         throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
@@ -99,9 +102,13 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
         }
       });
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _loading = false);
+      }
     }
   }
 
