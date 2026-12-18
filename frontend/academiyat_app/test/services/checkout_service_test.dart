@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import '../../lib/models/pricing.dart';
 import '../../lib/services/auth_service.dart';
 import '../../lib/services/checkout_service.dart';
 
